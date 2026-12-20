@@ -1,4 +1,4 @@
-STATE: half done
+STATE: half done (re-cut on main e281c2f33 on the integrator's ruling; gates running; see slice-patches/README.md for the new heads)
 
 # Lane: calculator techniques
 

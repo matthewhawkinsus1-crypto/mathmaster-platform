@@ -1,4 +1,4 @@
-From 07872b2db13357a04b0820ed123e4c51a77f8f38 Mon Sep 17 00:00:00 2001
+From 69649ba5749ab40d9cdb86e8f34e869eb4609528 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:06:21 +0000
 Subject: [PATCH] T3 calculator techniques: G9 (test the answer choices), as
@@ -28,7 +28,7 @@ Switch ledger: 55 hunks (with T1, T2, T4 and T5): 54 box b, 1 box c.
  .../functions/shared/attemptPolicy.mjs.json   |   6 +
  .../testTheAnswerChoices.mjs.json             |   3 +
  .../notes/calculator-techniques.md            |   9 +-
- .../switch-ledger/src/QuestionEngine.jsx.json |   4 +-
+ .../switch-ledger/src/QuestionEngine.jsx.json |   4 +
  functions/shared/attemptPolicy.mjs            |  11 +-
  .../testTheAnswerChoices.mjs                  | 113 +++++++++++++++++
  src/QuestionEngine.jsx                        |  18 ++-
@@ -36,16 +36,17 @@ Switch ledger: 55 hunks (with T1, T2, T4 and T5): 54 box b, 1 box c.
  tests/browser/calculatorTechniqueMain.jsx     |  13 +-
  .../calculatorTechniqueAnswerChoices.test.mjs | 118 ++++++++++++++++++
  ...lculatorTechniqueAnswerChoicesOff.test.mjs |  87 +++++++++++++
- 12 files changed, 464 insertions(+), 6 deletions(-)
+ 12 files changed, 465 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
  create mode 100644 functions/shared/calculatorTechniques/testTheAnswerChoices.mjs
  create mode 100644 tests/browser/calculatorTechniqueAnswerChoices.mjs
  create mode 100644 tests/platform/calculatorTechniqueAnswerChoices.test.mjs
  create mode 100644 tests/platform/calculatorTechniqueAnswerChoicesOff.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 6f6376044..e02d4eff9 100644
+index 7e042b1a3..b2a6a7a01 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -159,7 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -79,7 +80,7 @@ index 000000000..c632b8584
 +{"key":"b7191f2c42c524ae","at":"+1,113 (added)","box":"b","what":"G9, test the answer choices (new, pure), loaded only by the switched lines in attemptPolicy.mjs and QuestionEngine.jsx, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no chunk while off; calculatorTechniqueAnswerChoices.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
-index 76867d5ba..718dbc95c 100644
+index b57b2080b..e4def653f 100644
 --- a/docs/plans/switch-ledger/notes/calculator-techniques.md
 +++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
 @@ -2,7 +2,7 @@
@@ -91,10 +92,10 @@ index 76867d5ba..718dbc95c 100644
  
  ## T1: the switch, the record, the calculator's side, the server's refusal
  
-@@ -35,3 +35,10 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
- - `rosterMembership.mjs`, one hunk: `studentsOfClassFilter(classId)`, how a query of the student records asks for a class's students: `classId ==` today, `classIds array-contains` in the memberships design's shape B, without its callers changing. `singleClassGuard.test.mjs` asks new code to do exactly this instead of a `classId` query of its own; its count for `gradingFunctions.js` stays at 4. Loaded by nothing but the callable, after its switch check.
+@@ -36,3 +36,10 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
  - The callable asks for a sign-in before it reads its input, as every callable's wrapped proof requires of a signed-out caller (`wrappedFunctionsProof.mjs`).
- - The function inventories were updated because a function was added, not to loosen anything: `tenancyInventory.mjs` (a district function); `districtWrappedGrading.test.mjs` (forty-two callables; the new one proved wrapped with its switch on, around its own calls only, and again as shipped, where it answers no caller; listed with the functions that only read); `districtRequestCoverage.test.mjs` (callables 243 → 244 on `main` 51c80e807, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
+ - `gradesIndexExemptions.test.mjs` (the integrator's ruling, option (a), on four conditions): a grades `where()` may spread `studentsOfClassFilter(…)` from `functions/shared/rosterMembership.mjs`, and only that. The test checks that the file imports it by that name from that file and defines no function of that name itself; then it calls the real function and checks the field it answers against `QUERIED_FIELDS` and the exemptions, as for a literal. Any other spread, computed field or helper still fails "must name its field". No assertion was removed and no count was raised; `singleClassGuard.test.mjs` is not touched (its count stays 4). Mutations, each turning the test red: (i) the filter answering an exempted field; (ii) the filter answering a field not in `QUERIED_FIELDS`; (iii) a second, differently named helper spread into a grades `where()`; (iv) the cases the test caught before, unchanged: a literal exempted field, a literal unknown field and a computed field, red before the change and red after it with the same message. Also: the filter imported under another name, from another file, or defined locally under its name. The results are in the lane's README.
+ - The function inventories were updated because a function was added, not to loosen anything: `tenancyInventory.mjs` (a district function); `districtWrappedGrading.test.mjs` (forty-two callables; the new one proved wrapped with its switch on, around its own calls only, and again as shipped, where it answers no caller; listed with the functions that only read); `districtRequestCoverage.test.mjs` (callables 245 → 246 on `main` e281c2f33, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
 +
 +## T3: G9, test the answer choices, as evidence only
 +
@@ -103,23 +104,15 @@ index 76867d5ba..718dbc95c 100644
 +- `QuestionEngine.jsx`, two hunks: the imports and helper, and one expression that adds the evidence to the support usage only when `globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered`. While off it folds to `supportUsage` alone, so the first load is byte for byte `main`'s. The graphing calculator is never offered under an assessment context, and secure tests keep only the support fields they name (`secureExamItems.js` `safeSupportUsage`), so the field is never kept on a secure test (`calculatorTechniqueAnswerChoices.test.mjs`). It is never graded: the grade is the same with or without it.
 +
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index f0372048b..e68408af5 100644
---- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+new file mode 100644
+index 000000000..1f984b068
+--- /dev/null
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -2,10 +2,12 @@
- {"key":"0dff8430ba6fb234","at":"+95","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
- {"key":"442aa949f80ad389","at":"+359,4","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"},
- {"key":"58583c281390021f","at":"+1667,34","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
+@@ -0,0 +1,4 @@
++[
 +{"key":"10fb74536e334ec3","at":"+170,8","box":"b","what":"G9's evidence helper and its two imports, called only inside the switched expression of attemptSupportUsage, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): the build drops the helper and the imports, and the first load is byte for byte main's (slice-patches/README.md); calculatorTechniqueAnswerChoicesOff.test.mjs"},
- {"key":"6e81a2d24fd0b94f","at":"+87","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
- {"key":"82c79281086f52fd","at":"+4174","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
- {"key":"8a09438d2b4cd5ad","at":"+1337,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
- {"key":"97857388d9cd4b04","at":"+2932,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
- {"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
--{"key":"abbb4adc7f9910ba","at":"+4138,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"}
-+{"key":"abbb4adc7f9910ba","at":"+4138,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
 +{"key":"8e6c9a92574741d3","at":"+1462,9","box":"b","what":"G9's evidence added to the attempt's support usage only when globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the expression folds to `supportUsage` alone and the submitted envelope is today's; tests/browser/calculatorTechniqueAnswerChoices.mjs (on)"}
- ]
++]
 diff --git a/functions/shared/attemptPolicy.mjs b/functions/shared/attemptPolicy.mjs
 index 4e086a211..c1bd9988b 100644
 --- a/functions/shared/attemptPolicy.mjs

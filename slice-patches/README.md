@@ -1,11 +1,11 @@
 # Calculator technique trainings: slice 1 (design section 10, items 1 to 6)
 
-Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `51c80e8074d5ad65c8b10d0bb28322efdca321f0`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `51c80e807`, each gives exactly the tree listed below.
+Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `e281c2f33`, each gives exactly the tree listed below.
 
-> **State: half done (pushed 2026-12-19 on the owner's instruction, before usage runs out).**
-> - **T1, T2 and T4:** every gate step is green on these heads.
-> - **T5 and T3:** each has one failure in `test:platform`, waiting for a ruling (below, "Open").
-> - **T3 also:** one mechanical failure (ledger key order), which is not fixed yet.
+> **State: re-cut on `main` `e281c2f33` (2026-12-20), on the integrator's ruling. The gates are running.**
+> - The integrator ruled option (a) for the index test, on four conditions. The test change and its mutations are in T5 (notes: `docs/plans/switch-ledger/notes/calculator-techniques.md`).
+> - The ledger's move to `on-main/` (#847) left `src/QuestionEngine.jsx.json` with this lane's two entries only, in key order.
+> - The gate results below are still those of the earlier cut on `51c80e807` until this file says otherwise.
 >
 > Not audited yet.
 
@@ -22,11 +22,11 @@ TEKS codes in this work (A.5A for G1) are named from memory. They are **to be ch
 
 | Patch | What it does | sha256 of the patch | Commit (head) | Tree |
 | --- | --- | --- | --- | --- |
-| `T1.patch` | The switch, the technique record (the calculator's state and the named actions of section 2.1, never keystrokes), the calculator's side (the observer bus), the server's refusal while off | `30752b20c9f8eb75bab2847d2a7459dc8f9bc81c37c2657688132403a4d6974d` | `398d0371d800330a5e2698454f765bc630227668` | `a73e90c758132f098b08afcbd9c68eed6c94b95a` |
-| `T2.patch` | G1, solve by graphing each side: its stages, its server grader, the registrations, the item's screen (Learn and Show), its Pre-Flight check, its saved-draft restore, pictures | `8d79972457d962b7738a673d9cf98a223c7e111cffa75daf355b5d049f60768e` | `8fb26cdf5e9ed8b8e0652b08bca6a4fedd032a93` | `3241696be0cb98a085e2e1375ec06ed0ee2c45b9` |
-| `T4.patch` | The G1 teacher-import set (ten items) and the compiler's route for it | `e70a2294583e98d0810bcfe4ec9a493538082130e8e52c0c2c390b203bed68d4` | `97e9372ad535849403f297c4d27761eba0c0b15e` | `974f769174586b80a8253407d969f2062a3fe5d2` |
-| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `93ad942c7ccd211d92e2f3d5692ce0e3d835e680e7fcfcf932efe97794058823` | `efe6a1412003661b076421feb99aae91cc34f872` | `9de9f2a73960682da52c9f19b9c4f407661c4669` |
-| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `766a3839b67033657e310e0faa6570e81c338ac33b55af94bbf04bc11bdecc7b` | `07872b2db13357a04b0820ed123e4c51a77f8f38` | `1146a08866f1bd9520711fe79a0a2b48962c3613` |
+| `T1.patch` | The switch, the technique record (the calculator's state and the named actions of section 2.1, never keystrokes), the calculator's side (the observer bus), the server's refusal while off | `68a77aa86ed4743688ba6092cef95a1827622fe9d2b0dbc4556d36d24ba97498` | `57dcd1140bbf0360bb682625bcee1a1c4eff8b22` | `c973b8aa8dcebf83daf58c713ba1e92909629c32` |
+| `T2.patch` | G1, solve by graphing each side: its stages, its server grader, the registrations, the item's screen (Learn and Show), its Pre-Flight check, its saved-draft restore, pictures | `f9c183d8c1de5994d3ece884788494d52598bfb2453f950ff6a57fa8b021fbdb` | `fe3d751c8007960ffe2bff6624a51deaf7be3dd2` | `e9ad62e867a92474019306a479c1212c4f6979e3` |
+| `T4.patch` | The G1 teacher-import set (ten items) and the compiler's route for it | `3b585b365799022bceac78397cc9651abbecbe8e3f4a79e9c61ba60a8acc72a8` | `a497ae9b6140fd36cd2d3426c8c32db158385d06` | `f340f5102520a6883cc1f72d0051a2f0124284de` |
+| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `4ca0976f7e653ecb9532e5f0319c758584de8e0f36af2ab9af5f5e5689969482` | `3d6f4c3872304ec019066c5eb0379768ea5ddedf` | `3b45b5f30d59e4400f7b33327260203ce3a42f24` |
+| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `bd559f8e332e0e672b14f9546160aed52a2ead2b5ca1b8078ba00b0121aeda56` | `69649ba5749ab40d9cdb86e8f34e869eb4609528` | `d88d96f80c904d064ad55010b62ae44f0a8faced` |
 
 Each commit names no model and carries no co-author line and no session link.
 
@@ -43,9 +43,9 @@ Each tree was built with a fixed build identity:
 VITE_MATHMASTER_GIT_SHA=fixed VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z npx vite build
 ```
 
-Then every file of `dist/` was hashed. That is 779 files: all of them except `.vite/manifest.json`, which records the local `node_modules` path.
+Then every file of `dist/` was hashed. That is 780 files: all of them except `.vite/manifest.json`, which records the local `node_modules` path.
 
-- **For each of the five trees, every file has the same name and the same sha256 as in `main`'s build.** The list compared against is `main-build.sha256`, in this folder: `main` `51c80e807`'s build, 779 lines, sha256 of the list `6b207d17289cca4290141f0036956dce7f584c526cf3149571f7c5b923dab53a`. The gate step `build-fixed` below runs `diff` against it.
+- **For each of the five trees, every file has the same name and the same sha256 as in `main`'s build.** The list compared against is `main-build.sha256`, in this folder: `main` `e281c2f33`'s build, 780 lines, sha256 of the list `751715baf7dafe3b586d5910ac6a0c53a1559fca7cbf72dedd2cbb89ff51cdaa`. The gate step `build-fixed` below runs `diff` against it.
 - That includes the graphing calculator panel's chunk. While off, the observer calls and their import are folded away.
 
 **First load.** The exact bytes, measured with `scripts/lib/firstLoadBudget.mjs`, are the same on `main` and on the final tree (T3):

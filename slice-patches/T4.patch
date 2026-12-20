@@ -1,4 +1,4 @@
-From 97e9372ad535849403f297c4d27761eba0c0b15e Mon Sep 17 00:00:00 2001
+From a497ae9b6140fd36cd2d3426c8c32db158385d06 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 10:15:16 +0000
 Subject: [PATCH] T4 calculator techniques: the G1 teacher-import set (ten

@@ -1,6 +1,6 @@
-From efe6a1412003661b076421feb99aae91cc34f872 Mon Sep 17 00:00:00 2001
+From 3d6f4c3872304ec019066c5eb0379768ea5ddedf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 19 Dec 2026 16:06:12 +0000
+Date: Sun, 20 Dec 2026 13:03:25 +0000
 Subject: [PATCH] T5 calculator techniques: listClassTechniqueStages and the
  teacher's class view
 
@@ -16,10 +16,16 @@ The class view sits under the worked examples in an assignment's results.
 It is lazy and folded out of the build while off, so every dist file is byte
 for byte main's. It says a technique question is not recovered from a saved
 draft. The callable inventories list the new function (district wrapper
-coverage 243 to 244 callables, all wrapped; callable isolation driven, its
+coverage 245 to 246 callables, all wrapped; callable isolation driven, its
 tables regenerated on the emulators; the tenancy inventory; the wrapped
 grading proof, 42 callables, the new one proved with its switch on and as
 shipped).
+
+The grades index test (the integrator's ruling, option (a)) follows one
+shared filter, rosterMembership.mjs's studentsOfClassFilter, imported by that
+name from that file: it calls it and checks the field it answers like a
+literal. Any other spread or computed field still fails. The single-class
+guard is untouched (4).
 
 Switch ledger: 48 hunks (with T1, T2 and T4), all box b.
 ---
@@ -31,7 +37,7 @@ Switch ledger: 48 hunks (with T1, T2 and T4), all box b.
  .../functions/gradingFunctions.js.json        |   3 +
  .../classStageCounts.mjs.json                 |   3 +
  .../shared/rosterMembership.mjs.json          |   3 +
- .../notes/calculator-techniques.md            |   9 +
+ .../notes/calculator-techniques.md            |  10 ++
  .../src/app/teacher/gradebookTabView.jsx.json |   5 +
  .../teacher/ClassTechniqueStages.jsx.json     |   3 +
  functions/gradingFunctions.js                 |  68 ++++++++
@@ -48,8 +54,9 @@ Switch ledger: 48 hunks (with T1, T2 and T4), all box b.
  .../calculatorTechniqueClassStages.test.mjs   | 160 ++++++++++++++++++
  .../platform/districtRequestCoverage.test.mjs |   6 +-
  .../platform/districtWrappedGrading.test.mjs  |  36 +++-
+ tests/platform/gradesIndexExemptions.test.mjs |  38 ++++-
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 26 files changed, 749 insertions(+), 14 deletions(-)
+ 27 files changed, 786 insertions(+), 16 deletions(-)
  create mode 100644 docs/design/calculator-techniques/class-stages-counts-laptop.png
  create mode 100644 docs/design/calculator-techniques/class-stages-counts-phone.png
  create mode 100644 docs/design/calculator-techniques/class-stages-start-laptop.png
@@ -12103,10 +12110,10 @@ index 000000000..eccb1c315
 +{"key":"8ff8243dc32c6b81","at":"+32,10","box":"b","what":"studentsOfClassFilter: how a query of the student records asks for a class's students (today classId ==, in shape B classIds array-contains), as singleClassGuard.test.mjs asks new code to; loaded by nothing but listClassTechniqueStages, after its switch check (CALCULATOR_TECHNIQUES, off as shipped). calculatorTechniqueClassStages.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
-index 11f9bc9c5..76867d5ba 100644
+index 11f9bc9c5..b57b2080b 100644
 --- a/docs/plans/switch-ledger/notes/calculator-techniques.md
 +++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
-@@ -26,3 +26,12 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
+@@ -26,3 +26,13 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
  - `authoringIntentV5Core.js`, three hunks: with the switch on, the teacher-import compiler sends the action `solveByGraphingEachSide` to the `calculatorTechnique` tool and keeps the item's `calculatorTechnique` block. Off, the build folds both away, and the compiler refuses the action as it did before ("does not contain enough mathematical intent to choose a student tool"). `calculatorTechniqueImportSet.test.mjs` shows both states.
  - `calculatorTechniquePreflight.js` (new in T2, its one hunk re-recorded): reads the course where a V5 file keeps it (`assignment.courseId`). Found while importing the set; still loaded only with the switch on.
  - The set itself is under `docs/plans/calculator-techniques/teacher-import/`, outside every folder the content gates run Pre-Flight over (its README says why, and how a teacher imports it once the switch is on).
@@ -12118,7 +12125,8 @@ index 11f9bc9c5..76867d5ba 100644
 +- `gradebookTabView.jsx`, three hunks: the class view, lazy, drawn under the worked examples only in a build with the switch on and only for an assignment with a technique question. It is drawn by the student's-view expression in the one case where that expression draws nothing (no student chosen), so the worked examples' own line is exactly `main`'s (`workedExampleTeacherView.test.mjs` pins it). The lazy panel is defined in this file, not in `teacherPanels.js`, whose every member the workspace fetches ahead (`firstLoadTeacherHome.test.mjs`); a panel that is `null` while off cannot be fetched. While off, the panel is `null`, its `import()` and the `drawnPanel` import are dropped, and the expression folds to the student's view alone: every file of the build is byte for byte `main`'s. The panel says that a technique question is not recovered from a saved draft.
 +- `rosterMembership.mjs`, one hunk: `studentsOfClassFilter(classId)`, how a query of the student records asks for a class's students: `classId ==` today, `classIds array-contains` in the memberships design's shape B, without its callers changing. `singleClassGuard.test.mjs` asks new code to do exactly this instead of a `classId` query of its own; its count for `gradingFunctions.js` stays at 4. Loaded by nothing but the callable, after its switch check.
 +- The callable asks for a sign-in before it reads its input, as every callable's wrapped proof requires of a signed-out caller (`wrappedFunctionsProof.mjs`).
-+- The function inventories were updated because a function was added, not to loosen anything: `tenancyInventory.mjs` (a district function); `districtWrappedGrading.test.mjs` (forty-two callables; the new one proved wrapped with its switch on, around its own calls only, and again as shipped, where it answers no caller; listed with the functions that only read); `districtRequestCoverage.test.mjs` (callables 243 → 244 on `main` 51c80e807, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
++- `gradesIndexExemptions.test.mjs` (the integrator's ruling, option (a), on four conditions): a grades `where()` may spread `studentsOfClassFilter(…)` from `functions/shared/rosterMembership.mjs`, and only that. The test checks that the file imports it by that name from that file and defines no function of that name itself; then it calls the real function and checks the field it answers against `QUERIED_FIELDS` and the exemptions, as for a literal. Any other spread, computed field or helper still fails "must name its field". No assertion was removed and no count was raised; `singleClassGuard.test.mjs` is not touched (its count stays 4). Mutations, each turning the test red: (i) the filter answering an exempted field; (ii) the filter answering a field not in `QUERIED_FIELDS`; (iii) a second, differently named helper spread into a grades `where()`; (iv) the cases the test caught before, unchanged: a literal exempted field, a literal unknown field and a computed field, red before the change and red after it with the same message. Also: the filter imported under another name, from another file, or defined locally under its name. The results are in the lane's README.
++- The function inventories were updated because a function was added, not to loosen anything: `tenancyInventory.mjs` (a district function); `districtWrappedGrading.test.mjs` (forty-two callables; the new one proved wrapped with its switch on, around its own calls only, and again as shipped, where it answers no caller; listed with the functions that only read); `districtRequestCoverage.test.mjs` (callables 245 → 246 on `main` e281c2f33, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 new file mode 100644
 index 000000000..7c376c1a9
@@ -12140,10 +12148,10 @@ index 000000000..d92b8fa52
 +{"key":"0447b9d5087f34cf","at":"+1,94 (added)","box":"b","what":"the teacher's class view of calculator technique stages (new), imported only by the switched panel in teacherPanels.js: with CALCULATOR_TECHNIQUES off (as shipped) it is in no chunk; tests/browser/classTechniqueStages.mjs on a switch-on build"}
 +]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index f191ab987..9328cc28f 100644
+index 6515bda63..94878c348 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -3487,6 +3487,74 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
+@@ -3553,6 +3553,74 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
    };
  }));
  
@@ -12634,7 +12642,7 @@ index 000000000..8897bd733
 +  </main>,
 +);
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
-index 1268a5003..5c5cd56f6 100644
+index 960c09857..005e02fd0 100644
 --- a/tests/integration/callableIsolation/callableIsolation.expected.json
 +++ b/tests/integration/callableIsolation/callableIsolation.expected.json
 @@ -3512,6 +3512,59 @@
@@ -12698,10 +12706,10 @@ index 1268a5003..5c5cd56f6 100644
        "module": "disciplineFunctions.js",
        "takes": [
 diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
-index 4991d7d3e..4ffc20cfd 100644
+index a23209bcd..8dd9fc9ca 100644
 --- a/tests/integration/callableIsolation/callableIsolationCases.mjs
 +++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
-@@ -524,6 +524,7 @@ export const CALLABLES = Object.freeze({
+@@ -526,6 +526,7 @@ export const CALLABLES = Object.freeze({
    resolveStudentPersistenceHold: { module: 'gradingFunctions.js', ...drive({ takes: ['studentId', 'assignmentId', 'classId'], data: (A) => ({ studentId: A.student, assignmentId: A.assignment, classId: A.class, reason: 'Lost device', acknowledgedWorked: 2, acknowledgedCanonicalAttempted: 0 }) }) },
    sweepStudentResponseCheckpoints: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
    getStudentPersistenceRecoveryReport: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
@@ -12941,7 +12949,7 @@ index 000000000..242377c6b
 +  assert.deepEqual(classIdsOfStudent({ classId: 'class-1' }), ['class-1']);
 +});
 diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
-index a111cf6ce..fc9d243d3 100644
+index f661804ac..c9499ded2 100644
 --- a/tests/platform/districtRequestCoverage.test.mjs
 +++ b/tests/platform/districtRequestCoverage.test.mjs
 @@ -88,11 +88,11 @@ export const WRAPPED = Object.freeze([
@@ -12962,10 +12970,10 @@ index a111cf6ce..fc9d243d3 100644
      if (wrapper) byKind[kind].wrapped += 1;
    });
    assert.deepEqual(byKind, {
--    callable: { functions: 243, wrapped: 243 },
-+    callable: { functions: 244, wrapped: 244 },
+-    callable: { functions: 245, wrapped: 245 },
++    callable: { functions: 246, wrapped: 246 },
      event: { functions: 9, wrapped: 8 },
-     schedule: { functions: 14, wrapped: 14 },
+     schedule: { functions: 15, wrapped: 15 },
      https: { functions: 3, wrapped: 1 },
 diff --git a/tests/platform/districtWrappedGrading.test.mjs b/tests/platform/districtWrappedGrading.test.mjs
 index 1a91ea4d3..e868a2921 100644
@@ -13051,11 +13059,67 @@ index 1a91ea4d3..e868a2921 100644
 -  assert.equal(RAN.size, 44);
 +  assert.equal(RAN.size, 45);
  });
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index 5aa42be40..042c0ab3a 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -102,7 +102,32 @@ const gradeQueries = () => {
+   return found;
+ };
+ 
+-test('every query on grades filters and orders only by fields that stay indexed', () => {
++// The one shared filter a grades where() may spread instead of naming its
++// field: rosterMembership.mjs's studentsOfClassFilter(classId), which answers
++// [field, op, value] for a class's students, so that its callers do not change
++// when the memberships design changes the field. The test does not trust it:
++// it calls the real function and checks the field it answers like a literal.
++// Only this name, imported by this name from that one file, is followed; any
++// other spread, computed field or helper still fails "must name its field".
++const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
++const importsSharedFilter = (file, source) => {
++  const forms = [
++    /import\s*\{([^}]*)\}\s*from\s*["']([^"']+)["']/g,
++    /(?:const|let|var)\s*\{([^}]*)\}\s*=\s*await\s+import\(\s*["']([^"']+)["']\s*\)/g,
++  ];
++  for (const form of forms) {
++    for (const [, names, specifier] of source.matchAll(form)) {
++      const named = names.split(',').map((name) => name.trim()).includes(SHARED_FILTER.name);
++      if (named && path.join(path.dirname(file), specifier) === SHARED_FILTER.file) return true;
++    }
++  }
++  return false;
++};
++const definesSharedFilterName = (source) => new RegExp(`(?:function\\s+|(?:const|let|var)\\s+)${SHARED_FILTER.name}\\b`).test(source);
++
++test('every query on grades filters and orders only by fields that stay indexed', async () => {
++  const { [SHARED_FILTER.name]: sharedFilter } = await import(path.join(root, SHARED_FILTER.file));
++  assert.equal(typeof sharedFilter, 'function', `${SHARED_FILTER.file} exports ${SHARED_FILTER.name}`);
+   const queries = gradeQueries();
+   assert.ok(queries.length >= 15, `the scan finds the grades queries (found ${queries.length})`);
+   const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+@@ -111,7 +136,16 @@ test('every query on grades filters and orders only by fields that stay indexed'
+     for (const clause of text.matchAll(/\b(where|orderBy)\(\s*([^,)]+)/g)) {
+       constrained += 1;
+       const argument = clause[2].trim();
+-      const literal = argument.match(/^["']([^"']+)["']$/);
++      let literal = argument.match(/^["']([^"']+)["']$/);
++      const spread = clause[1] === 'where' && argument.match(/^\.\.\.\s*([A-Za-z_$][\w$]*)\(/);
++      if (!literal && spread && spread[1] === SHARED_FILTER.name) {
++        const source = read(file);
++        assert.ok(importsSharedFilter(file, source), `${file}: grades where(...${SHARED_FILTER.name}(…)) must import it by that name from ${SHARED_FILTER.file}`);
++        assert.ok(!definesSharedFilterName(source), `${file}: defines its own ${SHARED_FILTER.name}; only ${SHARED_FILTER.file}'s is followed`);
++        const answered = sharedFilter('class-probe');
++        assert.ok(Array.isArray(answered) && answered.length === 3 && typeof answered[0] === 'string', `${SHARED_FILTER.name} answers [field, op, value] (answered ${JSON.stringify(answered)})`);
++        literal = [null, answered[0]];
++      }
+       if (!literal) {
+         // A non-literal is allowed only for the document id.
+         assert.match(argument, /documentId/i, `${file}: grades ${clause[1]}(${argument}) must name its field`);
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
-index 182197ba1..523d08327 100644
+index 22676d088..e7e5f8047 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
 +++ b/tests/platform/tenancy/tenancyInventory.mjs
-@@ -314,7 +314,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -317,7 +317,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
      issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
      joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom
