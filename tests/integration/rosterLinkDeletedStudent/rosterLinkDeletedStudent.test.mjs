@@ -32,6 +32,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
 const require = createRequire(import.meta.url);
@@ -155,8 +158,8 @@ test('route 2: a stale client list or a retry sends the deleted id as a target: 
   assert.equal((await rosterRecord(OTHER))?.googleUserId, undefined, 'the refused batch wrote nothing for the classmate either');
 });
 
-// ROUTE 4: A LINK COMMITTED WHILE THE DELETION RUNS. On main (fb879ab) both
-// of these are red: the batch read the rows, the deletion finished, and the
+// ROUTE 4: A LINK COMMITTED WHILE THE DELETION RUNS. On main (fb879ab and 870565b4) 4a, 4b, 4c and
+// 4d are all red; 4a and 4b because the batch read the rows, the deletion finished, and the
 // batch's set-with-merge wrote a stub roster record back.
 test('route 4a: a correction committed while the deletion runs: the OLD student stays deleted', async () => {
   const classId = await buildWorld();
@@ -250,6 +253,29 @@ test('a correction between two living students is unchanged: replaced and report
   assert.deepEqual(old.classroomCourseIds, [], 'the course was taken off the old owner');
   assert.equal(old.googleUserId, undefined, 'and the copied Google identity cleared');
   assert.equal((await rosterRecord(OTHER)).googleUserId, GOOGLE_DOOMED);
+});
+
+// WITH STAMPING ON (as the district suites turn it on): what a link writes inside its transaction
+// carries the caller's district. The world is built before stamping, as every record is before the
+// backfill, so the district on the row is the one the link wrote, not one it kept.
+test('with stampNewWrites on, a link writes its district on the roster row and on the stored link', async () => {
+  const classId = await buildWorld();
+  assert.equal((await rosterRecord(DOOMED))[DISTRICT_FIELD], undefined, 'built with stamping off: no district yet');
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
+  try {
+    await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
+    // A correction: the classmate becomes the target, DOOMED the old owner.
+    const result = await link(classId, OTHER, GOOGLE_DOOMED, 'Quenby Marlowe');
+    assert.deepEqual(result, { linked: 1, replaced: 1 });
+  } finally { restore(); }
+  for (const studentId of [DOOMED, OTHER]) {
+    assert.equal((await rosterRecord(studentId))[DISTRICT_FIELD], CURRENT_DISTRICT_ID, `grades/${studentId} carries the district`);
+  }
+  const otherLinks = await linksNaming(OTHER);
+  assert.equal(otherLinks.length, 1);
+  assert.equal(otherLinks[0][DISTRICT_FIELD], CURRENT_DISTRICT_ID, 'the stored link carries the district');
+  assert.equal(otherLinks[0].googleUserId, GOOGLE_DOOMED);
+  assert.equal((await rosterRecord(OTHER)).googleName, 'Quenby Marlowe');
 });
 
 // THE SIBLING WRITERS IN THE SAME MODULE (slice-patches/LINK-GOOGLE-DELETED.patch). Each checked

@@ -990,12 +990,18 @@ exports.linkClassroomRosterBatch = onCall(withCallerDistrict("linkClassroomRoste
   const identity = await studentIdentity();
   const outcome = await db.runTransaction(async (transaction) => {
     const prepared = [];
-    for (const item of links) {
-      const studentId = String(item?.studentId || "").trim();
-      const googleUserId = String(item?.googleUserId || "").trim();
-      if (!studentId || !googleUserId) continue;
-      // eslint-disable-next-line no-await-in-loop
-      const studentSnap = await transaction.get(db.doc(`grades/${studentId}`));
+    // Every target row in ONE read, so the rows are held for one round trip,
+    // not one per link (up to 200); checked below in the links' order.
+    const requested = links
+      .map((item) => ({ item, studentId: String(item?.studentId || "").trim(), googleUserId: String(item?.googleUserId || "").trim() }))
+      .filter(({ studentId, googleUserId }) => studentId && googleUserId);
+    const targetIds = [...new Set(requested.map(({ studentId }) => studentId))];
+    const targetRows = targetIds.length
+      ? await transaction.getAll(...targetIds.map((studentId) => db.doc(`grades/${studentId}`)))
+      : [];
+    const targetRowById = new Map(targetIds.map((studentId, index) => [studentId, targetRows[index]]));
+    for (const { item, studentId, googleUserId } of requested) {
+      const studentSnap = targetRowById.get(studentId);
       if (!rosterRowAcceptsEffects(studentSnap)) {
         throw new HttpsError("not-found", `MathMaster student ${studentId} does not exist.`);
       }
@@ -1054,6 +1060,8 @@ exports.linkClassroomRosterBatch = onCall(withCallerDistrict("linkClassroomRoste
     const oldRows = oldOwners.length
       ? await transaction.getAll(...oldOwners.map((oldStudentId) => db.doc(`grades/${oldStudentId}`)))
       : [];
+    // Guarded twice: by this read of the row, and by the query above, which read the stored link the
+    // deletion deletes (so the deletion waits for this commit or re-runs it). Either alone keeps it closed.
     const skippedStudentIds = oldOwners.filter((oldStudentId, index) => !rosterRowAcceptsEffects(oldRows[index]));
 
     const targetRosterLinkIds = new Set(

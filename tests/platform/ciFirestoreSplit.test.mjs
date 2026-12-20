@@ -59,7 +59,7 @@ const BEFORE = [
   ['test:callable-isolation:emulator', 15],
 ];
 
-// Suites added to the four jobs since the split, each with its timeout-minutes: held to the same
+// Suites added to the four jobs after the split, each with its timeout-minutes: held to the same
 // rules (once, its limit, `!cancelled()`, its own emulator). BEFORE stays the old job's record.
 const ADDED_SINCE = [
   // A permanently deleted student stays deleted when a teacher links the Classroom roster
@@ -80,7 +80,7 @@ const npmStepsOf = (job) => stepsOf(job)
   .map((step) => ({ step, script: (step.match(/^ {6}(?:- )? {0,2}run: npm run ([\w:.-]+)\s*$/m) || [])[1] }))
   .filter(({ script }) => script);
 
-test('the four jobs run the old job\'s 32 suites, every one exactly once, and nothing else', () => {
+test('the four jobs run the old job\'s 32 suites and those added after the split, every one exactly once, and nothing else', () => {
   assert.equal(BEFORE.length, 32);
   assert.ok(!('firestore-certifications' in suite), 'the one long job is gone');
   for (const job of FIRESTORE_JOBS) assert.ok(suite[job], `${SUITE}.yml has a job ${job}`);
