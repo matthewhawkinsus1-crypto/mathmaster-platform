@@ -408,3 +408,19 @@ One small contradiction left in the Grade 7 Advanced row (not blocking): it says
 - Counts: 11 rewritten + 18 new = 29; 25 writable now (11 rewrites plus 14 new: 6.7A 2, 8.4B 3, 6.6C 2, 7.4A 2, 7.7 2, 8.12D 3); 4 left out (6.11). The page says six of the 25 stay "in part" (6.7A four, 8.3C two): right, since they are choices.
 - It does not claim the integrator's page is audited; it says the opposite and asks that each row be repeated. This audit now covers the equation-box rows above and the Graphing and tolerance figures; it does not cover the `lineForm` rows.
 - The page says the owner and integrator should decide the existing-question behaviours (another letter, full stop, solved inequality accepted, evaluated number accepted for an expression, 0.28 tolerance). Those are real (I reproduced the first, second and fourth cases) and are correctly left unchanged.
+
+---
+
+# Audit of SV-0 (student view slice 0 patch)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `slice-patches/SV-0.patch` and `SV-0-delivery.md` on `claude/lane-student-view-build` | `a533686d` | **TAKE** | Nothing from the lane. The integrator must still see the 32 browser jobs run on GitHub (the lane says so; none is counted as passed). |
+
+What I checked (patch only; I ran no test suite and none of the lane's runs):
+- The patch file's sha256 is `1258dc2e...99e8`, as stated.
+- It changes one file, `tests/browser/teacherWorkflow/studentRuntimePerformance.mjs`: no product code, no function, no rules file. `git apply --check` passes on `origin/main` `48dc73cc1` and the result passes `node --check`. Main has not changed that file since `fb879ab89`.
+- The default device list is still `chromebook,phone` (line 92); the two new phone sizes run only when `DEVICES` names them. So the existing flow and its budgets are unchanged for CI-style runs.
+- `phone` was `device === 'phone'` and is now `hasTouch === true`; that only changes the two new sizes, which are touch devices like `phone`.
+- The two Grades flows end with an early `return` after closing their own context, so they cannot alter a window of the main flow. The selectors they wait for (`[data-grade-status]`, `[data-teams-grade]`) exist in `StudentGradeCenter.jsx` and `MyTeamsGrade.jsx`.
+- Their claims that main's flow stops at the hint step and that CI does not run this driver are the lane's own runs; I did not repeat them. The run results in the delivery note are single runs with no budget.
