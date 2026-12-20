@@ -12,6 +12,7 @@ Last refreshed: 19:02 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q88 | Integrator (the last-three-switches lane; no deadline) | Should `refuseInactiveDistrict` be turned on together with R7 (`knownDistrictsFromRecords`)? It adds one thing: a district whose record is marked inactive is refused at sign-in and in scheduled jobs, where today it is still served. The current district is unaffected while its record stays active. | **Not now.** Its own later release, after R7 has run for a while: it is the first switch that can lock a whole district out by one field edit | Nothing now; the R7 operator step is written without it |
 | Q76 | Lanes lead (goal setting S1b; not yet put to you, it goes with S1b) | With goals on, combining two student accounts deletes the retired account's typed goal words, and undoing the combine does not bring them back. Acceptable? | To come with S1b. It follows your 17 December decision on combined accounts; the no-undo part is new | Goal setting S1b |
 | Q75 | Lanes lead (goal setting S1b; not yet put to you, it goes with S1b) | With goals switched off, the root-only preview of the pre-production data reset lists three more lines, each with a count of zero. It is a visible change for the root administrator only. Acceptable? | To come with S1b | Goal setting S1b's ledger record |
 
