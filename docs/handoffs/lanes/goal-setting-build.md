@@ -11,6 +11,38 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-20 13:39 UTC: S1c delivered (the S1b audit's two notes, on the lanes lead's ruling of 12:50 UTC)
+
+| Slice | Patch | Base | Commit | Tree of base + patch | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| S1c | `slice-patches/S1c.patch` | S1b recut `fa634f61a214b14c72674a97fa2ea47bc58cac15` | `dcf0b27094a08189d6d8897880aca3e4834a1cb9` | `40b75c892e21e0d24c6a5888fd566041e0b6ce47` | `e86537833ad7200252e21fecaee038fc890c5306eb766ef1f01ce9491d6fb729` |
+
+Server functions: none new, none changed. Product change: one comment, above `UNDO_STEPS` in
+`functions/shared/studentAccountMerge.mjs`. It says the undo steps do not undo the goals' handling at a merge. `UNDO_STEPS` itself is
+unchanged, so no merge record changes. No file under `src/` changes.
+
+New test: `tests/integration/studentDeletion/studentGoalsReset.test.mjs`, in the `test:student-deletion:emulator` suite's
+glob. CI runs it in `.github/workflows/full-platform-suite.yml`, job `firestore-certifications-classes`. What it does:
+- It seeds the three goal collections, a roster row, and configuration that must be kept (a class, a setting, a
+  question-bank item, and the grades connection-test sentinel).
+- A teacher who is not the root administrator is refused, and nothing is deleted.
+- The root administrator's dry run counts exactly what was seeded.
+- The real `resetPreproductionTestData` then empties the three collections, reports the preview's counts as deleted, and
+  keeps the configuration.
+
+Mutation: `studentGoalCheckIns` taken off `PREPRODUCTION_RESET_COLLECTIONS` only (the reset list; the name is also on the
+deletion list, which was left alone). Result: this test alone went red (1 of 47), then restored.
+
+What ran, on `dcf0b270`:
+- `npm run test:platform`: 21,593 tests, 21,590 passed, 0 failed, 3 skipped (existing).
+- `npm run test:student-deletion:emulator`: 47 of 47 (46 plus the new one).
+- `npm run lint`: 0.
+- `npm run ledger:switches`: every hunk boxed. The tool asked for one new box: the comment, (c).
+
+Not run: the other emulator suites (no other file changed), and the browser journeys.
+
+S1b.patch is untouched. Holding: S2 does not start.
+
 ## 2026-12-20 12:50 UTC: S1b audit TAKE
 
 - **Verdict (relayed by the lanes lead):** S1b audit **TAKE** (sha256 `e421e408b58657440869d61637a262e271b02dfe99fc93284695986187c508cf`, tree `cd8ca9a3833ca88cafe98bdb8466557528da79c5`). `S1b.patch` is not to be touched again. The lanes lead is running its own checks.
