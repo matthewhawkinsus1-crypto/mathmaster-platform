@@ -1,0 +1,1786 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 776e6e06..9e9e1113 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ 
+ ## Summary
+ 
+-- **163 collections** in all: **149 belong to a district** and **14 belong to the platform**.
+-- **106 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 103; student work or activity in 32; grades, scores or points in 52; messages or free-text notes in 17.
++- **166 collections** in all: **152 belong to a district** and **14 belong to the platform**.
++- **109 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 106; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
+ - **No platform collection holds a student's personal data.** A test fails if that stops being true.
+ - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
+ 
+@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
+ - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
+ 
+-## A district's collections (149)
++## A district's collections (152)
+ 
+ | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
+ | --- | --- | --- | --- | --- |
+@@ -139,6 +139,9 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentCredentials` | One student's sign-in secret: the PIN hash and salt and whether a reset is required. Record id: student id (uppercased). | ID | PIN hash and salt | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDevicePersistenceReports` | A snapshot from one of a student's devices saying how many answers are still waiting to be sent, by assignment. Record id: studentId__deviceId. | ID | device id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDirectory` | A link from a student's Google sign-in email to their MathMaster account id. Record id: student Google email. | name, ID | student email address | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentGoalCheckIns` | One weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week's tries and right answers on the goal's skill, on their own and with help, as the server counted them; the teacher's acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: derived from the goal id + the week. | ID, work, messages | teacher emails of who may see it; the acknowledging teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentGoalWords` | A student's own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time. Record id: the goal id. | ID, messages | teacher emails of who may see it; the hiding teacher | Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14). |
++| `studentGoals` | One student goal: the class, one TEKS skill, the level it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and the verdict at the end (reached, moved up, not yet). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: random goal id. | ID, work | teacher emails of who may see it; the teacher who suggested or ended it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryHistory` | Weekly snapshots of one student's mastery profile, showing growth over time. Record id: student id. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryProfiles` | One student's mastery level on each skill, derived from their evidence. Record id: student id. | ID, grades | authorised teacher emails (including former teachers) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentPathInterventionAudit` | A log line that a teacher set or cleared a My Math Path recommendation for a student. Record id: random id. | ID | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-10-rules-permissions-sorted.md b/docs/plans/2026-12-10-rules-permissions-sorted.md
+index 6d0a4a7c..76cbf2e6 100644
+--- a/docs/plans/2026-12-10-rules-permissions-sorted.md
++++ b/docs/plans/2026-12-10-rules-permissions-sorted.md
+@@ -48,17 +48,17 @@ The script expands every helper function a condition calls, with its arguments,
+ ## The generated tables
+ 
+ <!-- generated:rules-permissions:start -->
+-Generated by `node scripts/list-rules-permissions.mjs` at commit `0e2ed7cd5`. Do not edit by hand: run the script again.
++Generated by `node scripts/list-rules-permissions.mjs` at commit `35183f2e`. Do not edit by hand: run the script again.
+ 
+ ### Totals
+ 
+ | Kind | Permissions (`allow` statements) |
+ | --- | ---: |
+-| NOBODY | 129 |
++| NOBODY | 132 |
+ | OWNER-TIED | 24 |
+ | ROLE-WIDE | 20 |
+ | MIXED | 84 |
+-| **All** | **257** |
++| **All** | **260** |
+ 
+ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole role, not the administrator alone, may read): 10, of which 6 are on a district's records. Browser query sites naming those collections: 7 in all, 6 on a district's records.
+ 
+@@ -66,289 +66,292 @@ Granting permissions (not `if false`): 128. Role-wide reads or lists (a whole ro
+ 
+ | Line | Path | Operations | Whose | Query sites | Browser files |
+ | ---: | --- | --- | --- | ---: | --- |
+-| 2103 | `/assignments/{assignmentId}` | get | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+-| 2109 | `/assignments/{assignmentId}` | list | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
+-| 2178 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
+-| 2475 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
+-| 2503 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
+-| 2532 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
+-| 2562 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
+-| 2572 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
+-| 2585 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
+-| 2613 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
++| 2123 | `/assignments/{assignmentId}` | get | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2129 | `/assignments/{assignmentId}` | list | district | 5 | `src/App.jsx`<br>`src/app/shell/useAssignmentListeners.js`<br>`src/platform/assignments/studentAssignmentScope.js` |
++| 2198 | `/assignmentKeys/{assignmentId}` | get, list | district | 0 | none found |
++| 2495 | `/settings/{docId}` | get, list | districtSettings | 0 | none found |
++| 2523 | `/platformFlags/{flagId}` | get, list | platform | 0 | none found |
++| 2552 | `/classes/{classId}` | get, list | district | 1 | `src/App.jsx` |
++| 2582 | `/pathQuestionBank/{questionId}` | get, list | platform | 1 | `src/platform/path/pathBankSimulationService.js` |
++| 2592 | `/pathCoverage/{courseId}` | get, list | platform | 0 | none found |
++| 2605 | `/pathReleaseState/{releaseDocId}` | get, list | platform | 0 | none found |
++| 2633 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | district | 0 | none found |
+ 
+ ### Reads and lists open to the platform administrator alone
+ 
+ | Line | Path | Operations | Whose |
+ | ---: | --- | --- | --- |
+-| 1370 | `/classRewardCatalogs/{classId}` | list | district |
+-| 1391 | `/latePassClassPolicies/{classId}` | list | district |
+-| 2150 | `/assignmentOverrideArchives/{archiveId}` | get, list | district |
+-| 2155 | `/platformMigrations/{migrationId}` | get, list | platform |
+-| 2522 | `/platformHealthDaily/{day}` | get, list | platform |
+-| 2593 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
+-| 2601 | `/pathReleaseJobs/{jobId}` | get, list | platform |
+-| 2606 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
++| 1390 | `/classRewardCatalogs/{classId}` | list | district |
++| 1411 | `/latePassClassPolicies/{classId}` | list | district |
++| 2170 | `/assignmentOverrideArchives/{archiveId}` | get, list | district |
++| 2175 | `/platformMigrations/{migrationId}` | get, list | platform |
++| 2542 | `/platformHealthDaily/{day}` | get, list | platform |
++| 2613 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | platform |
++| 2621 | `/pathReleaseJobs/{jobId}` | get, list | platform |
++| 2626 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | platform |
+ 
+ ### Every permission
+ 
+ | # | Line | Path | Operations | Kind | Branches | Whose (inventory) |
+ | ---: | ---: | --- | --- | --- | --- | --- |
+ | 1 | 6 | `/liveChallengeAchievementJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 2 | 986 | `/grades/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 3 | 987 | `/grades/{studentId}` | update | MIXED | admin, owner | district |
+-| 4 | 1001 | `/grades/{studentId}` | create | MIXED | owner, role | district |
+-| 5 | 1010 | `/grades/{studentId}` | delete | NOBODY | nobody | district |
+-| 6 | 1022 | `/grades/{studentId}/responseDetail/{assignmentId}` | get, list | MIXED | admin, owner | district |
+-| 7 | 1023 | `/grades/{studentId}/responseDetail/{assignmentId}` | create, update | MIXED | admin, owner | district |
+-| 8 | 1027 | `/grades/{studentId}/responseDetail/{assignmentId}` | delete | NOBODY | nobody | district |
+-| 9 | 1036 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | get, list | MIXED | admin, owner | district |
+-| 10 | 1037 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | create | OWNER-TIED | owner | district |
+-| 11 | 1038 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | update, delete | NOBODY | nobody | district |
+-| 12 | 1043 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 13 | 1044 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | create, update, delete | NOBODY | nobody | district |
+-| 14 | 1051 | `/grades/{studentId}/supportEvidence/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 15 | 1052 | `/grades/{studentId}/supportEvidence/{eventId}` | create | OWNER-TIED | owner | district |
+-| 16 | 1054 | `/grades/{studentId}/supportEvidence/{eventId}` | update | OWNER-TIED | owner | district |
+-| 17 | 1055 | `/grades/{studentId}/supportEvidence/{eventId}` | delete | NOBODY | nobody | district |
+-| 18 | 1061 | `/grades/{studentId}/supportServiceLog/{entryId}` | get, list | MIXED | admin, owner | district |
+-| 19 | 1062 | `/grades/{studentId}/supportServiceLog/{entryId}` | create | OWNER-TIED | owner | district |
+-| 20 | 1063 | `/grades/{studentId}/supportServiceLog/{entryId}` | update, delete | NOBODY | nobody | district |
+-| 21 | 1070 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | get, list | MIXED | admin, owner | district |
+-| 22 | 1071 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | create | OWNER-TIED | owner | district |
+-| 23 | 1072 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | update, delete | NOBODY | nobody | district |
+-| 24 | 1083 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | get, list | MIXED | admin, owner | district |
+-| 25 | 1084 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
+-| 26 | 1093 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 27 | 1094 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
+-| 28 | 1100 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | get, list | MIXED | admin, owner | district |
+-| 29 | 1101 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | create | OWNER-TIED | owner | district |
+-| 30 | 1102 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | update | OWNER-TIED | owner | district |
+-| 31 | 1103 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | delete | NOBODY | nobody | district |
+-| 32 | 1119 | `/grades/{studentId}/attemptSignals/{signalId}` | get, list | MIXED | admin, owner | district |
+-| 33 | 1120 | `/grades/{studentId}/attemptSignals/{signalId}` | create | OWNER-TIED | owner | district |
+-| 34 | 1121 | `/grades/{studentId}/attemptSignals/{signalId}` | update | OWNER-TIED | owner | district |
+-| 35 | 1122 | `/grades/{studentId}/attemptSignals/{signalId}` | delete | NOBODY | nobody | district |
+-| 36 | 1131 | `/grades/{studentId}/gradeOverrideAudits/{auditId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 37 | 1138 | `/grades/{studentId}/responseInspectionEvidence/{evidenceId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 38 | 1142 | `/grades/{studentId}/scratchpads/{scratchpadId}` | get, list | MIXED | admin, owner | district |
+-| 39 | 1143 | `/grades/{studentId}/scratchpads/{scratchpadId}` | create, update | MIXED | admin, owner | district |
+-| 40 | 1144 | `/grades/{studentId}/scratchpads/{scratchpadId}` | delete | MIXED | admin, owner | district |
+-| 41 | 1157 | `/grades/{studentId}/evidenceEvents/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 42 | 1158 | `/grades/{studentId}/evidenceEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
+-| 43 | 1169 | `/grades/{studentId}/misconceptionEvidence/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 44 | 1183 | `/studentSupportEvents/{eventId}` | get, list | MIXED | admin, owner | district |
+-| 45 | 1184 | `/studentSupportEvents/{eventId}` | create | MIXED | admin, owner | district |
+-| 46 | 1208 | `/studentSupportEvents/{eventId}` | update, delete | NOBODY | nobody | district |
+-| 47 | 1215 | `/parentContactLogs/{contactId}` | get, list | MIXED | admin, owner | district |
+-| 48 | 1216 | `/parentContactLogs/{contactId}` | create | MIXED | admin, owner | district |
+-| 49 | 1238 | `/parentContactLogs/{contactId}` | update, delete | NOBODY | nobody | district |
+-| 50 | 1246 | `/studentPathInterventions/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 51 | 1247 | `/studentPathInterventions/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 52 | 1259 | `/studentCcmrPlans/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 53 | 1260 | `/studentCcmrPlans/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 54 | 1267 | `/studentSessionSummaries/{summaryId}` | get, list | MIXED | admin, owner | district |
+-| 55 | 1268 | `/studentSessionSummaries/{summaryId}` | create, update, delete | NOBODY | nobody | district |
+-| 56 | 1296 | `/classPointAccounts/{accountId}` | get, list | MIXED | admin, owner | district |
+-| 57 | 1300 | `/classPointAccounts/{accountId}` | create, update, delete | NOBODY | nobody | district |
+-| 58 | 1304 | `/classPointTransactions/{transactionId}` | get, list | MIXED | admin, owner | district |
+-| 59 | 1305 | `/classPointTransactions/{transactionId}` | create, update, delete | NOBODY | nobody | district |
+-| 60 | 1313 | `/classPointIdempotencyKeys/{idempotencyKey}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 61 | 1325 | `/classPointRewardRedemptions/{redemptionId}` | get, list | MIXED | admin, owner | district |
+-| 62 | 1329 | `/classPointRewardRedemptions/{redemptionId}` | create, update, delete | NOBODY | nobody | district |
+-| 63 | 1339 | `/rewardGrants/{grantId}` | get, list | MIXED | admin, owner | district |
+-| 64 | 1340 | `/rewardGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
+-| 65 | 1369 | `/classRewardCatalogs/{classId}` | get | MIXED | admin, owner | district |
+-| 66 | 1370 | `/classRewardCatalogs/{classId}` | list | ROLE-WIDE | admin | district |
+-| 67 | 1371 | `/classRewardCatalogs/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 68 | 1382 | `/latePassUses/{useId}` | get, list | MIXED | admin, owner | district |
+-| 69 | 1383 | `/latePassUses/{useId}` | create, update, delete | NOBODY | nobody | district |
+-| 70 | 1390 | `/latePassClassPolicies/{classId}` | get | MIXED | admin, owner | district |
+-| 71 | 1391 | `/latePassClassPolicies/{classId}` | list | ROLE-WIDE | admin | district |
+-| 72 | 1392 | `/latePassClassPolicies/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 73 | 1400 | `/classRewardRequests/{requestDocId}` | get, list | MIXED | admin, owner | district |
+-| 74 | 1404 | `/classRewardRequests/{requestDocId}` | create, update, delete | NOBODY | nobody | district |
+-| 75 | 1413 | `/presence/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 76 | 1417 | `/presence/{studentId}` | create, update | OWNER-TIED | owner | district |
+-| 77 | 1422 | `/presence/{studentId}` | delete | OWNER-TIED | owner | district |
+-| 78 | 1434 | `/helpAcknowledgements/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 79 | 1435 | `/helpAcknowledgements/{studentId}` | create, update | OWNER-TIED | owner | district |
+-| 80 | 1450 | `/helpAcknowledgements/{studentId}` | delete | NOBODY | nobody | district |
+-| 81 | 1554 | `/askTeacherQuestions/{questionId}` | get, list | MIXED | admin, owner | district |
+-| 82 | 1557 | `/askTeacherQuestions/{questionId}` | create | OWNER-TIED | owner | district |
+-| 83 | 1558 | `/askTeacherQuestions/{questionId}` | update | OWNER-TIED | owner | district |
+-| 84 | 1593 | `/askTeacherQuestions/{questionId}` | delete | NOBODY | nobody | district |
+-| 85 | 1603 | `/walkthroughSessions/{sessionId}` | get | MIXED | absent-record, admin, owner | district |
+-| 86 | 1607 | `/walkthroughSessions/{sessionId}` | list | MIXED | admin, owner | district |
+-| 87 | 1608 | `/walkthroughSessions/{sessionId}` | create | MIXED | admin, owner | district |
+-| 88 | 1616 | `/walkthroughSessions/{sessionId}` | update | MIXED | admin, owner | district |
+-| 89 | 1626 | `/walkthroughSessions/{sessionId}` | delete | MIXED | admin, owner | district |
+-| 90 | 1659 | `/liveSpotlightRequests/{requestId}` | create | MIXED | admin, owner | district |
+-| 91 | 1672 | `/liveSpotlightRequests/{requestId}` | get, list | MIXED | admin, owner | district |
+-| 92 | 1677 | `/liveSpotlightRequests/{requestId}` | update | MIXED | admin, owner | district |
+-| 93 | 1699 | `/liveSpotlightRequests/{requestId}` | delete | NOBODY | nobody | district |
+-| 94 | 1703 | `/liveSpotlightFrames/{requestId}` | get, list | MIXED | admin, owner | district |
+-| 95 | 1709 | `/liveSpotlightFrames/{requestId}` | create, update | OWNER-TIED | owner | district |
+-| 96 | 1734 | `/liveSpotlightFrames/{requestId}` | delete | MIXED | admin, owner | district |
+-| 97 | 1747 | `/liveChallengeInvites/{studentId}` | get, list | OWNER-TIED | owner | district |
+-| 98 | 1748 | `/liveChallengeInvites/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 99 | 1752 | `/liveChallengeRooms/{roomId}` | get, list | MIXED | admin, owner | district |
+-| 100 | 1757 | `/liveChallengeRooms/{roomId}` | create, update, delete | NOBODY | nobody | district |
+-| 101 | 1774 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | get, list | MIXED | admin, owner | district |
+-| 102 | 1780 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | create, update, delete | NOBODY | nobody | district |
+-| 103 | 1787 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | get, list | MIXED | admin, owner | district |
+-| 104 | 1792 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | create, update, delete | NOBODY | nobody | district |
+-| 105 | 1800 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
+-| 106 | 1805 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
+-| 107 | 1812 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
+-| 108 | 1814 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
+-| 109 | 1822 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | get | MIXED | admin, owner | district |
+-| 110 | 1825 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | list | MIXED | admin, owner | district |
+-| 111 | 1827 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 112 | 1835 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | get, list | MIXED | admin, owner | district |
+-| 113 | 1840 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
+-| 114 | 1846 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | get, list | MIXED | admin, owner | district |
+-| 115 | 1848 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | create, update, delete | NOBODY | nobody | district |
+-| 116 | 1855 | `/liveChallengeTeacherActive/{teacherEmail}` | get, list | MIXED | admin, owner | district |
+-| 117 | 1856 | `/liveChallengeTeacherActive/{teacherEmail}` | create, update, delete | NOBODY | nobody | district |
+-| 118 | 1868 | `/liveChallengeReports/{roomId}` | get, list | MIXED | absent-record, admin, owner | district |
+-| 119 | 1870 | `/liveChallengeReports/{roomId}` | create, update, delete | NOBODY | nobody | district |
+-| 120 | 1880 | `/liveChallengeClassMemory/{memoryId}` | get, list | MIXED | absent-record, admin, owner | district |
+-| 121 | 1882 | `/liveChallengeClassMemory/{memoryId}` | create, update, delete | NOBODY | nobody | district |
+-| 122 | 1891 | `/liveChallengeDryRuns/{dryRunId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 123 | 1899 | `/liveChallengeMatchResults/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 124 | 1905 | `/liveChallengePrivate/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 125 | 1908 | `/liveChallengePrivate/{roomId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 126 | 1918 | `/pathHistory/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 127 | 1919 | `/pathHistory/{studentId}` | create, update | MIXED | admin, owner | district |
+-| 128 | 1920 | `/pathHistory/{studentId}` | delete | MIXED | admin, owner | district |
+-| 129 | 2103 | `/assignments/{assignmentId}` | get | MIXED | absent-record, admin, owner, role | district |
+-| 130 | 2109 | `/assignments/{assignmentId}` | list | MIXED | owner, role | district |
+-| 131 | 2112 | `/assignments/{assignmentId}` | create | ROLE-WIDE | role | district |
+-| 132 | 2115 | `/assignments/{assignmentId}` | delete | ROLE-WIDE | admin | district |
+-| 133 | 2116 | `/assignments/{assignmentId}` | update | ROLE-WIDE | admin, role | district |
+-| 134 | 2142 | `/studentAssignmentOverrides/{overrideId}` | get, list | MIXED | admin, owner | district |
+-| 135 | 2143 | `/studentAssignmentOverrides/{overrideId}` | create, update, delete | NOBODY | nobody | district |
+-| 136 | 2150 | `/assignmentOverrideArchives/{archiveId}` | get, list | ROLE-WIDE | admin | district |
+-| 137 | 2151 | `/assignmentOverrideArchives/{archiveId}` | create, update, delete | NOBODY | nobody | district |
+-| 138 | 2155 | `/platformMigrations/{migrationId}` | get, list | ROLE-WIDE | admin | platform |
+-| 139 | 2156 | `/platformMigrations/{migrationId}` | create, update, delete | NOBODY | nobody | platform |
+-| 140 | 2178 | `/assignmentKeys/{assignmentId}` | get, list | ROLE-WIDE | admin, role | district |
+-| 141 | 2179 | `/assignmentKeys/{assignmentId}` | create, update, delete | NOBODY | nobody | district |
+-| 142 | 2218 | `/studentResponseCheckpoints/{checkpointId}` | get, list | MIXED | admin, owner | district |
+-| 143 | 2219 | `/studentResponseCheckpoints/{checkpointId}` | create | OWNER-TIED | owner | district |
+-| 144 | 2237 | `/studentResponseCheckpoints/{checkpointId}` | update | OWNER-TIED | owner | district |
+-| 145 | 2251 | `/studentResponseCheckpoints/{checkpointId}` | delete | NOBODY | nobody | district |
+-| 146 | 2294 | `/studentAnswerHistory/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 147 | 2302 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
+-| 148 | 2306 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
+-| 149 | 2316 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
+-| 150 | 2325 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
+-| 151 | 2345 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
+-| 152 | 2346 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
+-| 153 | 2363 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
+-| 154 | 2364 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
+-| 155 | 2388 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
+-| 156 | 2389 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
+-| 157 | 2397 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
+-| 158 | 2401 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
+-| 159 | 2405 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
+-| 160 | 2418 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
+-| 161 | 2423 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
+-| 162 | 2427 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
+-| 163 | 2433 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
+-| 164 | 2445 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
+-| 165 | 2450 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
+-| 166 | 2454 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
+-| 167 | 2475 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
+-| 168 | 2476 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
+-| 169 | 2489 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
+-| 170 | 2490 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
+-| 171 | 2491 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
+-| 172 | 2496 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
+-| 173 | 2503 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
+-| 174 | 2504 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
+-| 175 | 2522 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
+-| 176 | 2523 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
+-| 177 | 2525 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
+-| 178 | 2532 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
+-| 179 | 2533 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
+-| 180 | 2545 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
+-| 181 | 2551 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
+-| 182 | 2562 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
+-| 183 | 2563 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
+-| 184 | 2572 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
+-| 185 | 2573 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
+-| 186 | 2585 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
+-| 187 | 2586 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
+-| 188 | 2593 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
+-| 189 | 2594 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
+-| 190 | 2601 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
+-| 191 | 2602 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
+-| 192 | 2606 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
+-| 193 | 2607 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
+-| 194 | 2613 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
+-| 195 | 2624 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 196 | 2640 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 197 | 2641 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 198 | 2648 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 199 | 2649 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 200 | 2657 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
+-| 201 | 2658 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
+-| 202 | 2667 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 203 | 2668 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 204 | 2669 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 205 | 2677 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 206 | 2678 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 207 | 2679 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 208 | 2682 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 209 | 2685 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 210 | 2689 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 211 | 2690 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 212 | 2698 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
+-| 213 | 2701 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
+-| 214 | 2709 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
+-| 215 | 2720 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
+-| 216 | 2725 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 217 | 2726 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 218 | 2727 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 219 | 2728 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 220 | 2729 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 221 | 2733 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 222 | 2734 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 223 | 2735 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 224 | 2736 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 225 | 2737 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 226 | 2738 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 227 | 2743 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 228 | 2744 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 229 | 2753 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 230 | 2754 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 231 | 2755 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
+-| 232 | 2765 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 233 | 2773 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 234 | 2777 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 235 | 2778 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 236 | 2779 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 237 | 2780 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 238 | 2781 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 239 | 2782 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 240 | 2783 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 241 | 2784 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 242 | 2785 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 243 | 2786 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 244 | 2787 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 245 | 2788 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 246 | 2789 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 247 | 2792 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 248 | 2799 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 249 | 2800 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 250 | 2805 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 251 | 2808 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 252 | 2809 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 253 | 2814 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 254 | 2815 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 255 | 2819 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 256 | 2820 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
+-| 257 | 2823 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
++| 2 | 990 | `/grades/{studentId}` | get, list | MIXED | admin, owner | district |
++| 3 | 991 | `/grades/{studentId}` | update | MIXED | admin, owner | district |
++| 4 | 1006 | `/grades/{studentId}` | create | MIXED | owner, role | district |
++| 5 | 1015 | `/grades/{studentId}` | delete | NOBODY | nobody | district |
++| 6 | 1027 | `/grades/{studentId}/responseDetail/{assignmentId}` | get, list | MIXED | admin, owner | district |
++| 7 | 1028 | `/grades/{studentId}/responseDetail/{assignmentId}` | create, update | MIXED | admin, owner | district |
++| 8 | 1032 | `/grades/{studentId}/responseDetail/{assignmentId}` | delete | NOBODY | nobody | district |
++| 9 | 1041 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | get, list | MIXED | admin, owner | district |
++| 10 | 1042 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | create | OWNER-TIED | owner | district |
++| 11 | 1043 | `/grades/{studentId}/supportProfileRevisions/{revisionId}` | update, delete | NOBODY | nobody | district |
++| 12 | 1048 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | get, list | MIXED | admin, owner | district |
++| 13 | 1049 | `/grades/{studentId}/accommodationAdjustments/{eventId}` | create, update, delete | NOBODY | nobody | district |
++| 14 | 1056 | `/grades/{studentId}/supportEvidence/{eventId}` | get, list | MIXED | admin, owner | district |
++| 15 | 1057 | `/grades/{studentId}/supportEvidence/{eventId}` | create | OWNER-TIED | owner | district |
++| 16 | 1059 | `/grades/{studentId}/supportEvidence/{eventId}` | update | OWNER-TIED | owner | district |
++| 17 | 1060 | `/grades/{studentId}/supportEvidence/{eventId}` | delete | NOBODY | nobody | district |
++| 18 | 1066 | `/grades/{studentId}/supportServiceLog/{entryId}` | get, list | MIXED | admin, owner | district |
++| 19 | 1067 | `/grades/{studentId}/supportServiceLog/{entryId}` | create | OWNER-TIED | owner | district |
++| 20 | 1068 | `/grades/{studentId}/supportServiceLog/{entryId}` | update, delete | NOBODY | nobody | district |
++| 21 | 1075 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | get, list | MIXED | admin, owner | district |
++| 22 | 1076 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | create | OWNER-TIED | owner | district |
++| 23 | 1077 | `/grades/{studentId}/sisGradebookSnapshots/{snapshotId}` | update, delete | NOBODY | nobody | district |
++| 24 | 1088 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | get, list | MIXED | admin, owner | district |
++| 25 | 1089 | `/grades/{studentId}/attendanceExtensionGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
++| 26 | 1098 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | get, list | MIXED | admin, owner | district |
++| 27 | 1099 | `/grades/{studentId}/assignmentOverrideEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
++| 28 | 1105 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | get, list | MIXED | admin, owner | district |
++| 29 | 1106 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | create | OWNER-TIED | owner | district |
++| 30 | 1107 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | update | OWNER-TIED | owner | district |
++| 31 | 1108 | `/grades/{studentId}/engagementMinutes/{ledgerId}` | delete | NOBODY | nobody | district |
++| 32 | 1124 | `/grades/{studentId}/attemptSignals/{signalId}` | get, list | MIXED | admin, owner | district |
++| 33 | 1125 | `/grades/{studentId}/attemptSignals/{signalId}` | create | OWNER-TIED | owner | district |
++| 34 | 1126 | `/grades/{studentId}/attemptSignals/{signalId}` | update | OWNER-TIED | owner | district |
++| 35 | 1127 | `/grades/{studentId}/attemptSignals/{signalId}` | delete | NOBODY | nobody | district |
++| 36 | 1136 | `/grades/{studentId}/gradeOverrideAudits/{auditId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 37 | 1143 | `/grades/{studentId}/responseInspectionEvidence/{evidenceId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 38 | 1147 | `/grades/{studentId}/scratchpads/{scratchpadId}` | get, list | MIXED | admin, owner | district |
++| 39 | 1148 | `/grades/{studentId}/scratchpads/{scratchpadId}` | create, update | MIXED | admin, owner | district |
++| 40 | 1149 | `/grades/{studentId}/scratchpads/{scratchpadId}` | delete | MIXED | admin, owner | district |
++| 41 | 1162 | `/grades/{studentId}/evidenceEvents/{eventId}` | get, list | MIXED | admin, owner | district |
++| 42 | 1163 | `/grades/{studentId}/evidenceEvents/{eventId}` | create, update, delete | NOBODY | nobody | district |
++| 43 | 1174 | `/grades/{studentId}/misconceptionEvidence/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 44 | 1188 | `/studentSupportEvents/{eventId}` | get, list | MIXED | admin, owner | district |
++| 45 | 1189 | `/studentSupportEvents/{eventId}` | create | MIXED | admin, owner | district |
++| 46 | 1213 | `/studentSupportEvents/{eventId}` | update, delete | NOBODY | nobody | district |
++| 47 | 1220 | `/parentContactLogs/{contactId}` | get, list | MIXED | admin, owner | district |
++| 48 | 1221 | `/parentContactLogs/{contactId}` | create | MIXED | admin, owner | district |
++| 49 | 1243 | `/parentContactLogs/{contactId}` | update, delete | NOBODY | nobody | district |
++| 50 | 1251 | `/studentPathInterventions/{studentId}` | get, list | MIXED | admin, owner | district |
++| 51 | 1252 | `/studentPathInterventions/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 52 | 1264 | `/studentCcmrPlans/{studentId}` | get, list | MIXED | admin, owner | district |
++| 53 | 1265 | `/studentCcmrPlans/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 54 | 1277 | `/studentGoals/{goalId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 55 | 1278 | `/studentGoalCheckIns/{checkInId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 56 | 1281 | `/studentGoalWords/{goalId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 57 | 1287 | `/studentSessionSummaries/{summaryId}` | get, list | MIXED | admin, owner | district |
++| 58 | 1288 | `/studentSessionSummaries/{summaryId}` | create, update, delete | NOBODY | nobody | district |
++| 59 | 1316 | `/classPointAccounts/{accountId}` | get, list | MIXED | admin, owner | district |
++| 60 | 1320 | `/classPointAccounts/{accountId}` | create, update, delete | NOBODY | nobody | district |
++| 61 | 1324 | `/classPointTransactions/{transactionId}` | get, list | MIXED | admin, owner | district |
++| 62 | 1325 | `/classPointTransactions/{transactionId}` | create, update, delete | NOBODY | nobody | district |
++| 63 | 1333 | `/classPointIdempotencyKeys/{idempotencyKey}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 64 | 1345 | `/classPointRewardRedemptions/{redemptionId}` | get, list | MIXED | admin, owner | district |
++| 65 | 1349 | `/classPointRewardRedemptions/{redemptionId}` | create, update, delete | NOBODY | nobody | district |
++| 66 | 1359 | `/rewardGrants/{grantId}` | get, list | MIXED | admin, owner | district |
++| 67 | 1360 | `/rewardGrants/{grantId}` | create, update, delete | NOBODY | nobody | district |
++| 68 | 1389 | `/classRewardCatalogs/{classId}` | get | MIXED | admin, owner | district |
++| 69 | 1390 | `/classRewardCatalogs/{classId}` | list | ROLE-WIDE | admin | district |
++| 70 | 1391 | `/classRewardCatalogs/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 71 | 1402 | `/latePassUses/{useId}` | get, list | MIXED | admin, owner | district |
++| 72 | 1403 | `/latePassUses/{useId}` | create, update, delete | NOBODY | nobody | district |
++| 73 | 1410 | `/latePassClassPolicies/{classId}` | get | MIXED | admin, owner | district |
++| 74 | 1411 | `/latePassClassPolicies/{classId}` | list | ROLE-WIDE | admin | district |
++| 75 | 1412 | `/latePassClassPolicies/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 76 | 1420 | `/classRewardRequests/{requestDocId}` | get, list | MIXED | admin, owner | district |
++| 77 | 1424 | `/classRewardRequests/{requestDocId}` | create, update, delete | NOBODY | nobody | district |
++| 78 | 1433 | `/presence/{studentId}` | get, list | MIXED | admin, owner | district |
++| 79 | 1437 | `/presence/{studentId}` | create, update | OWNER-TIED | owner | district |
++| 80 | 1442 | `/presence/{studentId}` | delete | OWNER-TIED | owner | district |
++| 81 | 1454 | `/helpAcknowledgements/{studentId}` | get, list | MIXED | admin, owner | district |
++| 82 | 1455 | `/helpAcknowledgements/{studentId}` | create, update | OWNER-TIED | owner | district |
++| 83 | 1470 | `/helpAcknowledgements/{studentId}` | delete | NOBODY | nobody | district |
++| 84 | 1574 | `/askTeacherQuestions/{questionId}` | get, list | MIXED | admin, owner | district |
++| 85 | 1577 | `/askTeacherQuestions/{questionId}` | create | OWNER-TIED | owner | district |
++| 86 | 1578 | `/askTeacherQuestions/{questionId}` | update | OWNER-TIED | owner | district |
++| 87 | 1613 | `/askTeacherQuestions/{questionId}` | delete | NOBODY | nobody | district |
++| 88 | 1623 | `/walkthroughSessions/{sessionId}` | get | MIXED | absent-record, admin, owner | district |
++| 89 | 1627 | `/walkthroughSessions/{sessionId}` | list | MIXED | admin, owner | district |
++| 90 | 1628 | `/walkthroughSessions/{sessionId}` | create | MIXED | admin, owner | district |
++| 91 | 1636 | `/walkthroughSessions/{sessionId}` | update | MIXED | admin, owner | district |
++| 92 | 1646 | `/walkthroughSessions/{sessionId}` | delete | MIXED | admin, owner | district |
++| 93 | 1679 | `/liveSpotlightRequests/{requestId}` | create | MIXED | admin, owner | district |
++| 94 | 1692 | `/liveSpotlightRequests/{requestId}` | get, list | MIXED | admin, owner | district |
++| 95 | 1697 | `/liveSpotlightRequests/{requestId}` | update | MIXED | admin, owner | district |
++| 96 | 1719 | `/liveSpotlightRequests/{requestId}` | delete | NOBODY | nobody | district |
++| 97 | 1723 | `/liveSpotlightFrames/{requestId}` | get, list | MIXED | admin, owner | district |
++| 98 | 1729 | `/liveSpotlightFrames/{requestId}` | create, update | OWNER-TIED | owner | district |
++| 99 | 1754 | `/liveSpotlightFrames/{requestId}` | delete | MIXED | admin, owner | district |
++| 100 | 1767 | `/liveChallengeInvites/{studentId}` | get, list | OWNER-TIED | owner | district |
++| 101 | 1768 | `/liveChallengeInvites/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 102 | 1772 | `/liveChallengeRooms/{roomId}` | get, list | MIXED | admin, owner | district |
++| 103 | 1777 | `/liveChallengeRooms/{roomId}` | create, update, delete | NOBODY | nobody | district |
++| 104 | 1794 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | get, list | MIXED | admin, owner | district |
++| 105 | 1800 | `/liveChallengeRooms/{roomId}/players/{playerKey}` | create, update, delete | NOBODY | nobody | district |
++| 106 | 1807 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | get, list | MIXED | admin, owner | district |
++| 107 | 1812 | `/liveChallengeRooms/{roomId}/standings/{snapshotId}` | create, update, delete | NOBODY | nobody | district |
++| 108 | 1820 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
++| 109 | 1825 | `/liveChallengeRooms/{roomId}/rounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
++| 110 | 1832 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | get, list | MIXED | admin, owner | district |
++| 111 | 1834 | `/liveChallengeRooms/{roomId}/hostRounds/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
++| 112 | 1842 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | get | MIXED | admin, owner | district |
++| 113 | 1845 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | list | MIXED | admin, owner | district |
++| 114 | 1847 | `/liveChallengeRooms/{roomId}/playerSummaries/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 115 | 1855 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | get, list | MIXED | admin, owner | district |
++| 116 | 1860 | `/liveChallengeRooms/{roomId}/solutions/{roundIndex}` | create, update, delete | NOBODY | nobody | district |
++| 117 | 1866 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | get, list | MIXED | admin, owner | district |
++| 118 | 1868 | `/liveChallengeRooms/{roomId}/diagnostics/{playerKey}` | create, update, delete | NOBODY | nobody | district |
++| 119 | 1875 | `/liveChallengeTeacherActive/{teacherEmail}` | get, list | MIXED | admin, owner | district |
++| 120 | 1876 | `/liveChallengeTeacherActive/{teacherEmail}` | create, update, delete | NOBODY | nobody | district |
++| 121 | 1888 | `/liveChallengeReports/{roomId}` | get, list | MIXED | absent-record, admin, owner | district |
++| 122 | 1890 | `/liveChallengeReports/{roomId}` | create, update, delete | NOBODY | nobody | district |
++| 123 | 1900 | `/liveChallengeClassMemory/{memoryId}` | get, list | MIXED | absent-record, admin, owner | district |
++| 124 | 1902 | `/liveChallengeClassMemory/{memoryId}` | create, update, delete | NOBODY | nobody | district |
++| 125 | 1911 | `/liveChallengeDryRuns/{dryRunId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 126 | 1919 | `/liveChallengeMatchResults/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 127 | 1925 | `/liveChallengePrivate/{roomId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 128 | 1928 | `/liveChallengePrivate/{roomId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 129 | 1938 | `/pathHistory/{studentId}` | get, list | MIXED | admin, owner | district |
++| 130 | 1939 | `/pathHistory/{studentId}` | create, update | MIXED | admin, owner | district |
++| 131 | 1940 | `/pathHistory/{studentId}` | delete | MIXED | admin, owner | district |
++| 132 | 2123 | `/assignments/{assignmentId}` | get | MIXED | absent-record, admin, owner, role | district |
++| 133 | 2129 | `/assignments/{assignmentId}` | list | MIXED | owner, role | district |
++| 134 | 2132 | `/assignments/{assignmentId}` | create | ROLE-WIDE | role | district |
++| 135 | 2135 | `/assignments/{assignmentId}` | delete | ROLE-WIDE | admin | district |
++| 136 | 2136 | `/assignments/{assignmentId}` | update | ROLE-WIDE | admin, role | district |
++| 137 | 2162 | `/studentAssignmentOverrides/{overrideId}` | get, list | MIXED | admin, owner | district |
++| 138 | 2163 | `/studentAssignmentOverrides/{overrideId}` | create, update, delete | NOBODY | nobody | district |
++| 139 | 2170 | `/assignmentOverrideArchives/{archiveId}` | get, list | ROLE-WIDE | admin | district |
++| 140 | 2171 | `/assignmentOverrideArchives/{archiveId}` | create, update, delete | NOBODY | nobody | district |
++| 141 | 2175 | `/platformMigrations/{migrationId}` | get, list | ROLE-WIDE | admin | platform |
++| 142 | 2176 | `/platformMigrations/{migrationId}` | create, update, delete | NOBODY | nobody | platform |
++| 143 | 2198 | `/assignmentKeys/{assignmentId}` | get, list | ROLE-WIDE | admin, role | district |
++| 144 | 2199 | `/assignmentKeys/{assignmentId}` | create, update, delete | NOBODY | nobody | district |
++| 145 | 2238 | `/studentResponseCheckpoints/{checkpointId}` | get, list | MIXED | admin, owner | district |
++| 146 | 2239 | `/studentResponseCheckpoints/{checkpointId}` | create | OWNER-TIED | owner | district |
++| 147 | 2257 | `/studentResponseCheckpoints/{checkpointId}` | update | OWNER-TIED | owner | district |
++| 148 | 2271 | `/studentResponseCheckpoints/{checkpointId}` | delete | NOBODY | nobody | district |
++| 149 | 2314 | `/studentAnswerHistory/{recordId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 150 | 2322 | `/studentWorkspaceDrafts/{draftId}` | get, list | MIXED | admin, owner | district |
++| 151 | 2326 | `/studentWorkspaceDrafts/{draftId}` | create | OWNER-TIED | owner | district |
++| 152 | 2336 | `/studentWorkspaceDrafts/{draftId}` | update | OWNER-TIED | owner | district |
++| 153 | 2345 | `/studentWorkspaceDrafts/{draftId}` | delete | NOBODY | nobody | district |
++| 154 | 2365 | `/studentSubmissionReceipts/{receiptId}` | get, list | MIXED | admin, owner | district |
++| 155 | 2366 | `/studentSubmissionReceipts/{receiptId}` | create, update, delete | NOBODY | nobody | district |
++| 156 | 2383 | `/studentDevicePersistenceReports/{reportId}` | get, list | MIXED | admin, owner | district |
++| 157 | 2384 | `/studentDevicePersistenceReports/{reportId}` | create, update, delete | NOBODY | nobody | district |
++| 158 | 2408 | `/studentPersistenceResolutions/{resolutionId}` | get, list | MIXED | admin, owner | district |
++| 159 | 2409 | `/studentPersistenceResolutions/{resolutionId}` | create, update, delete | NOBODY | nobody | district |
++| 160 | 2417 | `/assignmentAuthoringDrafts/{draftId}` | create | MIXED | admin, owner | district |
++| 161 | 2421 | `/assignmentAuthoringDrafts/{draftId}` | get, list, delete | MIXED | admin, owner | district |
++| 162 | 2425 | `/assignmentAuthoringDrafts/{draftId}` | update | MIXED | admin, owner | district |
++| 163 | 2438 | `/assignmentQuestionReviews/{reviewId}` | create | MIXED | admin, owner | district |
++| 164 | 2443 | `/assignmentQuestionReviews/{reviewId}` | get, list | MIXED | admin, owner | district |
++| 165 | 2447 | `/assignmentQuestionReviews/{reviewId}` | update | MIXED | admin, owner | district |
++| 166 | 2453 | `/assignmentQuestionReviews/{reviewId}` | delete | MIXED | admin, owner | district |
++| 167 | 2465 | `/assignmentReviewScreenshots/{screenshotId}` | create | MIXED | admin, owner | district |
++| 168 | 2470 | `/assignmentReviewScreenshots/{screenshotId}` | get, list, delete | MIXED | admin, owner | district |
++| 169 | 2474 | `/assignmentReviewScreenshots/{screenshotId}` | update | MIXED | admin, owner | district |
++| 170 | 2495 | `/settings/{docId}` | get, list | ROLE-WIDE | role | districtSettings |
++| 171 | 2496 | `/settings/{docId}` | create, update, delete | ROLE-WIDE | admin, role | districtSettings |
++| 172 | 2509 | `/teacherPreferences/{teacherUid}` | get | OWNER-TIED | owner | district |
++| 173 | 2510 | `/teacherPreferences/{teacherUid}` | list | NOBODY | nobody | district |
++| 174 | 2511 | `/teacherPreferences/{teacherUid}` | create, update | OWNER-TIED | owner | district |
++| 175 | 2516 | `/teacherPreferences/{teacherUid}` | delete | NOBODY | nobody | district |
++| 176 | 2523 | `/platformFlags/{flagId}` | get, list | ROLE-WIDE | role | platform |
++| 177 | 2524 | `/platformFlags/{flagId}` | create, update, delete | NOBODY | nobody | platform |
++| 178 | 2542 | `/platformHealthDaily/{day}` | get, list | ROLE-WIDE | admin | platform |
++| 179 | 2543 | `/platformHealthDaily/{day}` | create, update, delete | NOBODY | nobody | platform |
++| 180 | 2545 | `/platformHealthReporters/{reporterId}` | get, list, create, update, delete | NOBODY | nobody | platform |
++| 181 | 2552 | `/classes/{classId}` | get, list | ROLE-WIDE | role | district |
++| 182 | 2553 | `/classes/{classId}` | create, update, delete | NOBODY | nobody | district |
++| 183 | 2565 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | get, list | MIXED | admin, owner | district |
++| 184 | 2571 | `/classes/{classId}/classPointAnnouncements/{announcementId}` | create, update, delete | NOBODY | nobody | district |
++| 185 | 2582 | `/pathQuestionBank/{questionId}` | get, list | ROLE-WIDE | role | platform |
++| 186 | 2583 | `/pathQuestionBank/{questionId}` | create, update, delete | NOBODY | nobody | platform |
++| 187 | 2592 | `/pathCoverage/{courseId}` | get, list | ROLE-WIDE | role | platform |
++| 188 | 2593 | `/pathCoverage/{courseId}` | create, update, delete | NOBODY | nobody | platform |
++| 189 | 2605 | `/pathReleaseState/{releaseDocId}` | get, list | ROLE-WIDE | role | platform |
++| 190 | 2606 | `/pathReleaseState/{releaseDocId}` | create, update, delete | NOBODY | nobody | platform |
++| 191 | 2613 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | get, list | ROLE-WIDE | admin | platform |
++| 192 | 2614 | `/pathReleaseState/{releaseDocId}/documentIndex/{shardId}` | create, update, delete | NOBODY | nobody | platform |
++| 193 | 2621 | `/pathReleaseJobs/{jobId}` | get, list | ROLE-WIDE | admin | platform |
++| 194 | 2622 | `/pathReleaseJobs/{jobId}` | create, update, delete | NOBODY | nobody | platform |
++| 195 | 2626 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | get, list | ROLE-WIDE | admin | platform |
++| 196 | 2627 | `/pathReleaseJobs/{jobId}/chunks/{chunkId}` | create, update, delete | NOBODY | nobody | platform |
++| 197 | 2633 | `/modelingLabDefinitions/{labId}` | get, list, create, update, delete | ROLE-WIDE | role | district |
++| 198 | 2644 | `/examQuestionBank/{questionId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 199 | 2660 | `/studentMasteryProfiles/{studentId}` | get, list | MIXED | admin, owner | district |
++| 200 | 2661 | `/studentMasteryProfiles/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 201 | 2668 | `/studentMasteryHistory/{studentId}` | get, list | MIXED | admin, owner | district |
++| 202 | 2669 | `/studentMasteryHistory/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 203 | 2677 | `/studentRetentionSchedules/{studentId}` | get, list | MIXED | admin, owner | district |
++| 204 | 2678 | `/studentRetentionSchedules/{studentId}` | create, update, delete | NOBODY | nobody | district |
++| 205 | 2687 | `/teamsSyncClasses/{classId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 206 | 2688 | `/teamsSyncTargets/{targetId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 207 | 2689 | `/teamsSyncLedger/{entryId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 208 | 2697 | `/disciplineIncidents/{incidentId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 209 | 2698 | `/disciplineSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 210 | 2699 | `/disciplineStatus/{statusId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 211 | 2702 | `/familyMessages/{messageId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 212 | 2705 | `/familyOutreachSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 213 | 2709 | `/teamsNoticeJobs/{jobId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 214 | 2710 | `/teamsNoticeSettings/{teacherEmail}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 215 | 2718 | `/gradeTransferSnapshots/{transferId}` | get, list | MIXED | admin, owner | district |
++| 216 | 2721 | `/gradeTransferSnapshots/{transferId}` | create | OWNER-TIED | owner | district |
++| 217 | 2729 | `/gradeTransferSnapshots/{transferId}` | update | OWNER-TIED | owner | district |
++| 218 | 2740 | `/gradeTransferSnapshots/{transferId}` | delete | NOBODY | nobody | district |
++| 219 | 2745 | `/teacherIntegrations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 220 | 2746 | `/oauthStates/{stateId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 221 | 2747 | `/classroomLinks/{publicationId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 222 | 2748 | `/classroomRosterLinks/{rosterLinkId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 223 | 2749 | `/classroomGradeSyncs/{syncId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 224 | 2753 | `/classroomReconcileRuns/{runDocId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 225 | 2754 | `/studentCredentials/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 226 | 2755 | `/studentAliases/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 227 | 2756 | `/studentDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 228 | 2757 | `/teacherDirectory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 229 | 2758 | `/adminAuditLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 230 | 2763 | `/studentAccountMerges/{mergeId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 231 | 2764 | `/studentAccountMerges/{mergeId}/{document=**}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 232 | 2773 | `/districts/{districtId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 233 | 2774 | `/districts/{districtId}/settings/{settingId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 234 | 2775 | `/districts/{districtId}/status/{statusId}` | get, list, create, update, delete | NOBODY | nobody | districtRecord |
++| 235 | 2785 | `/outsideIds/{key}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 236 | 2793 | `/schools/{schoolId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 237 | 2797 | `/assignmentRepairAudits/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 238 | 2798 | `/assignmentRepairHistory/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 239 | 2799 | `/assignmentPlatformIssues/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 240 | 2800 | `/assignmentVersionEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 241 | 2801 | `/classJoinCodes/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 242 | 2802 | `/authThrottle/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 243 | 2803 | `/activePathLocks/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 244 | 2804 | `/weeklyPathGoalSnapshots/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 245 | 2805 | `/pathSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 246 | 2806 | `/pathSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 247 | 2807 | `/masteryEvidenceApplications/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 248 | 2808 | `/modelingLabSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 249 | 2809 | `/examSessions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 250 | 2812 | `/examSessions/{docId}/items/{itemId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 251 | 2819 | `/testCycleRecords/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 252 | 2820 | `/testCycleCorrectionPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 253 | 2825 | `/testCycleClassSittings/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 254 | 2828 | `/secureTestManifests/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 255 | 2829 | `/testCycleRetestPlans/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 256 | 2834 | `/testCycleOperations/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 257 | 2835 | `/examSubmissions/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 258 | 2839 | `/assignmentDeletionLog/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 259 | 2840 | `/examIntegrityEvents/{docId}` | get, list, create, update, delete | NOBODY | nobody | district |
++| 260 | 2843 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
+ <!-- generated:rules-permissions:end -->
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 93d21d6b..912bc4f7 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -173,6 +173,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.lmsSync` | same | on | same | `districtLmsGate.test.mjs` |
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+ | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
++| `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) and the later-loaded screens `student.goals` and `teacher.goals` follow it, and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+new file mode 100644
+index 00000000..3775fb6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a693be9129307480","at":"+80,3","box":"c","what":"studentGoals guards no function yet (an empty list): S1 adds its callables"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+new file mode 100644
+index 00000000..c91d8074
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"68e02ed4f7f2a8e0","at":"+45,6","box":"c","what":"the studentGoals switch, off for every district, the current one too (the owner's Q48: built switched off)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+new file mode 100644
+index 00000000..b2b74ab5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3b3e4dea1b180406","at":"+297","box":"c","what":"studentGoalOwnWords must be true or false: the default is false and no profile or record stores it, so every district profile and record stays valid (districtProfile.test, districtRecord.test)"},
++{"key":"557274d415c8697a","at":"+309,2","box":"c","what":"studentGoalOwnWords on needs studentGoals on: refuses only a profile that turns the words on; none does"},
++{"key":"93bc3975070598c2","at":"+118,6","box":"c","what":"the setting studentGoalOwnWords, default false for every district (the goal-setting design 4.1; the owner's Q48)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+new file mode 100644
+index 00000000..12244725
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -0,0 +1,26 @@
++# Student goal setting (build): why each hunk has its box
++
++Lane `claude/lane-goal-setting-build`. The design is
++`docs/plans/2026-12-20-student-goal-setting-design.md` on
++`claude/lane-goal-setting-design`, accepted by the owner (Q48: "Pick, plan,
++look back", built switched off, one audited slice at a time).
++
++## GOALS-0 (the integrator's territory, a proposal)
++
++- **`studentGoals` in `DISTRICT_FEATURES`** (c): a new switch, off for every
++  district including the current one. A record that does not store it reads
++  it as off and stays valid (`tests/platform/districtRecord.test.mjs`, "a
++  feature a record does not store reads as off…"); the current district's
++  profile has it off (`tests/platform/districtProfile.test.mjs`,
++  `OFF_UNTIL_THE_OWNER_TURNS_IT_ON`).
++- **`studentGoals: []` in `DISTRICT_FEATURE_FUNCTIONS`** (c): the switch
++  guards no function yet; S1 adds its callables.
++- **The setting `studentGoalOwnWords`** (c, three hunks): default false; only
++  true or false; on needs `studentGoals` on. No checked-in profile and no
++  record stores it, so every one stays valid and reads it as off
++  (`districtProfile.test.mjs`).
++- **`districtLaterScreens.js`** (c for the copy of the switch, b for the two
++  screens): `studentGoals: false` as the profile has it
++  (`districtLaterScreens.test.mjs` holds the copy equal); `student.goals` and
++  `teacher.goals` are off for every district and nothing imports or asks them
++  yet. This file is in no first load.
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+new file mode 100644
+index 00000000..8df54266
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5bca80c4466bd274","at":"+31,2","box":"c","what":"the later screens' copy of studentGoals: false, as the profile has it"},
++{"key":"9a91c6069ded509b","at":"+50,6","box":"b","what":"the student.goals and teacher.goals screens, asked of studentGoals (off); nothing imports or asks them yet"}
++]
+diff --git a/firestore.indexes.json b/firestore.indexes.json
+index acd7fe3d..6f9eb341 100644
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -624,6 +624,42 @@
+           "order": "ASCENDING"
+         }
+       ]
++    },
++    {
++      "collectionGroup": "studentGoals",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "district",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "classId",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "status",
++          "order": "ASCENDING"
++        }
++      ]
++    },
++    {
++      "collectionGroup": "studentGoalCheckIns",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "district",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "classId",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "weekKey",
++          "order": "ASCENDING"
++        }
++      ]
+     }
+   ],
+   "fieldOverrides": [
+@@ -692,6 +728,12 @@
+       "fieldPath": "testCycleGrades",
+       "ttl": false,
+       "indexes": []
++    },
++    {
++      "collectionGroup": "studentGoalWords",
++      "fieldPath": "expireAt",
++      "ttl": true,
++      "indexes": []
+     }
+   ]
+ }
+diff --git a/firestore.rules b/firestore.rules
+index 171a1092..d6f72452 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -1265,6 +1265,21 @@ service cloud.firestore {
+       allow create, update, delete: if false;
+     }
+ 
++    // STUDENT GOALS (docs/plans/2026-12-20-student-goal-setting-design.md on
++    // claude/lane-goal-setting-design; the owner's Q48). A goal, its weekly
++    // look-backs and a student's own words on it are read and written ONLY by
++    // the studentGoals functions (Admin SDK), which stamp each with its district
++    // at its first write and decide who may see it: no browser of any role
++    // reads, lists or writes any of the three. The catch-all at the end of this
++    // file would refuse them too; these blocks say so on purpose, and
++    // tests/platform/studentGoalsRulesBlocks.test.mjs requires each, so a later
++    // change that opens one is a change to a named block.
++    match /studentGoals/{goalId} { allow read, write: if false; }
++    match /studentGoalCheckIns/{checkInId} { allow read, write: if false; }
++    // A student's own words, kept apart so a time-to-live policy on
++    // `expireAt` deletes them when the goal ends, even if nobody reads it again.
++    match /studentGoalWords/{goalId} { allow read, write: if false; }
++
+     // Compact server-generated session summaries. Students never write or read
+     // these directly. They contain only counts/durations already visible to the
+     // teacher in Live Class — no answers, URLs, screenshots or keystrokes.
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 14d9246f..5dbb7c54 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -1402,6 +1402,21 @@ service cloud.firestore {
+       allow create, update, delete: if false;
+     }
+ 
++    // STUDENT GOALS (docs/plans/2026-12-20-student-goal-setting-design.md on
++    // claude/lane-goal-setting-design; the owner's Q48). A goal, its weekly
++    // look-backs and a student's own words on it are read and written ONLY by
++    // the studentGoals functions (Admin SDK), which stamp each with its district
++    // at its first write and decide who may see it: no browser of any role
++    // reads, lists or writes any of the three. The catch-all at the end of this
++    // file would refuse them too; these blocks say so on purpose, and
++    // tests/platform/studentGoalsRulesBlocks.test.mjs requires each, so a later
++    // change that opens one is a change to a named block.
++    match /studentGoals/{goalId} { allow read, write: if false; }
++    match /studentGoalCheckIns/{checkInId} { allow read, write: if false; }
++    // A student's own words, kept apart so a time-to-live policy on
++    // `expireAt` deletes them when the goal ends, even if nobody reads it again.
++    match /studentGoalWords/{goalId} { allow read, write: if false; }
++
+     // Compact server-generated session summaries. Students never write or read
+     // these directly. They contain only counts/durations already visible to the
+     // teacher in Live Class — no answers, URLs, screenshots or keystrokes.
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 3c09de79..7420347a 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -77,6 +77,9 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
+   // Reads a released secure Test's sessions and counts them; no AI, no write.
+   recommendations: Object.freeze(['getTestItemAnalysis']),
++  // Student goals: none yet. The first slice of its build (S1) names its callables here as it adds them; until
++  // then the switch guards no function, and nothing reads or writes a goal.
++  studentGoals: Object.freeze([]),
+ });
+ 
+ /**
+diff --git a/functions/shared/districtFeatures.mjs b/functions/shared/districtFeatures.mjs
+index 9234b206..e1769e54 100644
+--- a/functions/shared/districtFeatures.mjs
++++ b/functions/shared/districtFeatures.mjs
+@@ -42,6 +42,12 @@ export const DISTRICT_FEATURES = Object.freeze({
+   // a released secure Test, facts only. Off for every district, the current
+   // one too, until the owner turns it on, and only once stamping is on.
+   recommendations: Object.freeze({ requires: null, label: 'Recommendations from student data: secure Test item analysis' }),
++  // A student picks one skill to work on, a plan, and a weekly look-back; the
++  // teacher sees the class's goals (docs/plans/2026-12-20-student-goal-setting-
++  // design.md on claude/lane-goal-setting-design; the owner's Q48). Off for
++  // every district, the current one too, until the owner turns it on, and only
++  // once stamping is on: a goal must carry its district from its first write.
++  studentGoals: Object.freeze({ requires: null, label: 'Student goal setting and tracking' }),
+ });
+ export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
+ 
+diff --git a/functions/shared/districtProfile.mjs b/functions/shared/districtProfile.mjs
+index 87f90339..75aab659 100644
+--- a/functions/shared/districtProfile.mjs
++++ b/functions/shared/districtProfile.mjs
+@@ -115,6 +115,12 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
+     // default) the tracker records and messages, and posts nowhere
+     // (decision log 2026-12-09, D5). Its shape: disciplineFormProblems.
+     disciplineForm: null,
++    // Whether a student may add a line in their own words to a goal
++    // (studentGoals). Off: every goal is built from choices and no student
++    // types anything. A setting OF studentGoals, so on needs it on; and it is
++    // not to be turned on for any district until the readiness report reads the
++    // time-to-live policy that deletes the words as ACTIVE (line 14).
++    studentGoalOwnWords: false,
+   }),
+   features: Object.freeze(Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]))),
+ });
+@@ -288,6 +294,7 @@ export const districtProfileProblems = (profile) => {
+   if (typeof settings.familyGradebookName !== 'string' || !settings.familyGradebookName.trim() || settings.familyGradebookName.length > 60) say('settings.familyGradebookName must be text of 1 to 60 characters.');
+   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
+   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
++  if (typeof settings.studentGoalOwnWords !== 'boolean') say('settings.studentGoalOwnWords must be true or false.');
+ 
+   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
+   DISTRICT_FEATURE_IDS.forEach((id) => {
+@@ -299,6 +306,8 @@ export const districtProfileProblems = (profile) => {
+   });
+   // The form is a setting OF the tracker: a form with no tracker would never be filled in.
+   if (settings.disciplineForm && features.disciplineTracker !== true) say('settings.disciplineForm is given but features.disciplineTracker is off: the form is filled in by the discipline tracker.');
++  // The words are a part OF a goal: words with no goals would never be asked for.
++  if (settings.studentGoalOwnWords === true && features.studentGoals !== true) say('settings.studentGoalOwnWords is on but features.studentGoals is off: the words belong to a goal.');
+   return problems;
+ };
+ 
+diff --git a/scripts/district-readiness.mjs b/scripts/district-readiness.mjs
+index be34cade..026fae22 100644
+--- a/scripts/district-readiness.mjs
++++ b/scripts/district-readiness.mjs
+@@ -72,7 +72,7 @@ if (completenessFile) {
+   }
+ }
+ 
+-const { db, auth } = openAccountsAndDatabase(project);
+-const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect }));
++const { db, auth, readFirestoreField } = openAccountsAndDatabase(project);
++const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect, readField: readFirestoreField }));
+ process.stdout.write(args.includes('--json') ? `${JSON.stringify(report, null, 2)}\n` : readinessText(report));
+ process.exit(report.ready ? 0 : 1);
+diff --git a/scripts/lib/districtDataCli.mjs b/scripts/lib/districtDataCli.mjs
+index 29bb2711..b1623b1a 100644
+--- a/scripts/lib/districtDataCli.mjs
++++ b/scripts/lib/districtDataCli.mjs
+@@ -181,6 +181,19 @@ export const openServices = (project, services, { bucketName = '' } = {}) => {
+     });
+   }
+   if (declared.has('firestore')) opened.db = functionsRequire('firebase-admin/firestore').getFirestore(app);
++  // A field's own settings (its time-to-live policy; readiness line 14), read through the Firestore admin API with
++  // the same credential the tool's database uses. READS ONLY. None against the emulator, which has no such settings.
++  if (declared.has('firestore')) {
++    opened.readFirestoreField = decision.backend === 'emulator' ? null : async (name) => {
++      const client = new (functionsRequire('@google-cloud/firestore').v1.FirestoreAdminClient)({ projectId: project });
++      try {
++        const [field] = await client.getField({ name });
++        return field;
++      } finally {
++        await client.close();
++      }
++    };
++  }
+   if (declared.has('auth')) opened.auth = functionsRequire('firebase-admin/auth').getAuth(app);
+   if (declared.has('storage')) opened.bucket = functionsRequire('firebase-admin/storage').getStorage(app).bucket(bucketName);
+   return opened;
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 81f73c77..cf60b24f 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -39,6 +39,7 @@ export const RETENTION_NOTES = Object.freeze({
+   platformHealthDaily: 'Kept 30 days, then deleted automatically (prunePlatformHealth).',
+   platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
+   presence: 'Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence).',
++  studentGoalWords: 'Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14).',
+ });
+ 
+ export const DEFAULT_DISTRICT_RETENTION = 'No automatic expiry. Kept until the district\'s data is deleted at the end of its contract.';
+@@ -1069,6 +1070,30 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     readFrom: 'functions/mathPathFunctions.js, firestore.rules',
+     confirmed: true,
+   },
++  studentGoalCheckIns: {
++    holds: 'One weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
++    keyedBy: 'derived from the goal id + the week',
++    studentData: ['ids', 'work', 'messages'],
++    other: 'teacher emails of who may see it; the acknowledging teacher',
++    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
++    confirmed: true,
++  },
++  studentGoalWords: {
++    holds: 'A student\'s own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time.',
++    keyedBy: 'the goal id',
++    studentData: ['ids', 'messages'],
++    other: 'teacher emails of who may see it; the hiding teacher',
++    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
++    confirmed: true,
++  },
++  studentGoals: {
++    holds: 'One student goal: the class, one TEKS skill, the level it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and the verdict at the end (reached, moved up, not yet). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped).',
++    keyedBy: 'random goal id',
++    studentData: ['ids', 'work'],
++    other: 'teacher emails of who may see it; the teacher who suggested or ended it',
++    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
++    confirmed: true,
++  },
+   studentCredentials: {
+     holds: 'One student\'s sign-in secret: the PIN hash and salt and whether a reset is required.',
+     keyedBy: 'student id (uppercased)',
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 0a43775e..890be2db 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -53,6 +53,15 @@
+  *                                  its class code's class (a period-only code: by the code itself), so one with
+  *                                  no district is refused. READY at none in either; otherwise NOT READY once
+  *                                  claimRequired is to go on or is on, else NOTED
++ *  14. typed goal words: deletion  the time-to-live policy on studentGoalWords.expireAt (the platform's first:
++ *                                  firestore.indexes.json), read from the database's own field settings (its
++ *                                  ttlConfig state: ACTIVE, CREATING, NEEDS_REPAIR, or none), and whether the
++ *                                  district's record turns a student's own words on (settings.studentGoalOwnWords).
++ *                                  The words are deleted by that policy when a goal ends even if nobody reads it
++ *                                  again, so with the words on the line is NOT READY until the policy is ACTIVE
++ *                                  (the goal-setting design, 4.1); READY with them on and the policy ACTIVE; NOTED
++ *                                  with them off, saying the policy's state. The emulator has no such policies:
++ *                                  there the state is not known, and so not ACTIVE
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -149,7 +158,27 @@ const accountsWithRole = (auth, role) => ({
+  * READS ONLY: the facts each line is made from. `completeness` is a report handed in, or null to count now.
+  * `profileProblems` are a profile file's problems, when the district was named by one.
+  */
+-export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date() }) => {
++/** The database path of the time-to-live field that deletes a student's own words on a goal (line 14). */
++export const GOAL_WORDS_TTL = Object.freeze({ collection: 'studentGoalWords', field: 'expireAt' });
++export const goalWordsTtlFieldName = (project) => `projects/${project}/databases/(default)/collectionGroups/${GOAL_WORDS_TTL.collection}/fields/${GOAL_WORDS_TTL.field}`;
++
++/**
++ * Line 14's reader: the field's time-to-live state from the database's own settings. `readField` is the one
++ * opener's reader (scripts/lib/districtDataCli.mjs openServices: readFirestoreField, through the Firestore admin
++ * API; null against the emulator, which has no such settings). Reads only. With no reader, or when the read
++ * fails, the state is not known: { state: null, reason }.
++ */
++export const readGoalWordsTtl = async ({ project, readField = null } = {}) => {
++  if (!readField) return { state: null, reason: 'the Firestore emulator has no time-to-live policies' };
++  try {
++    const field = await readField(goalWordsTtlFieldName(project));
++    return { state: field?.ttlConfig?.state ?? 'NONE', reason: '' };
++  } catch (error) {
++    return { state: null, reason: `the field's settings could not be read: ${String(error?.message ?? error)}` };
++  }
++};
++
++export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), readField = null }) => {
+   const reader = districtRecords.districtRecordsFor(db, { ttlMs: 0 });
+   const recordFacts = async (id) => {
+     const found = await reader.readDistrictRecord(id);
+@@ -158,6 +187,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+       id, found: true, status: found.record?.status ?? null,
+       problems: districtRecordProblems({ record: found.record, settings: found.settings }),
+       unstoredFeatures: unstoredDistrictFeatures(found.record),
++      // Line 14: whether the record turns a student's own words on a goal on (a record that does not store the
++      // setting reads it as off).
++      goalOwnWords: found.settings?.values?.studentGoalOwnWords === true,
+     };
+   };
+   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
+@@ -200,6 +232,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     known,
+     unwalked,
+     gradesInNoClass,
++    goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
+   };
+ };
+ 
+@@ -411,6 +444,20 @@ export const readinessLines = (facts) => {
+     lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
+       `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+   }
++
++  // 14. Typed goal words: deletion. A student's own words on a goal are deleted when the goal ends by a
++  // time-to-live policy even if nobody reads the goal again; with the words on, nothing else covers that.
++  const goalWords = facts.goalWords ?? { ownWords: false, ttl: { state: null, reason: 'not read' } };
++  const ttlSays = goalWords.ttl?.state
++    ? `the time-to-live policy on ${GOAL_WORDS_TTL.collection}.${GOAL_WORDS_TTL.field} is ${goalWords.ttl.state}`
++    : `the time-to-live policy on ${GOAL_WORDS_TTL.collection}.${GOAL_WORDS_TTL.field} is not known (${goalWords.ttl?.reason || 'not read'})`;
++  if (!goalWords.ownWords) {
++    lines.push(line(14, 'typed goal words: deletion', READINESS.NOTED, `a student's own words on a goal are off for this district; ${ttlSays}. They may be turned on only once it is ACTIVE`));
++  } else if (goalWords.ttl?.state === 'ACTIVE') {
++    lines.push(line(14, 'typed goal words: deletion', READINESS.READY, `a student's own words on a goal are on, and ${ttlSays}: they are deleted when the goal ends even if it is never read again`));
++  } else {
++    lines.push(line(14, 'typed goal words: deletion', READINESS.NOT_READY, `a student's own words on a goal are on, but ${ttlSays}: words on a goal nobody reads again would never be deleted. Turn the words off, or deploy the indexes (firestore.indexes.json) and wait for ACTIVE`));
++  }
+   return lines;
+ };
+ 
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index bd0f1faa..dfb33fe1 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -28,6 +28,8 @@ export const LATER_DISTRICT_SWITCHES = Object.freeze({
+   aiAssist: true,
+   // Off, for every district (the recommendations design, 8.3).
+   recommendations: false,
++  // Off, for every district (the goal-setting design; the owner's Q48).
++  studentGoals: false,
+ });
+ 
+ /** Screen or control id -> feature switch (DISTRICT_FEATURES). */
+@@ -45,6 +47,12 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
+   // it may be opened (listTeacherTestCycleRecords' itemAnalysis, true only
+   // with this switch on) and refuses the call itself when it is off.
+   'teacher.testItemAnalysis': 'recommendations',
++  // A student's goal card and its set-a-goal and look-back flow, and the
++  // teacher's Goals view and weekly card. Both are fetched later, never in a
++  // first load; the device asks here before it fetches anything or calls the
++  // server, so a district with the switch off costs no call and no file.
++  'student.goals': 'studentGoals',
++  'teacher.goals': 'studentGoals',
+ });
+ 
+ /**
+diff --git a/tests/platform/districtConnectors.test.mjs b/tests/platform/districtConnectors.test.mjs
+index 84ab8e59..a5f83d82 100644
+--- a/tests/platform/districtConnectors.test.mjs
++++ b/tests/platform/districtConnectors.test.mjs
+@@ -163,8 +163,8 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s
+   assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
+   for (const feature of DISTRICT_FEATURE_IDS) {
+     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
+-    // recommendations is off for every district until the owner turns it on (districtProfile.test.mjs pins it).
+-    assert.equal(registry.featureAvailable(feature, teams), feature !== 'recommendations', `${feature} stays for the current district`);
++    // recommendations and studentGoals are off for every district until the owner turns them on (districtProfile.test.mjs pins it).
++    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals'].includes(feature), `${feature} stays for the current district`);
+   }
+   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
+ });
+diff --git a/tests/platform/districtLaterScreens.test.mjs b/tests/platform/districtLaterScreens.test.mjs
+index 49bc316b..00b44213 100644
+--- a/tests/platform/districtLaterScreens.test.mjs
++++ b/tests/platform/districtLaterScreens.test.mjs
+@@ -39,6 +39,10 @@ test('a later-loaded screen follows its switch, for the current district it is t
+   }
+   assert.equal(laterScreenOn('teacher.authoring.aiBuild'), true, 'the AI screens the current district has stay');
+   assert.equal(laterScreenOn('teacher.testItemAnalysis'), false, 'the item analysis is off for the current district too');
++  // Student goals (the owner's Q48): built switched off, so neither the student's card nor the teacher's view is
++  // offered, fetched or asked of the server for any district until he turns it on.
++  assert.equal(laterScreenOn('student.goals'), false, 'the goal card is off for the current district too');
++  assert.equal(laterScreenOn('teacher.goals'), false, 'the teacher\'s Goals view is off for the current district too');
+   assert.throws(() => laterScreenOn('teacher.authoring.aiBiuld'), /Unknown district screen/);
+   assert.throws(() => laterScreenOn('teacher.discipline'), /Unknown district screen/, 'a first-load screen is not asked here');
+ });
+diff --git a/tests/platform/districtProfile.test.mjs b/tests/platform/districtProfile.test.mjs
+index 30be3338..40931348 100644
+--- a/tests/platform/districtProfile.test.mjs
++++ b/tests/platform/districtProfile.test.mjs
+@@ -79,6 +79,14 @@ test('each setting default is the value the platform uses today, so routing a co
+   assert.deepEqual(problemsOf({ settings: { disciplineForm: form }, features: { disciplineTracker: true } }), []);
+   assert.deepEqual(problemsOf({ features: { disciplineTracker: true } }), [], 'the tracker needs no form');
+   assert.match(problemsOf({ settings: { disciplineForm: { ...form, formId: '' } }, features: { disciplineTracker: true } }).join(' '), /settings\.disciplineForm: formId must be/);
++  // A student's own words on a goal (the goal-setting design, 4.1): off by default and for the current district,
++  // only true or false, and a setting OF studentGoals, so on is refused unless goals are on.
++  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.studentGoalOwnWords, false);
++  assert.equal(districtSetting('studentGoalOwnWords'), false, 'the current district does not store it and reads it off');
++  assert.match(problemsOf({ settings: { studentGoalOwnWords: 'yes' } }).join(' '), /studentGoalOwnWords must be true or false/);
++  assert.match(problemsOf({ settings: { studentGoalOwnWords: true } }).join(' '), /studentGoalOwnWords is on but features\.studentGoals is off/);
++  assert.deepEqual(problemsOf({ settings: { studentGoalOwnWords: true }, features: { studentGoals: true } }), []);
++  assert.deepEqual(problemsOf({ features: { studentGoals: true } }), [], 'goals need no typed words');
+   assert.throws(() => districtSetting('timezone'), DistrictProfileError, 'a misspelt setting is refused, not undefined');
+ });
+ 
+@@ -224,7 +232,8 @@ test('every checked-in district profile is valid, and stores only overrides', ()
+ 
+ // Off for the current district too, until the owner turns it on (the
+ // recommendations design, 8.3: and only once stamping is on).
+-const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations']);
++// Student goals likewise (the goal-setting design; the owner's Q48: built switched off).
++const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals']);
+ 
+ test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+   const profile = resolveDistrictProfile();
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 3dcd4039..1ca7d36f 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -20,12 +20,15 @@
+ //      scoped walks are to go on;
+ //  10. records no pass walks: NOTED, never judged: each walked collection's records of an ended, suspended or
+ //      unknown district, or of an active one in another letter case (report only);
++//  14. typed goal words: deletion: NOTED with the words off (saying the policy's state), READY with them on and
++//      the time-to-live policy ACTIVE, NOT READY with them on and the policy anything else or not known;
++//      the reader says "not known" in the emulator and when its read fails, and asks the database's field settings;
+ //   the report is ready only when no line is NOT READY; the text ends saying which.
+ 
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
++import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
+ import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
+@@ -46,6 +49,7 @@ const READY_FACTS = () => ({
+   known: { known: true },
+   unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
+   gradesInNoClass: { grades: 20, inNoClass: 0 },
++  goalWords: { ownWords: false, ttl: { state: null, reason: 'the Firestore emulator has no time-to-live policies' } },
+ });
+ const topic = (lines, name) => lines.find((entry) => entry.topic === name);
+ const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
+@@ -60,6 +64,8 @@ test('a district with everything in place: every line ready or noted, and the re
+     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
+     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
+     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
++    // Line 14 (the goal-setting build): typed goal words are off for every district as shipped, so it is noted.
++    [14, 'typed goal words: deletion', 'noted'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -514,3 +520,32 @@ test('9. the scheduled jobs: with the walks scoped, the browser\'s own switch (B
+   facts.switches.browser = { BROWSER_CARRIES_DISTRICT: false };
+   assert.equal(topic(readinessLines(facts), 'scheduled jobs').why.includes(BROWSER), false);
+ });
++
++test('14. typed goal words: deletion is judged only when the district turns the words on, and only ACTIVE is ready', () => {
++  const line14 = (goalWords) => topic(readinessLines({ ...READY_FACTS(), goalWords }), 'typed goal words: deletion');
++  const off = line14({ ownWords: false, ttl: { state: 'CREATING', reason: '' } });
++  assert.deepEqual([off.number, off.status], [14, 'noted']);
++  assert.match(off.why, /are off for this district; the time-to-live policy on studentGoalWords\.expireAt is CREATING\. They may be turned on only once it is ACTIVE/);
++  assert.equal(line14({ ownWords: true, ttl: { state: 'ACTIVE', reason: '' } }).status, 'ready');
++  for (const ttl of [{ state: 'CREATING', reason: '' }, { state: 'NEEDS_REPAIR', reason: '' }, { state: 'NONE', reason: '' }, { state: null, reason: 'the Firestore emulator has no time-to-live policies' }]) {
++    const on = line14({ ownWords: true, ttl });
++    assert.equal(on.status, 'not ready', `words on with the policy ${ttl.state ?? 'not known'}`);
++    assert.match(on.why, /words on a goal nobody reads again would never be deleted/);
++  }
++  assert.equal(readinessReport({ ...READY_FACTS(), goalWords: { ownWords: true, ttl: { state: 'CREATING', reason: '' } } }).ready, false, 'one not-ready line makes the report not ready');
++  assert.equal(line14(undefined).status, 'noted', 'facts gathered before line 14 existed read as words off');
++});
++
++test('14. the reader: not known in the emulator or when the read fails, else the field\'s own ttlConfig state, asked by its full name', async () => {
++  // The one opener hands no reader against the emulator (scripts/lib/districtDataCli.mjs openServices).
++  assert.deepEqual(await readGoalWordsTtl({ project: 'p', readField: null }), { state: null, reason: 'the Firestore emulator has no time-to-live policies' });
++  const asked = [];
++  const reader = (answer) => async (name) => { asked.push(name); return answer(); };
++  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => ({ ttlConfig: { state: 'ACTIVE' } })) }), { state: 'ACTIVE', reason: '' });
++  assert.deepEqual(asked, ['projects/demo-x/databases/(default)/collectionGroups/studentGoalWords/fields/expireAt']);
++  assert.equal(goalWordsTtlFieldName('demo-x'), asked[0]);
++  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => ({})) }), { state: 'NONE', reason: '' }, 'a field with no policy');
++  const failed = await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => { throw new Error('PERMISSION_DENIED'); }) });
++  assert.equal(failed.state, null);
++  assert.match(failed.reason, /could not be read: PERMISSION_DENIED/);
++});
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index b328e368..d15d1c41 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -150,10 +150,12 @@ test('a feature a record does not store reads as off, and the record stays valid
+     assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
+   }
+   // The case the audit measured: a record written before the newest feature that is on existed (here aiAssist,
+-  // on for today's district: left out of the record, it reads as off). The newest of all, recommendations, is
+-  // off for every district, so the loop above already drops it.
+-  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-2), ['aiAssist', 'recommendations']);
++  // on for today's district: left out of the record, it reads as off). The two newest, recommendations and
++  // studentGoals (added after it, the goal-setting build), are off for every district, so the loop above already
++  // drops them.
++  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-3), ['aiAssist', 'recommendations', 'studentGoals']);
+   assert.equal(districtRecordFromProfile(current).record.features.recommendations, false);
++  assert.equal(districtRecordFromProfile(current).record.features.studentGoals, false);
+   const beforeNewest = copy(districtRecordFromProfile(current));
+   assert.equal(beforeNewest.record.features.aiAssist, true);
+   delete beforeNewest.record.features.aiAssist;
+diff --git a/tests/platform/districtRulesDraft.manifest.json b/tests/platform/districtRulesDraft.manifest.json
+index 254647f1..fdf2870c 100644
+--- a/tests/platform/districtRulesDraft.manifest.json
++++ b/tests/platform/districtRulesDraft.manifest.json
+@@ -210,6 +210,9 @@
+     "/studentDevicePersistenceReports/{reportId} create,update,delete: nobody",
+     "/studentDevicePersistenceReports/{reportId} get,list: checkedListByOwner",
+     "/studentDirectory/{docId} get,list,create,update,delete: nobody",
++    "/studentGoalCheckIns/{checkInId} get,list,create,update,delete: nobody",
++    "/studentGoalWords/{goalId} get,list,create,update,delete: nobody",
++    "/studentGoals/{goalId} get,list,create,update,delete: nobody",
+     "/studentMasteryHistory/{studentId} create,update,delete: nobody",
+     "/studentMasteryHistory/{studentId} get,list: checkedListByOwner",
+     "/studentMasteryProfiles/{studentId} create,update,delete: nobody",
+diff --git a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+index ebffbf42..3965f2ae 100644
+--- a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
++++ b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+@@ -189,6 +189,6 @@ test('the current district is not this district: it keeps every place and every
+   const current = resolveDistrictProfile();
+   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
+   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
+-  // Every switch, but recommendations: off for every district until the owner turns it on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], feature !== 'recommendations', feature);
++  // Every switch, but recommendations and studentGoals: off for every district until the owner turns them on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals'].includes(feature), feature);
+ });
+diff --git a/tests/platform/gradebookContract.test.mjs b/tests/platform/gradebookContract.test.mjs
+index 0200b1e6..aa1db4cd 100644
+--- a/tests/platform/gradebookContract.test.mjs
++++ b/tests/platform/gradebookContract.test.mjs
+@@ -153,8 +153,8 @@ test('nothing changes for the current district: its gradebook can do all it coul
+   assert.equal(teams.id, 'frontline-teams');
+   assert.deepEqual(teams.capabilities, { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' });
+   assert.deepEqual([...teams.supports].sort(), ['attendanceMirror', 'failureNotices', 'gradebookSync', 'studentGradebookView']);
+-  // recommendations is new and off for every district until the owner turns it on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), feature !== 'recommendations', `${feature} is still there`);
++  // recommendations and studentGoals are new and off for every district until the owner turns them on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals'].includes(feature), `${feature} is still there`);
+   assert.deepEqual(districtConnectors.districtProblems(resolveDistrictProfile()), []);
+   assert.equal(teams.operations.gradeFile(ROWS).text, teamsImportCsv(ROWS));
+   assert.equal(teams.operations.gradeFile(ROWS).text, '1500123,92\r\n1500456,100\r\n', 'two columns, no header row');
+diff --git a/tests/platform/newTeacherViewDistrict.test.mjs b/tests/platform/newTeacherViewDistrict.test.mjs
+index 36551c0e..dbd5dc72 100644
+--- a/tests/platform/newTeacherViewDistrict.test.mjs
++++ b/tests/platform/newTeacherViewDistrict.test.mjs
+@@ -117,7 +117,7 @@ test('districtSwitchOn answers for the district, and a misspelt switch is a prog
+   // The new view reads the first-load copy of the switches. A switch that only
+   // a later-loaded screen asks about is not in the copy (it is read through
+   // districtLaterScreens.js), and asking for it here is refused, not answered "off".
+-  const laterOnly = ['aiAssist', 'recommendations'];
++  const laterOnly = ['aiAssist', 'recommendations', 'studentGoals'];
+   DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+   laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
+   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);
+diff --git a/tests/platform/studentDeletionCoverage.test.mjs b/tests/platform/studentDeletionCoverage.test.mjs
+index 818f9d7f..591f4b23 100644
+--- a/tests/platform/studentDeletionCoverage.test.mjs
++++ b/tests/platform/studentDeletionCoverage.test.mjs
+@@ -58,6 +58,12 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
+   "schools": "a district's school records: name, campus number, grades (no student)",
+   "secureTestManifests": "a test blueprint",
+   "settings": "shared settings",
++  // NOT YET WRITTEN (the goal-setting build, GOALS-0): no code writes a goal, a look-back or a student's words until
++  // slice S1, which seeds each in tests/integration/studentDeletion, adds it to the deletion lists and removes these
++  // three lines in the same slice. True today only because nothing writes them; never a reason to keep them.
++  "studentGoalCheckIns": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
++  "studentGoalWords": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
++  "studentGoals": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
+   "teacherDirectory": "a teacher's directory entry",
+   "teacherIntegrations": "a teacher's integrations",
+   "teacherPreferences": "a teacher's preferences",
+diff --git a/tests/platform/studentGoalsRulesBlocks.test.mjs b/tests/platform/studentGoalsRulesBlocks.test.mjs
+new file mode 100644
+index 00000000..c42846e1
+--- /dev/null
++++ b/tests/platform/studentGoalsRulesBlocks.test.mjs
+@@ -0,0 +1,58 @@
++// STUDENT GOALS: EACH COLLECTION HAS ITS OWN DENY-ALL BLOCK, IN BOTH RULES FILES (no emulator).
++//
++// A goal (studentGoals), its weekly look-backs (studentGoalCheckIns) and a student's own words on it
++// (studentGoalWords) are read and written only by the studentGoals functions, never by a browser
++// (the goal-setting design, 5.6; the owner's Q48). Both rules files end in a catch-all that refuses
++// every path no block matches, so the emulator suite (tests/rules/studentGoalsRules.test.mjs) would
++// stay green if a block were deleted: it proves the denial, not that the block is there. This test
++// proves the block is there, word for word, in firestore.rules and in firestore.rules.district-draft,
++// and that nothing else in either file matches those collections (a second, wider block would be read
++// beside the first and could grant what it refuses).
++
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++
++import { stripComments } from './helpers/stripComments.mjs';
++
++const FILES = Object.freeze(['firestore.rules', 'firestore.rules.district-draft']);
++const COLLECTIONS = Object.freeze({
++  studentGoals: 'goalId',
++  studentGoalCheckIns: 'checkInId',
++  studentGoalWords: 'goalId',
++});
++
++const read = (file) => stripComments(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++
++/** Every problem with the goal blocks in one rules text: [] when each is there, alone, and denies all. */
++export const goalBlockProblems = (rulesText) => {
++  const problems = [];
++  for (const [collection, id] of Object.entries(COLLECTIONS)) {
++    const exact = new RegExp(`match /${escape(collection)}/\\{${id}\\} \\{ allow read, write: if false; \\}`, 'g');
++    const found = rulesText.match(exact) ?? [];
++    if (found.length !== 1) problems.push(`${collection}: ${found.length} deny-all blocks, expected exactly 1`);
++    const anyMatch = rulesText.match(new RegExp(`match /${escape(collection)}[/{]`, 'g')) ?? [];
++    if (anyMatch.length !== 1) problems.push(`${collection}: ${anyMatch.length} blocks match it, expected only its deny-all block`);
++  }
++  return problems;
++};
++
++for (const file of FILES) {
++  test(`${file}: studentGoals, studentGoalCheckIns and studentGoalWords each have exactly one block, and it denies every browser`, () => {
++    assert.deepEqual(goalBlockProblems(read(file)), []);
++  });
++}
++
++test('the check can fail: a deleted block, a block that grants, and a second block are each reported', () => {
++  const good = read('firestore.rules');
++  const deleted = good.replace('match /studentGoalWords/{goalId} { allow read, write: if false; }', '');
++  assert.deepEqual(goalBlockProblems(deleted), [
++    'studentGoalWords: 0 deny-all blocks, expected exactly 1',
++    'studentGoalWords: 0 blocks match it, expected only its deny-all block',
++  ]);
++  const granting = good.replace('match /studentGoals/{goalId} { allow read, write: if false; }', 'match /studentGoals/{goalId} { allow read, write: if true; }');
++  assert.deepEqual(goalBlockProblems(granting), ['studentGoals: 0 deny-all blocks, expected exactly 1']);
++  const second = `${good}\nmatch /studentGoalCheckIns/{id} { allow read: if signedIn(); }`;
++  assert.deepEqual(goalBlockProblems(second), ['studentGoalCheckIns: 2 blocks match it, expected only its deny-all block']);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 22676d08..6f19172a 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -169,6 +169,11 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+   studentAnswerHistory: 'district',
+   studentAssignmentOverrides: 'district',
+   studentCcmrPlans: 'district',
++  // A student's goal, its weekly look-backs and their own words on it: written only by the studentGoals functions,
++  // stamped at the first write (the goal-setting design, 5.1; behind studentGoals, off).
++  studentGoalCheckIns: 'district',
++  studentGoalWords: 'district',
++  studentGoals: 'district',
+   studentCredentials: 'district',
+   studentDevicePersistenceReports: 'district',
+   studentDirectory: 'district',
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index 19ecc5bd..30e8079b 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -5640,6 +5640,135 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "studentGoalCheckIns": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "studentGoalWords": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "studentGoals": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "studentMasteryHistory": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index 8b8666b0..e9180591 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -5640,6 +5640,135 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "studentGoalCheckIns": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "studentGoalWords": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
++    "studentGoals": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "studentMasteryHistory": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
+index 6350c80d..feba923b 100644
+--- a/tests/rules/helpers/districtIsolationSeeds.mjs
++++ b/tests/rules/helpers/districtIsolationSeeds.mjs
+@@ -419,6 +419,10 @@ export const ISOLATION_SEEDS = Object.freeze({
+   'studentAccountMerges/parts': generic(SERVER_ONLY),
+   studentAliases: generic(SERVER_ONLY),
+   studentAnswerHistory: generic(SERVER_ONLY),
++  // A student's goal, its weekly look-backs and their own words: the studentGoals functions only (the goal-setting design, 5.6).
++  studentGoalCheckIns: generic(SERVER_ONLY),
++  studentGoalWords: generic(SERVER_ONLY),
++  studentGoals: generic(SERVER_ONLY),
+   studentCredentials: generic(SERVER_ONLY),
+   studentDirectory: generic(SERVER_ONLY),
+   studentPathInterventionAudit: generic(NO_MATCH),
+diff --git a/tests/rules/studentGoalsRules.test.mjs b/tests/rules/studentGoalsRules.test.mjs
+new file mode 100644
+index 00000000..2bcbb697
+--- /dev/null
++++ b/tests/rules/studentGoalsRules.test.mjs
+@@ -0,0 +1,102 @@
++import test, { after, before } from 'node:test';
++import { readFile } from 'node:fs/promises';
++import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import {
++  collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
++} from 'firebase/firestore';
++
++// studentGoals, studentGoalCheckIns and studentGoalWords — a student's goal, its weekly look-backs and
++// their own words on it (the goal-setting design, 5.6; the owner's Q48) — through the real Security
++// Rules in the Firestore emulator, for BOTH rules files: firestore.rules as deployed today, and
++// firestore.rules.district-draft with its district switch off and on.
++//
++// Read and written only by the studentGoals functions (Admin SDK). Proven here: NO browser of any
++// role gets, lists, creates, updates or deletes any of the three, the student the record is about and
++// their own teacher of record included, the root administrator and a district administrator too.
++// That the block for each is there at all (the files' catch-all would refuse the same requests) is
++// tests/platform/studentGoalsRulesBlocks.test.mjs.
++//
++// Synthetic identities only. Own projectIds: rules suites run in parallel.
++
++const HERE = 'district-a';
++const TEACHER_A = 'teacher.a@example.test';
++const TEACHER_B = 'teacher.b@example.test';
++const ROOT = 'root.admin@example.test';
++
++const RECORDS = Object.freeze({
++  'studentGoals': { id: 'goal-1', data: { studentId: 'S_A', classId: 'class-a', standard: '8.5I', status: 'active', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
++  'studentGoalCheckIns': { id: 'goal-1__2027-01-11', data: { goalId: 'goal-1', studentId: 'S_A', classId: 'class-a', weekKey: '2027-01-11', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
++  'studentGoalWords': { id: 'goal-1', data: { goalId: 'goal-1', studentId: 'S_A', classId: 'class-a', text: 'I want to stop guessing b.', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
++});
++
++const PEOPLE = Object.freeze({
++  'the student the record is about': { uid: 'uid-S_A', claims: { role: 'student', studentId: 'S_A', district: HERE } },
++  'their teacher of record': { uid: 'uid-ta', claims: { role: 'teacher', email: TEACHER_A, district: HERE } },
++  'another teacher': { uid: 'uid-tb', claims: { role: 'teacher', email: TEACHER_B, district: HERE } },
++  'the root administrator': { uid: 'uid-root', claims: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT } },
++  'a district administrator': { uid: 'uid-da', claims: { districtAdmin: true, district: HERE, email: 'district.admin@example.test' } },
++  'someone signed out': null,
++});
++
++const FILES = Object.freeze([
++  { file: 'firestore.rules', projectId: 'mathmaster-student-goals-rules', enforced: [false] },
++  { file: 'firestore.rules.district-draft', projectId: 'mathmaster-student-goals-rules-draft', enforced: [false, true] },
++]);
++
++const envs = new Map();
++
++before(async () => {
++  for (const { file, projectId } of FILES) {
++    // eslint-disable-next-line no-await-in-loop
++    const env = await initializeTestEnvironment({
++      projectId,
++      firestore: { rules: await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'), host: '127.0.0.1', port: 8181 },
++    });
++    // eslint-disable-next-line no-await-in-loop
++    await env.clearFirestore();
++    // eslint-disable-next-line no-await-in-loop
++    await env.withSecurityRulesDisabled(async (context) => {
++      const db = context.firestore();
++      await setDoc(doc(db, 'grades/S_A'), { classId: 'class-a', assignedTeacherEmail: TEACHER_A, status: 'active', district: HERE });
++      await setDoc(doc(db, 'classes/class-a'), { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', district: HERE });
++      for (const [name, { id, data }] of Object.entries(RECORDS)) await setDoc(doc(db, `${name}/${id}`), data);
++    });
++    envs.set(file, env);
++  }
++});
++
++after(async () => { for (const env of envs.values()) await env.cleanup(); }); // eslint-disable-line no-await-in-loop
++
++const dbFor = (env, person) => (person ? env.authenticatedContext(person.uid, person.claims) : env.unauthenticatedContext()).firestore();
++
++const setEnforced = async (env, enforced) => env.withSecurityRulesDisabled(async (context) => {
++  const flag = doc(context.firestore(), 'platformFlags/districtTenancy');
++  if (enforced) await setDoc(flag, { enforced: true });
++  else await deleteDoc(flag);
++});
++
++for (const { file, enforced: switchStates } of FILES) {
++  for (const enforced of switchStates) {
++    const label = file === 'firestore.rules' ? file : `${file}, district switch ${enforced ? 'on' : 'off'}`;
++    test(`${label}: no browser reads, lists or writes a goal, a look-back or a student's own words`, async () => {
++      const env = envs.get(file);
++      await setEnforced(env, enforced);
++      for (const [name, { id, data }] of Object.entries(RECORDS)) {
++        for (const [who, person] of Object.entries(PEOPLE)) {
++          const db = dbFor(env, person);
++          const at = doc(db, `${name}/${id}`);
++          const why = `${name}: ${who}`;
++          /* eslint-disable no-await-in-loop */
++          await assertFails(getDoc(at)).catch((error) => { throw new Error(`${why} could get: ${error.message}`); });
++          await assertFails(getDocs(query(collection(db, name), where('studentId', '==', 'S_A')))).catch((error) => { throw new Error(`${why} could list their own: ${error.message}`); });
++          await assertFails(getDocs(query(collection(db, name), where('district', '==', HERE)))).catch((error) => { throw new Error(`${why} could list the district's: ${error.message}`); });
++          await assertFails(setDoc(doc(db, `${name}/new-${id}`), { ...data })).catch((error) => { throw new Error(`${why} could create: ${error.message}`); });
++          await assertFails(setDoc(at, { ...data })).catch((error) => { throw new Error(`${why} could overwrite: ${error.message}`); });
++          await assertFails(updateDoc(at, { status: 'ended' })).catch((error) => { throw new Error(`${why} could update: ${error.message}`); });
++          await assertFails(deleteDoc(at)).catch((error) => { throw new Error(`${why} could delete: ${error.message}`); });
++          /* eslint-enable no-await-in-loop */
++        }
++      }
++    });
++  }
++}
