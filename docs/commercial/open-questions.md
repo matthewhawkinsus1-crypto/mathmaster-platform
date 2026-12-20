@@ -6,12 +6,15 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 04:10 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
+Last refreshed: 04:20 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q51 | Integrator (answer-checker survey, three proposed rules; survey lane at `4e2df6906`; examples re-checked by the audit) | **Complex-number answers must be simplified, on the boxes that ask for one.** Today the box "Simplified complex number" marks the copied prompt `(3+(-9)i)+(3+(0)i)` right, and `5+1+(-9)i`, and `i+i` for `2i`. 7 questions (A2.7A, 5 of them; two lesson questions). Those answers would stop being accepted. | **Yes**, as a setting on those boxes only (never triggered by the letter i, which is a variable elsewhere), and the screen holds the answer back with a sentence ("combine the real parts and the imaginary parts") so the student loses no try. `6-9i` and `-9i+6` stay right. | A small checker slice. |
+| Q52 | Integrator (same) | **"As a fraction" means a fraction, on boxes whose own label asks for one.** Today a decimal is marked right on 8 of the 17 boxes that ask for a fraction outright (`0.12` for 12/100; `0.04` for 1/25; `0.25`; `0.008`). | **Yes**, on those boxes only, and the screen holds a decimal back with a sentence ("write it as a fraction") so no try is lost. `12/100` and `3/25` both stay right unless lowest terms is asked. **One part is yours:** on the box whose key is 100/100, should `1` still be accepted? Many teachers count a whole number as a fraction; I would keep accepting it. | The same slice. |
+| Q53 | Integrator (same) | **An answer typed with its function name, `f(x) = 2(x+2)(x-1)(x-4)`.** In lessons the screen already stops it before it is sent ("Write only the expression… Leave out the part before '='") and no try is lost. On My Math Path there is no such stop, so it is sent and marked wrong: the one real wrong mark. | **Give the Path answer box the same stop the lesson boxes have.** One screen change, no grading change, the same everywhere. (The other way, accepting the name, changes grading on four surfaces and must refuse a wrong name, `g(x) =`, which the lesson server accepts today.) | A small screen slice. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
