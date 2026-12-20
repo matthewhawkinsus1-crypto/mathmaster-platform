@@ -1,4 +1,4 @@
-STATE: restarted on the lead's ruling of 2026-12-20 (R2 option (b), the draft-rules option (a), on main e281c2f33); working
+STATE: re-cut on main e281c2f33 in progress: DRAFTROSTER (draft rules option (a)) delivered; R2 with option (b) committed, its platform fixes running; R3, R4 and the gate to follow
 
 ## Status for whoever picks this up (2026-12-19, late UTC)
 
