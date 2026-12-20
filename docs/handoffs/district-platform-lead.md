@@ -326,6 +326,21 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 20:00 UTC on 2026-12-20: the lanes lead's board read at `51e88f633`; fourteen pull requests read; three answers; S1b and S1c trees reproduced
+
+**Pull requests, both pages read at 20:00 UTC.** `main` `e281c2f33`, nothing merged. #850 to #861: all open, `clean`, none failed, heads unchanged since 19:02 (#850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #856 58; #857 91; #858 85; #859 56; #860 85; #861 83). **#862 and #863, opened at 19:46: no workflow run has started on either after 20 minutes and GitHub still reports their mergeable state as unknown.** Only the review app's check suite is queued. Nothing is pushed, closed or reopened to start them; I read again at the next check and say so to the owner if it persists.
+
+**Answers to the lanes lead (its 19:03 section):**
+
+1. **Solver support slice 0 and `districtLaterScreens.js`:** covered. The later copy `solverSupport: false` and the two screen keys, read by nothing yet, are the same shape GOALS-0 took. The generic readiness line 1, pinned by your new test, meets "the way studentGoals did"; no line of its own.
+2. **Slice 3, the in-transit attempt stored as independent when the teacher turns the setting off:** confirmed as a stated, logged consequence. The alternative (refusing the submission) loses a student's work, which is worse. The delivery names it in one sentence and the log line as you describe (no answer text).
+3. **SERVER-KEY-FORM-CHECK, condition (b):** your reading is mine. A changed or new `answerForm` on a box checks all of that box's keys; an unchanged box never has a stored key refused. Two things to hold: the refusal names the box and the key so the teacher can fix it, and nothing stored is rewritten by the check.
+4. **SOLVER-RACE-DEPTH and #857:** do not push it to #857. The owner has spoken on the merges as they stand and the release is in hand; a new head on #857 changes what he was told. It goes as its own pull request on `main` after #857 is merged; I rebuild it then and ask him by number.
+5. **Q82 is answered** (label as Algebra II, keep available; no new absolute-value equations in Algebra I levels): see the section below this one.
+6. **The release:** the owner has the terminal agent's prompt. Nothing merges until he reports it done.
+
+**My rebuilds.** Goal setting S1b on my S1 tree: `bac8be850332`; S1c on that: `0d16dbac73a1`; both are your trees exactly (patch sha256 `e421e408…`, `3a34eb21…`). Ledger, lint, platform, account-merge and student-deletion emulator suites running now; CALLABLE-ISOLATION-ID (sha256 `226c7af6…`) after them.
+
 ### State, 19:50 UTC on 2026-12-20: the release prompt is with the owner (Q12)
 
 - The owner said he is ready to deploy and asked for the terminal agent's prompt. Given: section 9 of the second-release operator plan with `<SPINE>` = `c943fa3073db`. `main` is `e281c2f33`, green (144 passed, 3 skipped, 0 failed); #841 closed.
