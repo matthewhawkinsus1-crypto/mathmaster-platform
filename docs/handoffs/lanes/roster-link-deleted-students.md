@@ -155,22 +155,48 @@ Four mutations, each red:
 The platform harness supplies `studentDeletionMark`, and KG14 counts the plain read and the
 transaction read separately (mutation-checked: an extra plain read turns it red).
 
-### Row 3: `slice-patches/SIGNIN-AFTER-MARK.patch` (on rows 1 and 2), final recut on `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`
+### Row 3: `slice-patches/SIGNIN-AFTER-MARK.patch` (commits A, B and C), on rows 1 and 2
 
-The integrator ruled on two points and both are applied:
-1. **Commit A** drops the re-read of the row's `linkedEmail` and keeps the directory re-read.
-2. **Commit B** is new: it closes an older hole that the audit found on main.
+The audit took commits A and B. Commit C is its one addition, a tightened guard.
 
-Rows 1 and 2 apply unchanged on `e281c2f`, giving tree `0974b61c6b423a396c100526830fbd10a21c038c`.
+| Patch | Lane commits | sha256 | Size |
+| --- | --- | --- | --- |
+| `SIGNIN-AFTER-MARK.patch` (A, B and C together) | `246f68a`, `b735563`, `7c82f95`, `f96d204`, `9b95f4b`, `f9e4587` | `402ccd6bd5c643f903fafde50fc21359a6203f26126c4f4b7445b1bf86be0947` | 4 files, +205 −21 |
+| `SIGNIN-AFTER-MARK.1-directory-reread.patch` (A) | `246f68a`, ledger `b735563` | `910d53a28a284c992e28336d44f4507f3e5ad4f8336596bfdf980c7535a2075f` | 4 files, +106 −21 |
+| `SIGNIN-AFTER-MARK.2-other-students-email.patch` (B, on A) | `7c82f95`, ledger `f96d204` | `e4d16882f4d46628b5096872dd74afab02eb4a2b16769e3c310191c1524b958b` | 4 files, +79 −0 |
+| `SIGNIN-AFTER-MARK.3-entry-naming-no-student.patch` (C, on B) | `9b95f4b`, ledger `f9e4587` | `de403db9965a1b043ddc0abd848b2c210a9a77f9aeb24c7e94059c7b6f1c1fdd` | 4 files, +23 −3 |
 
-| Patch | Lane commits | Tree (main + rows 1, 2 + this) | sha256 | Size |
-| --- | --- | --- | --- | --- |
-| `SIGNIN-AFTER-MARK.patch` (A and B together) | `246f68a` + `b735563`, then `7c82f95` + `f96d204` | `a97559460b3c5c007bec0f07766dc728e919ce48` | `8edfa887f58c0e14bb31f1afb5aa074ee5e4aca8ef68b133e6813894ca798dc2` | 4 files, +185 −21 |
-| `SIGNIN-AFTER-MARK.1-directory-reread.patch` (A) | `246f68a`, its ledger `b735563` | `636ef5be1511fe54abad29b38564da4b32458ea9` | `910d53a28a284c992e28336d44f4507f3e5ad4f8336596bfdf980c7535a2075f` | 4 files, +106 −21 |
-| `SIGNIN-AFTER-MARK.2-other-students-email.patch` (B, on A) | `7c82f95`, its ledger `f96d204` | `a97559460b3c5c007bec0f07766dc728e919ce48` | `e4d16882f4d46628b5096872dd74afab02eb4a2b16769e3c310191c1524b958b` | 4 files, +79 −0 |
+**The combined patch applies cleanly on both bases.**
 
-The tree after B is file-identical to lane commit `f96d204` for `functions/`, `tests/`,
-`docs/plans/switch-ledger/`, `package.json` and `.github/`.
+| Base | Base tree | Tree with row 3 |
+| --- | --- | --- |
+| #851's head `fcaa8301af91f9a25164b490b0c20f97f8f5d8b5` (rows 1 and 2 as the integrator committed them) | `5eec7e5a11819143746df69fc95c510375c74427` | `fb7d6d208d293d8d9fa22e9313d767b7cd663225` |
+| main `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` plus rows 1 and 2 (`git apply`) | `0974b61c6b423a396c100526830fbd10a21c038c` | `b3ffda2de5fc8424cef1bc4ebf026c36fbadc001`, file-identical to lane commit `f9e4587` |
+
+**Commit C.**
+- The guard skips an email only when its directory entry names a *non-empty* student id other than
+  the deleted one.
+- An entry with no `studentId` is legacy or broken data, since every writer sets one. It is looked up
+  and its account deleted, as before.
+- Test 20 is red at commit B, green with C, and red again under the mutation that brings back B's
+  comparison.
+
+**Checks for commit C.** All passed.
+- At `f9e4587`: the suite (20), student-deletion 46 and student-purge 29; lint; the 31 platform files
+  that read the deletion (313 tests).
+- On #851's head plus row 3: the suite 20, student-deletion 46 and student-purge 29.
+- The full gates below ran at `f96d204` (A and B). C changes two lines of the guard, its test, the
+  notes and one ledger record.
+
+**Known residual 2 (the audit's; not built).** The uid route is not re-checked.
+- **The case:** A's first snapshot holds the directory entry E → A with uid U. Inside the deletion's
+  own window of a few seconds, A is unlinked and E is linked to student B. U, now B's account, is
+  still deleted, because the uids from the first snapshot are used as read.
+- **The audit's proposed fix:** before deleting a uid taken from the first snapshot, re-read that
+  directory entry (`studentDirectory/{email}`). Skip the uid when the entry now names a non-empty
+  other student id, as the email guard does.
+- It needs an unlink and a link to land inside the deletion's own run, so it is left as a known
+  residual.
 
 **Function changed:** `permanentlyDeleteStudent`, at its `signInAccounts` stage. No new function.
 
@@ -248,7 +274,7 @@ holds the deleted id.
 - The deletion suites pass whole: student-deletion 46 and student-purge 29. The 31 platform test
   files that read the deletion pass (313 tests).
 
-**Gates at `f96d204` (rows 1 and 2, plus commits A and B, on `e281c2f`). Everything passed.**
+**Gates at `f96d204` (rows 1 and 2, plus commits A and B, on `e281c2f`). Everything passed; commit C's own checks are above.**
 - Lint, `build`, `build:firebase`, and the first-load budget.
 - The four shards, two at a time: 5319, 5435, 5468 and 5338.
 - Emulator suites, one at a time:
@@ -423,6 +449,9 @@ that carries a deleted id into this function is a `classroomRosterLinks` doc, an
 
 ## Status
 
-- Rows 1 and 2 are with the owner. Row 3 (SIGNIN-AFTER-MARK, commits A and B) is recut on `e281c2f`
-  with its gates above, for the audit's delta review. One question for the owner (retiring
-  `linkStudentToClassroom`). Nothing is merged; no pull request.
+- Rows 1 and 2 are open as pull request #851, which the integrator opened on the owner's yes; it is
+  not merged.
+- Row 3 (SIGNIN-AFTER-MARK, commits A, B and C) is ready for the integrator. It applies on #851's head
+  and on main plus rows 1 and 2.
+- One question for the owner: retiring `linkStudentToClassroom`.
+- Known residual 2 is described above and not built.

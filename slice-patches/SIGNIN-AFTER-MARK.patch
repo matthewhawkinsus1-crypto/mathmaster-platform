@@ -1,21 +1,21 @@
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 new file mode 100644
-index 0000000..17e4702
+index 0000000..891ea30
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 @@ -0,0 +1,7 @@
 +[
++{"key":"1d28048d9144148e","at":"+2927,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
 +{"key":"336795852e44595e","at":"+2915","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
-+{"key":"49e2849ae431ce76","at":"+2927,7","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names another student (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18 and 19 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit B)"},
 +{"key":"4fe9989725948f58","at":"+2898,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
 +{"key":"8bf5a36606635f91","at":"+2907","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
 +{"key":"e882eb8c684db4ce","at":"+2926","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/roster-link-deleted-students.md b/docs/plans/switch-ledger/notes/roster-link-deleted-students.md
-index 91def29..2304321 100644
+index 91def29..422f0cc 100644
 --- a/docs/plans/switch-ledger/notes/roster-link-deleted-students.md
 +++ b/docs/plans/switch-ledger/notes/roster-link-deleted-students.md
-@@ -50,3 +50,37 @@ refused the way a missing student already is:
+@@ -50,3 +50,44 @@ refused the way a missing student already is:
  
  **Nothing else changes.** Unchanged behaviour is held by tests 11 and 14. In particular, an account
  already linked elsewhere is still refused after the alias is written, as before.
@@ -53,8 +53,15 @@ index 91def29..2304321 100644
 +    still deleted.
 +  - Mutation: without the guard, test 18 is red.
 +- **Unchanged.** The deletion suites pass whole: student-deletion 46, student-purge 29.
++
++**Commit C: the guard tightened (the audit's addition).**
++- The guard now skips an email only when its directory entry names a *non-empty* student id that is
++  not the deleted one.
++- An entry with no `studentId` is legacy or broken data, since every writer sets it. It is looked up
++  and its account deleted, as before. Test 20 covers it: red at commit B, green with C, and red again
++  under the mutation that brings back commit B's comparison.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index b5e96a9..c8ab0fc 100644
+index b5e96a9..3497c15 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -2923,13 +2923,20 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
@@ -80,7 +87,7 @@ index b5e96a9..c8ab0fc 100644
      if (entry.data()?.uid) authUids.add(entry.data().uid);
    });
  
-@@ -2940,11 +2947,18 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
+@@ -2940,11 +2947,20 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
        || authLib.isRootAdminEmail(email)
        || authLib.bootstrapTeacherEmails().includes(email);
      if (protectedTeacher) {
@@ -93,18 +100,20 @@ index b5e96a9..c8ab0fc 100644
 +    // An email whose directory entry names ANOTHER student signs that student
 +    // in now: an unlink that stopped before clearing this row's linkedEmail,
 +    // then a link of the same Google account to someone else. Never theirs to
-+    // delete. An email with no directory entry is looked up as before.
++    // delete. An email with no directory entry, or an entry naming no student
++    // (legacy or broken data), is looked up as before.
 +    // eslint-disable-next-line no-await-in-loop
 +    const emailDirectory = await db.collection(authLib.DIRECTORY_COLLECTION).doc(email).get();
-+    if (emailDirectory.exists && String(emailDirectory.data()?.studentId || "") !== String(studentId)) continue;
++    const emailStudentId = emailDirectory.exists ? String(emailDirectory.data()?.studentId || "").trim() : "";
++    if (emailStudentId && emailStudentId !== String(studentId)) continue;
      try {
        // eslint-disable-next-line no-await-in-loop
        const authUser = await auth.getUserByEmail(email);
 diff --git a/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs b/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
-index 2272bd7..0cdc095 100644
+index 2272bd7..eb7707c 100644
 --- a/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
 +++ b/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
-@@ -386,31 +386,140 @@ test('sibling linkGoogleAccount for a living student is unchanged; an account al
+@@ -386,31 +386,151 @@ test('sibling linkGoogleAccount for a living student is unchanged; an account al
    assert.equal((await rosterRecord(OTHER)).linkedEmail, undefined);
  });
  
@@ -260,6 +269,17 @@ index 2272bd7..0cdc095 100644
 +  await signInAs(google, code);
 +  // Only the directory entry is gone (no other student has the account).
 +  await db.collection('studentDirectory').doc(google.email).delete();
++  await deleteStudent(DOOMED);
++  assert.equal(await userOrNull(google.uid), null, 'found by its email and deleted, as before');
++});
++
++test('an email on the row whose directory entry names no student (legacy or broken data) is looked up and its account deleted, as before', async () => {
++  const classId = await buildWorld();
++  const { code } = await asTeacher('issueClassJoinCode', { classId });
++  const google = await studentGoogle();
++  await signInAs(google, code);
++  // The entry stays, but without a studentId: no writer makes this shape today.
++  await db.collection('studentDirectory').doc(google.email).update({ studentId: admin.firestore.FieldValue.delete() });
 +  await deleteStudent(DOOMED);
 +  assert.equal(await userOrNull(google.uid), null, 'found by its email and deleted, as before');
  });
