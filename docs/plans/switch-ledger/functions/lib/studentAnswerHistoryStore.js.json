@@ -1,3 +1,0 @@
-[
-{"key":"b6a7eb20f7ef8ccd","at":"+1,358 (added)","box":"b","what":"answer history (captures C1 and C2, and the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer and the yearly reduction (reduceEndedAnswerHistory: no read before a year has ended; a record with no school year is asked again each night and dated, then reduced, once its year is known; every write through the district writer): with stamping off (as shipped) or the switch off the capture writers read and write nothing, and they never throw; tests/platform/studentAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryCapture.test.mjs, tests/integration/myPathJourney/pathAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryReduction.test.mjs"}
-]

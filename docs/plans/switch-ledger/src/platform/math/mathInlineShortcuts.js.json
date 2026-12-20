@@ -1,3 +1,0 @@
-[
-{"key":"084cb3b45141b404","at":"+1,44 (added)","box":"a","what":"CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+export const DROPPED_INLINE_SHORTCUTS = Object.freeze(['xx', '+-']);`"}
-]

@@ -1,0 +1,58 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #839 changed (merged as 0b74d2ebe, its head cd9a6d206), against the main it was merged into (322ee727a): its 7 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "cd9a6d206",
+ "base": "322ee727a",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "22a2a6914ff4876b",
+    "at": "+17",
+    "box": "c",
+    "what": "the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"
+   },
+   {
+    "key": "5cac82cedc9f3a10",
+    "at": "+1658,2",
+    "box": "b",
+    "what": "the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"
+   }
+  ],
+  "functions/authoringFunctions.js": [
+   {
+    "key": "238a7d5fbff2f6e4",
+    "at": "+1965,2",
+    "box": "b",
+    "what": "the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"
+   },
+   {
+    "key": "3170172f6202fd49",
+    "at": "+9",
+    "box": "c",
+    "what": "the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"
+   }
+  ],
+  "functions/lib/districtStamp.js": [
+   {
+    "key": "8dfba1088687b04e",
+    "at": "+77,23",
+    "box": "b",
+    "what": "refuseUnissuedDistrict, exported for the three callables that write before their district stamp, refuses a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"
+   }
+  ],
+  "functions/platformFunctions.js": [
+   {
+    "key": "95b163741e841eaa",
+    "at": "+60,2",
+    "box": "b",
+    "what": "the three callables that write before their district stamp refuse a sign-in naming a never-issued district first (manageAssignmentLifecycle, managePlatformHealthReporting, migrateStudentAssignmentOverrides); decided only with requestDistrictFromAccount on, and off (as shipped) refuseUnissuedDistrict returns at once, reading and writing nothing; unissuedDistrictRefusedFirst.test.mjs (\"with request districts off\")"
+   },
+   {
+    "key": "ef54f22689274f31",
+    "at": "+8",
+    "box": "c",
+    "what": "the import of refuseUnissuedDistrict from districtStamp (it replaces the district stamp import in a file whose callable refuses an unissued district first); the name only"
+   }
+  ]
+ }
+}

@@ -1,0 +1,294 @@
+{
+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #792 changed (merged as 9865dcece, its head 375608a4e), against the main it was merged into (c16f8f2d8), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "375608a4e",
+ "base": "c16f8f2d8",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "2849a0bb0841f51b",
+    "at": "+347,4",
+    "box": "b",
+    "what": "KG13: the staff record is always a snapshot now, so its data is read without the null guard; KG14: a first sign-in is settled from it (requestDistrictFromAccount on; off: nothing)"
+   },
+   {
+    "key": "2d1dfb682e54fd43",
+    "at": "+1078,3",
+    "box": "b",
+    "what": "Finding 4a (the lead's item 3 of 2026-12-13): listClasses lists only the request's district's classes with requestDistrictFromAccount on; off, every class as before"
+   },
+   {
+    "key": "355348883c19190f",
+    "at": "+11,2",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): resolveSignedInRole imports the settling; finding 4a: listClasses imports listingDistrictFor"
+   },
+   {
+    "key": "4cf0bcbff5f5f3bf",
+    "at": "+352,5",
+    "box": "b",
+    "what": "KG13: a sign-in whose record names another district than its token carries is refused before anything is written; acts only with issueDistrictClaim on"
+   },
+   {
+    "key": "9af65f87f9474446",
+    "at": "+388,2",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a Google student's sign-in is settled from the roster row its link names (requestDistrictFromAccount on; off: nothing)"
+   },
+   {
+    "key": "f41e4851c7264374",
+    "at": "+338,4",
+    "box": "c",
+    "what": "KG13: the root administrator's staff record is read at sign-in like any teacher's; off, nothing it decides changes (an administrator is never given assignmentRepairer)"
+   }
+  ],
+  "functions/classroomFunctions.js": [
+   {
+    "key": "27ba77cc832849dc",
+    "at": "+409,9",
+    "box": "d",
+    "what": "SI4 (the audit's security pass): linkGoogleAccount settles a first sign-in (KG14, switch on only) and writes the alias only once the row is proved (its class code, and no other Google account); off, a refused link no longer leaves an alias, as the comment over the roster lookup asks"
+   },
+   {
+    "key": "559eaf994e99cfd3",
+    "at": "+355,5",
+    "box": "b",
+    "what": "SI2/SI2b re-cut: with requestDistrictFromAccount on, an id not on the roster reads the typed id's row too (the same reads as another district's id) and is counted. Off: today's answer, not counted."
+   },
+   {
+    "key": "805f7289676a5d84",
+    "at": "+8,3",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: linkGoogleAccount imports the settling and recordOfAnotherDistrict"
+   },
+   {
+    "key": "88710430c9671d24",
+    "at": "+362,5",
+    "box": "d",
+    "what": "SI4 and SI2b re-cut by the follow-up: the alias write moves after the proofs (SI4, acts off as well: a guess leaves no alias), and the already-linked lookup moves into refuseIfLinkedElsewhere (counted, a fix); the district judge it carries (a row of another district answered as not on the roster) is behind requestDistrictFromAccount."
+   },
+   {
+    "key": "b64e419aef7bf7ff",
+    "at": "+336,18",
+    "box": "b",
+    "what": "SI2/SI2b re-cut by its follow-up: with requestDistrictFromAccount on, linkGoogleAccount answers a code whose class is gone or archived \"no longer active\" before the roster, for every caller (resolveJoinCodeMembership's own refusal), then reads the code's class (a first sign-in is judged by it; a period-only code by the code itself). Off: nothing more is read, and nothing is answered sooner."
+   },
+   {
+    "key": "d1d6dfd393c65165",
+    "at": "+398",
+    "box": "b",
+    "what": "SI2b follow-up: with requestDistrictFromAccount on, the already-linked answer is given only after the class code is proved (the lead's order for the switch on)."
+   },
+   {
+    "key": "f90ca3d0e5783d21",
+    "at": "+368,20",
+    "box": "d",
+    "what": "SI2b follow-up (a fix): with requestDistrictFromAccount off the already-linked check runs where it always did, before the class code is compared, with today's words in every case, and is now counted toward the lock (refuseAndCount). Today's only behaviour change: retrying an already-linked id 8 times locks linking for 10 minutes, with today's lock message."
+   }
+  ],
+  "functions/functionsCommon.js": [
+   {
+    "key": "d1b577d783bc1b6e",
+    "at": "+644,4",
+    "box": "b",
+    "what": "Finding 4a (the lead's item 3 of 2026-12-13): loadClasses takes a district and then reads that district's classes by a where; with none (every caller but listClasses, and listClasses with the switch off) it reads every class as before"
+   }
+  ],
+  "functions/lib/districtGuard.js": [
+   {
+    "key": "0a7c09d92a6efbfb",
+    "at": "+130",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): settling ends the awaiting"
+   },
+   {
+    "key": "188166998a7f4649",
+    "at": "+112,3",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): currentRequestIdentity carries awaitingDistrict: true only while awaiting; every other request's identity is the same object as before"
+   },
+   {
+    "key": "941a0d5267b35d7e",
+    "at": "+86,7",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the guard keeps awaitingDistrict with the request"
+   },
+   {
+    "key": "94e5a50c832b2301",
+    "at": "+120,2",
+    "box": "c",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a comment only"
+   },
+   {
+    "key": "c9a07e036b635c5d",
+    "at": "+105,4",
+    "box": "c",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): a comment only"
+   },
+   {
+    "key": "e9134179a383f18a",
+    "at": "+84",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): runWithDistrictRequest takes awaitingDistrict"
+   }
+  ],
+  "functions/lib/districtRead.js": [
+   {
+    "key": "5251535130d350f5",
+    "at": "+1,36 (added)",
+    "box": "b",
+    "what": "LC3 and LC5: inAnotherDistrictFor, the reader's district check, and its active flag; never answers yes and asks nothing while requestDistrictFromAccount is off, and active is then false so a caller reads nothing only to check; inAnotherDistrict.test.mjs; here: `+\"use strict\";`"
+   }
+  ],
+  "functions/lib/districtReads.js": [
+   {
+    "key": "9be2421f8ce90617",
+    "at": "+1,32 (added)",
+    "box": "b",
+    "what": "Finding 4a (the lead's item 3 of 2026-12-13): functions/lib/districtReads.js listingDistrictFor: with requestDistrictFromAccount on, the request's district (refused when it cannot be worked out); off, null"
+   }
+  ],
+  "functions/lib/districtRequest.js": [
+   {
+    "key": "098bcc2046671c2c",
+    "at": "+108,17",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): FIRST_SIGN_IN_CALLABLES, the pinned two; a sign-in with no district and no role awaits its district only for them and only with requestDistrictFromAccount on"
+   },
+   {
+    "key": "1c6b6edf40f92034",
+    "at": "+132,3",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the wrapper marks an awaiting first sign-in instead of deciding it"
+   },
+   {
+    "key": "2dd417f38adb5707",
+    "at": "+254,68",
+    "box": "b",
+    "what": "KG14 re-cut by SI2 and SI2b: settleFirstSignInFromRecord and recordOfAnotherDistrict; the latter judges a request awaiting its district by a server-written record the caller named (the class code's class). Behind requestDistrictFromAccount, off: false and nothing read."
+   },
+   {
+    "key": "3f1abcdac864ce5a",
+    "at": "+680",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"
+   },
+   {
+    "key": "532333f81cd7fe56",
+    "at": "+673",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): exported"
+   },
+   {
+    "key": "59f92955fef8dbe2",
+    "at": "+164",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the request carries awaitingDistrict"
+   },
+   {
+    "key": "67da66c9ff58cb00",
+    "at": "+130",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): the wrapper's awaitingDistrict, false unless awaited"
+   },
+   {
+    "key": "8cf6c59fda315511",
+    "at": "+677",
+    "box": "b",
+    "what": "SI2: recordOfAnotherDistrict exported"
+   }
+  ],
+  "functions/lib/districtSignIn.js": [
+   {
+    "key": "2271c9f716b7acd2",
+    "at": "+15,4",
+    "box": "c",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: a comment only"
+   },
+   {
+    "key": "7eea1b33da5640d5",
+    "at": "+22,3",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"
+   },
+   {
+    "key": "990c5f52ea067062",
+    "at": "+26,3",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: settleFirstSignInFromRecord and recordOfAnotherDistrict re-exported to the handlers"
+   }
+  ],
+  "functions/lib/districtStamp.js": [
+   {
+    "key": "4bf7267fe9f19dd7",
+    "at": "+25,20",
+    "box": "b",
+    "what": "KG14 (re-cut by SI1): districtStampFor, for a request awaiting its district, decides the stamp when it is used (refused before it is settled); a guess counter (guessCounter) is written unstamped while it awaits (the audit's SI1); no other request awaits"
+   },
+   {
+    "key": "8d0d9266800ab107",
+    "at": "+23",
+    "box": "c",
+    "what": "SI1: districtStampFor takes { guessCounter }, false unless the guess counter asks; the signature only"
+   }
+  ],
+  "functions/liveChallengeFunctions.js": [
+   {
+    "key": "1107e3730299090a",
+    "at": "+974,5",
+    "box": "b",
+    "what": "LC4: the roster leaves out a row of another district; behind requestDistrictFromAccount (off, the check leaves out nothing); here: `-  const roster = await loadChallengeRoster(db, teacherEmail, { classId, classPe`"
+   },
+   {
+    "key": "1aa943e9abfa38f8",
+    "at": "+980,15",
+    "box": "b",
+    "what": "LC5 (the Live Challenge series): the launch reads each roster student's invitation and is refused before anything is written when one is another district's; read only when inAnotherDistrictFor is active, which it is not while requestDistrictFromAccount is off; liveChallengeDistricts.test.mjs; here: `+  if (inAnotherDistrict.active) {`"
+   },
+   {
+    "key": "361ef983e56b3614",
+    "at": "+850,3",
+    "box": "b",
+    "what": "LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(classRecord)) {`"
+   },
+   {
+    "key": "8a002a36ed3d9d11",
+    "at": "+2885",
+    "box": "b",
+    "what": "LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+    if ((await inAnotherDistrictFor(request.auth))(privateState)) return;`"
+   },
+   {
+    "key": "8c6863dcbd60b993",
+    "at": "+1310,3",
+    "box": "b",
+    "what": "LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+  if ((await inAnotherDistrictFor(request.auth))(dryRun)) {`"
+   },
+   {
+    "key": "eb8b2383b8b06712",
+    "at": "+821,5",
+    "box": "b",
+    "what": "LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+  if ((await inAnotherDistrictFor(request.auth))(room)) {`"
+   },
+   {
+    "key": "ebd670214e4a9b78",
+    "at": "+8",
+    "box": "b",
+    "what": "LC3 (the Live Challenge series): launching for a class, controlling a room, opening a dry run and the host's heartbeat refuse a record of another district; asked only with requestDistrictFromAccount on, which is off: nothing is asked; liveChallengeDistricts.test.mjs, inAnotherDistrict.test.mjs; here: `+const { inAnotherDistrictFor } = require(\"./lib/districtRead\");`"
+   }
+  ],
+  "functions/shared/districtTenancy.mjs": [
+   {
+    "key": "1213c45f5f10dcc4",
+    "at": "+473,3",
+    "box": "b",
+    "what": "SI3 (the audit's security pass): accountRecordPathFor finds no staff record by an email the sign-in has not verified (callerEmail's rule); asked only with requestDistrictFromAccount on"
+   },
+   {
+    "key": "d87a6cc5836aaea2",
+    "at": "+446,2",
+    "box": "b",
+    "what": "KG14 (first sign-ins, the lead's item 2 of 2026-12-13): requestDistrict refuses a request awaiting its district, so it stamps nothing before it is settled"
+   }
+  ]
+ }
+}

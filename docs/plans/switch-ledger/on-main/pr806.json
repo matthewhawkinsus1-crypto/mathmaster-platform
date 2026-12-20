@@ -1,0 +1,66 @@
+{
+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #806 changed (merged as 62d65bd54, its head 6844f0385), against the main it was merged into (120151091), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "6844f0385",
+ "base": "120151091",
+ "files": {
+  "src/components/liveChallenge/LiveChallengeStudent.jsx": [
+   {
+    "key": "49cc3d5782614858",
+    "at": "+1256",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   },
+   {
+    "key": "5bd283447e73015b",
+    "at": "+1228",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   },
+   {
+    "key": "9c16692eb8a12a2a",
+    "at": "+29",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   },
+   {
+    "key": "a2f3544d16212907",
+    "at": "+1245,7",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   },
+   {
+    "key": "b1478202e4a75ef1",
+    "at": "+1271",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   },
+   {
+    "key": "ccb7ea6fa30ef84a",
+    "at": "+1258,3",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   },
+   {
+    "key": "de9f88eb8fe6c649",
+    "at": "+942,7",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   },
+   {
+    "key": "ece7dc4c336ae4f3",
+    "at": "+1269",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   }
+  ],
+  "src/platform/liveChallenge/challengeJoinRetry.js": [
+   {
+    "key": "cf43cb787c319e6a",
+    "at": "+1,69 (added)",
+    "box": "d",
+    "what": "a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"
+   }
+  ]
+ }
+}

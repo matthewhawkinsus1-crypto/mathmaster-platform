@@ -1,0 +1,46 @@
+{
+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #812 changed (merged as 92258ee18, its head 1d3728916), against the main it was merged into (b9349ae34), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "1d3728916",
+ "base": "b9349ae34",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "1bf36f6a196d8cf3",
+    "at": "+1023,5",
+    "box": "d",
+    "what": "the losing commit's ALREADY_EXISTS (gRPC 6) is answered with the checks' own HttpsError already-exists and the same words, not internal; reached only in the race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"
+   },
+   {
+    "key": "6bc5257c1a708ba4",
+    "at": "+1003",
+    "box": "d",
+    "what": "the same write: create() takes no merge option (the alias never existed when it is written: the checks refuse an existing one); createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"
+   },
+   {
+    "key": "6f9da58265c65cc4",
+    "at": "+942",
+    "box": "c",
+    "what": "the check's refusal now names takenMessage: the same code and the same words; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator) (a retry after a dropped response hears exactly these words)"
+   },
+   {
+    "key": "9c21274b201c1ec7",
+    "at": "+966,9",
+    "box": "c",
+    "what": "a comment: which document is the lock, and why nothing can be half-written; no code"
+   },
+   {
+    "key": "cfad5c65f3a43d56",
+    "at": "+940",
+    "box": "c",
+    "what": "the already-exists words named once (takenMessage), so the check and the race answer say exactly the same; unchanged for every caller; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator), studentIdentityServerContract.test.mjs"
+   },
+   {
+    "key": "da4aea41f5a06655",
+    "at": "+999",
+    "box": "d",
+    "what": "createStudentAccount: the sign-in key studentAliases/{KEY} is CREATED in the atomic batch (was set with merge), so of two calls for one ID that both passed the read-only checks, the second commit fails and none of its three documents is written; the checks already refuse an existing alias, so nothing a merge allowed is refused; with every switch off behaviour changes only in that race; createStudentAccountRace.test.mjs (emulator, test:callable-boundaries:emulator)"
+   }
+  ]
+ }
+}
