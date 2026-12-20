@@ -29,6 +29,7 @@
 - A1, C1 and B1 (recut 2) are delivered as above. What ran, with counts: `slice-patches/README.md`. Why each box: `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
 
 ## Next
+- **SOLVER-RACE-DEPTH audit delta, in progress.** The lanes lead's audit came back TAKE WITH ONE CHANGE: a focused ramp must deal the band sequence it dealt on 9c0d950c. The fix is in two new commits, `0b8fc835` (code and test) and `624eb2df` (ledger and notes). The patch is recut as 6 commits, sha256 `36e750f4370b3504ef1f2061ab67617b50fba22868e7da264321ed9007d09ca2`, giving tree `119a4b922e3830cdec962cc6916c3f09b82ddf95` on `9c0d950c`. The gates are running on that tree; the row goes to the lead once they finish. To resume: rebuild the worktree, `npm ci` at the root and in `functions/`, `git am` the patch, then run the gates listed in the README.
 - **SOLVER-RACE-DEPTH: delivered** to the lanes lead's audit. It is not pushed to #857 without the owner's yes through the integrator.
   - **Patch:** `slice-patches/SOLVER-RACE-DEPTH.patch`, 4 commits on the branch: `de664417` (code and tests), `743a501f` (lint, which left the test unparseable), `72f09fb7` (the repair), `47e1b514` (ledger and notes).
   - **Applies on:** #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934`, giving tree `3fa2d4a4189a9fbbc0c2e44cde3ddb526fc6fef2`.

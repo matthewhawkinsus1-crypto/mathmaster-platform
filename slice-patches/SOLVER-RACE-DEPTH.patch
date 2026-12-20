@@ -1,8 +1,8 @@
 From de664417466618178e6c8464056204d5773a37ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:33:46 +0000
-Subject: [PATCH] Solver Race depth: literal equations with a number; a second
- Challenge linear inequality
+Subject: [PATCH 1/4] Solver Race depth: literal equations with a number; a
+ second Challenge linear inequality
 
 The owner's Q63: Live Challenge's borrowing from a neighbouring level
 stays; its cause, a level with too few equations, is fixed.
@@ -505,8 +505,8 @@ index 00000000..bff58926
 From 743a501f478bfcaf364482f1c211d64afe345e00 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:33:59 +0000
-Subject: [PATCH] Solver Race depth test: two lint warnings (an unused helper;
- startsWith)
+Subject: [PATCH 2/4] Solver Race depth test: two lint warnings (an unused
+ helper; startsWith)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
 ---
@@ -542,7 +542,7 @@ index bff58926..d055e853 100644
 From 72f09fb764065b5494a6a60223dabc4dd6d489c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:34:50 +0000
-Subject: [PATCH] Solver Race depth test: restore the line the previous
+Subject: [PATCH 3/4] Solver Race depth test: restore the line the previous
  commit's removal broke
 
 The previous commit removed an unused helper and left its closing brace,
@@ -571,8 +571,8 @@ index d055e853..3f02636b 100644
 From 47e1b5148bac964a8421584ea40c5c9c4cf61541 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:35:33 +0000
-Subject: [PATCH] Switch ledger: SOLVER-RACE-DEPTH, fifteen hunks, box d; the
- notes
+Subject: [PATCH 4/4] Switch ledger: SOLVER-RACE-DEPTH, fifteen hunks, box d;
+ the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
 ---
@@ -747,6 +747,201 @@ index b96614d1..5784eee9 100644
 +- never the same structure twice in a row while the band has another usable;
 +- steps in lowest terms;
 +- whole-number Foundation right sides.
+-- 
+2.43.0
+
+From 0b8fc835a09b7975ec4db18ca1c470d41d761519 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 17:31:44 +0000
+Subject: [PATCH 5/6] Solver Race depth: a focused ramp keeps the band sequence
+ it had
+
+A focused ramp walks the family's catalogue, so the second Challenge
+linear inequality also added a ramp round at Challenge and reshaped the
+default linear-inequality race (10 rounds FFFFDDAAAC became FFFDDDAACC).
+The ramp now walks the catalogue without it, and Challenge rounds deal
+the band's structures in turn from a seeded start. Every focus's ramp
+deals the band sequence it dealt on 9c0d950c, pinned at 10 and 20 rounds.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/solverRace.mjs         | 25 ++++++++++++++-
+ tests/platform/solverRaceDepth.test.mjs | 41 +++++++++++++++++++++++++
+ 2 files changed, 65 insertions(+), 1 deletion(-)
+
+diff --git a/functions/shared/solverRace.mjs b/functions/shared/solverRace.mjs
+index 0d3d8472..77ad3bcc 100644
+--- a/functions/shared/solverRace.mjs
++++ b/functions/shared/solverRace.mjs
+@@ -508,6 +508,29 @@ const bandRotation = (pool, count, seed) => {
+   return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
+ };
+ 
++/*
++ * A STRUCTURE THAT JOINS ITS BAND'S RAMP ROUNDS (SOLVER-RACE-DEPTH, the
++ * lanes lead's ruling on the audit). A focused ramp walks the family's
++ * catalogue in order, so every structure added to a family would also add
++ * ramp rounds at its band and reshape the default race. A structure listed
++ * here adds no rounds: the ramp walks the catalogue without it (the band
++ * sequence stays as it was before the structure existed), and the rounds of
++ * its band are then dealt in turn, from a seeded start, from all of that
++ * band's structures, so it appears only inside its own band's rounds.
++ */
++const RAMP_JOINS_BAND_ROUNDS = new Set(['solverRace_linearInequality_distributed_flip']);
++const rampSequence = (familyCatalog, count, seed) => {
++  const spine = familyCatalog.filter((entry) => !RAMP_JOINS_BAND_ROUNDS.has(entry.id));
++  const walk = count === spine.length ? spine : compressedSequence(spine, count);
++  const seen = new Map();
++  return walk.map((planned) => {
++    const band = familyCatalog.filter((entry) => entry.difficultyBand === planned.difficultyBand);
++    if (!band.some((entry) => RAMP_JOINS_BAND_ROUNDS.has(entry.id))) return planned;
++    const occurrence = seen.get(planned.difficultyBand) || 0;
++    seen.set(planned.difficultyBand, occurrence + 1);
++    return band[(hash(`${seed}|ramp|${planned.difficultyBand}`) + occurrence) % band.length];
++  });
++};
+ 
+ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 'ramp', seed = '' } = {}) => {
+   const families = solverRaceFamilyPlan(roundCount, focus);
+@@ -522,7 +545,7 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty =
+       ? familyCatalog
+       : familyCatalog.filter((entry) => entry.difficultyBand === selectedDifficulty);
+     const sequence = selectedDifficulty === 'ramp'
+-      ? (families.length === ordered.length ? ordered : compressedSequence(ordered, families.length))
++      ? rampSequence(familyCatalog, families.length, seed)
+       : bandRotation(ordered, families.length, seed);
+     const usedKeys = new Set();
+     let previous = null;
+diff --git a/tests/platform/solverRaceDepth.test.mjs b/tests/platform/solverRaceDepth.test.mjs
+index 3f02636b..e4ad7627 100644
+--- a/tests/platform/solverRaceDepth.test.mjs
++++ b/tests/platform/solverRaceDepth.test.mjs
+@@ -237,3 +237,44 @@ test('the new Challenge inequality always flips to one ray, never all reals or t
+     assert.match(question.expectedFinalRelation, /^x (?:<=|>=|<|>) -?\d+$/, question.equation);
+   }
+ });
++
++/*
++ * THE DEFAULT RAMP KEEPS ITS SHAPE (the lanes lead's ruling on the audit).
++ * A focused ramp walks the family's catalogue, so a new structure would add
++ * rounds at its band. Pinned here, per focus, at 10 and 20 rounds: the band
++ * each round asks for, exactly as on #857's head 9c0d950c (read there with
++ * the same walk), and the band each round is dealt. They are the same, except
++ * where a level still runs out: the two absolute-value Challenge levels, whose
++ * second Challenge round at 20 rounds borrows Advanced as on 9c0d950c. (On
++ * 9c0d950c the 20-round literal ramp also borrowed, from round 5:
++ * FFFFDDAAACDDAAAAAACA; with the numbered forms it is dealt as asked.)
++ */
++const RAMP_BANDS_ON_9C0D950C = {
++  mixed: { 10: 'FFFFDDDAAC', 20: 'FFFFFFFFDDDDDDAAAAAC' },
++  linearEquation: { 10: 'FFFDDAAACC', 20: 'FFFFFFDDDDAAAAAACCCC' },
++  literalEquation: { 10: 'FFFFDDAAAC', 20: 'FFFFFFFFDDDDAAAAAACC' },
++  linearInequality: { 10: 'FFFFDDAAAC', 20: 'FFFFFFFDDDDDDAAAAACC' },
++  absoluteValueEquation: { 10: 'FFDDDDAAAC', 20: 'FFFFFDDDDDDDDAAAAACC' },
++  absoluteValueInequality: { 10: 'FFDDDDAAAC', 20: 'FFFFFDDDDDDDDAAAAACC' },
++};
++const STILL_BORROWS = { absoluteValueEquation: { 20: 'FFFFFDDDDDDDDAAAAACA' }, absoluteValueInequality: { 20: 'FFFFFDDDDDDDDAAAAACA' } };
++
++test('a ramp of 10 and of 20 rounds deals, for every focus, the band sequence it dealt on 9c0d950c; the new structure only inside Challenge rounds', () => {
++  assert.deepEqual(Object.keys(RAMP_BANDS_ON_9C0D950C).sort(), ['mixed', ...SOLVER_RACE_FAMILIES].sort());
++  const letters = (plan) => plan.map((question) => question.difficultyBand[0].toUpperCase()).join('');
++  for (const [focus, byCount] of Object.entries(RAMP_BANDS_ON_9C0D950C)) {
++    for (const count of [10, 20]) {
++      const expected = STILL_BORROWS[focus]?.[count] || byCount[count];
++      let flipRaces = 0;
++      for (let seed = 0; seed < 60; seed += 1) {
++        const plan = planSolverRace({ roundCount: count, focus, difficulty: 'ramp', seed: `ramp-${seed}` });
++        assert.equal(letters(plan), expected, `${focus}, ${count} rounds, seed ${seed}`);
++        const flips = plan.filter((question) => question.familyId === 'solverRace_linearInequality_distributed_flip');
++        flips.forEach((question) => assert.equal(question.difficultyBand, 'challenge'));
++        if (flips.length) flipRaces += 1;
++      }
++      // The new structure takes its turn in Challenge rounds; it adds none.
++      if (focus === 'linearInequality') assert.ok(flipRaces >= 20, `${count} rounds: the new inequality dealt in ${flipRaces}/60 ramps`);
++    }
++  }
++});
+-- 
+2.43.0
+
+From 624eb2df398fa9cdfc9b31a10df6d32dcbe8c48a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 17:32:06 +0000
+Subject: [PATCH 6/6] Switch ledger: SOLVER-RACE-DEPTH audit delta, two hunks,
+ box d; the notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../functions/shared/solverRace.mjs.json      |  4 +--
+ .../switch-ledger/notes/solver-race-fixes.md  | 30 +++++++++++++++++++
+ 2 files changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+index c0eee756..28eed8fa 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -2,7 +2,7 @@
+ {"key":"12f8ad821a4d2576","at":"+210","box":"d","what":"linear both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"12f8ad821a4d2576#2","at":"+218","box":"d","what":"linear signed both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"2a31d2e0a5ae6fbb","at":"+185,3","box":"d","what":"the solution drawn as before; let, so Foundation divide alone can redraw it from its divisor and quotient (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"},
+-{"key":"39be6e70a55fc40d","at":"+437,22","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another; round 1 never a fixed-answer item while the band has another structure (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
++{"key":"43ebba865985dfbe","at":"+547,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-VARIETY; SOLVER-RACE-DEPTH audit)"},
+ {"key":"584eb7f23937e03a","at":"+226,7","box":"d","what":"linear fraction: the right side one number in lowest terms, never the left pattern copied (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"5c4744fb39f7e231","at":"+246","box":"d","what":"distributed both-sides: (x+k) with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"630026b6b980a54b","at":"+137,19","box":"d","what":"times, gcdOf, lowestTerms: a coefficient as a student writes it; a number in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+@@ -11,13 +11,13 @@
+ {"key":"78b91f86adcc5794","at":"+240","box":"d","what":"multi-operation: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"7ff637f5d8445d0e","at":"+404,14","box":"d","what":"distinct-draw fallback: same-band structures re-drawn as often as the planned one, the round before's structure last within a band (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+-{"key":"80b2123d7afbc19d","at":"+463,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp as before (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"8d873d7943b3d164","at":"+303","box":"d","what":"absolute-value no-solution: |x+9| with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"9194f9fc0fd4db10","at":"+161,32","box":"d","what":"LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"955e5fecc704b46a","at":"+279","box":"d","what":"linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"9a2720912a8faaa8","at":"+199,11","box":"d","what":"linear divide (Foundation): d in 2..9 and k in ±2..9, x = d·k, right side k: a whole number, never x/d, never ±1 (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"},
+ {"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"b9267ca386075b20","at":"+495,4","box":"d","what":"mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"b977b51c91ae2d07","at":"+490,45","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another, round 1 never a fixed-answer item while the band has another (SOLVER-RACE-VARIETY recut); rampSequence: a structure in RAMP_JOINS_BAND_ROUNDS adds no ramp rounds and takes its turn in its own band's rounds (SOLVER-RACE-DEPTH audit) (solver-race-fixes)"},
+ {"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"fd44354c00f6bfaa","at":"+468,8","box":"d","what":"single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"}
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index 5784eee9..dc291bb6 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -311,3 +311,33 @@ Each mutation below is red:
+ - never the same structure twice in a row while the band has another usable;
+ - steps in lowest terms;
+ - whole-number Foundation right sides.
++
++### SOLVER-RACE-DEPTH, audit delta: the default ramp keeps its shape
++
++The lanes lead's audit ruled on one side effect. A focused ramp walks the family's catalogue in order (`planSolverRace` → `compressedSequence`). Adding `distributed_flip` therefore also added a Challenge ramp round and reshaped the default linear-inequality race:
++- 10 rounds: `FFFFDDAAAC` became `FFFDDDAACC`;
++- 20 rounds: `FFFFFFFDDDDDDAAAAACC` became `FFFFFFDDDDDAAAAACCCC`.
++
++The owner did not ask for that.
++
++**Box d, two hunks in `solverRace.mjs`:**
++- `rampSequence` and `RAMP_JOINS_BAND_ROUNDS`, which the ledger merges with B1's `bandRotation` hunk;
++- the ramp call in `planSolverRace`.
++
++**Why this fix, the smallest one.** The ramp walks the catalogue without the structures in `RAMP_JOINS_BAND_ROUNDS` (only `distributed_flip`), so every band sequence is the one 9c0d950c dealt. The rounds of a band holding such a structure (linear inequality Challenge) are then dealt in turn, from a seeded start, from all of that band's structures:
++- the new inequality appears only in Challenge rounds, about half the 10-round ramps and every 20-round ramp;
++- every other band's rounds are unchanged byte for byte (400 seeds; the linear-inequality differences are only in Challenge rounds);
++- every other focus deals exactly what it dealt (400 of 400 races byte-identical for linear equations and both absolute-value families);
++- no focus is built from band quotas, so no other focus could move.
++
++**The literal ramp.** The numbered forms are drawn inside each structure, not added to the catalogue, so the walk is the same and so is the band asked for each round:
++- 10 rounds: `FFFFDDAAAC`;
++- 20 rounds: `FFFFFFFFDDDDAAAAAACC`.
++
++On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing `FFFFDDAAACDDAAAAAACA` in 100% of races. It now deals the sequence it asks for, with 0% borrowing, which is Q63's fix. The new forms appear only inside their own structure's rounds.
++
++**Test (`solverRaceDepth.test.mjs`).** For every focus at 10 and 20 rounds, over 60 seeds, it pins the band sequence from 9c0d950c, dealt as asked. The two absolute-value 20-round ramps are the exceptions: they still borrow Advanced on the last round, exactly as on 9c0d950c. The test also requires the new inequality only in Challenge rounds, in at least 20 of 60 ramps. Mutations, each red:
++- the ramp walking the whole catalogue again (`linearInequality, 10 rounds`: `FFFDDDAACC` dealt, `FFFFDDAAAC` expected);
++- the new structure never taking its turn (`dealt in 0/60 ramps`).
++
++**The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
 -- 
 2.43.0
 
