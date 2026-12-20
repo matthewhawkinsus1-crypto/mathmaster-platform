@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 16:43 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `654420dad`.
+Last refreshed: 16:48 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `654420dad`.
 
 ## Waiting on you now
 
@@ -27,8 +27,7 @@ Last refreshed: 16:43 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q81 | **ACTION.** Open a pull request for student view slice 1a: the switch for the new student view, the device opt-in and the frame's empty slot, all switched off. With the switch off the built site is identical to today's, file for file. With it on, the student home screen grows by 970 bytes compressed. With it on, a display error in the new frame is reported through the existing crash-report function. Audited (take); rebuilt by the integrator: platform tests 21,575 passed, 0 failed. Browser jobs: 23 of 25 pass locally, the other 2 fail the same way on `main`; 38 more run only on GitHub once it is open. | **Yes** |
-| Q80 | **ACTION, three more merges, each its own yes by number, each when its checks are green, none before the release.** (a) #858, the goal-setting foundation (before the rules promotion, which is re-cut on it); (b) #859, the substitution engine; (c) #860, grade 7 without Function Investigation (view 7.4A on a phone before its Path release is published). | **Yes to each when green, after the release and after Q61's and Q73's.** |
+| Q80 | **ACTION, four more merges, each its own yes by number, each when its checks are green, none before the release.** (a) #858, the goal-setting foundation (before the rules promotion, which is re-cut on it); (b) #859, the substitution engine; (c) #860, grade 7 without Function Investigation (view 7.4A on a phone before its Path release is published); (d) #861, student view slice 1a, switched off. | **Yes to each when green, after the release and after Q61's and Q73's.** |
 | Q73 | **ACTION, four more merges, each its own yes by number, each when its checks are green, none before the release.** (a) #855, student view slice 0 (test harness only); (b) #854, the worked-example speed-up; (c) #857, the two Solver Race fixes; (d) #856, the five Step Algebra grading fixes, only after the three review findings on it are settled. | **Yes to each when green, after the release and after Q61's four.** |
 | Q61 | **ACTION, four merges, each its own yes by number, each when its checks are green, none before the release (you chose to release first).** (a) #853, the test fixes; (b) #850, the solver no-shake slice; (c) #851, the deleted-student fixes; (d) #852, the answer-checker fixes. | **Yes to each when green, after the release; #853 first.** |
 

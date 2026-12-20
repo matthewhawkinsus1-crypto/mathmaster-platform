@@ -326,6 +326,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:48 UTC on 2026-12-20: #861 opened on the owner's yes to Q81
+
+The owner said, in the integrator's session: "Yes to q81". **#861**, student view slice 1a, branch `claude/pr-student-view-slice-1a`, on `main` `e281c2f33`, tree `346528ad01d5` (the tree I rebuilt and ran). Mine to look after; I am subscribed. Not approved to merge. **Slice 1b, my ruling:** option A, the identity bar stays the one pinned bar; the frame's top bar is not sticky and draws only Up, breadcrumb and save status; the phone toast overlap is a named switch-on fault for 1c, and the switch row says not to turn it on for any student before 1c.
+
 ### State, 16:43 UTC on 2026-12-20: my SV-1a run clean (Q81); the promotion re-cut over DRAFTROSTER; lesson import rebuild started
 
 - **SV-1a**, rebuilt by me from `SV-1a-on-48dc73cc1.patch` (sha256 `9a90dff9…3e7b`) by `git am` on `e281c2f33`: tree `346528ad01d5`, the lane's and the audit's; ledger exit 0; lint exit 0; `test:platform` 21,575 passed, 0 failed, 2 skipped. Builder audit: TAKE, N1 closed. Not run by me: the builds, any browser job (the lane ran 25, 23 pass, 2 fail the same on `main`; 38 not run locally). Its question to the owner is **Q81**.
