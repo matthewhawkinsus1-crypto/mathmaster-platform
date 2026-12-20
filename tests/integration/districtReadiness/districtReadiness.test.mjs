@@ -280,3 +280,29 @@ test('8. the gatherer hands in this checkout\'s browser switch, and the schedule
   assert.equal(why({ BROWSER_CARRIES_DISTRICT: true }).includes('BROWSER_CARRIES_DISTRICT is off'), false);
   assert.deepEqual(await everything(), before, 'gathering wrote nothing');
 });
+
+test('14. a district record that turns a student\'s own words on a goal on is NOT READY until the time-to-live policy is ACTIVE (the emulator has none)', async () => {
+  // From the record, through the gatherer, to line 14: the district's stored settings turn the words on (with goals on,
+  // which they need), and the line says not ready, because nothing can read the policy's state here.
+  // (Earlier tests wrote the current district's record; this one changes it and puts it back.)
+  const recordPath = `districts/${CURRENT}`;
+  const settingsPath = `${recordPath}/settings/policy`;
+  const [record, settings] = await Promise.all([db.doc(recordPath).get(), db.doc(settingsPath).get()]);
+  assert.ok(record.exists && settings.exists, 'the current district has a record');
+  try {
+    await db.doc(recordPath).set({ ...record.data(), features: { ...record.data().features, studentGoals: true } });
+    await db.doc(settingsPath).set({ ...settings.data(), values: { ...(settings.data().values || {}), studentGoalOwnWords: true } });
+    const facts = await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT });
+    assert.equal(facts.record.problems.length, 0, `the record with the words on is valid: ${facts.record.problems.join(' ')}`);
+    const line = readinessLines(facts).find((entry) => entry.number === 14);
+    assert.equal(line.status, 'not ready');
+    assert.match(line.why, /own words on a goal are on, but the time-to-live policy on studentGoalWords\.expireAt is not known \(the Firestore emulator has no time-to-live policies\)/);
+    // The same record with the words off: noted, not judged.
+    await db.doc(settingsPath).set(settings.data());
+    const off = readinessLines(await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).find((entry) => entry.number === 14);
+    assert.equal(off.status, 'noted');
+  } finally {
+    await db.doc(recordPath).set(record.data());
+    await db.doc(settingsPath).set(settings.data());
+  }
+});
