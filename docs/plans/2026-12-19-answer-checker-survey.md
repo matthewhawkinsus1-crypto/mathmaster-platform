@@ -115,6 +115,124 @@ They are ordered by how wrong the mark is and how many students meet it. "Sees" 
 | 9 | B5 | Lesson `algebra1-module4` `practice/m4t1l1-pr-7` | "… write $5^{-2}$ as a fraction"; box "5^(−2) as a fraction" | `1/25` | `0.04` | **correct**: a decimal where a fraction was asked for. |
 | 10 | B1 | Path grade 8 `mm_gen_8_8_8A_two-plans-equation` (and `table-model`; grade 7 `7.10A at-least-inequality`) | "Plan A costs 51 plus 12 per use. Plan B costs 9 plus 23 per use. Write an equation for equal cost." | `12x+51=23x+9` | `12n+51=23n+9` | **incorrect**. The prompt names no letter, and only `x` is accepted. |
 
+## Four proposed checker rules, for the owner to decide
+
+Question patch Q30d left three questions on `main`. Content alone could not fix them without loosening a test or losing a behaviour. The integrator asked for each to be written up as a proposed rule in the answer checker, and the audit added a fourth.
+
+None of the four is made. Each was measured on today's bank and lessons with the real graders (scratch harness on `main` `0d9823305`):
+
+- every Path and Test Cycle field, one draw per family;
+- every lesson box, on screen and on the server.
+
+### Rule 1. A factored answer is right in any order of its factors
+
+**The audit's case.** It reported that `factoredForm` grading is order-sensitive, with two examples on `rfh-cw-11`:
+
+- `2(x-1)(x+2)(x-4)` refused;
+- `(x-1)(2x+4)(x-4)` refused, with the question patch applied.
+
+**Not reproduced.** I measured it in two ways.
+
+- **Every factoredForm question.** The bank and lessons hold **89 questions with a factoredForm box**:
+
+  | Where | Box instances |
+  | --- | --: |
+  | Test Cycle, Algebra II Honors polynomial test (counting its variants) | 527 |
+  | lessons: Algebra II polynomials | 53 |
+  | lessons: Algebra II polynomials, Honors | 60 |
+  | lessons: Thanksgiving packet | 4 |
+  | **total** | **644** |
+
+  - Each key was answered in every other order of its bracket factors, up to 24 orders. In 628 boxes **no order was refused**.
+  - The other 16 keys are one factor times one group, such as `6x^2(3x+8)` or `(x+6)^2`, with no order to change.
+- **The audit's exact entries.** They are right in every way I can send them:
+  - on the lesson screen, on the lesson server, and on the Path route;
+  - with plain brackets, with `\left(…\right)`, and with spaces;
+  - with and without the patch.
+
+**I need the audit's exact typed text, and the route it used, to look again.** No question in the bank appears to depend on order on purpose.
+
+**Recommendation.** No rule is needed until the case is reproduced.
+
+### Rule 2. A complex-number answer is simplified: real parts combined, imaginary parts combined, nothing left to multiply
+
+**Rule.** Where a box asks for a complex number "in standard form" or "simplified", the answer must have:
+- at most one real term and one imaginary term;
+- no operation left between like parts;
+- no product of brackets.
+
+The terms in either order (`-9i+6`) stay right: `algebra2FidelityV2Staged.test.mjs` requires it.
+
+**Questions it would touch: 7.**
+- **Path, 5 families of A2.7A (6 boxes):**
+  - `add-components-standard-form`;
+  - `subtract-pure-imaginary-edge`;
+  - `multiply-general-components`;
+  - `conjugate-product-minus-real-pure-real`;
+  - `i-square-error-full-repair` (2 boxes).
+- **Lessons, 2:**
+  - `algebra2-honors-radicals/L1_nth_Roots.json` `a2r1-cw-6` (keys `2i`, `-2i`, `4i`, `-4i`);
+  - `a2r1-p-7` (keys `10i`, `-10i`).
+- **Not affected:** `m4t1l1-cw-3` and its Honors twin key `5i^5`, but there `i` is a variable letter. The rule must apply only to a box that asks for a complex number, never to any `i`.
+
+**Answers accepted today that would become wrong.** All of these are accepted today; examples a teacher would recognise:
+
+| Question | Answer accepted today | Why it is not simplified |
+| --- | --- | --- |
+| add: key 6 − 9i | `(3+(-9)i)+(3+(0)i)` | the prompt's own sum, copied |
+| add | `5+1+(-9)i` | real parts not combined |
+| subtract: key 4i | `(-8+(4)i)-(-8+(0)i)` | the prompt, copied |
+| subtract | `-1+1+4i` | a zero left unsimplified |
+
+The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are not accepted on the multiply questions.
+
+**Recommendation: yes, as a field setting.** The A2.7A boxes say "write the simplified result in standard a+bi form". A form rule like `factoredForm`, set only on those 6 boxes, would end the copied-prompt answer and keep every other box as it is.
+
+### Rule 3. "Written as a fraction" means a fraction
+
+**Rule.** A box whose label or prompt asks for a fraction takes only a fraction (`p/q`, `\frac{p}{q}`, or a mixed number where the question allows one). It never takes a decimal or a whole number.
+
+**Questions it would touch.**
+- **32 boxes have a fraction key and the word "fraction"** in their label or prompt.
+- **17 of them ask for a fraction outright.**
+- Today a decimal is right in **8** of those 17, every one whose fraction has a terminating decimal:
+
+  | Question | Key | Decimal accepted today |
+  | --- | --- | --- |
+  | grade 6 6.4E `percent-to-fraction` | 12/100 | `0.12` |
+  | grade 6 6.4F `twenty-five-percent`, box "Fraction" | 100/100 | `1` |
+  | DOL 5 review q24, regular and Honors, "Slope" (the prompt asks for a fraction) | 1/4 | `0.25` |
+  | `m4t1l1-pr-7` "5⁻¹ =" | 1/5 | `0.2` |
+  | `m4t1l1-pr-7` "5^(−2) as a fraction" | 1/25 | `0.04` |
+  | `algebra2-honors-radicals` `a2r3-wu-2` "5^(−2) =" | 1/25 | `0.04` |
+  | Thanksgiving `tgp-u10-3` "the reciprocal" | 1/125 | `0.008` |
+
+- In the other 9, a rounded decimal (`1.0909`, `-0.7143`) is already refused, because it is not equal to the key.
+
+**What a teacher would notice.** A student who writes `0.04` for 5⁻² gets it marked wrong. On the 6.4F box, `1` for 100/100 becomes wrong.
+
+**Recommendation: yes, as a field setting** on the boxes whose own label asks for a fraction: `m4t1l1-pr-7` "as a fraction" (both lessons), 6.4E, and 6.4F's "Fraction" box. Not as a word-triggered rule: "Slope" or "5⁻¹ =" boxes whose prompt only mentions fractions would start refusing correct decimals.
+
+### Rule 4. The answer may start with the box's own name, "f(x) = …", on every box and every route
+
+**Today it depends on the box and the route.** I tried the key with the label's own name in front (`t(x)=x+3` in a "t(x) =" box) in every box whose label ends with a function name and `=`.
+
+| Box | Lesson route | Path route (also Live Challenge and Test Cycle) |
+| --- | --- | --- |
+| factoredForm, 4 lesson boxes (`rf-p-13`, `fph-p-11`, `rfh-cw-11`, `rfh-p-1`) | accepted | **refused**: in a Path factoredForm field, `f(x)=2(x+2)(x-1)(x-4)` is wrong |
+| no form rule, 2 boxes (`f(x) = 3(4)^x`, M4 T1 L3 and its Honors twin) | accepted | (no such Path box today) |
+| `equivalentExpression`, 10 boxes ("Simplify: t(x) =", algebra1-module2-topic2 L2) | **refused** | (no such Path box today) |
+
+**Consistent behaviour.**
+- A typed expression box whose label ends with `name(x) =` accepts the answer with that prefix, and only that name: `g(x)=` in an `f(x) =` box stays wrong. That applies to any answer type: factored, simplified, equivalent expression or none, and on every route.
+- A box whose label does not name a function takes no prefix.
+
+**The expanded cubic on `rfh-cw-11`.** The prompt, "Write the cubic function with zeros −2, 1 and 4 whose graph passes through (0, 16)", names no form, so `2x^3-6x^2-12x+16` answers it and should be right.
+- Today the box needs `factoredForm` only because that comparison is the one that reads "f(x) =".
+- With Rule 4, the box can drop `factoredForm`, take every form of the cubic, and keep the prefix.
+
+**Recommendation: yes.** This one also marks right answers wrong today, in 10 lesson boxes and on the Path route.
+
 ## Each behaviour: what was found, and the smallest fix
 
 None of these fixes has been made. "Content" means a change to the question, "checker" a change to the grader.

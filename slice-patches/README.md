@@ -189,6 +189,17 @@ Naming the letter spoils none of them, so no `accepted[]` with another letter wa
 
 Each changed question keeps its standard, DOK, difficulty and intent.
 
+### The Path release identity on release (`src/platform/path/pathReleaseManifest.generated.js`)
+
+- **On a student's device: nothing changes.** The manifest is read only by the administrator's release panel:
+  - `src/platform/path/pathReleaseV2Service.js:3,25-26` (`deployedBrowserRelease`);
+  - `src/components/teacher/PathReleaseV2Panel.jsx:120-133`;
+  - shown under Administration (`src/app/teacher/administrationView.jsx:107`).
+
+  No student screen imports it. A student in the middle of a question sees nothing.
+- **On the server, the student-facing functions never read a release id.** An issued question is stored with its own grading: `functions/mathPathFunctions.js:2913` stores `privateGrading: issuePlan.privateGrading` on the session. A response is graded against that stored definition (`:3025`, `gradePathToolResponse(currentQuestion.privateGrading, …)`). So stored attempts, and a question already issued, keep the definition they were issued with; nothing tied to the old release changes.
+- **Release step.** The new Path release id needs a publish step by the root administrator after deploy: `publishCoursePathReleaseV2` requires the root admin (`functions-path-admin/index.js:102-118`, `requireRootAdmin`). Students keep the old release until then.
+
 ### Left for a decision: content alone cannot fix these without loosening a test or losing a behaviour
 
 1. **A2.7A, two families.** `tests/platform/algebra2FidelityV2Staged.test.mjs` ("A2.7A securely adds subtracts and multiplies complex numbers…") requires every A2.7A family to ask for the final complex number in a typed box, and to accept its terms in either order.
