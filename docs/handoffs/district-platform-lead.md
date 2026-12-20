@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 01:15 UTC on 2026-12-20: #847 merged on the owner's yes (`main` is `0d9823305`); Q41 answered: option A, to build
+
+- The owner: "I accept your recommendations and merge 847". **#847 merged at 01:06 UTC** at head `f0e80f2f9`; **`main` is `0d98233056b03db7fdeea55a601d1b518bde6fb8`**, tree `98455f2349fd` (the tree rebuilt beforehand). Nothing deployed. **`main`'s own checks on this commit are not yet read.**
+- **Q41 is option A:** the housekeeping lane is told to build the solver's parse memory as `SOLVER-PARSE-MEMO.patch`, with the survey's answers graded identically before and after; it goes to my audit, then to the owner before any pull request.
+- Lanes cutting patches should now cut on `0d9823305` (only `docs/plans/switch-ledger/**` and one hash list differ from `870565b4e`).
+
 ### State, 01:10 UTC on 2026-12-20: `main` is green on `870565b4e`; #847 green and waiting for the owner's yes; one test from #843 can fail beside another file; Q41 asked
 
 - **`main`'s own checks on `870565b4ee1b5808dd33bb4ae625cc343aa15c2c`: 97 passed, 3 skipped, none failed** (read 01:00 UTC). Issue **#841 is still open with no comment**, so the release condition is not met yet.

@@ -6,19 +6,17 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 01:10 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
+Last refreshed: 01:15 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q41 | Integrator | The Step Algebra slowdown (opening that question parses 302 times against a budget of 100, and simplifies 62 times against 5). The lane built the fix that touches no grading file and measured it: no version holds every budget with nothing visible changing. **A:** make the solver remember what it has already parsed (only 24 of the 302 are different text); this is inside the grading code. **B:** let the worked example's pop-up arrive about a quarter of a second after the question. **C:** change nothing for students and only add a second measurement. | **A**, with proof that every one of the roughly 22,900 surveyed answers grades the same before and after, audited, and shown to you before it is opened. The "about 24" is the lane's count, not yet a measured result. | The housekeeping lane, which is stopped on it; the solver's last slice (the worked example in the solver). |
 
 ## ACTION
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q40 | **ACTION.** Merge #847, the ledger history filing, when its checks are green (documents and one list of fingerprints; opened on your "Q31 yes"). | **Yes, when green.** |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
@@ -39,4 +37,4 @@ Q18: the 2027-28 school-year dates when the district publishes them. Q19: the li
 
 ## Answered on 2026-12-19 and 2026-12-20, for reference
 
-Q29 (write the 25 grade 6 to 8 questions, after the checker fixes), Q30a to Q30f (the answer checker: all six recommendations), Q32 to Q39 (the solver design: all eight). Q23 to Q28 (the student view's six design questions, recommendations accepted), Q17 (yes: the roster create rule stays as it is; a tracing check later), Q22 (yes: 8.12(D) in the first batch of new questions), Q4 (the readiness list, sent), Q21 (yes: the plan covers the 2025 advanced courses as a second pass), Q1 (no grade 6 to 8 students use the platform; no live grade 6 or 7 questions), Q2, Q5 to Q11 (recommendations accepted). Two leads in force; build lanes start without you; new and existing server functions built without asking first (named at pull-request time); the two AIs are on separate usage; "Start the UI build"; merge #842 (done), #844 (done), #843 (when green).
+Q40 (#847 merged at 01:06 UTC on 2026-12-20), Q41 (the Step Algebra slowdown: option A, the solver remembers what it parsed; to build, then shown to you before it is opened), Q29 (write the 25 grade 6 to 8 questions, after the checker fixes), Q30a to Q30f (the answer checker: all six recommendations), Q32 to Q39 (the solver design: all eight). Q23 to Q28 (the student view's six design questions, recommendations accepted), Q17 (yes: the roster create rule stays as it is; a tracing check later), Q22 (yes: 8.12(D) in the first batch of new questions), Q4 (the readiness list, sent), Q21 (yes: the plan covers the 2025 advanced courses as a second pass), Q1 (no grade 6 to 8 students use the platform; no live grade 6 or 7 questions), Q2, Q5 to Q11 (recommendations accepted). Two leads in force; build lanes start without you; new and existing server functions built without asking first (named at pull-request time); the two AIs are on separate usage; "Start the UI build"; merge #842 (done), #844 (done), #843 (when green).
