@@ -67,7 +67,10 @@ export const TYPED_ANSWER_WIRE_LENGTH = MAX_TYPED_ANSWER_LENGTH + 1;
 export const isOverLongAnswer = (value) => (typeof value === 'string' || typeof value === 'number')
   && String(value).length > MAX_TYPED_ANSWER_LENGTH;
 
-const EDITOR_BOOKKEEPING = /\\(?:left|right|displaystyle|dfrac(?=\{)|tfrac(?=\{))(?![A-Za-z])|\\placeholder(?:\[[^\]]*\])?\{[^{}]*\}|\\[,;:! ]|\\(?:quad|qquad)(?![A-Za-z])/g;
+// A backslash with nothing after it (`12+\\` at the end of the box) is a command
+// never finished: nothing is there, as for `\\ ` (#841: spaces round an entry
+// must not change whether its sign is left dangling).
+const EDITOR_BOOKKEEPING = /\\(?:left|right|displaystyle|dfrac(?=\{)|tfrac(?=\{))(?![A-Za-z])|\\placeholder(?:\[[^\]]*\])?\{[^{}]*\}|\\[,;:! ]|\\(?=\s*$)|\\(?:quad|qquad)(?![A-Za-z])/g;
 const PRODUCT_SIGNS = /\\(?:cdot|times)(?![A-Za-z])|[×·⋅∙]/g;
 const MINUS_SIGNS = /[−–—]/g;
 // `!=` is a relation; a `!` alone is a factorial, part of its operand (`3!*2`).
