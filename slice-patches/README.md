@@ -5,10 +5,24 @@ Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/
 
 | Slice | Patch | Base (`main`) | Commit | Tree of base + patch | sha256 | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| GOALS-0, re-issued with the audit's additions (the integrator's territory, a proposal) | `GOALS-0.patch` | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `5eae937dcd93358ddfe049c37f42fed0f00d2102` | `332ef73a3c9faf14deb6a3cbe3ba4f2f194d693f62eee28cbd330561257e961c` | ready for the integrator, then the owner by number |
+| GOALS-0, final: the audit's additions and the past-goals index, on `main` e281c2f3 (the integrator's territory, a proposal) | `GOALS-0.patch` | `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` | `5d06786ec76f6b86c1437e8db77f6489e1bf615a` | `ced929180c6cd11e95a0f0c5094db53fb7dadcc4` | `1e27409a844799f93ec69b35d15f469e43f6ddc997777d4f3528341704555e88` | ready for the integrator, then the owner by number |
+| GOALS-0, re-issued with the audit's additions (the integrator's territory, a proposal) | (replaced) | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `5eae937dcd93358ddfe049c37f42fed0f00d2102` | `332ef73a3c9faf14deb6a3cbe3ba4f2f194d693f62eee28cbd330561257e961c` | superseded by the final cut |
 | GOALS-0, recut (the integrator's territory, a proposal) | (replaced) | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `dea3c2d986c61901378ff18d0820542239ca0b5b` | `8f22b7d201bd2df4be319279179824d0cbc2b1939261a1bded34038a3d22bebd` | superseded by the re-issue |
 | GOALS-0, first cut (replaced by the recut) | (the patch above replaces it) | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `1848b4447eabe36cf8facfb539900b1853f14ac6` | `ecf13f9d8c647905610206202d548ac991c7bde4` | `ff3c4ace4a644de86c6df0542111b5ef5e771c276d5867ad9015b96dab2b4f8a` | superseded |
 | S1 (records and the student's three functions), on the re-issued GOALS-0 | `S1.patch` | GOALS-0 re-issued, commit `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `af548cf69806a2507ba6272a1a89f296a1979402` | `e804cc9bec842431a5a26b92b4cdeb8dd351dfd1` | `bd8ea63da920787ace256c830ec98f6cf62ecf4e36dd28be4884b945e4b84a83` | ready for the integrator (after GOALS-0) |
+
+## GOALS-0 final, on `5d06786e` (`main` e281c2f3 merged in; one more commit, `952d02d3`)
+
+- `952d02d3`: the composite index for a student's past goals, `studentGoals (studentId asc, startsAt desc)`, and
+  `tests/platform/studentGoalsIndexes.test.mjs`, which holds the goal collections' three composite indexes and their one
+  time-to-live policy (unindexed) exactly. A student's running goal is read by equalities only (`studentId ==`, `status ==`),
+  which Firestore serves from its automatic single-field indexes: no composite index. Mutation: the new index removed: red.
+- `5d06786e`: `main` e281c2f3 (#848's guard and #849's content) merged in, no conflict. The previous patch (on 48dc73cc) also
+  applied as is on e281c2f3.
+- On `5d06786e`: `npm run lint` 0; `npm run ledger:switches` 0; `npm run test:rules` 258 of 258 and 414 of 414;
+  `npm run test:district-readiness:emulator` 9 of 9; `npm run test:platform` 21,570 tests, 21,567 passed, 0 failed,
+  3 skipped (existing).
+- Tree of e281c2f3 + patch: `ced92918`; the commit's own tree differs only by the lane's status file, which the patches leave out.
 
 ## The audit's additions (GOALS-0 re-issued at `f19a35e2`; S1 re-cut at `af548cf6`, merged, never rebased)
 
