@@ -10,11 +10,11 @@
  * LaTeX form and right in its ASCII form. The exponent is now read through its brackets, as
  * isNaturalExponent in the same file already reads it.
  *
- * NOT FIXED HERE (named, its own finding): an "All real numbers" that is not a polynomial EQUATION,
- * for example (x+1)^2 >= x^2 + 2x + 1, is judged by the region scan in both forms and marked wrong:
- * the scan's widest window (±1e12) sees rounding noise of about ±1e8 in (x+1)^2 - (x^2+2x+1) and
- * reads it as crossings. The last test pins that it is unchanged by this fix. Nor is the region
- * scan's acceptance of an identity whose sides are undefined somewhere (x^(1/2) = sqrt(x)).
+ * An "All real numbers" that is not a polynomial EQUATION, for example (x+1)^2 >= x^2 + 2x + 1, was
+ * judged by the region scan in both forms and marked wrong (rounding noise at ±1e12 read as
+ * crossings); it is now decided exactly by the constant-difference check (the last test). The
+ * region scan's acceptance of an identity whose sides are undefined somewhere (x^(1/2) = sqrt(x))
+ * is not changed here; the third test pins it.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -71,8 +71,9 @@ test('a power that is not a whole number from 0 to 10 is not read as a polynomia
   }
 });
 
-test('not fixed here: an All real numbers that is an inequality is still judged by the region scan in both forms (its own finding)', () => {
-  // Pinned as it is today so a later fix of the scan shows up as a deliberate change.
-  assert.equal(allRealsVerdict('(x+1)^2 >= x^2+2x+1'), false);
-  assert.equal(allRealsVerdict('(x+1)^{2} \\ge x^{2}+2x+1'), false);
+test('an All real numbers that is an inequality between sides that differ by a constant is right in both forms', () => {
+  // Was pinned refused here (the region scan's rounding noise); decided exactly since the
+  // constant-difference check (tests/platform/relationConstantDifference.test.mjs).
+  assert.equal(allRealsVerdict('(x+1)^2 >= x^2+2x+1'), true);
+  assert.equal(allRealsVerdict('(x+1)^{2} \\ge x^{2}+2x+1'), true);
 });
