@@ -338,6 +338,15 @@ The owner: "Yes start the lesson import check, calculator ruling and grade 7 pat
 
 Also asked of audit four: the options on "R2's grades-create gap", which it says waits on the lead's choice.
 
+### State, 13:08 UTC on 2026-12-20: the ruling on R2's grades-create gap; the readiness lane restarted on the owner's word
+
+The owner: "Yes give the ruling and restart the readiness lane". **Nothing was merged, opened or deployed.**
+
+- **The gap** (audit four, proven in the rules emulator under both rules files): under R2 a student's district is read from the class named on their grades row; grades create is open to any teacher and does not check `classId`, so a teacher can create a row naming another district's class. With one district live there is no other district to reach; it must be closed before a second exists.
+- **Ruled: (b) now, (a) in the draft only.** (b): `studentRecordFromClass` trusts a row's class only if that class's teacher is the teacher named on the row, otherwise unavailable; every other server reader of a grades row's `classId` is to be listed, protected or not (`resetStudentPasscode` among them), and not changed. (a): grades create requires a class of the caller's, in the caller's district, written into `firestore.rules.district-draft` only, as its own patch with rules tests; **`firestore.rules` is not touched**, it changes only by the rules promotion on the owner's yes. Rows with no `classId` under (a) are a question for the owner, not decided.
+- **Why this way:** (b) needs no deploy and protects the path R2 adds; (a) closes the write at its source but is a rules change, so it rides with the promotion. Audit four picked (a) with (b) as depth; the difference is timing only. **What (b) alone leaves open:** the bad row can still be written, and readers other than `studentRecordFromClass` are not protected until (a) is live; that is why the list of readers is asked for.
+- **Readiness lane** (`claude/lane-first-release-readiness`, session `session_01CM3eFmzgqTbyaURBMazaw4`): re-cut R2 with (b), then R3 and R4, on `e281c2f33`; the draft-rules patch separately; one full gate; deliveries to audit four.
+
 ### State, 12:28 UTC on 2026-12-20: the hybrid is written into `two-leads.md` on the owner's yes
 
 - The owner: "Yes write the hybrid into two-leads and draft the prompt". `docs/handoffs/two-leads.md` has a new first section, "The hand-over of 20 December 2026". **One integrator (this session). The previous integrator becomes the lanes lead:** it leads the lanes on its account, looks after #850 to #857 until merged (re-runs, review fixes on those eight branches only), and delivers the rest as "ready" rows on `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`. It never merges, opens, pushes here or writes the three pages.
