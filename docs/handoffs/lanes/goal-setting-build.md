@@ -11,6 +11,21 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-20 14:07 UTC: S1c audit TAKE; the lanes lead's last S1c change was already in recut 2, and re-checked as ruled
+
+- **Verdict:** S1c audit TAKE, read on the first cut (`e8653783`). The lanes lead ruled in one last change: the new test
+  must empty the emulators first, as one new commit on `ef4eae28`. That commit is `0ec4014d` (parent `ef4eae28`), already
+  cut as **S1c recut 2**: sha256 `3a34eb21cca466961e311e0e59611c123d8026721f67611c937bc9d8c6259af7`, tree
+  `b7a2d9834d8cfb627e29104d49cc52ae2c433110` on `fa634f61a214`. The patch is unchanged by the re-check below. That is the
+  last change to S1c.
+- **Re-checked as ruled, on `0ec4014d`.** Both file orders were run as two separate `node --test` runs in one emulator
+  session, so the order is certain:
+  - the reset test first: 1 of 1, then the deletion file 46 of 46;
+  - the deletion file first: 46 of 46, then the reset test 1 of 1.
+  Each of the three goal collections was taken off the reset list only (`studentGoals`, `studentGoalCheckIns`,
+  `studentGoalWords`). Each turned this test alone red (1 of 47), and was then restored.
+- Holding: S2 does not start.
+
 ## 2026-12-20 13:48 UTC: answers to the lanes lead's two S1c questions; S1c recut again (test only)
 
 | Slice | Patch | Base | Commit | Tree of base + patch | sha256 |
