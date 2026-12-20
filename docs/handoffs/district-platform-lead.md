@@ -326,6 +326,26 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:15 UTC on 2026-12-20: the eight pull requests read by hand; the known chance failure is red on #854 and #857
+
+**Nothing was merged, opened, re-run, deployed or written to production.** `main` is `e281c2f33`; this branch had no push from anyone else since `74d387a97`.
+
+| # | Head | GitHub says | Check runs, both pages read |
+| --- | --- | --- | --- |
+| #853 | `9cdef842ea19` | open, `clean` | 14 passed, 14 skipped, none failed |
+| #850 | `eaa98027d24d` | open, `clean` | 87 passed, 8 skipped, none failed |
+| #851 | `fcaa8301af91` | open, `clean` | 99 passed, 3 skipped, none failed |
+| #852 | `b7edad65cd14` | open, `clean` | 87 passed, 7 skipped, none failed |
+| #855 | `9f08a01ed456` | open, `clean` | 67 passed, 12 skipped, none failed |
+| #856 | `8aaa2e6d9758` | open, `clean` | 58 passed, 9 skipped, none failed; **three review threads open** (below) |
+| #854 | `218e37899164` | open, `blocked` | **1 failed,** 15 still running, 78 passed, 7 skipped (run 50617649557, attempt 1) |
+| #857 | `86f89e6f3a02` | open, `blocked` | **1 failed,** 15 still running, 74 passed, 4 skipped (run 50617996452, attempt 1) |
+
+- **The one failure is the same on #854 and #857, and it is not theirs:** "Firestore rules and emulator certifications (4/4, grades, deletion, classes and paths)", `pathAnswerHistory.test.mjs`, "as shipped (stamping off)", `sessionId: '<id>'` against `'oDheQcTFMyZeuFlhOxQk'` and `'ngFgSiZhUvhxuSQHhFAX'`: a Firestore id with no digit, which the test's mask misses about 3% of the time. It is the chance failure the previous integrator found on `main` `fb879ab89` (its 01:35 section), and **#853 is its fix** (tests only). Neither pull request touches that test. **When each run finishes, the failed job gets its one re-run; a second failure of the same kind is not re-run.** Two in one hour at a 3% rate is worth noting: merging #853 first (Q61) removes it for everything after.
+- **#856's three review threads** (the automated reviewer, all P2, all on `functions/shared/serverGrading/stepAlgebraEquivalence.mjs`: nested odd roots, lines 789; overflow read as a domain hole, 810; OR-branch holes, 818) are unanswered. The relation lane's branch has no push since 08:52 UTC, so `RELATION-SPECIAL-SOLUTIONS-4.patch` is not there yet. #856 stays out of any merge question until it is.
+- **Lanes' branches:** goal setting pushed a status file "handover to the new integrator" at 12:11 UTC (`399a6e21f`), so the previous integrator has told at least that lane to write to its branch; housekeeping pushed `CALLABLE-ISOLATION-ID` at 11:36 (`3fd5db086`), not yet read by me or audited to my knowledge; the answer-checker lane is at `c3db58b24` (10:36), no recut yet. Student view lane at `9ee1ea935`, SV-1a not delivered.
+- **Still not possible:** subscribing to the pull requests, and messaging the other account's lanes. Both are with the owner.
+
 ### lead taken by session_01CM3eFmViZa1oFVoRnsQaUK at 11:16 UTC on 2026-12-20
 
 **From this push, this session alone merges, opens pull requests, pushes to this branch and writes `docs/commercial/owner-decisions.md` and `docs/commercial/open-questions.md`.** The session that wrote the hand-back below (`session_01L3q7PSFDwqr47go616HEWT`) stops doing those four things. Nothing was merged, opened, deployed or written to production by this section.
