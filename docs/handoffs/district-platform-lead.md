@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 14:00 UTC on 2026-12-20: my own checks on GOALS-0 are clean; the grade 7 patch is audited; two rulings to lanes
+
+- **GOALS-0 (Q70), rebuilt by me** from `slice-patches/GOALS-0.patch` (sha256 `1e27409a…5e88`) on `e281c2f33`, tree `ced929180c6c`: `ledger:switches` exit 0 (every hunk has a box); `test:rules` 414 passed, 0 failed; `test:platform` 21,570 tests, 21,568 passed, 0 failed, 2 skipped. Not run by me: lint, the builds, the emulator suites, any browser job. Q70 can go to the owner.
+- **The substitution engine (Q71) and the grade 7 patch:** my runs started at 14:00 (ledger, lint, `test:platform`), one after the other.
+- **G7-NO-FUNCTION-INVESTIGATION** (`42faa6b4` on `claude/lane-grades-6-8-review`): the builder audit's verdict is TAKE, with a note that 7.4A (window to y = 100, tolerance 0.12) was not viewed in a browser; view it on a phone before that Path release is published.
+- **To the last-three-switches lane:** each patch is one commit on the stack beneath it (R1 to R4 on, then R5, R6, R7), because `claimRequired` alone on bare `main` fails 553 tests by construction; restack on the readiness lane's re-cut and run the full gate before anything goes to audit four. Its measurement: with `claimRequired` on, a staff record with no district is not stamped and the sign-in is refused, the root administrator's too; so every `teacherDirectory` record carries its district before R5.
+- **To the rules promotion lane:** it keeps its own rule on commit endings (no model name, no co-author line, no session link); my brief had carried the builder lanes' rule by mistake.
+
 ### State, 13:27 UTC on 2026-12-20: two district-separation pieces started on the owner's word
 
 The owner said, in the integrator's session: "Start lanes on the rules promotion and last three switches". It starts lanes; it approves no pull request, merge, release, rules deploy or switch.
