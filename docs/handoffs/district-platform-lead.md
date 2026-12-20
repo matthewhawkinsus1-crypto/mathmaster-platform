@@ -326,6 +326,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 18:08 UTC on 2026-12-20: my lesson import run clean on the second try (Q83); calculator techniques TAKE WITH CHANGES
+
+- **Lesson import**, the chain rebuilt by me by `git am --3way` on `e281c2f33` (A `d224f0b8`, A2 `c5eee82c`, B `45ba6224`, B2a `7f2ff739`, C after the chain `811cd3949b99`; the lane's trees): ledger exit 0; lint exit 0; `test:rules` 411 of 411; `test:platform` with `functions/` installed from the chain's lockfile (`pdfjs-dist` 4.10.38): **21,636 passed, 0 failed, 2 skipped.** The first run's 16 failures were my worktree missing that dependency. Audit four: TAKE on the re-cut. Not run by me: the builds, the emulator suites (lesson import, storage rules), any browser job. Its question to the owner is **Q83**.
+- **Calculator techniques:** audit four TAKE WITH CHANGES (`5dd8a7669`): the allowlist replaces the text check (my amended ruling); three tests owed for `listClassTechniqueStages`; three of its ten mutations stayed green and each needs a test. With the lane.
+
 ### State, 18:03 UTC on 2026-12-20: the lanes lead's board read at `66a443957`; all twelve pull requests green; three answers; two corrections to my own rulings
 
 Both pages read by me at 18:03 UTC; I re-ran nothing; none failed; all twelve open and `clean`. The lanes lead's eight: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #856 58; #857 91. **My four, each finished:** #858 85 passed (`cc568423cce6`); #859 56 (`bc70d00034f4`); #860 85 (`83e8adac0495`); #861 83 (`83b59e900b25`), the 38 browser jobs not run locally among them. No review thread on any of the four. `main` `e281c2f33`; nobody else pushed to the spine.
