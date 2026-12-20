@@ -326,6 +326,63 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### HAND-BACK, 11:20 UTC on 2026-12-20: everything the next integrator needs; this session holds the lead until a "lead taken" section is pushed here
+
+The owner said on 19 December that the other AI becomes the integrator, and at 11:08 UTC today asked how. Per `docs/handoffs/two-leads.md` he names the next integrator; that session then pushes a section headed "lead taken by <session> at <time>" on this page, and from that push this session (`session_01L3q7PSFDwqr47go616HEWT`) stops merging, opening, pushing here and writing the decisions page. Until then it carries on.
+
+**The owner's rules are in his brief of 19 December, quoted on this page and in `two-leads.md`. The ones most easily broken:** a merge, a pull request opening, a release, a rules deploy and a switch each need his own yes by number ("I accept your recommendations" is not one); record his words on `docs/commercial/owner-decisions.md` in the same push; nothing before the release he chose to run first; no model name in anything pushed; never loosen a test; read BOTH pages of a commit's check runs.
+
+**`main`:** `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`, green (101 passed, 3 skipped). Live is `33782fbd1`. Nothing merged today is deployed. Every release condition is met for exactly this commit; the release pages are `docs/plans/2026-12-19-what-the-next-release-carries.md` and `docs/plans/2026-12-19-second-release-operator-plan.md` (all 272 functions; publish step 5.1). The release is Q12: ask by number when he has about 90 minutes. After any merge both pages must be refreshed and `main` re-read.
+
+**Open pull requests, none approved to merge** (owner's words for each opening are on the decisions page):
+
+| # | Branch at head | What | Checks |
+| --- | --- | --- | --- |
+| #853 | `claude/pr-answer-history-test-isolation` `9cdef842ea19` | tests only | green, `clean` |
+| #850 | `claude/pr-solver-no-shake` `eaa98027d24d` | solver no-shake slice | green, `clean` |
+| #851 | `claude/pr-link-deleted-student` `fcaa8301af91` | deleted-student fixes | green, `clean` |
+| #852 | `claude/pr-checker-fixes` `b7edad65cd14` | answer-checker fixes | green after one re-run |
+| #854 | `claude/pr-worked-example-lazy` `218e37899164` | worked-example speed-up | opened 11:10 UTC, running |
+| #855 | `claude/pr-student-view-slice-0` `9f08a01ed456` | driver only | opened 11:10 UTC, running |
+| #856 | `claude/pr-step-algebra-special-solutions` `8aaa2e6d9758` | five grading fixes | opened 11:10 UTC, running |
+
+Merge order asked of the owner: Q61 (#853, #850, #851, #852) then Q73 (#855, #854, #856). #854 and #855 both change `tests/browser/teacherWorkflow/studentRuntimePerformance.mjs`; a three-way trial merge of #854, #855 and #856 on `main` is clean. #840 and #830 are drafts on hold; #755, #761, #766, #773, #775 are older and untouched.
+
+**Audited, rebuilt and checked by this session, waiting only for the owner's yes to open. Each is rebuilt from a pushed patch; nothing depends on this container.**
+
+| Q | Cut | Rebuild | Tree | My checks |
+| --- | --- | --- | --- | --- |
+| Q67 | Solver Race A1 + C1 | `git am` of `slice-patches/SOLVER-RACE-LATEX.patch` then `SOLVER-RACE-DONE-AT-ISOLATION.patch` from `claude/lane-solver-race-fixes` on `e281c2f33` | `ad8b9fb8be74` | ledger 0; suite 21,590 passed 0 failed (on the lane's base); launch emulator 10 of 10 |
+| (to ask) | Solver Race B1 recut 2, on top of the two above | then `SOLVER-RACE-VARIETY.patch`, sha256 `34a3952c…faefaa` | `242cd9d62f76` | audit TAKE 10:19 UTC; platform suite 21,601 passed 0 failed; challenge-finish and launch emulator still running at the time of writing (logs `b1-*`, this container only: rerun `test:challenge-finish` and `test:live-challenge-launch:emulator`) |
+| Q70 | GOALS-0 FINAL | `git apply --index` of `slice-patches/GOALS-0.patch` (sha256 `1e27409a…5e88`) from `claude/lane-goal-setting-build` on `e281c2f33` | `ced929180c6c` | ledger 0; rules 258/258 and 414/414; first-load within baseline; suite 21,568 passed 0 failed |
+| Q71 | TYPED-SUBSTITUTION-ENGINE | the lane's patch (sha256 `2ca824d6…f95e`) on `claude/lane-solver-substitution-design`, on `e281c2f33` | `b3191d269cac` | ledger 0; first-load within baseline; suite 21,579 passed 0 failed |
+| (after #851 merges) | SIGNIN-AFTER-MARK | patch sha256 `402ccd6b…0947` on `claude/lane-roster-link-deleted-students` (lane commit `0c6b915`), on #851's head | `fb7d6d208d29` | ledger 0; roster emulator 20/20; deletion emulator 46/46; suite 21,561 passed 0 failed |
+
+**Lanes (each a separate session of this account; verdicts and asks go by message). Head, and what is owed.**
+
+| Lane | Session | Branch head | State |
+| --- | --- | --- | --- |
+| Audit | `session_01L3q7PT9tVw96eUKX8vMXfd` | none (verdicts by message) | Reading goal setting S1 recut (sha256 `cc6b784a…ea0c`, tree `719617aecf21`). Verdict owed to the integrator |
+| Goal setting build | `session_01L3q7PNWPALV1sYnTgD3gWU` | `claude/lane-goal-setting-build` `8dfb58b8c` | Building S1b on the S1 recut, on my rulings of 09:15 UTC (in the 10:05 section). S2 not to start |
+| Answer-checker survey | `session_01L3q7PQnqR4hmJ3yyHDLQYC` | `claude/lane-answer-checker-survey` `c3db58b24` | Recutting FORM-RULES + PATH-SHAPE-GUARD on #852's head with audit changes (a) to (f) sent 11:06 UTC. Then back to the audit |
+| Housekeeping | `session_01L3q7PNUDBsjkeJGu4L2qcp` | `claude/lane-integrator-housekeeping` `0ba61274a` | Owes `CALLABLE-ISOLATION-ID.patch` (tests only) then `SIMPLIFY-MEMO.patch` (needs Q68a). `SOLVER-PARSE-MEMO` held (Q56) |
+| Solver Race | `session_01L3q7PQ1PByMsmKfqDBkAop` | `claude/lane-solver-race-fixes` `6cf63cea6` | Done; idle |
+| Solver design/build | `session_01L3q7PPVe2zC7HoRq8wGCJU` | `claude/lane-solver-substitution-design` `2be087ec8` | Slices 1 (#850) and 2 (Q71) delivered; slice 3 waits for the integrator's word |
+| Solver as a support | `session_01L3q7PRTjz8iYnwYJzSFWut` | `claude/lane-solver-anywhere-design` `3e845e963` | Design done (Q65, Q66) |
+| Relation special solutions | `session_01L3q7PPpoTtau3YSHSQ8yLY` | `claude/lane-relation-special-solutions` `1e2b0c44c` | Done (#856); idle |
+| Deleted student | `session_01L3q7PQLLiF2aWFqpuJZnZm` | `claude/lane-roster-link-deleted-students` | Done; idle |
+| Builder lead | `session_01CM3eFmViZa1oFVoRnsQaUK` | `claude/builder-lead` `716513107` | Board read at that head: nothing asked of the integrator; SV-1a not yet audited |
+
+**Open with the owner** (full rows in `docs/commercial/open-questions.md`): actions Q67, Q70, Q71 (open), Q61 and Q73 (merges, after the release), Q12 (the release, not yet asked); decisions Q63, Q64, Q65, Q68; set apart with no recommendation Q49a to c and Q66; not yet asked Q3, Q13, Q14, Q15, Q16. **His "q66" of 11:08 UTC is unresolved: ask whether he meant Q67.**
+
+**Later questions for him, written down but not yet put:** the lesson number box that holds `x = 3` while the server credits it (1,003 boxes); whether "simplest form" boxes should refuse unreduced fractions; which of the 26 boxes should carry the form rule (17 carry it on the prompt alone); `ClassroomSync.jsx` / `linkStudentToClassroom` unused; a wrong factorisation does not shake; the refused-split message wording.
+
+**Filing owed, not urgent:** #848's ledger record moves to `on-main/`.
+
+**For the tenancy work:** 98 no-argument `districtStampFor()` calls in 25 files (the 11:00 section).
+
+**Worktrees and logs in this session's container are not needed by a successor:** every tree above is rebuilt from a pushed branch or patch by the command named.
+
 ### State, 11:00 UTC on 2026-12-20: the five-commit Step Algebra grading stack passes my checks (Q72); B1 and S1 recuts move
 
 - **Five-commit stack** (LATEX-EXPONENT 2 commits, sha256 `9cb349e4…eb0a`; RELATION-SPECIAL-SOLUTIONS-3 A, B, C, sha256 `5f15f412…23ed`; all audited TAKE): on `e281c2f33` by `git am` in `/home/user/mm-verify`, head `8aaa2e6d9`, tree `0fb3c471b8e9` (not pushed). My checks: ledger 0; first-load within baseline; platform suite 21,580 passed, 0 failed, 2 skipped. Every commit is a ledger box (d) grading fix with no switch, so it is shown to the owner first: Q72. To push as `claude/pr-step-algebra-special-solutions` only on his yes.
