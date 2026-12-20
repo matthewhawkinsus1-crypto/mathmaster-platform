@@ -88,3 +88,13 @@ ITA follow-up (lead's rulings on audit two's notes, 2026-12-19):
 
 - The minimum of 8 means "too few to read", not privacy: the teacher already sees each of their own students' results, so under it the counts stay and only the share is withheld.
 - No count is cut short. Sessions are read a class at a time in pages of 500, and the bound is 2,000 sessions of this Test per class. A class past it is named "too many to count" and none of its sessions is counted. The read stops one page past the bound. Before, a 1,000 cap per query of 30 classes could cut counts short without a word. `testItemAnalysisCallable.test.mjs` ("sessions are read a class at a time, in pages …") goes red if a class is read one page only, ignores the cursor, reads past the bound, or is counted past it.
+
+## #841: grader fuzz, padding changed whether "\frac72+\" was finished
+
+One hunk, box **d (a fix)**, in `functions/shared/typedEntryGuard.mjs`.
+
+The nightly (run 50498415827, seed 2026-12-19) found that the device box called `\frac72+\` finished, then wrong against -4, but refused it as unfinished with spaces round it. The finding is old: it reproduces on live 33782fbd. The cause was in the guard's marks. `\ ` (a backslash and a space) is editor bookkeeping and was dropped, so a padded entry ended at the `+`. A backslash at the very end was read as "something there". A backslash with nothing after it, at the end or before trailing space, is now dropped the same way. The entry is unfinished either way and refused either way, and no grader marks it right. Every grader's refusal (`refusesTypedEntry`) and the device box read this one guard.
+
+Tests: `tests/platform/typedEntryGuard.test.mjs` "#841". It covers the case and its siblings, and checks every unfinished entry with four paddings for the same answer. It is red without the fix. The fuzz replay now finds nothing. Seed 2026-12-19 with 30,000 cases per target, against 51c80e80: 1 finding before, 0 after, and the 53 reported differences are identical. `audit:answer-acceptance` passes.
+
+The other direction, found by the lead's audit: an entry that is only a product sign with a backslash after it (`×\`, `*\`, `·\`, `\cdot\`, `\times\`) was refused as unfinished and is now read as a bare sign is today: graded, and wrong. The padded form (` \cdot\ `) was already read that way, so the two now agree. No answer that is accepted today is refused, and none that is wrong today becomes right.
