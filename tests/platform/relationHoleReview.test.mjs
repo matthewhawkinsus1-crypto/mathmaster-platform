@@ -62,7 +62,9 @@ test('3. a value that is not a number only because something overflowed is not a
   // A real hole stays a hole, overflow or not around it.
   // (Not caught, before or after, and not by this rule: sqrt(x)^2 = sqrt(x)^2, whose complex
   // middle comes back real at the top, -4 + 0i; a known residual.)
-  for (const source of ['x/x = 1', '1/x * x = 1', 'x^(-1) = 1/x', 'log(x^2) = 2*log(abs(x))', '(10^(x^2)*x)/x = 10^(x^2)']) {
+  // A pole of a power: 0 to a negative power is infinite from finite inputs, a hole.
+  for (const source of ['x/x = 1', '1/x * x = 1', 'x^(-1) = 1/x', 'log(x^2) = 2*log(abs(x))', '(10^(x^2)*x)/x = 10^(x^2)',
+    'x^(-2) - x^(-2) = 0', '(x-3)^(-1) - (x-3)^(-1) = 0', 'x^(-2) * x^2 = 1']) {
     assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
   }
 });
