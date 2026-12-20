@@ -205,6 +205,30 @@ test('with the switch on, a create must carry the caller\'s own district', async
   await assertSucceeds(publish(env.authenticatedContext('uid-teacher', { role: 'teacher', email: TEACHER }).firestore(), 'lab-today', null));
 });
 
+// isCallerDistrict() asks that the caller HAS a district (callerDistrict() != '') as well as that it matches. Without
+// the first half, a sign-in with no district claim would match every record whose district is empty or missing.
+test('with the switch on, a sign-in with no district claim is refused on a record with no district, or an empty one', async () => {
+  await seed({ enforced: true });
+  await asServer(async (db) => {
+    await setDoc(doc(db, 'teacherPreferences/uid-teacher'), { classroomTopicStyle: 'module', updatedAt: Timestamp.now() });
+    await setDoc(doc(db, 'teacherPreferences/uid-teacher-empty'), { classroomTopicStyle: 'module', updatedAt: Timestamp.now(), district: '' });
+  });
+  const noClaim = (uid) => env.authenticatedContext(uid, { role: 'teacher', email: TEACHER }).firestore();
+  const emptyClaim = (uid) => env.authenticatedContext(uid, { role: 'teacher', email: TEACHER, district: '' }).firestore();
+  for (const [who, signIn] of [['no district claim', noClaim], ['an empty district claim', emptyClaim]]) {
+    /* eslint-disable no-await-in-loop */
+    await assertFails(getDoc(doc(signIn('uid-teacher'), 'teacherPreferences/uid-teacher')), `${who}: get, record with no district`);
+    await assertFails(getDoc(doc(signIn('uid-teacher-empty'), 'teacherPreferences/uid-teacher-empty')), `${who}: get, record with an empty district`);
+    await assertFails(setDoc(doc(signIn('uid-teacher-new'), 'teacherPreferences/uid-teacher-new'), { classroomTopicStyle: 'week', updatedAt: serverTimestamp() }), `${who}: create with no district`);
+    /* eslint-enable no-await-in-loop */
+  }
+  // The same records, with the switch off, are the owner's to read and write, as today.
+  await asServer(async (db) => setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: false }));
+  await assertSucceeds(getDoc(doc(noClaim('uid-teacher'), 'teacherPreferences/uid-teacher')));
+  await assertSucceeds(getDoc(doc(noClaim('uid-teacher-empty'), 'teacherPreferences/uid-teacher-empty')));
+  await assertSucceeds(setDoc(doc(noClaim('uid-teacher-new'), 'teacherPreferences/uid-teacher-new'), { classroomTopicStyle: 'week', updatedAt: serverTimestamp() }));
+});
+
 test('with the switch on, an update may not change a record\'s district: the known gap of districtStampRules.test.mjs, closed', async () => {
   await seed({ enforced: true });
   await assertFails(setDoc(doc(teacherIn('district-a'), 'grades/S_GAP'), { district: 'district-b' }, { merge: true }));
