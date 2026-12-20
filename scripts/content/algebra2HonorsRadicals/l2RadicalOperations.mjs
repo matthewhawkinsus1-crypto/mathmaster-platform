@@ -76,9 +76,10 @@ const warmup = [
     prompt: tex`Like terms become like radicals. Combine like terms in $ {{a}}x - {{b}}x + {{c}}x $. Then combine $ {{d}}\sqrt{ {{k}} } + {{e}}\sqrt{ {{k}} } $ the same way.`,
     directionSteps: ['Combine the like terms in the first expression.', 'Combine the radicals in the second expression the same way.'],
     responses: [
-      // A math box, as its neighbour is: the box chooser reads a key with no
-      // sign it knows (8x) as words, and drew a plain text box.
-      expression('terms', '{{a}}x − {{b}}x + {{c}}x =', '{{t}}x', { type: 'math' }),
+      // The coefficient, as a number (Q30d; the owner, 2026-12-19): typed as
+      // an expression, the box took the prompt's own `8x - 4x + 7x` and the
+      // half-done `4x + 7x` as right, since no form rule says "combined".
+      number('terms', '{{a}}x − {{b}}x + {{c}}x = ☐x: the coefficient', '{{t}}'),
       simplest('radicals', '{{d}}√{{k}} + {{e}}√{{k}} =', '{{de}}√{{k}}'),
     ],
     hints: [

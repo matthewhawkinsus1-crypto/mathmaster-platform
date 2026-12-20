@@ -15521,7 +15521,7 @@
           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
           "responseFields": [
             {
               "id": "factor1",
@@ -16936,7 +16936,7 @@
           "coverageKey": "adaptive-d2b2-simple-zero-factor-constant",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
+          "prompt": "A monic quadratic in $x$ has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
           "responseFields": [
             {
               "id": "factor1",
@@ -26394,7 +26394,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26403,13 +26403,13 @@
       "assessedConstruct": "A.11B",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely.",
+      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely and write it as $x^n$. What is $n$?",
       "responseFields": [
         {
           "id": "answer",
-          "label": "Simplified expression",
-          "inputProfile": "expression",
-          "expected": "x^{{e}}"
+          "label": "Exponent n in x^n",
+          "inputProfile": "number",
+          "expected": "{{e}}"
         }
       ],
       "solutionReview": {
