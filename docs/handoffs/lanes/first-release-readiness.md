@@ -1,4 +1,25 @@
-STATE: NOT YET GATED: R1′ 313a8441c5, R2 4f8561c471, R3 7b870896a5, R4 7760e2fd29 on main e281c2f33 (slice-patches/recut-e281c2f33/); R2 is getting the emulator seed fixes, the window test and the teacher-match readiness line, so these ids will change; DRAFTROSTER is with audit four, verdict TAKE WITH CHANGES
+STATE: R1′–R4 re-cut on main e281c2f33 GATED GREEN (R4 47cdecca52); with audit four; DRAFTROSTER TAKE WITH CHANGES (its (1) settled by the lead's order, (2) settled by option (b) inside R2, (3) the owner's)
+
+## 2026-12-20: the re-cut on main e281c2f33, gated
+
+Patches in `slice-patches/recut-e281c2f33/`, applied in order with `git am` on main `e281c2f33`. This table replaces the older one below for the current stack.
+
+| Patch | Head | Tree | sha256 |
+| --- | --- | --- | --- |
+| R1′ | `313a8441c5` | `76aab8456b195e2dbc26ce3794d14cdfa8f07256` | `ab16c1874bf6e1bd5479b80278c08b041c4422575f92a8f21e47e3065067a4e2` |
+| R2 | `2cc5bbb242` | `0433e9bf7116a923c836f46765f901183abfdfb5` | `b95bbc2dd8def8383689a3b3cb5908e71563b4a228201697e7f2a9bc047e056d` |
+| R3 | `ce3588524f` | `2c9802ba21e8a193e7f379448f9d1b76cc245443` | `1bdec813beec590952b68e2063700c882fa0547d2780820768d55f6cbb10259c` |
+| R4 | `47cdecca52` | `c397e955ada673d3ce7b0274efd676d5119dcef8` | `37b0e8e3b58724df23f53eb12930103351d64cb5fcf590dacfa3b60de69c0d86` |
+
+- **R2 now contains:** option (b), the server check that a row's class is trusted only when its teacher of record is the teacher the row names, otherwise "unavailable". It also contains the window test (R2 on, the rules switch absent, off or on), readiness line 19 (rows not naming their class's teacher; R2's switches wait for it to read zero or each row to be explained), and fixtures that main's new tests needed under R1 and R2. The other server readers of a row's classId are listed, not changed, in `docs/plans/switch-ledger/notes/r2-sign-in-district.md`.
+- **Server functions changed:**
+  - R1′: `districtStamp.js`, `sharedSettings.js`, `platformFunctions.js`, `districtTenancy.mjs`.
+  - R2: `accountsFunctions.js` (`studentSignIn`, `resolveSignedInRole`, `readStudentRosterPresence`), `classroomFunctions.js` (`linkGoogleAccount`), `lib/districtRequest.js` (`withCallerDistrict`, `studentRecordFromClass`), `lib/districtSignIn.js`, `shared/classModel.mjs`, `shared/rosterMembership.mjs`, `shared/districtTenancy.mjs`; and the readiness report, `scripts/lib/districtReadiness.mjs`.
+  - R3 and R4: browser only.
+- **One full gate on R4 `47cdecca52`:** platform and tools 23,658 tests, 23,656 pass, 0 fail, 2 skipped. Rules 413/0. Lint, both builds and the ledger pass. All 31 emulator suites pass, 395 tests, 0 fail. The 21 CI tools steps all exit 0.
+- **First load at R4:** student 691.4 KB, teacher 802.5 KB (gzip).
+- **Owed:** the owner's ruling on rows with no classId. The `saveClass` residual is named in the R2 notes.
+
 
 ## Status for whoever picks this up (2026-12-19, late UTC)
 

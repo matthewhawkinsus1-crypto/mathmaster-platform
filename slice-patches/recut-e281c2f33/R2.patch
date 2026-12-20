@@ -1,7 +1,7 @@
 From bdcb9299231cf4bb6ed5c6155c03d421f0a9c3c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:45:08 +0000
-Subject: [PATCH 01/10] R2: give each sign-in its district, and decide each
+Subject: [PATCH 01/12] R2: give each sign-in its district, and decide each
  request's district from the caller's own record
 
 Release R2, as the January order (step G 26) and the critical-path page
@@ -4219,7 +4219,7 @@ index 3111509e6a..578ede58ab 100644
 From 0a7fb79d8d3f9c2fbb2bd13510f23799e2abbd82 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:46:54 +0000
-Subject: [PATCH 02/10] R2: the switch ledger's boxes and notes
+Subject: [PATCH 02/12] R2: the switch ledger's boxes and notes
 
 The two switch lines are box (a), the owner's go-ahead G4, held until the
 owner's yes; the comment above them is box (c). Notes:
@@ -4275,7 +4275,7 @@ index 0000000000..ff52f5a04b
 From 39005ab0132ed7f9469d0184b267d7f9180bd34c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 09:36:31 +0000
-Subject: [PATCH 03/10] R2: audit four's tests: stand-ins that meant R2 off now
+Subject: [PATCH 03/12] R2: audit four's tests: stand-ins that meant R2 off now
  say so, and a class's district is the server's
 
 Audit four (row d123772bc) found that a test written before R2,
@@ -4600,7 +4600,7 @@ index 0000000000..cefbb05f8d
 From 94c0b2f4530acd8655cc943712d24c5a2e0428c7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:04:44 +0000
-Subject: [PATCH 04/10] R2: a student's district is their class's, and a failed
+Subject: [PATCH 04/12] R2: a student's district is their class's, and a failed
  read says "try again"
 
 Audit four's verdict on R2 and the lead's ruling (2026-12-19). A teacher can
@@ -6861,7 +6861,7 @@ index 578ede58ab..6a2414fb07 100644
 From 74786ac60edf6da0668494831d93e575e3427e54 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:05:07 +0000
-Subject: [PATCH 05/10] R2: the switch ledger's boxes for a student's district
+Subject: [PATCH 05/12] R2: the switch ledger's boxes for a student's district
  from their class
 
 The server hunks are box (b): they do nothing unless an R2 switch is on. One
@@ -6952,7 +6952,7 @@ index 63b66f358b..c500c2c1c4 100644
 From c3d231af23c747b107b735daf9d4729ae847cf2a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:06:29 +0000
-Subject: [PATCH 06/10] R2: the switch ledger: R1's comment hunk on the shipped
+Subject: [PATCH 06/12] R2: the switch ledger: R1's comment hunk on the shipped
  switches is R2's now
 
 On main 0b74d2ebec the two commits touch the same comment, so its one hunk is
@@ -6981,7 +6981,7 @@ index 0d109dc689..62a10a68ae 100644
 From 5d57c423b9a1329139071217fc26e6ee4d6e471e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:23:14 +0000
-Subject: [PATCH 07/10] R2: tests main added before R2 now name its switches
+Subject: [PATCH 07/12] R2: tests main added before R2 now name its switches
  off, and the pins record #839's refusals
 
 On main 0b74d2ebec: unissuedDistrictRefusedFirst's off cases stand R2's two
@@ -7231,7 +7231,7 @@ index 1059800ceb..01aac98b7c 100644
 From 9133dd117ff40ed7e7eeec3a4a14635eaf39ab9c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 13:10:47 +0000
-Subject: [PATCH 08/10] R2: the switch ledger on main e281c2f33: the hunks
+Subject: [PATCH 08/12] R2: the switch ledger on main e281c2f33: the hunks
  merged with DEACT's currentDistrictRequest
 
 The cherry-pick onto main (with #835, DEACT) merged R2's imports and roster read
@@ -7282,7 +7282,7 @@ index b60b943d03..56d3f9a62f 100644
 From 0c2074d5bd3d406148f4aa544c5f3f003f86a7f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 15:27:01 +0000
-Subject: [PATCH 09/10] R2 option (b): a student's class decides the district
+Subject: [PATCH 09/12] R2 option (b): a student's class decides the district
  only when the class is taught by the teacher the row names; otherwise
  unavailable, with a message a campus administrator can act on
 
@@ -8163,7 +8163,7 @@ index fa0a520c7c..d49a0e3f40 100644
 From 4f8561c47132fbd152789f0f5846c8032da9b4e0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:13:19 +0000
-Subject: [PATCH 10/10] R2: tests main added before R2 brought in line with
+Subject: [PATCH 10/12] R2: tests main added before R2 brought in line with
  stamping and the class-derived district; the wrapped-functions proof forgets
  the kept capture switch between runs
 
@@ -8454,6 +8454,601 @@ index 58936515f2..0b266458c3 100644
    }
  });
  
+-- 
+2.43.0
+
+
+From e7e51954324714519d8e8f84c7cb600f68bd1078 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 17:54:22 +0000
+Subject: [PATCH 11/12] R2: readiness line 19, roster rows not naming their
+ class's teacher (read-only, counts only); R2's switches wait for it to read
+ zero or each row to be explained
+
+---
+ .../2026-12-12-fresh-start-break-plan.md      |  2 +-
+ docs/plans/2026-12-14-january-switch-order.md |  2 +-
+ .../notes/r2-sign-in-district.md              |  3 +
+ scripts/lib/districtReadiness.mjs             | 77 ++++++++++++++-
+ .../districtReadiness.test.mjs                | 48 +++++++--
+ tests/platform/districtReadiness.test.mjs     | 97 ++++++++++++++++++-
+ 6 files changed, 217 insertions(+), 12 deletions(-)
+
+diff --git a/docs/plans/2026-12-12-fresh-start-break-plan.md b/docs/plans/2026-12-12-fresh-start-break-plan.md
+index 74bbf6f8ff..c5adaa80b3 100644
+--- a/docs/plans/2026-12-12-fresh-start-break-plan.md
++++ b/docs/plans/2026-12-12-fresh-start-break-plan.md
+@@ -90,7 +90,7 @@ The vouch flag (`--checkout-vouched-by`) is **not rehearsed**: the tool refuses
+ 25. **Way back:** the backfill has an undo; stamping off is a release.
+ 
+ ### G. The first switches, exercised with a made-up class (last days of the break)
+-26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`).
++26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`). Not before readiness line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained (R2).
+ 27. As a teacher, with a made-up class of a few students: sign in by PIN and by Google, assign, answer, grade, push a grade to a test Classroom course, let the scheduled jobs run for a day.
+ 28. Release with per-district jobs on (`scopeJobWalks`), once the standing readiness count (line 11) has been at zero for a day. Run the readiness report from the released checkout: it judges the switches of the code it is run from (line 5), with `--expect` for each switch that release turns on (KG11).
+ 29. **Check:** the readiness report is clean, with two exceptions. Line 3 still names the nine of step 23. Line 6 names staff accounts that have not signed in since step 26; these are cleared in January, step 3. Nothing in the logs is refused that should not be.
+diff --git a/docs/plans/2026-12-14-january-switch-order.md b/docs/plans/2026-12-14-january-switch-order.md
+index 8f6148b4d2..323c2b7853 100644
+--- a/docs/plans/2026-12-14-january-switch-order.md
++++ b/docs/plans/2026-12-14-january-switch-order.md
+@@ -28,7 +28,7 @@
+ | When | Switches | Its check |
+ |---|---|---|
+ | F 22 | `stampNewWrites`, `dualWriteDistrictSettings`, and the creation-stamp trigger (`stampCreatedAskTeacherQuestion`) | readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY after the settings copy (22a). Without the `--expect`, line 4 reads NOTED, not READY (KG16) |
+-| G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | **Before the release** (A1): readiness with `--expect requestDistrictFromAccount=true` reads line 14 READY, so every class, class code and staff record carries a district (backfilled at F 23). Then the made-up class works end to end (G 27) |
++| G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | **Before the release** (A1): readiness with `--expect requestDistrictFromAccount=true` reads line 14 READY, so every class, class code and staff record carries a district (backfilled at F 23). And line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained: with either switch on, a student whose roster record does not name their class's teacher of record is refused at sign-in (R2). Then the made-up class works end to end (G 27) |
+ 
+ G 28 (`scopeJobWalks`) is no longer in the break: it is step 4a below (finding J1, the lead, 2026-12-16).
+ 
+diff --git a/docs/plans/switch-ledger/notes/r2-sign-in-district.md b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
+index 68ea1f0b76..7524978261 100644
+--- a/docs/plans/switch-ledger/notes/r2-sign-in-district.md
++++ b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
+@@ -25,9 +25,12 @@ R2 is the second of the seven switch-on changes (R1 to R7). It is stacked on R1
+ - a student in a class with no district cannot sign in.
+ So the backfill comes first, and readiness lines 3, 12, 14 and 16 must read READY before the release. Line 16 ("roster in a class without a district") is its own patch on main (`slice-patches/LINE16.patch`).
+ 
++**R2's switches do not go on until readiness line 19 reads zero, or each row it counts is explained** (the lead, 2026-12-20). Line 19 ("roster rows not naming their class's teacher") counts the student records (`grades`) in a class of the district, or in a class with no district yet, whose `assignedTeacherEmail` is not the class's `teacherOfRecord`, or that name no teacher. It counts them by reason: names no teacher; in a class with no teacher of record; names another teacher. It compares exactly as the server does (`rosterMembership.teachersOfStudent` and `teachersOfClass`, trimmed and lower-cased), so the report and the server cannot disagree. With either R2 switch on, each such student's sign-in is refused `unavailable` (`STUDENT_CLASS_TAUGHT_BY_ANOTHER`, below). Rows the server wrote agree, because it copies `assignedTeacherEmail` from the class; older or hand-edited rows may not. The line is read-only and shows counts only, never a person. It is NOT READY above zero once `issueDistrictClaim` or `requestDistrictFromAccount` is on in the checkout or expected (`--expect requestDistrictFromAccount=true`). Rows with no `classId` are not this line's: they are line 12's, or the owner's. The operator runs it at the step; nobody runs it against production from a lane.
++
+ **What G4's question to the owner should say.**
+ - R2 turns on two switches: the label on every sign-in (`issueDistrictClaim`) and each request read in its caller's own record's district (`requestDistrictFromAccount`).
+ - With R2 on, a class with no district stops its grade triggers, Classroom sync included, and its students cannot sign in. So readiness lines 3, 12, 14 and 16 must be READY first.
++- With R2 on, a student whose roster record does not name their class's teacher of record (or names no teacher) cannot sign in. So R2's switches do not go on until readiness line 19 reads zero, or each row it counts is explained.
+ - Google-linked students who are already signed in get the label only by linking again or through the claims backfill (G5), so G5 follows G4.
+ 
+ **It depends on the faults lane's UNISSUED-DISTRICT** (#839, merged; on main at `0b74d2ebecd7`), the up-front refusal, in three functions, of a label naming a district the platform has not issued. R2 does not repeat it. Release R2 only on a main that has #839.
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 0a43775edb..bee34750dd 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -53,6 +53,21 @@
+  *                                  its class code's class (a period-only code: by the code itself), so one with
+  *                                  no district is refused. READY at none in either; otherwise NOT READY once
+  *                                  claimRequired is to go on or is on, else NOTED
++ *  19. roster rows not naming      the student records (grades) in a class (classId) whose class's teacher of
++ *      their class's teacher       record (teacherOfRecord) is not the teacher the record names
++ *                                  (assignedTeacherEmail), asked of functions/shared/rosterMembership.mjs
++ *                                  (teachersOfStudent, teachersOfClass: trimmed and lower-cased), exactly as
++ *                                  the server asks (functions/lib/districtRequest.js rowTeacherTeachesItsClasses):
++ *                                  with issueDistrictClaim or requestDistrictFromAccount on, such a student's
++ *                                  sign-in is refused "unavailable" (STUDENT_CLASS_TAUGHT_BY_ANOTHER). Counted
++ *                                  by reason: names no teacher; class has no teacher of record; teachers differ.
++ *                                  This district's: a record in a class carrying this district, or carrying none
++ *                                  yet (counted in every district's report until its class is backfilled, line 3).
++ *                                  Not this line's: a record in no class (line 12, or the owner's), a class id
++ *                                  naming no class (the server refuses it as a class with no district first),
++ *                                  and a class of another district (that district's report). READY at none;
++ *                                  otherwise NOT READY once issueDistrictClaim or requestDistrictFromAccount is
++ *                                  to go on or is on, else NOTED. (Lines 14 to 18 are taken on other branches.)
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -75,7 +90,7 @@ import { fileURLToPath } from 'node:url';
+ import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
+ import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
+ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+-import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
++import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
+ import { countClaims } from './districtClaimsBackfill.mjs';
+ import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+ import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+@@ -177,6 +192,10 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     staff: await countClaims({ auth: accountsWithRole(auth, 'teacher'), db, district }),
+     students: await countClaims({ auth: accountsWithRole(auth, 'student'), db, district }),
+   };
++  // Line 19's reads: the roster rows' class and named teacher, and the classes' district and teacher of record.
++  const rosterRows = await db.collection('grades').select('classId', 'assignedTeacherEmail').get();
++  const rosterClasses = await db.collection('classes').select(DISTRICT_FIELD, 'teacherOfRecord').get();
++  const rowsNotNamingClassTeacher = rowsNotNamingTheirClassTeacher(rosterRows.docs.map((doc) => doc.data()), rosterClasses.docs.map((doc) => ({ id: doc.id, data: doc.data() })), district);
+   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
+   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
+   const gradeClasses = await db.collection('grades').select('classId').get();
+@@ -198,11 +217,45 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     accounts,
+     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
+     known,
++    rowsNotNamingClassTeacher,
+     unwalked,
+     gradesInNoClass,
+   };
+ };
+ 
++/**
++ * Line 19's count, from the roster rows (grades) and the classes as read: the rows in this district's classes whose
++ * class is not taught by the teacher the row names, as the server judges it (functions/lib/districtRequest.js
++ * rowTeacherTeachesItsClasses: for every class the row names, one of the row's teachers, rosterMembership
++ * teachersOfStudent, is one of the class's, teachersOfClass; both trimmed and lower-cased there). This district's
++ * classes are those carrying `district`, and those carrying no district yet (not a non-empty text): their rows are
++ * counted in every report until the class is backfilled. A row in no class (line 12's), a class id naming no class
++ * (the server refuses it as a class with no district before it asks the teacher) and a class of another district
++ * (that district's report) are not judged here. Each row counted once, by its first reason: it names no teacher; a
++ * class it names has no teacher of record; or the teachers differ. Counts only.
++ */
++export const rowsNotNamingTheirClassTeacher = (students, classes, district) => {
++  const classById = new Map(classes.map(({ id, data }) => [id, data ?? {}]));
++  const inThisDistrict = (data) => {
++    const value = data?.[DISTRICT_FIELD];
++    return typeof value !== 'string' || value === '' || value === district;
++  };
++  const counted = { grades: students.length, judged: 0, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 };
++  for (const student of students) {
++    const named = classIdsOfStudent(student).filter((id) => classById.has(id)).map((id) => classById.get(id));
++    if (!named.length || !named.some(inThisDistrict)) continue;
++    counted.judged += 1;
++    const rowTeachers = teachersOfStudent(student).map((teacher) => teacher.email);
++    const failing = named.map((data) => teachersOfClass(data).map((teacher) => teacher.email)).filter((teachers) => !rowTeachers.some((email) => teachers.includes(email)));
++    if (!failing.length) continue;
++    counted.rows += 1;
++    if (!rowTeachers.length) counted.namesNoTeacher += 1;
++    else if (failing.some((teachers) => !teachers.length)) counted.classHasNoTeacher += 1;
++    else counted.teachersDiffer += 1;
++  }
++  return counted;
++};
++
+ const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
+ 
+ /**
+@@ -411,6 +464,28 @@ export const readinessLines = (facts) => {
+     lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
+       `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+   }
++
++  // 19. Roster rows not naming their class's teacher. With issueDistrictClaim or requestDistrictFromAccount on, a
++  // student's district is their class's only when the class's teacher of record is the teacher their row names
++  // (functions/lib/districtRequest.js studentRecordFromClass); otherwise the sign-in is refused "unavailable".
++  // Rows in no class are line 12's (or the owner's), not this line's. Counts only: no person.
++  const taught = facts.rowsNotNamingClassTeacher;
++  if (taught?.rows === 0) {
++    lines.push(line(19, 'roster rows not naming their class\'s teacher', READINESS.READY, 'every student record in a class of this district names its class\'s teacher of record, so a student\'s district can be taken from their class'));
++  } else {
++    const fromClass = expect.issueDistrictClaim === true || expect.requestDistrictFromAccount === true
++      || facts.switches.tenancy?.issueDistrictClaim === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
++    const reasons = taught === undefined ? [] : [
++      [taught.namesNoTeacher, 'names no teacher', 'name no teacher'],
++      [taught.classHasNoTeacher, 'is in a class with no teacher of record', 'are in a class with no teacher of record'],
++      [taught.teachersDiffer, 'names a teacher other than its class\'s', 'name a teacher other than their class\'s'],
++    ].filter(([count]) => count > 0).map(([count, one, many]) => `${count} ${count === 1 ? one : many}`);
++    lines.push(line(19, 'roster rows not naming their class\'s teacher', fromClass ? READINESS.NOT_READY : READINESS.NOTED, taught === undefined
++      ? 'not counted'
++      : `${plural(taught.rows, 'student record')} in a class of this district ${taught.rows === 1 ? 'does' : 'do'} not name ${taught.rows === 1 ? 'its' : 'their'} class's teacher of record (${reasons.join('; ')}): `
++        + `while issueDistrictClaim or requestDistrictFromAccount is on, ${taught.rows === 1 ? 'that student\'s' : 'each such student\'s'} sign-in is refused "unavailable". `
++        + 'Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s'));
++  }
+   return lines;
+ };
+ 
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index f0bb086eb3..a476329059 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -17,6 +17,11 @@
+ //      naming no switch or flag, or with a value other than true or false.
+ //   8. the gatherer hands in this checkout's browser switch (BROWSER_CARRIES_DISTRICT), which the scheduled jobs'
+ //      line judges once their walks are scoped (R6); and it is judged from what was handed in.
++//   9. (in 1 and 2) line 19, roster rows not naming their class's teacher (the server's own comparison, R2): not ready with a row
++//      naming another teacher, one naming none and one in a class with no teacher of record (counts by reason only);
++//      a row in a class with the teacher in other letters and spacing agrees; a row in no class, or naming a class
++//      that is not there, is not this line's; another district's report does not count this district's rows; ready
++//      once each row is corrected, with nothing written by the report.
+ //
+ //   npm run test:district-readiness:emulator
+ //
+@@ -61,8 +66,13 @@ const OTHER = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).id;
+ const PEOPLE = {
+   teacher: { uid: 'readiness-teacher-uid', email: 'readiness.teacher@example.test', name: 'Teacherly Person' },
+   student: { uid: 'readiness-student-uid', studentId: '7654321', name: 'Studently Person' },
++  // Named on a roster row only (line 19): a teacher other than the class's.
++  otherTeacher: { email: 'readiness.other.teacher@example.test' },
+ };
+-const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teacher.name, PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
++// The rows' and classes' own ids are not people; the emails are, in any letters (line 19 reads them).
++const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teacher.email.toUpperCase(), PEOPLE.teacher.name, PEOPLE.otherTeacher.email,
++  PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
++const LINE_19 = 'roster rows not naming their class\'s teacher';
+ 
+ const run = (args) => spawnSync(process.execPath, ['scripts/district-readiness.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+ const json = (args) => {
+@@ -90,11 +100,19 @@ test.before(async () => {
+   const shared = Object.fromEntries(Object.keys(DISTRICT_SETTINGS_PLACES).map((name) => [SHARED_SETTINGS_DOCS[name].join('/'), { made: `shared ${name}` }]));
+   await seedEmulator(db, {
+     ...shared,
+-    'classes/readiness-class-1': { name: 'A class', district: CURRENT },
+-    'classes/readiness-class-2': { name: 'A class with no district yet' },
++    'classes/readiness-class-1': { name: 'A class', district: CURRENT, teacherOfRecord: PEOPLE.teacher.email },
++    'classes/readiness-class-2': { name: 'A class with no district yet', teacherOfRecord: PEOPLE.teacher.email },
++    'classes/readiness-class-3': { name: 'A class with no teacher of record', district: CURRENT },
+     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
+     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
+-    'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
++    // Line 19: the class's teacher, in other letters and spacing, agrees (the server compares trimmed and lower-cased).
++    'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', assignedTeacherEmail: ` ${PEOPLE.teacher.email.toUpperCase()} `, district: CURRENT },
++    // Line 19, one of each reason: another teacher; no teacher; a class with no teacher of record.
++    'grades/readiness-student-naming-another-teacher': { classId: 'readiness-class-1', assignedTeacherEmail: PEOPLE.otherTeacher.email, district: CURRENT },
++    'grades/readiness-student-naming-no-teacher': { classId: 'readiness-class-1', district: CURRENT },
++    'grades/readiness-student-in-a-class-with-no-teacher': { classId: 'readiness-class-3', assignedTeacherEmail: PEOPLE.teacher.email, district: CURRENT },
++    // Not line 19's: a class id naming no class (the server refuses it as a class with no district first).
++    'grades/readiness-student-in-a-class-not-there': { classId: 'readiness-class-not-there', district: CURRENT },
+   }, { project: PROJECT });
+   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
+   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
+@@ -135,9 +153,17 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['not ready', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
+   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
+   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
+-  // Three since release R2 (line 12 above); two before it.
++  // 19: of the six student records, the three in this district's classes not naming their class's teacher, one of each
++  // reason, counts only; not ready since release R2 (issueDistrictClaim and requestDistrictFromAccount on). The one in
++  // no class, the one naming a class not there and the one naming its teacher in other letters are not counted.
++  const LINE_19_WHY = '3 student records in a class of this district do not name their class\'s teacher of record (1 names no teacher; 1 is in a class with no teacher of record; 1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, each such student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s';
++  assert.deepEqual([lines[LINE_19].number, lines[LINE_19].status, lines[LINE_19].why], [19, 'not ready', LINE_19_WHY]);
++  assert.ok(text.stdout.includes(`NOT READY 19. ${LINE_19}: ${LINE_19_WHY}\n`), text.stdout);
++  // Another district's report does not count this district's rows (none of its classes, and no class without a district holds a row).
++  assert.deepEqual([byTopic(json(['--profile', FIXTURE, '--project', PROJECT]).report)[LINE_19].status], ['ready']);
++  // Four since release R2 (lines 12 and 19 above); two before it.
+   assert.match(text.stdout, /^NOT READY 12\. grades in no class: 1 student record is in no class: /m);
+-  assert.match(text.stdout, /NOT READY: 3 lines not ready\.\n$/);
++  assert.match(text.stdout, /NOT READY: 4 lines not ready\.\n$/);
+   assertNoPerson(text.stdout + text.stderr);
+   assertNoPerson(JSON.stringify(report));
+ 
+@@ -147,7 +173,7 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   const judged = byTopic(expected.report);
+   // Since release R2, issueDistrictClaim is on in this checkout: its line is met, and line 12 is not ready (above).
+   assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
+-    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class']);
++    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', LINE_19]);
+   assert.deepEqual([judged['switch issueDistrictClaim (this checkout)'].status, judged['switch issueDistrictClaim (this checkout)'].why], ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
+   // Expected off, it is not met: on in this checkout since release R2.
+   assert.match(run(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=false']).stdout, /^NOT READY 5\. switch issueDistrictClaim \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);
+@@ -162,7 +188,12 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
+   await db.doc('classes/readiness-class-2').update({ district: CURRENT });
+   // Line 12, not ready since release R2 (requestDistrictFromAccount on in this checkout): the student record in no
+   // class is put in one, as the line asks.
+-  await db.doc(`grades/${PEOPLE.student.studentId}`).update({ classId: 'readiness-class-2' });
++  // Put in a class, it names that class's teacher, as the server writes it (classModel membershipFieldsFor), for line 19.
++  await db.doc(`grades/${PEOPLE.student.studentId}`).update({ classId: 'readiness-class-2', assignedTeacherEmail: PEOPLE.teacher.email });
++  // Line 19, not ready since release R2: each row corrected to name its class's teacher, and the class given one.
++  await db.doc('grades/readiness-student-naming-another-teacher').update({ assignedTeacherEmail: PEOPLE.teacher.email });
++  await db.doc('grades/readiness-student-naming-no-teacher').update({ assignedTeacherEmail: PEOPLE.teacher.email });
++  await db.doc('classes/readiness-class-3').update({ teacherOfRecord: PEOPLE.teacher.email });
+   for (const name of Object.keys(DISTRICT_SETTINGS_PLACES)) {
+     // eslint-disable-next-line no-await-in-loop
+     await db.doc(districtSettingsPath(CURRENT, name).join('/')).set({ made: `shared ${name}` });
+@@ -176,6 +207,7 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
+   assert.deepEqual(report.lines.filter((entry) => entry.status === 'not ready'), []);
+   assert.deepEqual(byTopic(report)['rules flag'].why, 'platformFlags/districtTenancy.enforced is false');
+   assert.deepEqual([byTopic(report)['grades in no class'].status, byTopic(report)['grades in no class'].why], ['ready', 'every student record is in a class, so the grade triggers can decide its district']);
++  assert.deepEqual([byTopic(report)[LINE_19].status, byTopic(report)[LINE_19].why], ['ready', 'every student record in a class of this district names its class\'s teacher of record, so a student\'s district can be taken from their class']);
+   const text = run(['--district', CURRENT, '--project', PROJECT]);
+   assert.equal(text.status, 0);
+   assert.match(text.stdout, /READY: no line is not ready\.\n$/);
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 3dcd4039d0..969d96d80e 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -20,12 +20,16 @@
+ //      scoped walks are to go on;
+ //  10. records no pass walks: NOTED, never judged: each walked collection's records of an ended, suspended or
+ //      unknown district, or of an active one in another letter case (report only);
++//  19. roster rows not naming their class's teacher: counted with the server's own comparison (rosterMembership
++//      teachersOfStudent / teachersOfClass), this district's classes only (and those with no district yet), by
++//      reason; READY at none, NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected,
++//      else NOTED; counts only;
+ //   the report is ready only when no line is NOT READY; the text ends saying which.
+ 
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
++import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
+ import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
+@@ -46,6 +50,7 @@ const READY_FACTS = () => ({
+   known: { known: true },
+   unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
+   gradesInNoClass: { grades: 20, inNoClass: 0 },
++  rowsNotNamingClassTeacher: { grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 },
+ });
+ const topic = (lines, name) => lines.find((entry) => entry.topic === name);
+ const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
+@@ -60,6 +65,7 @@ test('a district with everything in place: every line ready or noted, and the re
+     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
+     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
+     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
++    [19, 'roster rows not naming their class\'s teacher', 'ready'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -462,6 +468,95 @@ test('12. grades in no class: counted, and NOT READY once requestDistrictFromAcc
+   assert.equal(topic(readinessLines(uncounted), 'grades in no class').status, READINESS.NOT_READY);
+ });
+ 
++test('19. roster rows not naming their class\'s teacher: the server\'s own comparison, this district\'s classes only, by reason; NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected', async (t) => {
++  const TOPIC = 'roster rows not naming their class\'s teacher';
++  await t.test('the count: as the server judges it, trimmed and lower-cased, by reason, this district\'s classes and those with none yet', () => {
++    const classes = [
++      { id: 'here', data: { district: 'district-a', teacherOfRecord: '  Teacher.One@Example.test ' } },
++      { id: 'unstamped', data: { teacherOfRecord: 'teacher.one@example.test' } },
++      { id: 'empty-district', data: { district: '', teacherOfRecord: 'teacher.one@example.test' } },
++      { id: 'no-teacher', data: { district: 'district-a' } },
++      { id: 'blank-teacher', data: { district: 'district-a', teacherOfRecord: '   ' } },
++      { id: 'elsewhere', data: { district: 'district-b', teacherOfRecord: 'teacher.two@example.test' } },
++      { id: 'unread', data: undefined },
++    ];
++    const students = [
++      { classId: 'here', assignedTeacherEmail: 'teacher.one@example.test' }, // agrees: the class's email is trimmed and lower-cased
++      { classId: 'here', assignedTeacherEmail: ' TEACHER.ONE@EXAMPLE.TEST' }, // agrees: so is the row's
++      { classId: 'here' }, // names no teacher
++      { classId: 'here', assignedTeacherEmail: '' }, // names no teacher
++      { classId: 'here', assignedTeacherEmail: 7 }, // not text: names no teacher
++      { classId: 'here', assignedTeacherEmail: 'teacher.two@example.test' }, // teachers differ
++      { classId: 'unstamped', assignedTeacherEmail: 'teacher.two@example.test' }, // a class with no district yet: counted, teachers differ
++      { classId: 'empty-district', assignedTeacherEmail: 'teacher.one@example.test' }, // agrees
++      { classId: 'no-teacher', assignedTeacherEmail: 'teacher.one@example.test' }, // class has no teacher of record
++      { classId: 'blank-teacher', assignedTeacherEmail: 'teacher.one@example.test' }, // class has no teacher of record
++      { classId: 'no-teacher' }, // both: counted once, as naming no teacher
++      { classId: 'unread', assignedTeacherEmail: 'teacher.one@example.test' }, // a class read with no fields: no teacher of record
++      { classId: 'elsewhere', assignedTeacherEmail: 'teacher.one@example.test' }, // another district's class: its report's
++      { classId: 'no-such-class', assignedTeacherEmail: 'teacher.one@example.test' }, // a class id naming no class: not judged
++      { assignedTeacherEmail: 'teacher.one@example.test' }, // in no class: line 12's
++      { classId: '   ' }, // in no class: line 12's
++    ];
++    assert.deepEqual(rowsNotNamingTheirClassTeacher(students, classes, 'district-a'),
++      { grades: 16, judged: 12, rows: 9, namesNoTeacher: 4, classHasNoTeacher: 3, teachersDiffer: 2 });
++    // The other district's report judges its own class, and the class with no district yet, and none of district-a's.
++    assert.deepEqual(rowsNotNamingTheirClassTeacher(students, classes, 'district-b'),
++      { grades: 16, judged: 4, rows: 3, namesNoTeacher: 0, classHasNoTeacher: 1, teachersDiffer: 2 });
++    assert.deepEqual(rowsNotNamingTheirClassTeacher([], classes, 'district-a'), { grades: 0, judged: 0, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 });
++    // Fixed: the row names its class's teacher, in any letters and spacing.
++    assert.deepEqual(rowsNotNamingTheirClassTeacher([{ classId: 'here', assignedTeacherEmail: 'Teacher.One@example.TEST  ' }], classes, 'district-a'),
++      { grades: 1, judged: 1, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 });
++  });
++  const standing = (counted, setup = () => {}) => {
++    const facts = READY_FACTS();
++    if (counted === undefined) delete facts.rowsNotNamingClassTeacher;
++    else facts.rowsNotNamingClassTeacher = counted;
++    setup(facts);
++    return { line: topic(readinessLines(facts), TOPIC), ready: readinessReport(facts).ready, text: readinessText(readinessReport(facts)) };
++  };
++  const off = (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: false, requestDistrictFromAccount: false }; };
++  await t.test('none: READY, whatever the switches', () => {
++    for (const setup of [off, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: true, requestDistrictFromAccount: true }; facts.expect = { requestDistrictFromAccount: true }; }]) {
++      const { line, ready } = standing({ grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 }, setup);
++      assert.deepEqual([line.number, line.status, line.why], [19, READINESS.READY, 'every student record in a class of this district names its class\'s teacher of record, so a student\'s district can be taken from their class']);
++      assert.equal(ready, true);
++    }
++  });
++  const ONE = { grades: 20, judged: 20, rows: 1, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 1 };
++  const ONE_WHY = '1 student record in a class of this district does not name its class\'s teacher of record (1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, that student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s';
++  await t.test('above none, neither switch to go on: NOTED, with the counts by reason', () => {
++    const { line, ready } = standing(ONE, off);
++    assert.deepEqual([line.status, line.why], [READINESS.NOTED, ONE_WHY]);
++    assert.equal(ready, true);
++    assert.equal(standing({ grades: 20, judged: 20, rows: 6, namesNoTeacher: 3, classHasNoTeacher: 2, teachersDiffer: 1 }, off).line.why,
++      '6 student records in a class of this district do not name their class\'s teacher of record (3 name no teacher; 2 are in a class with no teacher of record; 1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, each such student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s');
++    assert.equal(standing({ grades: 20, judged: 20, rows: 1, namesNoTeacher: 0, classHasNoTeacher: 1, teachersDiffer: 0 }, off).line.why.split(': while')[0],
++      '1 student record in a class of this district does not name its class\'s teacher of record (1 is in a class with no teacher of record)');
++  });
++  await t.test('above none, either switch on in this checkout or expected: NOT READY, and the report not ready', () => {
++    for (const setup of [
++      (facts) => { off(facts); facts.switches.tenancy.issueDistrictClaim = true; },
++      (facts) => { off(facts); facts.switches.tenancy.requestDistrictFromAccount = true; },
++      (facts) => { off(facts); facts.expect = { issueDistrictClaim: true }; },
++      (facts) => { off(facts); facts.expect = { requestDistrictFromAccount: true }; },
++    ]) {
++      const { line, ready, text } = standing(ONE, setup);
++      assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, ONE_WHY]);
++      assert.equal(ready, false);
++      assert.ok(text.includes(`NOT READY 19. ${TOPIC}: ${ONE_WHY}\n`), text);
++    }
++    // Expected off is not "to go on": noted.
++    assert.equal(standing(ONE, (facts) => { off(facts); facts.expect = { issueDistrictClaim: false, requestDistrictFromAccount: false }; }).line.status, READINESS.NOTED);
++  });
++  await t.test('not counted (facts from an older report): noted, and NOT READY once either switch is to go on', () => {
++    assert.deepEqual([standing(undefined, off).line.status, standing(undefined, off).line.why], [READINESS.NOTED, 'not counted']);
++    const { line, ready } = standing(undefined, (facts) => { off(facts); facts.expect = { requestDistrictFromAccount: true }; });
++    assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, 'not counted']);
++    assert.equal(ready, false);
++  });
++});
++
+ // Beside the lines, the record and line 6's counts as facts, for a tool that must not read the lines' words
+ // (scripts/lib/districtRulesFlag.mjs: another district's record valid whatever its status; line 6 NOTED only for no accounts).
+ test('the report\'s facts: the record (found, valid, status, active) and line 6\'s counts for each kind of account', () => {
+-- 
+2.43.0
+
+
+From 2cc5bbb2425392b264ed2eb383080c3a893a4a94 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 17:54:23 +0000
+Subject: [PATCH 12/12] R2: emulator seeds name their class's teacher; the
+ window where R2 is on and the rules switch off is tested; the path-journey
+ test names stamping off
+
+---
+ .../acceptedVerdictIngestion.test.mjs         |  3 +
+ .../responseInspectorBoundaries.test.mjs      |  3 +
+ .../myPathJourney/pathAnswerHistory.test.mjs  | 22 ++++--
+ .../studentDistrictFromClass.test.mjs         | 72 +++++++++++++++++++
+ 4 files changed, 93 insertions(+), 7 deletions(-)
+
+diff --git a/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs b/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
+index 9c4a0d92c2..c7e4275097 100644
+--- a/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
++++ b/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
+@@ -99,6 +99,9 @@ before(async () => {
+   });
+   await db.collection('grades').doc(STUDENT_ID).set({
+     displayName: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active',
++    // The class's teacher of record, as the server copies it onto the row (classModel membershipFieldsFor): with R2
++    // on, a row's class gives its district only when the row names that class's teacher (rowTeacherTeachesItsClasses).
++    assignedTeacherEmail: 'verdict.teacher@district-one.test',
+     gradesByAssignment: {}, assignmentActivity: { [ASSIGNMENT_ID]: { totalTimeSeconds: 1800 } },
+   });
+   await db.collection('studentDirectory').doc('verdict.student@district-one.test').set({ studentId: STUDENT_ID });
+diff --git a/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs b/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
+index 6ac67709a8..350c979f74 100644
+--- a/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
++++ b/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
+@@ -156,6 +156,9 @@ before(async () => {
+     // eslint-disable-next-line no-await-in-loop
+     await db.collection('grades').doc(student.id).set({
+       displayName: student.id, classId: student.classId, classPeriod: 'Period 1', status: 'active',
++      // The class's teacher of record, as the server copies it onto the row (classModel membershipFieldsFor): with R2
++      // on, a row's class gives its district only when the row names that class's teacher (rowTeacherTeachesItsClasses).
++      assignedTeacherEmail: Object.values(TEACHER).find((teacher) => teacher.classId === student.classId).email,
+       gradesByAssignment: {}, assignmentActivity: { [SHARED]: { totalTimeSeconds: 1800 } },
+     });
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+index f45b51478e..52069ac21d 100644
+--- a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
++++ b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+@@ -10,7 +10,7 @@
+  *    own transaction). Every document in the project and every answer the
+  *    callables gave must be identical, apart from clock values and the ids the
+  *    server makes up. The capture's switch is ON in the database throughout:
+- *    with district stamping off (as shipped), nothing is captured anyway.
++ *    with district stamping off (as shipped before R1), nothing is captured anyway.
+  * 2. Stamping on and the switch on: each attempt is kept, the first one first,
+  *    with its district; a resent submission adds nothing.
+  */
+@@ -125,15 +125,23 @@ const run = async () => {
+ const REAL = store.recordPathAttempt;
+ after(() => { store.recordPathAttempt = REAL; });
+ 
+-test('as shipped (stamping off), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
+-  store.resetCaptureSwitchCache();
+-  const shipped = await run();
+-  store.recordPathAttempt = async () => 'stubbed';
++// Stamping has shipped on since release R1, so "stamping off" is named here, as tests/platform/studentAnswerHistory.test.mjs does.
++test('stamping off (as shipped before R1), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
++  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
++  let shipped;
+   let before;
+   try {
+-    before = await run();
++    store.resetCaptureSwitchCache();
++    shipped = await run();
++    store.recordPathAttempt = async () => 'stubbed';
++    try {
++      before = await run();
++    } finally {
++      store.recordPathAttempt = REAL;
++    }
+   } finally {
+-    store.recordPathAttempt = REAL;
++    restore();
++    store.resetCaptureSwitchCache();
+   }
+   assert.ok(shipped.worked.results.length >= 2, 'the session was worked');
+   assert.equal(shipped.worked.results[0].submitted.grading?.isCorrect, false, 'the first answer was wrong');
+diff --git a/tests/platform/studentDistrictFromClass.test.mjs b/tests/platform/studentDistrictFromClass.test.mjs
+index 1670c3ba2c..7a4b7422c3 100644
+--- a/tests/platform/studentDistrictFromClass.test.mjs
++++ b/tests/platform/studentDistrictFromClass.test.mjs
+@@ -402,6 +402,78 @@ test('audit four\'s cross-district row, as shipped: a teacher here naming distri
+   });
+ });
+ 
++// THE WINDOW: R2's server half ships on, while the RULES' district switch (platformFlags/districtTenancy `enforced`,
++// firestore.rules.district-draft districtEnforced()) may still be absent or false. In that window the browser rules
++// let a teacher create a grades row naming another teacher's class (tests/rules/rosterCreateClassDistrictRules.test.mjs
++// proves that side). So the server alone must refuse the row, and must not depend on the rules' switch to do it:
++// whatever that document says (absent, false, or true), the same refusal, nothing written, and it is never read.
++const RULES_SWITCH = Object.freeze({ collection: 'platformFlags', id: 'districtTenancy' });
++/** `db` with every read of the platformFlags collection recorded: a document asked for by id, or the whole listed. */
++const watchingRulesSwitch = (db) => {
++  const touched = [];
++  const flags = db.docsOf(RULES_SWITCH.collection);
++  for (const method of ['get', 'has']) {
++    const original = flags[method].bind(flags);
++    flags[method] = (id) => { touched.push(`${method}:${id}`); return original(id); };
++  }
++  for (const method of ['entries', 'keys', 'values', 'forEach', Symbol.iterator]) {
++    const original = flags[method].bind(flags);
++    flags[method] = (...args) => { touched.push(`${String(method)}:*`); return original(...args); };
++  }
++  const rulesSwitchRead = () => [
++    ...touched.filter((entry) => entry.endsWith(`:${RULES_SWITCH.id}`) || entry.endsWith(':*')),
++    ...db.reads.filter((entry) => entry.collection === RULES_SWITCH.collection && (entry.id === RULES_SWITCH.id || entry.id === null))
++      .map((entry) => `${entry.via}:${entry.id}`),
++  ];
++  return { db, rulesSwitchRead };
++};
++const RULES_SWITCH_CASES = Object.freeze([
++  ['the rules switch absent', undefined],
++  ['the rules switch off (enforced: false)', { enforced: false }],
++  ['the rules switch on (enforced: true)', { enforced: true }],
++]);
++const withRulesSwitch = (db, flag) => {
++  if (flag !== undefined) db.docsOf(RULES_SWITCH.collection).set(RULES_SWITCH.id, structuredClone(flag));
++  return watchingRulesSwitch(db);
++};
++
++test('the window: R2 on, the rules switch off (absent, false) or on: a grades row a teacher created naming another teacher\'s class (district B\'s, taught by B\'s teacher) is refused by the server, \'unavailable\', nothing written; the server never reads the rules switch', async () => {
++  // The probe sees a read of the switch: without this, "never read" could be a watcher that sees nothing.
++  const probe = withRulesSwitch(school(), { enforced: false });
++  probe.db.docsOf(RULES_SWITCH.collection).get(RULES_SWITCH.id);
++  assert.deepEqual(probe.rulesSwitchRead(), [`get:${RULES_SWITCH.id}`], 'the watcher records a read of the rules switch');
++  await asShipped(async () => {
++    for (const [why, flag] of RULES_SWITCH_CASES) {
++      const pin = withRulesSwitch(school(CROSS_DISTRICT), flag);
++      const pinAuth = fakeAdminAuth();
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal(await refusal(pinSignIn(pin.db, pinAuth)), TAUGHT_BY_ANOTHER, `PIN sign-in, ${why}`);
++      assert.deepEqual(pin.db.writes, [], `PIN sign-in, ${why}: nothing is written, not even a count of wrong PINs`);
++      assert.equal(pinAuth.claims.size, 0, `PIN sign-in, ${why}: no claims`);
++      assert.equal(pinAuth.users.size, 0, `PIN sign-in, ${why}: no sign-in account made`);
++      assert.deepEqual(pin.rulesSwitchRead(), [], `PIN sign-in, ${why}: the rules switch is never read`);
++
++      const google = withRulesSwitch(linkedSchool(CROSS_DISTRICT), flag);
++      const googleAuth = fakeAdminAuth();
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal(await refusal(resolveGoogle(google.db, googleAuth)), TAUGHT_BY_ANOTHER, `linked Google sign-in, ${why}`);
++      assert.deepEqual(google.db.writes, [], `linked Google sign-in, ${why}: nothing written`);
++      assert.equal(googleAuth.claims.size, 0, `linked Google sign-in, ${why}: no claims`);
++      assert.equal(googleAuth.users.size, 0, `linked Google sign-in, ${why}: no sign-in account made`);
++      assert.deepEqual(google.rulesSwitchRead(), [], `linked Google sign-in, ${why}: the rules switch is never read`);
++
++      const linking = withRulesSwitch(school(CROSS_DISTRICT), flag);
++      const linkAuth = fakeAdminAuth();
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal(await refusal(link(linking.db, linkAuth)), TAUGHT_BY_ANOTHER, `Google link, ${why}`);
++      assert.equal(linkAuth.claims.size, 0, `Google link, ${why}: no claims`);
++      assert.equal(linkAuth.users.size, 0, `Google link, ${why}: no sign-in account made`);
++      assert.deepEqual(writesBut(linking.db, 'authThrottle'), [], `Google link, ${why}: no alias, no link: nothing but the guess throttle is written`);
++      assert.deepEqual(linking.rulesSwitchRead(), [], `Google link, ${why}: the rules switch is never read`);
++    }
++  });
++});
++
+ test('a row\'s class is trusted only when its teacher is the row\'s: a rightful row reads its class\'s district (the emails compared trimmed and lower-cased); a row naming no teacher, or a class with none, is "unavailable"; the class is read once', async () => {
+   const classes = {
+     'classes/c-b': { teacherOfRecord: B_TEACHER, [DISTRICT_FIELD]: B },
 -- 
 2.43.0
 
