@@ -11,6 +11,23 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-20 13:39 UTC: S1c recut, with Q75 in the reset preview's ledger box
+
+| Slice | Patch | Base | Commit | Tree of base + patch | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| S1c recut | `slice-patches/S1c.patch` | S1b recut `fa634f61a214b14c72674a97fa2ea47bc58cac15` | `ef4eae288d7516122509e8e2504515d1af9cab47` | `824e01d7ff482f961e9adc39bbfad63ebb6d4672` | `761ff2ac29e1bacb3ca66d622949b0fabc9e110e00eab2a58f05eb58db6f9ec9` |
+
+- **What changed since the first S1c cut (`dcf0b270`):** one commit, `ef4eae28`. The switch-ledger record for
+  `functions/lib/admin.js` now names its box (a) decision: **Q75**, on the integrator's questions page, not yet put to the
+  owner. The lane's ledger notes say the same. Only the record and the notes changed; no code or test changed. Checks:
+  `ledger:switches` boxes every hunk, and `switchLedger.test.mjs` passes 14 of 14. The suites in the S1c row below ran on
+  `dcf0b270`. S1b is not recut.
+- **Q76 and Q77 are on the integrator's questions page, not yet asked.** Q76 is the owner question in the handover
+  section: a merge deletes the retired account's typed words, and undo does not restore them.
+- **Expect a possible GOALS-0 re-cut.** The integrator's readiness lane will add a grades-create rule to
+  `firestore.rules.district-draft`, which GOALS-0 also edits. Whichever lands second is re-cut on the other.
+- Holding: S2 does not start.
+
 ## 2026-12-20 13:39 UTC: S1c delivered (the S1b audit's two notes, on the lanes lead's ruling of 12:50 UTC)
 
 | Slice | Patch | Base | Commit | Tree of base + patch | sha256 |
