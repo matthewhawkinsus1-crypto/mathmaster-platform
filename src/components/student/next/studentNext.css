@@ -66,9 +66,9 @@ html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
 .sv-place[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
 .sv-place:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
 .sv-badge {
-  position: absolute; top: 5px; right: 10px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+  position: absolute; top: 5px; right: 10px; min-width: 18px; min-height: calc(18 * var(--mm-px)); padding: 0 5px; box-sizing: border-box;
   border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
-  font-size: calc(10.5 * var(--mm-px)); font-weight: 900; line-height: 18px; text-align: center;
+  font-size: calc(10.5 * var(--mm-px)); font-weight: 900; line-height: calc(18 * var(--mm-px)); text-align: center;
 }
 @media (forced-colors: active) { .sv-place[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } .sv-badge { border: 1px solid CanvasText; } }
 
