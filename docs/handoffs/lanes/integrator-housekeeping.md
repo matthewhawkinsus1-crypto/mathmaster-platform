@@ -16,7 +16,7 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 | Job | State | Deliverable |
 | --- | --- | --- |
-| 1 LEDGER-HISTORY | done, patch for main | `slice-patches/LEDGER-HISTORY.patch` |
+| 1 LEDGER-HISTORY | done, patch for main (re-issued with the spine's bytes) | `slice-patches/LEDGER-HISTORY.patch` (re-issued 2026-12-19: the spine's bytes for 16 files) | `fb879ab893bfe871c5006405d9b5b05aeb579481` | `aac98290d8117b989ac7e61f41659d8c3bf55a04` | `389fc5c021c4caa808578e0236fc92a4e5ff3c22` | `aaa1b99a560d0afec17b18e9a76d81ec771a41c1307cadc66dc09a253e2aef64` | the 16 files pr786–pr814 are `origin/claude/district-platform-phase2` (`b2c80c319`) byte for byte (`git diff` against it empty), each holding exactly the entries this lane moved (entry for entry: same count, same entries, same head, base and ledger; only `about` differs from the first cut); their spine hashes in ON_MAIN_SHA256; the other 20 files as first cut; `npm run ledger:switches` exit 0, 0 ON THE BASE; `switchLedger.test.mjs` 14/14, red with one entry's box changed in pr789.json (spine bytes) and in pr843.json (this lane's); `npm run test:platform` 21557 pass, 0 fail, 2 skipped; `git am` on origin/main gives the same tree. Replaces the first cut (`a0aa66af`, tree `a59b5ca8`, sha256 `820d7f8a…`). |
 | `slice-patches/PERF-DRIVER.patch` | `fb879ab893bfe871c5006405d9b5b05aeb579481` | `c10f6a9ff5e36c877ed44b642c13e31757d32662` | `c06cfe9dbabf7631274884ea69ddfcfcebe89917` | `6c4d21051d2579efa73c94ad4a9d0847013add602722baf30d6cb40a4dc83892` | driver on a production harness build of main, both devices, timing+counts: flow finishes (hint, hint-reveal, read-aloud, offline, online, clock-tick, clock-tick-class-ends all measured); mutant build with HintPanel's "Show a hint" a no-op: flow stops at hint-reveal (red); the 6 platform tests that read the driver 80/80; oxlint on the file exit 0; `git am` on origin/main gives the same tree |
 | 2 ROSTER-CREATE-TRACE | done, report only | `docs/plans/2026-12-19-roster-create-trace.md` |
 | 3 PERF-DRIVER | done, test-only patch for main + a CI proposal | `slice-patches/PERF-DRIVER.patch` |
@@ -130,3 +130,16 @@ noticed is one job that checks the flow finishes:
 - The ledger document's per-pull-request history paragraph, if wanted (job 1).
 - The CI job above, if wanted (integrator's to wire).
 - The mathjs parse budget on Next to Step Algebra, to its owner (job 3 finding).
+
+## Follow-ups from the integrator (2026-12-19)
+
+- LEDGER-HISTORY re-issued with the spine's exact bytes for #786–#814 (row above). The per-pull-request
+  history paragraph is not wanted. The CI job for the driver is not to be wired by this lane.
+- The mathjs finding: `docs/plans/2026-12-19-step-algebra-parse-count.md` (read-only). About 200 of the
+  302 parses come from QuestionEngine building the worked example's Step Algebra replay during render
+  (`similarExample` → `workedExampleFor` → `familyReplay`). That takes 260–315 ms of a 570–640 ms long
+  task on Next at 4× CPU, on both devices. The count went over the budget at #600 (`a1b4b97d9`,
+  2026-11-22): 92 parses just before, 302 at the merge. Smallest fix, not made: build only the cheap
+  form (`asReplay: false`) in render and the replay in idle time. A flag that builds the replay only
+  when the example can open by itself was tried in a scratch build and did not help here (302, and 432
+  with one variant). Also: the budget's simplify counter has been blind since #624.

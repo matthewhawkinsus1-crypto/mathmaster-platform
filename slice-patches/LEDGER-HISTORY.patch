@@ -1,6 +1,6 @@
-From a0aa66af6d63d8c39193a247787f6a20966587ff Mon Sep 17 00:00:00 2001
+From aac98290d8117b989ac7e61f41659d8c3bf55a04 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 19 Dec 2026 22:29:15 +0000
+Date: Sat, 19 Dec 2026 22:39:44 +0000
 Subject: [PATCH] Switch ledger: the records of 36 merged pull requests moved
  to on-main/
 
@@ -9,6 +9,9 @@ byte for byte, to docs/plans/switch-ledger/on-main/pr<N>.json, one file per
 pull request (#786 through #843; 36 files), with each new file's sha256 in
 ON_MAIN_SHA256. Each entry is filed under the merge on main that last
 introduced its exact line, and each such line is in that pull request's head.
+For the 16 pull requests whose history file the district-platform spine
+already holds (#786 to #814), the file is the spine's, byte for byte, and so
+is its hash: the same entries, so history has one set of bytes everywhere.
 The live records are left empty and so removed, as on 2026-12-15. History
 files already there are unchanged. Documents and one hash list only.
 
@@ -353,7 +356,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
 
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 deleted file mode 100644
-index 82c3d88..0000000
+index 82c3d88a..00000000
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ /dev/null
 @@ -1,67 +0,0 @@
@@ -426,7 +429,7 @@ index 82c3d88..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 deleted file mode 100644
-index bddf769..0000000
+index bddf769a..00000000
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -436,7 +439,7 @@ index bddf769..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 deleted file mode 100644
-index dba82dd..0000000
+index dba82dd8..00000000
 --- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 +++ /dev/null
 @@ -1,23 +0,0 @@
@@ -465,7 +468,7 @@ index dba82dd..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json b/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
 deleted file mode 100644
-index 62505f6..0000000
+index 62505f62..00000000
 --- a/docs/plans/switch-ledger/functions/classroomSectionEntry.js.json
 +++ /dev/null
 @@ -1,12 +0,0 @@
@@ -483,7 +486,7 @@ index 62505f6..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
 deleted file mode 100644
-index 24724a8..0000000
+index 24724a83..00000000
 --- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
@@ -495,7 +498,7 @@ index 24724a8..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 deleted file mode 100644
-index f818a11..0000000
+index f818a116..00000000
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ /dev/null
 @@ -1,26 +0,0 @@
@@ -527,7 +530,7 @@ index f818a11..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/admin.js.json b/docs/plans/switch-ledger/functions/lib/admin.js.json
 deleted file mode 100644
-index 6fa4964..0000000
+index 6fa4964d..00000000
 --- a/docs/plans/switch-ledger/functions/lib/admin.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -537,7 +540,7 @@ index 6fa4964..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/classroom.js.json b/docs/plans/switch-ledger/functions/lib/classroom.js.json
 deleted file mode 100644
-index 023221c..0000000
+index 023221ce..00000000
 --- a/docs/plans/switch-ledger/functions/lib/classroom.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -547,7 +550,7 @@ index 023221c..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/classroomCheckpointScan.js.json b/docs/plans/switch-ledger/functions/lib/classroomCheckpointScan.js.json
 deleted file mode 100644
-index bb48b7e..0000000
+index bb48b7e5..00000000
 --- a/docs/plans/switch-ledger/functions/lib/classroomCheckpointScan.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -557,7 +560,7 @@ index bb48b7e..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/classroomPushQueue.js.json b/docs/plans/switch-ledger/functions/lib/classroomPushQueue.js.json
 deleted file mode 100644
-index dd87365..0000000
+index dd873652..00000000
 --- a/docs/plans/switch-ledger/functions/lib/classroomPushQueue.js.json
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -570,7 +573,7 @@ index dd87365..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/creationStamp.js.json b/docs/plans/switch-ledger/functions/lib/creationStamp.js.json
 deleted file mode 100644
-index 8d35736..0000000
+index 8d35736b..00000000
 --- a/docs/plans/switch-ledger/functions/lib/creationStamp.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -579,7 +582,7 @@ index 8d35736..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/disciplineFormBatch.js.json b/docs/plans/switch-ledger/functions/lib/disciplineFormBatch.js.json
 deleted file mode 100644
-index 51eabdd..0000000
+index 51eabdd4..00000000
 --- a/docs/plans/switch-ledger/functions/lib/disciplineFormBatch.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -589,7 +592,7 @@ index 51eabdd..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtGuard.js.json b/docs/plans/switch-ledger/functions/lib/districtGuard.js.json
 deleted file mode 100644
-index 7349c43..0000000
+index 7349c433..00000000
 --- a/docs/plans/switch-ledger/functions/lib/districtGuard.js.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -603,7 +606,7 @@ index 7349c43..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtRead.js.json b/docs/plans/switch-ledger/functions/lib/districtRead.js.json
 deleted file mode 100644
-index a8fc76c..0000000
+index a8fc76cf..00000000
 --- a/docs/plans/switch-ledger/functions/lib/districtRead.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -612,7 +615,7 @@ index a8fc76c..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtReads.js.json b/docs/plans/switch-ledger/functions/lib/districtReads.js.json
 deleted file mode 100644
-index fadeadd..0000000
+index fadeadda..00000000
 --- a/docs/plans/switch-ledger/functions/lib/districtReads.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -621,7 +624,7 @@ index fadeadd..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
 deleted file mode 100644
-index 6a187a7..0000000
+index 6a187a7b..00000000
 --- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
 +++ /dev/null
 @@ -1,25 +0,0 @@
@@ -652,7 +655,7 @@ index 6a187a7..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json b/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
 deleted file mode 100644
-index 945c6aa..0000000
+index 945c6aa7..00000000
 --- a/docs/plans/switch-ledger/functions/lib/districtSignIn.js.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -666,7 +669,7 @@ index 945c6aa..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
 deleted file mode 100644
-index 0efa7d8..0000000
+index 0efa7d85..00000000
 --- a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -679,7 +682,7 @@ index 0efa7d8..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/dryRunWrites.js.json b/docs/plans/switch-ledger/functions/lib/dryRunWrites.js.json
 deleted file mode 100644
-index 642d9bb..0000000
+index 642d9bb9..00000000
 --- a/docs/plans/switch-ledger/functions/lib/dryRunWrites.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -688,7 +691,7 @@ index 642d9bb..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json b/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
 deleted file mode 100644
-index 298a104..0000000
+index 298a1046..00000000
 --- a/docs/plans/switch-ledger/functions/lib/familyMessageOutbox.js.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -699,7 +702,7 @@ index 298a104..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json b/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
 deleted file mode 100644
-index 2a8fff4..0000000
+index 2a8fff46..00000000
 --- a/docs/plans/switch-ledger/functions/lib/latePassFinishReturn.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -708,7 +711,7 @@ index 2a8fff4..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json b/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
 deleted file mode 100644
-index 2a06b04..0000000
+index 2a06b046..00000000
 --- a/docs/plans/switch-ledger/functions/lib/latePassSteps.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -717,7 +720,7 @@ index 2a06b04..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json b/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
 deleted file mode 100644
-index e02aa1c..0000000
+index e02aa1cf..00000000
 --- a/docs/plans/switch-ledger/functions/lib/studentAnswerHistoryStore.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -726,7 +729,7 @@ index e02aa1c..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
 deleted file mode 100644
-index 00b73ec..0000000
+index 00b73ec4..00000000
 --- a/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -735,7 +738,7 @@ index 00b73ec..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionStages.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionStages.js.json
 deleted file mode 100644
-index e89e2d6..0000000
+index e89e2d67..00000000
 --- a/docs/plans/switch-ledger/functions/lib/studentDeletionStages.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -744,7 +747,7 @@ index e89e2d6..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentOwnWorkErasure.js.json b/docs/plans/switch-ledger/functions/lib/studentOwnWorkErasure.js.json
 deleted file mode 100644
-index 7227213..0000000
+index 7227213e..00000000
 --- a/docs/plans/switch-ledger/functions/lib/studentOwnWorkErasure.js.json
 +++ /dev/null
 @@ -1,20 +0,0 @@
@@ -770,7 +773,7 @@ index 7227213..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
 deleted file mode 100644
-index 4ec8ee1..0000000
+index 4ec8ee17..00000000
 --- a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
 +++ /dev/null
 @@ -1,25 +0,0 @@
@@ -801,7 +804,7 @@ index 4ec8ee1..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentTraces.js.json b/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
 deleted file mode 100644
-index 8ad2243..0000000
+index 8ad2243c..00000000
 --- a/docs/plans/switch-ledger/functions/lib/studentTraces.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -810,7 +813,7 @@ index 8ad2243..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json b/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
 deleted file mode 100644
-index aff5796..0000000
+index aff57964..00000000
 --- a/docs/plans/switch-ledger/functions/lib/teamsNoticeOutbox.js.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -821,7 +824,7 @@ index aff5796..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 deleted file mode 100644
-index 79d044e..0000000
+index 79d044e9..00000000
 --- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
 +++ /dev/null
 @@ -1,10 +0,0 @@
@@ -837,7 +840,7 @@ index 79d044e..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 deleted file mode 100644
-index 30f1b2b..0000000
+index 30f1b2b9..00000000
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
@@ -849,7 +852,7 @@ index 30f1b2b..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
 deleted file mode 100644
-index adde147..0000000
+index adde1476..00000000
 --- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -866,7 +869,7 @@ index adde147..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
 deleted file mode 100644
-index a68a316..0000000
+index a68a3164..00000000
 --- a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -876,7 +879,7 @@ index a68a316..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 deleted file mode 100644
-index 9eef48a..0000000
+index 9eef48a6..00000000
 --- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -890,7 +893,7 @@ index 9eef48a..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/assignmentAnchors.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentAnchors.mjs.json
 deleted file mode 100644
-index 6d89e67..0000000
+index 6d89e67a..00000000
 --- a/docs/plans/switch-ledger/functions/shared/assignmentAnchors.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -899,7 +902,7 @@ index 6d89e67..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json b/docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json
 deleted file mode 100644
-index 511485b..0000000
+index 511485bd..00000000
 --- a/docs/plans/switch-ledger/functions/shared/classroomWeekTopic.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -908,7 +911,7 @@ index 511485b..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/connectionProbe.js.json b/docs/plans/switch-ledger/functions/shared/connectionProbe.js.json
 deleted file mode 100644
-index c9a3b87..0000000
+index c9a3b87f..00000000
 --- a/docs/plans/switch-ledger/functions/shared/connectionProbe.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -917,7 +920,7 @@ index c9a3b87..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/courseCalculatorRule.mjs.json b/docs/plans/switch-ledger/functions/shared/courseCalculatorRule.mjs.json
 deleted file mode 100644
-index a0e984a..0000000
+index a0e984a1..00000000
 --- a/docs/plans/switch-ledger/functions/shared/courseCalculatorRule.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -926,7 +929,7 @@ index a0e984a..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
 deleted file mode 100644
-index ed234af..0000000
+index ed234af1..00000000
 --- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -935,7 +938,7 @@ index ed234af..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
 deleted file mode 100644
-index d7206ed..0000000
+index d7206ed2..00000000
 --- a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -944,7 +947,7 @@ index d7206ed..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
 deleted file mode 100644
-index 25ddf99..0000000
+index 25ddf99c..00000000
 --- a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -953,7 +956,7 @@ index 25ddf99..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/districtRecord.mjs.json
 deleted file mode 100644
-index 9ab6086..0000000
+index 9ab60860..00000000
 --- a/docs/plans/switch-ledger/functions/shared/districtRecord.mjs.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -963,7 +966,7 @@ index 9ab6086..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 deleted file mode 100644
-index 8ba3fd8..0000000
+index 8ba3fd8e..00000000
 --- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 +++ /dev/null
 @@ -1,17 +0,0 @@
@@ -986,7 +989,7 @@ index 8ba3fd8..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePass.mjs.json b/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
 deleted file mode 100644
-index 003605f..0000000
+index 003605f4..00000000
 --- a/docs/plans/switch-ledger/functions/shared/latePass.mjs.json
 +++ /dev/null
 @@ -1,9 +0,0 @@
@@ -1001,7 +1004,7 @@ index 003605f..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
 deleted file mode 100644
-index 0c94fc7..0000000
+index 0c94fc78..00000000
 --- a/docs/plans/switch-ledger/functions/shared/latePassStore.mjs.json
 +++ /dev/null
 @@ -1,25 +0,0 @@
@@ -1032,7 +1035,7 @@ index 0c94fc7..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json b/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json
 deleted file mode 100644
-index e040ac4..0000000
+index e040ac4c..00000000
 --- a/docs/plans/switch-ledger/functions/shared/myTeamsPassFacts.mjs.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -1042,7 +1045,7 @@ index e040ac4..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json b/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
 deleted file mode 100644
-index 9b5de2d..0000000
+index 9b5de2db..00000000
 --- a/docs/plans/switch-ledger/functions/shared/platformRoles.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -1051,7 +1054,7 @@ index 9b5de2d..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json b/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
 deleted file mode 100644
-index a59fda0..0000000
+index a59fda05..00000000
 --- a/docs/plans/switch-ledger/functions/shared/rewardActionStore.mjs.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -1062,7 +1065,7 @@ index a59fda0..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
 deleted file mode 100644
-index 14e8de9..0000000
+index 14e8de96..00000000
 --- a/docs/plans/switch-ledger/functions/shared/rolePolicy.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -1071,7 +1074,7 @@ index 14e8de9..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
 deleted file mode 100644
-index f47656c..0000000
+index f47656c5..00000000
 --- a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
 +++ /dev/null
 @@ -1,14 +0,0 @@
@@ -1091,7 +1094,7 @@ index f47656c..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
 deleted file mode 100644
-index 25d40b4..0000000
+index 25d40b45..00000000
 --- a/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -1102,7 +1105,7 @@ index 25d40b4..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
 deleted file mode 100644
-index 9a2aad6..0000000
+index 9a2aad6f..00000000
 --- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -1111,7 +1114,7 @@ index 9a2aad6..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
 deleted file mode 100644
-index c76a1d8..0000000
+index c76a1d81..00000000
 --- a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -1120,7 +1123,7 @@ index c76a1d8..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
 deleted file mode 100644
-index cdb3275..0000000
+index cdb3275e..00000000
 --- a/docs/plans/switch-ledger/functions/shared/studentAssignmentOverrides.mjs.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -1130,7 +1133,7 @@ index cdb3275..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 deleted file mode 100644
-index 197737c..0000000
+index 197737cb..00000000
 --- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -1139,7 +1142,7 @@ index 197737c..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
 deleted file mode 100644
-index 32f1349..0000000
+index 32f13490..00000000
 --- a/docs/plans/switch-ledger/functions/shared/systemsGenerator.mjs.json
 +++ /dev/null
 @@ -1,9 +0,0 @@
@@ -1154,7 +1157,7 @@ index 32f1349..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json
 deleted file mode 100644
-index 066e484..0000000
+index 066e484b..00000000
 --- a/docs/plans/switch-ledger/functions/shared/systemsReading.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -1163,7 +1166,7 @@ index 066e484..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json b/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
 deleted file mode 100644
-index 234924b..0000000
+index 234924ba..00000000
 --- a/docs/plans/switch-ledger/functions/shared/systemsRush.mjs.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -1177,7 +1180,7 @@ index 234924b..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json b/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
 deleted file mode 100644
-index cb56345..0000000
+index cb563456..00000000
 --- a/docs/plans/switch-ledger/functions/shared/testItemAnalysis.mjs.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -1186,7 +1189,7 @@ index cb56345..0000000
 -]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 deleted file mode 100644
-index 8eb891d..0000000
+index 8eb891df..00000000
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -1200,12 +1203,12 @@ index 8eb891d..0000000
 -]
 diff --git a/docs/plans/switch-ledger/on-main/pr786.json b/docs/plans/switch-ledger/on-main/pr786.json
 new file mode 100644
-index 0000000..cfa90e0
+index 00000000..2c99165d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr786.json
 @@ -0,0 +1,54 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-15. The box of every hunk pull request #786 changed (merged as 8ac892132, its head 53b787755), against the main it was merged into (4d763c71f): its 7 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #786 changed (merged as 8ac892132, its head 53b787755), against the main it was merged into (4d763c71f), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "53b787755",
 + "base": "4d763c71f",
@@ -1260,12 +1263,12 @@ index 0000000..cfa90e0
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr787.json b/docs/plans/switch-ledger/on-main/pr787.json
 new file mode 100644
-index 0000000..4e46e65
+index 00000000..a9ffa970
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr787.json
 @@ -0,0 +1,22 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-15. The box of every hunk pull request #787 changed (merged as 4004a76d2, its head 31902e52c), against the main it was merged into (8ac892132): its 2 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #787 changed (merged as 4004a76d2, its head 31902e52c), against the main it was merged into (8ac892132), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "31902e52c",
 + "base": "8ac892132",
@@ -1288,12 +1291,12 @@ index 0000000..4e46e65
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr788.json b/docs/plans/switch-ledger/on-main/pr788.json
 new file mode 100644
-index 0000000..25f9b57
+index 00000000..52c19b5d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr788.json
 @@ -0,0 +1,196 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-15. The box of every hunk pull request #788 changed (merged as 0bc715219, its head f82c96eef), against the main it was merged into (4004a76d2): its 30 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #788 changed (merged as 0bc715219, its head f82c96eef), against the main it was merged into (4004a76d2), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "f82c96eef",
 + "base": "4004a76d2",
@@ -1490,12 +1493,12 @@ index 0000000..25f9b57
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr789.json b/docs/plans/switch-ledger/on-main/pr789.json
 new file mode 100644
-index 0000000..b78740a
+index 00000000..c9f426f7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr789.json
 @@ -0,0 +1,518 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-15. The box of every hunk pull request #789 changed (merged as 71838b7e1, its head e87f2b3f4), against the main it was merged into (0bc715219): its 82 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #789 changed (merged as 71838b7e1, its head e87f2b3f4), against the main it was merged into (0bc715219), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "e87f2b3f4",
 + "base": "0bc715219",
@@ -2014,12 +2017,12 @@ index 0000000..b78740a
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr791.json b/docs/plans/switch-ledger/on-main/pr791.json
 new file mode 100644
-index 0000000..bc3faf0
+index 00000000..0891cf97
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr791.json
 @@ -0,0 +1,156 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #791 changed (merged as c16f8f2d8, its head ac1b15ee3), against the main it was merged into (ae250b639): its 23 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #791 changed (merged as c16f8f2d8, its head ac1b15ee3), against the main it was merged into (ae250b639), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "ac1b15ee3",
 + "base": "ae250b639",
@@ -2176,12 +2179,12 @@ index 0000000..bc3faf0
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr792.json b/docs/plans/switch-ledger/on-main/pr792.json
 new file mode 100644
-index 0000000..9711106
+index 00000000..93f04093
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr792.json
 @@ -0,0 +1,294 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #792 changed (merged as 9865dcece, its head 375608a4e), against the main it was merged into (c16f8f2d8): its 44 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #792 changed (merged as 9865dcece, its head 375608a4e), against the main it was merged into (c16f8f2d8), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "375608a4e",
 + "base": "c16f8f2d8",
@@ -2476,12 +2479,12 @@ index 0000000..9711106
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr795.json b/docs/plans/switch-ledger/on-main/pr795.json
 new file mode 100644
-index 0000000..1d43bdf
+index 00000000..4ed8a46e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr795.json
 @@ -0,0 +1,42 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #795 changed (merged as bb371248e, its head a418ed5af), against the main it was merged into (4ed887360): its 5 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #795 changed (merged as bb371248e, its head a418ed5af), against the main it was merged into (4ed887360), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "a418ed5af",
 + "base": "4ed887360",
@@ -2524,12 +2527,12 @@ index 0000000..1d43bdf
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr798.json b/docs/plans/switch-ledger/on-main/pr798.json
 new file mode 100644
-index 0000000..2955064
+index 00000000..359c773d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr798.json
 @@ -0,0 +1,36 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #798 changed (merged as f1804bbb2, its head c1c013899), against the main it was merged into (88f2b6c1a): its 4 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #798 changed (merged as f1804bbb2, its head c1c013899), against the main it was merged into (88f2b6c1a), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "c1c013899",
 + "base": "88f2b6c1a",
@@ -2566,12 +2569,12 @@ index 0000000..2955064
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr799.json b/docs/plans/switch-ledger/on-main/pr799.json
 new file mode 100644
-index 0000000..7e37e00
+index 00000000..871821ae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr799.json
 @@ -0,0 +1,30 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #799 changed (merged as c0801f902, its head f8e1da493), against the main it was merged into (f1804bbb2): its 3 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #799 changed (merged as c0801f902, its head f8e1da493), against the main it was merged into (f1804bbb2), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "f8e1da493",
 + "base": "f1804bbb2",
@@ -2602,12 +2605,12 @@ index 0000000..7e37e00
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr805.json b/docs/plans/switch-ledger/on-main/pr805.json
 new file mode 100644
-index 0000000..43b8418
+index 00000000..3c445251
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr805.json
 @@ -0,0 +1,320 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #805 changed (merged as 95d3880e8, its head 35eb069a8), against the main it was merged into (a35d81551): its 45 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #805 changed (merged as 95d3880e8, its head 35eb069a8), against the main it was merged into (a35d81551), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "35eb069a8",
 + "base": "a35d81551",
@@ -2928,12 +2931,12 @@ index 0000000..43b8418
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr806.json b/docs/plans/switch-ledger/on-main/pr806.json
 new file mode 100644
-index 0000000..6382db9
+index 00000000..62fb1cf0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr806.json
 @@ -0,0 +1,66 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #806 changed (merged as 62d65bd54, its head 6844f0385), against the main it was merged into (120151091): its 9 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #806 changed (merged as 62d65bd54, its head 6844f0385), against the main it was merged into (120151091), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "6844f0385",
 + "base": "120151091",
@@ -3000,12 +3003,12 @@ index 0000000..6382db9
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr807.json b/docs/plans/switch-ledger/on-main/pr807.json
 new file mode 100644
-index 0000000..11281bd
+index 00000000..42857289
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr807.json
 @@ -0,0 +1,84 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #807 changed (merged as 120151091, its head 987e3e32f), against the main it was merged into (95d3880e8): its 11 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #807 changed (merged as 120151091, its head 987e3e32f), against the main it was merged into (95d3880e8), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "987e3e32f",
 + "base": "95d3880e8",
@@ -3090,12 +3093,12 @@ index 0000000..11281bd
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr808.json b/docs/plans/switch-ledger/on-main/pr808.json
 new file mode 100644
-index 0000000..29f4a4f
+index 00000000..f248e494
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr808.json
 @@ -0,0 +1,96 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #808 changed (merged as ab041bd72, its head d21770b68), against the main it was merged into (bf0c797f7): its 13 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #808 changed (merged as ab041bd72, its head d21770b68), against the main it was merged into (bf0c797f7), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "d21770b68",
 + "base": "bf0c797f7",
@@ -3192,12 +3195,12 @@ index 0000000..29f4a4f
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr810.json b/docs/plans/switch-ledger/on-main/pr810.json
 new file mode 100644
-index 0000000..bbffff8
+index 00000000..35a57abd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr810.json
 @@ -0,0 +1,34 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #810 changed (merged as b9349ae34, its head 369df3012), against the main it was merged into (ab041bd72): its 4 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #810 changed (merged as b9349ae34, its head 369df3012), against the main it was merged into (ab041bd72), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "369df3012",
 + "base": "ab041bd72",
@@ -3232,12 +3235,12 @@ index 0000000..bbffff8
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr812.json b/docs/plans/switch-ledger/on-main/pr812.json
 new file mode 100644
-index 0000000..3072f03
+index 00000000..55ecee80
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr812.json
 @@ -0,0 +1,46 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #812 changed (merged as 92258ee18, its head 1d3728916), against the main it was merged into (b9349ae34): its 6 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #812 changed (merged as 92258ee18, its head 1d3728916), against the main it was merged into (b9349ae34), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "1d3728916",
 + "base": "b9349ae34",
@@ -3284,12 +3287,12 @@ index 0000000..3072f03
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr814.json b/docs/plans/switch-ledger/on-main/pr814.json
 new file mode 100644
-index 0000000..2330201
+index 00000000..aae7c0c5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr814.json
 @@ -0,0 +1,16 @@
 +{
-+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #814 changed (merged as f27e5a596, its head 4cfb2daae), against the main it was merged into (9b9c31c97): its 1 entry still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #814 changed (merged as f27e5a596, its head 4cfb2daae), against the main it was merged into (9b9c31c97), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
 + "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
 + "head": "4cfb2daae",
 + "base": "9b9c31c97",
@@ -3306,7 +3309,7 @@ index 0000000..2330201
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr816.json b/docs/plans/switch-ledger/on-main/pr816.json
 new file mode 100644
-index 0000000..abaa375
+index 00000000..abaa3752
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr816.json
 @@ -0,0 +1,48 @@
@@ -3360,7 +3363,7 @@ index 0000000..abaa375
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr818.json b/docs/plans/switch-ledger/on-main/pr818.json
 new file mode 100644
-index 0000000..84ca30a
+index 00000000..84ca30af
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr818.json
 @@ -0,0 +1,16 @@
@@ -3382,7 +3385,7 @@ index 0000000..84ca30a
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr819.json b/docs/plans/switch-ledger/on-main/pr819.json
 new file mode 100644
-index 0000000..74d51a6
+index 00000000..74d51a60
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr819.json
 @@ -0,0 +1,226 @@
@@ -3614,7 +3617,7 @@ index 0000000..74d51a6
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr821.json b/docs/plans/switch-ledger/on-main/pr821.json
 new file mode 100644
-index 0000000..f5c8725
+index 00000000..f5c8725c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr821.json
 @@ -0,0 +1,356 @@
@@ -3976,7 +3979,7 @@ index 0000000..f5c8725
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr822.json b/docs/plans/switch-ledger/on-main/pr822.json
 new file mode 100644
-index 0000000..62f12e8
+index 00000000..62f12e8b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr822.json
 @@ -0,0 +1,58 @@
@@ -4040,7 +4043,7 @@ index 0000000..62f12e8
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr823.json b/docs/plans/switch-ledger/on-main/pr823.json
 new file mode 100644
-index 0000000..90909b9
+index 00000000..90909b97
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr823.json
 @@ -0,0 +1,126 @@
@@ -4172,7 +4175,7 @@ index 0000000..90909b9
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr824.json b/docs/plans/switch-ledger/on-main/pr824.json
 new file mode 100644
-index 0000000..4eb641a
+index 00000000..4eb641ab
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr824.json
 @@ -0,0 +1,90 @@
@@ -4268,7 +4271,7 @@ index 0000000..4eb641a
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr825.json b/docs/plans/switch-ledger/on-main/pr825.json
 new file mode 100644
-index 0000000..4c141bd
+index 00000000..4c141bd7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr825.json
 @@ -0,0 +1,28 @@
@@ -4302,7 +4305,7 @@ index 0000000..4c141bd
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr826.json b/docs/plans/switch-ledger/on-main/pr826.json
 new file mode 100644
-index 0000000..bbc3af0
+index 00000000..bbc3af09
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr826.json
 @@ -0,0 +1,62 @@
@@ -4370,7 +4373,7 @@ index 0000000..bbc3af0
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr827.json b/docs/plans/switch-ledger/on-main/pr827.json
 new file mode 100644
-index 0000000..616438a
+index 00000000..616438a2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr827.json
 @@ -0,0 +1,42 @@
@@ -4418,7 +4421,7 @@ index 0000000..616438a
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr828.json b/docs/plans/switch-ledger/on-main/pr828.json
 new file mode 100644
-index 0000000..d6a5be3
+index 00000000..d6a5be31
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr828.json
 @@ -0,0 +1,98 @@
@@ -4522,7 +4525,7 @@ index 0000000..d6a5be3
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr829.json b/docs/plans/switch-ledger/on-main/pr829.json
 new file mode 100644
-index 0000000..9d0c911
+index 00000000..9d0c9114
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr829.json
 @@ -0,0 +1,110 @@
@@ -4638,7 +4641,7 @@ index 0000000..9d0c911
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr831.json b/docs/plans/switch-ledger/on-main/pr831.json
 new file mode 100644
-index 0000000..e84bfbb
+index 00000000..e84bfbbf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr831.json
 @@ -0,0 +1,22 @@
@@ -4666,7 +4669,7 @@ index 0000000..e84bfbb
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr832.json b/docs/plans/switch-ledger/on-main/pr832.json
 new file mode 100644
-index 0000000..985ae1e
+index 00000000..985ae1e0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr832.json
 @@ -0,0 +1,162 @@
@@ -4834,7 +4837,7 @@ index 0000000..985ae1e
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr833.json b/docs/plans/switch-ledger/on-main/pr833.json
 new file mode 100644
-index 0000000..d4e5eec
+index 00000000..d4e5eecc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr833.json
 @@ -0,0 +1,28 @@
@@ -4868,7 +4871,7 @@ index 0000000..d4e5eec
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr835.json b/docs/plans/switch-ledger/on-main/pr835.json
 new file mode 100644
-index 0000000..ff272f2
+index 00000000..ff272f22
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr835.json
 @@ -0,0 +1,114 @@
@@ -4988,7 +4991,7 @@ index 0000000..ff272f2
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr837.json b/docs/plans/switch-ledger/on-main/pr837.json
 new file mode 100644
-index 0000000..e92f615
+index 00000000..e92f6151
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr837.json
 @@ -0,0 +1,34 @@
@@ -5028,7 +5031,7 @@ index 0000000..e92f615
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr839.json b/docs/plans/switch-ledger/on-main/pr839.json
 new file mode 100644
-index 0000000..9535b0a
+index 00000000..9535b0a0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr839.json
 @@ -0,0 +1,58 @@
@@ -5092,7 +5095,7 @@ index 0000000..9535b0a
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr842.json b/docs/plans/switch-ledger/on-main/pr842.json
 new file mode 100644
-index 0000000..1c4c5df
+index 00000000..1c4c5df4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr842.json
 @@ -0,0 +1,124 @@
@@ -5222,7 +5225,7 @@ index 0000000..1c4c5df
 +}
 diff --git a/docs/plans/switch-ledger/on-main/pr843.json b/docs/plans/switch-ledger/on-main/pr843.json
 new file mode 100644
-index 0000000..f87008b
+index 00000000..f87008b2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/on-main/pr843.json
 @@ -0,0 +1,278 @@
@@ -5506,7 +5509,7 @@ index 0000000..f87008b
 +}
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
 deleted file mode 100644
-index e3f53be..0000000
+index e3f53be2..00000000
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ /dev/null
 @@ -1,22 +0,0 @@
@@ -5534,7 +5537,7 @@ index e3f53be..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
 deleted file mode 100644
-index 5e86a22..0000000
+index 5e86a224..00000000
 --- a/docs/plans/switch-ledger/src/MathInput.jsx.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5544,7 +5547,7 @@ index 5e86a22..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 deleted file mode 100644
-index f037204..0000000
+index f0372048..00000000
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -5561,7 +5564,7 @@ index f037204..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 deleted file mode 100644
-index c1e5dcd..0000000
+index c1e5dcdd..00000000
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -5578,7 +5581,7 @@ index c1e5dcd..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 deleted file mode 100644
-index 2914646..0000000
+index 2914646f..00000000
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
@@ -5590,7 +5593,7 @@ index 2914646..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 deleted file mode 100644
-index eeecbde..0000000
+index eeecbdec..00000000
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
@@ -5602,7 +5605,7 @@ index eeecbde..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
 deleted file mode 100644
-index f57f5f3..0000000
+index f57f5f3c..00000000
 --- a/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5612,7 +5615,7 @@ index f57f5f3..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/student/studentOutbox.js.json b/docs/plans/switch-ledger/src/app/student/studentOutbox.js.json
 deleted file mode 100644
-index 752c090..0000000
+index 752c090c..00000000
 --- a/docs/plans/switch-ledger/src/app/student/studentOutbox.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5622,7 +5625,7 @@ index 752c090..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 deleted file mode 100644
-index 3a4e955..0000000
+index 3a4e955a..00000000
 --- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -5633,7 +5636,7 @@ index 3a4e955..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/student/useStudentSpotlight.js.json b/docs/plans/switch-ledger/src/app/student/useStudentSpotlight.js.json
 deleted file mode 100644
-index 36db30c..0000000
+index 36db30ce..00000000
 --- a/docs/plans/switch-ledger/src/app/student/useStudentSpotlight.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5642,7 +5645,7 @@ index 36db30c..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/classroomTopicNamingKit.js.json b/docs/plans/switch-ledger/src/app/teacher/classroomTopicNamingKit.js.json
 deleted file mode 100644
-index 1a92fa8..0000000
+index 1a92fa8a..00000000
 --- a/docs/plans/switch-ledger/src/app/teacher/classroomTopicNamingKit.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5651,7 +5654,7 @@ index 1a92fa8..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classroomPublishingControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classroomPublishingControls.js.json
 deleted file mode 100644
-index 19fa5d1..0000000
+index 19fa5d13..00000000
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/classroomPublishingControls.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5661,7 +5664,7 @@ index 19fa5d1..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
 deleted file mode 100644
-index 80c5fe5..0000000
+index 80c5fe53..00000000
 --- a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5670,7 +5673,7 @@ index 80c5fe5..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPreviewNavigation.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPreviewNavigation.js.json
 deleted file mode 100644
-index 99b3784..0000000
+index 99b37844..00000000
 --- a/docs/plans/switch-ledger/src/app/teacher/teacherPreviewNavigation.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5679,7 +5682,7 @@ index 99b3784..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 deleted file mode 100644
-index 10ba94d..0000000
+index 10ba94d9..00000000
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -5693,7 +5696,7 @@ index 10ba94d..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
 deleted file mode 100644
-index e222643..0000000
+index e2226432..00000000
 --- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
 +++ /dev/null
 @@ -1,9 +0,0 @@
@@ -5708,7 +5711,7 @@ index e222643..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
 deleted file mode 100644
-index afa5ffa..0000000
+index afa5ffaf..00000000
 --- a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5718,7 +5721,7 @@ index afa5ffa..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 deleted file mode 100644
-index 5fe244b..0000000
+index 5fe244b1..00000000
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -5729,7 +5732,7 @@ index 5fe244b..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
 deleted file mode 100644
-index 54b7643..0000000
+index 54b7643c..00000000
 --- a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5738,7 +5741,7 @@ index 54b7643..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/admin/accountStatusMessage.js.json b/docs/plans/switch-ledger/src/components/admin/accountStatusMessage.js.json
 deleted file mode 100644
-index e1d3530..0000000
+index e1d35309..00000000
 --- a/docs/plans/switch-ledger/src/components/admin/accountStatusMessage.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5747,7 +5750,7 @@ index e1d3530..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 deleted file mode 100644
-index 0c657ed..0000000
+index 0c657ed1..00000000
 --- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
@@ -5759,7 +5762,7 @@ index 0c657ed..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 deleted file mode 100644
-index e4d69f5..0000000
+index e4d69f52..00000000
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -5770,7 +5773,7 @@ index e4d69f5..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureMathAnswerField.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureMathAnswerField.jsx.json
 deleted file mode 100644
-index 216fdcc..0000000
+index 216fdcc7..00000000
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureMathAnswerField.jsx.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5780,7 +5783,7 @@ index 216fdcc..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 deleted file mode 100644
-index 1a4f01a..0000000
+index 1a4f01ac..00000000
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -5797,7 +5800,7 @@ index 1a4f01a..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 deleted file mode 100644
-index ea2c230..0000000
+index ea2c230f..00000000
 --- a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -5810,7 +5813,7 @@ index ea2c230..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json b/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
 deleted file mode 100644
-index 3566360..0000000
+index 3566360a..00000000
 --- a/docs/plans/switch-ledger/src/components/rewards/LatePassClassSettings.jsx.json
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -5827,7 +5830,7 @@ index 3566360..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 deleted file mode 100644
-index d45e84b..0000000
+index d45e84b4..00000000
 --- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -5841,7 +5844,7 @@ index d45e84b..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 deleted file mode 100644
-index c7ffb86..0000000
+index c7ffb865..00000000
 --- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -5852,7 +5855,7 @@ index c7ffb86..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
 deleted file mode 100644
-index 5674030..0000000
+index 5674030c..00000000
 --- a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
 +++ /dev/null
 @@ -1,11 +0,0 @@
@@ -5869,7 +5872,7 @@ index 5674030..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 deleted file mode 100644
-index 908ec16..0000000
+index 908ec161..00000000
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5879,7 +5882,7 @@ index 908ec16..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 deleted file mode 100644
-index 0dc0fd0..0000000
+index 0dc0fd01..00000000
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5889,7 +5892,7 @@ index 0dc0fd0..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 deleted file mode 100644
-index 1e5e1dc..0000000
+index 1e5e1dce..00000000
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ /dev/null
 @@ -1,7 +0,0 @@
@@ -5902,7 +5905,7 @@ index 1e5e1dc..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
 deleted file mode 100644
-index 6e7aef0..0000000
+index 6e7aef0d..00000000
 --- a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5911,7 +5914,7 @@ index 6e7aef0..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/calculatorRuleLine.js.json b/docs/plans/switch-ledger/src/components/teacher/calculatorRuleLine.js.json
 deleted file mode 100644
-index 56c7a76..0000000
+index 56c7a76c..00000000
 --- a/docs/plans/switch-ledger/src/components/teacher/calculatorRuleLine.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5920,7 +5923,7 @@ index 56c7a76..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
 deleted file mode 100644
-index 8d672ae..0000000
+index 8d672ae1..00000000
 --- a/docs/plans/switch-ledger/src/components/teacher/rewards/StudentRewardsPanel.jsx.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -5931,7 +5934,7 @@ index 8d672ae..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/firebase.js.json b/docs/plans/switch-ledger/src/firebase.js.json
 deleted file mode 100644
-index 66e0cf4..0000000
+index 66e0cf48..00000000
 --- a/docs/plans/switch-ledger/src/firebase.js.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -5942,7 +5945,7 @@ index 66e0cf4..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/main.jsx.json b/docs/plans/switch-ledger/src/main.jsx.json
 deleted file mode 100644
-index 2c6fc1f..0000000
+index 2c6fc1f5..00000000
 --- a/docs/plans/switch-ledger/src/main.jsx.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5952,7 +5955,7 @@ index 2c6fc1f..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/newStudentAccountInput.js.json b/docs/plans/switch-ledger/src/platform/admin/newStudentAccountInput.js.json
 deleted file mode 100644
-index c2894cd..0000000
+index c2894cd6..00000000
 --- a/docs/plans/switch-ledger/src/platform/admin/newStudentAccountInput.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5961,7 +5964,7 @@ index c2894cd..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
 deleted file mode 100644
-index dac4c57..0000000
+index dac4c57e..00000000
 --- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5970,7 +5973,7 @@ index dac4c57..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
 deleted file mode 100644
-index 2f836ce..0000000
+index 2f836ced..00000000
 --- a/docs/plans/switch-ledger/src/platform/admin/pastedRosterSwitch.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5979,7 +5982,7 @@ index 2f836ce..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamTools.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamTools.js.json
 deleted file mode 100644
-index 8b2b1d3..0000000
+index 8b2b1d3c..00000000
 --- a/docs/plans/switch-ledger/src/platform/assessment/secureExamTools.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -5989,7 +5992,7 @@ index 8b2b1d3..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentScope.js.json b/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentScope.js.json
 deleted file mode 100644
-index 6b0e6d0..0000000
+index 6b0e6d09..00000000
 --- a/docs/plans/switch-ledger/src/platform/assignments/studentAssignmentScope.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -5998,7 +6001,7 @@ index 6b0e6d0..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json b/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
 deleted file mode 100644
-index ac1b6ba..0000000
+index ac1b6ba1..00000000
 --- a/docs/plans/switch-ledger/src/platform/classroom/classroomTopicNaming.js.json
 +++ /dev/null
 @@ -1,10 +0,0 @@
@@ -6014,7 +6017,7 @@ index ac1b6ba..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/classroom/teacherTopicStyle.js.json b/docs/plans/switch-ledger/src/platform/classroom/teacherTopicStyle.js.json
 deleted file mode 100644
-index 4889b41..0000000
+index 4889b41b..00000000
 --- a/docs/plans/switch-ledger/src/platform/classroom/teacherTopicStyle.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6023,7 +6026,7 @@ index 4889b41..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
 deleted file mode 100644
-index 62df1cb..0000000
+index 62df1cb2..00000000
 --- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6032,7 +6035,7 @@ index 62df1cb..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 deleted file mode 100644
-index 9720ed4..0000000
+index 9720ed4e..00000000
 --- a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -6042,7 +6045,7 @@ index 9720ed4..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json b/docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
 deleted file mode 100644
-index cf9a498..0000000
+index cf9a498f..00000000
 --- a/docs/plans/switch-ledger/src/platform/interaction/autoSubmitWhenSolved.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6051,7 +6054,7 @@ index cf9a498..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/dragIntent.js.json b/docs/plans/switch-ledger/src/platform/interaction/dragIntent.js.json
 deleted file mode 100644
-index 1cb2bd0..0000000
+index 1cb2bd07..00000000
 --- a/docs/plans/switch-ledger/src/platform/interaction/dragIntent.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6060,7 +6063,7 @@ index 1cb2bd0..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json
 deleted file mode 100644
-index 9a5ef28..0000000
+index 9a5ef283..00000000
 --- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeJoinRetry.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6069,7 +6072,7 @@ index 9a5ef28..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json
 deleted file mode 100644
-index 5636fde..0000000
+index 5636fde8..00000000
 --- a/docs/plans/switch-ledger/src/platform/mastery/teksDashboardAssignments.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6078,7 +6081,7 @@ index 5636fde..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json b/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json
 deleted file mode 100644
-index 0542fc8..0000000
+index 0542fc8a..00000000
 --- a/docs/plans/switch-ledger/src/platform/math/mathInlineShortcuts.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6087,7 +6090,7 @@ index 0542fc8..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathStore.js.json b/docs/plans/switch-ledger/src/platform/path/pathStore.js.json
 deleted file mode 100644
-index cfd8a18..0000000
+index cfd8a184..00000000
 --- a/docs/plans/switch-ledger/src/platform/path/pathStore.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6096,7 +6099,7 @@ index cfd8a18..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyFreezeAttempts.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyFreezeAttempts.js.json
 deleted file mode 100644
-index dbdebac..0000000
+index dbdebacb..00000000
 --- a/docs/plans/switch-ledger/src/platform/path/weeklyFreezeAttempts.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6105,7 +6108,7 @@ index dbdebac..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftStore.js.json b/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftStore.js.json
 deleted file mode 100644
-index 3b3f8ad..0000000
+index 3b3f8ad7..00000000
 --- a/docs/plans/switch-ledger/src/platform/persistence/workspaceDraftStore.js.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -6116,7 +6119,7 @@ index 3b3f8ad..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json
 deleted file mode 100644
-index 8c03ce2..0000000
+index 8c03ce21..00000000
 --- a/docs/plans/switch-ledger/src/platform/policies/calculatorPolicy.js.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -6127,7 +6130,7 @@ index 8c03ce2..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/courseCalculatorSwitch.js.json b/docs/plans/switch-ledger/src/platform/policies/courseCalculatorSwitch.js.json
 deleted file mode 100644
-index 2425b2c..0000000
+index 2425b2c1..00000000
 --- a/docs/plans/switch-ledger/src/platform/policies/courseCalculatorSwitch.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6136,7 +6139,7 @@ index 2425b2c..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/courseRuleContext.js.json b/docs/plans/switch-ledger/src/platform/policies/courseRuleContext.js.json
 deleted file mode 100644
-index a75856f..0000000
+index a75856f2..00000000
 --- a/docs/plans/switch-ledger/src/platform/policies/courseRuleContext.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6145,7 +6148,7 @@ index a75856f..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/policies/examPolicyResolver.js.json b/docs/plans/switch-ledger/src/platform/policies/examPolicyResolver.js.json
 deleted file mode 100644
-index 6ff9bef..0000000
+index 6ff9bef5..00000000
 --- a/docs/plans/switch-ledger/src/platform/policies/examPolicyResolver.js.json
 +++ /dev/null
 @@ -1,6 +0,0 @@
@@ -6157,7 +6160,7 @@ index 6ff9bef..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
 deleted file mode 100644
-index 0f7e6d2..0000000
+index 0f7e6d27..00000000
 --- a/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6166,7 +6169,7 @@ index 0f7e6d2..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraftStore.js.json b/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraftStore.js.json
 deleted file mode 100644
-index 579895f..0000000
+index 579895f2..00000000
 --- a/docs/plans/switch-ledger/src/platform/preflight/incompleteAssignmentDraftStore.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6175,7 +6178,7 @@ index 579895f..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/preflight/teacherReviewScreenshotStore.js.json b/docs/plans/switch-ledger/src/platform/preflight/teacherReviewScreenshotStore.js.json
 deleted file mode 100644
-index 8219633..0000000
+index 82196333..00000000
 --- a/docs/plans/switch-ledger/src/platform/preflight/teacherReviewScreenshotStore.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6184,7 +6187,7 @@ index 8219633..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDraftStore.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDraftStore.js.json
 deleted file mode 100644
-index 7c98d5d..0000000
+index 7c98d5d6..00000000
 --- a/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDraftStore.js.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -6195,7 +6198,7 @@ index 7c98d5d..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json b/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
 deleted file mode 100644
-index 25cf5fb..0000000
+index 25cf5fb8..00000000
 --- a/docs/plans/switch-ledger/src/platform/rewards/latePassCandidates.js.json
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -6209,7 +6212,7 @@ index 25cf5fb..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/rewardsClient.js.json b/docs/plans/switch-ledger/src/platform/rewards/rewardsClient.js.json
 deleted file mode 100644
-index 3527d01..0000000
+index 3527d015..00000000
 --- a/docs/plans/switch-ledger/src/platform/rewards/rewardsClient.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6218,7 +6221,7 @@ index 3527d01..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json b/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
 deleted file mode 100644
-index ccd53d7..0000000
+index ccd53d7f..00000000
 --- a/docs/plans/switch-ledger/src/platform/rewards/teacherRewardsModel.js.json
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -6229,7 +6232,7 @@ index ccd53d7..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json b/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
 deleted file mode 100644
-index adcc183..0000000
+index adcc1838..00000000
 --- a/docs/plans/switch-ledger/src/platform/runtime/clientDiagnostics.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6238,7 +6241,7 @@ index adcc183..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json b/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
 deleted file mode 100644
-index 31ca2f0..0000000
+index 31ca2f0d..00000000
 --- a/docs/plans/switch-ledger/src/platform/runtime/startupStages.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6247,7 +6250,7 @@ index 31ca2f0..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/askTeacherStore.js.json b/docs/plans/switch-ledger/src/platform/supports/askTeacherStore.js.json
 deleted file mode 100644
-index 40f4456..0000000
+index 40f44567..00000000
 --- a/docs/plans/switch-ledger/src/platform/supports/askTeacherStore.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -6257,7 +6260,7 @@ index 40f4456..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json b/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json
 deleted file mode 100644
-index 14839f8..0000000
+index 14839f89..00000000
 --- a/docs/plans/switch-ledger/src/platform/teacher/parentContactStore.js.json
 +++ /dev/null
 @@ -1,4 +0,0 @@
@@ -6267,7 +6270,7 @@ index 14839f8..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json
 deleted file mode 100644
-index 38ba4fc..0000000
+index 38ba4fcb..00000000
 --- a/docs/plans/switch-ledger/src/platform/teacher/studentSupportStore.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6276,7 +6279,7 @@ index 38ba4fc..0000000
 -]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherClassControls.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherClassControls.js.json
 deleted file mode 100644
-index e868c4b..0000000
+index e868c4b6..00000000
 --- a/docs/plans/switch-ledger/src/platform/teacher/teacherClassControls.js.json
 +++ /dev/null
 @@ -1,3 +0,0 @@
@@ -6284,29 +6287,29 @@ index e868c4b..0000000
 -{"key":"bad99453d8af0dfb","at":"+122,7","box":"b","what":"a role-wide list asks where('district', '==', the caller's own token claim) (none on the token: today's query), only with QUERIES_ASK_BY_DISTRICT on (off as shipped: the build folds it to today's query, first-load bytes unchanged); queriesAskByDistrict.test.mjs and tests/rules/queriesAskByDistrict.test.mjs"}
 -]
 diff --git a/tests/platform/switchLedger.test.mjs b/tests/platform/switchLedger.test.mjs
-index bbbf98a..f353431 100644
+index bbbf98a7..6fcd37ca 100644
 --- a/tests/platform/switchLedger.test.mjs
 +++ b/tests/platform/switchLedger.test.mjs
 @@ -187,6 +187,42 @@ const ON_MAIN_SHA256 = Object.freeze({
    'pr778.json': '775873bf38820c0b5d820005492b00c838c919c1255a4bd4eae1939054354506',
    'pr784.json': 'ea11258bc2d6d0a59a4b4d6d6c8b7825cfe32e0e05901f33cec27ebed115f1ff',
    'pr785.json': 'd93680243ae1f4786fa9ca175be3b78f59dfa8834c3bbcdba48f65cc34f2838f',
-+  'pr786.json': '04aad8039fdf0f850d66046f3a47fa6c8cdf6620c44cff51f2572f00e84bdf32',
-+  'pr787.json': 'd46ca16bc5e46ec3e833f4cf2eed6db7674dade7827559874d048070ae5f13c9',
-+  'pr788.json': '475cc7cb2db2ba64bff85b5821ec0f0954466d93546155158df93ec318c08d0e',
-+  'pr789.json': '2afbbb8d4857a1123ad192420d9a8d2656c0bbefe10ab0494fbb0a109abe3812',
-+  'pr791.json': '2c0e36905927f0572ecd26330c56b9216a0538d03cd3e84d03e26f98624800be',
-+  'pr792.json': '15073126a1a81d028c2237bf5dd72153872ed137bc3f0d0c7f6e0bae106c8099',
-+  'pr795.json': '92b75fffa52fe6ad5be5152ce1fb952810dae2ec36151aaabb94264356bfd5ff',
-+  'pr798.json': 'ed37e991d31d58b9a10280076ecf1772add5f8899a9b6bfbd272b648c7b0fe70',
-+  'pr799.json': '5ef4e214bc4d380a0300f239427acc5e8e5cc3bdc87698e71999d2ea0786a712',
-+  'pr805.json': 'be4d933598b6047ce095ee222aa8bb7b0d7de05e5ffe5eac3a93e1b1b4e28418',
-+  'pr806.json': 'f3d88c9f379a4109983384b7f2d25abf0319af28ed6b163b125a1ed0e97b8c3b',
-+  'pr807.json': '95f6131c3421371679d295efe11b203b50d2d5b1bd66aaffac1254a41097d1ed',
-+  'pr808.json': 'd9540a6e56f2b18731d4128cdad442ef11c5786d923b2cb0a4d368031a1d156b',
-+  'pr810.json': '679f4cb6aa4dfbfe7e804162877469c21d88ecd8a20173699798e3508f22e7a8',
-+  'pr812.json': '4b4738a82b2b1c87e00ae392da067469ff2d54ff499ece95c63a6f1e6e330337',
-+  'pr814.json': '570c598d5a290dfb751a76c3fdcd7f3771005d395eedfa1dc79832ef21925f81',
++  'pr786.json': '0f821f6f48c9105c65718b81d3c45dc5cb504214db20f41e96e166b22355ee6c',
++  'pr787.json': '92b4a114c0b433d9ec2960d4df2f79b39a04abde2e00cbae8abe251138ddc448',
++  'pr788.json': 'fa49d845c3d88f8afbee7a144882ac5a5129c861582bc54523dd121dcc27e502',
++  'pr789.json': 'd0f481fc4791a26be63992a216e386b9b30c29a456bab00a393916d4cfd8bf88',
++  'pr791.json': 'ecafbdc60315da06d3102c800cd774b41d84c781549ec608584e8c7f6d4eb3be',
++  'pr792.json': '6b7c43988795faba3d906646b8abaa992561c983cd9805b2d1e687e6acbcdbc5',
++  'pr795.json': '4b184c59caeefd742050bd168e390890b3052f6d3c441248f7138c8b2d6a0e34',
++  'pr798.json': 'b607d0ec8536a3612b55c5d34e076fc5d60c236e07606e9b5ca585245c2cd4eb',
++  'pr799.json': '6972b4c867b40717e5b21f0f1154291223300f95a1d81f10eeb072dee43a4b99',
++  'pr805.json': 'aa691dd65501ed4802c1e073820f7e05648c536c4f2f843df1e06e2ee6585e48',
++  'pr806.json': '4ab082c677c5f3cf7b00de7c0cc941014442cef54293dedf4b22f4ec61ee5561',
++  'pr807.json': '4de3d36ab2a1a451e54f940fc934f99ecc91fab72f500ee90191b3c3ff6ff8b1',
++  'pr808.json': '72dd016d04bd7edc4ecade7547e6252faa9fdb6a598219e7427453c0dff41601',
++  'pr810.json': '0fedfc8e0771b12cbc302c183e9fd8d242626220fe3bdc0100923c1b47702e00',
++  'pr812.json': 'e9381eadd0feffe3fed4bf92cb16bb4eeeaea57bcc70bdff55beed5d379d2916',
++  'pr814.json': '00980e5bcb3551535c3c6f5c5f391f579ec9c0192a1c5ef01f40b1acbb38e7c2',
 +  'pr816.json': 'a5dcbc5ec15ba3b562d44c732282e25612ef7c859000be918fcc5c798097482a',
 +  'pr818.json': '4b413d8ca272d806a3062ea13aeb1881612a03a9adce8d816952080398b03d2a',
 +  'pr819.json': '5a3629d3a44e8e0ef644c9164da2e38b5ccaaf1a45fc2a850c98217d2547fa6f',
