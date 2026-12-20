@@ -23,6 +23,8 @@ Restarted by the lead (the owner: "Start lanes on the rules promotion and last t
 
 **State (2026-12-20): cut, proved and gated.** Every gate step exited 0 on `d6f7f7789` (tree `0145bb6bf`); the numbers are in the README. Sent to audit four for an adversarial read.
 
+On the lead's next message: `RULESPROMO-2-ON-GOALS0.patch` (the promotion on GOALS-0) and `RULESPROMO-2-NONROSTER-TEST.patch` (the non-roster district test) are cut; see the README.
+
 ### How the pending rules work lands with the promotion
 
 - **ROSTERDISTRICT** (the update half) is on `main` already: #844, commit `d48648cfa`, with the same patch-id as this lane's `182a3b759`. RULESPROMO-2 carries it: `firestore.rules` after the patch has `rosterDistrictUnchanged()`, and `rosterDistrictServerOnly` runs the one file with the switch absent, off and on. Nothing is left to apply or re-cut. The one-file patch from 19 December is superseded.
@@ -60,3 +62,30 @@ Step 14 needs the owner's yes, then this order. Every command below is quoted fr
    `node scripts/set-district-rules-flag.mjs --turn-back --receipt <rules-flag-receipt.json> --project <project-id>`
 6. **The rules turn-back, only together with Hosting** (`scripts/lib/releasePlan.mjs:643`):
    `git checkout <base> -- firestore.rules && npx firebase deploy --only firestore:rules --project <project-id>`, then `git checkout HEAD -- firestore.rules`, and roll Hosting back too.
+
+### Refreshing #840 (on the owner's yes; nobody has run this on the real branch)
+
+#840's head is `a47a29ba6` on `claude/pr-rules-promotion`. It is refreshed by a merge: no force-push and no rebase. The lead runs these, in a clean checkout. `<branch>` is a checkout of `claude/lane-rules-promotion`.
+
+1. Rebuild the promotion commit from its patch, to take files from:
+   `git worktree add --detach ../rp2 e281c2f33 && git -C ../rp2 am --committer-date-is-author-date <branch>/slice-patches/RULESPROMO-2.patch && R=$(git -C ../rp2 rev-parse HEAD)`
+   Check: `git rev-parse $R^{tree}` is `0145bb6bf7b08e3d01ca503cfc58c2ba36a98f46`.
+2. `git fetch origin claude/pr-rules-promotion main && git checkout -B claude/pr-rules-promotion origin/claude/pr-rules-promotion`
+   Check: `git rev-parse HEAD` is `a47a29ba6…`.
+3. `git merge --no-ff --no-commit e281c2f33`
+   This stops on four conflicts: `docs/plans/2026-12-10-rules-permissions-sorted.md`, `firestore.rules`, `firestore.rules.district-draft` (modify/delete) and `tests/rules/districtStampRulesDraft.test.mjs`.
+4. `git rm -q firestore.rules.district-draft`
+5. `git checkout $R -- firestore.rules docs/plans/2026-12-10-rules-permissions-sorted.md tests/rules/districtStampRulesDraft.test.mjs tests/rules/rosterDistrictServerOnly.test.mjs tests/rules/serverOnlyCollectionsRules.test.mjs docs/plans/2026-12-19-rules-promotion.md`
+6. `git write-tree` must print **`0145bb6bf7b08e3d01ca503cfc58c2ba36a98f46`**. After step 4 and only the first three files of step 5, it prints `c7b3985671270fda495bc8addbc45a216f6bedeb`, which fails `test:rules`. Both were checked here in a scratch worktree, and the merge was aborted after.
+7. `git commit --no-edit`, then `git push origin claude/pr-rules-promotion`, a fast-forward.
+
+**If GOALS-0 is on `main` first,** the same steps with these changes give tree `3dc15b178c1899ca4acc2566edeaed1dc70b8ea4`, also checked here with `f9880fb9e` standing in for `main`:
+- step 1: base the commit on GOALS-0's commit, and use `RULESPROMO-2-ON-GOALS0.patch`;
+- step 3: merge that commit;
+- step 5: also take `tests/platform/studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs`.
+
+If `main` has moved in any other way, this lane re-cuts first.
+
+### The readiness lane's grades-create rule
+
+Not pushed yet. `claude/lane-first-release-readiness` at `caf869806` has eight patches, and none touches a rules file. When it is pushed, this lane re-cuts the promotion over it the same way and tells the lead.

@@ -187,3 +187,49 @@ One weakening, from #844 and not from this patch: the enforced suite's "an updat
 **Not run:** `tests/browser/accommodationReviewQa.mjs` (CI runs it after the two emulator tests above) and any other browser journey; nothing against any real project.
 
 **ROSTERDISTRICT:** already on `main` (#844). RULESPROMO-2 carries it, so neither of its forms is to be applied again.
+
+## RULESPROMO-2-ON-GOALS0 and RULESPROMO-2-NONROSTER-TEST (2026-12-20)
+
+Both are on the lead's message of 2026-12-20. RULESPROMO-2 above is unchanged.
+
+| Patch | Base | Commit (`git am --committer-date-is-author-date`) | Tree | sha256 |
+|---|---|---|---|---|
+| `RULESPROMO-2-ON-GOALS0.patch` (one commit) | `e281c2f33` with GOALS-0 applied: tree `ced929180c6cd11e95a0f0c5094db53fb7dadcc4` | `a01db434c47eff3f8e00d0d985e455f2760712d3` | `3dc15b178c1899ca4acc2566edeaed1dc70b8ea4` | `9b531813ce7c08ecfc9820224d1d2ef12784b84a20888c8730b8d2ba6f2e6928` |
+| `RULESPROMO-2-NONROSTER-TEST.patch` (one commit, test only) | RULESPROMO-2, `d6f7f7789` (tree `0145bb6bf`) | `f2db6f064b3ee257bd8ccf32de01aa13211de56a` | `9f524617fbb6e3c6dd590b177184974210f7fe08` | `fc9b7c248cba507ea5d9889aef2c8e492643a963baf20872925fe2a670f7aa1e` |
+
+**The GOALS-0 base.** GOALS-0 is a plain diff (`claude/lane-goal-setting-build`, `slice-patches/GOALS-0.patch`, sha256 `1e27409a844799f93ec69b35d15f469e43f6ddc997777d4f3528341704555e88`, checked). `git apply --index` on `e281c2f33` gives its recorded tree `ced929180`. Here it was committed as `f9880fb9e` so the promotion has a parent. That commit's id depends on who commits it; its tree does not, and the promotion's tree is the same on any commit with tree `ced929180`.
+
+**RULESPROMO-2-ON-GOALS0** is RULESPROMO-2 cherry-picked onto that base. The same four conflicts were resolved the same way:
+- `firestore.rules` becomes the GOALS-0 draft less lines 116 to 118 (the same three comment lines, checked);
+- the draft is deleted;
+- the permissions page's generated section is regenerated.
+
+GOALS-0's three deny-all goal blocks come over with the draft. Two more tests read the deleted draft. They now read `firestore.rules` alone:
+- `studentGoalsRulesBlocks`: its file list.
+- `studentGoalsRules`: the one file with the switch off and on. That replaces today's file off plus the draft off and on, so no switch state is lost, and each test's label now names its switch state.
+
+The promotion page's status line names this patch.
+
+**Proved on a worktree built from the patch with `git am`:**
+- The three matrix dry runs: flag absent and false match today's table, and true matches the enforced table.
+- `test:rules`: 416/416.
+- The platform guards `studentGoalsRulesBlocks`, `rulesOneFile` and `testsAffected`: 10/10.
+- Not run: the full gate, the mutations and the read count.
+
+**RULESPROMO-2-NONROSTER-TEST** adds one test to `tests/rules/districtIsolationMatrixEnforced.test.mjs`: with the switch on, an update may not change or drop the district of a record that is not a roster row. It checks two records:
+- a teacher's own preferences (top level, `recordInCallerDistrict`);
+- a scratchpad under a roster row (`rosterInCallerDistrict`).
+
+A district A teacher's update that drops or changes the district is refused, and the same update without it is allowed. No rules change.
+
+The suite passes 7/7, and `test:rules` 415/415. Lint (`oxlint`) exits 0.
+
+Mutations, each run on the enforced suite. Each turns the new test red with "Expected request to fail, but it succeeded", while the old roster-row test stays green, which is the gap closed:
+
+| Mutation | Result |
+|---|---|
+| `districtUnchanged()` always true | new test red; old test green |
+| `districtUnchanged()` removed from `recordInCallerDistrict` alone | new test red; old test green |
+| `districtUnchanged()` removed from `rosterInCallerDistrict` alone | new test red; old test green |
+
+It also applies with `git am` on RULESPROMO-2-ON-GOALS0 (tree `a7be1a320c2a5f2cdd6a4ed9abbe250f5639a949`); not run there.

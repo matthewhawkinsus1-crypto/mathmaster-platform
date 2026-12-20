@@ -1,0 +1,55 @@
+From f2db6f064b3ee257bd8ccf32de01aa13211de56a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:00:00 +0000
+Subject: [PATCH] Rules test: with the switch on, an update may not change or
+ drop the district of a record that is not a roster row
+
+Since #844 a roster row's district is also guarded by its own line (rosterDistrictUnchanged), whatever the switch says, so the enforced suite's "an update may not change a record's district" test no longer proves districtUnchanged() on its own. This adds a test on two records that are not roster rows: a teacher's own preferences (top-level, recordInCallerDistrict) and a scratchpad under a roster row (rosterInCallerDistrict). Test only; no rules change.
+---
+ .../districtIsolationMatrixEnforced.test.mjs  | 26 ++++++++++++++++++-
+ 1 file changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/tests/rules/districtIsolationMatrixEnforced.test.mjs b/tests/rules/districtIsolationMatrixEnforced.test.mjs
+index 33aa5a99e..fad5510e3 100644
+--- a/tests/rules/districtIsolationMatrixEnforced.test.mjs
++++ b/tests/rules/districtIsolationMatrixEnforced.test.mjs
+@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFile } from 'node:fs/promises';
+ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+-import { doc, getDoc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
++import { deleteField, doc, getDoc, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
+ 
+ import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../platform/tenancy/tenancyInventory.mjs';
+ import { draftManifest } from '../platform/helpers/districtCheckCoverage.mjs';
+@@ -210,3 +210,27 @@ test('with the switch on, an update may not change a record\'s district: the kno
+   await assertFails(getDoc(doc(teacherIn('district-b'), 'grades/S_GAP')));
+   await asServer(async (db) => assert.equal((await getDoc(doc(db, 'grades/S_GAP'))).data().district, 'district-a'));
+ });
++
++// The roster row above is also guarded by its own line (rosterDistrictUnchanged, #844), whatever the
++// switch says, so that test alone no longer proves districtUnchanged(). These two records are not
++// roster rows: a teacher's own preferences (a top-level record, recordInCallerDistrict) and a
++// scratchpad under the roster row (rosterInCallerDistrict). Only districtUnchanged() refuses here.
++test('with the switch on, an update may not change or drop the district of a record that is not a roster row', async () => {
++  await seed({ enforced: true });
++  await asServer(async (db) => {
++    await setDoc(doc(db, 'teacherPreferences/uid-teacher'), { classroomTopicStyle: 'module', updatedAt: Timestamp.now(), district: 'district-a' });
++    await setDoc(doc(db, 'grades/S_GAP/scratchpads/pad-gap'), { assignmentId: 'assignment-gap', authorizedTeacherEmails: [TEACHER], strokes: [], district: 'district-a' });
++  });
++  const teacher = teacherIn('district-a');
++  const preferences = doc(teacher, 'teacherPreferences/uid-teacher');
++  await assertFails(updateDoc(preferences, { classroomTopicStyle: 'week', updatedAt: serverTimestamp(), district: deleteField() }));
++  await assertSucceeds(updateDoc(preferences, { classroomTopicStyle: 'week', updatedAt: serverTimestamp() }));
++  const pad = doc(teacher, 'grades/S_GAP/scratchpads/pad-gap');
++  await assertFails(updateDoc(pad, { district: 'district-b' }));
++  await assertFails(updateDoc(pad, { district: deleteField() }));
++  await assertSucceeds(updateDoc(pad, { strokes: [{ x: 1, y: 2 }] }));
++  await asServer(async (db) => {
++    assert.equal((await getDoc(doc(db, 'teacherPreferences/uid-teacher'))).data().district, 'district-a');
++    assert.equal((await getDoc(doc(db, 'grades/S_GAP/scratchpads/pad-gap'))).data().district, 'district-a');
++  });
++});
+-- 
+2.43.0
+
