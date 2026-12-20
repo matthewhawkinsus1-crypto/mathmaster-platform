@@ -9,22 +9,18 @@ index 000000000..e991d7f94
 +{"key":"c261e9280b701699","at":"+786,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-index 9eef48a67..3d961dc89 100644
---- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+new file mode 100644
+index 000000000..e441006c2
+--- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
-@@ -2,7 +2,12 @@
- {"key":"2f0adc7c11c1ddfb","at":"+150","box":"b","what":"CF5 (classroom faults): the flat font-group loop (4 passes of a no-brace regex) is replaced by the brace-balancing walk, at most 64 groups. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
- {"key":"4ab45d6e7893f34c","at":"+112,30","box":"b","what":"CF5 (classroom faults): FONT_GROUP replaced by FONT_COMMAND and withoutFontGroups, which unwraps a \\\\mathit/\\\\mathsf/\\\\mathcal group to its own matching brace (skipping \\\\{ \\\\}), keeps an unclosed group as typed, and leaves \\\\mathrm and \\\\text alone. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
- {"key":"52c12bd9e65a871e","at":"+243","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativ`"},
+@@ -0,0 +1,7 @@
++[
 +{"key":"54dfbcf06b050d5c","at":"+2426,7","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
 +{"key":"5940e98110eb53bc","at":"+25","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
 +{"key":"67ca1c7cbf9d41fb","at":"+2333,20","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
- {"key":"a0cc0432b97c09e5","at":"+69,55","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `+export const FOLD_LOOK_ALIKE_CHARACTERS = false;`"},
 +{"key":"bd4ee201cda615ad","at":"+2361,3","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
-+{"key":"c21af17ddf85e7a2","at":"+28","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
- {"key":"db7f34eaceb72d49","at":"+143","box":"b","what":"CF5 (classroom faults): foldLookAlikeCharacters now ends with withoutFontGroups(text). Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
- {"key":"e2ea7dba3e43a13b","at":"+86,7","box":"b","what":"CF5 (classroom faults): the header comment says how nested and unclosed groups are read and that the fold runs after asEditorSpelling, either order grading alike. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."}
- ]
++{"key":"c21af17ddf85e7a2","at":"+28","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."}
++]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
 new file mode 100644
 index 000000000..8a87c2457
@@ -64,15 +60,15 @@ index 000000000..638c86d4b
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json
 new file mode 100644
-index 000000000..980eaf1fa
+index 000000000..1800fd9bf
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"37131f7332ec5505","at":"+114,3","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
-+{"key":"4c9b56968d397336","at":"+88,5","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
-+{"key":"99e3a84ff29d3eb2","at":"+129,17","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
-+{"key":"e556ed4423578e7b","at":"+12,2","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."}
++{"key":"37131f7332ec5505","at":"+114,3","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
++{"key":"4c9b56968d397336","at":"+88,5","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
++{"key":"a6a494cdbfd08a9d","at":"+129,21","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
++{"key":"e556ed4423578e7b","at":"+12,2","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
 new file mode 100644
@@ -87,19 +83,20 @@ index 000000000..3c5005e11
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
 new file mode 100644
-index 000000000..ca48ea76a
+index 000000000..ff7bd0f6d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
-+{"key":"f626fa6a61e8c57f","at":"+164,27","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."}
++{"key":"2309a0fd3780885b","at":"+157,2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."},
++{"key":"eb0a6c7b57c4789f","at":"+165,32","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-survey.md b/docs/plans/switch-ledger/notes/answer-checker-survey.md
 new file mode 100644
-index 000000000..87f9c622d
+index 000000000..081ca3fa2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-survey.md
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,36 @@
 +# Answer-checker survey: the boxes of CHECKER-FIXES
 +
 +Every hunk this lane adds under `functions/` is box **(d), a fix**. These are the owner's decisions Q30a, Q30b and Q30e, accepted on 2026-12-19 from `docs/plans/2026-12-19-answer-checker-survey.md` (branch `claude/lane-answer-checker-survey`).
@@ -122,6 +119,42 @@ index 000000000..87f9c622d
 +## Stored grades
 +
 +Stored grades are not re-graded. No migration or regrade path reads these changes; the proof is in the patch's row in `slice-patches/README.md` on the lane's branch.
++
++## The audit's changes (TAKE WITH CHANGES, recut on `main` `0d9823305`)
++
++- **An over-long entry is never stripped.** `withoutTrailingFullStop` returns it as it came, so the length guard still sees it (#558: the wire's 241 characters ending `+0.`). The check is in the helper, not at each caller, so no insertion point can strip before the guard runs.
++- **The device reads the entry as the grader does.** These box (d) hunks are under `src/`:
++  - `answerShapeGuard.js` `formatProblemForResponse` and `fractionFormProblemForResponse`;
++  - `typedEntryNotice`;
++  - `unfinishedAnswer.js` `unfinishedReviewNote`.
++- **Path Graphing reachability uses the on-line precision.** `targetReachableOnGrid` is now asked at 1e-6, not 0.12.
++
++## For the owner
++
++- **Lesson and Path Graphing disagree on near-miss pairs.** The lesson grader (`constructionPolicy.mjs`) still takes points within 0.12 of the line. For 3x + 5y = 0 it accepts (0,0) and (−4, 2.5); the Path grader now refuses that pair. The lesson grader is not changed here. Of the 35 lesson Graphing instances in `teacher-import-jsons`, 0 have a placeable near-miss pair the lesson grader accepts, so the difference reaches no lesson today. Should the lesson grader keep points on the line exactly?
++- **A future typed key of −2/3.** A Function Investigation typed answer is now compared at 1e-6, so `-0.67` would be refused for a key of −2/3. No bank question has such a key today (every typed analysis key is a whole number or a half). A question that wants a rounded decimal must say so, or key it.
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/unfinishedAnswer.js.json b/docs/plans/switch-ledger/src/platform/assessment/unfinishedAnswer.js.json
+new file mode 100644
+index 000000000..a53caab57
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/unfinishedAnswer.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"25455a2ea2ae926e","at":"+33,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"71d9bd8126289d13","at":"+22","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+new file mode 100644
+index 000000000..c3409c4dd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"036f929876323dbc","at":"+2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"41dd1d56df951193","at":"+77,3","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"8253e9c0065c9032","at":"+30,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
++]
 diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
 index 15b3d4781..07061f849 100644
 --- a/functions/lib/mathPath.js
@@ -328,7 +361,7 @@ index c0f62ad16..be021baeb 100644
      isComplete,
      isCorrect,
 diff --git a/functions/shared/pathGraphingGrading.mjs b/functions/shared/pathGraphingGrading.mjs
-index 3f82c457c..1f0595f1f 100644
+index 3f82c457c..5c2d98969 100644
 --- a/functions/shared/pathGraphingGrading.mjs
 +++ b/functions/shared/pathGraphingGrading.mjs
 @@ -9,6 +9,8 @@
@@ -362,7 +395,7 @@ index 3f82c457c..1f0595f1f 100644
  export const gradeGraphingResponse = (definition = {}, raw = {}) => {
    if (!graphingDefinitionIsGradable(definition)) {
      return { isCorrect: false, score: 0, parts: [], rejected: true, reason: 'ungradable_graphing_definition' };
-@@ -116,7 +126,23 @@ export const gradeGraphingResponse = (definition = {}, raw = {}) => {
+@@ -116,7 +126,27 @@ export const gradeGraphingResponse = (definition = {}, raw = {}) => {
    const points = raw.points.slice(0, 2);
    const studentLine = pathLineFromPoints(points[0], points[1]);
    const pointChecks = points.map((point) => pathPointOnLine(definition.target, point, definition.tolerance));
@@ -381,7 +414,11 @@ index 3f82c457c..1f0595f1f 100644
 +  // points lie on keeps the line comparison alone, or it would have no right
 +  // answer.
 +  const snapStep = graphing2SnapStep({ snapStep: definition.snapStep }, definition.target);
-+  const requirePointsOnLine = targetReachableOnGrid(definition.target, snapStep, definition.tolerance, definition.graphBounds);
++  // Reachable means two grid points EXACTLY on the line (to ON_LINE), the
++  // same precision the rule below asks of the student's points: y = 2.1 on a
++  // 0.5 grid is within 0.12 of a grid point but has none on it, so it keeps
++  // the line comparison (the audit of Q30e).
++  const requirePointsOnLine = targetReachableOnGrid(definition.target, snapStep, ON_LINE, definition.graphBounds);
 +  const lineCorrect = pathLinesEquivalent(studentLine, definition.target, definition.tolerance)
 +    && (!requirePointsOnLine || points.every((point) => pathPointOnLine(definition.target, point, ON_LINE)));
    const parts = [
@@ -420,10 +457,19 @@ index a5ecda25c..5294a8de3 100644
          });
        });
 diff --git a/functions/shared/typedEntryGuard.mjs b/functions/shared/typedEntryGuard.mjs
-index 0384b71bc..3b1fd7270 100644
+index 0384b71bc..efb8103e6 100644
 --- a/functions/shared/typedEntryGuard.mjs
 +++ b/functions/shared/typedEntryGuard.mjs
-@@ -161,6 +161,33 @@ export const typedEntryNotice = (value, { words = false, keys = [], tries = true
+@@ -154,13 +154,46 @@ export const TYPED_ENTRY_MESSAGES = Object.freeze({
+  *   tries  false where the surface counts none (a secure test).
+  */
+ export const typedEntryNotice = (value, { words = false, keys = [], tries = true } = {}) => {
+-  const problem = typedEntryProblem(value);
++  // Read as the grader reads it (Q30a): `12+.` is the unfinished `12+`.
++  const problem = typedEntryProblem(withoutTrailingFullStop(value, keys));
+   if (!problem) return '';
+   if (problem === TYPED_ENTRY_PROBLEMS.UNFINISHED && (words || (Array.isArray(keys) ? keys : [keys]).some((key) => hasDanglingOperator(key)))) return '';
+   const sentence = problem === TYPED_ENTRY_PROBLEMS.UNFINISHED && hasDoubledProductSign(value) ? TYPED_ENTRY_MESSAGES.doubledProductSign : TYPED_ENTRY_MESSAGES[problem];
    return `${sentence}${tries ? ' It is not submitted, and no try is used.' : ''}`;
  };
  
@@ -442,10 +488,15 @@ index 0384b71bc..3b1fd7270 100644
 + * `3..`, `3.x`, `.5` and `3.5` are left as they are, so a decimal point is
 + * never eaten. A key that itself ends with a full stop keeps the entry as
 + * typed, so an author's `etc.` still matches. No other trailing character is
-+ * forgiven.
++ * forgiven. An over-long entry is never stripped (see below).
 + */
 +export const withoutTrailingFullStop = (value, keys = []) => {
 +  if (typeof value !== 'string') return value;
++  // An over-long entry is returned as it came, so the length guard still sees
++  // it: the wire keeps 241 characters, and a cut entry ending `+0.` would
++  // otherwise come back as 240 and be graded (#558; the audit of Q30a). The
++  // check is here, not at each caller, so no caller can strip first.
++  if (isOverLongAnswer(value)) return value;
 +  const trimmed = value.replace(/\s+$/, '');
 +  if (!trimmed.endsWith('.')) return value;
 +  const body = trimmed.slice(0, -1);
@@ -457,6 +508,69 @@ index 0384b71bc..3b1fd7270 100644
  /**
   * Is this entry refused whatever the key is? An entry over the limit always.
   * An unfinished one unless the key itself is written that way (an authored
+diff --git a/src/platform/assessment/unfinishedAnswer.js b/src/platform/assessment/unfinishedAnswer.js
+index e0ec54111..5c5eb492a 100644
+--- a/src/platform/assessment/unfinishedAnswer.js
++++ b/src/platform/assessment/unfinishedAnswer.js
+@@ -19,7 +19,7 @@
+  * finish it (the test is over). An entry that is only too long is another
+  * refusal, not an unfinished answer, and gets no note.
+  */
+-import { TYPED_ENTRY_PROBLEMS, typedEntryNotice, typedEntryProblem } from '../../../functions/shared/typedEntryGuard.mjs';
++import { TYPED_ENTRY_PROBLEMS, typedEntryNotice, typedEntryProblem, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
+ import { normalizeInteractionInputProfile } from '../interaction/interactionContract.js';
+ 
+ /** Does this secure response field take words, so `12 +` is written words? */
+@@ -30,7 +30,8 @@ export const secureFieldTakesWords = (field = {}) => Boolean(field?.choices?.len
+ /** The box's sentence for an unfinished answer, or '' for any other. */
+ export const unfinishedReviewNote = (raw, field = null) => {
+   if (typeof raw !== 'string' && typeof raw !== 'number') return '';
+-  if (secureFieldTakesWords(field || {}) || typedEntryProblem(raw) !== TYPED_ENTRY_PROBLEMS.UNFINISHED) return '';
++  // Read as the grader reads it (Q30a): `12+.` is the unfinished `12+`.
++  if (secureFieldTakesWords(field || {}) || typedEntryProblem(withoutTrailingFullStop(raw)) !== TYPED_ENTRY_PROBLEMS.UNFINISHED) return '';
+   const sentence = typedEntryNotice(raw, { tries: false });
+   // "This answer is not finished: …." and then what to do, which a finished test has no use for.
+   return sentence.split(/(?<=\.)\s+/)[0] || '';
+diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
+index c0d1db42a..f60e83264 100644
+--- a/src/platform/interaction/answerShapeGuard.js
++++ b/src/platform/interaction/answerShapeGuard.js
+@@ -1,5 +1,5 @@
+ import { answerFormatOf } from './answerFormatHints.js';
+-import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer } from '../../../functions/shared/answerEquivalence.mjs';
++import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer, withoutTrailingFullStop } from '../../../functions/shared/answerEquivalence.mjs';
+ import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
+ 
+ /*
+@@ -27,10 +27,15 @@ const authoredAnswers = (field = {}) => [
+   ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []),
+ ].filter((entry) => entry !== undefined && entry !== null).map(String);
+ 
+-export const formatProblemForResponse = (field = {}, value = '') => {
+-  if (!String(value ?? '').trim()) return '';
++export const formatProblemForResponse = (field = {}, typed = '') => {
++  if (!String(typed ?? '').trim()) return '';
+   const format = answerFormatOf(field);
+   const keys = authoredAnswers(field);
++  // Read as the grader reads it: one trailing full stop is not part of the
++  // answer (Q30a, typedEntryGuard.mjs). Read raw, `2 1/2.` was held back as a
++  // calculation the grader would have taken, and `3 1/2.` got round the SAT
++  // mixed-number rule.
++  const value = withoutTrailingFullStop(typed, keys);
+   if (format === 'expression' && hasEqualsSign(value) && !keys.some(hasEqualsSign)) {
+     return 'Write only the expression, without an equals sign. Leave out the part before "=".';
+   }
+@@ -69,7 +74,9 @@ export const formatProblemForResponse = (field = {}, value = '') => {
+  * fires for any such mixed number, right or wrong, so it says nothing about
+  * the key, and it steps aside when the author listed that very form.
+  */
+-export const fractionFormProblemForResponse = (question = {}, value = '') => {
++export const fractionFormProblemForResponse = (question = {}, typed = '') => {
++  // Read as the grader reads it (Q30a): one trailing full stop is not part of it.
++  const value = withoutTrailingFullStop(typed, fractionAnswerCandidates(question).map(String));
+   if (!String(value ?? '').trim() || !looksLikeMixedNumber(value)) return '';
+   if (!fractionAnswerRequiresLowestTerms(question) || isWrittenInLowestTerms(value)) return '';
+   if (fractionAnswerCandidates(question).some((candidate) => normalizeAnswer(candidate) === normalizeAnswer(value))) return '';
 diff --git a/tests/platform/absoluteValueInequalitySidesSwapped.test.mjs b/tests/platform/absoluteValueInequalitySidesSwapped.test.mjs
 new file mode 100644
 index 000000000..5b51498be
@@ -514,10 +628,10 @@ index 000000000..5b51498be
 +});
 diff --git a/tests/platform/pathGraphingPointsOnLine.test.mjs b/tests/platform/pathGraphingPointsOnLine.test.mjs
 new file mode 100644
-index 000000000..d9fcf95ae
+index 000000000..cd33d498c
 --- /dev/null
 +++ b/tests/platform/pathGraphingPointsOnLine.test.mjs
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,60 @@
 +// A GRAPHED LINE IS RIGHT ONLY THROUGH POINTS ON IT (Q30e, lines; the owner,
 +// 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md, B8).
 +//
@@ -572,6 +686,12 @@ index 000000000..d9fcf95ae
 +  assert.equal(await grade([[0, 2], [3, 2]]), true);
 +  assert.equal(await grade([[0, 3], [3, 3]]), false);
 +});
++
++test('a line within the tolerance of grid points but on none of them keeps the line comparison: y = 2.1 on a 0.5 grid', async () => {
++  const grade = await grader({ mode: 'verticalHorizontal', orientation: 'horizontal', value: 2.1, snapStep: 0.5 });
++  assert.equal(await grade([[0, 2], [3, 2]]), true);
++  assert.equal(await grade([[0, 2.5], [3, 2.5]]), false);
++});
 diff --git a/tests/platform/pathTypedAnalysisExact.test.mjs b/tests/platform/pathTypedAnalysisExact.test.mjs
 new file mode 100644
 index 000000000..2ca7bc6cd
@@ -625,10 +745,10 @@ index 000000000..2ca7bc6cd
 +});
 diff --git a/tests/platform/trailingFullStop.test.mjs b/tests/platform/trailingFullStop.test.mjs
 new file mode 100644
-index 000000000..5ec3359f4
+index 000000000..da180f77f
 --- /dev/null
 +++ b/tests/platform/trailingFullStop.test.mjs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,144 @@
 +// ONE TRAILING FULL STOP IS NOT PART OF THE ANSWER (Q30a; the owner,
 +// 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md, B2).
 +//
@@ -656,6 +776,8 @@ index 000000000..5ec3359f4
 +import { numericSetCredit } from '../../functions/shared/numericSetCredit.mjs';
 +import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 +import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { formatProblemForResponse, fractionFormProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++import { unfinishedReviewNote } from '../../src/platform/assessment/unfinishedAnswer.js';
 +
 +const require = createRequire(import.meta.url);
 +const mathPath = require('../../functions/lib/mathPath.js');
@@ -741,4 +863,33 @@ index 000000000..5ec3359f4
 +    assert.equal(screen.parts.find((part) => part.id === 'eq').isCorrect, right, `screen ${value}`);
 +    assert.equal(server.parts.find((part) => part.id === 'eq').isCorrect, right, `server ${value}`);
 +  }
++});
++
++test('an over-long entry is never stripped: the wire\'s 241 characters ending `+0.` stay refused (#558)', async () => {
++  // The audit's case: 239 `+`, then a key of 0.0009... at tolerance 0.002.
++  // The wire keeps 241 characters, `...+0.`; stripped to 240 it would no
++  // longer be over-long and its cut-off prefix would grade as 0, right.
++  const wire = `${'+'.repeat(239)}0.`;
++  assert.equal(wire.length, guard.TYPED_ANSWER_WIRE_LENGTH);
++  assert.equal(guard.withoutTrailingFullStop(wire), wire);
++  const plan = await mathPath.buildIssuePlan({ id: 'q', prompt: 'Give the residual.', questionType: 'response', numericTolerance: 0.002, responseFields: [{ id: 'f', label: 'Residual', inputProfile: 'number', expected: 0.0009165902841452578, numericTolerance: 0.002 }] });
++  assert.equal((await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: wire } })).isCorrect, false);
++  assert.equal((await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: '0.' } })).isCorrect, true);
++  assert.equal(sameValue(wire, '0', 0.002), false);
++});
++
++test('the device reads the entry as the grader does: the shape guard, the fraction-form guard, the unfinished notice', () => {
++  // `2 1/2.` in a number box keyed 5/2: held back on the screen, right on the server.
++  assert.equal(formatProblemForResponse({ id: 'f', answer: '5/2', inputProfile: 'number' }, '2 1/2.'), '');
++  // The SAT's mixed-number rule is not got round by a full stop.
++  const sat = { id: 'f', answer: '7/2', inputProfile: 'number', numberRules: 'digitalSAT' };
++  assert.equal(formatProblemForResponse(sat, '3 1/2.'), formatProblemForResponse(sat, '3 1/2'));
++  assert.notEqual(formatProblemForResponse(sat, '3 1/2.'), '');
++  // A mixed number not in lowest terms is named with or without the full stop.
++  const lowest = { answer: '7/2', ansNum: 7, ansDen: 2, requireLowestTerms: true, simplify: true };
++  assert.equal(fractionFormProblemForResponse(lowest, '3 2/4.'), fractionFormProblemForResponse(lowest, '3 2/4'));
++  // `12+.` is the unfinished `12+`, on the screen as on the server.
++  assert.match(guard.typedEntryNotice('12+.'), /not finished/);
++  assert.match(unfinishedReviewNote('12+.', { inputProfile: 'number' }), /not finished/);
++  assert.equal(sameValue('12+.', '12'), false);
 +});

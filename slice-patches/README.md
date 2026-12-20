@@ -6,10 +6,68 @@ Each patch is cut alone on `main`. Applied to its base with `git apply --binary`
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e) | `870565b4e` (main) | `d18f17100` | `a98540002` | `42a9144f328a2293a40a0880f188196a525003f7bdce28ead92ceb2c741c82d1` |
-| `QUESTION-FIXES.patch` (Q30c and part of Q30d) | `0d9823305` (main) | `8c9bb09a7` | `83d197b23` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
+| `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **second cut** with the audit's three changes | `0d9823305` (main) | `1187ef892` | `ddd9b2c81` | `a3e1a433a692998ee541ced6237cbcdb3477677f7f1416d9e610d726ce6f80bc` |
+| `QUESTION-FIXES.patch` (Q30c and part of Q30d), already cut on the current main | `0d9823305` (main) | `8c9bb09a7` | `83d197b23` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 
-## CHECKER-FIXES.patch
+## CHECKER-FIXES.patch, second cut (the audit: TAKE WITH CHANGES)
+
+25 files: 540 lines added, 29 removed. The first cut (`870565b4e`, `d18f17100`, sha256 `42a9144f…`) is replaced.
+
+The patch is recut on `main` `0d9823305`. The four code commits are byte for byte the first cut's: their `functions/`, `src/` and `tests/` diff is identical. The switch-ledger records are written again by the tool on the new base, since #847 moved the old ones to history.
+
+### The audit's three changes
+
+1. **An over-long entry is never stripped.** `withoutTrailingFullStop` returns an over-long value as it came.
+   - Why in the helper and not at each caller: every insertion point calls the helper first. Inside the helper, no caller can strip before the length guard runs, whatever order that caller checks things in. A "check the raw value first" rule would have to be repeated at each of the seven insertion points.
+   - The audit's case is now a test: the wire's 241 characters ending `+0.`, on a key of 0.0009… at tolerance 0.002. It is refused.
+2. **The device reads the entry as the grader does.** These now read the value without one trailing full stop, through the same helper and the same key condition:
+   - `answerShapeGuard.js` `formatProblemForResponse` and `fractionFormProblemForResponse`;
+   - `typedEntryNotice`;
+   - `unfinishedAnswer.js` `unfinishedReviewNote`, the secure review's note, which was the one other device-only reader of the raw value.
+
+   The effects:
+   - `2 1/2.` (key 5/2) is no longer held back on the screen;
+   - `3 1/2.` no longer gets round the SAT's mixed-number rule;
+   - `12+.` is unfinished on the screen, as on the server.
+
+   `gradingContract.js` also reads raw values, but those are authored keys, not typed answers. Each change has a test and a mutation that turns it red.
+3. **Path Graphing reachability uses the on-line precision.** It is now 1e-6, so y = 2.1 on a 0.5 grid keeps the old line comparison. There is a test for it, and a mutation turns it red.
+
+### Notes the audit asked for
+
+- **Lesson and Path Graphing on near-miss pairs.** The lesson grader is not changed.
+  - For 3x + 5y = 0, the lesson grader accepts (0,0) and (−4, 2.5); the Path grader now refuses that pair.
+  - Of the 35 lesson Graphing instances in `teacher-import-jsons`, 0 have a placeable near-miss pair the lesson grader accepts. The harness was checked: it does reproduce the audit's example.
+  - A question for the owner: should the lesson grader keep points on the line exactly?
+- **A future −2/3 typed key.** A typed Function Investigation answer is now compared at 1e-6, so `-0.67` would be refused for −2/3. No bank question has such a key; every typed analysis key is a whole number or a half.
+- **The fuzz finding on `\frac72+\`.** This is issue #841. Its fix (in `typedEntryGuard.mjs`, a trailing backslash dropped as bookkeeping) touches the same file.
+  - How the two interact: the full-stop strip runs first, then the length and unfinished guards, then normalization, where #841 drops the backslash.
+    - `3.\`: the strip does nothing, because the entry ends in `\`. #841 then reads `3.`, which is the number 3. That is #841's own effect.
+    - `3\.`: the strip gives `3\`, and #841 then gives `3`. Only the two together accept this entry. Each removes one character it is meant to remove.
+    - An over-long entry is never stripped, so the length guard sees it under both fixes.
+    - Whether `12+\.` is unfinished depends on #841's dangling-operator reading, which I cannot see.
+  - When #841 is on `main`, I re-cut on top and add these four cases to `trailingFullStop.test.mjs`: `3.\`, `3\.`, `12+\.`, and 241 characters ending `\.`.
+
+### Proofs, second cut
+
+- **Survey before and after.**
+  - Run on `main` `0d9823305` and on `1187ef892`. The changed set is the same 5,525 answers, identical row for row to the first cut's. None of the audit's three changes alters a surveyed verdict.
+  - To regenerate the verdict file: run `node scripts/survey-answer-checker.mjs --out <new dir>` in a checkout of each, then compare the two `rows.jsonl` files. Two rows are the same answer when surface, source, family, variant, draw, field, probe and value all match.
+- **Grader fuzz at nightly settings.** `--count 30000 --max-length 1000 --budget-minutes 7`, on two seeds, `2026-12-20-audit` and `2026-12-20-b`, on main and on the patch.
+  - The output is identical on main and the patch, timing aside.
+  - Seed `2026-12-20-audit` has one new finding: the trailing backslash `\sqrt[n]{-\` (#841's family), on main too. The audit's over-long finding is gone.
+  - Seed `2026-12-20-b` has 0 new findings.
+- **Gates on `1187ef892`.** All green:
+  - lint;
+  - `build` and `build:firebase` (neither writes a tracked file);
+  - the first-load budget, within baseline;
+  - `npm run test:platform`, four shards two at a time: 5,201/5,201, 5,405/5,405, 5,629/5,629 and 5,342/5,344 passed, 0 failed;
+  - `audit:answer-acceptance`: 0 false negatives;
+  - `audit:grading-parity`: the summary is identical to main's;
+  - `test:grade-authority` 14/14, `test:callable-boundaries:emulator` 80/80 and `test:challenge-finish` 664/664, one at a time;
+  - `npm run ledger:switches`: 35 hunks, all box (d).
+
+## CHECKER-FIXES.patch, first cut (replaced; kept for the record)
 
 21 files: 451 lines added, 22 removed. It is grading code, four new tests, and the switch-ledger records and notes.
 

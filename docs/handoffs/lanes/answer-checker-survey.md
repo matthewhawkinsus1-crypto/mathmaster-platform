@@ -64,3 +64,18 @@ Each count is probable fault / teacher / intended.
 ## In flight
 
 Nothing. Waiting for the audit.
+
+## Fix patches (the owner's Q30a to Q30e)
+
+They are in `slice-patches/`; the rows are in `slice-patches/README.md`.
+
+- **`CHECKER-FIXES.patch`**, second cut on `0d9823305`, head `1187ef892`. It has the audit's three changes and goes back to the audit for those three only.
+- **`QUESTION-FIXES.patch`** on `0d9823305`, head `8c9bb09a7`. Three Q30d questions, and the expanded cubic of a fourth, wait for a decision.
+
+**Regenerating the verdict file**, for the housekeeping lane's before/after:
+
+1. Run `node scripts/survey-answer-checker.mjs --out <new dir>` in each checkout. The script and its `scripts/lib/answerCheckerSurvey/` are on this branch; copy them into the other checkout as untracked files.
+2. Compare the two `rows.jsonl` files on the key (surface, source, family, variant, draw, field, probe, value).
+3. Any row whose `verdict` differs is a change. The patch's own list is `slice-patches/CHECKER-FIXES-verdict-changes.jsonl`.
+
+**An incident, repaired.** A local run of `scripts/run-ci-plan-locally.mjs` in a worktree whose `functions/node_modules` was a symlink ran `npm --prefix functions ci` through the link, and emptied this checkout's `functions/node_modules`. It was reinstalled with `npm ci --ignore-scripts`. No reported gate used the emptied folder: patch 1's gates had finished, and patch 2's ran on its own copy.
