@@ -201,3 +201,51 @@ pass, so it waits on the choice above:
 A side note from the counts run with the draft: on the phone, "the middle Submit rendered App 5 times
 (budget 4)" appeared once. I have not seen it on main's runs, and it was not reproduced or explained;
 the draft does not touch App.
+
+## WORKED-EXAMPLE-LAZY, the build (2026-12-20): stopped again, with measurements
+
+I built the design the integrator specified on main 870565b, with PERF-DRIVER first. The render
+builds only the unplayed form (`playStepAlgebra: false`). The played example is built when the student
+opens it, or at idle when it is wanted soon. An example that opens by itself waits for it. Practise
+one like this waits for it. The whole diff, including the driver's simplify counter, is in
+`integrator-housekeeping-worked-example-lazy.draft.diff`; it is not a patch for main.
+
+**The driver's simplify counter, corrected.** It now also counts `simplifyExpression` in
+`functions/shared/algebra/simplifyFirstMatch.mjs`, the single simplify run since #624. **On main the
+true count is 62 simplifies on Next to Step Algebra (budget 5)**, the same as the #600 bisect.
+Unchanged budget: main goes red on it as well as on parse.
+
+Next to the Step Algebra question, counts runs. "On screen" means until the driver sees the question.
+
+| Build | parse on screen (budget 100) | simplify on screen (5) | QuestionEngine drawn (5) | components (320) | Question first on screen (Chromebook) | Pop-up opens by itself |
+| --- | --- | --- | --- | --- | --- | --- |
+| main 870565b | 302 | 62 | 4 | 214 | ≈347 ms | ≈513 ms |
+| played at idle (draft) | **92** | **5** | **6** | 307 (phone 295) | ≈101–133 ms | **≈720–860 ms** |
+| played right after first paint | 302 | 62 | 5 | 256 (phone 246) | ≈100 ms | not timed |
+
+Why no variant passes everything:
+- **This question's example opens by itself on arrival** (Classwork, first question on its skill). Its
+  replay is needed then.
+- Main opens it in the same flush as the Step Algebra tool's own setup updates (`answerState`, the two
+  undo controllers, `toolHints`, `toolDirections`): one render.
+- Played at idle, those updates render first, on their own (3 renders), and the opening comes after.
+  QuestionEngine is then drawn 6 times. **The pop-up appears about 200–350 ms later than today**, so
+  "nothing else visible changes" does not hold.
+- Played right after the first paint, the render count is back to 5. But the replay runs before the
+  driver's readiness poll can (the main thread is busy), so the driver counts it on screen: 302 / 62.
+- In this harness the auto-opened pop-up is closed about 35 ms after it opens by
+  `tests/browser/teacherWorkflow/skipOpenedExample.mjs`, the journeys' stand-in student pressing
+  "Skip to my question". That is the render after the opening, on main as well. It is not a product bug.
+
+Measured but not delivered: on questions whose example does **not** open by itself, the draft builds
+nothing extra on arrival. Opening "Try a similar one" then plays it in the press, so the pop-up opens
+about one replay later (≈176 ms in node, more at 4× CPU), with no loading text. The driver has no such
+question, so that was not measured in the browser.
+
+What would let a fix pass without changing a budget number:
+- a cheaper replay, which is inside the solver (`functions/shared/serverGrading`: a grading file); or
+- accepting that the pop-up comes about 0.2–0.35 s later on Classwork first-on-skill Step Algebra
+  questions, plus one exception for the extra render; or
+- a different question in the driver, which changes what is measured.
+
+All three are the owner's or the integrator's choice, not mine. No patch is cut.
