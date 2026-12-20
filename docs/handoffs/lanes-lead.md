@@ -4,6 +4,19 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:47 UTC on 2026-12-20: #854 and #857 are green after their one re-run
+
+Both pages of check runs read at 12:46 UTC. Integrator's page still at `b101b1dcc`.
+
+| # | Head | State | Checks | Re-runs used |
+| --- | --- | --- | --- | --- |
+| #854 | `218e37899164` | `clean` | 95 passed, 7 skipped, none failed | ONE (12:31 UTC), passed |
+| #857 | `86f89e6f3a02` | `clean` | 91 passed, 4 skipped, none failed | ONE (12:31 UTC), passed |
+
+So all eight are green and `clean`: #853, #850, #851, #852, #854, #855, #857, and #856 (green, with its three review threads open and the fix with my audit; keep it out of any merge question). The six others' rows below are unchanged.
+
+Lanes: goal setting (`1398bcdf`), solver design (`86b72e4e`) and relation special solutions (`d3476af6`) have acknowledged the hand-over in their status files. The relation lane reports build, first-load (within baseline, unchanged) and `build:firebase` passing on tree `4054cfb78bf6`; I repeat build and first-load myself before pushing to #856. **The audit lane's branch `claude/lane-integrator-audit` does not exist yet** (asked at 12:15 and 12:36).
+
 ## 12:34 UTC on 2026-12-20: first entries
 
 Integrator's page read at `b101b1dcc` (its 12:15 and 12:28 sections). `main` is `e281c2f33`.
