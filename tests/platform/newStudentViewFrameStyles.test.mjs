@@ -1,0 +1,60 @@
+// THE NEW STUDENT VIEW'S STYLESHEET (the student view build, slice 1b:
+// src/components/student/next/studentNext.css). Nothing here lays a page out,
+// so the sheet is held by its rules (helpers/cssRules.mjs):
+//   - it cannot reach today's page: every selector is a frame class (`sv-`)
+//     or sits under html[data-student-view='new'], which only the mounted
+//     chrome sets;
+//   - every layer stays below 1000, the restroom pass timer's, so a timer is
+//     always drawn over the frame (the design check, section 4);
+//   - the layouts it draws are the three studentFrameLayout.js chooses;
+//   - today's two support classes reach the frame's own sizes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseCss } from './helpers/cssRules.mjs';
+import { STUDENT_LAYOUT } from '../../src/platform/student/nextView/studentFrameLayout.js';
+import { STUDENT_FRAME_SUPPORT_CLASS } from '../../src/platform/student/nextView/studentFrameSupport.js';
+
+const sheet = readFileSync(new URL('../../src/components/student/next/studentNext.css', import.meta.url), 'utf8');
+const rules = parseCss(sheet);
+const selectors = rules.flatMap((rule) => rule.selectors);
+
+test('every selector is the frame\'s own or under html[data-student-view=\'new\']', () => {
+  assert.ok(selectors.length > 20);
+  for (const selector of selectors) {
+    const scoped = selector.startsWith("html[data-student-view='new']") || /^(\.mathmaster-support-[a-z-]+ )?\.sv-[a-z]/.test(selector)
+      || /^\.sv-[a-z_-]+\.mathmaster-support-/.test(selector) || /^html\[data-student-layout='[a-z]+'\] \.sv-/.test(selector);
+    assert.ok(scoped, selector);
+  }
+});
+
+test('every layer of the frame is below the restroom pass timer\'s 1000', () => {
+  const layers = rules.filter((rule) => rule.declarations['z-index']);
+  assert.ok(layers.length >= 4);
+  for (const rule of layers) {
+    const value = Number(rule.declarations['z-index'].value);
+    assert.ok(Number.isFinite(value) && value < 1000, `${rule.selectors.join(', ')}: z-index ${rule.declarations['z-index'].value}`);
+  }
+});
+
+test('the sheet draws the layouts studentFrameLayout.js chooses, and no width of its own', () => {
+  const named = [...sheet.matchAll(/data-student-layout='([a-z]+)'/g)].map((match) => match[1]);
+  assert.ok(named.length > 0);
+  for (const layout of named) assert.ok(Object.values(STUDENT_LAYOUT).includes(layout), layout);
+  // The layout is chosen once, in script: a width query here could disagree with it.
+  for (const rule of rules) {
+    for (const atRule of rule.atRules) assert.doesNotMatch(atRule, /width/, `${rule.selectors.join(', ')} sits in ${atRule}`);
+  }
+});
+
+test('large text and high contrast reach the frame\'s own sizes and edges', () => {
+  const under = (cls) => rules.filter((rule) => rule.selectors.some((selector) => selector.includes(`.${cls}`)));
+  const large = under(STUDENT_FRAME_SUPPORT_CLASS.largeText);
+  for (const part of ['.sv-place', '.sv-up', '.sv-crumbs ol']) {
+    assert.ok(large.some((rule) => rule.selectors.some((selector) => selector.endsWith(part)) && rule.declarations['font-size']), part);
+  }
+  const contrast = under(STUDENT_FRAME_SUPPORT_CLASS.highContrast);
+  for (const part of ['.sv-rail', '.sv-top', '.sv-bar']) {
+    assert.ok(contrast.some((rule) => rule.selectors.includes(`${part}.${STUDENT_FRAME_SUPPORT_CLASS.highContrast}`) && rule.declarations['border-color']), part);
+  }
+});
