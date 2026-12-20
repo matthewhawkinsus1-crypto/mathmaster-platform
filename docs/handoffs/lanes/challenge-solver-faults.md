@@ -266,3 +266,19 @@ B2a (`AI-AUTHORING-B2A.patch`):
 | `AI-AUTHORING-B2A.patch` | 162dcb5fc632eb06b6572754e993e1c7bffda8b9 | 5b305596dfdb133f252bc3f8f1733c281fa014c4 | 79eae3eb752a98179762686029b0cafab53f02248c78b32dfac8c8098a0fc938 |
 
 Gate: whole `test:platform` A+A2+B 21,563 tests / 21,560 pass / 0 fail / 3 skipped; A+A2+B+B2a 21,574 / 21,571 / 0 / 3; all 22 CI-job steps pass on both heads (lint 0 errors); `ledger:switches` exit 0 on both; isolation, boundaries and lesson-import emulator suites exit 0 on the full chain. A and A2 and C are unchanged from their audited cuts (A2 TAKE, C TAKE). `main` is still ahead of the chain's base (7001f5fb, three pull requests later); the re-cut onto it waits for the owner's word on a pull request.
+
+## Lesson import, fourth cut of B and B2a (the PDF is read in a child process with a memory ceiling)
+
+Why: audit four said the sturdier fix to hostile PDFs is containment, not only a smarter guard. Both layers now stand: the guard in the parent refuses the shapes it can see; whatever it misses is read in a separate process that is killed if it grows too big or runs too long.
+
+- `functions/lib/lessonPdfText.js`: after the precheck and the stream guard, the read runs in `functions/lib/lessonPdfWorker.js` (new), started with `--max-old-space-size=192`, a bare environment, the bytes on stdin. The parent checks the child's resident memory every 50 ms and kills it above 384 MB (an ordinary ten-page file peaks about 90–120 MB), kills it after 40 s, and caps what it will read back at 4 MB. A crash, rubbish, a malformed answer, a flood, a hang and a memory grab each end in a plain "unreadable"/"too slow"/"more memory" refusal; the teacher never sees library text.
+- Tests added (`tests/platform/lessonPdfText.test.mjs`): a 220 MB double-Flate file handed straight to the child is contained; an ordinary file reads the same in the child and in-process; scripted workers for crash, rubbish, malformed result, refusal passthrough, hang, flood, and a 300 MB outside allocation. Mutations "no memory watch" and "no time limit" are red.
+- Audit four's three shapes (a) `/Junk /obj`, (b) a decoy `/Junk (/Filter /DCTDecode)` string before the real chain, (c) a stored first block containing "endstream" are handled by the third cut's region/inflate-to-natural-end reading and by the child ceiling. Shape (b) has no test of its own by name yet; audit four's `atk.cjs fakeobj|fakeimage|fakeend 700` against this head would settle it.
+- Ledger records for `lessonPdfText.js` and `lessonPdfWorker.js` re-keyed (box b).
+
+| Patch | commit | tree after | sha256 |
+| --- | --- | --- | --- |
+| `LESSON-IMPORT-B.patch` | fb501332 (on A, A2) | 376dfee3107b80fabff0cf2d7208c3f3927f05fd | dbde50b2944254f967adf13b876cb370a514f09ee7aa31cfcab479b4c4ad3235 |
+| `AI-AUTHORING-B2A.patch` | 99edf4c2 (on B) | d67209dd86478e767a72b975e31798748a1e9b89 | c2567ebc88ca3bfca70d35ee8526a81a1efd6c56ebbd54a401f12194c04cd100 |
+
+Chain A, A2, B, B2a applies with `git am --3way` on main 51c80e807 and gives that last tree. Gate: whole `test:platform` A+A2+B 21,565 / 21,562 pass / 0 fail / 3 skipped; A+A2+B+B2a 21,576 / 21,573 / 0 / 3; all 22 CI-job steps pass on both heads; `ledger:switches` exit 0 on both; isolation, boundaries and lesson-import emulator suites exit 0 on the full chain. Not run: browser drivers (nothing in first load changed from the third cut). Main is still ahead of the base; re-cut waits for the owner's word on a pull request. B2b still not built, awaiting a decision.

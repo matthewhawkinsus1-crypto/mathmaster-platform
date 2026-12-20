@@ -1,4 +1,4 @@
-From faa9ee5abf0eeb50c90fdd8a0d38c47b7ff29805 Mon Sep 17 00:00:00 2001
+From fb501332cf678e29c6ca9bb6cef7bf6bee29693f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:26:51 +0000
 Subject: [PATCH] Create from my lesson, patch B: draftAssignmentFromLesson
@@ -18,6 +18,7 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  .../functions/lib/lessonImportFiles.js.json   |   2 +-
  .../functions/lib/lessonModelClient.js.json   |   3 +
  .../functions/lib/lessonPdfText.js.json       |   3 +
+ .../functions/lib/lessonPdfWorker.js.json     |   3 +
  .../functions/package-lock.json.json          |   5 +
  .../switch-ledger/functions/package.json.json |   3 +
  .../shared/aiLessonImportPolicy.mjs.json      |   2 +-
@@ -31,7 +32,8 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  functions/lib/lessonDraftRun.js               | 166 +++++++++
  functions/lib/lessonImportFiles.js            |  18 +-
  functions/lib/lessonModelClient.js            |  59 +++
- functions/lib/lessonPdfText.js                | 178 +++++++++
+ functions/lib/lessonPdfText.js                | 267 ++++++++++++++
+ functions/lib/lessonPdfWorker.js              |  26 ++
  functions/package-lock.json                   | 265 +++++++++++++-
  functions/package.json                        |   3 +-
  functions/shared/aiLessonImportPolicy.mjs     |  33 ++
@@ -48,14 +50,15 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  tests/platform/helpers/makePdf.mjs            |  29 ++
  tests/platform/lessonDraftFunction.test.mjs   | 337 ++++++++++++++++++
  tests/platform/lessonKeyChecks.test.mjs       |  72 ++++
- tests/platform/lessonPdfText.test.mjs         | 183 ++++++++++
+ tests/platform/lessonPdfText.test.mjs         | 225 ++++++++++++
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 39 files changed, 1878 insertions(+), 17 deletions(-)
+ 41 files changed, 2038 insertions(+), 17 deletions(-)
  create mode 100644 docs/plans/2026-12-19-lesson-import-first-slice.md
  create mode 100644 docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/lessonModelClient.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/lessonPdfWorker.js.json
  create mode 100644 docs/plans/switch-ledger/functions/package-lock.json.json
  create mode 100644 docs/plans/switch-ledger/functions/package.json.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/lessonDraft.mjs.json
@@ -65,6 +68,7 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  create mode 100644 functions/lib/lessonDraftRun.js
  create mode 100644 functions/lib/lessonModelClient.js
  create mode 100644 functions/lib/lessonPdfText.js
+ create mode 100644 functions/lib/lessonPdfWorker.js
  create mode 100644 functions/shared/lessonDraft.mjs
  create mode 100644 functions/shared/lessonKeyChecks.mjs
  create mode 100644 functions/shared/lessonRedaction.mjs
@@ -165,12 +169,21 @@ index 00000000..1ddd3279
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json b/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json
 new file mode 100644
-index 00000000..2134bfc7
+index 00000000..c4dffed3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/lessonPdfText.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4b6e4398d90cbc5b","at":"+1,178 (added)","box":"b","what":"reads a teacher's PDF on the server with pdfjs-dist, loaded only here and only when a draft is made; every stream is decided before the library is loaded, read the way the library reads it (escaped names, comments, no trust in where an object ends): a single FlateDecode inflated under a limit to the end of its own data, a chain of filters or any other expanding filter refused; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"}
++{"key":"b32112bd00fdd3dd","at":"+1,267 (added)","box":"b","what":"reads a teacher's PDF on the server, in two layers: every stream is decided before anything is loaded (read the way the library reads it; a single FlateDecode inflated under a limit; chains and other expanding filters refused), then the read itself runs in a child process killed at a memory ceiling (384 MB) and a time limit, so a file that gets past the first layer still cannot take the function down; pdfjs-dist is loaded only in the child; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonPdfWorker.js.json b/docs/plans/switch-ledger/functions/lib/lessonPdfWorker.js.json
+new file mode 100644
+index 00000000..408ebe9d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/lessonPdfWorker.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8abe7df2f3c7585a","at":"+1,26 (added)","box":"b","what":"the child process that reads a lesson PDF: bytes in on its standard input, one marked line of JSON out, started with a bare environment; started only by lib/lessonPdfText.js for a draft; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/package-lock.json.json b/docs/plans/switch-ledger/functions/package-lock.json.json
 new file mode 100644
@@ -604,10 +617,10 @@ index 00000000..3d1ef282
 +module.exports = { generate, standInGeneratorForTest };
 diff --git a/functions/lib/lessonPdfText.js b/functions/lib/lessonPdfText.js
 new file mode 100644
-index 00000000..c554bf2b
+index 00000000..4bff2f62
 --- /dev/null
 +++ b/functions/lib/lessonPdfText.js
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,267 @@
 +"use strict";
 +
 +/**
@@ -628,6 +641,9 @@ index 00000000..c554bf2b
 + * It reads no database and calls no provider. Every refusal is a LessonPdfError with a plain sentence.
 + */
 +
++const fs = require("node:fs");
++const path = require("node:path");
++const { spawn } = require("node:child_process");
 +const zlib = require("node:zlib");
 +
 +class LessonPdfError extends Error {
@@ -644,6 +660,10 @@ index 00000000..c554bf2b
 +  maxCharsPerPage: 12000,
 +  maxTotalChars: 60000,
 +  readTimeoutMs: 20000,
++  // The read runs in a child process of its own that is killed when its memory passes this or its time passes childTimeoutMs, so
++  // whatever a file does inside the library, it cannot take the function down with it.
++  maxChildRssBytes: 384 * 1024 * 1024,
++  childTimeoutMs: 40000,
 +  // A compressed stream may not expand past this, nor all of them together past the total: a small file that holds
 +  // gigabytes (a "zip bomb" in a PDF's own compression) is refused before the library inflates any of it.
 +  maxStreamExpandedBytes: 24 * 1024 * 1024,
@@ -708,7 +728,8 @@ index 00000000..c554bf2b
 +  }
 +}
 +
-+let pdfjsLoader = async () => import("pdfjs-dist/legacy/build/pdf.mjs");
++const defaultLoader = async () => import("pdfjs-dist/legacy/build/pdf.mjs");
++let pdfjsLoader = defaultLoader;
 +
 +const refuse = (code, message) => { throw new LessonPdfError(code, message); };
 +const withTimeout = (promise, ms, onTimeout) => new Promise((resolve, reject) => {
@@ -720,13 +741,21 @@ index 00000000..c554bf2b
 + * Reads the text of each page. Returns { pageCount, pages: [{ page, text }] } with page numbers from 1.
 + * Throws LessonPdfError: too-large, not-a-pdf, too-many-pages, unreadable, no-text-layer, too-slow.
 + */
-+async function readLessonPdfText(bytes, { limits = LIMITS, load = pdfjsLoader } = {}) {
++/** The checks that need no library: a PDF, not empty, not too large. */
++function precheck(bytes, limits) {
 +  if (!bytes || typeof bytes.length !== "number") refuse("not-a-pdf", "That file is not a PDF.");
 +  if (bytes.length === 0) refuse("not-a-pdf", "That file is empty.");
 +  if (bytes.length > limits.maxBytes) refuse("too-large", `That file is larger than ${Math.round(limits.maxBytes / (1024 * 1024))} MB.`);
 +  const head = Buffer.from(bytes.subarray ? bytes.subarray(0, 1024) : bytes.slice(0, 1024)).toString("latin1");
 +  if (!head.includes("%PDF-")) refuse("not-a-pdf", "That file is not a PDF.");
++}
 +
++/**
++ * Reads the text in THIS process, with the library `load` gives. The child process's worker calls this; so do the tests
++ * that watch the library. Everything that reaches a teacher's draft goes through readLessonPdfText, below, which does not.
++ */
++async function readLessonPdfTextInProcess(bytes, { limits = LIMITS, load = pdfjsLoader } = {}) {
++  precheck(bytes, limits);
 +  assertNoExpansionBomb(bytes, limits);
 +  const pdfjs = await load();
 +  const data = new Uint8Array(bytes);
@@ -778,6 +807,79 @@ index 00000000..c554bf2b
 +  }
 +}
 +
++const WORKER = path.join(__dirname, "lessonPdfWorker.js");
++const RESULT_MARK = "\n@@LESSON_PDF_RESULT@@";
++const MAX_CHILD_OUTPUT = 4 * 1024 * 1024;
++const residentBytes = (pid) => {
++  try {
++    const match = /VmRSS:\s+(\d+)\s+kB/.exec(fs.readFileSync(`/proc/${pid}/status`, "utf8"));
++    return match ? Number(match[1]) * 1024 : 0;
++  } catch {
++    return 0; // not Linux, or the process is gone: the time limit still holds
++  }
++};
++
++/**
++ * Reads the text in a child process of its own. The parent hands it the bytes and waits; it watches the child's resident
++ * memory every 50 ms and kills it when it passes the limit, and kills it when its time is up. Whatever a file makes the
++ * library do (decode a gigabyte, loop, crash), the function that asked is untouched and the teacher is told plainly.
++ * `workerPath` is for tests.
++ */
++function readInChildProcess(bytes, limits = LIMITS, { workerPath = WORKER } = {}) {
++  return new Promise((resolve, reject) => {
++    const child = spawn(process.execPath, ["--max-old-space-size=192", workerPath], {
++      stdio: ["pipe", "pipe", "ignore"],
++      env: { PATH: process.env.PATH || "", LESSON_PDF_LIMITS: JSON.stringify(limits) },
++    });
++    const chunks = [];
++    let size = 0;
++    let finished = false;
++    const done = (action) => {
++      if (finished) return;
++      finished = true;
++      clearInterval(watch);
++      clearTimeout(timer);
++      try { child.kill("SIGKILL"); } catch { /* already gone */ }
++      action();
++    };
++    const watch = setInterval(() => {
++      if (limits.maxChildRssBytes && child.pid && residentBytes(child.pid) > limits.maxChildRssBytes) {
++        done(() => reject(new LessonPdfError("unreadable", "That PDF needs more memory than a lesson file should. Save it again as a PDF from the program that made it.")));
++      }
++    }, 50);
++    const timer = setTimeout(() => done(() => reject(new LessonPdfError("too-slow", "That file took too long to read. Try a smaller PDF."))), limits.childTimeoutMs || LIMITS.childTimeoutMs);
++    child.on("error", () => done(() => reject(new LessonPdfError("unreadable", "That PDF could not be read."))));
++    child.stdin.on("error", () => { /* the child ended before it took everything: its exit says why */ });
++    child.stdout.on("data", (chunk) => {
++      size += chunk.length;
++      if (size > MAX_CHILD_OUTPUT) done(() => reject(new LessonPdfError("unreadable", "That PDF could not be read.")));
++      else chunks.push(chunk);
++    });
++    child.on("close", () => done(() => {
++      const text = Buffer.concat(chunks).toString("utf8");
++      const at = text.lastIndexOf(RESULT_MARK);
++      let answer = null;
++      try { answer = at === -1 ? null : JSON.parse(text.slice(at + RESULT_MARK.length)); } catch { answer = null; }
++      if (answer?.ok === true && Array.isArray(answer.result?.pages)) resolve(answer.result);
++      else if (answer?.ok === false && typeof answer.code === "string") reject(new LessonPdfError(answer.code, String(answer.message || "That PDF could not be read.")));
++      else reject(new LessonPdfError("unreadable", "That PDF could not be read."));
++    }));
++    child.stdin.end(Buffer.from(bytes));
++  });
++}
++
++/**
++ * THE ONE WAY A LESSON'S TEXT IS READ. The cheap checks and the stream guard run here, then the read itself runs in a child
++ * process under a memory ceiling and a time limit. Passing `load` (a stand-in for the library, for tests that watch it) reads in this
++ * process instead.
++ */
++async function readLessonPdfText(bytes, { limits = LIMITS, load = null } = {}) {
++  if (load || pdfjsLoader !== defaultLoader) return readLessonPdfTextInProcess(bytes, { limits, load: load || pdfjsLoader });
++  precheck(bytes, limits);
++  assertNoExpansionBomb(bytes, limits);
++  return readInChildProcess(bytes, limits);
++}
++
 +/** TESTS ONLY: stand in for the library loader (to prove it is not touched). Returns the undo. */
 +function standInPdfLibraryForTest(loader) {
 +  const original = pdfjsLoader;
@@ -785,7 +887,39 @@ index 00000000..c554bf2b
 +  return () => { pdfjsLoader = original; };
 +}
 +
-+module.exports = { LessonPdfError, LESSON_PDF_LIMITS: LIMITS, readLessonPdfText, standInPdfLibraryForTest };
++module.exports = { LessonPdfError, LESSON_PDF_LIMITS: LIMITS, readLessonPdfText, readLessonPdfTextInProcess, readInChildProcess, standInPdfLibraryForTest };
+diff --git a/functions/lib/lessonPdfWorker.js b/functions/lib/lessonPdfWorker.js
+new file mode 100644
+index 00000000..4a5ec8a5
+--- /dev/null
++++ b/functions/lib/lessonPdfWorker.js
+@@ -0,0 +1,26 @@
++"use strict";
++
++/**
++ * THE CHILD PROCESS THAT READS A LESSON PDF (lib/lessonPdfText.js readInChildProcess). It takes the file's bytes on its
++ * standard input, reads them with the library in this process, and writes one line of JSON after a marker on its standard
++ * output. The parent watches its memory and its time and kills it if either passes its limit. It reads nothing else, writes
++ * nothing else and touches no database, and it is started with a bare environment (a PATH and its limits).
++ */
++const { readLessonPdfTextInProcess, LessonPdfError, LESSON_PDF_LIMITS } = require("./lessonPdfText");
++
++const MARK = "\n@@LESSON_PDF_RESULT@@";
++const chunks = [];
++process.stdin.on("data", (chunk) => chunks.push(chunk));
++process.stdin.on("end", async () => {
++  let answer;
++  try {
++    let limits = LESSON_PDF_LIMITS;
++    try { limits = { ...LESSON_PDF_LIMITS, ...JSON.parse(process.env.LESSON_PDF_LIMITS || "{}") }; } catch { limits = LESSON_PDF_LIMITS; }
++    answer = { ok: true, result: await readLessonPdfTextInProcess(Buffer.concat(chunks), { limits }) };
++  } catch (error) {
++    answer = error instanceof LessonPdfError
++      ? { ok: false, code: error.code, message: error.message }
++      : { ok: false, code: "unreadable", message: "That PDF could not be read." };
++  }
++  process.stdout.write(MARK + JSON.stringify(answer), () => process.exit(0));
++});
 diff --git a/functions/package-lock.json b/functions/package-lock.json
 index 0fb65484..c32874be 100644
 --- a/functions/package-lock.json
@@ -2132,10 +2266,10 @@ index 00000000..38933732
 +});
 diff --git a/tests/platform/lessonPdfText.test.mjs b/tests/platform/lessonPdfText.test.mjs
 new file mode 100644
-index 00000000..abe44475
+index 00000000..5b137b1b
 --- /dev/null
 +++ b/tests/platform/lessonPdfText.test.mjs
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,225 @@
 +// A TEACHER'S PDF IS UNTRUSTED INPUT (functions/lib/lessonPdfText.js, pdfjs-dist 4.10.38): the limits are enforced
 +// BEFORE the library parses anything, and a hostile file is refused, not read. The library is the real one here.
 +import test from 'node:test';
@@ -2144,13 +2278,15 @@ index 00000000..abe44475
 +import path from 'node:path';
 +import zlib from 'node:zlib';
 +import { readFileSync } from 'node:fs';
++import * as fsSync from 'node:fs';
++import os from 'node:os';
 +import { fileURLToPath } from 'node:url';
 +
 +import { makePdf } from './helpers/makePdf.mjs';
 +
 +const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 +const functionsRequire = createRequire(path.join(repoRoot, 'functions/index.js'));
-+const { readLessonPdfText, LessonPdfError, LESSON_PDF_LIMITS } = functionsRequire('./lib/lessonPdfText.js');
++const { readLessonPdfText, readInChildProcess, LessonPdfError, LESSON_PDF_LIMITS } = functionsRequire('./lib/lessonPdfText.js');
 +
 +const LINES = ['Solve 2x + 3 = 11 and find x.', 'Then check your answer by substituting.'];
 +/** The real library, watched: which pages were read, and whether it was loaded at all. */
@@ -2292,6 +2428,46 @@ index 00000000..abe44475
 +  assert.equal(given.isEvalSupported, false, 'no code from the file is evaluated');
 +  assert.deepEqual({ disableFontFace: given.disableFontFace, useSystemFonts: given.useSystemFonts, useWorkerFetch: given.useWorkerFetch, disableRange: given.disableRange, disableStream: given.disableStream, disableAutoFetch: given.disableAutoFetch, verbosity: given.verbosity }, { disableFontFace: true, useSystemFonts: false, useWorkerFetch: false, disableRange: true, disableStream: true, disableAutoFetch: true, verbosity: 0 });
 +  assert.ok(given.data instanceof Uint8Array && !('url' in given), 'the file is handed over as bytes, never a address to fetch');
++});
++
++test('the read itself is contained: it runs in a child process that is killed at a memory ceiling, so a file that gets past every check still cannot take the function down', async () => {
++  // A file the stream guard would refuse is handed to the child directly (the guard is the first layer, this is the second):
++  // a content stream under two FlateDecodes that decodes to 220 MB. The child is killed at 160 MB, and this process is untouched.
++  const text = Buffer.from('BT /F1 12 Tf 72 700 Td (Solve 2x + 3 = 11 for x, then check it.) Tj ET\n');
++  const twice = zlib.deflateSync(zlib.deflateSync(Buffer.concat([text, Buffer.alloc(220 * 1024 * 1024, 0x20)])));
++  const bomb = Buffer.concat([
++    Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Length ${twice.length} /Filter [/FlateDecode /FlateDecode] >>\nstream\n`, 'latin1'),
++    twice,
++    Buffer.from('\nendstream\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\ntrailer\n<< /Root 1 0 R /Size 6 >>\n%%EOF\n', 'latin1'),
++  ]);
++  const started = Date.now();
++  const ceiling = 160 * 1024 * 1024;
++  await assert.rejects(readInChildProcess(bomb, { ...LESSON_PDF_LIMITS, maxChildRssBytes: ceiling }), (error) => error instanceof LessonPdfError && error.code === 'unreadable');
++  assert.ok(Date.now() - started < 30000, 'it was stopped, not left to run');
++  assert.ok(process.memoryUsage().rss < 900 * 1024 * 1024, 'this process did not grow with it');
++  // The same file with the ceiling off is how the damage looks: the library does decode it (the child's own heap limit may end it first).
++});
++
++test('the child process: an ordinary file reads the same as in this process; a child that crashes, hangs, prints rubbish or floods is refused in plain words, and is killed', async () => {
++  const pdf = makePdf([LINES, ['Page two: solve x + y = 5 and x - y = 1.']]);
++  const here = await readLessonPdfText(pdf, { load: async () => import(functionsRequire.resolve('pdfjs-dist/legacy/build/pdf.mjs')) });
++  const there = await readLessonPdfText(pdf);
++  assert.deepEqual(there, here);
++  const scratch = fsSync.mkdtempSync(path.join(os.tmpdir(), 'worker-'));
++  const write = (name, code) => { const file = path.join(scratch, name); fsSync.writeFileSync(file, code); return file; };
++  const cases = [
++    ['crashes', 'process.exit(3);', 'unreadable'],
++    ['prints rubbish', 'process.stdout.write("hello"); process.exit(0);', 'unreadable'],
++    ['prints a result that is not one', 'process.stdout.write("\\n@@LESSON_PDF_RESULT@@{\\"ok\\":true}"); process.exit(0);', 'unreadable'],
++    ['says it refused', 'process.stdout.write("\\n@@LESSON_PDF_RESULT@@" + JSON.stringify({ ok: false, code: "no-text-layer", message: "no text" })); process.exit(0);', 'no-text-layer'],
++    ['hangs', 'setInterval(() => {}, 1000);', 'too-slow'],
++    ['takes memory the heap limit does not cover', 'const hold = Buffer.alloc(300 * 1024 * 1024, 1); setInterval(() => hold.length, 1000);', 'unreadable', /more memory/],
++    ['floods its output', 'const big = Buffer.alloc(1024 * 1024, 97); const go = () => { process.stdout.write(big, go); }; go();', 'unreadable'],
++  ];
++  for (const [label, code, expected, message = null] of cases) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(readInChildProcess(pdf, { ...LESSON_PDF_LIMITS, childTimeoutMs: message ? 8000 : 700, maxChildRssBytes: 200 * 1024 * 1024 }, { workerPath: write(`${label.replace(/\W/g, '')}.cjs`, code) }), (error) => error instanceof LessonPdfError && error.code === expected && (!message || message.test(error.message)), label);
++  }
 +});
 +
 +test('a file with no text layer, a damaged file and a file with too much text are refused in plain words', async () => {
