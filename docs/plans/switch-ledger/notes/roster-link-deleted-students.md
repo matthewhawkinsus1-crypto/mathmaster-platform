@@ -51,23 +51,20 @@ refused the way a missing student already is:
 **Nothing else changes.** Unchanged behaviour is held by tests 11 and 14. In particular, an account
 already linked elsewhere is still refused after the alias is written, as before.
 
-## The third patch, SIGNIN-AFTER-MARK (four hunks, all (d))
+## The third patch, SIGNIN-AFTER-MARK (all (d))
 
-These are in `functions/accountsFunctions.js`, `permanentlyDeleteStudent`'s `signInAccounts` stage.
-After the mark, the stage reads `studentDirectory where studentId == id` and the row's `linkedEmail`
-again. It adds what it finds to the first snapshot's accounts, and those accounts are revoked, then
-deleted, like the others.
+This patch is in `functions/accountsFunctions.js`, at `permanentlyDeleteStudent`'s `signInAccounts`
+stage. It has two commits.
 
-**Why (d).** No switch turns this off, and it is a behaviour change. It changes something only when a
-first Google sign-in lands between the deletion's first read and its mark.
+**Commit A.** After the mark, the stage runs its first snapshot's own query again,
+`studentDirectory where studentId == id`. It adds those entries to the first snapshot's, and their
+accounts are revoked, then deleted, like the others.
+- The row's `linkedEmail` is *not* read again (the integrator's ruling). `linkGoogleAccount` writes
+  the directory entry and `linkedEmail` in one transaction, so no reachable state has only one of
+  them. The directory gives the exact uid, and it feeds the protected-email filter.
+- Tests 16 and 17 are red without the patch and green with it.
+- Mutations: without the directory re-read, tests 16 and 17 are both red; without the revoke, test
+  16 is red.
 
-**The test.** `tests/integration/rosterLinkDeletedStudent`, tests 16 and 17, are red at
-LINK-GOOGLE-DELETED and green with this patch.
-
-**Mutations.**
-- Without the revoke: test 16 is red.
-- Without both re-reads: tests 16 and 17 are red.
-- Without either re-read alone: green. The directory's uids and the row's `linkedEmail` each find the
-  account, and a comment in the code says so.
-
-**Unchanged.** The deletion suites pass whole (student-deletion 46, student-purge 29).
+**Why (d).** No switch turns this off, and it is a behaviour change. Nothing changes unless a first
+Google sign-in lands while that student is being deleted. The deletion suites pass whole.
