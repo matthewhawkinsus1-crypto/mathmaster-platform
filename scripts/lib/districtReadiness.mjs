@@ -62,6 +62,21 @@
  *                                  (the goal-setting design, 4.1); READY with them on and the policy ACTIVE; NOTED
  *                                  with them off, saying the policy's state. The emulator has no such policies:
  *                                  there the state is not known, and so not ACTIVE
+ *  19. roster rows not naming      the student records (grades) in a class (classId) whose class's teacher of
+ *      their class's teacher       record (teacherOfRecord) is not the teacher the record names
+ *                                  (assignedTeacherEmail), asked of functions/shared/rosterMembership.mjs
+ *                                  (teachersOfStudent, teachersOfClass: trimmed and lower-cased), exactly as
+ *                                  the server asks (functions/lib/districtRequest.js rowTeacherTeachesItsClasses):
+ *                                  with issueDistrictClaim or requestDistrictFromAccount on, such a student's
+ *                                  sign-in is refused "unavailable" (STUDENT_CLASS_TAUGHT_BY_ANOTHER). Counted
+ *                                  by reason: names no teacher; class has no teacher of record; teachers differ.
+ *                                  This district's: a record in a class carrying this district, or carrying none
+ *                                  yet (counted in every district's report until its class is backfilled, line 3).
+ *                                  Not this line's: a record in no class (line 12, or the owner's), a class id
+ *                                  naming no class (the server refuses it as a class with no district first),
+ *                                  and a class of another district (that district's report). READY at none;
+ *                                  otherwise NOT READY once issueDistrictClaim or requestDistrictFromAccount is
+ *                                  to go on or is on, else NOTED. (Lines 14 to 18 are taken on other branches.)
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -84,7 +99,7 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistrictId, districtTenancy, jobWalksReadiness, setDistrictRecordProfiles } from '../../functions/shared/districtTenancy.mjs';
 import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
-import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
+import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
@@ -209,6 +224,10 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     staff: await countClaims({ auth: accountsWithRole(auth, 'teacher'), db, district }),
     students: await countClaims({ auth: accountsWithRole(auth, 'student'), db, district }),
   };
+  // Line 19's reads: the roster rows' class and named teacher, and the classes' district and teacher of record.
+  const rosterRows = await db.collection('grades').select('classId', 'assignedTeacherEmail').get();
+  const rosterClasses = await db.collection('classes').select(DISTRICT_FIELD, 'teacherOfRecord').get();
+  const rowsNotNamingClassTeacher = rowsNotNamingTheirClassTeacher(rosterRows.docs.map((doc) => doc.data()), rosterClasses.docs.map((doc) => ({ id: doc.id, data: doc.data() })), district);
   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
   const gradeClasses = await db.collection('grades').select('classId').get();
@@ -230,10 +249,44 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     accounts,
     rulesFlag: flag.exists ? { exists: true, enforced: flag.data()?.enforced } : { exists: false },
     known,
+    rowsNotNamingClassTeacher,
     unwalked,
     gradesInNoClass,
     goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
   };
+};
+
+/**
+ * Line 19's count, from the roster rows (grades) and the classes as read: the rows in this district's classes whose
+ * class is not taught by the teacher the row names, as the server judges it (functions/lib/districtRequest.js
+ * rowTeacherTeachesItsClasses: for every class the row names, one of the row's teachers, rosterMembership
+ * teachersOfStudent, is one of the class's, teachersOfClass; both trimmed and lower-cased there). This district's
+ * classes are those carrying `district`, and those carrying no district yet (not a non-empty text): their rows are
+ * counted in every report until the class is backfilled. A row in no class (line 12's), a class id naming no class
+ * (the server refuses it as a class with no district before it asks the teacher) and a class of another district
+ * (that district's report) are not judged here. Each row counted once, by its first reason: it names no teacher; a
+ * class it names has no teacher of record; or the teachers differ. Counts only.
+ */
+export const rowsNotNamingTheirClassTeacher = (students, classes, district) => {
+  const classById = new Map(classes.map(({ id, data }) => [id, data ?? {}]));
+  const inThisDistrict = (data) => {
+    const value = data?.[DISTRICT_FIELD];
+    return typeof value !== 'string' || value === '' || value === district;
+  };
+  const counted = { grades: students.length, judged: 0, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 };
+  for (const student of students) {
+    const named = classIdsOfStudent(student).filter((id) => classById.has(id)).map((id) => classById.get(id));
+    if (!named.length || !named.some(inThisDistrict)) continue;
+    counted.judged += 1;
+    const rowTeachers = teachersOfStudent(student).map((teacher) => teacher.email);
+    const failing = named.map((data) => teachersOfClass(data).map((teacher) => teacher.email)).filter((teachers) => !rowTeachers.some((email) => teachers.includes(email)));
+    if (!failing.length) continue;
+    counted.rows += 1;
+    if (!rowTeachers.length) counted.namesNoTeacher += 1;
+    else if (failing.some((teachers) => !teachers.length)) counted.classHasNoTeacher += 1;
+    else counted.teachersDiffer += 1;
+  }
+  return counted;
 };
 
 const line = (number, topic, status, why, code = null, info = null) => ({ number, topic, status, why, ...(code ? { code } : {}), ...(info ? { info } : {}) });
@@ -457,6 +510,28 @@ export const readinessLines = (facts) => {
     lines.push(line(14, 'typed goal words: deletion', READINESS.READY, `a student's own words on a goal are on, and ${ttlSays}: they are deleted when the goal ends even if it is never read again`));
   } else {
     lines.push(line(14, 'typed goal words: deletion', READINESS.NOT_READY, `a student's own words on a goal are on, but ${ttlSays}: words on a goal nobody reads again would never be deleted. Turn the words off, or deploy the indexes (firestore.indexes.json) and wait for ACTIVE`));
+  }
+
+  // 19. Roster rows not naming their class's teacher. With issueDistrictClaim or requestDistrictFromAccount on, a
+  // student's district is their class's only when the class's teacher of record is the teacher their row names
+  // (functions/lib/districtRequest.js studentRecordFromClass); otherwise the sign-in is refused "unavailable".
+  // Rows in no class are line 12's (or the owner's), not this line's. Counts only: no person.
+  const taught = facts.rowsNotNamingClassTeacher;
+  if (taught?.rows === 0) {
+    lines.push(line(19, 'roster rows not naming their class\'s teacher', READINESS.READY, 'every student record in a class of this district names its class\'s teacher of record, so a student\'s district can be taken from their class'));
+  } else {
+    const fromClass = expect.issueDistrictClaim === true || expect.requestDistrictFromAccount === true
+      || facts.switches.tenancy?.issueDistrictClaim === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
+    const reasons = taught === undefined ? [] : [
+      [taught.namesNoTeacher, 'names no teacher', 'name no teacher'],
+      [taught.classHasNoTeacher, 'is in a class with no teacher of record', 'are in a class with no teacher of record'],
+      [taught.teachersDiffer, 'names a teacher other than its class\'s', 'name a teacher other than their class\'s'],
+    ].filter(([count]) => count > 0).map(([count, one, many]) => `${count} ${count === 1 ? one : many}`);
+    lines.push(line(19, 'roster rows not naming their class\'s teacher', fromClass ? READINESS.NOT_READY : READINESS.NOTED, taught === undefined
+      ? 'not counted'
+      : `${plural(taught.rows, 'student record')} in a class of this district ${taught.rows === 1 ? 'does' : 'do'} not name ${taught.rows === 1 ? 'its' : 'their'} class's teacher of record (${reasons.join('; ')}): `
+        + `while issueDistrictClaim or requestDistrictFromAccount is on, ${taught.rows === 1 ? 'that student\'s' : 'each such student\'s'} sign-in is refused "unavailable". `
+        + 'Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s'));
   }
   return lines;
 };

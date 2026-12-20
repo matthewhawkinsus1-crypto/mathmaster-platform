@@ -90,7 +90,7 @@ The vouch flag (`--checkout-vouched-by`) is **not rehearsed**: the tool refuses 
 25. **Way back:** the backfill has an undo; stamping off is a release.
 
 ### G. The first switches, exercised with a made-up class (last days of the break)
-26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`).
+26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`). Not before readiness line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained (R2).
 27. As a teacher, with a made-up class of a few students: sign in by PIN and by Google, assign, answer, grade, push a grade to a test Classroom course, let the scheduled jobs run for a day.
 28. Release with per-district jobs on (`scopeJobWalks`), once the standing readiness count (line 11) has been at zero for a day. Run the readiness report from the released checkout: it judges the switches of the code it is run from (line 5), with `--expect` for each switch that release turns on (KG11).
 29. **Check:** the readiness report is clean, with two exceptions. Line 3 still names the nine of step 23. Line 6 names staff accounts that have not signed in since step 26; these are cleared in January, step 3. Nothing in the logs is refused that should not be.

@@ -28,7 +28,7 @@
 | When | Switches | Its check |
 |---|---|---|
 | F 22 | `stampNewWrites`, `dualWriteDistrictSettings`, and the creation-stamp trigger (`stampCreatedAskTeacherQuestion`) | readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY after the settings copy (22a). Without the `--expect`, line 4 reads NOTED, not READY (KG16) |
-| G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | **Before the release** (A1): readiness with `--expect requestDistrictFromAccount=true` reads line 14 READY, so every class, class code and staff record carries a district (backfilled at F 23). Then the made-up class works end to end (G 27) |
+| G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | **Before the release** (A1): readiness with `--expect requestDistrictFromAccount=true` reads line 14 READY, so every class, class code and staff record carries a district (backfilled at F 23). And line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained: with either switch on, a student whose roster record does not name their class's teacher of record is refused at sign-in (R2). Then the made-up class works end to end (G 27) |
 
 G 28 (`scopeJobWalks`) is no longer in the break: it is step 4a below (finding J1, the lead, 2026-12-16).
 

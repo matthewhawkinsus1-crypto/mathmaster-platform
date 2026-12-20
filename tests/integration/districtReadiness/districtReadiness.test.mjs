@@ -17,6 +17,11 @@
 //      naming no switch or flag, or with a value other than true or false.
 //   8. the gatherer hands in this checkout's browser switch (BROWSER_CARRIES_DISTRICT), which the scheduled jobs'
 //      line judges once their walks are scoped (R6); and it is judged from what was handed in.
+//   9. (in 1 and 2) line 19, roster rows not naming their class's teacher (the server's own comparison, R2): not ready with a row
+//      naming another teacher, one naming none and one in a class with no teacher of record (counts by reason only);
+//      a row in a class with the teacher in other letters and spacing agrees; a row in no class, or naming a class
+//      that is not there, is not this line's; another district's report does not count this district's rows; ready
+//      once each row is corrected, with nothing written by the report.
 //
 //   npm run test:district-readiness:emulator
 //
@@ -61,8 +66,13 @@ const OTHER = JSON.parse(fs.readFileSync(FIXTURE, 'utf8')).id;
 const PEOPLE = {
   teacher: { uid: 'readiness-teacher-uid', email: 'readiness.teacher@example.test', name: 'Teacherly Person' },
   student: { uid: 'readiness-student-uid', studentId: '7654321', name: 'Studently Person' },
+  // Named on a roster row only (line 19): a teacher other than the class's.
+  otherTeacher: { email: 'readiness.other.teacher@example.test' },
 };
-const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teacher.name, PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
+// The rows' and classes' own ids are not people; the emails are, in any letters (line 19 reads them).
+const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teacher.email.toUpperCase(), PEOPLE.teacher.name, PEOPLE.otherTeacher.email,
+  PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
+const LINE_19 = 'roster rows not naming their class\'s teacher';
 
 const run = (args) => spawnSync(process.execPath, ['scripts/district-readiness.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
 const json = (args) => {
@@ -90,11 +100,19 @@ test.before(async () => {
   const shared = Object.fromEntries(Object.keys(DISTRICT_SETTINGS_PLACES).map((name) => [SHARED_SETTINGS_DOCS[name].join('/'), { made: `shared ${name}` }]));
   await seedEmulator(db, {
     ...shared,
-    'classes/readiness-class-1': { name: 'A class', district: CURRENT },
-    'classes/readiness-class-2': { name: 'A class with no district yet' },
+    'classes/readiness-class-1': { name: 'A class', district: CURRENT, teacherOfRecord: PEOPLE.teacher.email },
+    'classes/readiness-class-2': { name: 'A class with no district yet', teacherOfRecord: PEOPLE.teacher.email },
+    'classes/readiness-class-3': { name: 'A class with no teacher of record', district: CURRENT },
     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
-    'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
+    // Line 19: the class's teacher, in other letters and spacing, agrees (the server compares trimmed and lower-cased).
+    'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', assignedTeacherEmail: ` ${PEOPLE.teacher.email.toUpperCase()} `, district: CURRENT },
+    // Line 19, one of each reason: another teacher; no teacher; a class with no teacher of record.
+    'grades/readiness-student-naming-another-teacher': { classId: 'readiness-class-1', assignedTeacherEmail: PEOPLE.otherTeacher.email, district: CURRENT },
+    'grades/readiness-student-naming-no-teacher': { classId: 'readiness-class-1', district: CURRENT },
+    'grades/readiness-student-in-a-class-with-no-teacher': { classId: 'readiness-class-3', assignedTeacherEmail: PEOPLE.teacher.email, district: CURRENT },
+    // Not line 19's: a class id naming no class (the server refuses it as a class with no district first).
+    'grades/readiness-student-in-a-class-not-there': { classId: 'readiness-class-not-there', district: CURRENT },
   }, { project: PROJECT });
   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
@@ -135,9 +153,17 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['not ready', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
-  // Three since release R2 (line 12 above); two before it.
+  // 19: of the six student records, the three in this district's classes not naming their class's teacher, one of each
+  // reason, counts only; not ready since release R2 (issueDistrictClaim and requestDistrictFromAccount on). The one in
+  // no class, the one naming a class not there and the one naming its teacher in other letters are not counted.
+  const LINE_19_WHY = '3 student records in a class of this district do not name their class\'s teacher of record (1 names no teacher; 1 is in a class with no teacher of record; 1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, each such student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s';
+  assert.deepEqual([lines[LINE_19].number, lines[LINE_19].status, lines[LINE_19].why], [19, 'not ready', LINE_19_WHY]);
+  assert.ok(text.stdout.includes(`NOT READY 19. ${LINE_19}: ${LINE_19_WHY}\n`), text.stdout);
+  // Another district's report does not count this district's rows (none of its classes, and no class without a district holds a row).
+  assert.deepEqual([byTopic(json(['--profile', FIXTURE, '--project', PROJECT]).report)[LINE_19].status], ['ready']);
+  // Four since release R2 (lines 12 and 19 above); two before it.
   assert.match(text.stdout, /^NOT READY 12\. grades in no class: 1 student record is in no class: /m);
-  assert.match(text.stdout, /NOT READY: 3 lines not ready\.\n$/);
+  assert.match(text.stdout, /NOT READY: 4 lines not ready\.\n$/);
   assertNoPerson(text.stdout + text.stderr);
   assertNoPerson(JSON.stringify(report));
 
@@ -147,7 +173,7 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   const judged = byTopic(expected.report);
   // Since release R2, issueDistrictClaim is on in this checkout: its line is met, and line 12 is not ready (above).
   assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
-    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class']);
+    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', LINE_19]);
   assert.deepEqual([judged['switch issueDistrictClaim (this checkout)'].status, judged['switch issueDistrictClaim (this checkout)'].why], ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
   // Expected off, it is not met: on in this checkout since release R2.
   assert.match(run(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=false']).stdout, /^NOT READY 5\. switch issueDistrictClaim \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);
@@ -162,7 +188,12 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   await db.doc('classes/readiness-class-2').update({ district: CURRENT });
   // Line 12, not ready since release R2 (requestDistrictFromAccount on in this checkout): the student record in no
   // class is put in one, as the line asks.
-  await db.doc(`grades/${PEOPLE.student.studentId}`).update({ classId: 'readiness-class-2' });
+  // Put in a class, it names that class's teacher, as the server writes it (classModel membershipFieldsFor), for line 19.
+  await db.doc(`grades/${PEOPLE.student.studentId}`).update({ classId: 'readiness-class-2', assignedTeacherEmail: PEOPLE.teacher.email });
+  // Line 19, not ready since release R2: each row corrected to name its class's teacher, and the class given one.
+  await db.doc('grades/readiness-student-naming-another-teacher').update({ assignedTeacherEmail: PEOPLE.teacher.email });
+  await db.doc('grades/readiness-student-naming-no-teacher').update({ assignedTeacherEmail: PEOPLE.teacher.email });
+  await db.doc('classes/readiness-class-3').update({ teacherOfRecord: PEOPLE.teacher.email });
   for (const name of Object.keys(DISTRICT_SETTINGS_PLACES)) {
     // eslint-disable-next-line no-await-in-loop
     await db.doc(districtSettingsPath(CURRENT, name).join('/')).set({ made: `shared ${name}` });
@@ -176,6 +207,7 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
   assert.deepEqual(report.lines.filter((entry) => entry.status === 'not ready'), []);
   assert.deepEqual(byTopic(report)['rules flag'].why, 'platformFlags/districtTenancy.enforced is false');
   assert.deepEqual([byTopic(report)['grades in no class'].status, byTopic(report)['grades in no class'].why], ['ready', 'every student record is in a class, so the grade triggers can decide its district']);
+  assert.deepEqual([byTopic(report)[LINE_19].status, byTopic(report)[LINE_19].why], ['ready', 'every student record in a class of this district names its class\'s teacher of record, so a student\'s district can be taken from their class']);
   const text = run(['--district', CURRENT, '--project', PROJECT]);
   assert.equal(text.status, 0);
   assert.match(text.stdout, /READY: no line is not ready\.\n$/);

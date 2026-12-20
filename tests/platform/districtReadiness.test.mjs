@@ -23,12 +23,16 @@
 //  14. typed goal words: deletion: NOTED with the words off (saying the policy's state), READY with them on and
 //      the time-to-live policy ACTIVE, NOT READY with them on and the policy anything else or not known;
 //      the reader says "not known" in the emulator and when its read fails, and asks the database's field settings;
+//  19. roster rows not naming their class's teacher: counted with the server's own comparison (rosterMembership
+//      teachersOfStudent / teachersOfClass), this district's classes only (and those with no district yet), by
+//      reason; READY at none, NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected,
+//      else NOTED; counts only;
 //   the report is ready only when no line is NOT READY; the text ends saying which.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
+import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
@@ -50,6 +54,7 @@ const READY_FACTS = () => ({
   unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
   gradesInNoClass: { grades: 20, inNoClass: 0 },
   goalWords: { ownWords: false, ttl: { state: null, reason: 'the Firestore emulator has no time-to-live policies' } },
+  rowsNotNamingClassTeacher: { grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 },
 });
 const topic = (lines, name) => lines.find((entry) => entry.topic === name);
 const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
@@ -66,6 +71,7 @@ test('a district with everything in place: every line ready or noted, and the re
     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
     // Line 14 (the goal-setting build): typed goal words are off for every district as shipped, so it is noted.
     [14, 'typed goal words: deletion', 'noted'],
+    [19, 'roster rows not naming their class\'s teacher', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -466,6 +472,95 @@ test('12. grades in no class: counted, and NOT READY once requestDistrictFromAcc
   assert.deepEqual([line.status, line.why], [READINESS.NOTED, 'not counted']);
   uncounted.expect = { requestDistrictFromAccount: true };
   assert.equal(topic(readinessLines(uncounted), 'grades in no class').status, READINESS.NOT_READY);
+});
+
+test('19. roster rows not naming their class\'s teacher: the server\'s own comparison, this district\'s classes only, by reason; NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected', async (t) => {
+  const TOPIC = 'roster rows not naming their class\'s teacher';
+  await t.test('the count: as the server judges it, trimmed and lower-cased, by reason, this district\'s classes and those with none yet', () => {
+    const classes = [
+      { id: 'here', data: { district: 'district-a', teacherOfRecord: '  Teacher.One@Example.test ' } },
+      { id: 'unstamped', data: { teacherOfRecord: 'teacher.one@example.test' } },
+      { id: 'empty-district', data: { district: '', teacherOfRecord: 'teacher.one@example.test' } },
+      { id: 'no-teacher', data: { district: 'district-a' } },
+      { id: 'blank-teacher', data: { district: 'district-a', teacherOfRecord: '   ' } },
+      { id: 'elsewhere', data: { district: 'district-b', teacherOfRecord: 'teacher.two@example.test' } },
+      { id: 'unread', data: undefined },
+    ];
+    const students = [
+      { classId: 'here', assignedTeacherEmail: 'teacher.one@example.test' }, // agrees: the class's email is trimmed and lower-cased
+      { classId: 'here', assignedTeacherEmail: ' TEACHER.ONE@EXAMPLE.TEST' }, // agrees: so is the row's
+      { classId: 'here' }, // names no teacher
+      { classId: 'here', assignedTeacherEmail: '' }, // names no teacher
+      { classId: 'here', assignedTeacherEmail: 7 }, // not text: names no teacher
+      { classId: 'here', assignedTeacherEmail: 'teacher.two@example.test' }, // teachers differ
+      { classId: 'unstamped', assignedTeacherEmail: 'teacher.two@example.test' }, // a class with no district yet: counted, teachers differ
+      { classId: 'empty-district', assignedTeacherEmail: 'teacher.one@example.test' }, // agrees
+      { classId: 'no-teacher', assignedTeacherEmail: 'teacher.one@example.test' }, // class has no teacher of record
+      { classId: 'blank-teacher', assignedTeacherEmail: 'teacher.one@example.test' }, // class has no teacher of record
+      { classId: 'no-teacher' }, // both: counted once, as naming no teacher
+      { classId: 'unread', assignedTeacherEmail: 'teacher.one@example.test' }, // a class read with no fields: no teacher of record
+      { classId: 'elsewhere', assignedTeacherEmail: 'teacher.one@example.test' }, // another district's class: its report's
+      { classId: 'no-such-class', assignedTeacherEmail: 'teacher.one@example.test' }, // a class id naming no class: not judged
+      { assignedTeacherEmail: 'teacher.one@example.test' }, // in no class: line 12's
+      { classId: '   ' }, // in no class: line 12's
+    ];
+    assert.deepEqual(rowsNotNamingTheirClassTeacher(students, classes, 'district-a'),
+      { grades: 16, judged: 12, rows: 9, namesNoTeacher: 4, classHasNoTeacher: 3, teachersDiffer: 2 });
+    // The other district's report judges its own class, and the class with no district yet, and none of district-a's.
+    assert.deepEqual(rowsNotNamingTheirClassTeacher(students, classes, 'district-b'),
+      { grades: 16, judged: 4, rows: 3, namesNoTeacher: 0, classHasNoTeacher: 1, teachersDiffer: 2 });
+    assert.deepEqual(rowsNotNamingTheirClassTeacher([], classes, 'district-a'), { grades: 0, judged: 0, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 });
+    // Fixed: the row names its class's teacher, in any letters and spacing.
+    assert.deepEqual(rowsNotNamingTheirClassTeacher([{ classId: 'here', assignedTeacherEmail: 'Teacher.One@example.TEST  ' }], classes, 'district-a'),
+      { grades: 1, judged: 1, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 });
+  });
+  const standing = (counted, setup = () => {}) => {
+    const facts = READY_FACTS();
+    if (counted === undefined) delete facts.rowsNotNamingClassTeacher;
+    else facts.rowsNotNamingClassTeacher = counted;
+    setup(facts);
+    return { line: topic(readinessLines(facts), TOPIC), ready: readinessReport(facts).ready, text: readinessText(readinessReport(facts)) };
+  };
+  const off = (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: false, requestDistrictFromAccount: false }; };
+  await t.test('none: READY, whatever the switches', () => {
+    for (const setup of [off, (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: true, requestDistrictFromAccount: true }; facts.expect = { requestDistrictFromAccount: true }; }]) {
+      const { line, ready } = standing({ grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 }, setup);
+      assert.deepEqual([line.number, line.status, line.why], [19, READINESS.READY, 'every student record in a class of this district names its class\'s teacher of record, so a student\'s district can be taken from their class']);
+      assert.equal(ready, true);
+    }
+  });
+  const ONE = { grades: 20, judged: 20, rows: 1, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 1 };
+  const ONE_WHY = '1 student record in a class of this district does not name its class\'s teacher of record (1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, that student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s';
+  await t.test('above none, neither switch to go on: NOTED, with the counts by reason', () => {
+    const { line, ready } = standing(ONE, off);
+    assert.deepEqual([line.status, line.why], [READINESS.NOTED, ONE_WHY]);
+    assert.equal(ready, true);
+    assert.equal(standing({ grades: 20, judged: 20, rows: 6, namesNoTeacher: 3, classHasNoTeacher: 2, teachersDiffer: 1 }, off).line.why,
+      '6 student records in a class of this district do not name their class\'s teacher of record (3 name no teacher; 2 are in a class with no teacher of record; 1 names a teacher other than its class\'s): while issueDistrictClaim or requestDistrictFromAccount is on, each such student\'s sign-in is refused "unavailable". Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s');
+    assert.equal(standing({ grades: 20, judged: 20, rows: 1, namesNoTeacher: 0, classHasNoTeacher: 1, teachersDiffer: 0 }, off).line.why.split(': while')[0],
+      '1 student record in a class of this district does not name its class\'s teacher of record (1 is in a class with no teacher of record)');
+  });
+  await t.test('above none, either switch on in this checkout or expected: NOT READY, and the report not ready', () => {
+    for (const setup of [
+      (facts) => { off(facts); facts.switches.tenancy.issueDistrictClaim = true; },
+      (facts) => { off(facts); facts.switches.tenancy.requestDistrictFromAccount = true; },
+      (facts) => { off(facts); facts.expect = { issueDistrictClaim: true }; },
+      (facts) => { off(facts); facts.expect = { requestDistrictFromAccount: true }; },
+    ]) {
+      const { line, ready, text } = standing(ONE, setup);
+      assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, ONE_WHY]);
+      assert.equal(ready, false);
+      assert.ok(text.includes(`NOT READY 19. ${TOPIC}: ${ONE_WHY}\n`), text);
+    }
+    // Expected off is not "to go on": noted.
+    assert.equal(standing(ONE, (facts) => { off(facts); facts.expect = { issueDistrictClaim: false, requestDistrictFromAccount: false }; }).line.status, READINESS.NOTED);
+  });
+  await t.test('not counted (facts from an older report): noted, and NOT READY once either switch is to go on', () => {
+    assert.deepEqual([standing(undefined, off).line.status, standing(undefined, off).line.why], [READINESS.NOTED, 'not counted']);
+    const { line, ready } = standing(undefined, (facts) => { off(facts); facts.expect = { requestDistrictFromAccount: true }; });
+    assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, 'not counted']);
+    assert.equal(ready, false);
+  });
 });
 
 // Beside the lines, the record and line 6's counts as facts, for a tool that must not read the lines' words
