@@ -24,12 +24,13 @@ export const STUDENT_GOAL_WORDS_COLLECTION = 'studentGoalWords';
 export const STUDENT_GOAL_SCHEMA_VERSION = 1;
 
 /**
- * Whether a goal may be SET. False until combineStudentAccounts and resetPreproductionTestData handle the three goal
- * collections (slice S1b): a merge would otherwise leave goals and words under the retired id, which no later deletion
- * reaches, and a pre-production reset would not clear them. tests/platform/studentGoalsMergeReset.test.mjs holds this
- * equal to whether both do, so it can be true only once they do, and must be true once they do.
+ * Whether a goal may be SET. It was false until combineStudentAccounts and resetPreproductionTestData handled the three
+ * goal collections; slice S1b made them do so (a merge ends the retired account's running goals as switched and deletes
+ * its typed words in its own transaction; the reset clears all three), and turned this on. The studentGoals switch,
+ * off for every district, still guards every goal function. tests/platform/studentGoalsMergeReset.test.mjs holds this
+ * equal to whether both functions handle the collections.
  */
-export const GOAL_WRITES_UNLOCKED = false;
+export const GOAL_WRITES_UNLOCKED = true;
 
 const DAY = 24 * 60 * 60 * 1000;
 
