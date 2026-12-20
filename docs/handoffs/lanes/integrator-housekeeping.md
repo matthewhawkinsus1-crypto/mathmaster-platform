@@ -21,7 +21,8 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 | 3 PERF-DRIVER | done; its commit leads the two patch series below | `slice-patches/PERF-DRIVER.patch` |
 | 4 ANSWER-HISTORY-TEST-ISOLATION | done, final cut on e281c2f, 4 commits, tests only | `slice-patches/ANSWER-HISTORY-TEST-ISOLATION.patch` |
 | 5 WORKED-EXAMPLE-LAZY | done, recut on 0d98233 | `slice-patches/WORKED-EXAMPLE-LAZY.patch` |
-| 6 SOLVER-PARSE-MEMO | delivered again with the wider proof (a)–(f) and a sixth commit, a length cap on kept texts | `slice-patches/SOLVER-PARSE-MEMO.patch` |
+| 6 SOLVER-PARSE-MEMO | HELD by the integrator (changes a counter, no time); wider proof (a)–(f) and a sixth commit, a length cap, on the branch | `slice-patches/SOLVER-PARSE-MEMO.patch` |
+| 7 WHERE-THE-TIME-GOES (read-only) | done: `docs/plans/2026-12-20-step-algebra-next-where-the-time-goes.md`; fuzz on main e281c2f: 0 new findings | — |
 
 ## Patches
 
