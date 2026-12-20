@@ -9,6 +9,8 @@ Deliverable: `docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-des
 
 - B (same equations back to back): reproduced. Probes solverRaceVariety, solverRaceStructureRange, solverRaceSameStructureBackToBack; outputs saved beside the plan.
 
+- C (auto-submit): already on main (637ddeca). Found: issued inequality/absolute-value rounds still owe graph+interval or candidate checks after isolation; red proof tests/platform/laneSolverRaceRelationDoneWhenIsolated.test.mjs (3 red). Probes autoSubmitEdgeCases, solverRaceRelationCompletion.
+
 ## Next
 - C auto-submit audit, D systems classification, the page, mock-ups.
 

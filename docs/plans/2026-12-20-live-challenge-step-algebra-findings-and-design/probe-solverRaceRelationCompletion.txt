@@ -1,0 +1,9 @@
+┌─────────┬───────────────────┬───────────────────────────┬──────────────────────────────┬─────────────────────────────────────────────┐
+│ (index) │ equation          │ representationStagesAsked │ completeWithVariableIsolated │ stillOwed                                   │
+├─────────┼───────────────────┼───────────────────────────┼──────────────────────────────┼─────────────────────────────────────────────┤
+│ 0       │ '2*x+3 > 11'      │ 'graph+interval'          │ false                        │ 'Graph and interval notation'               │
+│ 1       │ '-3 < 2*x+1 <= 9' │ 'graph+interval'          │ false                        │ 'Graph and interval notation'               │
+│ 2       │ '|x-3| = 5'       │ 'graph+interval'          │ false                        │ 'Check candidates in the original equation' │
+│ 3       │ '|x| < 5'         │ 'graph+interval'          │ false                        │ 'Graph and interval notation'               │
+│ 4       │ '|x+1| > 3'       │ 'graph+interval'          │ false                        │ 'Graph and interval notation'               │
+└─────────┴───────────────────┴───────────────────────────┴──────────────────────────────┴─────────────────────────────────────────────┘
