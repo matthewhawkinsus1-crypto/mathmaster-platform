@@ -90,6 +90,31 @@ index 617776ee..a33e8cfb 100644
  });
  
  /**
+diff --git a/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs b/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
+index 32fa37f4..a082b56b 100644
+--- a/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
++++ b/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
+@@ -38,6 +38,7 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+ import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScoped.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -47,6 +48,12 @@ import { standInClaimNotRequired, standInOver } from '../../platform/helpers/cla
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R6 (scopeJobWalks on as shipped): the scheduled jobs run here walk records this file writes itself, with no
++// district on them (in production the server's writers and, since release R3, the browser stamp them). A scoped
++// walk finds no record without a district, so these cases, which measure their own subject and not the scope,
++// stand scopeJobWalks in as off, by name: release R6's undo, with every assertion as it was
++// (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured). Not undone, as above.
++standInJobWalksNotScoped();
+ 
+ const {
+   FieldPath, answerGoogle, db, fns, refusalOf, repo, shutdown, signedIn,
 diff --git a/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
 index eb84d80e..fcd5d50c 100644
 --- a/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
@@ -111,7 +136,7 @@ index eb84d80e..fcd5d50c 100644
    assert.deepEqual(await dump(), before);
  });
 diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
-index 61a846a4..e348ec80 100644
+index 61a846a4..551a2837 100644
 --- a/tests/integration/districtJobs/districtJobs.test.mjs
 +++ b/tests/integration/districtJobs/districtJobs.test.mjs
 @@ -46,7 +46,7 @@ import path from 'node:path';
@@ -186,7 +211,7 @@ index 61a846a4..e348ec80 100644
  });
  
  /*
-@@ -1020,7 +1044,44 @@ const stampEveryRecord = async () => {
+@@ -1020,7 +1044,45 @@ const stampEveryRecord = async () => {
    }
  };
  
@@ -206,9 +231,10 @@ index 61a846a4..e348ec80 100644
 + */
 +const withoutScope = (query) => query
 +  .replace(/ where district EQUAL "A"/g, '')
-+  .replace(/ select district$/, ' select (none)')
++  // A read that selected no field (only the ids) selects the district alone when scoped.
++  .replace(/ select district$/, ' select __name__')
 +  .replace(/( select [^ ]*?),district$/, '$1');
-+const getAllOf = (query) => /^getAll /.test(query);
++const getAllOf = (query) => query.startsWith('getAll ');
 +
 +test('as shipped (R6), one active district, every record stamped: every job\'s one pass changes exactly what it changes with the walks not scoped, and asks the same queries with its own district added', async () => {
 +  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.claimRequired, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, true, true], 'as shipped: stamping, R2, the claim and scopeJobWalks on');
@@ -235,7 +261,7 @@ index 61a846a4..e348ec80 100644
 +  console.log(`# jobs whose walk asked for its own district: ${scopedSomewhere.join(', ')}`);
  });
 diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
-index 42dd0c4b..72b78e8f 100644
+index 1bbf1811..0bfb2f75 100644
 --- a/tests/integration/districtReadiness/districtReadiness.test.mjs
 +++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
 @@ -133,10 +133,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
@@ -251,6 +277,66 @@ index 42dd0c4b..72b78e8f 100644
    for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
    assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
    assert.equal(lines['known to the server'].status, 'ready');
+diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+index 34b4b4d3..7e1f9bb7 100644
+--- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
++++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+@@ -248,7 +248,8 @@ const browserRead = async (firestore, docPath) => {
+  * laid over today's switches, every one off (null: today's), not over the checkout's: releases R1 and R2 ship
+  * four on.
+  */
+-const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
++// (scopeJobWalks, on as shipped since release R6, is one of them: off today.)
++const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, scopeJobWalks: false });
+ let restoreSwitches = () => {};
+ const switches = (set) => { restoreSwitches(); restoreSwitches = standInOver({ ...TODAY_SWITCHES, ...set }); };
+ 
+@@ -576,12 +577,15 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
+   };
+   const before = await everything();
+   // The report judges this checkout's switches (line 9 included), not the test hook. Since release R1 the checkout
+-  // stamps new records, so with two active districts and scopeJobWalks off, line 9 (the scheduled jobs) is not
+-  // ready, for A and for B, with exactly the switches' own rule's reasons (jobWalksReadiness). Every other line of
+-  // A's is ready or noted, as it was with stamping off in the checkout.
++  // stamps new records, so with two active districts line 9 (the scheduled jobs) is not ready, for A and for B,
++  // with exactly the switches' own rule's reasons (jobWalksReadiness). Since release R6 the checkout scopes the
++  // jobs' walks (scopeJobWalks on), so the rule no longer says that every pass walks every district's records
++  // (it did from R1 until R6: 'Stamping is on with 2 active districts, and scopeJobWalks is off: ...'); what is
++  // left is that the jobs do not list their districts from the records. Every other line of A's is ready or
++  // noted, as it was with stamping off in the checkout.
+   assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+-  const SCHEDULED_JOBS = ['scheduled jobs', 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records. '
+-    + '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
++  assert.equal(DISTRICT_TENANCY.scopeJobWalks, true);
++  const SCHEDULED_JOBS = ['scheduled jobs', '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
+   const forA = readiness(A);
+   assert.equal(forA.status, 1, forA.stderr);
+   assert.equal(forA.report.ready, false);
+diff --git a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
+index f1248973..27604262 100644
+--- a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
++++ b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
+@@ -59,6 +59,7 @@ import {
+   warmupStateAt,
+ } from '../../platform/helpers/warmupServerLifecycle.mjs';
+ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++import { standInJobWalksNotScoped } from '../../platform/helpers/jobWalksNotScoped.mjs';
+ 
+ // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+ // that names their district, so before R5 the server read them as the current district's. These cases measure
+@@ -67,6 +68,12 @@ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired
+ // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+ // after a top-level await.
+ standInClaimNotRequired();
++// R6 (scopeJobWalks on as shipped): the scheduled jobs run here walk records this file writes itself, with no
++// district on them (in production the server's writers and, since release R3, the browser stamp them). A scoped
++// walk finds no record without a district, so these cases, which measure their own subject and not the scope,
++// stand scopeJobWalks in as off, by name: release R6's undo, with every assertion as it was
++// (tests/platform/helpers/jobWalksNotScoped.mjs says where R6 as shipped is measured). Not undone, as above.
++standInJobWalksNotScoped();
+ 
+ const TEACHER = 'warmup.reopen.teacher@desotoisd.org';
+ const STUDENT = 'wreopen-student-a';
 diff --git a/tests/platform/classroomCheckpointScans.test.mjs b/tests/platform/classroomCheckpointScans.test.mjs
 index cc45b219..fa47c18f 100644
 --- a/tests/platform/classroomCheckpointScans.test.mjs

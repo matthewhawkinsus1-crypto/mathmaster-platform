@@ -6,7 +6,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 
 - **R5 (`claimRequired`) is STOPPED.** Turning it on shows a fault in code already on main: a student ID that is not on the roster gets a different answer at the PIN sign-in. The failing test and its red run are in `r5-fault/`. The lead has been told. The lane's brief says not to widen the patch, so the fix is not made here.
 - R5's work so far is kept in `r5-wip/` so it is not lost. It is **not a release patch**: it is on a local base, its last full gate is not complete, it has no operator's steps yet, and it will change once the fault is fixed. What has been run on it, with numbers, is the table in the lane file (`docs/handoffs/lanes/last-three-switches.md`, "What has been run, and what has not").
-- R6 and R7 are not started.
+- R6 (`scopeJobWalks`) and R7 (`knownDistrictsFromRecords`) are built on top of R5's work and kept the same way, in `r6-wip/` and `r7-wip/`. Neither is a release patch, for the same reasons. `refuseInactiveDistrict` is not turned on anywhere.
 
 The lane file `docs/handoffs/lanes/last-three-switches.md` says what was measured and why.
 
@@ -18,7 +18,8 @@ The lane file `docs/handoffs/lanes/last-three-switches.md` says what was measure
 | `r5-fault/` | The failing test for the fault, and its red run on main. It stands the switches in by name, so it fails on main as main is today. |
 | `local-test-base/` | The base R5's work is tested on. See below. |
 | `r5-wip/` | R5's work so far, as one diff against the local test base. |
-| `r6-wip/` | R6's work so far, as one diff on top of R5's work so far. Not a release patch either: no ledger record, no full gate yet. |
+| `r6-wip/` | R6's work so far, as one diff on top of R5's work so far. Not a release patch either. |
+| `r7-wip/` | R7's work so far, as one diff on top of R6's work so far. Not a release patch either. |
 | `SHA256SUMS` | sha256 of every patch file here. |
 
 ## The local test base, and why there is one
@@ -45,9 +46,17 @@ To rebuild the base and apply R5's work so far:
 git checkout -b local-test-base e281c2f33
 git am --committer-date-is-author-date slice-patches/local-test-base/*.patch
 git apply --index slice-patches/r5-wip/r5-on-local-test-base.patch
-git apply slice-patches/r6-wip/r6-on-r5-wip.patch    # only to look at R6's work so far
+git apply --index slice-patches/r6-wip/r6-on-r5-wip.patch    # only to look at R6's work so far
+git apply --index slice-patches/r7-wip/r7-on-r6-wip.patch    # only to look at R7's work so far
 ```
 
-Trees, so a rebuild can be checked (`git write-tree` after each step; commit ids will differ, trees must not): the base is `5b318742b1ad2c518b2bfe82627f74da00db5650`; the base with R5's work so far is `64d7f8ac102f22f28185400b9f132a8cfebf5088`; with R6's work so far on top (`git apply --index` the R6 file), `c07ba8ea60359e6de8cb83ea06bc6d68d93c0217`.
+Trees, so a rebuild can be checked (`git write-tree` after each step; commit ids will differ, trees must not). Each was rebuilt from these files and matched:
+
+| After | Tree |
+| --- | --- |
+| the base | `5b318742b1ad2c518b2bfe82627f74da00db5650` |
+| R5's work so far | `a132b1cfdc8c678c3245c118dbc1baed92a8bad3` |
+| R6's work so far | `502f33e37dfcc830a188a4a040587819ff85a41b` |
+| R7's work so far | `35c63a723d5c4778e599be6c5360e364c91ed3d8` |
 
 When the re-cut R1 to R4 exist, each patch here is to be restacked on them and gated again, in full.

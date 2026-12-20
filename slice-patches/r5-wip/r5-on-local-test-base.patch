@@ -1033,7 +1033,7 @@ index a183487e..61a846a4 100644
 +  await oneDistrictAsShipped(AS_SHIPPED, { prepare: stampEveryRecord });
  });
 diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
-index f0bb086e..42dd0c4b 100644
+index f0bb086e..1bbf1811 100644
 --- a/tests/integration/districtReadiness/districtReadiness.test.mjs
 +++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
 @@ -40,6 +40,15 @@ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtRe
@@ -1081,6 +1081,17 @@ index f0bb086e..42dd0c4b 100644
    assertNoPerson(text.stdout + text.stderr);
    assertNoPerson(JSON.stringify(report));
  
+@@ -146,8 +160,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   assert.equal(expected.status, 1);
+   const judged = byTopic(expected.report);
+   // Since release R2, issueDistrictClaim is on in this checkout: its line is met, and line 12 is not ready (above).
++  // Since release R5, claimRequired is on in this checkout: line 13 is not ready (above).
+   assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
+-    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class']);
++    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', 'first links: classes and class codes']);
+   assert.deepEqual([judged['switch issueDistrictClaim (this checkout)'].status, judged['switch issueDistrictClaim (this checkout)'].why], ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
+   // Expected off, it is not met: on in this checkout since release R2.
+   assert.match(run(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=false']).stdout, /^NOT READY 5\. switch issueDistrictClaim \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);
 diff --git a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs b/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
 index d44964d9..18b1c37a 100644
 --- a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
