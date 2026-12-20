@@ -107,6 +107,14 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
 - 5 emulator journeys exit 1 because the local runner's load guard refused step 4. This is the same guard as SV-0's refusals; see `refused-pass3-test-cycle-lifecycle.log`. `tests/integration/support/emulatorTransactions.mjs:80` loads `@google-cloud/firestore`, which the guard refuses. GitHub has no such guard. The 5 journeys are `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush` and `pass3-graph-the-line`.
 - The runner now runs each refused step directly, as `student-pass3-emulator-journeys.yml` writes it: `PLAYWRIGHT_MODULE=playwright node tests/browser/<script>.mjs`. This happens after the remaining CI jobs (`slice-patches/runner/wholerun.sh`).
 
+**15:10 UTC: the resumed run reached the 2-hour limit again and was resumed** (`summary.txt`).
+- All 25 planned jobs have now run. 19 exit 0 and 6 exit 1:
+  - the 5 journeys the guard refused;
+  - `pass3-secure-screens`.
+- In `pass3-secure-screens`, step 4 (`node tests/browser/secureExamNavigation.mjs`) failed 2 of 564 checks. Both are "chromebook/phone backtrackJourney ran to the end": `page.setViewportSize: Protocol error (Browser.setWindowBounds): To resize minimized/maximized/fullscreen window, restore it to normal state first.` (`pass3-secure-screens-failures.txt`).
+- **The same step on main `48dc73cc1`** (worktree `wt-main-848`, same Playwright 1.63) fails the same 2 checks with the same error, 562 passed, exit 1 (`main-48dc73cc1-secureExamNavigation.txt`). So it is not this lane's. It is likely the Playwright 1.63 browser here, where CI uses 1.55. Steps 3, 6 and 8 of that job passed.
+- The first direct journey, `testCycleRichToolQa`, exits 0 (232 s). The other 4 direct journeys and the 16 district steps are running.
+
 **`main` is now `e281c2f33` (#849, question bank content only).** `SV-1a-on-48dc73cc1.patch` applies there unchanged, to the tree `c7c742a24f3b5d70e1feb46ce1e43b5cfa966f4b`, and #849 shares no file with it.
 
 **SV-0 is delivered: `slice-patches/SV-0-delivery.md`.** All 16 direct steps exit 0. The driver ran once end to end at all four sizes, and both Grades flows finished at each. SV-1a's run on the re-cut started at about 05:50 UTC (`BASE=48dc73cc1 wholerun.sh wt-SV-1a-848`).

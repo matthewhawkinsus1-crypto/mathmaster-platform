@@ -1,0 +1,4 @@
+[15:11:30] FAIL chromebook backtrackJourney ran to the end page.setViewportSize: Protocol error (Browser.setWindowBounds): To resize minimized/maximized/fullscreen window, restore it to normal state first.
+[15:13:23] FAIL phone backtrackJourney ran to the end page.setViewportSize: Protocol error (Browser.setWindowBounds): To resize minimized/maximized/fullscreen window, restore it to normal state first.
+[15:14:26] 562 passed, 2 failed. Screenshots: /tmp/claude-0/shots-a1
+exit 1
