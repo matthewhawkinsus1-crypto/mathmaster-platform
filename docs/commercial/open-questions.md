@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 00:31 UTC on 2026-12-20. Builder board read at `4ff94e962`.
+Last refreshed: 00:34 UTC on 2026-12-20. Builder board read at `4ff94e962`.
 
 ## Waiting on you now
 
@@ -17,7 +17,7 @@ Last refreshed: 00:31 UTC on 2026-12-20. Builder board read at `4ff94e962`.
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q31 | **ACTION.** Open the ledger history filing as a pull request (578 entries of 36 merged pull requests filed into history; documents and one list of fingerprints; audit TAKE; rebuilt on `main` `870565b4e`, tree `98455f2349fd`). | **Yes.** No app code; it tidies the record and prevents a later conflict. |
+| Q40 | **ACTION.** Merge #847, the ledger history filing, when its checks are green (documents and one list of fingerprints; opened on your "Q31 yes"). | **Yes, when green.** |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 

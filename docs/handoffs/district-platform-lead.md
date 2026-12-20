@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 00:34 UTC on 2026-12-20: #847 (the ledger history filing) opened on the owner's "Q31 yes"
+
+**Nothing was merged, deployed or written to production.** `main` is `870565b4e`.
+
+- **#847:** `claude/pr-ledger-history`, head `f0e80f2f9`, tree `98455f2349fd` on `main` `870565b4e` (`LEDGER-HISTORY.patch` re-issued, sha256 `aaa1b99a…`). 578 entries of 36 merged pull requests to `docs/plans/switch-ledger/on-main/`, 131 emptied live record files removed, 36 hashes added. Audit TAKE; the lead's checks in the 00:25 section. The lead is subscribed. **Merge is asked by number (Q40), not given.** When `main` is next merged into this branch, the 16 files this branch already holds are byte for byte the same, so they do not conflict.
+
 ### State, 00:31 UTC on 2026-12-20: the owner accepted Q29, Q30 and Q32 to Q39; two lanes now build; Q31 is still to be asked by number
 
 **Nothing was opened, merged, deployed or written to production.** `main` is `870565b4e`.
