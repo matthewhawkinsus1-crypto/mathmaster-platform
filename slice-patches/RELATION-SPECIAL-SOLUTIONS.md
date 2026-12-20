@@ -40,3 +40,30 @@
 6. "All real numbers" for `2^x > 0` and `exp(x) > 0` is refused, before and after (the scan's far windows underflow 2^x to 0).
 
 Report (no change): after commit B an identity with a hole (x/x = 1) is unanswerable in the relation workspace (no "≠"; Simplify takes x/x to 1, then "All real numbers"). A Pre-Flight warning belongs in `src/platform/preflight/impossibleItemsPreflight.js`. No such item in today's content.
+
+---
+
+# The three-commit series (A, B and the audit's correction C)
+
+| Field | Value |
+| --- | --- |
+| Patch | `slice-patches/RELATION-SPECIAL-SOLUTIONS-3.patch` (`git format-patch`, 3 commits; `git am`). The two-commit `RELATION-SPECIAL-SOLUTIONS.patch` above is kept as audited. |
+| Base | main `48dc73cc1` with LATEX-EXPONENT applied first (as above). |
+| Trees | A `2337d4cb3723101a5984c0e8bd76b78846983e5d`, B `ab359bfdab4c89bcaa17633a877c760c36726c04` (both exactly as audited), **C `b00f7834fe7025fa84d72eaa05fa3f75858d564e`** |
+| Checked | `git am` of LATEX-EXPONENT then this patch onto 48dc73cc in a clean worktree gives all three trees. |
+| sha256 | `5f15f4121847a01e72780242d7d7ed89e1c666d09233ee072f25f379173323ed` |
+| Commit C | `stepAlgebraEquivalence.mjs` (GRADING), box d; test `tests/platform/relationRealOddRoots.test.mjs`; ledger record and notes section C. |
+
+## What ran for commit C
+
+- `relationRealOddRoots.test.mjs`: at B 2 pass / 1 fail (the odd-root identities refused); at C 3 / 0. Right in both forms: `(x^3)^(1/3) = x`, `x^(1/3) = cbrt(x)`, `(x^5)^(1/5) = x`; wrong: `x^(1/2) = sqrt(x)`, `(x^2)^(1/2) = x`, `(x^3)^(1/3) = |x|` (refused by VALUE on the negatives), `x^(-1/3) = 1/cbrt(x)`.
+- Mutations red: no rewrite; real root without its sign; real roots seen by the hole check only, not by the scan's values. Verdict-equivalent (cannot go red): rewriting even roots too (mathjs nthRoot throws on an even root of a negative: a hole either way).
+- B's 1,118-verdict family and the finite families: every verdict unchanged by C.
+- Against B: `fuzz:graders` identical (timings aside), `audit:grading-parity` identical (run time aside), 122 files / 1,061 relation tests identical.
+- Head: `npm run lint` exit 0, 0 errors; `npm run ledger:switches` passes; `npm run test:platform` 21,582 tests, 21,579 pass, 0 fail, 3 skipped, exit 0. First load: unchanged by C (grader code only; built for A+B: within baseline, teacherHome 801.6 KB). Not run: `test:rules`, `build:firebase`.
+
+## Stated limits and residuals (no change; also in the ledger notes)
+
+- A hole off the 0.025 grid or beyond ±50 is not seen: "All real numbers" still accepted for it.
+- The far scan refuses "All real numbers" for `(x^2+1)^6 > x^12`, `2^x > 0`, `exp(x) > 0`, and for two spellings of one root that round apart (`x^{\frac{2}{3}} = \sqrt[3]{x^{2}}`, `cbrt(x)^2 = cbrt(x^2)`). Pre-existing, one family (fixed tolerance 1e-8 at values near 1e8 and beyond).
+- Prompt-derived relation sources (`extractPromptRelationSource`) are not rewritten by `explicitRelationGivenProducts`: `x(x+2)` in a prompt stays a call of x. Listed in the Pre-Flight advisory proposal (lane status), which is NOT built.
