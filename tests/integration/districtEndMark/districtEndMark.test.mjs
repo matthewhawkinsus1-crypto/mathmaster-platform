@@ -6,7 +6,10 @@
 // script, as an operator types it: a dry run that writes nothing and prints a
 // plan fingerprint; every refusal before a write; the mark, which changes
 // status and endedAt on one record and nothing else anywhere; and the undo
-// from the mark's receipt, which puts the two fields back.
+// from the mark's receipt, which puts the two fields back. And audit four's F1:
+// with the rules' flag not enforced, the undo that would make LEAVING active
+// again beside STAYING is refused, nothing written; with the flag enforced it
+// undoes.
 //
 //   npm run test:district-end-mark:emulator
 //
@@ -45,6 +48,7 @@ const db = getFirestore(initializeApp({ projectId: PROJECT }, 'end-mark-emulator
 const LEAVING = 'end-mark-leaving';
 const STAYING = 'end-mark-staying';
 const ENDED_ON = '2026-10-30';
+const RULES_FLAG = 'platformFlags/districtTenancy';
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'district-end-mark-'));
 test.after(() => fs.rmSync(work, { recursive: true, force: true }));
@@ -82,6 +86,10 @@ let receiptFile;
 test.before(async () => {
   const response = await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
   assert.equal(response.status, 200);
+  // Two active districts, so the rules' flag enforced first: the writer makes a second active district only then
+  // (audit four's F1, scripts/lib/districtSecondActive.mjs). The mark never reads it; its undo does, when it would
+  // put a district back to active (the F1 test below takes the flag away).
+  await db.doc(RULES_FLAG).set({ enforced: true });
   for (const id of [LEAVING, STAYING]) {
     const profile = buildDistrictProfile(id, { name: `End Mark ${id}`, shortName: id, state: 'TX' });
     // A second district's record is written only with the current district complete (gap 8): this database holds
@@ -178,6 +186,32 @@ test('the undo: from the receipt, the two fields back as they were and nothing e
   const twice = script(undoArgs());
   assert.equal(twice.status, 1);
   assert.match(twice.stderr, /no longer what the mark made it/);
+});
+
+test('F1: with the rules\' flag not enforced, an undo that would make a second district active is refused, nothing written; the mark itself is not; with the flag enforced the undo works', async () => {
+  assert.deepEqual(await everything(), start, 'from where the undo left it');
+  const markOut = newDir('f1-mark');
+  const marked = script(markArgs(writes(fingerprintOf(script(markArgs())), markOut)));
+  assert.equal(marked.status, 0, `${marked.stdout}\n${marked.stderr}`);
+  const undoArgs = (extra = []) => ['--undo', '--receipt', path.join(markOut, END_MARK_RECEIPT_FILE), '--project', PROJECT, '--district', LEAVING, ...extra];
+  try {
+    for (const flag of [null, { enforced: false }]) {
+      if (flag === null) await db.doc(RULES_FLAG).delete(); // eslint-disable-line no-await-in-loop
+      else await db.doc(RULES_FLAG).set(flag); // eslint-disable-line no-await-in-loop
+      const before = await everything(); // eslint-disable-line no-await-in-loop
+      const out = newDir('f1-undo');
+      const refused = script(undoArgs(writes(fingerprintOf(script(undoArgs())), out)));
+      assert.equal(refused.status, 1, `${JSON.stringify(flag)}: ${refused.stdout}`);
+      assert.ok(refused.stderr.includes(`A second active district is refused while the rules do not keep districts apart: ${STAYING} already has an active record, and ${flag === null ? `${RULES_FLAG} does not exist` : `${RULES_FLAG}.enforced is false`}. The record of "${LEAVING}" is made active only once the rules' flag reads enforced`), refused.stderr);
+      assert.deepEqual(await everything(), before, 'nothing written'); // eslint-disable-line no-await-in-loop
+      assert.equal(fs.existsSync(path.join(out, END_MARK_RECEIPT_FILE)), false, 'refused before its receipt');
+    }
+  } finally {
+    await db.doc(RULES_FLAG).set({ enforced: true });
+  }
+  const undone = script(undoArgs(writes(fingerprintOf(script(undoArgs())), newDir('f1-undo-enforced'))));
+  assert.equal(undone.status, 0, `${undone.stdout}\n${undone.stderr}`);
+  assert.deepEqual(await everything(), start);
 });
 
 test('the receipt exists before the write: a failure after the commit says WRITTEN and the pending receipt still undoes it; a failure before it says not written (audit finding 7)', async () => {

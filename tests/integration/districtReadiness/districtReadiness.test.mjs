@@ -22,6 +22,8 @@
 //      a row in a class with the teacher in other letters and spacing agrees; a row in no class, or naming a class
 //      that is not there, is not this line's; another district's report does not count this district's rows; ready
 //      once each row is corrected, with nothing written by the report.
+//  10. line 20, one active district until the rules enforce (audit four's F1): a second active record with the
+//      rules' flag off is not ready (R2 on in this checkout), counts only; ready once the flag reads enforced.
 //
 //   npm run test:district-readiness:emulator
 //
@@ -36,13 +38,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtReadiness.mjs';
-import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
 
@@ -357,5 +359,40 @@ test('14. a district record that turns a student\'s own words on a goal on is NO
   } finally {
     await db.doc(recordPath).set(record.data());
     await db.doc(settingsPath).set(settings.data());
+  }
+});
+
+test('10. line 20, one active district until the rules enforce (audit four\'s F1): a second active record with the flag off is NOT READY (R2 on in this checkout), READY once the flag reads enforced; counts only, nothing written', async () => {
+  const LINE_20 = 'one active district until the rules enforce';
+  // As test 2 leaves it: one active record, the flag false. READY.
+  const flag = db.doc('platformFlags/districtTenancy');
+  const flagBefore = (await flag.get()).data();
+  const alone = byTopic(json(['--district', CURRENT, '--project', PROJECT]).report)[LINE_20];
+  assert.deepEqual([alone.number, alone.status, alone.why], [20, 'ready', '1 district record says active, and the rules\' flag does not read enforced: no second district exists to be reached']);
+  // A second active record already there (written past the record tools, which now refuse it: tests/integration/districtRecords).
+  const second = buildDistrictProfile('readiness-second-district', { name: 'Second', shortName: 'Second', state: 'TX' });
+  const writes = districtRecordWrites(second);
+  await seedEmulator(db, Object.fromEntries(writes.map((entry) => [entry.path, entry.data])), { project: PROJECT });
+  try {
+    const before = await everything();
+    assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'R2 on in this checkout');
+    const { status, report } = json(['--district', CURRENT, '--project', PROJECT]);
+    assert.equal(status, 1);
+    const twoWhy = '2 district records say active, and the rules\' flag does not read enforced (enforced is false): a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on';
+    assert.deepEqual([byTopic(report)[LINE_20].status, byTopic(report)[LINE_20].why], ['not ready', twoWhy]);
+    const text = run(['--district', CURRENT, '--project', PROJECT]);
+    assert.ok(text.stdout.includes(`NOT READY 20. ${LINE_20}: ${twoWhy}\n`), text.stdout);
+    // The second district's own report says the same (gathered here: the program's own list does not name it).
+    const ofSecond = readinessLines(await gatherReadiness({ db, auth, district: second.id, project: PROJECT })).find((entry) => entry.number === 20);
+    assert.deepEqual([ofSecond.status, ofSecond.why], ['not ready', twoWhy]);
+    assertNoPerson(text.stdout + JSON.stringify(report));
+    assert.deepEqual(await everything(), before, 'nothing was written');
+    // The flag enforced: READY.
+    await flag.set({ enforced: true });
+    const enforced = byTopic(json(['--district', CURRENT, '--project', PROJECT]).report)[LINE_20];
+    assert.deepEqual([enforced.status, enforced.why], ['ready', 'the rules\' flag reads enforced, so the rules keep the 2 active districts apart']);
+  } finally {
+    await flag.set(flagBefore);
+    for (const entry of [...writes].reverse()) await db.doc(entry.path).delete(); // eslint-disable-line no-await-in-loop
   }
 });

@@ -536,6 +536,19 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const complete = countAll();
   assert.equal(complete.status, 0, complete.stdout);
   assert.equal(complete.report.withoutDistrict, 0);
+  // Audit four's F1, closed where it starts: with A complete, B is still refused while the rules' flag
+  // (platformFlags/districtTenancy) is not enforced, since the browser rules let a teacher of A name B's class on a
+  // roster row until then (scripts/lib/districtSecondActive.mjs). Nothing is written.
+  assert.equal((await db.doc('platformFlags/districtTenancy').get()).exists, false);
+  const noFlag = writeB(['--completeness', complete.file]);
+  assert.equal(noFlag.status, 1, noFlag.stdout);
+  assert.match(noFlag.stderr, new RegExp(`A second active district is refused while the rules do not keep districts apart: ${A} already has an active record, and platformFlags/districtTenancy does not exist\\.`));
+  assert.equal((await db.doc(`districts/${B}`).get()).exists, false, 'B not written');
+  // The January order's step 6 before a second district: the rules' flag enforced, as the flag tool writes it
+  // (scripts/set-district-rules-flag.mjs; written directly here, since its readiness reports are not this step's).
+  // The rules this rehearsal loads are today's deployed file, which does not read the flag: no rule decision below
+  // changes. It stays on: the steps after this one measure a second district with the flag on, as January has it.
+  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
   // With A complete, counted in this project in the last 30 minutes: written, by the script, as the profile file says.
   const written = writeB(['--completeness', complete.file]);
   assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
@@ -544,7 +557,7 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
   const records = reader();
   assert.deepEqual(await records.listActiveDistrictIds(), [B, A].sort());
   assert.equal((await records.districtAllowsSignIn(B)).allowed, true);
-  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then written by the script (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
+  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then refused while the rules\' flag is not enforced (F1 closed), then written by the script with the flag enforced (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
 });
 
 test('3b. once B has a record, A\'s typed backfill is refused, naming the anchors mode (gap 16: with two districts the backfill runs from anchors); the claims tool still refuses', async () => {

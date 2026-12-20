@@ -77,6 +77,16 @@
  *                                  and a class of another district (that district's report). READY at none;
  *                                  otherwise NOT READY once issueDistrictClaim or requestDistrictFromAccount is
  *                                  to go on or is on, else NOTED. (Lines 14 to 18 are taken on other branches.)
+ *  20. one active district until   how many districts' records say active (lines 1 and 2), and the rules' flag
+ *      the rules enforce           (line 7): while platformFlags/districtTenancy is not `enforced: true`, the
+ *                                  browser rules let a teacher of one district create a roster row naming another
+ *                                  district's class and its teacher, and with issueDistrictClaim or
+ *                                  requestDistrictFromAccount on, that student's district is that class's
+ *                                  (audit four's F1). The record tools refuse a second active district while the
+ *                                  flag is off (scripts/lib/districtSecondActive.mjs); this line finds one already
+ *                                  there. READY at one active record or none, or with the flag enforced; otherwise
+ *                                  NOT READY once issueDistrictClaim or requestDistrictFromAccount is to go on or
+ *                                  is on, else NOTED. Counts only.
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -105,6 +115,7 @@ import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCar
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
+import { ACTIVE, RULES_FLAG_PATH } from './districtSecondActive.mjs';
 
 const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
 const districtRecords = functionsRequire('./lib/districtRecords.js');
@@ -120,7 +131,7 @@ export const browserCarriesDistrictInThisCheckout = () => BROWSER_CARRIES_DISTRI
 
 export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
 export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
-export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
+export { RULES_FLAG_PATH };
 
 /** The names `--expect` takes: every switch this checkout's code has, and the rules' flag. */
 export const EXPECTABLE_NAMES = Object.freeze([
@@ -532,6 +543,24 @@ export const readinessLines = (facts) => {
       : `${plural(taught.rows, 'student record')} in a class of this district ${taught.rows === 1 ? 'does' : 'do'} not name ${taught.rows === 1 ? 'its' : 'their'} class's teacher of record (${reasons.join('; ')}): `
         + `while issueDistrictClaim or requestDistrictFromAccount is on, ${taught.rows === 1 ? 'that student\'s' : 'each such student\'s'} sign-in is refused "unavailable". `
         + 'Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s'));
+  }
+
+  // 20. One active district until the rules enforce (audit four's F1). With the flag off, a teacher's browser can
+  // name another district's class and its teacher on a roster row, and with issueDistrictClaim or
+  // requestDistrictFromAccount on, the student is then in that district. Counts only: no person.
+  const activeRecords = [facts.record, ...facts.others].filter((entry) => entry?.found && entry.status === ACTIVE).length;
+  const rulesEnforced = facts.rulesFlag?.exists === true && facts.rulesFlag.enforced === true;
+  if (rulesEnforced) {
+    lines.push(line(20, 'one active district until the rules enforce', READINESS.READY, `the rules' flag reads enforced, so the rules keep the ${plural(activeRecords, 'active district')} apart`));
+  } else if (activeRecords <= 1) {
+    lines.push(line(20, 'one active district until the rules enforce', READINESS.READY, `${plural(activeRecords, 'district record')} ${activeRecords === 1 ? 'says' : 'say'} active, and the rules' flag does not read enforced: no second district exists to be reached`));
+  } else {
+    const claimSide = expect.issueDistrictClaim === true || expect.requestDistrictFromAccount === true
+      || facts.switches.tenancy?.issueDistrictClaim === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
+    lines.push(line(20, 'one active district until the rules enforce', claimSide ? READINESS.NOT_READY : READINESS.NOTED,
+      `${activeRecords} district records say active, and the rules' flag does not read enforced (${facts.rulesFlag?.exists ? `enforced is ${JSON.stringify(facts.rulesFlag.enforced ?? null)}` : 'it does not exist'}): `
+      + 'a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, '
+      + 'that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on'));
   }
   return lines;
 };

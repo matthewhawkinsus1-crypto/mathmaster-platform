@@ -27,6 +27,9 @@
 //      teachersOfStudent / teachersOfClass), this district's classes only (and those with no district yet), by
 //      reason; READY at none, NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected,
 //      else NOTED; counts only;
+//  20. one active district until the rules enforce: READY at one active record or none, or with the rules' flag
+//      enforced; more than one with the flag off is NOT READY once issueDistrictClaim or requestDistrictFromAccount
+//      is on or expected, else NOTED; counts only;
 //   the report is ready only when no line is NOT READY; the text ends saying which.
 
 import assert from 'node:assert/strict';
@@ -72,6 +75,8 @@ test('a district with everything in place: every line ready or noted, and the re
     // Line 14 (the goal-setting build): typed goal words are off for every district as shipped, so it is noted.
     [14, 'typed goal words: deletion', 'noted'],
     [19, 'roster rows not naming their class\'s teacher', 'ready'],
+    // Line 20 (audit four's F1): one active district, the flag absent: READY.
+    [20, 'one active district until the rules enforce', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -561,6 +566,63 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
     assert.deepEqual([line.status, line.why], [READINESS.NOT_READY, 'not counted']);
     assert.equal(ready, false);
   });
+});
+
+test('20. one active district until the rules enforce: more than one active record with the rules\' flag off is NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected; READY at one or none, or with the flag enforced', () => {
+  const TOPIC = 'one active district until the rules enforce';
+  const other = (id, status) => ({ id, found: true, status, problems: [] });
+  const off = (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: false, requestDistrictFromAccount: false }; };
+  const judged = (setup) => {
+    const facts = READY_FACTS();
+    setup(facts);
+    const report = readinessReport(facts);
+    return { line: topic(report.lines, TOPIC), ready: report.ready, text: readinessText(report) };
+  };
+  const TWO_WHY = '2 district records say active, and the rules\' flag does not read enforced (it does not exist): a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on';
+  // READY: one active (others not active, or none), or none at all.
+  for (const [why, setup, expected] of [
+    ['one active, no other', (facts) => { facts.switches.tenancy.issueDistrictClaim = true; }, '1 district record says active, and the rules\' flag does not read enforced: no second district exists to be reached'],
+    ['one active, others set up, suspended, ended or unreadable', (facts) => {
+      facts.switches.tenancy.issueDistrictClaim = true;
+      facts.others = [other('district-b', 'setup'), other('district-c', 'suspended'), other('district-d', 'ended'), { id: 'district-e', found: false }];
+    }, '1 district record says active, and the rules\' flag does not read enforced: no second district exists to be reached'],
+    ['none active', (facts) => { facts.switches.tenancy.issueDistrictClaim = true; facts.record = { found: false }; facts.others = [other('district-b', 'setup')]; },
+      '0 district records say active, and the rules\' flag does not read enforced: no second district exists to be reached'],
+  ]) {
+    const { line } = judged(setup);
+    assert.deepEqual([line.number, line.status, line.why], [20, READINESS.READY, expected], why);
+  }
+  // Two active, the flag enforced: READY, whatever the switches.
+  for (const tenancy of [{ issueDistrictClaim: true, requestDistrictFromAccount: true }, { issueDistrictClaim: false, requestDistrictFromAccount: false }]) {
+    const { line } = judged((facts) => { Object.assign(facts.switches.tenancy, tenancy); facts.others = [other('district-b', 'active')]; facts.rulesFlag = { exists: true, enforced: true }; });
+    assert.deepEqual([line.status, line.why], [READINESS.READY, 'the rules\' flag reads enforced, so the rules keep the 2 active districts apart']);
+  }
+  // Two active, the flag off (absent, false, or not exactly true), either switch on in this checkout or expected: NOT READY.
+  for (const setup of [
+    (facts) => { off(facts); facts.switches.tenancy.issueDistrictClaim = true; },
+    (facts) => { off(facts); facts.switches.tenancy.requestDistrictFromAccount = true; },
+    (facts) => { off(facts); facts.expect = { issueDistrictClaim: true }; },
+    (facts) => { off(facts); facts.expect = { requestDistrictFromAccount: true }; },
+  ]) {
+    const { line, ready, text } = judged((facts) => { setup(facts); facts.others = [other('district-b', 'active')]; });
+    assert.deepEqual([line.number, line.status, line.why], [20, READINESS.NOT_READY, TWO_WHY]);
+    assert.equal(ready, false);
+    assert.ok(text.includes(`NOT READY 20. ${TOPIC}: ${TWO_WHY}\n`), text);
+  }
+  for (const [flag, words] of [[{ exists: true, enforced: false }, 'enforced is false'], [{ exists: true, enforced: 'true' }, 'enforced is "true"'], [{ exists: true }, 'enforced is null']]) {
+    const { line } = judged((facts) => { facts.switches.tenancy.issueDistrictClaim = true; facts.others = [other('district-b', 'active'), other('district-c', 'active')]; facts.rulesFlag = flag; });
+    assert.equal(line.status, READINESS.NOT_READY, JSON.stringify(flag));
+    assert.ok(line.why.startsWith(`3 district records say active, and the rules' flag does not read enforced (${words}): `), line.why);
+  }
+  // Neither switch on nor expected on: NOTED, the same words; expected off is not "to go on".
+  for (const setup of [off, (facts) => { off(facts); facts.expect = { issueDistrictClaim: false, requestDistrictFromAccount: false }; }]) {
+    const { line, ready } = judged((facts) => { setup(facts); facts.others = [other('district-b', 'active')]; });
+    assert.deepEqual([line.status, line.why], [READINESS.NOTED, TWO_WHY]);
+    assert.equal(ready, true);
+  }
+  // Counts only: no person, and no district id but in a topic.
+  const { line } = judged((facts) => { facts.switches.tenancy.issueDistrictClaim = true; facts.others = [other('district-b', 'active')]; });
+  assert.doesNotMatch(line.why, /district-a|district-b|@/);
 });
 
 // Beside the lines, the record and line 6's counts as facts, for a tool that must not read the lines' words

@@ -75,8 +75,13 @@ test('the writer writes a second district\'s record only with a report proving t
   await assert.rejects(write(database(), { completeness: await reportOf(database(), { at: minutesBefore(45) }) }), /under 30 minutes old/);
   await assert.rejects(write(database(), { completeness: await reportOf(database(), { project: 'demo-elsewhere' }) }), /counted in the project "demo-elsewhere"/);
   await assert.rejects(write(database({ none: 1 }), { completeness: await reportOf(database({ none: 1 })) }), /Records without a district remain: presence \(1\)/);
+  // With A complete, B is written only with the rules' flag enforced (audit four's F1: no second active district while
+  // the rules do not keep districts apart; tests/platform/districtSecondActive.test.mjs holds the refusal).
   const db = database();
-  assert.equal((await write(db, { completeness: await reportOf(db) })).outcome, 'written');
+  const completeness = await reportOf(db);
+  await assert.rejects(write(db, { completeness }), /A second active district is refused while the rules do not keep districts apart/);
+  db.put('platformFlags/districtTenancy', { enforced: true });
+  assert.equal((await write(db, { completeness })).outcome, 'written');
   // The current district's own record, written again with no other district's there, needs no report: "unchanged".
   const alone = database();
   assert.equal((await writeDistrictRecord({ db: alone, profile: resolveDistrictProfile(), execute: true })).outcome, 'unchanged');

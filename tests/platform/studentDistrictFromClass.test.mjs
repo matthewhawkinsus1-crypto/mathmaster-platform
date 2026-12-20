@@ -38,7 +38,8 @@ import { createRequire } from 'node:module';
 
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
-import { DISTRICT_FIELD, DISTRICT_TENANCY, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const {
@@ -639,4 +640,58 @@ test('the wrapper, both R2 switches off: a throwing reader is never asked', asyn
     assert.equal(await probe({ auth: { uid: 'student:s', token: { role: 'student', studentId: 's' } }, data: {} }), HERE);
   } finally { restore(); restoreAnchors(); restoreAccounts(); }
   assert.deepEqual(asked, []);
+});
+
+// AUDIT FOUR'S FORGED ROW, WITHOUT A SECOND DISTRICT STOOD IN (the lead's ruling on F1, part 2). A teacher of here
+// creates a row naming district B's class AND B's own teacher, so the class trusts it (option (b)). The probe the
+// audit ran signed the student into B only because the test stood B in as a district the platform knows
+// (asShipped: standInDistrictProfilesForTest). As shipped, with knownDistrictsFromRecords off, the server knows only
+// the checked-in list, which is one district: the profile's (resolveDistrictProfile). A class naming any other is
+// refused as a record naming one is (accountDistrictId, through studentRecordFromClass), before any claim is set,
+// any token minted or anything written. Not one district other than the profile's is ever issued.
+const FORGED = Object.freeze({ klass: B, classTeacher: B_TEACHER, rowTeacher: B_TEACHER });
+
+test('audit four\'s forged row, as shipped and with NO district stood in: naming district B\'s class and B\'s teacher, the PIN sign-in, the linked Google sign-in and the Google link are refused "not assigned to a district", nothing written, no claims, never district B', async () => {
+  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'R2 ships the district claim on');
+  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'R2 ships the request\'s district from the account on');
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false, 'the server learns no district from records');
+  assert.deepEqual(programDistrictIds(), [HERE], 'the program\'s own list is one district, the profile\'s');
+  assert.equal(resolveDistrictProfile().id, HERE);
+  assert.notEqual(B, HERE);
+  // No district is stood in, and none is known from records: the switches in force are the shipped ones.
+  assert.deepEqual(districtTenancy(), DISTRICT_TENANCY);
+  for (const row of [undefined, B]) {
+    const where = `row ${row}`;
+    const pinDb = school({ ...FORGED, row });
+    const pinAuth = fakeAdminAuth();
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await refusal(pinSignIn(pinDb, pinAuth)), UNKNOWN_DISTRICT, `PIN sign-in, ${where}`);
+    assert.deepEqual(pinDb.writes, [], `PIN sign-in, ${where}: nothing is written`);
+    assert.equal(pinAuth.claims.size, 0, `PIN sign-in, ${where}: no claims`);
+    assert.equal(pinAuth.users.size, 0, `PIN sign-in, ${where}: no sign-in account made`);
+
+    const googleDb = linkedSchool({ ...FORGED, row });
+    const googleAuth = fakeAdminAuth();
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal(await refusal(resolveGoogle(googleDb, googleAuth)), UNKNOWN_DISTRICT, `linked Google sign-in, ${where}`);
+    assert.deepEqual(googleDb.writes, [], `linked Google sign-in, ${where}: nothing written`);
+    assert.equal(googleAuth.claims.size, 0, `linked Google sign-in, ${where}: no claims`);
+    assert.equal(googleAuth.users.size, 0, `linked Google sign-in, ${where}: no sign-in account made`);
+
+    const linkDb = school({ ...FORGED, row });
+    const linkAuth = fakeAdminAuth();
+    // eslint-disable-next-line no-await-in-loop
+    const linked = await refusal(link(linkDb, linkAuth));
+    // A row naming B itself is answered before as an id not on the roster (the audit's SI2b: a guess learns nothing of
+    // another district); a row naming none, by its class, as above. Either way, never linked.
+    if (row === B) assert.match(linked ?? '', NOT_ON_ROSTER, `Google link, ${where}`);
+    else assert.equal(linked, UNKNOWN_DISTRICT, `Google link, ${where}`);
+    assert.equal(linkAuth.claims.size, 0, `Google link, ${where}: no claims`);
+    assert.deepEqual(writesBut(linkDb, 'authThrottle'), [], `Google link, ${where}: nothing but the guess throttle is written`);
+  }
+  // The same forged row with B stood in (the audit's probe) IS signed into B: the refusal above is the known list's.
+  await asShipped(async () => {
+    const auth = fakeAdminAuth();
+    assert.deepEqual(tokenClaims(await pinSignIn(school(FORGED), auth)), claimsOf(B), 'the audit\'s probe, with B stood in');
+  });
 });
