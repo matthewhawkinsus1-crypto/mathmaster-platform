@@ -11,6 +11,8 @@
 
 - **Audit: A1 TAKE, C1 TAKE, B1 TAKE** (the integrator, 20 Dec). **B1 recut** on its rulings: no race opens on a fixed-answer item; Foundation divide with a whole-number right side; lowest terms throughout the solutions. The band-leaving fallback is written down for the owner. Two commits, `f064ea30` and `62f179a7`. The stack applies on main `e281c2f33`: trees A1 `9775b88d6`, C1 `ad8b9fb8b`, B1 `cd5a2a23d`. All gates pass there (see `slice-patches/README.md`). B1's patch sha256 is `c54b8363…633a`.
 
+- **B1 recut 2** (the audit's one change, 20 Dec): Foundation divide is drawn as x = d·k with d in 2..9 and k in ±2..9, never ±1. Commits `cec94067` and `5dfb2e43`. Stack on main `e281c2f33`: trees A1 `9775b88d6`, C1 `ad8b9fb8b`, B1 `242cd9d62`. All gates pass there. Patch sha256 `34a3952c…faefaa`.
+
 ## Next
 - Nothing owed. The slices wait for the owner through the integrator. The literal pool and per-class memory are a later slice, not started. The owner's L7 (leaving a thin band) is written down with three options.
 

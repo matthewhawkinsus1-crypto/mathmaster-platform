@@ -6,7 +6,7 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 SOLVER-RACE-LATEX | `SOLVER-RACE-LATEX.patch` | main `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `962615ddf0786ba767a844c032f79d4e498fb64f` | `ec3cc429b147e5dcc88c5927cc85de95d22524a2` | 3 | `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583` |
 | C1 SOLVER-RACE-DONE-AT-ISOLATION | `SOLVER-RACE-DONE-AT-ISOLATION.patch` | A1 (tree `ec3cc429b`) | branch commits `41f4ab03`, `33921b4b`, `0d414ee1` (`git am` writes new commit ids; the tree is the identity) | `190d12d3e43c503554d711e61b80620842599fd7` | 3 | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` |
-| B1 SOLVER-RACE-VARIETY (recut) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`, then the recut `f064ea30`, `62f179a7` | `cd5a2a23def1d458ba482facae5c40c51a7b4293` (on main `e281c2f33`) | 4 | `c54b8363d934d248460143a5066e895084f7ef7ac35a081218d7e0ab8246633a` |
+| B1 SOLVER-RACE-VARIETY (recut 2) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`; recut `f064ea30`, `62f179a7`; recut 2 `cec94067`, `5dfb2e43` | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` (on main `e281c2f33`) | 6 | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` |
 
 ## A1 SOLVER-RACE-LATEX
 
@@ -138,9 +138,9 @@ Apply on main `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` with `git am`, in order
 
 | After | Head (git am, this run) | Tree |
 | --- | --- | --- |
-| A1 | `8d18e4a52069` | `9775b88d67f69a2909af43796cc2117e78a03bd8` |
-| C1 | `a312a13cc35f` | `ad8b9fb8be7470adfe66675cea5bd05e3af7821b` |
-| B1 (recut) | `4d3b00df4d03` | `cd5a2a23def1d458ba482facae5c40c51a7b4293` |
+| A1 | `5473d8dc0474` | `9775b88d67f69a2909af43796cc2117e78a03bd8` |
+| C1 | `4104521f0bd1` | `ad8b9fb8be7470adfe66675cea5bd05e3af7821b` |
+| B1 (recut 2) | `c45799d7c2a5` | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` |
 
 **The recut** (the audit reads these two commits only: `f064ea30` code and tests, `62f179a7` ledger and notes):
 - **Openers.** No race opens on a "No solution" or "All real numbers" item while its band has another structure (was 50% of Advanced absolute-value inequality races); it still comes later, once.
@@ -159,5 +159,26 @@ Apply on main `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` with `git am`, in order
 | `npm run build:firebase` | exit 0 |
 | `npm run ledger:switches` | exit 0 |
 | `npm run test:platform` | 21,603 tests, 21,600 passed, 0 failed, 3 skipped (pre-existing) |
+| `npm run test:challenge-finish` | 665/665 |
+| `npm run test:live-challenge-launch:emulator` | 10/10 |
+
+## B1 recut 2 (the audit reads `cec94067` and `5dfb2e43` only)
+
+Foundation divide draws its divisor and quotient: d in 2..9, k in ±2..9, x = d·k, and the right side is k. The first recut dealt `x/d = ±1` in 60% of rounds; now ±1 is never dealt.
+- **Distinct equations:** 128 (first recut 42).
+- **Inside a race:** Foundation linear races are 10/10 and 20/20 distinct, with 0 exact repeats over 1,000 races; mixed Foundation is 20/20. No round leaves Foundation.
+- **The range of x.** |x| now reaches 81. No document states a Foundation cap; ±2..12 is only the generator's shared draw. Keeping within ±12 would take d in 2..6: 24 equations, never ±1, races still distinct (measured, not built).
+- **Proof.** The part-3 test pins "never ±1"; the first recut's draw put back turns it red.
+
+**What ran on tree `242cd9d62`** (a worktree of main `e281c2f33`, `git am` of the three patches, its own `npm ci` at the root and in `functions/`):
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| First-load budget | within baseline |
+| `npm run ledger:switches` | exit 0 |
+| `npm run test:platform` | 21,603 tests, 21,600 passed, 0 failed, 3 skipped (pre-existing) |
+| `npm run build:firebase` | exit 0 |
 | `npm run test:challenge-finish` | 665/665 |
 | `npm run test:live-challenge-launch:emulator` | 10/10 |
