@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 02:45 UTC on 2026-12-20 (clock read 02:21 at the opening): #848 opened on the owner's yes; Q42, Q43, Q46, Q48 accepted
+
+- The owner: "841 fix approved.  And accept recommendations". **#848** opened at 02:21 UTC, `claude/pr-fz841` at `3cfb33fb32eb`, tree `57a81ea10e59`, base `main` `0d9823305`. I am subscribed. Its body says "Closes #841", so the merge closes the issue. **Merge: Q50, his yes by number, when green.**
+- Accepted: Q42, Q43 (the free solver is not built yet), Q46 (the Solver Race lane's three slices stand; no badge), Q48 (goal setting is to be built switched off; a build lane is started, its rules slice comes to the owner by number).
+- Still his alone, open: Q44, Q47, Q49.
+
 ### State, 02:40 UTC on 2026-12-20: the goal-setting design is audited and revised; Q48 and Q49 asked
 
 - `claude/lane-goal-setting-design` at `088e6cd28`. Audit: TAKE AS A DESIGN WITH CHANGES (T-TESS quotations exact against the TEA PDF of 4/22/2024). The eight changes are made by the lane's account; **the revision was not re-read by the audit**: the worked-example plan reads "before my next question" and is counted on assignments only; the ladder uses `MASTERY_STATUS` words; a batched teacher reply (4 clicks in the pictured week); typed words in their own record `studentGoalWords/{goalId}` with a Firestore TTL (the platform's first; an operator step) and deleted in every write that ends or lists a goal; the Path leaning toward a goal removed from every release; no call when the district has the feature off; bounded reads; the WWC sentence cited to the guide's page 19.
