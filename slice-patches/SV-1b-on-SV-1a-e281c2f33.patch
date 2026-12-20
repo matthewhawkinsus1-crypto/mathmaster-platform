@@ -1,6 +1,6 @@
-From fb117be65aedaf031a20f460a2fb6114e7b966bf Mon Sep 17 00:00:00 2001
+From f26fb39f978f7faa0f7d548d62bfa3d4f598ced2 Mon Sep 17 00:00:00 2001
 From: MathMaster student view lane <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 18:54:30 +0000
+Date: Sun, 20 Dec 2026 19:18:45 +0000
 Subject: [PATCH] Student view slice 1b: the frame's first part, behind
  NEW_STUDENT_VIEW (off)
 
@@ -15,12 +15,12 @@ on for any student before slice 1c.
 Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
- .../switch-ledger/notes/student-view-build.md |  35 +++
+ .../switch-ledger/notes/student-view-build.md |  47 +++
  docs/plans/switch-ledger/src/App.jsx.json     |   3 +
  .../student/next/StudentFrameChrome.js.json   |   2 +-
  .../student/next/StudentFrameParts.jsx.json   |   3 +
  .../app/student/next/studentFrameSlot.js.json |   2 +-
- .../app/student/studentShellViews.jsx.json    |   4 +-
+ .../app/student/studentShellViews.jsx.json    |   6 +-
  .../student/next/studentNext.css.json         |   3 +
  .../nextView/studentFrameLayout.js.json       |   3 +
  .../nextView/studentFrameLevel.js.json        |   3 +
@@ -28,22 +28,22 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
  .../nextView/studentFrameSupport.js.json      |   3 +
  src/App.jsx                                   |   4 +
  src/app/student/next/StudentFrameChrome.js    | 108 ++++++-
- src/app/student/next/StudentFrameParts.jsx    | 199 +++++++++++++
+ src/app/student/next/StudentFrameParts.jsx    | 200 +++++++++++++
  src/app/student/next/studentFrameSlot.js      |  10 +-
- src/app/student/studentShellViews.jsx         |  20 +-
- src/components/student/next/studentNext.css   | 156 ++++++++++
+ src/app/student/studentShellViews.jsx         |  21 +-
+ src/components/student/next/studentNext.css   | 157 ++++++++++
  .../student/nextView/studentFrameLayout.js    |  76 +++++
  .../student/nextView/studentFrameLevel.js     |  49 ++++
  .../student/nextView/studentFramePlaces.js    |  93 ++++++
  .../student/nextView/studentFrameSupport.js   |  54 ++++
  .../platform/forcedColorsStylesheet.test.mjs  |   1 +
  tests/platform/newStudentViewFold.test.mjs    |  55 +++-
- .../newStudentViewFrameModels.test.mjs        | 193 +++++++++++++
+ .../newStudentViewFrameModels.test.mjs        | 202 +++++++++++++
  .../newStudentViewFrameParts.test.mjs         | 147 ++++++++++
  .../newStudentViewFrameRoutes.test.mjs        | 267 ++++++++++++++++++
- .../newStudentViewFrameStyles.test.mjs        |  69 +++++
+ .../newStudentViewFrameStyles.test.mjs        |  79 ++++++
  tests/platform/studentFrameSlot.test.mjs      |  14 +-
- 29 files changed, 1556 insertions(+), 25 deletions(-)
+ 29 files changed, 1591 insertions(+), 26 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
@@ -76,10 +76,10 @@ index cc4b5a5a..787eac0c 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
-index 6e62b175..b5ea9d34 100644
+index 6e62b175..b5acfc0d 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
 +++ b/docs/plans/switch-ledger/notes/student-view-build.md
-@@ -45,3 +45,38 @@ module with side effects of its own (`clientDiagnostics.js`: App gained an
+@@ -45,3 +45,50 @@ module with side effects of its own (`clientDiagnostics.js`: App gained an
  `import "./clientDiagnostics-…js"`); and an unfolded `import()` of it (the
  JavaScript was identical, but the manifest listed it among App's dynamic
  imports).
@@ -118,6 +118,18 @@ index 6e62b175..b5ea9d34 100644
 +- **`studentFrameSlot.js`**, **`StudentFrameChrome.js`**,
 +  **`StudentFrameParts.jsx`**, **`studentNext.css`**: changed in 1b; each is
 +  still reached only through the folds above, and off none is emitted.
++- **`studentShellViews.jsx`'s second import**, `studentPathFor` from
++  `../routes/appUrl.js`: read only inside the folded return, as
++  `frame.pathFor`. Off, the build drops it (`diff -r` of two exact builds).
++  It is there so that the frame's own files import nothing from `appUrl.js`:
++  when the chrome's parts imported it, the build split `appUrl` into a file
++  of its own and named it in the entry's preload list, so with the switch on
++  every page's first load grew, sign-in's included
++  (`newStudentViewFrameModels.test.mjs` holds it). With the switch on, the
++  sign-in page is still 173 gzip bytes larger: 1a's boundary fetches
++  `clientDiagnostics.js` by `import()`, which makes the build add that
++  module's namespace object. The integrator lead kept that cost (19:04 UTC),
++  because the device record of a chrome that fails to download depends on it.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
 new file mode 100644
 index 00000000..1351e181
@@ -128,22 +140,22 @@ index 00000000..1351e181
 +{"key":"81f80fda11c07b95","at":"+3926,4","box":"b","what":"The new student view's one statement in App (slice 1b, the lead's ruling A with V2): `if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin }`, straight after createStudentShellViews. NEW_STUDENT_VIEW is false: the build drops the statement whole, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-index 9c62cab2..4c677a1c 100644
+index 9c62cab2..6b3e4f44 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"2e334199be16b6bf","at":"+1,21 (added)","box":"b","what":"New later file, fetched only by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on: off, it is not emitted (two exact builds, diff -r: identical). tests/platform/studentFrameSlot.test.mjs"}
-+{"key":"6970af86d444e822","at":"+1,115 (added)","box":"b","what":"The chrome draws the frame from the shell's `frame` (slice 1b). A later file fetched only by the slot's folded lazy(); off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs"}
++{"key":"9d95ded86615f85b","at":"+1,115 (added)","box":"b","what":"The chrome draws the frame from the shell's `frame` (slice 1b). A later file fetched only by the slot's folded lazy(); off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
 new file mode 100644
-index 00000000..b927477d
+index 00000000..909da3de
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4ae2722ce8c87210","at":"+1,199 (added)","box":"b","what":"The frame's drawn parts (slice 1b). A later file imported only by StudentFrameChrome.js; off, it is not emitted. tests/platform/newStudentViewFrameParts.test.mjs"}
++{"key":"1249973724b661fa","at":"+1,200 (added)","box":"b","what":"The frame's drawn parts (slice 1b). A later file imported only by StudentFrameChrome.js; off, it is not emitted. tests/platform/newStudentViewFrameParts.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
 index b6f5ac97..9d49572a 100644
@@ -155,25 +167,26 @@ index b6f5ac97..9d49572a 100644
 +{"key":"890eaff36af46124","at":"+1,98 (added)","box":"b","what":"The slot hands the chrome the shell's `frame` (slice 1b). The slot is reached only through the shell's folded return; off, the build drops it (two exact builds, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
-index 894a82da..39ca9c40 100644
+index 894a82da..2dba36b3 100644
 --- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 @@ -1,5 +1,5 @@
  [
- {"key":"149d65664a8e50ce","at":"+29","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
+-{"key":"149d65664a8e50ce","at":"+29","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
 -{"key":"52324e4d093aa443","at":"+380,3","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
 -{"key":"87856c8981506c37","at":"+321","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"}
++{"key":"46dc762db9f2fe9a","at":"+29,2","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs Slice 1b adds beside it `import { studentPathFor } from '../routes/appUrl.js'`, read only inside the fold (frame.pathFor), so the chrome imports nothing from appUrl; off, the build drops it (diff -r)."},
 +{"key":"87856c8981506c37","at":"+321","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
-+{"key":"e6c9aa81e1787c62","at":"+380,19","box":"b","what":"The new student view's fold with its one prop (slice 1b): `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot frame={{…}}>{today}</StudentFrameSlot> : today`, the frame built inside the consequent. NEW_STUDENT_VIEW is false: the build folds the expression to `today`, the frame object with it, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"}
++{"key":"e000b1514307a932","at":"+381,19","box":"b","what":"The new student view's fold with its one prop (slice 1b): `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot frame={{…}}>{today}</StudentFrameSlot> : today`, the frame built inside the consequent. NEW_STUDENT_VIEW is false: the build folds the expression to `today`, the frame object with it, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 new file mode 100644
-index 00000000..ba7a9a0e
+index 00000000..cd673c38
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c59f71586e0d1dd8","at":"+1,156 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn. tests/platform/newStudentViewFrameStyles.test.mjs"}
++{"key":"19393b2bd79f1998","at":"+1,157 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn. tests/platform/newStudentViewFrameStyles.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json
 new file mode 100644
@@ -227,7 +240,7 @@ index 310d092c..990036f0 100644
      user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
      activeClassroomSectionKey, setActiveClassroomSectionKey, setActiveView, setTeacherTab, liveTeachingSession,
 diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
-index 45adb17e..f70011ed 100644
+index 45adb17e..f739613f 100644
 --- a/src/app/student/next/StudentFrameChrome.js
 +++ b/src/app/student/next/StudentFrameChrome.js
 @@ -2,20 +2,114 @@
@@ -332,7 +345,7 @@ index 45adb17e..f70011ed 100644
 +  };
 +  const supportClass = view.support.classNames.join(' ');
 +  const places = (variant) => h(StudentFramePlaces, {
-+    variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass,
++    variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass, pathFor: frame.pathFor,
 +  });
 +
 +  return h(
@@ -354,10 +367,10 @@ index 45adb17e..f70011ed 100644
  }
 diff --git a/src/app/student/next/StudentFrameParts.jsx b/src/app/student/next/StudentFrameParts.jsx
 new file mode 100644
-index 00000000..e46110b5
+index 00000000..68b74bd0
 --- /dev/null
 +++ b/src/app/student/next/StudentFrameParts.jsx
-@@ -0,0 +1,199 @@
+@@ -0,0 +1,200 @@
 +/*
 + * THE NEW STUDENT VIEW'S FRAME, PART ONE: the rail, the bottom bar, the Up
 + * place, the breadcrumb and the account button (the build's slice 1b;
@@ -381,7 +394,6 @@ index 00000000..e46110b5
 + */
 +import { useEffect, useRef, useState } from 'react';
 +import Dialog from '../../../ui/Dialog.jsx';
-+import { studentPathFor } from '../../routes/appUrl.js';
 +import { STUDENT_DESTINATION_DASHBOARD_MODE } from '../../../platform/student/navigationModel.js';
 +import { LOGOUT_RISK_MESSAGE } from '../../../platform/student/logoutGuard.js';
 +import { STUDENT_FRAME_PLACES, STUDENT_PHONE_BAR_PLACES } from '../../../platform/student/nextView/studentFramePlaces.js';
@@ -408,14 +420,16 @@ index 00000000..e46110b5
 +// A press with a modifier, or not the main button, opens the address elsewhere, as the browser would.
 +const opensElsewhere = (event) => event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 +
-+const placeHref = (id) => studentPathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[id] });
++// `pathFor` is appUrl.js's studentPathFor, handed over by the shell's fold (frame.pathFor): imported here, it made the
++// build split appUrl into a file of its own and name it in the entry's preload list, on every page, sign-in included.
++const placeHref = (pathFor, id) => (pathFor ? pathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[id] }) : undefined);
 +
 +/**
 + * The places: the rail on a laptop or tablet, the bottom bar on a phone.
 + * `counts` is the badge per place (Assignments: late or missing); an
 + * accommodation that declutters draws none (studentFrameSupport.js).
 + */
-+export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '' }) {
++export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '', pathFor = null }) {
 +  const places = variant === 'bar' ? STUDENT_FRAME_PLACES.filter((place) => STUDENT_PHONE_BAR_PLACES.includes(place.id)) : STUDENT_FRAME_PLACES;
 +  return (
 +    <nav aria-label="Student places" className={[variant === 'bar' ? 'sv-bar' : 'sv-rail', className].filter(Boolean).join(' ')} data-student-frame-places={variant}>
@@ -426,7 +440,7 @@ index 00000000..e46110b5
 +        return (
 +          <a
 +            key={place.id}
-+            href={placeHref(place.id)}
++            href={placeHref(pathFor, place.id)}
 +            className="sv-place"
 +            data-place={place.id}
 +            aria-current={active ? 'page' : undefined}
@@ -582,10 +596,18 @@ index 2e2a8c74..ab64c41c 100644
    );
  }
 diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
-index 91ef8642..133799ab 100644
+index 91ef8642..b110c4de 100644
 --- a/src/app/student/studentShellViews.jsx
 +++ b/src/app/student/studentShellViews.jsx
-@@ -378,8 +378,24 @@ export function createStudentShellViews(
+@@ -27,6 +27,7 @@ import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../compone
+ import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
+ import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
+ import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
++import { studentPathFor } from '../routes/appUrl.js';
+ 
+ export function createStudentShellViews(
+   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
+@@ -378,8 +379,24 @@ export function createStudentShellViews(
      </div>
      );
      // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): off,
@@ -598,7 +620,7 @@ index 91ef8642..133799ab 100644
 +    return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (
 +      <StudentFrameSlot
 +        frame={{
-+          routes: renderStudentIdentityShell.routes,
++          routes: renderStudentIdentityShell.routes, pathFor: studentPathFor,
 +          activeView,
 +          secureExam: secureExamActive,
 +          support: getStudentSupportPresentation(user?.profile),
@@ -614,10 +636,10 @@ index 91ef8642..133799ab 100644
    // A student screen with no main landmark of its own (NAV-15).
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
 new file mode 100644
-index 00000000..f5569cf4
+index 00000000..07f4611a
 --- /dev/null
 +++ b/src/components/student/next/studentNext.css
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,157 @@
 +/*
 + * THE NEW STUDENT VIEW'S FRAME (docs/plans/2026-12-14-student-view-design.md;
 + * the design check, sections 2 and 5; the build's slice 1b).
@@ -663,7 +685,8 @@ index 00000000..f5569cf4
 +
 +/* ------------------------------------------------------------ Icons (drawn, not emoji) */
 +.sv-icon { width: 22px; height: 22px; flex: 0 0 auto; }
-+@media (forced-colors: active) { .sv-icon { color: CanvasText; } }
++/* No colour of its own under forced colours: an icon is drawn in currentColor, so it takes its words' forced colour
++   (HighlightText in the current place, src/theme/forcedColors.css; LinkText or ButtonText elsewhere). */
 +
 +/* ------------------------------------------------------------ Rail (laptop, Chromebook, tablet) */
 +.sv-rail {
@@ -1083,7 +1106,7 @@ index 82a84016..4ac9bbb6 100644
  
  test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {
 diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
-index 2489eb5f..502427a4 100644
+index 2489eb5f..04f786ec 100644
 --- a/tests/platform/newStudentViewFold.test.mjs
 +++ b/tests/platform/newStudentViewFold.test.mjs
 @@ -1,5 +1,6 @@
@@ -1120,7 +1143,7 @@ index 2489eb5f..502427a4 100644
  const SLOT = 'src/app/student/next/studentFrameSlot.js';
 +const APP = 'src/App.jsx';
 +const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (<StudentFrameSlot frame={{ '
-+  + 'routes: renderStudentIdentityShell.routes, activeView, secureExam: secureExamActive, '
++  + 'routes: renderStudentIdentityShell.routes, pathFor: studentPathFor, activeView, secureExam: secureExamActive, '
 +  + 'support: getStudentSupportPresentation(user?.profile), saveStatus: studentSaveStatusNow(), lateOrMissing: studentLateOrMissingNow(), '
 +  + '}} > {today} </StudentFrameSlot>) : today;';
 +const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
@@ -1176,10 +1199,10 @@ index 2489eb5f..502427a4 100644
  test('nothing else in the shell\'s file reaches the new view', () => {
 diff --git a/tests/platform/newStudentViewFrameModels.test.mjs b/tests/platform/newStudentViewFrameModels.test.mjs
 new file mode 100644
-index 00000000..8c879687
+index 00000000..7c8fd5b2
 --- /dev/null
 +++ b/tests/platform/newStudentViewFrameModels.test.mjs
-@@ -0,0 +1,193 @@
+@@ -0,0 +1,202 @@
 +// THE NEW STUDENT VIEW'S FRAME, ITS PURE PARTS (the student view build, slice
 +// 1b: docs/plans/2026-12-19-student-view-build-design-check.md, sections 5
 +// and 8): the places and the one Up place, the layout and its em widths, and
@@ -1373,9 +1396,18 @@ index 00000000..8c879687
 +  assert.equal(studentFramePlaceFor(level, { origin }).id, LEVEL.HOME);
 +  assert.equal(studentUpPlace(level, { origin }).level, LEVEL.HOME);
 +});
++
++test('the frame\'s own files import nothing from appUrl.js: the shell hands studentPathFor over (frame.pathFor)', () => {
++  // Imported by the chrome's parts, appUrl was split into a file of its own, named in the entry's preload list: with the
++  // switch on, every page's first load grew, sign-in's included (SV-1b, the integrator lead's question).
++  const own = ['src/app/student/next/StudentFrameChrome.js', 'src/app/student/next/StudentFrameParts.jsx', 'src/app/student/next/studentFrameSlot.js',
++    'src/platform/student/nextView/studentFramePlaces.js', 'src/platform/student/nextView/studentFrameLayout.js',
++    'src/platform/student/nextView/studentFrameSupport.js', 'src/platform/student/nextView/studentFrameLevel.js'];
++  for (const file of own) assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /routes\/appUrl/, file);
++});
 diff --git a/tests/platform/newStudentViewFrameParts.test.mjs b/tests/platform/newStudentViewFrameParts.test.mjs
 new file mode 100644
-index 00000000..ab224f85
+index 00000000..cdd41616
 --- /dev/null
 +++ b/tests/platform/newStudentViewFrameParts.test.mjs
 @@ -0,0 +1,147 @@
@@ -1437,7 +1469,7 @@ index 00000000..ab224f85
 +test('the rail draws the six places as links, marks the current one, and opens a place by its destination', async () => {
 +  await withParts(async ({ React, parts, draw, press, container }) => {
 +    const opened = [];
-+    await draw(React.createElement(parts.StudentFramePlaces, { current: LEVEL.GRADES, counts: { [LEVEL.ASSIGNMENTS]: 2 }, onOpen: (id) => opened.push(id) }));
++    await draw(React.createElement(parts.StudentFramePlaces, { current: LEVEL.GRADES, counts: { [LEVEL.ASSIGNMENTS]: 2 }, onOpen: (id) => opened.push(id), pathFor: studentPathFor }));
 +    const nav = container.querySelector('nav');
 +    assert.equal(nav.getAttribute('aria-label'), 'Student places');
 +    const links = container.querySelectorAll('a');
@@ -1801,10 +1833,10 @@ index 00000000..42329640
 +});
 diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
 new file mode 100644
-index 00000000..554d2ab8
+index 00000000..b958d190
 --- /dev/null
 +++ b/tests/platform/newStudentViewFrameStyles.test.mjs
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,79 @@
 +// THE NEW STUDENT VIEW'S STYLESHEET (the student view build, slice 1b:
 +// src/components/student/next/studentNext.css). Nothing here lays a page out,
 +// so the sheet is held by its rules (helpers/cssRules.mjs):
@@ -1872,6 +1904,16 @@ index 00000000..554d2ab8
 +  for (const rule of topRules) {
 +    const position = rule.declarations.position?.value;
 +    assert.ok(!position || !/sticky|fixed/.test(position), `${rule.selectors.join(', ')}: position ${position}`);
++  }
++});
++
++test('an icon has no colour of its own: it takes its words\' colour, so under forced colours the current place\'s icon is HighlightText', () => {
++  // src/theme/forcedColors.css paints a current place Highlight with HighlightText words and lets an <svg> inherit;
++  // a colour on .sv-icon (it was CanvasText) drew the current place's icon at 1.1:1 to 1.5:1 (SV-1b's forced-colours check).
++  const iconRules = rules.filter((rule) => rule.selectors.some((selector) => /\.sv-icon\b(?![-_])/.test(selector)));
++  assert.ok(iconRules.length > 0);
++  for (const rule of iconRules) {
++    for (const name of ['color', 'stroke', 'fill', 'forced-color-adjust']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')} ${rule.atRules.join(' ')}: ${name}`);
 +  }
 +});
 diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs

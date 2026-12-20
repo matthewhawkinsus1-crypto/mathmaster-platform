@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 19:30 UTC)
+## Where it stands (20 December, 19:25 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -51,7 +51,10 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - The `NOT_A_DRAWING` entry exempts only `StudentFrameParts.jsx`'s `<svg className="sv-icon">`. A forced-colours check in Chromium found the current place's icon at 1.1:1 to 1.53:1, caused by the frame's `.sv-icon { color: CanvasText }`. The rule was removed (`545d8dda`); every icon is now 13.8:1 to 21:1. Pictures are in `slice-patches/pictures/SV-1b/forced-colours/`. A new styles test 6 holds it.
   - Sign-in +189 with the switch on had two causes. (b) The parts imported `appUrl`; now the fold hands over `studentPathFor` as `frame.pathFor`, models test 14 holds it, and no path gains a file. (a) 173 bytes are the `clientDiagnostics` namespace from 1a's `import()`. Zero is possible via a two-line wrapper module, at the cost of the device record of a chrome that fails to download. **Waiting on the lead's call on (a).**
   - Switch on now: signIn +174, studentHome +1,190, teacherHome +1,212; budget within baseline; off build identical by `diff -r`.
-- **Now:** the lead's ruling on (a); then re-cut the patch, run `test:platform` on the final head (the resumed run's worktree is at `e66d9a1e`, before these fixes; its browser jobs stand because the off build is identical), fill the delivery's run results and NOT RUN LOCALLY list, push, send.
+- **The lead's ruling (19:04, 19:12 UTC):** take (b), not (a). 1a's device record of a chrome that fails to download is kept; the delivery states the +173 bytes on sign-in, with its cause, beside studentHome +1,190 and teacherHome +1,212. It is also in the ledger notes.
+- **The patch, re-cut:** 29 files, sha256 `70fae28d…`, tree `1fe90d3a…` after `git am` on `07e81fff`. Every file matches the branch at `1c6d6e4d`. The off build of that tree is `e281c2f33`'s by `diff -r`.
+- **The whole run** was stopped at 19:20 UTC during a `test:platform` on the stale `e66d9a1e`. It was resumed on the run worktree's `e81f0956` (the branch's source at `1c6d6e4d`), with the off build identical (781 files).
+- **Now:** wait for the run (`slice-patches/runner/wholerun.sh wt-SV-1b-849`; resumable; kill leftover vite and emulator processes first). Then fill the delivery's run results and NOT RUN LOCALLY list (41 jobs, the scratch `not-run-1b.txt`), push, and send to the lead and the audit, asking the audit to attack the `NOT_A_DRAWING` entry first.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 

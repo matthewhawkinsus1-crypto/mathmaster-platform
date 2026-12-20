@@ -9,10 +9,10 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 | | |
 | --- | --- |
 | File | `slice-patches/SV-1b-on-SV-1a-e281c2f33.patch` (`git format-patch --base=07e81fff`) |
-| sha256 | `1b14da47de64a6d25121988eeb0b929e15f6e51162fba834c877a0feef483d18` |
+| sha256 | `70fae28d034fcbc9d061e8b849bc9d9452ede9c46a71870f3c52cecbbc2adf5d` |
 | Applies on | `main` `e281c2f33` (#849) with SV-1a applied (`git am slice-patches/SV-1a-on-48dc73cc1.patch`): commit `07e81fff`, tree `346528ad01d5aef702965842cfd334e0a65cf9c2`, the tree 1a's delivery names |
-| Tree after `git am` | `ad938ac71b4912a837e67301788b13563d99f2a0` (commit `fb117be6` in the cut's worktree; checked by `git am` on `07e81fff` in a fresh worktree) |
-| Files | 29. Each is byte-identical to this branch at `2904a622` (every `src/` file, `vite.config.js`, `package.json`, `functions/` and `scripts/` match the branch). They are listed below |
+| Tree after `git am` | `1fe90d3a2d8710cd43dee280e557a122e699baff` (commit `f26fb39f` in the cut's worktree; checked by `git am` on `07e81fff` in a fresh worktree) |
+| Files | 29. Each is byte-identical to this branch at `1c6d6e4d` (every `src/` file, `vite.config.js`, `package.json`, `functions/` and `scripts/` match the branch). They are listed below |
 | Cut on | `main` `e281c2f33`, merged into this branch with `-m` (merge `35b3e599`) |
 | New server functions | none. No `functions/` file is touched. No new read: the frame reads only what App and the shell already hold |
 | `NEW_STUDENT_VIEW` | `false` (`src/platform/student/newStudentViewSwitch.js:18`), pinned by `tests/platform/newStudentViewFold.test.mjs` test 1 |
@@ -59,7 +59,7 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 ## The off build, and the first load with the switch on
 
 **Exact off builds:** `diff -r` reports them **IDENTICAL** (781 files each), built with `VITE_MATHMASTER_GIT_SHA=000000000000` and `VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z` (`slice-patches/runner/exactbuild.sh`):
-- the patch's own tree (`main` `e281c2f33` + SV-1a + SV-1b) against `main` `e281c2f33`;
+- the patch's own tree (`main` `e281c2f33` + SV-1a + SV-1b, tree `1fe90d3a`) against `main` `e281c2f33` (built from a worktree whose `node_modules` is a link, so the manifest names `node_modules` by its longer path; with that path written short, the manifest is the same, and every other file is identical);
 - this branch at every 1b head against `main` `48dc73cc1` (before the merge) and `e281c2f33` (after it), including after ruling A.
 
 **Nothing is added to the first load while the switch is off.**
