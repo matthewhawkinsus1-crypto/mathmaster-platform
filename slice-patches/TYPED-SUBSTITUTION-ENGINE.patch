@@ -1,22 +1,25 @@
-From a5a9dceb28b6ca659e23c64fd536dbab302fcf4f Mon Sep 17 00:00:00 2001
+From 9ccb2c78363a02273e0441060774bbe76c26548e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 01:24:29 +0000
+Date: Sun, 20 Dec 2026 03:41:25 +0000
 Subject: [PATCH] Typed substitution engine: where the boxes go, what a typed
  box means, the line it makes
 
 Pure and imported by nothing yet (functions/shared/algebra/typedSubstitution.mjs).
-A box is judged in order: readable first; the pair, its own or one the parent
+A box is judged in order: readable first; the pair, its own or one the board
 draws, judged by value; a delimited position a reminder; an inline position a
 mistake only when the line as seen differs from the paired line by sampling.
-The committed line is the one the systems workspace writes today.
+A parenthesis the LaTeX reader writes for a fraction part, an exponent or a
+radicand is that position's grouping, not a pair, so a LaTeX board judges as
+the same board in plain text. The committed line is the one the systems
+workspace writes today.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPVe2zC7HoRq8wGCJU
 ---
  .../shared/algebra/typedSubstitution.mjs.json |   3 +
- .../notes/typed-substitution-engine.md        |   9 +
- .../shared/algebra/typedSubstitution.mjs      | 393 ++++++++++++++++++
- .../platform/typedSubstitutionEngine.test.mjs | 166 ++++++++
- 4 files changed, 571 insertions(+)
+ .../notes/typed-substitution-engine.md        |  11 +
+ .../shared/algebra/typedSubstitution.mjs      | 415 ++++++++++++++++++
+ .../platform/typedSubstitutionEngine.test.mjs | 261 +++++++++++
+ 4 files changed, 690 insertions(+)
  create mode 100644 docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/typed-substitution-engine.md
  create mode 100644 functions/shared/algebra/typedSubstitution.mjs
@@ -24,19 +27,19 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPVe2zC7HoRq8wGCJU
 
 diff --git a/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json b/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
 new file mode 100644
-index 00000000..59998abc
+index 00000000..6e45224a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"2e2c3b0fac9185a0","at":"+1,393 (added)","box":"b","what":"Typed substitution engine (new, pure): where the boxes go, what a typed box means, the committed line. Code nothing loads: no file under src/ or functions/ imports it (tests/platform/typedSubstitutionEngine.test.mjs, 'the engine is imported by nothing yet'); the solver and the server step verifier reach it in later slices behind their switch. No server function, first-load bytes unchanged"}
++{"key":"9265d52b916195ef","at":"+1,415 (added)","box":"b","what":"Typed substitution engine (new, pure): where the boxes go, what a typed box means, the committed line. Code nothing loads: no file under src/ or functions/ imports it (tests/platform/typedSubstitutionEngine.test.mjs, 'the engine is imported by nothing yet'); the solver and the server step verifier reach it in later slices behind their switch. No server function, first-load bytes unchanged"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/typed-substitution-engine.md b/docs/plans/switch-ledger/notes/typed-substitution-engine.md
 new file mode 100644
-index 00000000..53c01bf7
+index 00000000..5afa4969
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/typed-substitution-engine.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,11 @@
 +# Lane solver-substitution (slice 2, TYPED-SUBSTITUTION-ENGINE): why each box
 +
 +One new file, `functions/shared/algebra/typedSubstitution.mjs`. Box b: code nothing loads. It is grading-side code (the server step verifier will run it in slice 3), built on the integrator's instruction of 2026-12-20 and read by the integrator's audit. Design: `docs/plans/2026-12-20-solver-typed-substitution-design.md`, section 2.3, "the rule, exactly", on `claude/lane-solver-substitution-design`; the owner accepted it (decisions Q32 to Q39).
@@ -45,13 +48,15 @@ index 00000000..53c01bf7
 +
 +Why b holds: no file under `src/` or `functions/` imports it; a test walks both trees and fails if one does. So nothing in today's district runs it. Not in the first load (nothing imports it). No server function.
 +
-+Proof: `tests/platform/typedSubstitutionEngine.test.mjs`, 14 tests. Twelve mutations of the module each turn it red: the exponent read inline, fraction parts read inline, a base of a power read delimited, a function argument giving no pair, the full stop not checked first, no length bound, text after the pair ignored, no missing pair ever a mistake, every missing pair a mistake, any paired value accepted, the wrong variable not told, the committed group not kept one term.
++A board authored as LaTeX (the audit's defect, fixed here): the LaTeX reader writes `\frac{3}{x}` as `((3)/(x))` and `2^{x}` as `2^(x)`, so a parenthesis directly under a fraction bar, an exponent or a radical is that position's own grouping (delimited), not a pair the board draws; a bare value there is a reminder, never accepted. Only a parenthesis anywhere else (`2(x)`, `(x)^2`, `f(x)`) supplies the pair. An author's own parentheses in a denominator (`\frac{3}{(x)}`) get the stricter reading: a reminder for a bare value, the pair accepted. Two readings the tests pin and the design defends: `+(−3)` typed after a coefficient reads `2 + (−3)`, a different line (adding, not multiplying), so a mistake; `5 − x` with a bare −3 reads `5 − −3`, which is 8, as `5 − (−3)` is, so a reminder (the student is asked for the pair, nothing is wrong yet).
++
++Proof: `tests/platform/typedSubstitutionEngine.test.mjs`, 18 tests, including every case on a plain board and the same board as LaTeX (25 pairs, one verdict each), and the committed line against the systems workspace's over a generated table of 15 equations by 13 values (195 lines, none throws). Fifteen mutations of the module each turn it red: the old rule (every parenthesis supplies the pair), every parenthesis read as delimited, only the innermost parenthesis looked through, the exponent read inline, fraction parts read inline, a base of a power read delimited, a function argument giving no pair, the full stop not checked first, no length bound, text after the pair ignored, no missing pair ever a mistake, every missing pair a mistake, any paired value accepted, the wrong variable not told, the committed group not kept one term. One tried and set aside as equivalent: dropping the `)(` to `)*(` rewrite changes no committed line, because the parser already reads `(x+1)(x-1)` as a product.
 diff --git a/functions/shared/algebra/typedSubstitution.mjs b/functions/shared/algebra/typedSubstitution.mjs
 new file mode 100644
-index 00000000..d2f85057
+index 00000000..96570762
 --- /dev/null
 +++ b/functions/shared/algebra/typedSubstitution.mjs
-@@ -0,0 +1,393 @@
+@@ -0,0 +1,415 @@
 +/*
 + * TYPED SUBSTITUTION: WHERE THE BOXES GO, WHAT A TYPED BOX MEANS, AND THE LINE IT MAKES.
 + *
@@ -138,10 +143,10 @@ index 00000000..d2f85057
 +
 +const isVariableNode = (node, variable) => node?.type === 'SymbolNode' && node.name === variable;
 +
-+// How a node sits in its parent: does the parent draw a group around it?
-+const childRelation = (parent, node) => {
++// How a node sits in a parent that is not a parenthesis: does the parent draw
++// a group around it?
++const relationInParent = (parent, node) => {
 +  if (!parent) return 'inline';
-+  if (parent.type === 'ParenthesisNode') return 'parenthesised';
 +  if (parent.type === 'FunctionNode') {
 +    return DRAWN_WITHOUT_PARENTHESES.has(parent.fn?.name) ? 'delimited' : 'parenthesised';
 +  }
@@ -150,6 +155,33 @@ index 00000000..d2f85057
 +    if (parent.fn === 'pow') return parent.args[1] === node ? 'delimited' : 'inline';
 +  }
 +  return 'inline';
++};
++
++/*
++ * How chain[index] sits in chain[index - 1] (chain: the root, its descendants,
++ * down to a node). A parenthesis is a pair the board draws, EXCEPT where it
++ * stands for a fraction part, an exponent or a radicand: the LaTeX reader
++ * (latexToExpression) writes \frac{3}{x} as ((3)/(x)) and 2^{x} as 2^(x), and
++ * the board draws a bar or a raised exponent there, never parentheses. So a run
++ * of parentheses directly under a fraction bar, an exponent or a radical is
++ * that position's own grouping ("delimited"): a value typed into it without
++ * its own pair is a reminder, never accepted. Only a parenthesis anywhere else
++ * (2(x), (x)^2, f(x)) is a pair the student does not have to type again.
++ *
++ * An author who really typed parentheses in a denominator (\frac{3}{(x)},
++ * \frac{3}{\left(x\right)}) cannot be told apart from the reader's own
++ * wrapping by the tree alone, and need not be: there a bare value is a
++ * reminder (the student is asked for the pair, which is never wrong), and a
++ * value in its pair is accepted. Only the stricter reading is ever applied.
++ */
++const relationOf = (chain, index) => {
++  const parent = chain[index - 1];
++  const node = chain[index];
++  if (!parent) return 'inline';
++  if (parent.type !== 'ParenthesisNode') return relationInParent(parent, node);
++  let outermost = index - 1;
++  while (outermost > 0 && chain[outermost - 1].type === 'ParenthesisNode') outermost -= 1;
++  return relationInParent(chain[outermost - 1], chain[outermost]) === 'delimited' ? 'delimited' : 'parenthesised';
 +};
 +
 +// Every occurrence of the variable on a side, in reading order, with the chain
@@ -182,7 +214,7 @@ index 00000000..d2f85057
 +  const boxes = [];
 +  for (const side of ['left', 'right']) {
 +    for (const { node, ancestors } of occurrences(parse(sides[side]), variable)) {
-+      const relation = childRelation(ancestors[ancestors.length - 1], node);
++      const relation = relationOf([...ancestors, node], ancestors.length);
 +      boxes.push({ index: boxes.length, side, delimited: relation === 'delimited', pairSupplied: relation === 'parenthesised' });
 +    }
 +  }
@@ -318,16 +350,11 @@ index 00000000..d2f85057
 +// The innermost delimited group holding this occurrence (the whole side when
 +// none does).
 +const innermostGroup = (sideRoot, occurrence) => {
-+  const { ancestors, node } = occurrence;
-+  let group = sideRoot;
-+  for (let index = ancestors.length - 1; index >= 0; index -= 1) {
-+    const child = index === ancestors.length - 1 ? node : ancestors[index + 1];
-+    if (childRelation(ancestors[index], child) !== 'inline') {
-+      group = child;
-+      break;
-+    }
++  const chain = [...occurrence.ancestors, occurrence.node];
++  for (let index = chain.length - 1; index > 0; index -= 1) {
++    if (relationOf(chain, index) !== 'inline') return chain[index];
 +  }
-+  return group;
++  return sideRoot;
 +};
 +
 +// The group as the student sees it: written the way the board draws it (a
@@ -370,7 +397,7 @@ index 00000000..d2f85057
 +  });
 +  const occurrence = located[boxIndex];
 +  if (!occurrence) throw new Error(`There is no box ${boxIndex} for ${variable}.`);
-+  const relation = childRelation(occurrence.ancestors[occurrence.ancestors.length - 1], occurrence.node);
++  const relation = relationOf([...occurrence.ancestors, occurrence.node], occurrence.ancestors.length);
 +
 +  if (read.paired || relation === 'parenthesised') return valueVerdict(read.inner, given, otherGivens);
 +  if (relation === 'delimited') return { kind: REMINDER, reason: R.NEEDS_PAIR };
@@ -447,10 +474,10 @@ index 00000000..d2f85057
 +};
 diff --git a/tests/platform/typedSubstitutionEngine.test.mjs b/tests/platform/typedSubstitutionEngine.test.mjs
 new file mode 100644
-index 00000000..78c7db4a
+index 00000000..ca9feff7
 --- /dev/null
 +++ b/tests/platform/typedSubstitutionEngine.test.mjs
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,261 @@
 +// TYPED SUBSTITUTION: the one definition of what a typed box means
 +// (functions/shared/algebra/typedSubstitution.mjs; design
 +// docs/plans/2026-12-20-solver-typed-substitution-design.md, section 2.3, "the
@@ -600,6 +627,101 @@ index 00000000..78c7db4a
 +  }
 +  assert.equal(assembleSubstitutedLine('y = 2x + 5', 'x', '-3'), 'y = 2 * (-3) + 5');
 +  assert.equal(assembleSubstitutedLine('3x + y = 11', 'y', '2x + 1'), '3 * x + 1 * (2 * x + 1) = 11', 'the group stays one term');
++});
++
++// Every case on a board authored as plain text and the same board authored as
++// LaTeX (equationLatex, read through latexToExpression, which writes \frac{3}{x}
++// as ((3)/(x)) and 2^{x} as 2^(x)): the verdict must not depend on how the
++// board was authored.
++const BOARD_FORMS = [
++  // [plain, LaTeX, variable, typed, given, expected]
++  ['y = 3/x', 'y = \\frac{3}{x}', 'x', '-3', '-3', 'reminder:needsPair'],
++  ['y = 3/x', 'y = \\frac{3}{x}', 'x', '(-3)', '-3', 'accepted:value'],
++  ['y = 2^x', 'y = 2^{x}', 'x', '-3', '-3', 'reminder:needsPair'],
++  ['y = 2^x', 'y = 2^{x}', 'x', '(-3)', '-3', 'accepted:value'],
++  ['y = x/2 + 1', 'y = \\frac{x}{2}+1', 'x', '-3', '-3', 'reminder:needsPair'],
++  ['y = x/2 + 1', 'y = \\frac{x}{2}+1', 'x', '(-3)', '-3', 'accepted:value'],
++  ['y = (2x)/3', 'y = \\frac{2x}{3}', 'x', '-3', '-3', 'mistake:meaningChanges'],
++  ['y = (2x)/3', 'y = \\frac{2x}{3}', 'x', '(-3)', '-3', 'accepted:value'],
++  ['y = 3/(2x)', 'y = \\frac{3}{2x}', 'x', '-3', '-3', 'mistake:meaningChanges'],
++  ['y = 2x + 5', 'y = 2x+5', 'x', '-3', '-3', 'mistake:meaningChanges'],
++  ['y = 2x + 5', 'y = 2x+5', 'x', '(-3)', '-3', 'accepted:value'],
++  ['y = 2x + 5', 'y = 2x+5', 'x', '*3', '3', 'reminder:needsPair'],
++  ['y = 2x + 5', 'y = 2x+5', 'x', '(3)', '-3', 'mistake:wrongValue'],
++  ['y = x^2 + 1', 'y = x^{2}+1', 'x', '-2', '-2', 'mistake:meaningChanges'],
++  ['y = x^3 + 1', 'y = x^{3}+1', 'x', '-2', '-2', 'reminder:needsPair'],
++  ['y = x^2', 'y = x^{2}', 'x', '1/2', '1/2', 'reminder:needsPair'],
++  ['y = sqrt(x) + 1', 'y = \\sqrt{x}+1', 'x', '9', '9', 'reminder:needsPair'],
++  ['g = f(x) + 1', 'g = f\\left(x\\right)+1', 'x', '-2', '-2', 'accepted:value'],
++  ['y = 2(x) + 5', 'y = 2\\left(x\\right)+5', 'x', '-3', '-3', 'accepted:value'],
++  ['y = (x)^2', 'y = \\left(x\\right)^{2}', 'x', '-2', '-2', 'accepted:value'],
++  ['y = -x + 6', 'y = -x+6', 'x', '-8', '-8', 'reminder:needsPair'],
++  ['y = 5 - x', 'y = 5-x', 'x', '-3', '-3', 'reminder:needsPair'],
++  ['y = 3/5x', 'y = \\frac{3}{5}x', 'x', '-5', '-5', 'mistake:meaningChanges'],
++  ['w = 3x', 'w = 3x', 'x', '2y + 1', '2y + 1', 'mistake:meaningChanges'],
++  ['y = 3/x', 'y = \\frac{3}{x}', 'x', '2y + 1', '2y + 1', 'reminder:needsPair'],
++];
++
++test('a board authored as LaTeX gives the same verdict as the same board as plain text', () => {
++  const rows = BOARD_FORMS.map(([plain, latex, variable, typed, given, expected]) => ({
++    plain: verdict(plain, variable, typed, given),
++    latex: verdict(latex, variable, typed, given),
++    expected,
++    label: `${plain} | ${latex} | ${typed}`,
++  }));
++  for (const row of rows) {
++    assert.equal(row.plain, row.expected, `plain ${row.label}`);
++    assert.equal(row.latex, row.expected, `LaTeX ${row.label}`);
++  }
++});
++
++test('the LaTeX reader\'s own parentheses (a fraction part, an exponent) are not a typed pair: a bare value is a reminder', () => {
++  for (const board of ['y = \\frac{3}{x}', 'y = 2^{x}', 'y = \\frac{x}{2}+1']) {
++    assert.equal(verdict(board, 'x', '-3', '-3'), 'reminder:needsPair', board);
++    assert.equal(verdict(board, 'x', '(-3)', '-3'), 'accepted:value', board);
++    const [box] = substitutionBoxes(board, 'x');
++    assert.deepEqual([box.delimited, box.pairSupplied], [true, false], board);
++  }
++  // An author who really typed parentheses in a denominator cannot be told
++  // apart from the reader's wrapping, and need not be: the stricter reading.
++  for (const board of ['y = \\frac{3}{(x)}', 'y = \\frac{3}{\\left(x\\right)}']) {
++    assert.equal(verdict(board, 'x', '-3', '-3'), 'reminder:needsPair', board);
++    assert.equal(verdict(board, 'x', '(-3)', '-3'), 'accepted:value', board);
++  }
++  // A parenthesis anywhere else is a pair the board draws.
++  assert.deepEqual(substitutionBoxes('y = 2\\left(x\\right)+5', 'x').map((box) => box.pairSupplied), [true]);
++});
++
++test('a sign written before the pair: "+(-3)" after a coefficient is a different line, so a mistake', () => {
++  // 2x with +(−3) typed reads 2 + (−3): adding, not multiplying.
++  assert.equal(verdict('y = 2x + 5', 'x', '+(-3)', '-3'), 'mistake:meaningChanges');
++});
++
++// Byte for byte the line the systems workspace writes today, over a generated
++// table: equations with subtraction, unary minus, a repeated variable, a
++// quotient, a product, a square, an exponent and a decimal coefficient, by
++// values that are sums, products, negations, fractions and decimals.
++const PARITY_EQUATIONS = [
++  '3x + y = 11', '3x - y = 4', '-y + 2x = 5', 'y + 2 = 3x', 'y - y/2 = x', 'x = y/2', '3(y + 1) = x',
++  'y*y = x', '2^y = x', '0.5y + x = 3', 'x - 2y + y = 7', '-(y) = x', '4 - y = 2x', 'y = y + x - 1', '2y - 3 = -y',
++];
++const PARITY_VALUES = [
++  '2x + 1', '-4x + 12', '6 - x', '-3', '7', '(x+1)(x-1)', '-(x-2)', '\\frac{x}{2}-1', '0.25x-7', '4-2x', 'x', '-x', '1/2',
++];
++
++test(`the committed line equals the systems workspace's over ${PARITY_EQUATIONS.length} equations × ${PARITY_VALUES.length} values`, () => {
++  let compared = 0;
++  for (const equation of PARITY_EQUATIONS) {
++    for (const value of PARITY_VALUES) {
++      let ours;
++      let theirs;
++      try { theirs = substituteIntoEquation(equation, 'y', value); } catch (error) { theirs = `throws: ${error.message}`; }
++      try { ours = assembleSubstitutedLine(equation, 'y', value); } catch (error) { ours = `throws: ${error.message}`; }
++      assert.equal(ours, theirs, `${equation} with y = ${value}`);
++      compared += 1;
++    }
++  }
++  assert.equal(compared, PARITY_EQUATIONS.length * PARITY_VALUES.length);
 +});
 +
 +test('the engine is imported by nothing yet (a later slice wires it in)', () => {

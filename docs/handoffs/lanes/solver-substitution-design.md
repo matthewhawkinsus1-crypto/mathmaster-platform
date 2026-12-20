@@ -5,6 +5,7 @@ This lane writes a design page with pictures. It changes nothing under `src/`, `
 
 ## Status
 
+- 2026-12-20: **Slice 2 recut for the audit** (the LaTeX-board defect fixed; boards judged the same in plain and LaTeX; 195-line parity table): `9ccb2c783`, tree `da2008052`, on `0d9823305`, gates green.
 - 2026-12-20: **Slice 1 FINAL cut** with the audit's change (every refusal still noted for Show the Step; only the shake gated): `6dbde0a90`, tree `b0652ab4b`, on `0d9823305`, gates green. Slice 4's routing open point is written into the design page (a `givens` question with a square keeps today's path in slice 4).
 - 2026-12-20: **Both slices on main `0d9823305`, gates green.** Slice 1 recut: `c3389fcba`, tree `b245248c9`. **Slice 2 TYPED-SUBSTITUTION-ENGINE ready:** `a5a9dceb2`, tree `74731af52`. Rows in `slice-patches/README.md`. Slice 3 waits for the integrator's word.
 - 2026-12-20: **BUILD** (the owner accepted every recommendation, decisions Q32 to Q39). **Slice 1 SOLVER-NO-SHAKE ready:** `slice-patches/SOLVER-NO-SHAKE.patch` on `origin/main` `870565b4e`, commit `9afc1dfd5`, tree `80176e96d`; gates green; row in `slice-patches/README.md`. Slice 2 (the engine) in progress.

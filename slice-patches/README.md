@@ -5,7 +5,7 @@ Each slice is a patch for `main`, cut alone on the `main` named in its row, with
 | Slice | Patch | Base (`origin/main`) | Commit | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- | --- |
 | 1 SOLVER-NO-SHAKE (final) | `SOLVER-NO-SHAKE.patch` | `0d9823305` | `6dbde0a90` | `b0652ab4b` | `f727a26abafe6c19d38cc068c3c3a4e3304d48f6ee129b972f59793d64b95f40` |
-| 2 TYPED-SUBSTITUTION-ENGINE | `TYPED-SUBSTITUTION-ENGINE.patch` | `0d9823305` | `a5a9dceb2` | `74731af52` | `288b7774c302ddb84f2c70d732542e98b9e2bca0cc07a8b79dbc857ab7b4b## 1. SOLVER-NO-SHAKE: no shake for a step that is not a mistake (FINAL cut)
+| 2 TYPED-SUBSTITUTION-ENGINE (recut) | `TYPED-SUBSTITUTION-ENGINE.patch` | `0d9823305` | `9ccb2c783` | `da2008052` | `2ca824d6c28c1f71dbae0875d1c73647df17930aedd4111922a19ea91339f95e` |
 
 **This is the cut the audit reads:** commit `6dbde0a90`, tree `b0652ab4b`, on `origin/main` `0d9823305`. `git am` on a fresh `0d9823305` gives `b0652ab4b`. It supersedes `9afc1dfd5` (on `870565b4e`) and `c3389fcba` (the first recut). The only change from `c3389fcba` is the audit's required change below, its tests, and the notes.
 
@@ -66,35 +66,57 @@ Nothing changes but the shake. A student who cannot yet type readable mathematic
 
 ions).
 
-## 2. TYPED-SUBSTITUTION-ENGINE: the engine, pure and imported by nothing yet
+## 2. TYPED-SUBSTITUTION-ENGINE: the engine, pure and imported by nothing yet (RECUT for the audit)
+
+**This is the cut the audit reads:** commit `9ccb2c783`, tree `da2008052`, on `origin/main` `0d9823305`. `git am` on a fresh `0d9823305` gives `da2008052`. It supersedes `a5a9dceb2`. The changes from `a5a9dceb2` are the audit's defect fix, its tests, and the notes.
 
 **Grading-side code**, built here on the integrator's instruction of 2026-12-20, for the integrator's audit. Slice 3, which wires it into the server, waits for the integrator's word.
 
-**Files (4):** `functions/shared/algebra/typedSubstitution.mjs` (new); `tests/platform/typedSubstitutionEngine.test.mjs` (new); the ledger record `docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json` (1 hunk, box b: code nothing loads); notes in `docs/plans/switch-ledger/notes/typed-substitution-engine.md`. It imports only `safeMath.mjs` and `algebraAstEngine.mjs`. The test also imports the systems engine, for the parity check. It touches neither `stepAlgebraEquationVerdict.mjs` nor any replay file, and needs neither.
+**The defect, fixed: a LaTeX-authored board accepted a box with no parentheses.**
+- The LaTeX reader (`latexToExpression`) writes `\frac{3}{x}` as `((3)/(x))`, `2^{x}` as `2^(x)` and `\frac{x}{2}+1` as `((x)/(2))+1`. The engine took the variable's parent parenthesis for a pair the board draws, and accepted a bare `-3`.
+- Now `relationOf` looks through a run of parentheses to the node above them. A parenthesis run directly under a fraction bar, an exponent or a radical is that position's own grouping (**delimited**): a bare value there is a reminder, never accepted.
+- Only a parenthesis anywhere else (`2(x)`, `(x)^2`, `f(x)`, from plain text or from `\left(…\right)`) supplies the pair.
+
+**An author's own parentheses in such a position** (`\frac{3}{(x)}`, `\frac{3}{\left(x\right)}`, both read as `((3)/((x)))`) cannot be told apart from the reader's wrapping by the tree alone. They need not be, because the stricter reading applies: a bare value is a reminder, which asks for the pair and is never wrong, and a value in its pair is accepted. Tested.
+
+**Two readings the tests pin, and why they are right:**
+- `+(−3)` typed after a coefficient reads `2 + (−3)`, a different line (adding, not multiplying), so it is a **mistake**.
+- `5 − x` with a bare −3 reads `5 − −3`, which is 8, as `5 − (−3)` is: nothing is wrong yet, so it is a **reminder** that asks for the pair.
+
+**Files (4):**
+- `functions/shared/algebra/typedSubstitution.mjs` (new) and `tests/platform/typedSubstitutionEngine.test.mjs` (new).
+- The ledger record (1 hunk, box b: code nothing loads) and notes `docs/plans/switch-ledger/notes/typed-substitution-engine.md`.
+- It imports only `safeMath.mjs` and `algebraAstEngine.mjs`; the test also imports the systems engine, for parity.
+- It touches neither `stepAlgebraEquationVerdict.mjs` nor any replay file, and needs neither.
 
 **What it is.**
-- `substitutionBoxes(equation, variable)` finds every occurrence from the parse tree, left side first. For each it says whether the parent already groups it (`delimited`) or draws its parentheses (`pairSupplied`).
+- `substitutionBoxes(equation, variable)` lists every occurrence from the parse tree, left side first. Each says whether it is `delimited` or has its pair supplied (`pairSupplied`).
 - `readTypedBox` and `judgeSubstitutionBox` apply the four steps of the design's rule, in order:
-  1. Readable first: empty, too long (`MAX_BOX_LENGTH` = 160, refused before parsing), unbalanced, a trailing full stop, or text outside the pair. Each is a reminder.
-  2. The pair, its own or one the parent supplies, is judged by value. The result is accepted, a wrong variable (it names which), or a wrong value.
+  1. Readable first: empty, too long (`MAX_BOX_LENGTH` = 160, refused before parsing), unbalanced, a trailing full stop, or text outside the pair is a reminder.
+  2. A pair, the student's own or one the board draws, is judged by value.
   3. A delimited position without the pair is a reminder.
-  4. An inline position without the pair compares the reading as seen with the paired reading, which is built on the tree, at fixed sample points. A difference is a mistake; otherwise it is a reminder.
-- `assembleSubstitutedLine` and `substituteIntoSide` build the committed line. It is byte for byte the line `algebraicSystemsEngine.mjs` `substituteIntoEquation` writes today; a test compares the two over eight cases.
+  4. An inline position without the pair compares the reading as seen with the paired reading (built on the tree) at fixed sample points: a mistake only if they differ.
+- `assembleSubstitutedLine` and `substituteIntoSide` build the committed line, byte for byte the one `algebraicSystemsEngine.mjs` `substituteIntoEquation` writes today.
 
-**Cases held by the test** (each named in the design): the pair by value: `(−3)`, MathLive's `\left(…\right)`, `·(−3)`, `(−6/2)`; a wrong value; a wrong variable; any equivalent expression. Reminders: empty; `()`; a placeholder; unbalanced; `(−3).` and `3.` (the full stop is checked before any value); `(−3)+1` and `(−3)(2)` (text outside the pair); an unreadable entry; the length bound; a refused function name. `f(x)` and `2(x)` supply the pair. `3/x`, `x/2`, `2^x`, an exponent `y + 1` and `sqrt(x)` are delimited. `3/(2x)` is inline: `3/(2−3)` is a mistake. `2−3`, `23`, `3·2y + 1` and `5 − 2y + 1` are mistakes; `*3`, a lone term and `5 −−2` are reminders. `x²` at −2 is a mistake, `x³` at −2 a reminder. `x²` at 1/2 is a reminder, and never accepted without the pair. `3/5x` is read as `(3/5)·x`, so it is inline. Several occurrences are judged one by one. A missing box index throws.
+**Tests (18):**
+- Every design case.
+- **Every case on a plain board and on the same board authored as LaTeX: 25 pairs, one verdict each.** Among them `\frac{2x}{3}` with a bare −3, which stays a mistake.
+- The three LaTeX boards (bare value a reminder, value in its pair accepted, box `delimited`).
+- The author's own parentheses in a denominator, and `+(−3)` after a coefficient.
+- **The committed line against the systems workspace's over a generated table: 15 equations × 13 values, 195 lines, none throws.** The equations cover subtraction, unary minus, a repeated variable, `y/2`, `3(y + 1)`, `y*y`, `2^y`, `0.5y`. The values include `(x+1)(x-1)`, `-(x-2)`, `\frac{x}{2}-1`, `0.25x-7`, `4-2x`.
+- Imported by nothing: a test walks `src/` and `functions/`.
 
-**What ran** (commit `a5a9dceb2`, in a worktree of `origin/main` `0d9823305`):
+**What ran** (on `9ccb2c783`, in a worktree of `origin/main` `0d9823305`):
 
 | Gate | Result |
 | --- | --- |
 | `npm run lint` | exit 0 |
 | `npm run build`, `npm run build:firebase` | exit 0, exit 0 |
-| `node scripts/check-first-load-budget.mjs` | within baseline; the same three totals as `main` (133.7 / 690.6 / 801.6 KB gzip) |
+| `node scripts/check-first-load-budget.mjs` | within baseline; 133.7 / 690.5 / 801.6 KB gzip. No file under `src/` changes; the 0.1 KB on studentHome against other builds is build-to-build variation. |
 | `node scripts/functions-manifest.mjs --compare origin/main` | 272 functions at both; every definition identical |
 | `npm run ledger:switches` | exit 0: 1 hunk, box b, none unexplained |
-| `npm run test:platform -- --test-shard=N/4`, two at a time | 5,333 + 5,380 + 5,508 + 5,355 = **21,576 tests, 0 failed**, 3 skipped (`main`'s count plus the 14 new) |
-| The new test | 14 of 14 |
-| Mutations of the module, each must turn the test red | **12 of 12 red:** the exponent read inline; fraction parts read inline; a base of a power read delimited; a function argument giving no pair; the full stop not checked first; no length bound; text after the pair ignored; a missing pair never a mistake; every missing pair a mistake; any paired value accepted; the wrong variable not told; the committed group not kept one term. One more tried and dropped as not a real mutation: keeping the space beside the box. `2 3` cannot be parsed, so it is read as a mistake either way. |
-| `git am` on a fresh `origin/main` `0d9823305` | applies; tree `74731af52` reproduced |
+| `npm run test:platform -- --test-shard=N/4`, two at a time | 5,333 (2 skipped) + 5,380 + 5,508 + 5,359 (1 skipped) = **21,580 tests, 0 failed** (`main`'s count plus the 18 new) |
+| Mutations of the module, each must turn the test red | **15 of 15 red.** The audit's: **the old rule (every parenthesis supplies the pair)**; every parenthesis read as delimited; only the innermost parenthesis looked through. Then: the exponent read inline; fraction parts read inline; a base of a power read delimited; a function argument giving no pair; the full stop not checked first; no length bound; text after the pair ignored; a missing pair never a mistake; every missing pair a mistake; any paired value accepted; the wrong variable not told; the committed group not kept one term. One tried and set aside as equivalent: dropping the `)(` to `)*(` rewrite changes no committed line, because the parser already reads `(x+1)(x-1)` as a product. |
+| `git am` on a fresh `origin/main` `0d9823305` | applies; tree `da2008052` reproduced |
 
-**Server functions:** none new, none changed. **First-load bytes:** unchanged. **Emulators:** none needed.
+**Server functions:** none new, none changed. **First-load bytes:** none added. **Emulators:** none needed.
