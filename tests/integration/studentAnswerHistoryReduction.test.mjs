@@ -16,8 +16,13 @@
  * carries a district no other file uses, and each reduction it runs walks that
  * district only (`walkDistrict`, the scoped job walk's own filter), so every
  * count stays exact and no other file's record is touched. The scheduled job
- * (the first test) runs as shipped, unscoped: before 2027-05-22 it reads
- * nothing, so it touches nothing.
+ * (the first test) runs as shipped, unscoped, on the real clock: it reduces
+ * every ended year's records in the collection. It runs under a year table
+ * of this process only (each file is its own process under node --test)
+ * whose one year, 2001-02, no other file writes and which ended long ago: so
+ * on any day it reduces this file's record of that year and nothing of
+ * another file's, while this file's records of 2026-27 and 2027-28, years
+ * that table does not know, are left as they are.
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,6 +38,9 @@ const HISTORY = db.collection('studentAnswerHistory');
 // A district no other file writes: this file's records, and its reductions' walk.
 const DISTRICT = 'answer-history-reduction-test';
 const own = { walkDistrict: DISTRICT };
+// The first test's year table: one year no other file writes, ended long ago.
+const JOB_ONLY_YEAR = '2001-02';
+const JOB_YEAR_ENDS = { [JOB_ONLY_YEAR]: '2002-05-24' };
 const IDS = ['ahreduce-ended', 'ahreduce-later', 'ahreduce-done'];
 const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
   let next = history.newHistoryRecord({ kind: 'assignment', studentId, assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear });
@@ -53,14 +61,24 @@ after(async () => {
 });
 
 test('the scheduled job, run on the real clock, reduces only a year that has ended by today (none before 2027-05-22)', async () => {
-  const before = await snapshot();
-  const ended = history.endedSchoolYears({ now: Date.now() }).includes('2026-27');
-  await fns.reduceStudentAnswerHistory.run({});
-  const after = await snapshot();
-  assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
-  assert.deepEqual(after['ahreduce-done'], before['ahreduce-done']);
-  if (ended) assert.equal(after['ahreduce-ended'].attempts.length, 1);
-  else assert.deepEqual(after['ahreduce-ended'], before['ahreduce-ended'], 'the year has not ended: untouched');
+  const restore = history.standInSchoolYearEndsForTest(JOB_YEAR_ENDS);
+  const jobRecord = HISTORY.doc('ahreduce-job-year');
+  try {
+    await jobRecord.set(record('ahreduce-job-year', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }));
+    const before = await snapshot();
+    const ended = history.endedSchoolYears({ now: Date.now() }).includes('2026-27');
+    await fns.reduceStudentAnswerHistory.run({});
+    const after = await snapshot();
+    assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
+    assert.deepEqual(after['ahreduce-done'], before['ahreduce-done']);
+    if (ended) assert.equal(after['ahreduce-ended'].attempts.length, 1);
+    else assert.deepEqual(after['ahreduce-ended'], before['ahreduce-ended'], 'the year has not ended: untouched');
+    // The year that has ended, on the real clock: its record keeps its first attempt only.
+    assert.deepEqual((await jobRecord.get()).data().attempts.map((entry) => entry.attemptNumber), [1]);
+  } finally {
+    restore();
+    await jobRecord.delete();
+  }
   // Put the record back for the clock test.
   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
 });
