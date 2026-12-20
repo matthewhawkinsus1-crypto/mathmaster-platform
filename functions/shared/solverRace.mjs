@@ -195,10 +195,11 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
     if (key === 'subtract') { const c = draw.int(2, 12); equation = `x-${c} = ${x - c}`; params = { x, c: -c }; }
     if (key === 'multiply') { const a = draw.int(2, 9); equation = `${a}*x = ${a * x}`; params = { x, a }; }
     if (key === 'divide') {
-      // The right side in lowest terms, from a divisor that shares a factor with
-      // x, so it is never x over the divisor (x/6 = 9/6 reads off x = 9):
-      // x/6 = 3/2. |x| = 11 shares none with 2..9: x/11 = 1.
-      const divisors = [2, 3, 4, 5, 6, 7, 8, 9].filter((value) => gcdOf(x, value) > 1);
+      // A Foundation one-step: a divisor of x, so the right side is a whole
+      // number (x/6 = 3), never x over the divisor (x/6 = 9/6 reads off x = 9)
+      // and never a new fraction step (x/6 = 3/2: the integrator's ruling of
+      // 20 Dec). |x| = 11 has no divisor in 2..9: x/11 = 1.
+      const divisors = [2, 3, 4, 5, 6, 7, 8, 9].filter((value) => x % value === 0);
       const d = draw.pick(divisors.length ? divisors : [Math.abs(x)]);
       equation = `x/${d} = ${lowestTerms(x, d)}`;
       params = { x, d };
@@ -442,8 +443,15 @@ const compressedSequence = (pool, count) => Array.from({ length: count }, (_, in
  * neighbouring band is the owner's question L7). A band with one structure
  * (linear inequalities, Challenge) still deals that one.
  */
+const FIXED_ANSWER = /^(?:no solution|all real numbers)$/i;
 const bandRotation = (pool, count, seed) => {
-  const start = pool.length ? hash(`${seed}|rotation`) % pool.length : 0;
+  let start = pool.length ? hash(`${seed}|rotation`) % pool.length : 0;
+  // Round 1 is never a fixed-answer item ("No solution", "All real numbers")
+  // while the band has another structure: nobody chose to open a race on the
+  // trick question (the integrator's ruling of 20 Dec). It comes later, once.
+  if (pool.some((entry) => !FIXED_ANSWER.test(entry.expectedFinalRelation))) {
+    while (FIXED_ANSWER.test(pool[start].expectedFinalRelation)) start = (start + 1) % pool.length;
+  }
   return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
 };
 

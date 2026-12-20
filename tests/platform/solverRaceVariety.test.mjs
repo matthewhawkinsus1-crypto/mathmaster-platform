@@ -134,10 +134,10 @@ test('part 3: no right side gives the answer away; each is one number in lowest 
     const key = keyOf(question.familyId);
     const [left, right] = question.equation.split(' = ');
     if (question.challengeFamily === 'linearEquation' && key === 'divide') {
-      const divisor = Number(left.match(/^x\/(\d+)$/)[1]);
+      // Foundation: a whole number, no giveaway and no new fraction step (the integrator's ruling of 20 Dec).
       const value = lowest(right);
-      if (!value || !value.inLowestTerms) problems.push(`${question.equation}: not one number in lowest terms`);
-      else if (value.denominator === divisor) problems.push(`${question.equation}: the divisor copied, x is read off`);
+      if (!value || value.denominator !== 1) problems.push(`${question.equation}: the Foundation right side is not a whole number`);
+      if (Number(left.match(/^x\/(\d+)$/)[1]) * (value?.numerator ?? NaN) !== Number(question.expectedFinalRelation.split('=')[1])) problems.push(`${question.equation}: does not solve to ${question.expectedFinalRelation}`);
     }
     if (question.challengeFamily === 'linearEquation' && key === 'fraction') {
       const value = lowest(right);
@@ -164,6 +164,56 @@ test('every generated form resolves to its worked solution, which starts from th
     if ((question.challengeFamily === 'linearEquation' && ['divide', 'fraction'].includes(key)) || (question.challengeFamily === 'absoluteValueEquation' && key === 'fraction')) {
       const right = question.equation.split(' = ')[1];
       if (!review.reasoning[0].endsWith(`= ${asLatex(right)}$.`)) problems.push(`${question.equation}: the solution starts "${review.reasoning[0]}"`);
+    }
+  }
+  assert.deepEqual([...new Set(problems)].slice(0, 10), []);
+});
+
+const FIXED_ANSWER = /^(?:no solution|all real numbers)$/i;
+
+test('no race opens on a fixed-answer item ("No solution", "All real numbers") while its band has another structure', () => {
+  const opened = [];
+  let fixedLater = 0;
+  for (const focus of SOLVER_RACE_FOCUS) {
+    for (const difficulty of SOLVER_RACE_DIFFICULTIES) {
+      for (const roundCount of [3, 10, 20]) {
+        for (let seed = 0; seed < 40; seed += 1) {
+          const race = planSolverRace({ roundCount, focus, difficulty, seed: `opener-${seed}` });
+          const [first] = race;
+          const band = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === first.challengeFamily && entry.difficultyBand === first.difficultyBand);
+          if (FIXED_ANSWER.test(first.expectedFinalRelation) && band.some((entry) => !FIXED_ANSWER.test(entry.expectedFinalRelation))) {
+            opened.push(`${focus}/${difficulty}/${roundCount}/opener-${seed}: ${first.equation}`);
+          }
+          fixedLater += race.slice(1).filter((question) => FIXED_ANSWER.test(question.expectedFinalRelation)).length;
+        }
+      }
+    }
+  }
+  assert.deepEqual(opened.slice(0, 10), [], `${opened.length} races open on a fixed-answer item`);
+  assert.ok(fixedLater > 100, `fixed-answer items are still dealt later in a race (${fixedLater})`);
+  // Absolute-value inequalities at Advanced: all_real is dealt, never first.
+  const advanced = Array.from({ length: 40 }, (_, seed) => planSolverRace({ roundCount: 10, focus: 'absoluteValueInequality', difficulty: 'advanced', seed: `opener-${seed}` }));
+  assert.ok(advanced.every((race) => !FIXED_ANSWER.test(race[0].expectedFinalRelation)));
+  assert.ok(advanced.every((race) => race.some((question) => FIXED_ANSWER.test(question.expectedFinalRelation))), 'all_real still comes, once');
+});
+
+test('Foundation linear races keep every equation distinct inside a race with the whole-number divide (10/10, 20/20)', () => {
+  for (const roundCount of [10, 20]) {
+    for (let seed = 0; seed < 200; seed += 1) {
+      const race = planSolverRace({ roundCount, focus: 'linearEquation', difficulty: 'foundation', seed: `distinct-${seed}` });
+      assert.equal(new Set(race.map((question) => question.equation.replace(/\s+/g, ''))).size, roundCount, `distinct-${seed}, ${roundCount} rounds`);
+    }
+  }
+});
+
+test('every fraction a worked solution\'s steps show is in lowest terms', () => {
+  // The steps only: the answer's check substitutes the value (x = 12 into x/4
+  // is \\frac{12}{4} = 3), which is meant to be written out.
+  const problems = [];
+  for (const question of everyDeal()) {
+    const text = (question.solutionReview?.reasoning || []).join(' ');
+    for (const [, numerator, denominator] of text.matchAll(/\\frac\{(-?\d+)\}\{(\d+)\}/g)) {
+      if (gcd(Number(numerator), Number(denominator)) !== 1 || Number(denominator) === 1) problems.push(`${question.equation}: \\frac{${numerator}}{${denominator}}`);
     }
   }
   assert.deepEqual([...new Set(problems)].slice(0, 10), []);
