@@ -138,7 +138,9 @@ const january = ({ teacherDistrict = HERE, studentDistrict = HERE, classDistrict
     teacherDirectory: { [NEW_TEACHER]: { email: NEW_TEACHER, active: true, ...mark(teacherDistrict) } },
     classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: NEW_TEACHER, status: 'active', ...mark(classDistrict) } },
     classJoinCodes: { [JOIN]: { classId: 'class-1', classPeriod: 'Period 2', active: true, ...mark(classDistrict) } },
-    grades: { [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', status: 'active', ...mark(studentDistrict) } },
+    // The row names its class's teacher, as the server writes it (classModel membershipFieldsFor): a class taught by
+    // another than the row names gives no district (studentDistrictFromClass.test.mjs).
+    grades: { [NEW_STUDENT]: { firstName: 'Bo', lastName: 'Newcomb', classId: 'class-1', classPeriod: 'Period 2', assignedTeacherEmail: NEW_TEACHER, status: 'active', ...mark(studentDistrict) } },
   });
 };
 const firstTeacherToken = { email: NEW_TEACHER, email_verified: true };
@@ -449,7 +451,7 @@ test('SI2b: a first sign-in learns nothing of another district\'s ids, linked or
   const school = () => {
     const db = january({ studentDistrict: OTHER, classDistrict: HERE });
     db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
-    db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5' });
+    db.docsOf('grades').set(NEW_STUDENT, { ...db.docsOf('grades').get(NEW_STUDENT), classId: 'class-b', classPeriod: 'Period 5', assignedTeacherEmail: 'teacher.b@district-b.test' });
     db.docsOf('studentDirectory').set('linked.b@students.example', { email: 'linked.b@students.example', studentId: NEW_STUDENT });
     return db;
   };
@@ -511,7 +513,7 @@ test('SI2b: what a link is answered, and whether it is counted: today\'s order w
   };
   const ofB = (db) => {
     db.docsOf('classes').set('class-b', { name: 'Algebra 1', period: 'Period 5', teacherOfRecord: 'teacher.b@district-b.test', status: 'active', [DISTRICT_FIELD]: OTHER });
-    row(db, { classId: 'class-b', classPeriod: 'Period 5', [DISTRICT_FIELD]: OTHER });
+    row(db, { classId: 'class-b', classPeriod: 'Period 5', assignedTeacherEmail: 'teacher.b@district-b.test', [DISTRICT_FIELD]: OTHER });
   };
   const periodOnly = (db, district) => {
     db.docsOf('classJoinCodes').set(JOIN, { classPeriod: 'Period 2', active: true, ...(district ? { [DISTRICT_FIELD]: district } : {}) });

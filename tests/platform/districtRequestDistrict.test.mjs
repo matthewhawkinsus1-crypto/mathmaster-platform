@@ -148,14 +148,15 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record 
     'teacherDirectory/no-district@desotoisd.org': { active: true },
     'teacherDirectory/elsewhere@desotoisd.org': { [DISTRICT_FIELD]: UNKNOWN },
     // A student's roster row decides as its class says (studentRecordFromClass, the lead's ruling on R2): the class
-    // is stamped, as the backfill leaves every class.
-    'grades/1001': { classId: 'class-1001', [DISTRICT_FIELD]: CURRENT },
+    // is stamped, as the backfill leaves every class. Each row names its class's teacher, as the server writes it
+    // (a class taught by another than the row names gives no district: studentDistrictFromClass.test.mjs).
+    'grades/1001': { classId: 'class-1001', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
     'grades/1002': { [DISTRICT_FIELD]: CURRENT },
-    'grades/1003': { classId: 'class-1001', [DISTRICT_FIELD]: 'district-elsewhere' },
-    'grades/1004': { classId: 'class-unstamped', [DISTRICT_FIELD]: CURRENT },
+    'grades/1003': { classId: 'class-1001', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: 'district-elsewhere' },
+    'grades/1004': { classId: 'class-unstamped', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
   };
   // The classes, read through the district's anchor reader (a server-only record), not the caller's own record.
-  const classes = recordsReader({ 'classes/class-1001': { [DISTRICT_FIELD]: CURRENT }, 'classes/class-unstamped': { name: 'Period 4' } });
+  const classes = recordsReader({ 'classes/class-1001': { teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT }, 'classes/class-unstamped': { name: 'Period 4', teacherOfRecord: TEACHER } });
   const reader = recordsReader(records);
   const restoreClasses = standInRecordAnchorReaderForTest(classes.read);
   await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {

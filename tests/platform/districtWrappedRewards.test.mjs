@@ -39,7 +39,10 @@ const rewardsDb = () => documentDb({
   // Stamped, as the backfill stamps every class before R2 ships: a student's district is their class's
   // (studentRecordFromClass). The as-shipped test runs a student's case with it unstamped too.
   'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT },
-  'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
+  // The roster agrees with the class: the student's stored teacher is its teacher of record, as the server writes it
+  // (classModel membershipFieldsFor). A row naming another teacher than its class's gives no district as shipped
+  // (studentRecordFromClass; studentDistrictFromClass.test.mjs), so a student of the class here names the class's.
+  'grades/u-ada': { classId: 'c1', assignedTeacherEmail: TEACHER, firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101', gradesByAssignment: {} },
   'assignments/a1': assignment(),
 });
 
@@ -71,23 +74,25 @@ test('rewardsFunctions: the eighteen callables, wrapped, behave exactly as befor
   // district. A answered; U unauthenticated; P permission-denied; I
   // invalid-argument; N not-found; F failed-precondition. An unknown district
   // is answered, or refused by the function's own stamp or check, exactly as
-  // before.
+  // before. (The roster row names its class's teacher, so the teacher's roster checks pass: before option (b) of
+  // audit four the row named none, and awardClassPoints, awardRewardGrant, allowLatePassAfterSolutions,
+  // getStudentRewards and checkLatePassUse answered F, "out of sync".)
   const expected = {
-    awardClassPoints: { 'a point': 'U P P F P F P A P P P', 'no class': 'U P P I I I I I I P P' },
+    awardClassPoints: { 'a point': 'U P P A P A P A P P P', 'no class': 'U P P I I I I I I P P' },
     reverseClassPointAward: { 'a missing award': 'U P P N P N N N P P P', 'nothing named': 'U P P I I I I I I P P' },
-    awardRewardGrant: { 'a practice pass': 'U P P F F F P A A P P', 'nothing named': 'U P P I I I I I I P P' },
+    awardRewardGrant: { 'a practice pass': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     revokeRewardGrant: { 'a missing grant': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
     undoPracticePassRedemption: { 'a missing redemption': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
     undoLatePassUse: { 'a missing use': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
-    allowLatePassAfterSolutions: { 'the assignment': 'U P P F F F P A A P P', 'nothing named': 'U P P I I I I I I P P' },
+    allowLatePassAfterSolutions: { 'the assignment': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     setLatePassClassPolicy: { 'two a week': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     getLatePassClassSummary: { 'the class': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
-    getStudentRewards: { 'the student': 'U P P F F F P A A P P', 'nothing named': 'U P P I I I I I I P P' },
+    getStudentRewards: { 'the student': 'U P P A A A P A A P P', 'nothing named': 'U P P I I I I I I P P' },
     saveClassRewardCatalog: { 'one reward': 'U P P A A A P A A P P', 'a field it does not know': 'U P P I I I I I I P P' },
     resolveClassRewardRequest: { 'a missing request': 'U P P N N N N N N P P', 'nothing named': 'U P P I I I I I I P P' },
     redeemPracticePass: { 'the assignment': 'U P P P P P P P P F F', 'nothing named': 'U P P P P P P P P I I' },
     checkPracticePassUse: { 'the assignment': 'U P P P P P P P P A A', 'nothing named': 'U P P P P P P P P I I' },
-    checkLatePassUse: { 'the assignment': 'U P P P P P P P P F F', 'nothing named': 'U P P P P P P P P I I' },
+    checkLatePassUse: { 'the assignment': 'U P P P P P P P P A A', 'nothing named': 'U P P P P P P P P I I' },
     useLatePass: { 'the assignment': 'U P P P P P P P P F F', 'nothing named': 'U P P P P P P P P I I' },
     redeemClassReward: { 'a reward not on the list': 'U P P P P P P P P I I', 'nothing named': 'U P P P P P P P P I I' },
     syncStudentGrowthRewards: { 'the student': 'U P P P P P P P P A P', 'a class': 'U P P P P P P P P A P' },
@@ -183,7 +188,8 @@ test('rewardsFunctions as shipped (R2 on), one district: every case above answer
   // in names a district the platform does not have: now refused with the district's refusal, writing nothing (before,
   // refused later by another check, or answered).
   assert.deepEqual(Object.fromEntries(AS_SHIPPED_DIFFERENCES), {
-    'awardRewardGrant a practice pass, teacher, unknown district': ['answer', 'touches'],
+    // 'database': before R2 this teacher's grant is written (the roster agrees with the class), as shipped it is refused.
+    'awardRewardGrant a practice pass, teacher, unknown district': ['answer', 'database', 'touches'],
     'awardRewardGrant a practice pass, root administrator, unknown district': ['answer', 'database', 'touches'],
     'revokeRewardGrant a missing grant, teacher, unknown district': ['answer', 'touches'],
     'revokeRewardGrant a missing grant, root administrator, unknown district': ['answer', 'touches'],

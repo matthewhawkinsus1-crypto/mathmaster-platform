@@ -245,9 +245,10 @@ test('signing in never creates a roster row', () => {
   assert.ok(mask, 'the roster check is a masked read');
   assert.deepEqual(mask[1].split(',').map((field) => field.trim()), ['"classPeriod"', '"status"', '"district"']);
   // With R2 on (studentDistrictFromClassOn), and only then, the row's class joins them: a student's district is
-  // their class's (studentRecordFromClass, the lead's ruling of 2026-12-19). Off, the read above, unchanged.
+  // their class's (studentRecordFromClass, the lead's ruling of 2026-12-19). Off, the read above, unchanged. And the
+  // teacher the row names, since the class is trusted only when it is that class's teacher (option (b), audit four).
   const masks = [...presence.matchAll(/\{ fieldMask: \[([^\]]*)\] \}/g)].map((found) => found[1].split(',').map((field) => field.trim()));
-  assert.deepEqual(masks, [['"classPeriod"', '"status"', '"district"'], ['"classPeriod"', '"status"', '"district"', '"classId"']]);
+  assert.deepEqual(masks, [['"classPeriod"', '"status"', '"district"'], ['"classPeriod"', '"status"', '"district"', '"classId"', '"assignedTeacherEmail"']]);
   assert.match(presence, /const withClass = await studentDistrictFromClassOn\(\);[\s\S]*!withClass \? \{ fieldMask: \[/);
   assert.doesNotMatch(presence, /\.(?:set|create|update)\(/);
   assert.doesNotMatch(code, /function ensureStudentRecord/);

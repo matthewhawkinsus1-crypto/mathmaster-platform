@@ -20,6 +20,12 @@
 //     a record naming one is ("This account is not assigned to a district.",
 //     functions/shared/districtTenancy.mjs accountDistrictId), not as a class
 //     with none;
+//   - the row naming a class whose teacher is not the teacher the row names
+//     (audit four's gap: any teacher can create a row, and the rule does not
+//     check its class, so a teacher in district A can name district B's
+//     class): "unavailable", STUDENT_CLASS_TAUGHT_BY_ANOTHER, before anything
+//     is written and before anything is said of the class's district. A row
+//     naming no class keeps its answer of before: STUDENT_CLASS_HAS_NO_DISTRICT;
 //   - both R2 switches off: the record as read, and no class is read.
 //
 // Held for the PIN sign-in, the linked Google sign-in (resolveSignedInRole),
@@ -36,7 +42,7 @@ import { DISTRICT_FIELD, DISTRICT_TENANCY, requestDistrict, standInDistrictProfi
 
 const require = createRequire(import.meta.url);
 const {
-  STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_ROSTER_DISAGREES, standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, standInRecordAnchorReaderForTest,
+  STUDENT_CLASS_HAS_NO_DISTRICT, STUDENT_CLASS_TAUGHT_BY_ANOTHER, STUDENT_ROSTER_DISAGREES, standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, standInRecordAnchorReaderForTest,
   studentDistrictFromClassOn, studentRecordFromClass, withCallerDistrict,
 } = require('../../functions/lib/districtRequest.js');
 const signIn = require('../../functions/lib/districtSignIn.js');
@@ -54,6 +60,12 @@ const NONE = Symbol('no district');
 const BOTH_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
 const CLASS_HAS_NONE = `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`;
 const DISAGREES = `permission-denied: ${STUDENT_ROSTER_DISAGREES}`;
+const TAUGHT_BY_ANOTHER = `unavailable: ${STUDENT_CLASS_TAUGHT_BY_ANOTHER}`;
+// District B's teacher, who teaches B's class (the audit's cross-district row names that class, and a teacher of here).
+const B_TEACHER = 'teacher.okafor@district-b.example';
+// A row naming its class's teacher, as the server writes it (classModel membershipFieldsFor), and that class.
+const TAUGHT = Object.freeze({ assignedTeacherEmail: TEACHER });
+const TEACHES = Object.freeze({ teacherOfRecord: TEACHER });
 // A class naming a district the platform does not know: the refusal any record naming one is given (accountDistrictId).
 const UNKNOWN_DISTRICT = 'permission-denied: This account is not assigned to a district.';
 const NOT_ON_ROSTER = /^failed-precondition: That student ID is not on the MathMaster roster yet/;
@@ -71,15 +83,18 @@ const asShipped = async (run) => {
 
 /**
  * One student, Ada, in class-1. `row`: the district her roster row names (undefined: none). `klass`: her class's
- * (NONE: none; null: the class is missing). `classId`: her row's class (null: in no class).
+ * (NONE: none; null: the class is missing). `classId`: her row's class (null: in no class). `classTeacher`: her
+ * class's teacher of record (null: none); `rowTeacher`: the teacher her row names (null: none). Both TEACHER unless given.
  */
-const school = ({ row, klass = HERE, classId = 'class-1' } = {}) => new FakeFirestore({
-  classes: klass === null ? {} : { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', ...(klass === NONE ? {} : { [DISTRICT_FIELD]: klass }) } },
+const school = ({ row, klass = HERE, classId = 'class-1', classTeacher = TEACHER, rowTeacher = TEACHER } = {}) => new FakeFirestore({
+  classes: klass === null ? {} : {
+    'class-1': { name: 'Algebra 1', period: 'Period 2', ...(classTeacher === null ? {} : { teacherOfRecord: classTeacher }), status: 'active', ...(klass === NONE ? {} : { [DISTRICT_FIELD]: klass }) },
+  },
   classJoinCodes: { [JOIN]: { classId: 'class-1', classPeriod: 'Period 2', active: true, ...(typeof klass === 'string' ? { [DISTRICT_FIELD]: klass } : {}) } },
   teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, [DISTRICT_FIELD]: HERE } },
   grades: {
     [STUDENT]: {
-      firstName: 'Ada', lastName: 'Classen', ...(classId === null ? {} : { classId }), classPeriod: 'Period 2', status: 'active', assignedTeacherEmail: TEACHER,
+      firstName: 'Ada', lastName: 'Classen', ...(classId === null ? {} : { classId }), classPeriod: 'Period 2', status: 'active', ...(rowTeacher === null ? {} : { assignedTeacherEmail: rowTeacher }),
       ...(row === undefined ? {} : { [DISTRICT_FIELD]: row }),
     },
   },
@@ -101,24 +116,27 @@ const writesBut = (db, ...kept) => db.writes.filter((entry) => !kept.some((prefi
 const claimsOf = (district) => ({ role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: district });
 
 test('the rule itself: the record with its class\'s district, refused when the class has none or the row names another; off, the record as read and no class read', async () => {
-  const classes = { 'classes/c-here': { [DISTRICT_FIELD]: HERE }, 'classes/c-b': { [DISTRICT_FIELD]: B }, 'classes/c-none': { name: 'no district' }, 'classes/c-unknown': { [DISTRICT_FIELD]: UNKNOWN } };
+  const classes = {
+    'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE }, 'classes/c-b': { ...TEACHES, [DISTRICT_FIELD]: B },
+    'classes/c-none': { ...TEACHES, name: 'no district' }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN },
+  };
   const asked = [];
   const restoreReader = standInRecordAnchorReaderForTest(async (place) => { asked.push(place); return classes[place] ?? null; });
   try {
     await asShipped(async () => {
       assert.equal(await studentDistrictFromClassOn(), true);
-      const row = Object.freeze({ classId: 'c-b', firstName: 'Ada' });
-      assert.deepEqual(await studentRecordFromClass(row), { classId: 'c-b', firstName: 'Ada', [DISTRICT_FIELD]: B }, 'the row naming none: the class\'s');
-      assert.deepEqual(row, { classId: 'c-b', firstName: 'Ada' }, 'what it was given is not changed');
-      assert.deepEqual(await studentRecordFromClass({ classId: 'c-b', [DISTRICT_FIELD]: B }), { classId: 'c-b', [DISTRICT_FIELD]: B }, 'the row naming the same');
+      const row = Object.freeze({ classId: 'c-b', ...TAUGHT, firstName: 'Ada' });
+      assert.deepEqual(await studentRecordFromClass(row), { classId: 'c-b', ...TAUGHT, firstName: 'Ada', [DISTRICT_FIELD]: B }, 'the row naming none: the class\'s');
+      assert.deepEqual(row, { classId: 'c-b', ...TAUGHT, firstName: 'Ada' }, 'what it was given is not changed');
+      assert.deepEqual(await studentRecordFromClass({ classId: 'c-b', ...TAUGHT, [DISTRICT_FIELD]: B }), { classId: 'c-b', ...TAUGHT, [DISTRICT_FIELD]: B }, 'the row naming the same');
       for (const [record, expected] of [
-        [{ classId: 'c-here', [DISTRICT_FIELD]: B }, DISAGREES],
-        [{ classId: 'c-b', [DISTRICT_FIELD]: HERE }, DISAGREES],
-        [{ classId: 'c-here', [DISTRICT_FIELD]: UNKNOWN }, DISAGREES],
-        [{ classId: 'c-none', [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
-        [{ classId: 'c-unknown' }, UNKNOWN_DISTRICT],
-        [{ classId: 'c-missing', [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
-        [{ [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
+        [{ classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: B }, DISAGREES],
+        [{ classId: 'c-b', ...TAUGHT, [DISTRICT_FIELD]: HERE }, DISAGREES],
+        [{ classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: UNKNOWN }, DISAGREES],
+        [{ classId: 'c-none', ...TAUGHT, [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
+        [{ classId: 'c-unknown', ...TAUGHT }, UNKNOWN_DISTRICT],
+        [{ classId: 'c-missing', ...TAUGHT, [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
+        [{ ...TAUGHT, [DISTRICT_FIELD]: HERE }, CLASS_HAS_NONE],
         [{}, CLASS_HAS_NONE],
       ]) {
         // eslint-disable-next-line no-await-in-loop
@@ -145,7 +163,7 @@ test('the rule itself: the record with its class\'s district, refused when the c
       const restore = standInDistrictTenancyForTest(switches);
       try {
         // eslint-disable-next-line no-await-in-loop
-        assert.equal(await refusal(studentRecordFromClass({ classId: 'c-here', [DISTRICT_FIELD]: B })), DISAGREES, JSON.stringify(switches));
+        assert.equal(await refusal(studentRecordFromClass({ classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: B })), DISAGREES, JSON.stringify(switches));
       } finally { restore(); }
     }
   } finally { restoreReader(); }
@@ -153,7 +171,7 @@ test('the rule itself: the record with its class\'s district, refused when the c
 
 test('gap 12, refuseInactiveDistrict on: a class whose district is not active is refused as such, before a district the platform does not know (signInClaimsFor\'s order); off, no district answer is read', async () => {
   const INACTIVE = 'permission-denied: Your district cannot use MathMaster right now. Please contact your school.';
-  const classes = { 'classes/c-b': { [DISTRICT_FIELD]: B }, 'classes/c-unknown': { [DISTRICT_FIELD]: UNKNOWN }, 'classes/c-here': { [DISTRICT_FIELD]: HERE } };
+  const classes = { 'classes/c-b': { ...TEACHES, [DISTRICT_FIELD]: B }, 'classes/c-unknown': { ...TEACHES, [DISTRICT_FIELD]: UNKNOWN }, 'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE } };
   const restoreReader = standInRecordAnchorReaderForTest(async (place) => classes[place] ?? null);
   const answered = [];
   const restoreAnswers = standInDistrictAnswerReaderForTest(async (district) => { answered.push(district); return { code: district === HERE ? 'active' : 'suspended' }; });
@@ -161,15 +179,19 @@ test('gap 12, refuseInactiveDistrict on: a class whose district is not active is
     await asShipped(async () => {
       const restoreOn = standInDistrictTenancyForTest({ refuseInactiveDistrict: true });
       try {
-        assert.equal(await refusal(studentRecordFromClass({ classId: 'c-b' })), INACTIVE, 'a known district, suspended');
-        assert.equal(await refusal(studentRecordFromClass({ classId: 'c-unknown' })), INACTIVE, 'a district not known here, whose record says suspended');
-        assert.deepEqual(await studentRecordFromClass({ classId: 'c-here' }), { classId: 'c-here', [DISTRICT_FIELD]: HERE }, 'an active district is served');
+        assert.equal(await refusal(studentRecordFromClass({ classId: 'c-b', ...TAUGHT })), INACTIVE, 'a known district, suspended');
+        assert.equal(await refusal(studentRecordFromClass({ classId: 'c-unknown', ...TAUGHT })), INACTIVE, 'a district not known here, whose record says suspended');
+        assert.deepEqual(await studentRecordFromClass({ classId: 'c-here', ...TAUGHT }), { classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: HERE }, 'an active district is served');
+        // A class taught by another than the row names: told so, before (and without) asking whether its district is active.
+        answered.length = 0;
+        assert.equal(await refusal(studentRecordFromClass({ classId: 'c-b', assignedTeacherEmail: B_TEACHER })), TAUGHT_BY_ANOTHER, 'a suspended district\'s class, taught by another');
+        assert.deepEqual(answered, [], 'nothing is asked of that district');
       } finally { restoreOn(); }
       answered.length = 0;
       // refuseInactiveDistrict off (as shipped): no district answer is read; a known district is served, an unknown one is "not assigned".
       assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
-      assert.deepEqual(await studentRecordFromClass({ classId: 'c-b' }), { classId: 'c-b', [DISTRICT_FIELD]: B });
-      assert.equal(await refusal(studentRecordFromClass({ classId: 'c-unknown' })), UNKNOWN_DISTRICT);
+      assert.deepEqual(await studentRecordFromClass({ classId: 'c-b', ...TAUGHT }), { classId: 'c-b', ...TAUGHT, [DISTRICT_FIELD]: B });
+      assert.equal(await refusal(studentRecordFromClass({ classId: 'c-unknown', ...TAUGHT })), UNKNOWN_DISTRICT);
       assert.deepEqual(answered, [], 'off: no district answer is read');
     });
   } finally { restoreAnswers(); restoreReader(); }
@@ -258,8 +280,8 @@ test('the linked Google sign-in (resolveSignedInRole), as shipped: the class\'s 
       // eslint-disable-next-line no-await-in-loop
       assert.deepEqual(await resolveGoogle(db, auth), { role: 'student', studentId: STUDENT, classPeriod: 'Period 2' });
       assert.deepEqual(auth.claims.get('google-uid-ada'), claimsOf(klass), `class ${klass}`);
-      // With R2 on, the roster check reads the row's class too.
-      assert.deepEqual(db.reads.filter((entry) => entry.collection === 'grades' && entry.id === STUDENT).map((entry) => entry.fields), [['classPeriod', 'status', 'district', 'classId']]);
+      // With R2 on, the roster check reads the row's class too, and the teacher the row names (whose class it trusts).
+      assert.deepEqual(db.reads.filter((entry) => entry.collection === 'grades' && entry.id === STUDENT).map((entry) => entry.fields), [['classPeriod', 'status', 'district', 'classId', 'assignedTeacherEmail']]);
     }
     for (const [options, expected] of [[{ row: B, klass: HERE }, DISAGREES], [{ klass: NONE }, CLASS_HAS_NONE], [{ classId: null }, CLASS_HAS_NONE]]) {
       const db = linkedSchool(options);
@@ -299,13 +321,13 @@ test('the Google link (linkGoogleAccount), as shipped: linked in the class\'s di
 
 test('a callable through withCallerDistrict, as shipped: a signed-in student with no label is in their class\'s district; a disagreeing row or a class naming none is refused before the handler runs', async () => {
   const records = {
-    'grades/s-b': { classId: 'c-b' },
-    'grades/s-here': { classId: 'c-here', [DISTRICT_FIELD]: HERE },
-    'grades/s-attack': { classId: 'c-here', [DISTRICT_FIELD]: B },
-    'grades/s-none': { classId: 'c-none', [DISTRICT_FIELD]: HERE },
-    'grades/s-classless': { [DISTRICT_FIELD]: HERE },
+    'grades/s-b': { classId: 'c-b', ...TAUGHT },
+    'grades/s-here': { classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: HERE },
+    'grades/s-attack': { classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: B },
+    'grades/s-none': { classId: 'c-none', ...TAUGHT, [DISTRICT_FIELD]: HERE },
+    'grades/s-classless': { ...TAUGHT, [DISTRICT_FIELD]: HERE },
   };
-  const classes = { 'classes/c-here': { [DISTRICT_FIELD]: HERE }, 'classes/c-b': { [DISTRICT_FIELD]: B }, 'classes/c-none': {} };
+  const classes = { 'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE }, 'classes/c-b': { ...TEACHES, [DISTRICT_FIELD]: B }, 'classes/c-none': { ...TEACHES } };
   const restoreAccounts = standInAccountRecordReaderForTest(async (place) => records[place] ?? null);
   const restoreAnchors = standInRecordAnchorReaderForTest(async (place) => classes[place] ?? null);
   const probe = withCallerDistrict('probe', (request) => refusal(Promise.resolve().then(() => requestDistrict(request.auth))));
@@ -323,8 +345,8 @@ test('a callable through withCallerDistrict, as shipped: a signed-in student wit
 });
 
 test('a callable through withCallerDistrict, as shipped: the district each student\'s request runs as', async () => {
-  const records = { 'grades/s-b': { classId: 'c-b' }, 'grades/s-here': { classId: 'c-here', [DISTRICT_FIELD]: HERE } };
-  const classes = { 'classes/c-here': { [DISTRICT_FIELD]: HERE }, 'classes/c-b': { [DISTRICT_FIELD]: B } };
+  const records = { 'grades/s-b': { classId: 'c-b', ...TAUGHT }, 'grades/s-here': { classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: HERE } };
+  const classes = { 'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE }, 'classes/c-b': { ...TEACHES, [DISTRICT_FIELD]: B } };
   const restoreAccounts = standInAccountRecordReaderForTest(async (place) => records[place] ?? null);
   const restoreAnchors = standInRecordAnchorReaderForTest(async (place) => classes[place] ?? null);
   const asked = (studentId) => withCallerDistrict('probe', (request) => requestDistrict(request.auth))({ auth: { uid: `student:${studentId}`, token: { role: 'student', studentId } }, data: {} });
@@ -334,6 +356,161 @@ test('a callable through withCallerDistrict, as shipped: the district each stude
       assert.equal(await asked('s-here'), HERE);
     });
   } finally { restoreAnchors(); restoreAccounts(); }
+});
+
+// AUDIT FOUR'S CROSS-DISTRICT ROW (the lead's ruling, option (b)). Any teacher can create a roster row, and the
+// grades create rule does not check the class it names (proved in the rules emulator). So a teacher here (TEACHER,
+// district HERE) creates Ada's row naming district B's class, taught by B's teacher, and names themselves on the row,
+// so that resetStudentPasscode would accept them. The class gives that row no district: "unavailable", in words a
+// campus administrator can act on, before anything is written, wherever the row decides a district.
+const CROSS_DISTRICT = Object.freeze({ klass: B, classTeacher: B_TEACHER, rowTeacher: TEACHER });
+
+test('audit four\'s cross-district row, as shipped: a teacher here naming district B\'s class (taught by B\'s teacher) is "unavailable", told so, and nothing is written: the PIN sign-in, the linked Google sign-in, the Google link', async () => {
+  assert.match(STUDENT_CLASS_TAUGHT_BY_ANOTHER, /class taught by a different teacher/);
+  assert.match(STUDENT_CLASS_TAUGHT_BY_ANOTHER, /campus administrator must check that the student belongs in that class and correct the roster record/);
+  assert.doesNotMatch(STUDENT_CLASS_TAUGHT_BY_ANOTHER, new RegExp(B), 'the class\'s district is not named');
+  await asShipped(async () => {
+    // Whatever district the row itself names (none, the class's, or here), the answer is the same.
+    for (const row of [undefined, B, HERE]) {
+      const where = `row ${row}`;
+      const pinDb = school({ ...CROSS_DISTRICT, row });
+      const pinAuth = fakeAdminAuth();
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await refusal(pinSignIn(pinDb, pinAuth)), TAUGHT_BY_ANOTHER, `PIN sign-in, ${where}`);
+      assert.deepEqual(pinDb.writes, [], `PIN sign-in, ${where}: nothing is written, not even a count of wrong PINs`);
+      assert.equal(pinAuth.claims.size, 0, 'no claims');
+      assert.equal(pinAuth.users.size, 0, 'no sign-in account made');
+
+      const googleDb = linkedSchool({ ...CROSS_DISTRICT, row });
+      const googleAuth = fakeAdminAuth();
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await refusal(resolveGoogle(googleDb, googleAuth)), TAUGHT_BY_ANOTHER, `linked Google sign-in, ${where}`);
+      assert.deepEqual(googleDb.writes, [], 'nothing written');
+      assert.equal(googleAuth.claims.size, 0, 'no claims');
+
+      const linkDb = school({ ...CROSS_DISTRICT, row });
+      const linkAuth = fakeAdminAuth();
+      // eslint-disable-next-line no-await-in-loop
+      const linked = await refusal(link(linkDb, linkAuth));
+      // A row naming here, another district than its class, is answered before as an id not on the roster (the
+      // audit's SI2b, as above); otherwise the class's teacher is not the row's. Either way, never linked.
+      if (row === HERE) assert.match(linked ?? '', NOT_ON_ROSTER, `Google link, ${where}`);
+      else assert.equal(linked, TAUGHT_BY_ANOTHER, `Google link, ${where}`);
+      assert.equal(linkAuth.claims.size, 0, 'no claims');
+      assert.deepEqual(writesBut(linkDb, 'authThrottle'), [], 'no alias, no link: nothing but the guess throttle is written');
+    }
+  });
+});
+
+test('a row\'s class is trusted only when its teacher is the row\'s: a rightful row reads its class\'s district (the emails compared trimmed and lower-cased); a row naming no teacher, or a class with none, is "unavailable"; the class is read once', async () => {
+  const classes = {
+    'classes/c-b': { teacherOfRecord: B_TEACHER, [DISTRICT_FIELD]: B },
+    'classes/c-b-untaught': { [DISTRICT_FIELD]: B },
+  };
+  const asked = [];
+  const restoreReader = standInRecordAnchorReaderForTest(async (place) => { asked.push(place); return classes[place] ?? null; });
+  try {
+    await asShipped(async () => {
+      assert.deepEqual(await studentRecordFromClass({ classId: 'c-b', assignedTeacherEmail: B_TEACHER }), { classId: 'c-b', assignedTeacherEmail: B_TEACHER, [DISTRICT_FIELD]: B }, 'the rightful row: B');
+      assert.deepEqual(asked, ['classes/c-b'], 'one read of the class gives its district and its teacher');
+      const shouted = ` ${B_TEACHER.toUpperCase()} `;
+      assert.deepEqual(await studentRecordFromClass({ classId: 'c-b', assignedTeacherEmail: shouted }), { classId: 'c-b', assignedTeacherEmail: shouted, [DISTRICT_FIELD]: B }, 'the same email, differently written');
+      assert.deepEqual(asked, ['classes/c-b'], 'kept: not read again');
+      for (const [record, why] of [
+        [{ classId: 'c-b', assignedTeacherEmail: TEACHER }, 'the audit\'s row: a teacher of another district'],
+        [{ classId: 'c-b' }, 'a row naming no teacher'],
+        [{ classId: 'c-b', assignedTeacherEmail: '' }, 'a row naming an empty teacher'],
+        [{ classId: 'c-b', assignedTeacherEmail: null }, 'a row naming a null teacher'],
+        [{ classId: 'c-b-untaught', assignedTeacherEmail: B_TEACHER }, 'a class with no teacher of record'],
+        [{ classId: 'c-b', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: B }, 'the audit\'s row, naming B itself'],
+      ]) {
+        // eslint-disable-next-line no-await-in-loop
+        assert.equal(await refusal(studentRecordFromClass(record)), TAUGHT_BY_ANOTHER, why);
+      }
+    });
+  } finally { restoreReader(); }
+});
+
+test('a rightful row, as shipped: a student whose row names district B\'s class and that class\'s own teacher signs in in district B', async () => {
+  await asShipped(async () => {
+    const db = school({ klass: B, classTeacher: B_TEACHER, rowTeacher: B_TEACHER });
+    const auth = fakeAdminAuth();
+    const signedIn = await pinSignIn(db, auth);
+    assert.deepEqual(tokenClaims(signedIn), claimsOf(B));
+    assert.deepEqual(auth.claims.get(`student:${STUDENT}`), claimsOf(B));
+    const linked = linkedSchool({ klass: B, classTeacher: B_TEACHER, rowTeacher: B_TEACHER });
+    const linkedAuth = fakeAdminAuth();
+    assert.deepEqual(await resolveGoogle(linked, linkedAuth), { role: 'student', studentId: STUDENT, classPeriod: 'Period 2' });
+    assert.deepEqual(linkedAuth.claims.get('google-uid-ada'), claimsOf(B));
+  });
+});
+
+test('a row with NO classId keeps its answer of before, whatever teacher it names: refused, permission-denied, STUDENT_CLASS_HAS_NO_DISTRICT (not "unavailable")', async () => {
+  const restoreReader = standInRecordAnchorReaderForTest(async () => { throw new Error('no class to read'); });
+  try {
+    await asShipped(async () => {
+      for (const record of [{ assignedTeacherEmail: TEACHER }, { assignedTeacherEmail: B_TEACHER, [DISTRICT_FIELD]: B }, {}]) {
+        // eslint-disable-next-line no-await-in-loop
+        assert.equal(await refusal(studentRecordFromClass(record)), CLASS_HAS_NONE, JSON.stringify(record));
+      }
+    });
+  } finally { restoreReader(); }
+  await asShipped(async () => {
+    for (const rowTeacher of [TEACHER, null]) {
+      const db = school({ classId: null, rowTeacher });
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await refusal(pinSignIn(db, fakeAdminAuth())), CLASS_HAS_NONE, `PIN sign-in, row teacher ${rowTeacher}`);
+      assert.deepEqual(db.writes, []);
+    }
+  });
+});
+
+test('a callable through withCallerDistrict, as shipped: the audit\'s cross-district row is "unavailable" before the handler runs, and nothing is kept; the rightful row is served in B', async () => {
+  const records = {
+    'grades/s-cross': { classId: 'c-b', assignedTeacherEmail: TEACHER },
+    'grades/s-rightful': { classId: 'c-b', assignedTeacherEmail: B_TEACHER },
+  };
+  const classes = { 'classes/c-b': { teacherOfRecord: B_TEACHER, [DISTRICT_FIELD]: B } };
+  const restoreAccounts = standInAccountRecordReaderForTest(async (place) => records[place] ?? null);
+  const restoreAnchors = standInRecordAnchorReaderForTest(async (place) => classes[place] ?? null);
+  let handled = 0;
+  const probe = withCallerDistrict('probe', (request) => { handled += 1; return requestDistrict(request.auth); });
+  const student = (studentId) => ({ auth: { uid: `student:${studentId}`, token: { role: 'student', studentId } }, data: {} });
+  try {
+    await asShipped(async () => {
+      assert.equal(await refusal(probe(student('s-cross'))), TAUGHT_BY_ANOTHER);
+      assert.equal(handled, 0, 'the handler never ran');
+      assert.equal(accountRecordsKeptForTest(), 0, 'nothing is kept: a corrected row is read at the next call');
+      assert.equal(await probe(student('s-rightful')), B);
+    });
+  } finally { restoreAnchors(); restoreAccounts(); }
+});
+
+test('both R2 switches off: the audit\'s cross-district row signs in exactly as before, the roster read as before, and no class is read', async () => {
+  const asked = [];
+  const counting = (db) => {
+    const original = db.docsOf.bind(db);
+    db.docsOf = (name) => { if (name === 'classes') asked.push(name); return original(name); };
+    return db;
+  };
+  const db = counting(school(CROSS_DISTRICT));
+  const linked = counting(linkedSchool(CROSS_DISTRICT));
+  const anchorsAsked = [];
+  const restoreAnchors = standInRecordAnchorReaderForTest(async (place) => { anchorsAsked.push(place); throw new Error('never'); });
+  const restore = standInDistrictTenancyForTest(BOTH_OFF);
+  try {
+    const auth = fakeAdminAuth();
+    assert.deepEqual(tokenClaims(await pinSignIn(db, auth)), { role: 'student', studentId: STUDENT }, 'the claims of before R2');
+    assert.deepEqual(await resolveGoogle(linked, auth), { role: 'student', studentId: STUDENT, classPeriod: 'Period 2' });
+    assert.deepEqual(auth.claims.get('google-uid-ada'), { role: 'student', studentId: STUDENT });
+    // The rule itself, off: the very record, nothing read.
+    const record = { classId: 'c-b', assignedTeacherEmail: TEACHER };
+    assert.equal(await studentRecordFromClass(record), record);
+  } finally { restore(); restoreAnchors(); }
+  assert.deepEqual(asked, [], 'no class is read');
+  assert.deepEqual(anchorsAsked, [], 'no anchor is read');
+  const rosterReads = linked.reads.filter((entry) => entry.collection === 'grades' && entry.id === STUDENT);
+  assert.deepEqual(rosterReads.map((entry) => entry.fields), [['classPeriod', 'status', 'district']], 'no classId, no teacher');
 });
 
 // AUDIT FOUR, ON THE WRAPPER: the caller's own record is read in its own step. A read that fails is "unavailable"
@@ -365,8 +542,8 @@ test('the wrapper, as shipped: a failing read of the caller\'s own record is "un
 });
 
 test('the wrapper, as shipped: a student whose class names no district, or whose row disagrees with it, is told so, not "not assigned"', async () => {
-  const records = { 'grades/s-none': { classId: 'c-none' }, 'grades/s-attack': { classId: 'c-here', [DISTRICT_FIELD]: B } };
-  const classes = { 'classes/c-here': { [DISTRICT_FIELD]: HERE }, 'classes/c-none': {} };
+  const records = { 'grades/s-none': { classId: 'c-none', ...TAUGHT }, 'grades/s-attack': { classId: 'c-here', ...TAUGHT, [DISTRICT_FIELD]: B } };
+  const classes = { 'classes/c-here': { ...TEACHES, [DISTRICT_FIELD]: HERE }, 'classes/c-none': { ...TEACHES } };
   const restoreAccounts = standInAccountRecordReaderForTest(async (place) => records[place] ?? null);
   const restoreAnchors = standInRecordAnchorReaderForTest(async (place) => classes[place] ?? null);
   const probe = withCallerDistrict('probe', (request) => requestDistrict(request.auth));

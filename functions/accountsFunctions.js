@@ -277,11 +277,12 @@ function translateClassError(error) {
  */
 async function readStudentRosterPresence(db, studentId) {
   // A student's district is their class's (studentRecordFromClass), with issueDistrictClaim or
-  // requestDistrictFromAccount on (R2): then the row's classId is read as well. Both off: exactly the read as before.
+  // requestDistrictFromAccount on (R2): then the row's classId is read as well, and the teacher it names (the class
+  // gives its district only when that is the class's teacher). Both off: exactly the read as before.
   const withClass = await studentDistrictFromClassOn();
   const [snapshot] = await db.getAll(
     db.collection("grades").doc(String(studentId)),
-    !withClass ? { fieldMask: ["classPeriod", "status", "district"] } : { fieldMask: ["classPeriod", "status", "district", "classId"] },
+    !withClass ? { fieldMask: ["classPeriod", "status", "district"] } : { fieldMask: ["classPeriod", "status", "district", "classId", "assignedTeacherEmail"] },
   );
   if (!snapshot.exists) return { exists: false };
   // The record's district, when it carries one: what a sign-in's claims are given (signInClaimsFor). With R2 on,
@@ -290,12 +291,14 @@ async function readStudentRosterPresence(db, studentId) {
   // Its status too, when it has one: a deactivated row is refused by every student branch of resolveSignedInRole, as studentSignIn refuses it.
   const status = snapshot.data()?.status;
   const classId = withClass ? snapshot.data()?.classId : undefined;
+  const assignedTeacherEmail = withClass ? snapshot.data()?.assignedTeacherEmail : undefined;
   return {
     exists: true,
     classPeriod: snapshot.data()?.classPeriod || null,
     ...(district === undefined ? {} : { district }),
     ...(status === undefined ? {} : { status }),
     ...(classId === undefined ? {} : { classId }),
+    ...(assignedTeacherEmail === undefined ? {} : { assignedTeacherEmail }),
   };
 }
 

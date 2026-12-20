@@ -201,6 +201,18 @@ export const membershipFieldsFor = (classRecord) => (classRecord ? {
 });
 
 /**
+ * The teacher a student's record names: the copy of its class's teacher of
+ * record that membershipFieldsFor writes, trimmed and lower-cased as
+ * rosterMembership's teachersOfClass gives a class's teacher, or '' when it
+ * names none. New code asks rosterMembership's teachersOfStudent, which
+ * answers with a list.
+ */
+export const rosterTeacherEmailOf = (student) => {
+  const value = student?.assignedTeacherEmail;
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+};
+
+/**
  * Plan the period-to-class migration, and say exactly what it found.
  *
  * Pure, so the plan can be inspected and the counts asserted before anything is
