@@ -51,6 +51,7 @@ import { DEFAULT_SPRINT_LENGTH, LINE_ROUND_LIMITS, LINE_SPRINT_LENGTHS, normaliz
 import { DEFAULT_LINE_TRIES, LINE_FORM_LABELS, LINE_GRAPH_FORMAT, LINE_GRAPH_FORMAT_IDS, LINE_GRAPH_MODE_IDS, lineGraphFormatOfMode } from './lineGraphRules.mjs';
 import { CHALLENGE_MODE_ID, CLASSIC_SETUP_CHOICES } from './liveChallengeModes.mjs';
 import { canonicalSolverRaceDifficulty, canonicalSolverRaceFocus } from './solverRace.mjs';
+import { solverRaceCourseSuffix } from './solverRaceCourse.mjs';
 
 export const CLASS_MEMORY_COLLECTION = 'liveChallengeClassMemory';
 export const CLASS_MEMORY_VERSION = 1;
@@ -85,8 +86,11 @@ export const SOLVER_RACE_FOCUS_LABEL = Object.freeze({
   linearEquation: 'Linear Equations',
   literalEquation: 'Literal Equations',
   linearInequality: 'Linear Inequalities',
-  absoluteValueEquation: 'Absolute Value Equations',
-  absoluteValueInequality: 'Absolute Value Inequalities',
+  // Display only (SOLVER-RACE-AV-LABEL, the owner's Q82): a focus of another
+  // course than Algebra I is named with it, from the TEKS mapping. The card
+  // and the launch screen's picker show this text; nothing stores or compares it.
+  absoluteValueEquation: `Absolute Value Equations${solverRaceCourseSuffix('absoluteValueEquation')}`,
+  absoluteValueInequality: `Absolute Value Inequalities${solverRaceCourseSuffix('absoluteValueInequality')}`,
 });
 const SOLVER_RACE_LADDER = Object.freeze({
   harder: Object.freeze({ foundation: 'developing', developing: 'advanced', advanced: 'challenge', ramp: 'challenge', challenge: null }),
