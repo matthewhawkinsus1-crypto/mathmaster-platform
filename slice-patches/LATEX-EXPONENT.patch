@@ -1,0 +1,649 @@
+From 9408df8e2f9596b33d4ccb111ce0e272a6762ca1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 04:18:27 +0000
+Subject: [PATCH 1/2] Relation workspace: take the square root of a square
+ whose exponent is bracketed (b^{2} from LaTeX)
+
+squareBase reads the exponent through its brackets, as isPolynomialNode and
+factoredProductOf in the same file already do. Unit tests (red on main, each
+mutation red) and a browser driver (red on main and on the released 33782fbd1).
+Switch ledger: box d.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../algebraRelationFoundation.mjs.json        |   3 +
+ .../notes/relation-square-root.md             |   7 +
+ .../algebraRelationFoundation.mjs             |   5 +-
+ tests/browser/relationSquareRoot.html         |   1 +
+ tests/browser/relationSquareRoot.mjs          | 165 ++++++++++++++++++
+ tests/browser/relationSquareRootMain.jsx      |  57 ++++++
+ .../relationSquareRootLatexExponent.test.mjs  |  67 +++++++
+ 7 files changed, 304 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/relation-square-root.md
+ create mode 100644 tests/browser/relationSquareRoot.html
+ create mode 100644 tests/browser/relationSquareRoot.mjs
+ create mode 100644 tests/browser/relationSquareRootMain.jsx
+ create mode 100644 tests/platform/relationSquareRootLatexExponent.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
+new file mode 100644
+index 00000000..0132ae4d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a83d21813812f35e","at":"+1268,4","box":"d","what":"Relation square root: squareBase reads the exponent through its brackets (b^{2} from LaTeX is b ^ (2), the same square as b ^ 2); relation-square-root notes"}
++]
+diff --git a/docs/plans/switch-ledger/notes/relation-square-root.md b/docs/plans/switch-ledger/notes/relation-square-root.md
+new file mode 100644
+index 00000000..f40b2cf9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/relation-square-root.md
+@@ -0,0 +1,7 @@
++# Lane relation-square-root: why each box
++
++## 1. The square root of a square written in LaTeX (relation workspace)
++
++Box d (a fix to live behaviour, on the integrator's written go-ahead for this job). `functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs`, `squareBase`: the exponent is read through its brackets (`constantNodeValue(plainNode(...)) === 2`), as `isPolynomialNode` and `factoredProductOf` in the same file already read theirs. A square that reaches the workspace as LaTeX (`b^{2}` -> `b ^ (2)`: a question whose equation is authored in LaTeX, or a side a student pastes into Simplify) was refused by "Take square root" ("cannot prove this step preserves the real solution set") although `b ^ 2` was accepted. Accepted now: an exponent that is the number 2 inside any brackets (`(2)`, `((2))`, `{2}`, `(2.0)`, `(+2)`). Still refused: every other exponent, including expressions worth 2 (`(4/2)`, `(1+1)`), which the step never evaluates, plain or bracketed; every refusal that protects the solution set (negative right side, a variable on the other side, a cube). No switch is possible (it is the same function for every district and screen), no new server function, nothing in the first load beyond these lines.
++
++Proof: `tests/platform/relationSquareRootLatexExponent.test.mjs` (red on main; the mutations "accept >= 2", "accept 2 or 3", "evaluate the exponent", "accept -2" and "no bracket unwrapping" are each red) and the browser driver `tests/browser/relationSquareRoot.mjs` (red on main and on the released 33782fbd1: four refusals; green with the fix). Grader fuzz and the grading parity audit give identical output before and after; the 109 relation, radical, step-algebra, inequality and Solver Race test files give the same verdict test by test.
+diff --git a/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs b/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs
+index f5e746c3..1873a9bb 100644
+--- a/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs
++++ b/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs
+@@ -1265,7 +1265,10 @@ const squareBase = (expression) => {
+   try {
+     const node = parse(String(expression));
+     if (node?.isOperatorNode && node.fn === 'pow' && node.args?.length === 2) {
+-      if (constantNodeValue(node.args[1]) === 2) {
++      // The exponent is the number 2, inside any brackets: LaTeX b^{2} arrives
++      // as b ^ (2), the same square as b ^ 2 (isPolynomialNode and
++      // factoredProductOf read their exponents the same way).
++      if (constantNodeValue(plainNode(node.args[1])) === 2) {
+         return node.args[0].toString({ parenthesis: 'keep', implicit: 'hide' });
+       }
+     }
+diff --git a/tests/browser/relationSquareRoot.html b/tests/browser/relationSquareRoot.html
+new file mode 100644
+index 00000000..803e3827
+--- /dev/null
++++ b/tests/browser/relationSquareRoot.html
+@@ -0,0 +1 @@
++<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Relation workspace square root harness</title></head><body><div id="root"></div><script type="module" src="./relationSquareRootMain.jsx"></script></body></html>
+diff --git a/tests/browser/relationSquareRoot.mjs b/tests/browser/relationSquareRoot.mjs
+new file mode 100644
+index 00000000..bd1133e9
+--- /dev/null
++++ b/tests/browser/relationSquareRoot.mjs
+@@ -0,0 +1,165 @@
++// THE RELATION WORKSPACE TAKES A SQUARE ROOT OF A SQUARE WRITTEN IN LATEX — IN A REAL BROWSER.
++//
++//   npx vite --host 127.0.0.1 --port 5231 --strictPort &
++//   AUDIT_ORIGIN=http://127.0.0.1:5231 node tests/browser/relationSquareRoot.mjs
++//
++//   (PLAYWRIGHT_MODULE=<path to playwright/index.mjs> when the default is not installed.)
++//
++// relationSquareRootMain.jsx mounts the real QuestionEngine and the real relation workspace
++// (no Firebase) on a Chromebook-sized screen. Each journey opens one question, presses the
++// workspace's own "Take square root" button as a student does, and reads what the board and the
++// status line show.
++//
++// The fault (lane relation-square-root): a square that reaches the workspace as LaTeX, b^{2},
++// becomes `b ^ (2)` (latexToExpression), and the square-root step refused it ("cannot prove this
++// step preserves the real solution set") because squareBase did not look through the bracket
++// around the exponent. The plain spelling b^2 was always accepted.
++//
++// Journeys:
++//   plain        b^2 = 64           -> |b| = sqrt(64)   (control, green on main)
++//   latexSource  b^{2} = 64         -> |b| = sqrt(64)   (red on main)
++//   parenBase    (b)^{2} = 64       -> |(b)| = sqrt(64) (red on main)
++//   shifted      (x+1)^{2} = 9      -> |(x+1)| = sqrt(9) (red on main)
++//   typed        6^2 + b^2 = 10^2, the left side rewritten by TYPING 36 + b^2 on the keyboard:
++//                MathLive gives b^2 without braces; recorded, not a fault
++//   pasted       6^2 + b^2 = 10^2: subtract 36, rewrite the right side 64, then paste b^{2} as
++//                the simpler left side (LaTeX with braces), take the square root (red on main)
++//   (A cube, x^{3} = 27, never opens the relation workspace at all, so its refusal is held by the
++//   unit tests, tests/platform/relationSquareRootLatexExponent.test.mjs.)
++//
++// Exit code 1 on any finding. Screenshots and report.json: tests/browser/artifacts/relationSquareRoot/ (git-ignored).
++
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import path from 'node:path';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
++const here = path.dirname(fileURLToPath(import.meta.url));
++const ARTIFACTS = process.env.ARTIFACTS_DIR || path.join(here, 'artifacts/relationSquareRoot');
++const PLAYWRIGHT_MODULE = process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs';
++const { chromium } = await import(PLAYWRIGHT_MODULE);
++
++const REFUSED = /will not apply square roots here/;
++const settle = (page, ms = 300) => page.waitForTimeout(ms);
++
++const run = async () => {
++  mkdirSync(ARTIFACTS, { recursive: true });
++  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
++  const pageErrors = [];
++  page.on('pageerror', (error) => pageErrors.push(String(error)));
++  const state = () => page.locator('[data-math-state]').first().getAttribute('data-math-state');
++  const status = async () => (await page.locator('[role="status"]:visible').allInnerTexts()).join(' / ');
++  const open = async (q) => {
++    await page.goto(`${ORIGIN}/tests/browser/relationSquareRoot.html?q=${q}&run=${q}-${Date.now()}`);
++    await page.waitForSelector('[data-math-state]', { timeout: 60000 });
++    await settle(page, 400);
++  };
++  const squareRoot = async () => {
++    const tool = page.locator('[data-algebra-tool="squareRoot"]:visible').first();
++    if (!(await tool.count())) {
++      await page.locator('button:visible').filter({ hasText: /^Other operations/ }).first().click();
++      await settle(page, 300);
++    }
++    await tool.click();
++    await settle(page, 600);
++  };
++  const openSimplifySide = async (side) => {
++    await page.locator('button:visible', { hasText: /^Simplify$/ }).first().click();
++    await settle(page, 300);
++    await page.locator('.mm-simplify-side-choice:visible', { hasText: `the ${side} side` }).first().click();
++    await settle(page, 300);
++    return page.locator(`math-field[aria-label^="A simpler version of the ${side} side"]:visible`).first();
++  };
++  const closeSimplify = async () => {
++    const toggle = page.locator('button:visible', { hasText: /^Simplify$/ }).first();
++    if (await toggle.count() && (await toggle.getAttribute('aria-expanded')) === 'true') { await toggle.click(); await settle(page, 250); }
++  };
++  const subtractFromBoth = async (value) => {
++    await closeSimplify();
++    await page.locator('button:visible').filter({ hasText: /^.Subtract$/ }).first().click();
++    await settle(page, 250);
++    const field = page.locator('math-field[aria-label="subtract value"]:visible').first();
++    await field.evaluate((element, next) => { element.setValue(next); element.dispatchEvent(new Event('input', { bubbles: true })); }, value);
++    await settle(page, 200);
++    for (const side of ['left', 'right']) {
++      const terms = page.locator(`button[data-cancel-key="0:${side === 'left' ? 0 : 1}"]:visible`);
++      await terms.nth((await terms.count()) - 1).click();
++      await settle(page, 200);
++      await page.locator('.multi-relation-placement-mini-menu button:visible', { hasText: 'After' }).first().click();
++      await settle(page, 200);
++    }
++    await page.locator('button:visible').filter({ hasText: /^(Apply|Commit|Apply to both sides)/ }).first().click();
++    await settle(page, 600);
++  };
++
++  const findings = [];
++  const report = [];
++  const expectRoot = async (name, { before, after }) => {
++    const shown = await state();
++    if (before && shown !== before) findings.push(`${name}: the board opened as "${shown}", expected "${before}"`);
++    await squareRoot();
++    const result = await state();
++    const said = await status();
++    await page.screenshot({ path: path.join(ARTIFACTS, `${name}.png`) });
++    report.push({ name, before: shown, after: result, status: said });
++    if (after === 'refused') {
++      if (!REFUSED.test(said) || result !== shown) findings.push(`${name}: a square root of a non-square was applied ("${result}")`);
++    } else if (REFUSED.test(said) || result !== after) {
++      findings.push(`${name}: the square root was refused or wrong: "${shown}" -> "${result}" (${said.slice(0, 90)})`);
++    }
++  };
++
++  await open('plain');
++  await expectRoot('plain', { before: 'b ^ 2 = 64', after: 'abs(b) = sqrt(64)' });
++  await open('latexSource');
++  await expectRoot('latexSource', { before: 'b ^ (2) = 64', after: 'abs(b) = sqrt(64)' });
++  await open('parenBase');
++  await expectRoot('parenBase', { before: '(b) ^ (2) = 64', after: 'abs((b)) = sqrt(64)' });
++  await open('shifted');
++  await expectRoot('shifted', { before: '(x + 1) ^ (2) = 9', after: 'abs((x + 1)) = sqrt(9)' });
++
++  // Typed on the keyboard, as a student types it: MathLive writes b^2 with no braces.
++  await open('pythagorean');
++  let field = await openSimplifySide('left');
++  await field.click();
++  await page.keyboard.type('36+b^2', { delay: 30 });
++  const typedLatex = await field.evaluate((element) => element.getValue('latex'));
++  await page.keyboard.press('Enter');
++  await settle(page, 700);
++  report.push({ name: 'typed', typedLatex, board: await state() });
++  if (/\{2\}/.test(typedLatex)) findings.push(`typed: the keyboard wrote "${typedLatex}" (with braces)`);
++
++  // Inserted as LaTeX with braces, as a paste from another math field does. A balanced step
++  // reprints the board (b ^ 2 again), so the paste matters when it is the last rewrite before the
++  // square root: subtract 36 from both sides, then paste b^{2} as the simpler left side.
++  await open('pythagorean');
++  await subtractFromBoth('36');
++  report.push({ name: 'pasted: after subtract', board: await state(), status: await status() });
++  const pasteSide = async (side, latex) => {
++    const target = await openSimplifySide(side);
++    await target.evaluate((element, next) => { element.setValue(next); element.dispatchEvent(new Event('input', { bubbles: true })); }, latex);
++    await settle(page, 200);
++    await page.keyboard.press('Enter');
++    await settle(page, 700);
++    await closeSimplify();
++  };
++  await pasteSide('right', '64');
++  await pasteSide('left', 'b^{2}');
++  const ready = await state();
++  report.push({ name: 'pasted: ready', board: ready, status: await status() });
++  if (ready === 'b ^ (2) = 64') await expectRoot('pasted', { after: 'abs(b) = sqrt(64)' });
++  else findings.push(`pasted: the board did not reach "b ^ (2) = 64" ("${ready}"), the journey could not be driven`);
++
++  if (pageErrors.length) findings.push(`page errors: ${pageErrors.slice(0, 3).join(' | ')}`);
++  writeFileSync(path.join(ARTIFACTS, 'report.json'), JSON.stringify({ origin: ORIGIN, report, findings }, null, 2));
++  console.log(JSON.stringify(report, null, 2));
++  await browser.close();
++  if (findings.length) {
++    console.error(`\n${findings.length} finding(s):\n - ${findings.join('\n - ')}`);
++    process.exit(1);
++  }
++  console.log('\nrelationSquareRoot: every journey passed.');
++};
++
++await run();
+diff --git a/tests/browser/relationSquareRootMain.jsx b/tests/browser/relationSquareRootMain.jsx
+new file mode 100644
+index 00000000..d9b71b4a
+--- /dev/null
++++ b/tests/browser/relationSquareRootMain.jsx
+@@ -0,0 +1,57 @@
++/*
++ * THE RELATION WORKSPACE'S SQUARE ROOT, IN A REAL BROWSER (lane relation-square-root).
++ *
++ * The real QuestionEngine and the real Step Algebra relation workspace, no
++ * Firebase. One question per page, chosen by ?q=:
++ *   plain        b^2 = 64                 (control: the square is plain text)
++ *   latexSource  b^{2} = 64               (the question's equation carries LaTeX braces)
++ *   parenBase    (b)^{2} = 64
++ *   pythagorean  6^2 + b^2 = 10^2         (plain; a student may rewrite a side by typing)
++ *   shifted      (x+1)^{2} = 9
++ * window.__mmSquare is read-only: what was submitted.
++ */
++import React, { useMemo } from 'react';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import { MathfieldElement } from 'mathlive';
++import '../../src/index.css';
++import '../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++
++const params = new URLSearchParams(window.location.search);
++const base = { type: 'stepAlgebra', prompt: 'Solve the equation.' };
++const QUESTIONS = {
++  plain: { ...base, questionId: 'sq-plain', equation: 'b^2 = 64', solveFor: 'b', answer: 'b = 8 OR b = -8' },
++  latexSource: { ...base, questionId: 'sq-latex', equation: 'b^{2} = 64', solveFor: 'b', answer: 'b = 8 OR b = -8' },
++  parenBase: { ...base, questionId: 'sq-paren', equation: '(b)^{2} = 64', solveFor: 'b', answer: 'b = 8 OR b = -8' },
++  pythagorean: { ...base, questionId: 'sq-pyth', equation: '6^2 + b^2 = 10^2', solveFor: 'b', answer: 'b = 8 OR b = -8' },
++  shifted: { ...base, questionId: 'sq-shift', equation: '(x+1)^{2} = 9', solveFor: 'x', answer: 'x = 2 OR x = -4' },
++};
++const QUESTION = QUESTIONS[params.get('q') || 'plain'] || QUESTIONS.plain;
++const calls = [];
++
++function Harness() {
++  const draftKey = useMemo(() => buildQuestionDraftKey({ studentId: `sq-${params.get('run') || 'a'}`, assignmentId: 'sq', questionIndex: 0, variantIndex: 0, sessionMode: 'graded' }), []);
++  return (
++    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
++      <QuestionEngine
++        question={QUESTION}
++        questionRecord={null}
++        generationKey={`sq|${QUESTION.questionId}`}
++        onGrade={(result) => { calls.push(result?.isCorrect ?? null); return null; }}
++        onStepGrade={() => {}}
++        studentProfile={{}}
++        activityRole="practice"
++        maximumAttempts={3}
++        draftKey={draftKey}
++        assignmentId="sq"
++        executionScope="student"
++        onResponseStateChange={() => {}}
++      />
++    </div>
++  );
++}
++window.__mmSquare = { calls: () => [...calls], clearStorage: () => { window.localStorage.clear(); return true; } };
++createRoot(document.getElementById('root')).render(<Harness />);
+diff --git a/tests/platform/relationSquareRootLatexExponent.test.mjs b/tests/platform/relationSquareRootLatexExponent.test.mjs
+new file mode 100644
+index 00000000..082d271b
+--- /dev/null
++++ b/tests/platform/relationSquareRootLatexExponent.test.mjs
+@@ -0,0 +1,67 @@
++/*
++ * THE RELATION WORKSPACE TAKES A SQUARE ROOT OF A SQUARE HOWEVER ITS EXPONENT IS BRACKETED.
++ *
++ * A square that reaches the relation workspace as LaTeX (b^{2}: a question authored in LaTeX, or a
++ * side a student pastes into Simplify) is read by latexToExpression as `b ^ (2)`. The square-root
++ * step (takeSquareRootOfRelation) decides "this side is a square" in squareBase, which read the
++ * exponent with constantNodeValue and did not look through the bracket, so it refused with "cannot
++ * prove this step preserves the real solution set" what it accepts for `b ^ 2`. The browser driver
++ * tests/browser/relationSquareRoot.mjs shows the same refusal on screen.
++ *
++ * Accepted as a square: an exponent that is the number 2 itself, inside any number of brackets
++ * (`2`, `(2)`, `((2))`, `{2}` from LaTeX, `2.0` which is the same number, `+2`). Refused, as before:
++ * anything else, even an expression whose value is 2 (`(4/2)`, `(1+1)`): the workspace never
++ * evaluates an exponent to decide this, plain or bracketed, and a student can simplify it first.
++ * Every refusal that protects the solution set stays (a cube, a negative right side, x^2 = -4).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { parseRelationSource, takeSquareRootOfRelation } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++
++const REFUSED = /cannot prove this step preserves the real solution set/;
++const root = (source, variable = 'x') => takeSquareRootOfRelation(parseRelationSource(source, variable), 0);
++// The only difference allowed between the two: a bracket around an exponent of 2.
++const sameSpelling = (value) => value.replace(/\s+/g, '').replace(/\^\(2\)/g, '^2');
++const text = (result) => result.state.branches.map((branch) => branch.expressions.join(` ${branch.relations[0]} `)).join(' | ');
++
++test('a square written in LaTeX is taken to its square root, as its plain spelling is', () => {
++  for (const [latex, plain, variable] of [
++    ['b^{2}=64', 'b^2=64', 'b'],
++    ['x^{2}=49', 'x^2=49', 'x'],
++    ['(b)^{2}=64', '(b)^2=64', 'b'],
++    ['(x+1)^{2}=9', '(x+1)^2=9', 'x'],
++    ['(2x)^{2}=36', '(2x)^2=36', 'x'],
++    ['(-x)^{2}=25', '(-x)^2=25', 'x'],
++    ['\\left(x-3\\right)^{2}=16', '(x-3)^2=16', 'x'],
++    ['c^{2}=6^{2}+8^{2}', 'c^2=6^2+8^2', 'c'],
++    ['36=b^{2}', '36=b^2', 'b'],
++  ]) {
++    const fromLatex = root(latex, variable);
++    const fromPlain = root(plain, variable);
++    assert.equal(fromPlain.ready, true, `precondition: ${plain} is accepted today`);
++    assert.equal(fromLatex.ready, true, `${latex} was refused: ${fromLatex.reason}`);
++    assert.equal(sameSpelling(text(fromLatex)), sameSpelling(text(fromPlain)), `${latex} gives what ${plain} gives`);
++  }
++});
++
++test('the exponent is a square when it is the number 2 inside any brackets, and only then', () => {
++  for (const exponent of ['(2)', '((2))', '(2.0)', '(+2)', '{2}']) {
++    const result = root(`x^${exponent}=49`);
++    assert.equal(result.ready, true, `x^${exponent} = 49 is a square: ${result.reason}`);
++    assert.match(text(result), /abs\(x\) = sqrt\(49\)/);
++  }
++  for (const exponent of ['(3)', '{3}', '((3))', '(-2)', '(4/2)', '(1+1)', '(0.5)', '(x)']) {
++    const result = root(`x^${exponent}=49`);
++    assert.equal(result.ready, false, `x^${exponent} = 49 is not proven a square and must be refused`);
++    assert.match(result.reason, REFUSED);
++  }
++});
++
++test('every refusal that protects the real solution set stays', () => {
++  for (const source of ['x^{2}=-4', 'x^{2}=x+2', 'x^{3}=27', 'x^{2}+1=10', '2x^{2}=18']) {
++    const result = root(source);
++    assert.equal(result.ready, false, `${source} must be refused`);
++  }
++  // A two-branch or inequality relation is out of the square-root step's scope, bracket or not.
++  assert.equal(root('x^{2}<9').ready, false);
++});
+-- 
+2.43.0
+
+
+From 51de8a7c55c92c0fcd61a9c72a7958e0e98573bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 04:18:27 +0000
+Subject: [PATCH 2/2] Step algebra grading: All real numbers is judged the same
+ for x^{2} as for x^2
+
+isPolynomialIn reads an exponent through its brackets, as isNaturalExponent
+does, so a LaTeX-authored polynomial identity reaches the exact check instead
+of the floating-point region scan. 93 of 480 generated verdicts change, all
+LaTeX identities, each wrong to right; no ASCII verdict changes. Switch
+ledger: box d.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../stepAlgebraEquivalence.mjs.json           |   3 +
+ .../notes/relation-square-root.md             |   6 +
+ .../serverGrading/stepAlgebraEquivalence.mjs  |   6 +-
+ .../helpers/latexExponentIdentities.mjs       | 108 ++++++++++++++++++
+ .../relationLatexExponentIdentity.test.mjs    |  78 +++++++++++++
+ 5 files changed, 200 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+ create mode 100644 tests/platform/helpers/latexExponentIdentities.mjs
+ create mode 100644 tests/platform/relationLatexExponentIdentity.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+new file mode 100644
+index 00000000..6c15501f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a32a7e3119dc9522","at":"+648,5","box":"d","what":"Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"}
++]
+diff --git a/docs/plans/switch-ledger/notes/relation-square-root.md b/docs/plans/switch-ledger/notes/relation-square-root.md
+index f40b2cf9..beee4100 100644
+--- a/docs/plans/switch-ledger/notes/relation-square-root.md
++++ b/docs/plans/switch-ledger/notes/relation-square-root.md
+@@ -5,3 +5,9 @@
+ Box d (a fix to live behaviour, on the integrator's written go-ahead for this job). `functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs`, `squareBase`: the exponent is read through its brackets (`constantNodeValue(plainNode(...)) === 2`), as `isPolynomialNode` and `factoredProductOf` in the same file already read theirs. A square that reaches the workspace as LaTeX (`b^{2}` -> `b ^ (2)`: a question whose equation is authored in LaTeX, or a side a student pastes into Simplify) was refused by "Take square root" ("cannot prove this step preserves the real solution set") although `b ^ 2` was accepted. Accepted now: an exponent that is the number 2 inside any brackets (`(2)`, `((2))`, `{2}`, `(2.0)`, `(+2)`). Still refused: every other exponent, including expressions worth 2 (`(4/2)`, `(1+1)`), which the step never evaluates, plain or bracketed; every refusal that protects the solution set (negative right side, a variable on the other side, a cube). No switch is possible (it is the same function for every district and screen), no new server function, nothing in the first load beyond these lines.
+ 
+ Proof: `tests/platform/relationSquareRootLatexExponent.test.mjs` (red on main; the mutations "accept >= 2", "accept 2 or 3", "evaluate the exponent", "accept -2" and "no bracket unwrapping" are each red) and the browser driver `tests/browser/relationSquareRoot.mjs` (red on main and on the released 33782fbd1: four refusals; green with the fix). Grader fuzz and the grading parity audit give identical output before and after; the 109 relation, radical, step-algebra, inequality and Solver Race test files give the same verdict test by test.
++
++## 2. "All real numbers" for a LaTeX-authored square (step algebra grading)
++
++Box d (a fix to live grading, on the integrator's written go-ahead for `stepAlgebraEquivalence.mjs`, this job only). `functions/shared/serverGrading/stepAlgebraEquivalence.mjs`, `isPolynomialIn`: the exponent is read through every bracket, as `isNaturalExponent` in the same file already reads it; the whole-number 0-to-10 rule is unchanged. Before, `x ^ (2)` (LaTeX `x^{2}`) made a side "not a polynomial", `polynomialIdentity` returned null and the floating-point region scan judged "All real numbers", refusing true identities such as `(x+1)^{2} = x^{2}+2x+1` that it accepts in ASCII. No switch is possible (one grader for every district), no new server function, nothing in the first load.
++
++Proof: `tests/platform/relationLatexExponentIdentity.test.mjs` (2 red on main; a 240-item differential, 480 verdicts: 93 change, all LaTeX identities, each wrong to right, no ASCII verdict and no non-identity verdict changes; mutations "no unwrap", "one bracket only", "bound lowered to 1" red). Grader fuzz and the parity audit identical before and after; 122 relation/step-algebra/equivalence test files (1,061 tests) identical. Two further faults in the same region scan are named in the lane status and pinned unchanged, not fixed: squares in an inequality or non-polynomial identity are refused (rounding noise at ±1e12), and an identity undefined on part of the line (x^(1/2) = sqrt(x)) is accepted.
+diff --git a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+index 52d5d4ee..286b0a4a 100644
+--- a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
++++ b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+@@ -645,7 +645,11 @@ const isPolynomialIn = (node, variable) => {
+     else if (child.isOperatorNode && POLYNOMIAL_OPERATORS.has(child.fn)) polynomial = true;
+     else if (child.isOperatorNode && child.fn === 'divide') polynomial = freeSymbols(child.args[1]).length === 0;
+     else if (child.isOperatorNode && child.fn === 'pow') {
+-      const exponent = child.args[1]?.isConstantNode ? child.args[1].value : null;
++      // Read through brackets, as isNaturalExponent does: LaTeX x^{2}
++      // arrives as x ^ (2), the same power as x ^ 2.
++      let power = child.args[1];
++      while (power?.isParenthesisNode) power = power.content;
++      const exponent = power?.isConstantNode ? power.value : null;
+       polynomial = Number.isInteger(exponent) && exponent >= 0 && exponent <= MAX_POLYNOMIAL_EXPONENT;
+     } else polynomial = false;
+   });
+diff --git a/tests/platform/helpers/latexExponentIdentities.mjs b/tests/platform/helpers/latexExponentIdentities.mjs
+new file mode 100644
+index 00000000..47b2f167
+--- /dev/null
++++ b/tests/platform/helpers/latexExponentIdentities.mjs
+@@ -0,0 +1,108 @@
++/*
++ * Identities and non-identities in x, each written twice: as a teacher types ASCII (x^2) and as
++ * LaTeX (x^{2}, \frac, \left( \right)), for the "same verdict in both authored forms" test of
++ * relationMatchesOriginal (tests/platform/relationLatexExponentIdentity.test.mjs) and the lane's
++ * main-versus-fixed probe. Deterministic: the same seed, the same list.
++ *
++ * Each item: { ascii, latex, identity } — identity is the TRUE answer to "is every real number a
++ * solution?", known by construction (left is a factored or nested form of the polynomial on the
++ * right; a non-identity shifts the right side by a nonzero constant or changes one coefficient).
++ */
++
++const rng = (seed) => {
++  let state = seed >>> 0 || 1;
++  return () => {
++    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
++    return (state >>> 0) / 4294967296;
++  };
++};
++
++// A rational coefficient p/q in lowest terms, never 0.
++const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
++const fraction = (p, q) => {
++  const g = gcd(Math.abs(p), Math.abs(q));
++  return { p: p / g, q: q / g };
++};
++const add = (a, b) => fraction(a.p * b.q + b.p * a.q, a.q * b.q);
++const mul = (a, b) => fraction(a.p * b.p, a.q * b.q);
++const ZERO = { p: 0, q: 1 };
++const ONE = { p: 1, q: 1 };
++
++// Polynomials as coefficient arrays, lowest degree first.
++const polyAdd = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => add(a[i] || ZERO, b[i] || ZERO));
++const polyMul = (a, b) => {
++  const out = Array.from({ length: a.length + b.length - 1 }, () => ZERO);
++  a.forEach((x, i) => b.forEach((y, j) => { out[i + j] = add(out[i + j], mul(x, y)); }));
++  return out;
++};
++const polyScale = (a, k) => a.map((c) => mul(c, k));
++
++const coefficientText = (c, form) => {
++  if (c.q === 1) return `${Math.abs(c.p)}`;
++  return form === 'latex' ? `\\frac{${Math.abs(c.p)}}{${c.q}}` : `(${Math.abs(c.p)}/${c.q})`;
++};
++const power = (base, n, form) => (n === 1 ? base : form === 'latex' ? `${base}^{${n}}` : `${base}^${n}`);
++const group = (inner, form) => (form === 'latex' ? `\\left(${inner}\\right)` : `(${inner})`);
++
++/** a0 + a1 x + ... written expanded, highest power first. */
++const expanded = (poly, form) => {
++  const terms = [];
++  for (let i = poly.length - 1; i >= 0; i -= 1) {
++    const c = poly[i];
++    if (!c.p) continue;
++    const sign = c.p < 0 ? '-' : '+';
++    const unit = Math.abs(c.p) === 1 && c.q === 1 && i > 0;
++    const body = `${unit ? '' : coefficientText(c, form)}${i > 0 ? power('x', i, form) : ''}`;
++    terms.push(`${sign} ${body}`);
++  }
++  if (!terms.length) return '0';
++  const text = terms.join(' ');
++  return text.startsWith('+ ') ? text.slice(2) : `-${text.slice(2)}`;
++};
++const linearIn = (h, form) => (h.q === 1 ? `x ${h.p < 0 ? '-' : '+'} ${Math.abs(h.p)}` : form === 'latex' ? `x ${h.p < 0 ? '-' : '+'} \\frac{${Math.abs(h.p)}}{${h.q}}` : `x ${h.p < 0 ? '-' : '+'} ${Math.abs(h.p)}/${h.q}`);
++const scaled = (k, inner, form) => (k.p === 1 && k.q === 1 ? inner : `${k.p < 0 ? '-' : ''}${coefficientText(k, form)}${form === 'latex' ? '' : '*'}${inner}`);
++
++/** One factored/nested left side and its polynomial. */
++const shapes = [
++  // k (x + h)^2
++  (pick) => { const k = pick(); const h = pick(); const lin = [h, ONE]; return { degree: 2, poly: polyScale(polyMul(lin, lin), k), write: (form) => scaled(k, power(group(linearIn(h, form), form), 2, form), form) }; },
++  // k (x + a)(x + b)
++  (pick) => { const k = pick(); const a = pick(); const b = pick(); return { degree: 2, poly: polyScale(polyMul([a, ONE], [b, ONE]), k), write: (form) => scaled(k, `${group(linearIn(a, form), form)}${form === 'latex' ? '' : '*'}${group(linearIn(b, form), form)}`, form) }; },
++  // k (x + h)^3
++  (pick) => { const k = pick(); const h = pick(); const lin = [h, ONE]; return { degree: 3, poly: polyScale(polyMul(polyMul(lin, lin), lin), k), write: (form) => scaled(k, power(group(linearIn(h, form), form), 3, form), form) }; },
++  // ((x + h)^2)^2: a nested square, degree 4
++  (pick) => { const h = pick(); const lin = [h, ONE]; const sq = polyMul(lin, lin); return { degree: 4, poly: polyMul(sq, sq), write: (form) => power(group(power(group(linearIn(h, form), form), 2, form), form), 2, form) }; },
++  // k x^2 + m x^2 (like terms with fractional coefficients) on the left
++  (pick) => { const k = pick(); const m = pick(); return { degree: 2, poly: [ZERO, ZERO, add(k, m)], write: (form) => `${expanded([ZERO, ZERO, k], form)} + ${group(expanded([ZERO, ZERO, m], form), form)}` }; },
++  // k (x + h) linear, degree 1
++  (pick) => { const k = pick(); const h = pick(); return { degree: 1, poly: polyScale([h, ONE], k), write: (form) => scaled(k, group(linearIn(h, form), form), form) }; },
++];
++
++export const latexExponentIdentities = ({ seed = 2026, count = 240 } = {}) => {
++  const r = rng(seed);
++  const pick = () => {
++    const q = [1, 1, 2, 3, 4, 5, 6][Math.floor(r() * 7)];
++    let p = Math.floor(r() * 13) - 6;
++    if (p === 0) p = 1;
++    return fraction(p, q);
++  };
++  const items = [];
++  for (let i = 0; i < count; i += 1) {
++    const shape = shapes[i % shapes.length](pick);
++    const identity = r() < 0.5;
++    let right = shape.poly;
++    if (!identity) {
++      // A nonzero constant shift, or one coefficient changed.
++      right = r() < 0.5 ? polyAdd(right, [pick()]) : right.map((c, j) => (j === 1 + Math.floor(r() * shape.degree) - 1 ? add(c, pick()) : c));
++      if (right.every((c, j) => (c.p === (shape.poly[j] || ZERO).p && c.q === (shape.poly[j] || ZERO).q))) right = polyAdd(right, [ONE]);
++    }
++    items.push({
++      ascii: `${shape.write('ascii')} = ${expanded(right, 'ascii')}`,
++      latex: `${shape.write('latex')} = ${expanded(right, 'latex')}`,
++      identity,
++      degree: shape.degree,
++    });
++  }
++  return items;
++};
++
+diff --git a/tests/platform/relationLatexExponentIdentity.test.mjs b/tests/platform/relationLatexExponentIdentity.test.mjs
+new file mode 100644
+index 00000000..435df0b1
+--- /dev/null
++++ b/tests/platform/relationLatexExponentIdentity.test.mjs
+@@ -0,0 +1,78 @@
++/*
++ * "ALL REAL NUMBERS" IS JUDGED THE SAME FOR x^2 AND x^{2} (job 2 of lane relation-square-root).
++ *
++ * The server checks a relation-workspace answer against the original with relationMatchesOriginal
++ * (functions/shared/serverGrading/stepAlgebraEquivalence.mjs). For "All real numbers" on an
++ * equation between polynomials it decides exactly (polynomialIdentity), but only when
++ * isPolynomialIn accepts both sides. isPolynomialIn read an exponent only when it was a bare
++ * number, so a LaTeX-authored square (x^{2} -> x ^ (2)) made the side "not a polynomial", and the
++ * floating-point region scan judged it instead: (x+1)^2 = x^2 + 2x + 1 was then marked WRONG in its
++ * LaTeX form and right in its ASCII form. The exponent is now read through its brackets, as
++ * isNaturalExponent in the same file already reads it.
++ *
++ * NOT FIXED HERE (named, its own finding): an "All real numbers" that is not a polynomial EQUATION,
++ * for example (x+1)^2 >= x^2 + 2x + 1, is judged by the region scan in both forms and marked wrong:
++ * the scan's widest window (±1e12) sees rounding noise of about ±1e8 in (x+1)^2 - (x^2+2x+1) and
++ * reads it as crossings. The last test pins that it is unchanged by this fix. Nor is the region
++ * scan's acceptance of an identity whose sides are undefined somewhere (x^(1/2) = sqrt(x)).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { relationMatchesOriginal } from '../../functions/shared/serverGrading/stepAlgebraEquivalence.mjs';
++import { parseRelationSource } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { latexExponentIdentities } from './helpers/latexExponentIdentities.mjs';
++
++const allRealsVerdict = (source) => {
++  const original = parseRelationSource(source, 'x');
++  const final = { ...original, branches: [], connective: null, special: 'allReals' };
++  return relationMatchesOriginal({ original, final, summary: { kind: 'special', special: 'allReals', solved: true } });
++};
++
++test('the three audited identities count as All real numbers in both authored forms', () => {
++  for (const [ascii, latex] of [
++    ['(x+1)^2 = x^2+2x+1', '(x+1)^{2} = x^{2}+2x+1'],
++    ['(5/3)x^2 - (5/4)x^2 = (5/12)x^2', '\\frac{5}{3}x^{2} - \\frac{5}{4}x^{2} = \\frac{5}{12}x^{2}'],
++    ['(1/3)(x+1)^2 = (1/3)x^2 + (2/3)x + 1/3', '\\frac{1}{3}(x+1)^{2} = \\frac{1}{3}x^{2} + \\frac{2}{3}x + \\frac{1}{3}'],
++  ]) {
++    assert.equal(allRealsVerdict(ascii), true, `ASCII ${ascii}`);
++    assert.equal(allRealsVerdict(latex), true, `LaTeX ${latex}`);
++  }
++  // An exponent in two brackets (LaTeX x^{(2)} reads as x ^ ((2))): every bracket is looked through.
++  assert.equal(allRealsVerdict('(x+1)^{(2)} = x^{2}+2x+1'), true, 'doubly bracketed exponent');
++  // Control: not an identity, in both forms.
++  assert.equal(allRealsVerdict('x^2 = x^2+1'), false);
++  assert.equal(allRealsVerdict('x^{2} = x^{2}+1'), false);
++});
++
++test('a generated set of identities and non-identities (degrees 1 to 4, fractions, nested squares): the same, right verdict in ASCII and in LaTeX', () => {
++  const items = latexExponentIdentities();
++  assert.ok(items.length >= 200 && items.some((item) => item.identity) && items.some((item) => !item.identity));
++  const wrong = [];
++  for (const item of items) {
++    const ascii = allRealsVerdict(item.ascii);
++    const latex = allRealsVerdict(item.latex);
++    if (ascii !== item.identity || latex !== item.identity) wrong.push(`${item.identity ? 'identity' : 'not'}: ASCII ${ascii} "${item.ascii}" | LaTeX ${latex} "${item.latex}"`);
++  }
++  assert.deepEqual(wrong, []);
++});
++
++test('a power that is not a whole number from 0 to 10 is not read as a polynomial, bracketed or not: verdicts unchanged', () => {
++  // These never reach the exact polynomial check, before or after this fix, in either form. They
++  // are judged by the region scan, which today ACCEPTS "All real numbers" for both, although
++  // neither side is defined for x < 0 (or at x = 0): the scan skips the points where the original
++  // is undefined. That is its own finding (named in the lane's status), not changed here; pinned
++  // so that a fix of it shows up as a deliberate change.
++  for (const [ascii, latex] of [
++    ['x^(1/2) = sqrt(x)', 'x^{\\frac{1}{2}} = \\sqrt{x}'],
++    ['x^(-1) = 1/x', 'x^{-1} = \\frac{1}{x}'],
++  ]) {
++    assert.equal(allRealsVerdict(latex), allRealsVerdict(ascii), `${latex} judged as ${ascii} is`);
++    assert.equal(allRealsVerdict(ascii), true, `today's verdict for ${ascii}`);
++  }
++});
++
++test('not fixed here: an All real numbers that is an inequality is still judged by the region scan in both forms (its own finding)', () => {
++  // Pinned as it is today so a later fix of the scan shows up as a deliberate change.
++  assert.equal(allRealsVerdict('(x+1)^2 >= x^2+2x+1'), false);
++  assert.equal(allRealsVerdict('(x+1)^{2} \\ge x^{2}+2x+1'), false);
++});
+-- 
+2.43.0
+
