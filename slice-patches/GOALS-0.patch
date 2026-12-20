@@ -1,3 +1,39 @@
+diff --git a/docs/DEPLOY_FROM_CLOUD_SHELL.md b/docs/DEPLOY_FROM_CLOUD_SHELL.md
+index 1220b0e8..2cc01680 100644
+--- a/docs/DEPLOY_FROM_CLOUD_SHELL.md
++++ b/docs/DEPLOY_FROM_CLOUD_SHELL.md
+@@ -482,6 +482,31 @@ conditions hold. Design: `docs/architecture/student-assignment-overrides.md`
+ 
+ ---
+ 
++## Block 8 — the first time-to-live policy: student goals' typed words (read before the release that carries it)
++
++The release that first carries `firestore.indexes.json` with the `studentGoalWords` / `expireAt` entry
++(`"ttl": true`; the goal-setting build, GOALS-0) turns on the platform's first time-to-live policy. It deletes a
++student's own words on a goal when the goal ends, even if nobody ever reads the goal again. Nothing is written
++by it while student goals are off (every district, as shipped): there are no such documents to delete.
++
++**What the release's index step does.** The release tool's first step is
++`firebase deploy --only firestore:indexes --project <id> --non-interactive`. For this entry it changes the
++field's time-to-live setting (its `ttlConfig`); it adds the two goal indexes; and, run `--non-interactive`
++without `--force`, it never deletes an index that is already there. Google: "It can take a minimum of ten
++minutes or more to enable a TTL policy", and then "Data is typically deleted within 24 hours after its
++expiration date." (https://firebase.google.com/docs/firestore/ttl). Nothing is deleted by time until the
++policy reads `ACTIVE`.
++
++**Check it.** `gcloud firestore fields ttls list --project <id>` shows the policy and its state, or
++`node scripts/district-readiness.mjs --district <id> --project <id>`, line 14 ("typed goal words: deletion").
++A student's own words (`settings.studentGoalOwnWords`) must stay off for every district until line 14 reads
++the policy as `ACTIVE`; with the words on and anything else, line 14 is NOT READY.
++
++**Turning it off. Removing the entry from `firestore.indexes.json` does NOT turn the policy off.** To turn it
++off, deploy the entry with `"ttl": false` (`firebase deploy --only firestore:indexes --project <id>`), or run
++`gcloud firestore fields ttls update expireAt --collection-group=studentGoalWords --disable-ttl --project <id>`.
++Left on with no such documents, the policy deletes nothing.
++
+ ## Nothing else needs updating
+ 
+ No Vercel deploy and no manual database work beyond Blocks 4, 5, 6 and 7. Composite indexes
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
 index 776e6e06..9e9e1113 100644
 --- a/docs/commercial/data-map.md
@@ -1079,6 +1115,40 @@ index bd0f1faa..dfb33fe1 100644
  });
  
  /**
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index e8a63941..1b769ca6 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -280,3 +280,29 @@ test('8. the gatherer hands in this checkout\'s browser switch, and the schedule
+   assert.equal(why({ BROWSER_CARRIES_DISTRICT: true }).includes('BROWSER_CARRIES_DISTRICT is off'), false);
+   assert.deepEqual(await everything(), before, 'gathering wrote nothing');
+ });
++
++test('14. a district record that turns a student\'s own words on a goal on is NOT READY until the time-to-live policy is ACTIVE (the emulator has none)', async () => {
++  // From the record, through the gatherer, to line 14: the district's stored settings turn the words on (with goals on,
++  // which they need), and the line says not ready, because nothing can read the policy's state here.
++  // (Earlier tests wrote the current district's record; this one changes it and puts it back.)
++  const recordPath = `districts/${CURRENT}`;
++  const settingsPath = `${recordPath}/settings/policy`;
++  const [record, settings] = await Promise.all([db.doc(recordPath).get(), db.doc(settingsPath).get()]);
++  assert.ok(record.exists && settings.exists, 'the current district has a record');
++  try {
++    await db.doc(recordPath).set({ ...record.data(), features: { ...record.data().features, studentGoals: true } });
++    await db.doc(settingsPath).set({ ...settings.data(), values: { ...(settings.data().values || {}), studentGoalOwnWords: true } });
++    const facts = await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT });
++    assert.equal(facts.record.problems.length, 0, `the record with the words on is valid: ${facts.record.problems.join(' ')}`);
++    const line = readinessLines(facts).find((entry) => entry.number === 14);
++    assert.equal(line.status, 'not ready');
++    assert.match(line.why, /own words on a goal are on, but the time-to-live policy on studentGoalWords\.expireAt is not known \(the Firestore emulator has no time-to-live policies\)/);
++    // The same record with the words off: noted, not judged.
++    await db.doc(settingsPath).set(settings.data());
++    const off = readinessLines(await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).find((entry) => entry.number === 14);
++    assert.equal(off.status, 'noted');
++  } finally {
++    await db.doc(recordPath).set(record.data());
++    await db.doc(settingsPath).set(settings.data());
++  }
++});
 diff --git a/tests/platform/districtConnectors.test.mjs b/tests/platform/districtConnectors.test.mjs
 index 84ab8e59..a5f83d82 100644
 --- a/tests/platform/districtConnectors.test.mjs
@@ -1303,10 +1373,10 @@ index 818f9d7f..591f4b23 100644
    "teacherPreferences": "a teacher's preferences",
 diff --git a/tests/platform/studentGoalsRulesBlocks.test.mjs b/tests/platform/studentGoalsRulesBlocks.test.mjs
 new file mode 100644
-index 00000000..c42846e1
+index 00000000..12d69f85
 --- /dev/null
 +++ b/tests/platform/studentGoalsRulesBlocks.test.mjs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,67 @@
 +// STUDENT GOALS: EACH COLLECTION HAS ITS OWN DENY-ALL BLOCK, IN BOTH RULES FILES (no emulator).
 +//
 +// A goal (studentGoals), its weekly look-backs (studentGoalCheckIns) and a student's own words on it
@@ -1333,6 +1403,8 @@ index 00000000..c42846e1
 +
 +const read = (file) => stripComments(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 +const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
++/** The path of every `match` statement, as written ('/studentGoals/{goalId}', '/{path=**}/studentGoals/{id}'). */
++const matchPaths = (rulesText) => [...rulesText.matchAll(/\bmatch\s+((?:\/(?:[A-Za-z_]\w*|\{[^}]+\}))+)\s*\{/g)].map(([, matched]) => matched);
 +
 +/** Every problem with the goal blocks in one rules text: [] when each is there, alone, and denies all. */
 +export const goalBlockProblems = (rulesText) => {
@@ -1341,7 +1413,9 @@ index 00000000..c42846e1
 +    const exact = new RegExp(`match /${escape(collection)}/\\{${id}\\} \\{ allow read, write: if false; \\}`, 'g');
 +    const found = rulesText.match(exact) ?? [];
 +    if (found.length !== 1) problems.push(`${collection}: ${found.length} deny-all blocks, expected exactly 1`);
-+    const anyMatch = rulesText.match(new RegExp(`match /${escape(collection)}[/{]`, 'g')) ?? [];
++    // Every match whose path names the collection at any depth, a recursive wildcard's ({path=**}/studentGoals/…)
++    // or a nested one's included: only the deny-all block may.
++    const anyMatch = matchPaths(rulesText).filter((matched) => matched.split('/').includes(collection));
 +    if (anyMatch.length !== 1) problems.push(`${collection}: ${anyMatch.length} blocks match it, expected only its deny-all block`);
 +  }
 +  return problems;
@@ -1364,6 +1438,11 @@ index 00000000..c42846e1
 +  assert.deepEqual(goalBlockProblems(granting), ['studentGoals: 0 deny-all blocks, expected exactly 1']);
 +  const second = `${good}\nmatch /studentGoalCheckIns/{id} { allow read: if signedIn(); }`;
 +  assert.deepEqual(goalBlockProblems(second), ['studentGoalCheckIns: 2 blocks match it, expected only its deny-all block']);
++  // The audit's case: a recursive wildcard that reaches the collection from anywhere.
++  const recursive = `${good}\n    match /{path=**}/studentGoals/{goalId} { allow read: if request.auth != null; }`;
++  assert.deepEqual(goalBlockProblems(recursive), ['studentGoals: 2 blocks match it, expected only its deny-all block']);
++  const nested = `${good}\n    match /grades/{studentId}/studentGoalWords/{goalId} { allow read: if true; }`;
++  assert.deepEqual(goalBlockProblems(nested), ['studentGoalWords: 2 blocks match it, expected only its deny-all block']);
 +});
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
 index 22676d08..6f19172a 100644

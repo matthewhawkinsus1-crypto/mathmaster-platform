@@ -5,9 +5,33 @@ Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/
 
 | Slice | Patch | Base (`main`) | Commit | Tree of base + patch | sha256 | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| GOALS-0, recut (the integrator's territory, a proposal) | `GOALS-0.patch` | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `dea3c2d986c61901378ff18d0820542239ca0b5b` | `8f22b7d201bd2df4be319279179824d0cbc2b1939261a1bded34038a3d22bebd` | ready for the integrator |
+| GOALS-0, re-issued with the audit's additions (the integrator's territory, a proposal) | `GOALS-0.patch` | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `5eae937dcd93358ddfe049c37f42fed0f00d2102` | `332ef73a3c9faf14deb6a3cbe3ba4f2f194d693f62eee28cbd330561257e961c` | ready for the integrator, then the owner by number |
+| GOALS-0, recut (the integrator's territory, a proposal) | (replaced) | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `dea3c2d986c61901378ff18d0820542239ca0b5b` | `8f22b7d201bd2df4be319279179824d0cbc2b1939261a1bded34038a3d22bebd` | superseded by the re-issue |
 | GOALS-0, first cut (replaced by the recut) | (the patch above replaces it) | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `1848b4447eabe36cf8facfb539900b1853f14ac6` | `ecf13f9d8c647905610206202d548ac991c7bde4` | `ff3c4ace4a644de86c6df0542111b5ef5e771c276d5867ad9015b96dab2b4f8a` | superseded |
-| S1 (records and the student's three functions), on GOALS-0 | `S1.patch` | `main` 48dc73cc + GOALS-0 = commit `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `24433bcb8d5861f2138b7dbdb5c2c92c341cd24b` | `ff5c71c46209a32e1357ae604ec32ed520cf1afb` | `a79895f221171bb4ede5fb089d6a4d15ce9ae0ffb1b88dabf92d122977022518` | ready for the integrator (after GOALS-0) |
+| S1 (records and the student's three functions), on the re-issued GOALS-0 | `S1.patch` | GOALS-0 re-issued, commit `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `af548cf69806a2507ba6272a1a89f296a1979402` | `e804cc9bec842431a5a26b92b4cdeb8dd351dfd1` | `bd8ea63da920787ace256c830ec98f6cf62ecf4e36dd28be4884b945e4b84a83` | ready for the integrator (after GOALS-0) |
+
+## The audit's additions (GOALS-0 re-issued at `f19a35e2`; S1 re-cut at `af548cf6`, merged, never rebased)
+
+GOALS-0 (`f19a35e2`, one plain commit on the recut `afde32c4`):
+- `tests/integration/districtReadiness/districtReadiness.test.mjs`: line 14 from a district record that turns the words on (with goals
+  on), through `gatherReadiness`, NOT READY; and noted with the words off. Mutation: `goalOwnWords` forced false in `gatherReadiness`:
+  red. Readiness emulator suite 9 of 9.
+- `tests/platform/studentGoalsRulesBlocks.test.mjs`: every `match` whose path names a goal collection at any depth (`{path=**}`,
+  nested) counts against the one deny-all block. Mutation: the audit's `match /{path=**}/studentGoals/{goalId} { allow read: if
+  request.auth != null; }` added to each rules file: red (2 and 1).
+- `docs/DEPLOY_FROM_CLOUD_SHELL.md`, "Block 8 — the first time-to-live policy": what the release's index step does, how to check the
+  policy, and that removing the entry does not turn it off (`"ttl": false` deployed, or `gcloud firestore fields ttls update expireAt
+  --collection-group=studentGoalWords --disable-ttl`).
+- `npm run test:rules` on `f19a35e2`: 258 of 258 and 414 of 414.
+
+S1 (`af548cf6`):
+- Readiness line 15, "student goals: stamping": NOT READY with the record's `features.studentGoals` on and stamping off (this checkout's,
+  or `--expect stampNewWrites=…`); READY with both on; NOTED with goals off. Unit tests, and the emulator gather test reads it from the
+  record. Mutations: `goalsOn` forced false in the gatherer (emulator red); stamping not judged (unit red).
+- `tests/rules/studentGoalsRules.test.mjs`: a collection-group query on each goal collection, every person, both files. Mutation: a
+  `{path=**}/studentGoalCheckIns` list rule added to each rules file: red.
+- On `af548cf6`: `npm run test:rules` 258 of 258 and 414 of 414; `npm run test:platform` 21,581 tests, 21,578 passed, 0 failed,
+  3 skipped; readiness emulator 9 of 9.
 
 ## S1, on `24433bcb` (cut on GOALS-0 at `afde32c4`)
 

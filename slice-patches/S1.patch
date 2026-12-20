@@ -627,6 +627,57 @@ index 00000000..0bd11b3e
 +  ...(week ? { week } : {}),
 +  ...(ownWords !== null ? { ownWords } : {}),
 +});
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 890be2db..f72aa24e 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -62,6 +62,11 @@
+  *                                  (the goal-setting design, 4.1); READY with them on and the policy ACTIVE; NOTED
+  *                                  with them off, saying the policy's state. The emulator has no such policies:
+  *                                  there the state is not known, and so not ACTIVE
++ *  15. student goals: stamping     whether the district's record turns student goals on (features.studentGoals)
++ *                                  while stamping is off (DISTRICT_TENANCY.stampNewWrites, this checkout's, or
++ *                                  --expect stampNewWrites=…): a goal must carry its district from its first
++ *                                  write, so its functions refuse to write anything until stamping is on. NOT
++ *                                  READY with goals on and stamping off; READY with both on; NOTED with goals off
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -190,6 +195,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+       // Line 14: whether the record turns a student's own words on a goal on (a record that does not store the
+       // setting reads it as off).
+       goalOwnWords: found.settings?.values?.studentGoalOwnWords === true,
++      // Line 15: whether the record turns student goals on.
++      goalsOn: found.record?.features?.studentGoals === true,
+     };
+   };
+   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
+@@ -233,6 +240,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     unwalked,
+     gradesInNoClass,
+     goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
++    goalsOn: record.goalsOn === true,
+   };
+ };
+ 
+@@ -458,6 +466,17 @@ export const readinessLines = (facts) => {
+   } else {
+     lines.push(line(14, 'typed goal words: deletion', READINESS.NOT_READY, `a student's own words on a goal are on, but ${ttlSays}: words on a goal nobody reads again would never be deleted. Turn the words off, or deploy the indexes (firestore.indexes.json) and wait for ACTIVE`));
+   }
++
++  // 15. Student goals only once stamping is on: a goal must carry its district from its first write, so while stamping
++  // is off its functions refuse to write anything, and the district would have the switch on and nothing working.
++  const stamping = expect.stampNewWrites ?? facts.switches?.tenancy?.stampNewWrites === true;
++  if (!facts.goalsOn) {
++    lines.push(line(15, 'student goals: stamping', READINESS.NOTED, 'student goals are off for this district'));
++  } else if (stamping === true) {
++    lines.push(line(15, 'student goals: stamping', READINESS.READY, 'student goals are on and stamping is on: each goal carries its district from its first write'));
++  } else {
++    lines.push(line(15, 'student goals: stamping', READINESS.NOT_READY, 'student goals are on for this district but stamping is off: a goal must carry its district from its first write, so the goal functions refuse to write until stampNewWrites is on. Turn goals off, or turn stamping on first'));
++  }
+   return lines;
+ };
+ 
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
 index 960c0985..eb16f160 100644
 --- a/tests/integration/callableIsolation/callableIsolation.expected.json
@@ -667,6 +718,20 @@ index a23209bc..ee995df6 100644
    resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
    getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
    seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index 1b769ca6..b8c52633 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -297,6 +297,9 @@ test('14. a district record that turns a student\'s own words on a goal on is NO
+     const line = readinessLines(facts).find((entry) => entry.number === 14);
+     assert.equal(line.status, 'not ready');
+     assert.match(line.why, /own words on a goal are on, but the time-to-live policy on studentGoalWords\.expireAt is not known \(the Firestore emulator has no time-to-live policies\)/);
++    // Line 15 from the same record: goals on, and this checkout's stamping off (as shipped), so not ready.
++    const goalsLine = readinessLines(facts).find((entry) => entry.number === 15);
++    assert.deepEqual([goalsLine.topic, goalsLine.status], ['student goals: stamping', 'not ready']);
+     // The same record with the words off: noted, not judged.
+     await db.doc(settingsPath).set(settings.data());
+     const off = readinessLines(await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).find((entry) => entry.number === 14);
 diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
 index 9cb5ef8f..39dc3914 100644
 --- a/tests/integration/studentDeletion/studentDeletionSeed.json
@@ -928,6 +993,44 @@ index bd884a19..bebd7c8f 100644
  const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
  const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
  const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 1ca7d36f..99baf4eb 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -23,6 +23,8 @@
+ //  14. typed goal words: deletion: NOTED with the words off (saying the policy's state), READY with them on and
+ //      the time-to-live policy ACTIVE, NOT READY with them on and the policy anything else or not known;
+ //      the reader says "not known" in the emulator and when its read fails, and asks the database's field settings;
++//  15. student goals: stamping: NOTED with goals off; READY with goals on and stamping on (this checkout's, or
++//      --expect stampNewWrites=true); NOT READY with goals on and stamping off;
+ //   the report is ready only when no line is NOT READY; the text ends saying which.
+ 
+ import assert from 'node:assert/strict';
+@@ -66,6 +68,8 @@ test('a district with everything in place: every line ready or noted, and the re
+     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
+     // Line 14 (the goal-setting build): typed goal words are off for every district as shipped, so it is noted.
+     [14, 'typed goal words: deletion', 'noted'],
++    // Line 15 (the goal-setting build, S1): student goals are off for every district, so it is noted.
++    [15, 'student goals: stamping', 'noted'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -549,3 +553,15 @@ test('14. the reader: not known in the emulator or when the read fails, else the
+   assert.equal(failed.state, null);
+   assert.match(failed.reason, /could not be read: PERMISSION_DENIED/);
+ });
++
++test('15. student goals only once stamping is on: goals on with stamping off is NOT READY; an --expect decides as the checkout would', () => {
++  const line15 = (facts) => topic(readinessLines({ ...READY_FACTS(), ...facts }), 'student goals: stamping');
++  assert.equal(line15({}).status, 'noted', 'goals off (facts gathered before line 15 read as off)');
++  const off = line15({ goalsOn: true });
++  assert.deepEqual([off.number, off.status], [15, 'not ready']);
++  assert.match(off.why, /refuse to write until stampNewWrites is on/);
++  assert.equal(line15({ goalsOn: true, switches: { ...READY_FACTS().switches, tenancy: { ...READY_FACTS().switches.tenancy, stampNewWrites: true } } }).status, 'ready');
++  assert.equal(line15({ goalsOn: true, expect: { stampNewWrites: true } }).status, 'ready', 'the runbook says stamping goes on in the same step');
++  assert.equal(line15({ goalsOn: true, expect: { stampNewWrites: false }, switches: { ...READY_FACTS().switches, tenancy: { ...READY_FACTS().switches.tenancy, stampNewWrites: true } } }).status, 'not ready');
++  assert.equal(readinessReport({ ...READY_FACTS(), goalsOn: true }).ready, false);
++});
 diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
 index f661804a..3ca26429 100644
 --- a/tests/platform/districtRequestCoverage.test.mjs
@@ -1348,3 +1451,25 @@ index 6f19172a..48802e1c 100644
      syncGradeToClassroom syncSectionGradeToClassroom syncStudentGrowthRewards teacherTestCycleAction
      teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
      updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
+diff --git a/tests/rules/studentGoalsRules.test.mjs b/tests/rules/studentGoalsRules.test.mjs
+index 2bcbb697..6e6e6ef8 100644
+--- a/tests/rules/studentGoalsRules.test.mjs
++++ b/tests/rules/studentGoalsRules.test.mjs
+@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
+ import { readFile } from 'node:fs/promises';
+ import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+ import {
+-  collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
++  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
+ } from 'firebase/firestore';
+ 
+ // studentGoals, studentGoalCheckIns and studentGoalWords — a student's goal, its weekly look-backs and
+@@ -90,6 +90,8 @@ for (const { file, enforced: switchStates } of FILES) {
+           await assertFails(getDoc(at)).catch((error) => { throw new Error(`${why} could get: ${error.message}`); });
+           await assertFails(getDocs(query(collection(db, name), where('studentId', '==', 'S_A')))).catch((error) => { throw new Error(`${why} could list their own: ${error.message}`); });
+           await assertFails(getDocs(query(collection(db, name), where('district', '==', HERE)))).catch((error) => { throw new Error(`${why} could list the district's: ${error.message}`); });
++          // A query across every collection of that name, at any depth (S1, the integrator's audit).
++          await assertFails(getDocs(query(collectionGroup(db, name), where('studentId', '==', 'S_A')))).catch((error) => { throw new Error(`${why} could query the collection group: ${error.message}`); });
+           await assertFails(setDoc(doc(db, `${name}/new-${id}`), { ...data })).catch((error) => { throw new Error(`${why} could create: ${error.message}`); });
+           await assertFails(setDoc(at, { ...data })).catch((error) => { throw new Error(`${why} could overwrite: ${error.message}`); });
+           await assertFails(updateDoc(at, { status: 'ended' })).catch((error) => { throw new Error(`${why} could update: ${error.message}`); });
