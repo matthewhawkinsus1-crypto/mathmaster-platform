@@ -1,0 +1,65 @@
+From 5a6bc64d7152d899a7f580e21b746a52de2caa2c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 14:07:20 +0000
+Subject: [PATCH] Switch ledger: the record of #848 moved to on-main/
+
+Pull request #848 (merged as 48dc73cc1, its head 3cfb33fb3) left one
+entry in the live record functions/shared/typedEntryGuard.mjs.json. It
+moves byte for byte to on-main/pr848.json, as #847 moved the earlier
+records, and its sha256 joins the history the ledger test holds.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../functions/shared/typedEntryGuard.mjs.json    |  3 ---
+ docs/plans/switch-ledger/on-main/pr848.json      | 16 ++++++++++++++++
+ tests/platform/switchLedger.test.mjs             |  1 +
+ 3 files changed, 17 insertions(+), 3 deletions(-)
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr848.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+deleted file mode 100644
+index 0c1e35d43..000000000
+--- a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"fbdede6fca3b0aaa","at":"+70,4","box":"d","what":"#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"}
+-]
+diff --git a/docs/plans/switch-ledger/on-main/pr848.json b/docs/plans/switch-ledger/on-main/pr848.json
+new file mode 100644
+index 000000000..11479b5a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr848.json
+@@ -0,0 +1,16 @@
++{
++ "about": "ON MAIN SINCE 2026-12-20. The box of every hunk pull request #848 changed (merged as 48dc73cc1, its head 3cfb33fb3), against the main it was merged into (0d9823305): its 1 entry still in the live record on main at e281c2f33, moved here byte for byte on 2026-12-20. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "3cfb33fb3",
++ "base": "0d9823305",
++ "files": {
++  "functions/shared/typedEntryGuard.mjs": [
++   {
++    "key": "fbdede6fca3b0aaa",
++    "at": "+70,4",
++    "box": "d",
++    "what": "#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"
++   }
++  ]
++ }
++}
+diff --git a/tests/platform/switchLedger.test.mjs b/tests/platform/switchLedger.test.mjs
+index 6fcd37cae..7fdce2a15 100644
+--- a/tests/platform/switchLedger.test.mjs
++++ b/tests/platform/switchLedger.test.mjs
+@@ -223,6 +223,7 @@ const ON_MAIN_SHA256 = Object.freeze({
+   'pr839.json': '970ee6dbc3ff058e4eeb2a7aef33cee6ca68b7c2c71c3fd711e91dbf78e85226',
+   'pr842.json': '83cf28d35ac2e872d6ad1901805badd95cf449f0533e53d9c7dc120e10723842',
+   'pr843.json': 'f6bacea3a9a6108b0282de382abdcbb1cd02a8e3d66683b6f5d65bfd931745af',
++  'pr848.json': '4f13350ac7f74578a6f8dfc57283f13c9f66f4d36ab3724f05807fff9432568a',
+ });
+ 
+ test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {
+-- 
+2.43.0
+
