@@ -182,7 +182,9 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
   const key = structure.id.replace(`solverRace_${structure.challengeFamily}_`, '');
   if (structure.challengeFamily === 'literalEquation') return renameLiteral(structure, draw);
 
-  const x = draw.signed(2, 12);
+  // Every structure draws its solution here; Foundation divide alone redraws it
+  // from its divisor and quotient below.
+  let x = draw.signed(2, 12);
   let equation;
   let expectedFinalRelation;
   // The draw's own numbers, for the worked solution (solverRaceSolutions.mjs).
@@ -195,13 +197,14 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
     if (key === 'subtract') { const c = draw.int(2, 12); equation = `x-${c} = ${x - c}`; params = { x, c: -c }; }
     if (key === 'multiply') { const a = draw.int(2, 9); equation = `${a}*x = ${a * x}`; params = { x, a }; }
     if (key === 'divide') {
-      // A Foundation one-step: a divisor of x, so the right side is a whole
-      // number (x/6 = 3), never x over the divisor (x/6 = 9/6 reads off x = 9)
-      // and never a new fraction step (x/6 = 3/2: the integrator's ruling of
-      // 20 Dec). |x| = 11 has no divisor in 2..9: x/11 = 1.
-      const divisors = [2, 3, 4, 5, 6, 7, 8, 9].filter((value) => x % value === 0);
-      const d = draw.pick(divisors.length ? divisors : [Math.abs(x)]);
-      equation = `x/${d} = ${lowestTerms(x, d)}`;
+      // A Foundation one-step with a whole-number right side: the divisor and
+      // the quotient are drawn, x = d·k (the integrator's ruling of 20 Dec).
+      // Never x over the divisor (x/6 = 9/6 reads off x = 9), never a new
+      // fraction step, and never ±1, where x is the divisor printed on the left.
+      const d = draw.int(2, 9), k = draw.signed(2, 9);
+      x = d * k;
+      solved();
+      equation = `x/${d} = ${k}`;
       params = { x, d };
     }
     if (key === 'two_step') { const a = draw.int(2, 8), b = draw.signed(2, 10); equation = `${add(`${a}*x`, b)} = ${a * x + b}`; params = { x, a, b }; }
