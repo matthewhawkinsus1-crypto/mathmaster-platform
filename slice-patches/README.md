@@ -10,7 +10,76 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged; merged as #849 (`main` `e281c2f33`) | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 | `FORM-RULES.patch` (Q51, Q52) alone, as of the 08:08 rulings; **without the audit's items (b) to (f), which are only in the pair below** | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
 | `PATH-SHAPE-GUARD.patch` (Q53), with the audit's change: the expression box only | #852's head `b7edad65c`; built on `4eb095344`, the same tree | `f146307ca` | `1f2cd38f8` | `c5a97b9dbfd8cd85f24ed1e2dde668b50f69e3803f8f475210f650a85693bd5c` |
-| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `224109447` | `bd986abb6` | `2bd3f0abb9bd1814da9e3463643f1e49c0d921a07318693d581d45da20488214` |
+| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take**; the lanes lead's audit TAKE, 17:19 UTC | #852's head `b7edad65c` | `5deed0ef9` | `f03d3b0f1` | `221443a2a8315fea8f9132d2797cb59e391af038ffbc43c3117589224a6d83f8` |
+| `SERVER-KEY-FORM-CHECK.patch` (the integrator's ruling, 18:03 UTC): the four callables refuse a new or changed key outside its form; **for the lanes lead's audit** | the pair's head `5deed0ef9` (tree `f03d3b0f1`) | `a298cded7` | `954eb6075` | `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99` |
+
+## SERVER-KEY-FORM-CHECK.patch (the integrator's ruling on the four callables, 2026-12-20 18:03 UTC)
+
+19 files: 6,361 lines added, 3 removed. 4,877 of the added lines are one test fixture, the stored lesson. Work branch `work/server-key-form-check` on the pair's head `5deed0ef9` (tree `f03d3b0f1`), 5 commits `a95eb6fed`..`a298cded7`; tree `954eb6075`; sha256 `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99`. It goes to the lanes lead's audit as grading-adjacent code.
+
+The write-path table found four server callables that take teacher keys without the key-in-form check. They now refuse a NEW or CHANGED key written outside the form its box asks for, before their first write: `commitTeacherQuestionRepair`, `commitFullAssignmentRepair`, `createAssignmentContentVersion` and `seedPathQuestionBank`.
+
+- **(a) One function, shared.**
+  - `functions/shared/answerFormKeyCheck.mjs` imports only `answerFormRules.mjs` and no screen code. It holds:
+    - Pre-Flight's choice of a box's keys (`answerFormKeysOf`, moved out of `gradingContract.js`);
+    - the check (`answerFormKeysNotInForm`);
+    - the comparison with the stored box (`storedBoxFor`, `answerFormKeysToRead`, `answerFormSettingIsNew`);
+    - the sentences.
+  - **Pre-Flight** calls it through `answerFormGrading.mjs`, the lazy chunk it already loads. In the build the module lands in that chunk (2,585 → 3,453 raw, 1,325 → 1,647 gzip); `assignmentV5PreflightModel` −17 raw (+5 gzip).
+  - **The server** loads it lazily through `functions/lib/answerFormKeyGate.js`. It lives in the `functions` source, which the functions deploy uploads; `build:firebase` builds hosting only and passes. A Question Family question is judged on its preview, as Pre-Flight judges it (`questionFamilyInstance.mjs`).
+- **(b) What is read.** Only a box that carries the setting, and in it only a key that is new or changed against its stored box.
+  - **Matching:** the stored box is found by collection and id, or by place only when the box has no id. A changed id makes a new box.
+  - **Comparison:** trimmed, nothing else. "1/2" against a stored "0.5" is a changed key; no case folding, no numeric equivalence.
+  - **A stored key resent unchanged is never refused.**
+  - **The lanes lead's ruling:** where the box's setting itself is new or changed, every key of the box is read, stored ones included. The sentence says "this box now asks for …". This is isolated in `answerFormSettingIsNew`, with its own tests.
+  - **What each callable compares against:**
+    - `commitTeacherQuestionRepair`: the assignment as read in its transaction at baseRevision;
+    - `commitFullAssignmentRepair` and `createAssignmentContentVersion`: `prepareCommit`'s stored question, read in their transaction;
+    - `seedPathQuestionBank`: the stored bank document, read (one `getAll`) only when an item in the call carries the setting.
+- **(c) 0 differences, screen against server** (`tests/platform/answerFormKeyCheck.test.mjs`).
+  - Two sets were compared:
+    - every lesson question that carries the setting, as a teacher sends it (Question Families on their preview) and on 8 preview seats;
+    - the Path bank's 9 such questions on the issue plan's 8 seats.
+  - Each was compared as written and with its keys written out of form. There were 0 differences. As written, the server refuses nothing.
+  - No built-in bank question is refused.
+  - A Path template is judged on the issue plan's own 8 seats (`samplePathInstances`, the same each call), not as a template. A template in form on some seats and not others is refused, naming a seat's value that fails.
+- **(d) The sentences**, with no setting name in them; the setting is in the error's `details`.
+  - Repairs and corrected release, code `invalid-argument`:
+    - "Nothing was changed."
+    - one line per key: "Question a2r1-p-7 · √(−{{p}}) =: the answer key "4+1-9i" is not written as a complex number in standard form, a + bi, which this box asks for. Write the key that way, or take the setting off this box, then send it again."
+    - for a new setting: "… this box now asks for a complex number in standard form, a + bi, and its answer key "5+1-9i" is not written that way. …"
+  - `seedPathQuestionBank`: a `rejected` entry, reason `answer_form_key`, which the all-or-nothing import writes nothing for. It reads: "Question <id> · Answer: the answer key "{{v}}" gives "0.75", which is not written as a fraction, as this box asks. Write the key so every version comes out in that form, or take the setting off this box."
+  - Check unable to load, code `unavailable`: "Nothing was changed: MathMaster could not load the check for answer keys written in a set form. Try again." The call never goes on unchecked.
+- **(e) No switch.** No guarded screen sends what the server refuses (c).
+- **The pair's screens are untouched.**
+  - Over every lesson, Pre-Flight's errors and warnings are byte-identical to the pair's, as written and with keys out of form (17 refusal sentences).
+  - The survey (22,853 rows; counts, findings, questions) and the probe are byte-identical to the pair's.
+  - Every test of the pair passes with no assertion changed.
+- **The stored lesson the emulator tests use** is `answerFormKeyLesson.json`: L1 nth roots as compiled and stored. A platform test proves it equals today's compile. It is kept as a fixture because `ciPlan.test.mjs` requires the emulator jobs a lessons-only change leaves out to read no lesson file. The first gate run failed that check, and this fixes it.
+- **No answerForm in the call.** Each callable is exactly as before, on the emulators (`answerFormKeyServerUnchanged.test.mjs`): its answer, every document it added or changed (by sha256 of its data), and its reads and writes. The record was made on `5deed0ef9`, reproduced there twice, and is identical on the new head. The bank import reads nothing, as before.
+- **Before the first write; a refused call writes nothing** (`answerFormKeyServer.test.mjs`, emulators, per callable):
+  - accepted: a stored key that predates the rule, resent unchanged;
+  - refused, with nothing written in the project: a new bad key;
+  - accepted: a changed key in its form;
+  - refused, with nothing written: a new setting;
+  - refused `unavailable`, with nothing written: a check that will not load.
+  - The bank import reads exactly one more document when a question carries the setting.
+  - Ordering pins: `commitTeacherQuestionRepair` compares with `liveAssignment`, read inside its transaction, never the earlier read.
+  - **Touched-before-refusing:** only `commitTeacherQuestionRepair` is in the table. Its refusals for who the caller is come before the check, which reads nothing, so the table does not change (`test:callable-isolation` passes against it).
+- **Mutations: 16 tried, all red.**
+  - 8 on the emulators: each callable's check removed, its stored question dropped, the load failure swallowed, the bank's stored read dropped.
+  - 8 in the shared module and the gate: setting-new, matching by id, trimming, the judgement, the family preview, the seats, loading, unchanged keys.
+- **The function manifest is unchanged:** 272 functions at `5deed0ef9` and here, every definition identical; no new callable. The `functions-path-admin` compare could not load in this container (no installed modules there). That codebase is not touched; `seedPathQuestionBank` is not in it.
+
+- **Gates at `a298cded7`. All green.**
+  - Lint, the ledger, `build` and `build:firebase` (neither writes a tracked file), and the budget pass.
+  - The function manifest compare passes.
+  - `test:callable-boundaries:emulator`: 101 passed, 0 failed. `test:callable-isolation:emulator`: 5 passed; the touched-before-refusing table is unchanged.
+  - `test:platform`, four shards: 5,069, 5,431, 5,445 and 5,677 passed, 0 failed. That is 21,622: the pair's 21,610 plus the 12 new tests. Shards 1 and 3 ran at `26d4770ea`; `a298cded7` changes only files in shards 2 and 4 and the emulator suite.
+  - The first gate run, at `26d4770ea`, failed one test: `ciPlan.test.mjs`, because the emulator fixture read a lesson file. `a298cded7` fixes it, and that test is not changed.
+  - **First load** against `5deed0ef9`, built the same way:
+    - raw bytes are identical on every page, and gzip with names normalised is identical too (signIn 135,690, studentHome 703,041, teacherHome 814,391);
+    - every first-load file differs only in the hash names it references.
 
 ## FORM-RULES.patch, PATH-SHAPE-GUARD.patch and the pair (the owner's Q51 to Q53)
 

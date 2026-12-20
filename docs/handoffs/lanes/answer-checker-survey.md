@@ -7,6 +7,32 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-20T19:52Z: DELIVERED, SERVER-KEY-FORM-CHECK, for the lanes lead's audit (grading-adjacent code)
+
+**The row.** `slice-patches/SERVER-KEY-FORM-CHECK.patch`.
+- **Base:** the pair's head `5deed0ef9` (tree `f03d3b0f1`).
+- **Branch:** `work/server-key-form-check`, head commit `a298cded7`, 5 commits, tree `954eb6075`.
+- **sha256:** `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99`.
+- **Size:** 19 files, +6,361/−3. 4,877 of the added lines are the stored-lesson fixture.
+- **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree.
+
+**What it does.** `commitTeacherQuestionRepair`, `commitFullAssignmentRepair`, `createAssignmentContentVersion` and `seedPathQuestionBank` refuse, before their first write, a NEW or CHANGED key written outside its box's form.
+- They use the one function Pre-Flight now shares, `functions/shared/answerFormKeyCheck.mjs`.
+- A stored key resent unchanged is never refused, unless the box's setting itself is new or changed. That is the lead's ruling, isolated in `answerFormSettingIsNew`.
+- A check that will not load refuses the call: "Nothing was changed: …".
+- No switch.
+
+**Proof.** The README section, `slice-patches/README.md`, covers each of the integrator's (a) to (f) and the lead's conditions. In short:
+- **Screen against server:** 0 differences, over every lesson and Path bank key, as written and with keys out of form.
+- **The pair's screens are untouched:** Pre-Flight's sentences, the survey (22,853 rows) and the probe are byte-identical to the pair's.
+- **No answerForm in the call:** answers, writes and reads are identical to `5deed0ef9` on the emulators.
+- **Refused calls:** each refused call writes nothing, per callable on the emulators.
+- **Mutations:** 16 tried, all red.
+- **Manifest:** unchanged, 272 functions.
+- **First load:** identical.
+
+**Gates, all green.** Lint, the ledger, both builds, the budget, `test:callable-boundaries` (101), `test:callable-isolation` (5), and `test:platform` (21,622 passed, 0 failed).
+
 ### 2026-12-20T18:08Z: RECEIVED, the pair taken; a new job, SERVER-KEY-FORM-CHECK, plan sent, waiting for the go
 
 - **`FORM-AND-PATH-SHAPE-GUARD.patch` (sha256 `221443a2…83f8`, tree `f03d3b0f1`): TAKE, nothing owed** (the lanes lead, 17:19 UTC). Its own checks pass: lint, ledger, both builds, first load within baseline, and the platform suite with 21,610 passed and 0 failed. It is a ready row on the lead's board, and this lane does not touch it again.
