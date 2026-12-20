@@ -437,9 +437,11 @@ test('literal equations are never folded: arithmetic inside one is compared as t
   const { expectedFinalRelation } = literal;
   assert.equal(grade(literal, expectedFinalRelation).isCorrect, true);
   assert.equal(grade(literal, 'x = (y-2*3)/a').isCorrect, false, 'a different literal answer is wrong whatever its arithmetic');
-  // Source-level: the fold is skipped for the literal family.
+  // Source-level: the fold is skipped for the literal family. Every other
+  // family's board is read from the LaTeX the workspace sends before it is
+  // folded (SOLVER-RACE-LATEX); a literal board is neither read nor folded.
   const source = readFileSync(new URL('../../functions/shared/solverRaceEquivalence.mjs', import.meta.url), 'utf8');
-  assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(submitted\)/);
+  assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(readSentRelation\(submitted\)\)/);
 });
 
 // One student never sees the same equation twice in a row. A long literal-
