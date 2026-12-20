@@ -11,6 +11,13 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-20 12:50 UTC: S1b audit TAKE
+
+- **Verdict (relayed by the lanes lead):** S1b audit **TAKE** (sha256 `e421e408b58657440869d61637a262e271b02dfe99fc93284695986187c508cf`, tree `cd8ca9a3833ca88cafe98bdb8466557528da79c5`). `S1b.patch` is not to be touched again. The lanes lead is running its own checks.
+- **Owed by the next cut that touches these files (not a recut):** one line where the merge's undo steps are documented (`functions/shared/studentAccountMerge.mjs`, the comment above `UNDO_STEPS`, about line 792), saying that settling goals as switched and deleting the typed words is not undone by those steps. It goes in as a COMMENT, not as a new `UNDO_STEPS` entry: `UNDO_STEPS` is stored in every merge record, so a new entry would change every merge's record with the switch off.
+- **The reset against an emulator: no such test in this lane.** No emulator test runs `resetPreproductionTestData`, in this lane or elsewhere: `grep -rln resetPreproductionTestData tests/integration` finds only the callable-isolation table, which checks who may call it, not what it deletes. What exists is the platform tests: `studentGoalsMergeReset.test.mjs` ("the reset lists the three goal collections") and `preproductionReset.test.mjs` (the reset deletes every listed collection and preserves the configuration ones). The reset deletes each listed name through the same loop as every other collection (`functions/accountsFunctions.js`, `for (const collectionName of adminPolicy.PREPRODUCTION_RESET_COLLECTIONS)`). An emulator test seeding the three collections and running the real reset can be written on request; recommendation: add it in the next cut that touches these files.
+- Holding: S2 does not start.
+
 ## 2026-12-20 12:35 UTC: lanes lead restored for this lane
 
 The lanes lead (session_01L3q7PSFDwqr47go616HEWT) rules on this lane again; the integrator reads this file. The
