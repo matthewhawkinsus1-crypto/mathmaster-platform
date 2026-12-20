@@ -13,7 +13,7 @@ Written on the owner's instruction: "push everything and mark each lane finished
 | Lane | State | Branch and head | To continue |
 | --- | --- | --- | --- |
 | Grades 6 to 8 review (design only) | **Finished.** Audited TAKE, nothing owed; document tests 1,834 passed, 0 failed on the head | `claude/lane-grades-6-8-review` at `d6862e135`; page `docs/plans/2026-12-19-grades-6-8-tools-and-live-challenge-review.md`; session `session_01CM3eFnNYVXk8BQz81KKsuU` | Nothing is owed on the page. **The owner said yes (Q29, recorded by the integrator at 00:31 UTC on 2026-12-20), once `CHECKER-FIXES` is on `main`.** Then: a DESIGN READY row, the integrator's BUILD, then a build lane that changes only the three files under `seed/pathQuestionBank/`. The 4 new 6.11 questions are left out (no answer type grades plotted points for grade 6). Two existing grade 7 questions still open Function Investigation; asked of the integrator at 21:45, not answered |
-| Student view build | **Half done.** Slices 0 and 1a are built and cut on `main` `fb879ab89`; **no whole run has finished** (its container was reclaimed three times); nothing is audited as a delivery; no "ready" row exists | `claude/lane-student-view-build` at `7e762bda8` or later; design `docs/plans/2026-12-19-student-view-build-design-check.md`; state `docs/handoffs/lanes/student-view-build.md`; session `session_01CM3eFiGcRgzXaqff9EMMZe` | The lane is told to keep its state file current with each patch's commit, tree and sha256, the runs finished and the command to resume. Then: whole runs for SV-0, then SV-1a; the audit lane reads each; the lead checks the tree and writes one "ready" row per slice, 1a alone, on the integrator's six conditions (its 19:35 section). Slices 1b and 1c have BUILD but are not started. Slice 2b needs N1 answered first; later slices need their own DESIGN READY rows. One merge commit, `64aa1a6b`, has no session link and stays |
+| Student view build | **Half done.** Slice 0 is READY (row below, 05:23 UTC, 2026-12-20). Slice 1a is re-cut on `main` `48dc73cc1`, its runs going, not yet audited. Slices 1b and 1c have BUILD and are not started | `claude/lane-student-view-build` at `a533686d4` or later; design `docs/plans/2026-12-19-student-view-build-design-check.md`; state `docs/handoffs/lanes/student-view-build.md`; session `session_01CM3eFiGcRgzXaqff9EMMZe` | SV-1a: finish the runs, the audit lane reads it, the lead checks the tree and writes its own "ready" row, alone, on the integrator's six conditions (its 19:35 section, 19 December). Slice 2b needs N1 answered first; later slices need their own DESIGN READY rows. One merge commit, `64aa1a6b`, has no session link and stays |
 | Builder audit | **Stopped, idle;** nothing in hand | `claude/lane-builder-audit` at `65690497a`; record `docs/handoffs/lanes/builder-audit.md`; session `session_01CM3eFkfFWpqKWDxQzifquH` | Send it each delivery to read adversarially before a "ready" row |
 | Typed substitution in the solver; the solver on any question; student goal setting | **Not mine any more** (01:48 UTC, 2026-12-20): all three are started on the integrator's side, on the owner's word (its 23:23 and 01:45 sections) | none on this side | Start none here |
 
@@ -47,7 +47,27 @@ These lanes' handover commits carry no session link: their briefs, written befor
 
 ## Ready for the integrator
 
-Nothing yet. A row here gives: branch, patch file, base, commit, tree, sha256, what ran, new server functions by name, first-load bytes.
+A row gives: branch, patch file, base, commit, tree, sha256, what ran, new server functions by name, first-load bytes.
+
+### READY, 05:23 UTC on 2026-12-20: SV-0, slice 0 of the student view (the measuring driver only; no product code)
+
+| | |
+| --- | --- |
+| Branch | `claude/lane-student-view-build` at `a533686d4` |
+| Patch file | `slice-patches/SV-0.patch` (mbox, one commit; apply with `git am --committer-date-is-author-date`); delivery note `slice-patches/SV-0-delivery.md` |
+| sha256 | `1258dc2ebe2a098f3f84de0397093eeb5fb3dc4f62e9259b00b6309c89bb99e8` (the lane's, the audit's and mine agree) |
+| Base it was cut on | `main` `fb879ab89`; commit `1492769bd`; tree `e2e47de1a69421961d01b8d3fc9eb52ed6c60bef` |
+| On `main` `48dc73cc1` | applies unchanged; tree `fccfd00d96747a290f3afb9a57f7e8277f7a8390` (the lane's and the audit's) |
+| **On `main` `e281c2f33`** (#849, today's `main`) | **applies unchanged; tree `7ba7b7a2ea275316dca13c093afa369c534bd0de`** (mine, by `git am` in a scratch worktree) |
+| Files | one: `tests/browser/teacherWorkflow/studentRuntimePerformance.mjs`, +37 −4 |
+| What it does | the driver measures Grades as two flows of their own (`open-grades`, `open-grades-teams`) and can run two more phone sizes (360x740, 430x932) when asked; default devices unchanged; its hint step is not touched |
+| New or changed server functions | none |
+| First-load bytes | unchanged: no product code; the ledger tool reports 0 hunks |
+| Audit | TAKE, nothing owed (record at the end of `docs/handoffs/lanes/builder-audit.md` on `claude/lane-builder-audit`) |
+| What ran, by the lane, on `fb879ab89` plus the patch | `test:platform`, `test:rules`, `build`, `build:firebase`, lint, ledger: all exit 0; 16 direct steps pass; the driver's Grades flows pass at 4 sizes; 8 non-browser CI jobs and 5 accessibility browser jobs exit 0 through the local runner |
+| What ran, by me, on `e281c2f33` plus the patch | `git am` clean; `node --check` on the driver; the 63 platform tests in the files that name the driver: 63 passed, 0 failed; the commit ends with its session link and names no model |
+| **NOT RUN LOCALLY** | **32 browser CI jobs,** named in the delivery note; my ruling, since each takes 13 to 20 minutes here and `scripts/lib/ciAreas.mjs` plans every browser workflow for any `tests/browser/**` file, so GitHub runs them when a pull request is opened. The two jobs the local runner's guard refuses (rules, districts) were run as direct steps. Browser results here are on Playwright 1.63.0; CI uses 1.55.0 |
+| For your attention | your `PERF-DRIVER.patch` changes the same file (the hint step). SV-0 does not touch that step, but the two have not been applied together by anyone on this side. CI does not run this driver, so the patch's own proof is the lane's run of it |
 
 ## Designs waiting for BUILD
 
@@ -91,6 +111,7 @@ Nothing yet. A row here gives: branch, patch file, base, commit, tree, sha256, w
 
 ## Log
 
+- **05:23 UTC, 2026-12-20.** **First "ready" row written: SV-0** (above). `main` is `e281c2f33` (#849, the question fixes, merged; it edits `seed/pathQuestionBank/`, `functions/seeds/pathQuestionBank/` and `drafts/` for grades 7 and 8, which matters to whoever writes the 25 questions). To cut the hours, I ruled at 04:55 and 04:58 that the lane runs only student-facing browser jobs locally and names the rest NOT RUN LOCALLY. SV-1a is re-cut on `48dc73cc1` (merge `b9a37556`, with its session link): the off build is identical to `main` under `diff -r`, the on build adds 970 gzip bytes to the student home chunk, lint and ledger exit 0; its platform suite and 25 jobs are running; not yet with the audit.
 - **04:53 UTC, 2026-12-20.** **Integrator's board read at spine `441b4f9fa`** (its 02:30 to 05:00 sections; the reads at 02:50 and 03:51 found nothing for this side). **`main` is `48dc73cc1`** (#848, the issue #841 fix from this account's classroom-faults lane, merged on the owner's yes; the issue is closed). Nothing is asked of this side. `CHECKER-FIXES` is in its third cut and not on `main`, so the 25 grade 6 to 8 questions still wait; `QUESTION-FIXES` is opened as #849, and whoever writes the 25 questions or the two grade 7 moves must cut on a `main` that holds it, since it edits question content. Student view lane: head `7e762bda8` since 02:54 UTC (its first whole pass hit a two-hour task limit at 01:24 and was restarted at 02:52; 34 browser jobs rerunning with Playwright 1.63 where CI uses 1.55, to be weighed by the audit); asked for its counts at 04:53.
 - **01:48 UTC, 2026-12-20.** **Integrator's board read at spine `52abbe18f`** (its 01:10 to 01:45 sections). **`main` is `0d9823305`** (#847, ledger filing only, merged). The goal-setting and solver-on-any-question design lanes are started on its side; I start none. The #843 test my lane reported is with its housekeeping lane, with a second chance failure it found itself. The #841 fix from this account's classroom-faults lane is rebuilt by it on `main` and with its audit. `CHECKER-FIXES` is not on `main` yet, so the 25 questions still wait. Student view lane: head `d30965cf`, slice 0's whole run still going at its last report (00:53).
 - **00:53 UTC, 2026-12-20.** Student view lane, head `d30965cf`: slice 0's whole run so far 7 jobs passed, 3 failed, none from slice 0 by its account: two were the load guard refusing its linked `node_modules` (its own setup, fixed, running again); the third is the #843 test above. The run continues; no delivery yet.
