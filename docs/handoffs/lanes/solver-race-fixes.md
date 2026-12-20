@@ -5,9 +5,13 @@
 ## Done
 - **A1 SOLVER-RACE-LATEX: delivered** as `slice-patches/SOLVER-RACE-LATEX.patch`, base main `0d98233056b03db7fdeea55a601d1b518bde6fb8`, head `962615ddf0786ba767a844c032f79d4e498fb64f` (3 commits: `ec9502d7` code and tests, `df10a9f6` differential without a computed load, `962615dd` ledger and notes), tree `ec3cc429b147e5dcc88c5927cc85de95d22524a2` (checked by `git am` on a clean main worktree), sha256 `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583`. What ran, with counts: `slice-patches/README.md`. Sent to the integrator; waits for its audit, then the owner.
 
-## Next
-- C1 SOLVER-RACE-DONE-AT-ISOLATION, on top of A1. Open point raised with the integrator before building: on a no-solution absolute-value round the relation-work part credits the split's extraneous candidates, by design, and the candidate stage filters them; with no candidate stage, auto-submit would send `x = 1 OR x = -11` and the server marks it wrong. C1 needs a rule for that (and, if the screen's check is the place, the flag read in `stepAlgebraWorkspaceGrading.mjs`, which the brief says to name first).
+## Running / next
+- **C1 SOLVER-RACE-DONE-AT-ISOLATION: committed** on top of A1 (`41f4ab03` code and tests, `33921b4b` ledger and notes), on the integrator's go-ahead of 20 Dec for the flag read in `gradeRelationWorkspace` (its conditions a to e are answered in the notes' C1 section). Gates on its tree running; then `slice-patches/SOLVER-RACE-DONE-AT-ISOLATION.patch`, its row, and the message.
+- Correction to A1's finding (1), told to the integrator: the split `x = 1 OR x = -11` on a no-solution round is NOT reachable by moves (the workspace refuses a negative-bound split); it was a screen/server split for a stored or forged state only.
 - Then B1 SOLVER-RACE-VARIETY.
+
+## Out of scope, recorded (the integrator's ruling of 20 Dec)
+- **toTex runs digits together.** The equation workspace's LaTeX writes a product of three bare numbers by juxtaposition, so `2 * 3 * 4` is drawn `24\left(3\right)` and `5 * 1 * 4` as `54\left(1\right)` (`algebraAstEngine.mjs`, the traditional-multiplication rewrite). No board reached by moves carries it: every balanced move brackets its operand (`(3) * (4)` is drawn `\left(3\right)\left(4\right)`), and the 13,248-board differential, the engine's own roads included, met none. A typed simplification might. Not in scope.
 
 ## How to resume
 - `npm ci` at the root AND in `functions/` (the suite needs `functions/node_modules`).
