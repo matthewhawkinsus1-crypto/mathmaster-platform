@@ -10,7 +10,7 @@
  *    after their own transaction). Every document of the student and every
  *    answer the callables gave must be identical, apart from clock values.
  *    The capture's switch is ON in the database for the whole of it: with
- *    district stamping off (as shipped), nothing is captured anyway.
+ *    district stamping off (as shipped before R1), nothing is captured anyway.
  * 2. Stamping on, the switch still off: nothing is written.
  * 3. Stamping on and the switch on: each attempt's answer is kept, the first
  *    one first, with its district; the teacher's decision beside it.
@@ -150,21 +150,33 @@ after(async () => {
   await FLAG.delete();
 });
 
-test('as shipped (stamping off), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
-  store.resetCaptureSwitchCache();
-  await seed();
-  const shippedAnswers = withoutClocks(await work());
-  const shipped = await everythingOfTheStudent();
+// Stamping (stampNewWrites) has shipped on since release R1, so "stamping off" is named here, as
+// tests/platform/studentAnswerHistory.test.mjs does.
+const STAMPING_OFF = Object.freeze({ stampNewWrites: false });
 
-  await seed();
-  replaceWriterWithNothing();
+test('stamping off (as shipped before R1), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
+  const restoreTenancy = standInDistrictTenancyForTest(STAMPING_OFF);
+  let shippedAnswers;
+  let shipped;
   let before;
   let beforeAnswers;
   try {
-    beforeAnswers = withoutClocks(await work());
-    before = await everythingOfTheStudent();
+    store.resetCaptureSwitchCache();
+    await seed();
+    shippedAnswers = withoutClocks(await work());
+    shipped = await everythingOfTheStudent();
+
+    await seed();
+    replaceWriterWithNothing();
+    try {
+      beforeAnswers = withoutClocks(await work());
+      before = await everythingOfTheStudent();
+    } finally {
+      restoreWriter();
+    }
   } finally {
-    restoreWriter();
+    restoreTenancy();
+    store.resetCaptureSwitchCache();
   }
   assert.ok(Object.keys(shipped.grade.gradesByAssignment[ASSIGNMENT_ID]).length > 0, 'the work was recorded');
   assert.ok(!shippedAnswers[2]?.refused, `the teacher's decision was accepted: ${JSON.stringify(shippedAnswers[2])}`);
@@ -226,14 +238,20 @@ test('setStudentDataCaptureSwitch: only the root administrator; ON refused while
   const earlier = await db.collection('adminAuditLog').where('target', '==', 'assignmentAnswerHistory').get();
   await Promise.all(earlier.docs.map((entry) => entry.ref.delete()));
   await FLAG.set({ assignmentAnswerHistory: true, pathAnswerHistory: true });
-  assert.equal((await refusal(fns.setStudentDataCaptureSwitch.run(teacherRequest({ capture: 'assignmentAnswerHistory', on: false }, TEACHER_EMAIL))))?.code, 'permission-denied');
-  const off = await fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: false }));
-  assert.deepEqual(off, { capture: 'assignmentAnswerHistory', on: false, changed: true, switches: { assignmentAnswerHistory: false, pathAnswerHistory: true } });
-  const refused = await refusal(fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: true })));
-  assert.equal(refused?.code, 'failed-precondition');
-  assert.match(refused.message, /stamping is off/i);
-  assert.equal((await FLAG.get()).data().assignmentAnswerHistory, false, 'nothing was changed');
-  assert.equal((await refusal(fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'everything', on: false }))))?.code, 'invalid-argument');
+  // Stamping off is named (it has shipped on since R1), for the part of this test that needs it off.
+  const restoreOff = standInDistrictTenancyForTest(STAMPING_OFF);
+  try {
+    assert.equal((await refusal(fns.setStudentDataCaptureSwitch.run(teacherRequest({ capture: 'assignmentAnswerHistory', on: false }, TEACHER_EMAIL))))?.code, 'permission-denied');
+    const off = await fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: false }));
+    assert.deepEqual(off, { capture: 'assignmentAnswerHistory', on: false, changed: true, switches: { assignmentAnswerHistory: false, pathAnswerHistory: true } });
+    const refused = await refusal(fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: true })));
+    assert.equal(refused?.code, 'failed-precondition');
+    assert.match(refused.message, /stamping is off/i);
+    assert.equal((await FLAG.get()).data().assignmentAnswerHistory, false, 'nothing was changed');
+    assert.equal((await refusal(fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'everything', on: false }))))?.code, 'invalid-argument');
+  } finally {
+    restoreOff();
+  }
   const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
   try {
     const on = await fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: true }));
