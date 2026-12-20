@@ -817,19 +817,35 @@ const pointKind = (code, scope) => {
   return Number.isFinite(value) ? 'finite' : 'infinite';
 };
 
+// One branch alone, judged at one point: true, false, or null where it is undefined.
+const branchHoldsAt = (branch, variable, value) => verifyRelationCandidate(
+  { kind: 'relation', variable, branches: [branch], connective: null, special: null }, value, variable,
+);
+
+/*
+ * A HOLE IS A POINT NO BRANCH COVERS. For an OR, x/x = 1 OR x = 0 holds at 0 through its second
+ * branch, so the first branch's hole there is covered. A point is a hole when some branch is
+ * undefined there (a value that is not a number, or an isolated infinite one) and no defined
+ * branch is TRUE there; a single branch undefined anywhere is a hole, as before.
+ */
 const originalHasHole = (original, variable) => {
-  const codes = (original?.branches || []).flatMap((branch) => (branch?.expressions || []).map((expression) => compiled(parseNode(expression))));
-  if (!codes.length || codes.some((code) => !code)) return false;
+  const branches = original?.branches || [];
+  const codes = branches.map((branch) => (branch?.expressions || []).map((expression) => compiled(parseNode(expression))));
+  if (!codes.length || codes.some((list) => !list.length || list.some((code) => !code))) return false;
   const { range, steps } = FINE_WINDOW;
-  return codes.some((code) => {
-    const kinds = [];
-    for (let index = 0; index <= steps; index += 1) {
-      kinds.push(pointKind(code, { [variable]: -range + (2 * range * index) / steps }));
-    }
-    return kinds.some((kind, index) => kind === 'undefined' || (
-      kind === 'infinite' && kinds[index - 1] === 'finite' && kinds[index + 1] === 'finite'
-    ));
+  const points = Array.from({ length: steps + 1 }, (_, index) => -range + (2 * range * index) / steps);
+  const undefinedAt = codes.map((list) => {
+    const flags = points.map(() => false);
+    list.forEach((code) => {
+      const kinds = points.map((point) => pointKind(code, { [variable]: point }));
+      kinds.forEach((kind, index) => {
+        if (kind === 'undefined' || (kind === 'infinite' && kinds[index - 1] === 'finite' && kinds[index + 1] === 'finite')) flags[index] = true;
+      });
+    });
+    return flags;
   });
+  return points.some((point, index) => undefinedAt.some((flags) => flags[index])
+    && !branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true));
 };
 
 /**

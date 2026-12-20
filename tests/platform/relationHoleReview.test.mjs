@@ -26,3 +26,21 @@ test('1. nested odd roots are read as real roots all the way in', () => {
   assert.equal(allReals('(x^(1/2))^(1/3) = x^(1/6)'), false);
   assert.equal(allReals('((x^3)^(1/3))^(1/3) = abs(x)^(1/3)'), false);
 });
+
+/*
+ *   2. An OR whose other branch covers the hole: x/x = 1 OR x = 0 holds at every real number (at 0
+ *      the second branch is true). The hole check flattened the branches and refused it. The rule:
+ *      a point is a hole only when some branch is undefined there AND no defined branch is TRUE
+ *      there. (The looser "no branch is defined there" would accept x/x = 1 OR x = 1, which fails
+ *      at 0: main accepted that wrongly, and it stays refused.)
+ */
+test('2. a hole in one branch is covered when another branch is true there', () => {
+  // (sqrt(x)^2 = x OR x < 0 is also true everywhere, but main refuses it too: the far scan's
+  // rounding of sqrt(x)^2 against x near 1e12, the known residual family, not the hole check.)
+  for (const source of ['x/x = 1 OR x = 0', 'x/x = 1 or x = 0', '(1/x)*x = 1 OR x = 0', '\\frac{x}{x} = 1 OR x = 0']) {
+    assert.equal(allReals(source), true, `All real numbers refused for ${source}`);
+  }
+  for (const source of ['x/x = 1', 'x/x = 1 OR x = 1', 'x/x = 1 OR x > 0', 'sqrt(x)^2 = x OR x < -1']) {
+    assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
+  }
+});
