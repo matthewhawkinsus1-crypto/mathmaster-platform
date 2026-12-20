@@ -1,4 +1,4 @@
-From c8b66bd9fac2383a30936455c21e25c7b5164a87 Mon Sep 17 00:00:00 2001
+From d48765ae4cac6cb01db0c804a61beef5d69adb63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 22:37:34 +0000
 Subject: [PATCH 1/6] Student runtime driver: a hint is two presses, Hint then
@@ -68,7 +68,7 @@ index 559db090a..cee5f8743 100644
 2.43.0
 
 
-From fdb29f27bcf1136b15d5bab7371294c4f43b656e Mon Sep 17 00:00:00 2001
+From f3017ab6ffa30455b6fd5d6388b4e65e24529d8b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 01:18:51 +0000
 Subject: [PATCH 2/6] Student runtime driver: the simplify count counts again;
@@ -197,7 +197,7 @@ index cee5f8743..0d25fcefd 100644
 2.43.0
 
 
-From 92703ff33d64305276793cbeeabed291bab20309 Mon Sep 17 00:00:00 2001
+From 8030a9de5782a70a5681cd61424f224b3a20ea0f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 01:18:51 +0000
 Subject: [PATCH 3/6] Step Algebra replay: whether an equation is solved, and
@@ -8203,7 +8203,7 @@ index 000000000..109e998de
 2.43.0
 
 
-From f27e2dfa23f75f67b8353c63250a067c97d0e748 Mon Sep 17 00:00:00 2001
+From 0f7713ff72e13705746a97f4b69f9610ea554c63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 01:18:51 +0000
 Subject: [PATCH 4/6] Worked example: a Step Algebra example is played when it
@@ -8420,7 +8420,7 @@ index 000000000..2946c7b7d
 2.43.0
 
 
-From a903f39cd47f7990ab4e8f590630e542e7096a91 Mon Sep 17 00:00:00 2001
+From d3f5e6f14313a3f81028fe88bf4ebba5b5ba985b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 01:19:22 +0000
 Subject: [PATCH 5/6] Switch ledger: the worked-example hunks boxed, (d) a fix
@@ -8433,11 +8433,12 @@ one timing change is: docs/plans/switch-ledger/notes/integrator-housekeeping.md.
 Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
 ---
  .../notes/integrator-housekeeping.md          | 43 +++++++++++++++++++
- .../switch-ledger/src/QuestionEngine.jsx.json |  9 +++-
+ .../switch-ledger/src/QuestionEngine.jsx.json |  9 ++++
  .../workedExample/examplePlayer.js.json       |  5 +++
  .../workedExample/stepAlgebraReplay.js.json   | 11 +++++
- 4 files changed, 67 insertions(+), 1 deletion(-)
+ 4 files changed, 68 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/integrator-housekeeping.md
+ create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
 
@@ -8491,29 +8492,20 @@ index 000000000..b338d82ff
 +20 fewer parses an example. The output is byte for byte the same over 922 examples:
 +`tests/platform/stepAlgebraReplayOnce.test.mjs` compares each with its sha256 from main 870565b.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index f0372048b..15aa13f70 100644
---- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+new file mode 100644
+index 000000000..1657dbae5
+--- /dev/null
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -1,5 +1,7 @@
- [
+@@ -0,0 +1,9 @@
++[
 +{"key":"0d95a97bdfd1784a","at":"+2245","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
- {"key":"0dff8430ba6fb234","at":"+95","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
 +{"key":"3d300ca36f8777f3","at":"+128,3","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
- {"key":"442aa949f80ad389","at":"+359,4","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (speed). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; goes through performSubmit with every guard the button has; once per finished work; no new function, nothing in the first load (QuestionEngine and the Live Challenge student screen already load together; the helper is 30 lines); tests/platform/liveChallengeAutoSubmit.test.mjs fails on main"},
- {"key":"58583c281390021f","at":"+1667,34","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
- {"key":"6e81a2d24fd0b94f","at":"+87","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
-@@ -7,5 +9,10 @@
- {"key":"8a09438d2b4cd5ad","at":"+1337,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
- {"key":"97857388d9cd4b04","at":"+2932,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
- {"key":"a65876071542ca79","at":"+1346,2","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17: 'the no-calculator rule for grades 6 and 7 ships switched on'): a student in a Grade 6 or Grade 7 class gets no calculator unless accommodated (a computation item also needs calculator-override-computation); a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; keyed to the class's course (no class: the legacy period course; none on record: no rule); no server function; changed and unchanged surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"},
--{"key":"abbb4adc7f9910ba","at":"+4138,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"}
-+{"key":"abbb4adc7f9910ba","at":"+4138,2","box":"d","what":"Live Challenge step algebra: submit by itself when the variable is isolated (section 4 of the notes). QuestionEngine opt-in prop autoSubmitWhenSolved, default off; only the Live Challenge round turns it on; step algebra only (AUTO_SUBMIT_TOOLS), positive verdict only, the button's own refusals shared, a 500 ms visible sending moment that an edit cancels; no new function, nothing in the first load; tests/platform/liveChallengeAutoSubmit.test.mjs and tests/browser/liveChallengeAutoSubmit.mjs"},
 +{"key":"ae11800b7c324a04","at":"+2303","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
 +{"key":"ae11800b7c324a04#2","at":"+2332","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
 +{"key":"b1a777e9627b1580","at":"+2243","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
 +{"key":"b355a929b27297a0","at":"+795,4","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
 +{"key":"ee396c08c4a390fd","at":"+2207,28","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"}
- ]
++]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
 new file mode 100644
 index 000000000..98116053e
@@ -8546,7 +8538,7 @@ index 000000000..2fc646d9f
 2.43.0
 
 
-From ef9e4b8cda661ef63d2811a873bda1d9e5a33e5e Mon Sep 17 00:00:00 2001
+From dc742ee0d511bfb652c0a55841197b3202d53f4b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 02:24:51 +0000
 Subject: [PATCH 6/6] Student runtime driver: wait the moment the idle question
