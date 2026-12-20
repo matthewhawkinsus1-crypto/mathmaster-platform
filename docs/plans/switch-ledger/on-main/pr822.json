@@ -1,0 +1,58 @@
+{
+ "about": "ON MAIN SINCE 2026-12-18. The box of every hunk pull request #822 changed (merged as 3a99478de, its head dc09a71ee), against the main it was merged into (de17c86d1): its 7 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "dc09a71ee",
+ "base": "de17c86d1",
+ "files": {
+  "src/MathInput.jsx": [
+   {
+    "key": "81b473358b701b71",
+    "at": "+530,4",
+    "box": "a",
+    "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+    dropTypingTraps(mathField);`"
+   },
+   {
+    "key": "d3c5285690534f82",
+    "at": "+30",
+    "box": "a",
+    "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+import { dropTypingTraps } from './platform/math/mathInlineShortcuts.js';`"
+   }
+  ],
+  "src/components/CalculatorPanel.jsx": [
+   {
+    "key": "5686110bf304615a",
+    "at": "+125,2",
+    "box": "a",
+    "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+    dropTypingTraps(mathField);`"
+   },
+   {
+    "key": "67ef62a9d8227887",
+    "at": "+4",
+    "box": "a",
+    "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+import { dropTypingTraps } from '../platform/math/mathInlineShortcuts.js';`"
+   }
+  ],
+  "src/components/assessment/SecureMathAnswerField.jsx": [
+   {
+    "key": "0bd6481c1dec711e",
+    "at": "+8",
+    "box": "a",
+    "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+import { withoutTypingTraps } from '../../platform/math/mathInlineShortcuts.js';`"
+   },
+   {
+    "key": "81a24cc3539deda4",
+    "at": "+90,2",
+    "box": "a",
+    "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `-      mathField.inlineShortcuts = { ...mathField.inlineShortcuts, ...SECURE_INLINE_SHORTC`"
+   }
+  ],
+  "src/platform/math/mathInlineShortcuts.js": [
+   {
+    "key": "084cb3b45141b404",
+    "at": "+1,44 (added)",
+    "box": "a",
+    "what": "CF1 (classroom faults; owner 2026-12-18, accepted): MathLive's xx → × and +- → ± inline shortcuts are dropped in every math field a student types in, so typing x twice stays xx, + then - stays +-, and one Backspace removes one character; mathEntryContract.mjs \"TYPING SHORTCUTS\", mathInlineShortcuts.test.mjs; here: `+export const DROPPED_INLINE_SHORTCUTS = Object.freeze(['xx', '+-']);`"
+   }
+  ]
+ }
+}

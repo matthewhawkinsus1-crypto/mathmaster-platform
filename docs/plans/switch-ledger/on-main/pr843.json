@@ -1,0 +1,278 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #843 changed (merged as 7001f5fb6, its head 7758b0c67), against the main it was merged into (10052c787): its 42 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "7758b0c67",
+ "base": "10052c787",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "159ba539149f73cc",
+    "at": "+3750",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts passes the kept id to its after-commit steps"
+   },
+   {
+    "key": "783b50b0444999c5",
+    "at": "+3922",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts passes the kept id to its after-commit steps"
+   },
+   {
+    "key": "93d31bc5c8270462",
+    "at": "+3718",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the after-commit answer gains answerHistory only when a history record was copied: with none (every account while the captures are off) it is unchanged; studentAnswerHistory.test.mjs \"no history\", account-merge emulator suite"
+   },
+   {
+    "key": "cfd95ddaee259aba",
+    "at": "+3713",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the after-commit record gains answerHistory only when a history record was copied: unchanged otherwise"
+   },
+   {
+    "key": "f3f445054ba9c2b5",
+    "at": "+3660",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts passes the kept id to its after-commit steps"
+   },
+   {
+    "key": "f634df90e9c7e385",
+    "at": "+3695,14",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): combining accounts copies the retired account's answer history to the kept one: with no records (every account while the captures are off) one empty query and nothing written; account-merge emulator suite"
+   }
+  ],
+  "functions/gradingFunctions.js": [
+   {
+    "key": "082ec32c9d10dd71",
+    "at": "+1375,7",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): after the answer (or the teacher's decision) has committed, the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "136afc0c3cfe4a9b",
+    "at": "+2175,2",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): after the answer (or the teacher's decision) has committed, the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "2df7ff46624deb85",
+    "at": "+405,5",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "2ff9739effd67b73",
+    "at": "+1391,2",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): after the answer (or the teacher's decision) has committed, the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "3535afae94e9f7ef",
+    "at": "+1939",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "46dd76697fe60d20",
+    "at": "+1599,4",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "4dcc9728e4dd8b4e",
+    "at": "+605,3",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the transaction's result is kept in a name and returned unchanged after the answer history hook; the transaction itself is untouched; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "506e67987ee8d088",
+    "at": "+3720",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): draft recovery names itself to the answer history hook; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "54818bb86a27aedb",
+    "at": "+1289,3",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "560bf0e778b5e5c5",
+    "at": "+1458",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "560bf0e778b5e5c5#2",
+    "at": "+1937",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "744f5d16886cdd6a",
+    "at": "+198,3",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the transaction's result is kept in a name and returned unchanged after the answer history hook; the transaction itself is untouched; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "7d3d507354390190",
+    "at": "+2310,4",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "7f6df936d6b142b1",
+    "at": "+412,4",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): after the answer (or the teacher's decision) has committed, the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "8e3d267ce2c58db6",
+    "at": "+1610,3",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): after the answer (or the teacher's decision) has committed, the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "97a22cda91781507",
+    "at": "+2164,4",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "a05fbfc4fba4017a",
+    "at": "+588",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the transaction's result is kept in a name and returned unchanged after the answer history hook; the transaction itself is untouched; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "be82e91c3fc5c893",
+    "at": "+1008,4",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): after the answer (or the teacher's decision) has committed, the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "c6ecaceaf971f167",
+    "at": "+2316,3",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): after the answer (or the teacher's decision) has committed, the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "d7b89fa9179eaa91",
+    "at": "+992,5",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "de0e722daf3f58fb",
+    "at": "+2229,3",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the transaction's result is kept in a name and returned unchanged after the answer history hook; the transaction itself is untouched; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "e07e82d8164a0b27",
+    "at": "+1460,2",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the transaction's result is kept in a name and returned unchanged after the answer history hook; the transaction itself is untouched; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "e2738255fe714207",
+    "at": "+1293,2",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the transaction's result is kept in a name and returned unchanged after the answer history hook; the transaction itself is untouched; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   },
+   {
+    "key": "fea860972f1b8b7c",
+    "at": "+557,5",
+    "box": "b",
+    "what": "answer history, patch B (capture C1; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer, loaded only when a hook runs; tests/integration/studentAnswerHistoryCapture.test.mjs \"as shipped\" (every document and answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C1 writers do nothing, and read nothing, while stamping is off\""
+   }
+  ],
+  "functions/lib/admin.js": [
+   {
+    "key": "4efddc3d976d6a4e",
+    "at": "+39,3",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): per-student deletion also deletes studentAnswerHistory by studentId: no record exists while the captures are off (stamping off), so it is one empty query; student-deletion emulator suite"
+   },
+   {
+    "key": "a55ada4d2c128934",
+    "at": "+122,2",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the pre-production reset also clears studentAnswerHistory: empty while the captures are off"
+   }
+  ],
+  "functions/lib/studentAnswerHistoryStore.js": [
+   {
+    "key": "b6a7eb20f7ef8ccd",
+    "at": "+1,358 (added)",
+    "box": "b",
+    "what": "answer history (captures C1 and C2, and the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history writer and the yearly reduction (reduceEndedAnswerHistory: no read before a year has ended; a record with no school year is asked again each night and dated, then reduced, once its year is known; every write through the district writer): with stamping off (as shipped) or the switch off the capture writers read and write nothing, and they never throw; tests/platform/studentAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryCapture.test.mjs, tests/integration/myPathJourney/pathAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryReduction.test.mjs"
+   }
+  ],
+  "functions/mathPathFunctions.js": [
+   {
+    "key": "322314c2827d9d62",
+    "at": "+3355,3",
+    "box": "b",
+    "what": "answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): after submitPathResponse's transaction has committed (and not for a resent submission), the answer history hook: best effort, never throws, and with stampNewWrites off (as shipped) or the capture switch off it reads and writes nothing; the callable's answer is returned unchanged; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""
+   },
+   {
+    "key": "83ae6e9e250be68c",
+    "at": "+2993",
+    "box": "b",
+    "what": "answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""
+   },
+   {
+    "key": "8d76e095fac017b3",
+    "at": "+3340,12",
+    "box": "b",
+    "what": "answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""
+   },
+   {
+    "key": "c5cb3a3dbc09cd81",
+    "at": "+2989,3",
+    "box": "b",
+    "what": "answer history, patch C (capture C2; docs/plans/switch-ledger/notes/answer-history.md): the answer history input is noted inside the transaction (a plain value, nothing written) for the hook after it commits; tests/integration/myPathJourney/pathAnswerHistory.test.mjs \"as shipped\" (every document in the project and every answer identical to the code without the writer), tests/platform/studentAnswerHistory.test.mjs \"the C2 writer does nothing, and reads nothing, while stamping is off\""
+   }
+  ],
+  "functions/platformFunctions.js": [
+   {
+    "key": "102e525df8435a4e",
+    "at": "+1,2",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the module's header comment names the capture switches"
+   },
+   {
+    "key": "74567645abc3d0ab",
+    "at": "+67,71",
+    "box": "b",
+    "what": "answer history, patch D (the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the two functions the owner approved by name: setStudentDataCaptureSwitch (patch A: root administrator only, nothing in the app calls it, turning a capture on is refused while stamping is off) and reduceStudentAnswerHistory (nightly; before the first school year has ended, 2027-05-21, it reads nothing, and with the captures off there is no record to reduce); tests/platform/studentAnswerHistory.test.mjs, tests/integration/studentAnswerHistoryReduction.test.mjs"
+   }
+  ],
+  "functions/shared/rolePolicy.mjs": [
+   {
+    "key": "da61c8f544a0c540",
+    "at": "+125,2",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): setStudentDataCaptureSwitch named administrative, as requireRootAdmin already makes it; rolePolicy.test.mjs"
+   }
+  ],
+  "functions/shared/studentAccountMerge.mjs": [
+   {
+    "key": "148c15db7bbe498a",
+    "at": "+187,5",
+    "box": "c",
+    "what": "answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): a comment naming where combining accounts takes the answer history"
+   }
+  ],
+  "functions/shared/studentAnswerHistory.mjs": [
+   {
+    "key": "af2b188f6676241b",
+    "at": "+1,621 (added)",
+    "box": "b",
+    "what": "answer history (captures C1 and C2, and the yearly reduction; docs/plans/switch-ledger/notes/answer-history.md): the answer history record, its limits (2,048 bytes, 10 attempts, pinned as numbers) and switches, what each path records (each assignment attempt with the server's time on the question), and the school year (schoolYearEndDate is the one place a year's end is read; schoolYearForRecord dates a record made when no known year covered it); pure, loaded by nothing but the writer, the switch writer and the reduction; tests/platform/studentAnswerHistory.test.mjs"
+   }
+  ]
+ }
+}

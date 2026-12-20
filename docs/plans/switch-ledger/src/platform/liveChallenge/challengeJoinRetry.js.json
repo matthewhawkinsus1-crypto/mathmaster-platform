@@ -1,3 +1,0 @@
-[
-{"key":"cf43cb787c319e6a","at":"+1,69 (added)","box":"d","what":"a failed join that may pass is retried after a pause that grows to 8 s (challengeJoinRetry.js), not at once; the sentence a failed try put up is taken down once the join succeeds. Same refusals stop it, same sentence shown"}
-]

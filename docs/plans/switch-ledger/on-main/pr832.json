@@ -1,0 +1,162 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #832 changed (merged as 94ba51c2b, its head 3e832944c), against the main it was merged into (c8ea21e04): its 22 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "3e832944c",
+ "base": "c8ea21e04",
+ "files": {
+  "functions/lib/latePassFinishReturn.js": [
+   {
+    "key": "2f9a6cf43bb549fd",
+    "at": "+1,113 (added)",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +\"use strict\";"
+   }
+  ],
+  "functions/rewardsFunctions.js": [
+   {
+    "key": "47f27b32801db22c",
+    "at": "+573,20",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +exports.finishLatePass = onCall(async (request) => {"
+   }
+  ],
+  "functions/shared/latePass.mjs": [
+   {
+    "key": "ee3f106ede687782",
+    "at": "+97,17",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export const LATE_PASS_FINISH = false;"
+   }
+  ],
+  "functions/shared/latePassStore.mjs": [
+   {
+    "key": "3ac779c604156622",
+    "at": "+97,2",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export { LATE_PASS_FINISH };"
+   },
+   {
+    "key": "575635765023dff2",
+    "at": "+76",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  LATE_PASS_FINISHED_CHANGE,"
+   },
+   {
+    "key": "8479db3a411961cd",
+    "at": "+632,2",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  ...(use.finishedEarlyAt ? { finishedEarlyAt: use.finishedEarlyAt, originalWindowEndsAt: use.originalWindowEndsAt || null } : {}),"
+   },
+   {
+    "key": "c87e581b47bc79f9",
+    "at": "+755,118",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export async function finishLatePass(db, {"
+   },
+   {
+    "key": "dc73dd6e79a7a289",
+    "at": "+54",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  LATE_PASS_FINISH,"
+   },
+   {
+    "key": "fedc47ed9a7a09a3",
+    "at": "+1033,2",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    ...(use.finishedEarlyAt ? { finishedEarlyAt: use.finishedEarlyAt } : {}),"
+   }
+  ],
+  "functions/shared/studentAssignmentOverrides.mjs": [
+   {
+    "key": "041e44ef34506b50",
+    "at": "+131,12",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export const LATE_PASS_FINISHED_CHANGE = 'latePassFinished';"
+   },
+   {
+    "key": "c1ccd3b6fd74f703",
+    "at": "+871,7",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    case LATE_PASS_FINISHED_CHANGE: {"
+   }
+  ],
+  "src/App.jsx": [
+   {
+    "key": "0c0cfb74d443813a",
+    "at": "+267",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +  finishLatePass as finishLatePassCallable,"
+   },
+   {
+    "key": "82d6ff30b6b09e6f",
+    "at": "+1281,2",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +    onFinish: ({ assignmentId }) => finishLatePassCallable({ assignmentId }),"
+   }
+  ],
+  "src/components/student/rewards/StudentRewardsCenter.jsx": [
+   {
+    "key": "01269d492e9f6971",
+    "at": "+181,6",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). -        <p key={entry.assignmentId} className=\"rw-feedback rw-feedback--info\" role=\"status\" data-qa=\"late-pass-open\">"
+   },
+   {
+    "key": "2608638e64bcc7e4",
+    "at": "+224",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). -  // The Late Pass: { assignments, onCheck, onUse, loadUses, loadPolicy }. Absent: no card."
+   },
+   {
+    "key": "4fb52a57eba3cbeb",
+    "at": "+20,2",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). -import { latePassCandidates, openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';"
+   },
+   {
+    "key": "6ae3403fc8eeaf1a",
+    "at": "+307,2",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +            onFinish={latePass?.onFinish || null}"
+   },
+   {
+    "key": "aca33910bf2d3593",
+    "at": "+115,52",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). -function LatePassCard({ wallet, windows, candidateCount, onOpen, unavailable, nowMs }) {"
+   }
+  ],
+  "src/components/teacher/rewards/StudentRewardsPanel.jsx": [
+   {
+    "key": "aca4c629590591bc",
+    "at": "+422",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +                        {use.finishedEarlyLabel && <span className=\"rw-muted\" style={{ display: 'block' }} data-late-pass-finished-early=\"\""
+   }
+  ],
+  "src/platform/rewards/latePassCandidates.js": [
+   {
+    "key": "b5a7c7d994cced3a",
+    "at": "+85,9",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +export const finishLatePassErrorMessage = (error) => {"
+   }
+  ],
+  "src/platform/rewards/rewardsClient.js": [
+   {
+    "key": "c49d7319d9b42c39",
+    "at": "+93,3",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +const finishLatePassCallable = call('finishLatePass');"
+   }
+  ],
+  "src/platform/rewards/teacherRewardsModel.js": [
+   {
+    "key": "c2acbc00a6a93291",
+    "at": "+177,2",
+    "box": "b",
+    "what": "LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +      finishedEarlyLabel: toMillis(use.finishedEarlyAt) === null ? null : `The student ended it early, ${latePassTimeWords(toMillis(use.fin"
+   }
+  ]
+ }
+}

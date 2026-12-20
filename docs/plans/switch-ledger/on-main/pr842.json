@@ -1,0 +1,124 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #842 changed (merged as e27bcdda3, its head a56db5c76), against the main it was merged into (51c80e807): its 17 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "a56db5c76",
+ "base": "51c80e807",
+ "files": {
+  "functions/shared/districtFeatureGate.mjs": [
+   {
+    "key": "c168fdad86442be2",
+    "at": "+78,2",
+    "box": "b",
+    "what": "the recommendations switch lists getTestItemAnalysis; off for every district (no profile sets it); districtFeatureGate.test.mjs, districtProfile.test.mjs"
+   }
+  ],
+  "functions/shared/districtFeatures.mjs": [
+   {
+    "key": "4882dfabe4f6fea9",
+    "at": "+40,5",
+    "box": "b",
+    "what": "the recommendations switch, off unless a district profile sets it true, and none does; districtProfile.test.mjs pins it off"
+   }
+  ],
+  "functions/shared/testItemAnalysis.mjs": [
+   {
+    "key": "e98e943bf34d5624",
+    "at": "+1,143 (added)",
+    "box": "b",
+    "what": "the item analysis counts; loaded only by getTestItemAnalysis, which refuses before it with recommendations off; testItemAnalysis.test.mjs, testItemAnalysisCallable.test.mjs"
+   }
+  ],
+  "functions/testCycleFunctions.js": [
+   {
+    "key": "8a3f9329c9bf1d31",
+    "at": "+3860,4",
+    "box": "b",
+    "what": "the listing gains itemAnalysis: true only with recommendations on; off the answer is exactly as before; testItemAnalysisCallable.test.mjs"
+   },
+   {
+    "key": "a6f5317a1a31247c",
+    "at": "+12,2",
+    "box": "c",
+    "what": "imports of the district read helpers, used only by getTestItemAnalysis; no behaviour change"
+   },
+   {
+    "key": "c0795de66492414a",
+    "at": "+48",
+    "box": "c",
+    "what": "import of districtFeatureEnabled, used only by itemAnalysisOffered; no behaviour change"
+   },
+   {
+    "key": "dec81c08ca2d8c10",
+    "at": "+53",
+    "box": "c",
+    "what": "import of requireDistrictFeature, used only by getTestItemAnalysis; no behaviour change"
+   },
+   {
+    "key": "edd1beedb14c6247",
+    "at": "+5853,84",
+    "box": "b",
+    "what": "getTestItemAnalysis, a new callable; recommendations off: refused (failed-precondition) after the sign-in check and before any read; sessions read a class at a time in pages, a class past the bound named too many to count; districtFeatureGate.test.mjs, testItemAnalysisCallable.test.mjs"
+   },
+   {
+    "key": "fe9c7ad36f90b052",
+    "at": "+3681,11",
+    "box": "b",
+    "what": "itemAnalysisOffered: false with recommendations off, for the root administrator, and when the switch cannot be read; testItemAnalysisCallable.test.mjs"
+   }
+  ],
+  "src/components/teacher/TestCycleControls.jsx": [
+   {
+    "key": "792309c97eaf0d3e",
+    "at": "+184",
+    "box": "b",
+    "what": "state for the open item analysis; set only by its button, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"
+   },
+   {
+    "key": "7fe381b574dec42e",
+    "at": "+702,12",
+    "box": "b",
+    "what": "the item analysis panel, drawn only with listing.itemAnalysis (recommendations on); testItemAnalysisScreen.test.mjs"
+   },
+   {
+    "key": "8bb7cc11cd04fdae",
+    "at": "+1",
+    "box": "c",
+    "what": "React import gains Suspense and lazy; no behaviour change"
+   },
+   {
+    "key": "96c52dc2eb61ae10",
+    "at": "+44,5",
+    "box": "b",
+    "what": "the screen as a lazy chunk, loaded only when the panel is drawn (recommendations on); first load unchanged; testItemAnalysisScreen.test.mjs"
+   },
+   {
+    "key": "c37273d6089cf3ab",
+    "at": "+683,14",
+    "box": "b",
+    "what": "the Item analysis buttons, drawn only with listing.itemAnalysis (recommendations on) and a released stage; testItemAnalysisScreen.test.mjs"
+   }
+  ],
+  "src/components/teacher/TestItemAnalysis.jsx": [
+   {
+    "key": "38dc990a8d67236d",
+    "at": "+1,150 (added)",
+    "box": "b",
+    "what": "the item analysis screen, its own chunk, loaded by nothing with recommendations off; testItemAnalysisScreen.test.mjs"
+   }
+  ],
+  "src/platform/district/districtLaterScreens.js": [
+   {
+    "key": "0f5d611c899af9a1",
+    "at": "+29,2",
+    "box": "b",
+    "what": "the browser copy of the recommendations switch, off; districtLaterScreens.test.mjs"
+   },
+   {
+    "key": "ce6365b65e082404",
+    "at": "+42,6",
+    "box": "b",
+    "what": "the later screen teacher.testItemAnalysis asks recommendations, off; districtLaterScreens.test.mjs"
+   }
+  ]
+ }
+}

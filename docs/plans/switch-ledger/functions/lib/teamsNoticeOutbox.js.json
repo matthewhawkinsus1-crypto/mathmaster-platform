@@ -1,5 +1,0 @@
-[
-{"key":"6e48a40562dd6bb5","at":"+91,6","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
-{"key":"ba97d7568ebc28e2","at":"+462","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"},
-{"key":"f6a1e4910cf17fb3","at":"+83,6","box":"c","what":"A4 script 2 (demo-district lane): setTeamsNoticeSwitch builds its value through the new teamsNoticeSwitchRecord (the same validation, the same fields), then stamps and writes exactly as before. No behaviour change: districtMessagingSwitches.test.mjs (6) holds the pure value equal to the written one; teamsNotice tests unchanged"}
-]

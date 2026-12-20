@@ -1,0 +1,90 @@
+{
+ "about": "ON MAIN SINCE 2026-12-18. The box of every hunk pull request #824 changed (merged as c72bdc1b0, its head db2dba439), against the main it was merged into (a53a3ab0d): its 13 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "db2dba439",
+ "base": "a53a3ab0d",
+ "files": {
+  "functions/liveChallengeFunctions.js": [
+   {
+    "key": "1affa4fa8576a700",
+    "at": "+363,4",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner (both branches) and the dry-run swap pass the neighbouring rounds' equations (the swap also the round it replaces), and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row', 'a swap's last resort never hands back a neighbour or the round it replaces' fail on main"
+   }
+  ],
+  "functions/shared/solverRace.mjs": [
+   {
+    "key": "09c16f8027f595dd",
+    "at": "+372,6",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "0ea6b77300582baf",
+    "at": "+425",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "17b537043ea8e17b",
+    "at": "+410",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "243b8d8c6ca1fe89",
+    "at": "+358",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "61e3f8d9e0edd8b2",
+    "at": "+401",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "681855ade384e1b0",
+    "at": "+354",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "79030b31dff0e1ce",
+    "at": "+369",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "7c64e04c1846abb8",
+    "at": "+405",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "a3899bc96ab30209",
+    "at": "+362",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "c17cddc54cb89a24",
+    "at": "+423",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "cf3e5ea63b4e4913",
+    "at": "+350,3",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   },
+   {
+    "key": "dd9f89980f6ebcd7",
+    "at": "+403",
+    "box": "d",
+    "what": "Solver Race (Live Challenge step algebra): never the same equation twice in a row. The planner and the dry-run swap pass the neighbouring rounds' equations, and the last resort is the first draw that is not one of them; no switch, no new function; tests/platform/solverRace.test.mjs 'no race ever asks the same equation twice in a row' and 'a swapped round is never the equation of the round before or after it' fail on main"
+   }
+  ]
+ }
+}

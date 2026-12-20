@@ -1,3 +1,0 @@
-[
-{"key":"8f532cf344f91d49","at":"+36,2","box":"b","what":"the create or whole save adds `district` from the caller's own token claim (none on the token: no field) only with BROWSER_CARRIES_DISTRICT on (off as shipped: the build folds it to today's code, first-load bytes unchanged); browserCarriesDistrict.test.mjs"}
-]
