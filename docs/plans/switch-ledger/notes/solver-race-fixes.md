@@ -152,3 +152,39 @@ Box d, 19 hunks in two files: `functions/shared/solverRace.mjs` (15: the generat
   - the solution's old start.
   - Removing the within-band ramp helper turned nothing red: the per-round check covers it, so the helper was removed.
 - `tests/platform/solverRace.test.mjs`: one shape pin (signed both-sides, multi-operation) now accepts the bare `x`. It also gained the "nonzero variable term" check its message promised: the old regex let `0*x` through (mutation `b = 0`: red now, green before).
+
+### B1 recut: the integrator's rulings of 20 Dec (they supersede the B1 text above where it differs)
+
+Two more commits on top of B1, the same box (d).
+
+1. **No race opens on a trick item.** With the seeded rotation start, all_real was round 1 of 50% of the Advanced absolute-value inequality races (0% on main, where it came mid-race). Now round 1 is never a fixed-answer item ("No solution", "All real numbers") while its band has another structure. Measured over 1,000 seeds × every focus and band: no race opens on one. The exceptions are the bands that hold nothing else: absolute-value equations at Challenge and absolute-value inequalities at Challenge, at 100% on main too. The item still comes later in the race, once, as before. Absolute-value inequality Advanced, same structure as the round before: 10 rounds 83.3% → 77.8% (longest run 9 → 8); 20 rounds 92.1% → 89.5% (longest 19 → 18).
+2. **Foundation divide is dealt with a whole-number right side.** It is drawn with a divisor of x (`x/6 = 3`), so there is no giveaway and no new fraction-times-whole step at Foundation. Advanced keeps its lowest-terms fraction (`(x-1)/6+6 = 23/3`), where the step is fair. |x| = 11 has no divisor in 2 to 9 and is dealt as `x/11 = 1`.
+   - **Distinct divide equations:** 42. Main had 176, all giving the answer away; the first cut had 76, with 34 fractions.
+   - **Inside a race:** every Foundation linear race stays fully distinct, 10/10 and 20/20, with 0 exact repeats over 1,000 races of each length (about 2.5 and 5 divide rounds per race).
+   - **Across a class's 200 draws:** linear Foundation 178.5 on main, 169.3 in the first cut, 163.6 now. Mixed Foundation 143.8 → 143.1.
+   - **Widening:** no larger x range is needed to stay distinct inside a race. If the owner wants more variety across races, the smallest widening is x from ±2..12 to ±2..18 at Foundation divide only. It is not built.
+3. **Lowest terms throughout.** The later lines of a worked solution showed the unreduced fraction after a reduced one (`= \frac{10}{6}` after `= \frac{23}{3}`). Every fraction in the steps is now in lowest terms. The answer's check still writes the substitution out (`\frac{12}{4} = 3`), which is the check itself.
+
+Proof: `tests/platform/solverRaceVariety.test.mjs` gains three tests (10 in all):
+- no race opens on a fixed-answer item while its band has another, over every focus × difficulty × 3, 10 and 20 rounds × 40 seeds, and the item still comes later;
+- Foundation linear races are 10/10 and 20/20 distinct over 200 seeds;
+- every fraction in the steps is in lowest terms.
+
+The divide case of the part-3 test now requires a whole number. Mutations, each red: the opener allowed; divide back to fractions; the unreduced step back.
+
+### Written down for the owner (no change): the band-leaving fallback already on main
+
+When a chosen band runs out of equations it may still deal, the distinct-draw fallback (`generateDistinctSolverRaceQuestion`, on main before this lane) takes the nearest band. A band runs out when its few structures are used, or a fixed answer is spent. The integrator's audit measured the share of rounds dealt outside the chosen band at 10 rounds:
+
+| Focus and band | Rounds outside the chosen band |
+| --- | --- |
+| Literal equations | 60–90% |
+| Absolute-value equation, Challenge | 90–95% |
+| Absolute-value inequality, Challenge | 90–95% |
+| Mixed, Challenge | 30% |
+| Every other focus and band | 0% |
+
+The lane changes none of this; within the borrowed band the rounds now take turns. Three ways the owner could choose (question L7):
+- **(a) Fewer rounds when a band is thin.** The setup screen offers at most as many rounds as the band can deal; this tells the teacher before the race.
+- **(b) Repeat a structure with fresh numbers when its answers allow.** Keep the band and deal its one structure again. For "No solution" or "All real numbers" this means relaxing the one-answer-a-race rule (#464 B1) for those two answers, whose worked solution does not answer a different equation.
+- **(c) More structures in those bands.** Author new Challenge structures, and literal equations with numbers (the later literal slice); the band then rarely runs out.

@@ -1,8 +1,8 @@
 [
 {"key":"12f8ad821a4d2576","at":"+210","box":"d","what":"linear both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"12f8ad821a4d2576#2","at":"+218","box":"d","what":"linear signed both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"39be6e70a55fc40d","at":"+437,22","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another; round 1 never a fixed-answer item while the band has another structure (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
 {"key":"584eb7f23937e03a","at":"+226,7","box":"d","what":"linear fraction: the right side one number in lowest terms, never the left pattern copied (solver-race-fixes, SOLVER-RACE-VARIETY)"},
-{"key":"5b95b59aafa29f6e","at":"+436,15","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"5c4744fb39f7e231","at":"+246","box":"d","what":"distributed both-sides: (x+k) with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"630026b6b980a54b","at":"+137,19","box":"d","what":"times, gcdOf, lowestTerms: a coefficient as a student writes it; a number in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
@@ -13,6 +13,6 @@
 {"key":"8d873d7943b3d164","at":"+303","box":"d","what":"absolute-value no-solution: |x+9| with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"955e5fecc704b46a","at":"+279","box":"d","what":"linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"b9267ca386075b20","at":"+495,4","box":"d","what":"mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
-{"key":"df069700f9c7a980","at":"+197,9","box":"d","what":"linear divide: a divisor sharing a factor with x, the right side in lowest terms (never x/d) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"d99acf7594756b4d","at":"+197,10","box":"d","what":"linear divide (Foundation): a divisor of x, so the right side is a whole number (never x/d, never a new fraction step) (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
 {"key":"fd44354c00f6bfaa","at":"+468,8","box":"d","what":"single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"}
 ]
