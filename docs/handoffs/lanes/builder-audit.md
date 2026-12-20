@@ -468,3 +468,21 @@ The lane's stop-until-audit can end for 1a. A pull request is the integrator's.
 ## SV-1a, note N1 delta (head `5b1cec68`): N1 closed, **TAKE**
 
 I compared the re-cut patch (sha256 `9a90dff9...3e7b`) with the one I audited. It adds a third commit that changes two documents only: the switch row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` and `docs/plans/switch-ledger/notes/student-view-build.md`, which now say a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable. No file under `src/`, `tests/` or `vite.config.js` differs from the earlier patch (the only difference there is the "2/3" in a commit header). It applies with `git am` on `origin/main` `e281c2f33` and the tree is `346528ad...`, as the lane says. I did not repeat the ledger run. The earlier verdict for the code (off build identical to main) stands. Nothing owed except the 38 browser jobs on GitHub.
+
+---
+
+# Audit of SV-1b's change to `src/App.jsx` (the routes statement), student view lane head `9e8bb31c`
+
+The lead's three attack questions, put to me by the student view lane. This is the one `src/App.jsx` statement and the shell's `frame` prop only; the rest of slice 1b is not audited here.
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| The `routes` statement in `src/App.jsx` and the `frame` prop in `studentShellViews.jsx` | `9e8bb31c4` (main `e281c2f33` merged in) | **TAKE** on the three questions asked | Nothing on these three questions. The rest of 1b is for its delivery audit. |
+
+**1. Does anything of `routes`, `frame` or `.routes` survive in the off bundle? No.** I built `origin/main` `e281c2f33` and the lane head with `VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, switch as shipped (false). `diff -rq` of the two `dist` folders reports no difference; both have 781 files, and the app file has the same name and hash (`App-LJE2jsuS.js`). So the statement, the `routes` object and the `frame` object are all folded away, with the shell's return as well. Control: with the constant set to true in the scratch copy only, the app file does contain `mg.routes={navigateStudent:...,activeTestCycleOrigin:...}` straight after the shell is built, so the build is not simply ignoring the code.
+
+**2. Can a property on the function share state between renders or students? No.** `renderStudentIdentityShell` is an arrow function made inside `createStudentShellViews` (`studentShellViews.jsx:314`), and App calls `createStudentShellViews` in its body on every render (`App.jsx` near 3911), not in a memo or a ref. So each render gets a new function object and a new `.routes`, and one student's routes cannot reach another's. The statement is a plain assignment with no read of an earlier value, so a double render (strict mode) gives the same result.
+
+**3. With the switch on, are stale routes possible? Not that I found.** The statement sits straight after the shell is made (`App.jsx:3929`), before any call of the shell. All five calls of the shell are inside the render's own returns (`App.jsx:4008, 4387, 4559, 4728, 4791`), and none of their results goes through `renderMemo` or `renderFold`, so the frame is built from that render's `routes`. `StudentFrameChrome` reads `frame.routes` in its body and calls `routes.navigateStudent` / `openStudentOriginLevel` from click handlers made in that same draw; that is the same pattern as today's `onNavigate={navigateStudent}`. The teacher preview call (`{ preview: true }`) sets `.routes` but the frame is not drawn there (`!preview`). One residual: a click handler holds the routes of the last committed render, as today's handlers do.
+
+Not done by me: the lane's 20-plus mutation and test runs, `budget:exact`, the browser jobs, and the other 1b files.
