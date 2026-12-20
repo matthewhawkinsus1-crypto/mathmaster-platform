@@ -25,6 +25,7 @@ Last refreshed: 02:10 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q45 | **ACTION.** Open a pull request for the fix to issue #841 (the nightly grader finding that blocks a release): five lines in the typed-answer guard and its test. An answer ending in a stray backslash, such as `\frac72+\`, is now treated as unfinished whether or not there are spaces round it; before, the screen and the padded form disagreed. No answer accepted today is refused. Audited TAKE; rebuilt on `main` `0d9823305` (tree `57a81ea10e59`); whole suite 21,561 passed, 0 failed. Opening is not merging: the merge is asked separately when its checks are green. | **Yes, open it.** |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
