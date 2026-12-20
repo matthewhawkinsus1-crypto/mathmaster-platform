@@ -24,3 +24,45 @@ Box d, three hunks, one file: `functions/shared/solverRaceEquivalence.mjs` (the 
 1. *No-solution absolute-value rounds: the screen and the server disagree on a road the workspace itself offers.* On `2*|x+5|+5 = -7` the relation workspace calls the split's candidates (`x = 1`, or `x = 1 OR x = -11`) a correct relation, and once the student marks each candidate extraneous the whole question is complete and correct on screen; the server, which grades only the sent relation against `no solution`, marks it wrong. Pre-existing (the relation path is untouched by A1). It matters for C1: a Solver Race question with no candidate stage would let auto-submit send `x = 1 OR x = -11` on a no-solution round.
 2. *A display defect in the equation workspace's LaTeX:* a product of three bare numbers, `2 * 3 * 4`, is written `24\left(3\right)` (and `5 * 1 * 4` as `54\left(1\right)`): the juxtaposition rule runs two digits together. The engine's own moves always bracket their operand (`(3) * (4)`), so no board a student reaches by moves was found that carries it; a typed simplification might. Not in A1's scope (it is the board's drawing, `algebraAstEngine.mjs`).
 3. The findings page's example of a wrong value, `x = \frac{20}{4}` for `3x + 5 = 20`, is in fact right (20/4 = 5); the test uses `\frac{20}{3}`.
+
+## C1. SOLVER-RACE-DONE-AT-ISOLATION: a round is finished when the variable is isolated and right
+
+Box d, 9 hunks in five files: `functions/shared/solverRace.mjs` (1), `functions/shared/pathToolContracts.mjs` (1), `functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs` (1), `functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs` (3: the flag read in `gradeRelationWorkspace`, the screen's check, on the integrator's written go-ahead of 20 Dec for that function and this slice), `src/MultiRelationAlgebraCore.jsx` (3). It is a visible change in Live Challenge only (no graph, interval notation or candidate checks in a Solver Race round), the owner's own report ("auto submit when the variable is isolated"; his question L4): shown to him before any pull request. No switch: the flags travel on the round's question. No server function added or changed by name (`gradeSolverRaceRelation`, the server's verdict, is untouched by C1). Past results are not rewritten. A room created before the release keeps its stored questions, which do not carry the flags, and plays exactly as before.
+
+**The fault.** Auto-submit waits for the round screen's check to call the work complete and correct. For an inequality or absolute-value round as issued, the relation workspace asked, after x was alone, for a graph and interval notation (an inequality; the public payload kept neither the course nor `representSolution`, so the Algebra I rule could not apply) or for a check of each candidate (an absolute-value equation). The server never grades either.
+
+**The fix.**
+- Every Solver Race question carries `representSolution: false` and `verifyCandidates: false` (`solverRace.mjs` `q()`).
+- The step algebra public payload passes the two fields **for a Solver Race question only**: the only question with a `solverGrader`. Two authored lessons set `representSolution: false` in their JSON; their payloads do not change.
+- `candidateChecksAsked(question)` (`inequalityRepresentationPolicy.mjs`) is the one read of the new flag, by the grader and the workspace. `representSolution: false` was already read there.
+- `gradeRelationWorkspace`: where no candidate checks are asked there is no candidate stage. A split's extraneous candidate is then not a right value: the relation itself is the answer. Without this, the screen would call `x = 1 OR x = -11` correct on `2|x + 5| + 5 = -7`, a no-solution round.
+- `MultiRelationAlgebraCore`: no candidate panel where none is asked.
+
+**With the flag absent, byte-identical.** Run `scripts/solver-race-done-at-isolation-differential.mjs` before (the five product files at C1's base) and after. It compared 17,457 records and found 0 differences:
+- 10,608 whole relation-workspace verdicts on every generated Solver Race relation board with the flags removed, with and without candidate checks;
+- 1,296 verdicts on every step algebra question in `teacher-import-jsons` (assignments, quizzes and tests are compiled from these), using the grading parity audit's generated work;
+- the public payloads of 3,337 Path bank documents and 2,216 lesson questions. No payload of another source carries either flag.
+
+**How a student finishes a no-solution or all-real-numbers round without the candidate stage** (shown in a real browser, on the issued payload, desktop and iPhone 13; `tests/browser/liveChallengeAutoSubmit.mjs`, screenshots under `tests/browser/artifacts/liveChallengeAutoSubmit/`):
+- **The control.** "Other operations" lists "Reverse absolute value", "No solution" and "All real numbers" (the "Algebra tools" row above the board). On an absolute-value round the row starts open; the first move closes it, so after isolating the absolute value it is one press away ("Other operations ▾"). On the phone both buttons are on screen and at least 32 px tall.
+- **The road.** `3|x + 5| + 3 = -5`: subtract 3, cancel, divide by 3, cancel → `|x + 5| = (-(5) - (3))/3`, then "No solution". The workspace accepts it only once the claim is justified (`obviousSpecialClaim`: the absolute value alone, a negative bound), says "No-solution conclusion accepted.", and auto-submit sends "No solution" once; the server credits it.
+- **Other rounds.** `|4x + 20| < -7` and `|x + 5| >= -7` are concluded from the opening board ("No solution", "All real numbers"), each sent once and credited.
+- **What a student who splits anyway sees.** On `|x + 5| = -8/3`, "Reverse absolute value" → "Two branches (OR)" → `-8/3`, `8/3` → "Check split" is refused with the message "That split is not equivalent to the original absolute-value relation. Reconsider the bound and relation symbols before choosing your next step." There is no shake, the board is unchanged and nothing is sent; "No solution" then sends. The split was refused in the same way on main. The workspace refuses a negative-bound split by design ("do not reveal it simply because the student attempted a split", `algebraRelationFoundation.mjs`), so the board `x = 1 OR x = -11` is not reachable by moves. It was a live screen/server split only for a stored or forged state. **For the owner:** the message says what to reconsider, not why (an absolute value is never negative). At 1366 × 768 the floating tool bar covers the start of it until the student scrolls. Neither is changed here: the message is shared by every absolute-value lesson.
+
+**Proof.**
+- `tests/platform/solverRaceDoneAtIsolation.test.mjs`: 14 tests. The lane's three red proofs, renamed and widened, are green; 11 of the 14 are red on C1's base. It covers:
+  - every catalogue structure issued with both flags;
+  - the screen's whole verdict equal to the server's on every generated relation board (3 seeds);
+  - auto-submit (`shouldAutoSubmitWhenSolved` on the shared verdict) never sending a board the server marks wrong, and sending every right one, no-solution and all-reals included;
+  - the split board red on the base;
+  - a non-Solver-Race inequality still asking for its graph and interval notation, and an absolute-value question still asking for its candidate checks;
+  - only `solverRace.mjs` setting the flags or a `solverGrader`.
+- Mutations, each red:
+  - the grader ignores the flag: 4 tests;
+  - extraneous values allowed without checks: 3;
+  - the allowlist passes the flags for every question: 1;
+  - the catalogue without `verifyCandidates`: 6;
+  - the component ignores the flag: 1.
+- The browser driver deals each round from the issued payload (`questionFromToolPayload(buildPublicToolPayload(...))`), never a hand-set flag, and grades every send with the real server contract.
+  - On C1's base: 10 findings in the three journeys the slice fixes (inequality, two-step inequality, absolute-value values: not sent, stage on screen).
+  - With C1: 0 findings over 11 journeys, the phone included.

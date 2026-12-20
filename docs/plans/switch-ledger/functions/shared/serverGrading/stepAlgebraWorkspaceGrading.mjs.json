@@ -1,0 +1,5 @@
+[
+{"key":"0bf72caab5a9b1cb","at":"+369,11","box":"d","what":"gradeRelationWorkspace (the screen's check) reads candidateChecksAsked: with verifyCandidates false a value that does not solve the original is not right; the flag absent, identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
+{"key":"45b831c34ab0e980","at":"+72","box":"d","what":"import candidateChecksAsked (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
+{"key":"63ea43771b3a7a93","at":"+383","box":"d","what":"no candidate stage where candidateChecksAsked is false; the flag absent, identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
+]
