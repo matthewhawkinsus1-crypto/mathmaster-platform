@@ -9,11 +9,16 @@
 {"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
 {"key":"7522c96d5bf9b466","at":"+311","box":"d","what":"absolute-value fraction: the right side in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"78b91f86adcc5794","at":"+240","box":"d","what":"multi-operation: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
 {"key":"7ff637f5d8445d0e","at":"+404,14","box":"d","what":"distinct-draw fallback: same-band structures re-drawn as often as the planned one, the round before's structure last within a band (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"80b2123d7afbc19d","at":"+463,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp as before (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"8d873d7943b3d164","at":"+303","box":"d","what":"absolute-value no-solution: |x+9| with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"9194f9fc0fd4db10","at":"+161,32","box":"d","what":"LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
 {"key":"955e5fecc704b46a","at":"+279","box":"d","what":"linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
 {"key":"9a2720912a8faaa8","at":"+199,11","box":"d","what":"linear divide (Foundation): d in 2..9 and k in ±2..9, x = d·k, right side k: a whole number, never x/d, never ±1 (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"},
+{"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
 {"key":"b9267ca386075b20","at":"+495,4","box":"d","what":"mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+{"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"},
 {"key":"fd44354c00f6bfaa","at":"+468,8","box":"d","what":"single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"}
 ]
