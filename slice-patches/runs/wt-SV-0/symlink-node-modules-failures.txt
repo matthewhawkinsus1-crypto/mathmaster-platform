@@ -1,0 +1,3 @@
+ci full-platform-suite/live-challenge-finish => exit 1 (440s)
+ci full-platform-suite/firestore-certifications-rules => exit 1 (249s)
+ci full-platform-suite/firestore-certifications-districts => exit 1 (451s)

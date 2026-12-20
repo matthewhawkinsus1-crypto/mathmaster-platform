@@ -79,13 +79,17 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
 
 **Finished: none.** Two earlier attempts on `7001f5fb6` were killed when the container was reclaimed while the session was idle: a detached process does not keep it alive. The current attempt started at 22:46 UTC on `fb879ab89`, as a harness-tracked task, with SV-0 first and then SV-1a.
 
+**SV-0 so far (20 December, 00:55 UTC):** `test:platform`, `test:rules`, `build`, `build:firebase`, and the jobs `platform-tests`, `live-challenge-launch` and `firestore-certifications-isolation` exit 0. Three jobs exited 1. **None of the three comes from slice 0**, which changes only the perf driver. They are being run again:
+- **`firestore-certifications-rules` and `-districts`: my set-up.** The worktrees had `node_modules` as a symlink to the checkout's. The operator load guard resolves real paths (`scripts/lib/operatorLoadGuard.mjs:116-121`) and refused a package outside the tree: "REFUSED: tests/firestore-rules.test.mjs loads @firebase/rules-unit-testing (../../../../../../home/user/mathmaster-platform/node_modules/…)". A CI job's `npm ci` through the symlink had also emptied the checkout's `functions/node_modules`; it is reinstalled. `mkwt.sh` now makes hard-linked copies instead. The failed lines are kept in `run-wt-SV-0/symlink-node-modules-failures.txt`.
+- **`live-challenge-finish`: a test that depends on the date and on other files, from #843.** `tests/integration/studentAnswerHistoryReduction.test.mjs:60` expects 1 record reduced and got 2. The reduction reads every record of year `2026-27` in the collection (`functions/lib/studentAnswerHistoryStore.js:285-287`). The job runs all of `tests/integration/*.test.mjs` at once on one emulator. Today, 20 December 2026, falls in `2026-27` (`functions/shared/studentAnswerHistory.mjs:347-349`), so a record another file writes at the same moment, such as `studentAnswerHistoryCapture.test.mjs`, is counted too. This is not this lane's to fix (see "Found").
+
 **To resume, or to start on a fresh machine** (from the repository root, on this branch):
 
 ```
 npm ci && npm --prefix functions ci                   # once
 npx firebase setup:emulators:firestore                # once, for test:rules
 export S=/tmp/student-view-runs
-slice-patches/runner/mkwt.sh wt-SV-0 fb879ab89        # a worktree of main, node_modules linked
+slice-patches/runner/mkwt.sh wt-SV-0 fb879ab89        # a worktree of main, node_modules hard-linked
 git -C $S/wt-SV-0 am "$PWD/slice-patches/SV-0.patch"
 slice-patches/runner/mkwt.sh wt-SV-1a fb879ab89
 git -C $S/wt-SV-1a am "$PWD/slice-patches/SV-1a.patch"
@@ -116,6 +120,8 @@ Run the last command from a session that stays active, such as a tracked backgro
 - **What happens:** the panel that opens shows "Show a hint", but no hint text, even when "Show a hint" is pressed.
 - **CI does not run this driver:** no file under `.github/` names it, nor does `ciAreas.mjs` or `package.json`.
 - **The fix is the integrator's** (builder lead, 21:42 UTC). Slice 0 measures Grades in flows of their own, so it does not depend on this step.
+
+**The answer-history reduction test can fail when run beside the other integration files, from now until 21 May 2027.** It is `tests/integration/studentAnswerHistoryReduction.test.mjs:60` (#843), with the reason under "The whole runs". Nothing in slices 0 or 1a touches it or what it reads. It has not been run on plain `main` here, so that it would fail there too is reasoned, not seen. The fix is the test's owner's, for instance a district or student filter on its query or its own collection.
 
 **A rule this lane broke.** The merge commit `64aa1a6b` was made with `--no-edit`, so its message has no session link. The builder lead noted it, and it is not rewritten. Later merges carry the link.
 
