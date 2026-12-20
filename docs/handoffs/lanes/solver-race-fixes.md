@@ -29,7 +29,21 @@
 - A1, C1 and B1 (recut 2) are delivered as above. What ran, with counts: `slice-patches/README.md`. Why each box: `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
 
 ## Next
-- Nothing owed; the lane is idle. The literal pool and per-class memory are a later slice, not started.
+- **SOLVER-RACE-DEPTH: planned, waiting for the lanes lead's go** (asked 16:20 UTC on 2026-12-20). The slice comes from the owner's Q63, recorded on the decisions page at 16:03 UTC: Solver Race's borrowing from a neighbouring level stays; the thin levels get more equations. Q64 is also settled: Foundation right sides are whole numbers.
+  - **Base:** #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934`, tree `242cd9d62`, which now holds A1, C1 and B1.
+  - **Baseline** (400 seeds, a single focus at a fixed level):
+    - literal equations borrow in 100% of races at every level (4, 2, 3 and 1 equations by key; first borrow at round 5, 3, 4 and 2);
+    - absolute-value equation and inequality Challenge borrow in 100% of races, from round 2;
+    - linear inequality Challenge borrows in 3.8% of 20-round races;
+    - mixed races borrow in 100% at 20 rounds for Developing, Advanced and Challenge;
+    - everything else borrows 0%.
+  - **Plan:**
+    - literal: numbered forms of every structure, one parameter a whole number 2..9;
+    - absolute-value equation Challenge: `a|bx − c| + d = e` and `−a|x − c| + d = e`;
+    - absolute-value inequality Challenge: `a|bx − c| + d ≤ e` and `−a|x − c| + d < e`;
+    - linear inequality Challenge: `a(x − h) + b ≥ cx + d` with c > a.
+    - The B1 rules are kept, and a level that cannot reach 20 distinct equations is reported, not padded.
+  - **On delivery:** it goes to the lanes lead's audit. It is not pushed to #857 without the owner's yes through the integrator.
 
 ## Out of scope, recorded (the integrator's ruling of 20 Dec)
 - **toTex runs digits together.** The equation workspace's LaTeX writes a product of three bare numbers by juxtaposition, so `2 * 3 * 4` is drawn `24\left(3\right)` and `5 * 1 * 4` as `54\left(1\right)` (`algebraAstEngine.mjs`, the traditional-multiplication rewrite). No board reached by moves carries it: every balanced move brackets its operand (`(3) * (4)` is drawn `\left(3\right)\left(4\right)`), and the 13,248-board differential, the engine's own roads included, met none. A typed simplification might. Not in scope.
