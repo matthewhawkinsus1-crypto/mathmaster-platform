@@ -15,5 +15,13 @@ for wt in "$@"; do
   for cmd in "npm run test:platform" "npm run test:rules" "npm run build" "npm run build:firebase"; do step "$cmd" "$cmd"; done
   [ -f $out/jobs.txt ] || node scripts/run-ci-plan-locally.mjs --base origin/main --list 2>&1 | grep -E '^[a-z0-9-]+/[a-z0-9-]+ ' | awk '{print $1}' | awk '!seen[$0]++' > $out/jobs.txt
   while read job; do step "ci $job" "node scripts/run-ci-plan-locally.mjs --base origin/main --only $job"; done < $out/jobs.txt
+  # Steps the local runner's own guard refuses (scripts/lib/ciGuardedSteps.mjs on main 870565b4e says: run them directly),
+  # with every later step of those jobs, which the refusal kept from running.
+  for cmd in test:path-release:emulator test:identity-repair:emulator test:account-merge:emulator test:district-export-purge:emulator \
+    test:district-messaging-switches:emulator test:district-backfill:emulator test:district-settings-copy:emulator test:district-backfill-undo:emulator \
+    test:district-settings-read:emulator test:district-readiness:emulator test:unverified-teacher-sign-ins:emulator \
+    test:student-purge:emulator test:two-district-rehearsal:emulator test:district-jobs:emulator test:record-district:emulator test:district-records:emulator; do
+    step "direct npm run $cmd" "npm run $cmd"
+  done
   grep -q "^end " $out/summary.txt || { echo "jobs: $(wc -l < $out/jobs.txt)" >> $out/summary.txt; git status --short >> $out/summary.txt; echo "end $(date -u +%FT%TZ)" >> $out/summary.txt; }
 done

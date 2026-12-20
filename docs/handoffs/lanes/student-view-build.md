@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (19 December, 23:10 UTC)
+## Where it stands (20 December, 03:05 UTC)
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
@@ -15,6 +15,8 @@ The order:
 3. After 1a is delivered, **wait for its audit before 1b**.
 
 `NEW_STUDENT_VIEW` stays `false` in every patch.
+
+**`main` has moved on, to `870565b4e` (#846) and then `0d982330` (#847).** The builder lead (00:47 UTC) said: do not restart the whole runs; finish them on `fb879ab89`, and in each delivery say whether the patch applies unchanged on `870565b4e` and whether #846 touches any file of this lane's.
 
 **Code for slices 0 and 1a is written, tested and pushed.** Neither is delivered yet: each delivery waits for its whole run on base `fb879ab89`, and none of those runs has finished (see "The whole runs").
 
@@ -79,9 +81,20 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
 
 **Finished: none.** Two earlier attempts on `7001f5fb6` were killed when the container was reclaimed while the session was idle: a detached process does not keep it alive. The current attempt started at 22:46 UTC on `fb879ab89`, as a harness-tracked task, with SV-0 first and then SV-1a.
 
-**SV-0 so far (20 December, 00:55 UTC):** `test:platform`, `test:rules`, `build`, `build:firebase`, and the jobs `platform-tests`, `live-challenge-launch` and `firestore-certifications-isolation` exit 0. Three jobs exited 1. **None of the three comes from slice 0**, which changes only the perf driver. They are being run again:
-- **`firestore-certifications-rules` and `-districts`: my set-up.** The worktrees had `node_modules` as a symlink to the checkout's. The operator load guard resolves real paths (`scripts/lib/operatorLoadGuard.mjs:116-121`) and refused a package outside the tree: "REFUSED: tests/firestore-rules.test.mjs loads @firebase/rules-unit-testing (../../../../../../home/user/mathmaster-platform/node_modules/…)". A CI job's `npm ci` through the symlink had also emptied the checkout's `functions/node_modules`; it is reinstalled. `mkwt.sh` now makes hard-linked copies instead. The failed lines are kept in `run-wt-SV-0/symlink-node-modules-failures.txt`.
-- **`live-challenge-finish`: a test that depends on the date and on other files, from #843.** `tests/integration/studentAnswerHistoryReduction.test.mjs:60` expects 1 record reduced and got 2. The reduction reads every record of year `2026-27` in the collection (`functions/lib/studentAnswerHistoryStore.js:285-287`). The job runs all of `tests/integration/*.test.mjs` at once on one emulator. Today, 20 December 2026, falls in `2026-27` (`functions/shared/studentAnswerHistory.mjs:347-349`), so a record another file writes at the same moment, such as `studentAnswerHistoryCapture.test.mjs`, is counted too. This is not this lane's to fix (see "Found").
+**SV-0's first pass ended at 01:24 UTC** (`slice-patches/runs/wt-SV-0/summary-first-pass.txt`). None of its failures comes from slice 0, which changes only the perf driver. Three things went wrong; all three are fixed in the runner, and the pass is being run again:
+- **`firestore-certifications-rules` and `-districts`: refused by the local runner's own guard, on `main` too.** I first put this down to my symlinked `node_modules`. **That was wrong:** with hard-linked copies, the guard still refuses (`REFUSED: tests/firestore-rules.test.mjs loads @firebase/rules-unit-testing (node_modules/…)`).
+  - `scripts/run-ci-plan-locally.mjs` installs the operator load guard, and its children inherit it through `NODE_OPTIONS`. GitHub's runner has no guard.
+  - #846, now on `main` (`870565b4e`), says so in `scripts/lib/ciGuardedSteps.mjs:1-13`: these steps are "NOT RUN HERE", to be run directly.
+  - So the runner now runs directly the refused step and every later step of those two jobs: the 16 `direct npm run …` lines. `test:rules` itself already passed directly.
+  - The symlink did cause one real problem: a CI job's `npm ci` through it emptied the checkout's own `functions/node_modules`. It is reinstalled, and `mkwt.sh` makes hard-linked copies.
+- **34 browser jobs: Playwright was missing.** CI adds `playwright@1.55.0` on top of the lockfile (`.github/actions/setup/action.yml:76`); the local runner leaves that to the person running it. This container has only 1.63.0, with its browser in `/opt/pw-browsers`, so the worktrees link that one. **This differs from CI's version.**
+- **`live-challenge-finish` failed once and passed on the second run.** It is a test from #843 whose result depends on the date and on the other files running beside it. `tests/integration/studentAnswerHistoryReduction.test.mjs:60` expected 1 record reduced and got 2.
+  - The reduction reads every record of the year `2026-27` in the collection (`functions/lib/studentAnswerHistoryStore.js:285-287`).
+  - The job runs all of `tests/integration/*.test.mjs` at once on one emulator.
+  - Today, 20 December 2026, falls in `2026-27` (`functions/shared/studentAnswerHistory.mjs:347-349`). So a record that another file writes at the same moment is counted too.
+  - Not this lane's to fix (see "Found").
+
+**SV-1a so far:** `test:platform`, `test:rules`, `build`, `build:firebase` and the job `platform-tests` exit 0. It resumes after SV-0.
 
 **To resume, or to start on a fresh machine** (from the repository root, on this branch):
 
@@ -89,7 +102,7 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
 npm ci && npm --prefix functions ci                   # once
 npx firebase setup:emulators:firestore                # once, for test:rules
 export S=/tmp/student-view-runs
-slice-patches/runner/mkwt.sh wt-SV-0 fb879ab89        # a worktree of main, node_modules hard-linked
+slice-patches/runner/mkwt.sh wt-SV-0 fb879ab89        # a worktree of main, node_modules hard-linked, Playwright linked
 git -C $S/wt-SV-0 am "$PWD/slice-patches/SV-0.patch"
 slice-patches/runner/mkwt.sh wt-SV-1a fb879ab89
 git -C $S/wt-SV-1a am "$PWD/slice-patches/SV-1a.patch"
