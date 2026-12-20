@@ -7,6 +7,28 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 1 RE-CUT FOR THE AUDIT DELTA: SOLVER-SUPPORT-1-RESOLVER (2026-12-20 19:33 UTC)
+
+Audit: TAKE WITH ONE CHANGE, on sha256 `be61998c…448c`. Made as new commits on `46fbe2d7593349fb25c738456c87df147a9e851b` (no rebase).
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-1-RESOLVER.patch`, 7 commits, sha256 **`8302a99cd3a15ca8b14556951d2d21cd4d1bec0287aacdc2d5f92b792929066a`** |
+| Head / tree | `08a656bf49be605d70dbe8861db1f029bed55052` / **`523407e54725ba43c87444f301ef8bb7c74aff06`** (reproduced by `git am` on a fresh `e281c2f33`) |
+| The delta | `0c2e2859` (code and tests), `08a656bf` (re-box; the audit's Test Cycle warning in the notes) |
+| 1. Course | A missing, empty or unknown course refuses (`COURSE_UNKNOWN`). Only an id on the platform's own list passes, `functions/shared/classModel.mjs` `COURSES`, exactly as spelled, and it is passed through. A student with no class gets no solver. Tests: grade 6 and grade 7 items with course null, absent, `''`, `"Grade 7"`, `"grade 7"`, `" grade7"`, `"grade9"`, `"geometry"` and `7` all refuse. The reach test now passes each bank's **own** course with the rule on. With the accommodation: Algebra I 16, grade 8 2, grade 7 4, grade 6 4. Without it: grade 7 **0** and grade 6 **0** (Algebra I 16 and grade 8 2 are unchanged), all asserted |
+| 2a. Families | Compared trimmed and in any case on both sides (`MathMaster:A.5B:…`, padded ids and upper-case ids are still excluded; the not-carried list likewise) |
+| 2b. Two gates | The calculator's `activityPolicy` must itself be `classwork` or `practice` and not `secure: true` (`ACTIVITY_NOT_ALLOWED`). Test, quiz, DOL, review, corrections and warm-up policies, a `secure` practice policy, `{}`, `null` and a string all refuse while role and mode say practice |
+| 3. Roles | Matched to the platform's reader: `normalizeActivityRole` (`functions/shared/activityPolicies.mjs:146`, trimmed and lower case), called with **no fallback**, so an unknown role is not quietly made Classwork. `' Practice '` and `'CLASSWORK'` pass; `'homework'`, `' test '` and `''` refuse |
+| Mutations | All six new rules are red when removed: course, activity gate, secure only, family case, role exact, role falling back to Classwork. The 12 earlier refusals are unchanged and still red |
+| lint | exit 0, no finding in the new files |
+| ledger | exit 0, 1 hunk, (b) |
+| Focused | `solverSupportPolicy`, `courseCalculatorRule` and `switchLedger`: 50/50 |
+| test:platform | exit 0: **21,583 tests, 21,580 pass, 0 fail, 3 skipped** (run alone; the earlier attempt beside slice 0's suite hit my 50-minute limit with 0 failures) |
+| build / first load | `vite build` exit 0; byte-exact against `e281c2f33`: all three pages raw and gzip identical, 0 files differ |
+
+**Slice 2 re-cut** for the warning only (one documents-only commit, `f83ef485`: the audit's Test Cycle warning added to `notes/solver-support-slice2.md`; no code changed): sha256 **`b77cc0872a44af66d48f5b53c7d5d3b6025397683fb60006cb913e311d0ab669`**, head `f83ef4853535c36b8c293db4472be280fa290e88`, tree **`c7bd0e686fcb70e4e610f127486c74ba81056acd`** (reproduced), ledger 0.
+
 ## SLICE 0 READY FOR AUDIT: SOLVER-SUPPORT-0-DISTRICT-SWITCH (2026-12-20 18:53 UTC)
 
 Rulings recorded (lanes lead, 17:10 UTC; integrator's lead page, 17:05 UTC section): **Q77 confirmed** (Q65 chooses this design; the other lane's slice 9 is not built). Slice 0: go-ahead to cut, with the integrator's conditions. Slice 3: go-ahead to build as a patch, not to open; it goes to the owner first; the plan is below, sent before any code. Order: 1 (audit), 2, 0, then the slice 3 plan, then 4.
@@ -189,6 +211,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 19:33 UTC: slice 1 re-cut for the audit delta (row above), suite green. Slice 2 re-cut with the warning in its notes only. Waiting: the audit of 1 (delta), 2 and 0, and your go on the slice 3 plan.
 - 2026-12-20 18:53 UTC: slice 0 (SOLVER-SUPPORT-0-DISTRICT-SWITCH) ready for audit, and the slice 3 plan (fields and proof) sent before code; rows above. Slice 1's audit delta is built, and its full suite is re-running alone (the first re-run ran beside slice 0's suite and hit my 50-minute limit with 0 failures).
 - 2026-12-20 17:46 UTC: slice 2 (SOLVER-SUPPORT-2-SETUP-CHECK) ready for audit, row above. Waiting for the audit of 1 and 2.
 - 2026-12-20 17:09 UTC: slice 1 (SOLVER-SUPPORT-1-RESOLVER) ready for audit, row above. Slice 2 built, gates running.

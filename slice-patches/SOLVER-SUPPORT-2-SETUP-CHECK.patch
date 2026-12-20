@@ -1,7 +1,7 @@
 From 052171a55c7ccc24c66cc57fd50d7098175f262b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:32 +0000
-Subject: [PATCH 1/3] Solver as a support, slice 2: the set-up check (pure,
+Subject: [PATCH 1/4] Solver as a support, slice 2: the set-up check (pure,
  imported by nothing)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -470,7 +470,7 @@ index 00000000..3c87d019
 From cc2bbb254baf236c58349f56bde6f5e9d2e9a689 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:39 +0000
-Subject: [PATCH 2/3] Solver as a support, slice 2: ledger box and notes
+Subject: [PATCH 2/4] Solver as a support, slice 2: ledger box and notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -509,7 +509,7 @@ index 00000000..35940bf5
 From a6cc098d7336ed91f731c708b3af96ebb8c36aaf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:46 +0000
-Subject: [PATCH 3/3] Solver as a support, slice 2: its own ledger notes file,
+Subject: [PATCH 3/4] Solver as a support, slice 2: its own ledger notes file,
  so slice 1's does not collide
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -522,6 +522,33 @@ diff --git a/docs/plans/switch-ledger/notes/solver-support.md b/docs/plans/switc
 similarity index 100%
 rename from docs/plans/switch-ledger/notes/solver-support.md
 rename to docs/plans/switch-ledger/notes/solver-support-slice2.md
+-- 
+2.43.0
+
+
+From f83ef4853535c36b8c293db4472be280fa290e88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 17:47:53 +0000
+Subject: [PATCH 4/4] Solver as a support, slice 2: the audit's Test Cycle
+ warning in the notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ docs/plans/switch-ledger/notes/solver-support-slice2.md | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice2.md b/docs/plans/switch-ledger/notes/solver-support-slice2.md
+index a30c8217..569d3461 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice2.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice2.md
+@@ -5,3 +5,7 @@ Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on t
+ ## Slice 2: the set-up check
+ 
+ - `src/platform/algebra/solverSupport/setupCheck.js`, a new file: **(b) loaded by nothing**. No file under `src/` or `functions/` imports it; `tests/platform/solverSupportSetupCheck.test.mjs` ("slice 2 ships nothing") fails the day one does. It reads the engine (`latexToExpression`, the hardened parser, the router, `typedSide.js`) and changes none of them.
++
++## The audit's warning, carried into every slice (lanes lead, 2026-12-20)
++
++A Test Cycle has no input of its own in the resolver: it is refused only through its secure runtime mode and its role (and the activity policy the calculator is asked with). So every caller must pass those honestly, and the wiring slice (the panel and button) must have a test that a Test Cycle and a secure exam get no solver, end to end.
 -- 
 2.43.0
 
