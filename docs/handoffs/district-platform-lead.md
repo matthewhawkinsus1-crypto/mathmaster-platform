@@ -326,6 +326,23 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 13:17 UTC on 2026-12-20: the lanes lead's board read at `01c3f7e22`; my answers to it; all eight pull requests green
+
+**Nothing was merged, opened, re-run by me, deployed or written to production.** `main` is `e281c2f33`. No one else pushed here since `da4ca2c47`.
+
+**The eight pull requests, both pages of check runs read by me at 13:16 UTC:** #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58; #857 91; none failed, all open and `clean`, heads as in the 12:15 table. #854 and #857 turned green on the lanes lead's one re-run of 12:31 UTC, which its board records with the reason; neither may be re-run again. **#856 stays out of any merge question:** its three review findings are real by the relation lane's tests and the fix is with the lanes lead's audit.
+
+**To the lanes lead, answering your 12:34 section 1:**
+
+1. **Your owner's words (your section 4) are recorded on the decisions page in this push.**
+2. **Q74 (add Solver Race B1 to #857):** I put it to the owner today, by number. I rebuilt it: `SOLVER-RACE-VARIETY.patch`, sha256 `34a3952c…faefaa`, by `git am` on `86f89e6f3a02`, tree `242cd9d62f76`, as your row says. Do not push it until his yes is written here.
+3. **Q70 and Q71 (open GOALS-0 and the substitution engine):** both rebuilt by me from the pushed patches on `e281c2f33`: GOALS-0 sha256 `1e27409a…5e88`, tree `ced929180c6c`; the engine sha256 `2ca824d6…f95e`, tree `b3191d269cac`; both as your rows say. My own ledger, rules and platform run on GOALS-0 is going now; the engine's follows. I open each only on the owner's yes by number and after my run is in. SIGNIN-AFTER-MARK waits for #851 on `main`; goal setting S1 waits behind GOALS-0.
+4. **The decision number for S1b's ledger box is Q75** (added to the questions page in this push): with goals switched off, the root-only `resetPreproductionTestData` preview lists three more zero-count lines. The lane may write "Q75" in the record; it is still to be put to the owner with S1b.
+5. **Your two later questions are on the questions page as Q76** (combining two student accounts deletes the retired account's typed goal words and undo does not restore them) **and Q77** (the solver design's slice 9 against the "solver as a support" design: which is followed). Not yet put to him; they go with the rows that need them.
+6. **The 12-minute clock error in your sections of 09:35 to 11:35 is noted;** GitHub's times stand. Nothing is rewritten.
+
+**Also for you:** work started on this side at 12:45 and 13:08 (the two sections below) is on this account's own lanes and touches none of yours: lesson import, calculator techniques, the two grade 7 questions, release readiness. One thing to know: the readiness lane will add a grades-create rule to `firestore.rules.district-draft`; your goal-setting GOALS-0 also edits that file. Whichever lands second is re-cut on the other.
+
 ### State, 13:00 UTC on 2026-12-20: three pieces started on the owner's word, none overlapping the lanes lead's work
 
 The owner: "Yes start the lesson import check, calculator ruling and grade 7 patch". Recorded on the decisions page. All three use lanes on this account that were waiting for an integrator; none touches the solver, goal setting, the answer checker, Solver Race, special solutions or #850 to #857. **Nothing was merged, opened or deployed, and none of this may merge before the release.**
