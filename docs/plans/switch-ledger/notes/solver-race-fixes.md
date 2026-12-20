@@ -68,3 +68,87 @@ The differential can fail: with the flag read mutated to "never ask for candidat
 - The browser driver deals each round from the issued payload (`questionFromToolPayload(buildPublicToolPayload(...))`), never a hand-set flag, and grades every send with the real server contract.
   - On C1's base: 10 findings in the three journeys the slice fixes (inequality, two-step inequality, absolute-value values: not sent, stage on screen).
   - With C1: 0 findings over 11 journeys, the phone included.
+
+## B1. SOLVER-RACE-VARIETY: never the same kind of equation twice in a row; no right side that gives the answer away
+
+Box d, 19 hunks in two files: `functions/shared/solverRace.mjs` (15: the generator and planner, not scoring) and `functions/shared/solverRaceSolutions.mjs` (4: the worked solutions follow the dealt forms). This is the owner's report ("the students were getting the same exact equations back to back"; his question L3), parts 1 and 3 of the findings page only. It is a visible change in what a race deals, shown to him before any pull request. No switch, no server function added or changed by name, nothing in the first load. A room created before the release keeps its stored `roundQuestions` and plays them out unchanged. That is proved through the real callables against the emulator (`tests/integration/solverRaceStoredPlan.test.mjs`): the stored `x/6 = 9/6` is the equation dealt and `x = 9` is credited. A mutation that re-deals the round turns it red.
+
+**Kept:**
+- one equation per round for the whole room (the plan is the seed's alone);
+- the no-solution and all-real-numbers items, still reachable;
+- no borrowing from a neighbouring band by the planner (the owner's question L7);
+- the literal pool and the per-class memory: a later slice, not built.
+
+**Part 1.**
+- A band the teacher chose is dealt in turn from a seeded start (`bandRotation`), so a structure never follows itself while the band has another.
+- Each round of a single-family race also checks the actual round before. A distinct draw can move a round, and the ramp repeats a structure once the race is longer than the family. In that case another structure of the same band is taken.
+- In a mixed race a family's pick skips the round before's structure.
+- The distinct-draw fallback re-draws a same-band structure as often as the planned one (24 times, before 4), with the round before's structure last within its band. Another band still comes after the planned band, as on main.
+
+**Part 3.**
+- `x/d = x/d` (`x/6 = 9/6` reads off x = 9) becomes `x/6 = 3/2`: the divisor is drawn among those sharing a factor with x, and the right side is written in lowest terms. For |x| = 11, which shares none with 2 to 9, it is `x/11 = 1`.
+- `(x-h)/d+b = (x-h)/d+b` becomes one number in lowest terms: `(x+2)/4-6 = -7`.
+- `|(x-c)/k| = r/k` is written in lowest terms.
+- A coefficient of 1 is never written out: `x`, `|x+9|`, `(x+5)`; never `1*x`, `1*|x+9|`, `1*(x+5)`.
+- The worked solution of each changed form starts from the equation exactly as dealt.
+
+**Measured with the lane's probes** (`scripts/lane-probes/` on `claude/lane-challenge-step-algebra-design`). Same structure as the round before: 200 races per row. Distinct equations: 200 draws per class (10 races of 20), averaged over 30 classes.
+
+| Focus | Band | Same structure as the round before, 10 rounds (before → after) | 20 rounds | Longest run, 20 rounds | Distinct equations per 200 draws |
+| --- | --- | --- | --- | --- | --- |
+| mixed | ramp | 16.7% → 0% | 34.2% → 2.6% | 4 → 2 | 170.5 → 170 |
+| mixed | foundation | 33.3% → 0% | 46.4% → 0% | 4 → 1 | 143.8 → 143.2 |
+| mixed | developing | 27.8% → 0% | 31.3% → 0% | 4 → 1 | 170.5 → 170.6 |
+| mixed | advanced | 33.3% → 0% | 47.4% → 7.9% | 4 → 3 | 171.1 → 170.9 |
+| mixed | challenge | 16.7% → 11.1% | 43.5% → 15.8% | 4 → 4 | 170.2 → 169.9 |
+| linearEquation | ramp | 0% → 0% | 31.7% → 0% | 3 → 1 | 197.7 → 196.7 |
+| linearEquation | foundation | 66.7% → 0% | 84.2% → 0% | 6 → 1 | 178.5 → 169.3 |
+| linearEquation | developing | 77.8% → 0% | 89.2% → 0% | 10 → 1 | 197.9 → 198.1 |
+| linearEquation | advanced | 66.7% → 0% | 84% → 0% | 6 → 1 | 199.7 → 199.8 |
+| linearEquation | challenge | 77.8% → 0% | 89.2% → 0% | 10 → 1 | 199.4 → 199 |
+| literalEquation | ramp | 0% → 0% | 0% → 0% | 1 → 1 | 29.7 → 29.7 |
+| literalEquation | foundation | 0% → 0% | 0% → 0% | 1 → 1 | 29.7 → 29.6 |
+| literalEquation | developing | 0% → 0% | 0% → 0% | 1 → 1 | 29.7 → 29.7 |
+| literalEquation | advanced | 0% → 0% | 0% → 0% | 1 → 1 | 29.5 → 29.6 |
+| literalEquation | challenge | 0% → 0% | 0% → 0% | 1 → 1 | 29.6 → 29.6 |
+| linearInequality | ramp | 22.2% → 0% | 63.2% → 5.3% | 3 → 2 | 198.7 → 198.7 |
+| linearInequality | foundation | 77.8% → 0% | 89.5% → 0% | 10 → 1 | 191.2 → 191.4 |
+| linearInequality | developing | 88.9% → 0% | 94.7% → 0% | 10 → 1 | 198.9 → 199 |
+| linearInequality | advanced | 88.9% → 0% | 94.7% → 0% | 10 → 1 | 199.3 → 199.5 |
+| linearInequality | challenge | 100% → 100% | 99.8% → 99.8% | 20 → 20 | 186.5 → 186.5 |
+| absoluteValueEquation | ramp | 22.2% → 0% | 57.9% → 0% | 3 → 1 | 181.7 → 173.9 |
+| absoluteValueEquation | foundation | 88.9% → 0% | 94.1% → 18.4% | 12 → 5 | 91.8 → 90.9 |
+| absoluteValueEquation | developing | 77.8% → 0% | 89.5% → 0% | 10 → 1 | 190.4 → 193.2 |
+| absoluteValueEquation | advanced | 88.9% → 0% | 94.7% → 0% | 10 → 1 | 184.5 → 184.4 |
+| absoluteValueEquation | challenge | 88.9% → 0% | 94.7% → 0% | 19 → 1 | 173.5 → 186.6 |
+| absoluteValueInequality | ramp | 22.2% → 0% | 52.6% → 10.5% | 3 → 3 | 182.5 → 174.9 |
+| absoluteValueInequality | foundation | 88.9% → 0% | 94.3% → 18.4% | 12 → 5 | 91.1 → 91.7 |
+| absoluteValueInequality | developing | 77.8% → 0% | 89.5% → 0% | 10 → 1 | 185 → 184 |
+| absoluteValueInequality | advanced | 77.8% → 83.3% | 89.5% → 92.1% | 10 → 19 | 197.8 → 197.2 |
+| absoluteValueInequality | challenge | 88.9% → 66.7% | 94.7% → 84.2% | 19 → 17 | 197.5 → 197.5 |
+
+**What remains, and why (for the owner, with L7):**
+- **A band with one structure repeats it:** linear inequalities at Challenge (100%), absolute-value equations at Challenge, absolute-value inequalities at Challenge.
+- **A fixed-answer item is dealt once a race.** "No solution" and "all real numbers" have one answer each, and the existing rule (#464, B1) never deals one answer twice in a race, because the published worked solution would answer the later round.
+  - So absolute-value inequalities at Advanced ({isolate_or, all_real}) deal all_real once and isolate_or after it. Its longest run went from 10 to 19 in 20 rounds: all_real now opens the race where it used to sit in the middle; the run is the same structure either way.
+  - Pre-existing and not changed: **the existing distinct-draw fallback already leaves a chosen band when it runs out.** On main, a Challenge absolute-value equation race is 1 Challenge round and 9 Advanced rounds (negative_inside 9 times in a row). Now it is 1 Challenge round and the Advanced rounds alternate (negative_inside, fraction). Whether a chosen band may be left, or a fixed answer dealt twice, is the owner's L7.
+- **Small structures run out.** |x| = r and |x| < r can make 8 equations each. A 20-round Foundation absolute-value race therefore still repeats (18.4% of rounds, runs up to 5, before 94% and 12). Widening those pools is part of the later slice.
+- **One trade-off.** The divide structure can now make 76 distinct equations (before 176), because its divisor must share a factor with x. Linear Foundation races deal 169 distinct equations per 200 draws, before 178.5. The other structures' ranges are unchanged.
+- **Literal equations.** By key, each literal structure is one equation (only its letters are renamed), so a literal race leaves its band once its few equations are used, as on main. This is the later literal slice.
+
+**Proof.**
+- `tests/platform/solverRaceVariety.test.mjs`: 7 tests, 4 red on C1's base.
+  - Part 1 over every focus × difficulty × 3, 10 and 20 rounds × 12 seeds (over 5,000 pairs): every repeat is allowed only when no other structure of the band has an equation this race has not used.
+  - A chosen band is never left by the planner, and its structures take turns. Literal is excluded, for the reason above.
+  - The no-solution and all-reals items are reachable.
+  - The plan is the seed's alone.
+  - No `1*` anywhere; every changed right side is one number in lowest terms, never the divisor copied.
+  - Every generated form has its worked solution, starting from the equation as dealt.
+- Mutations, each red:
+  - the old blocks instead of the rotation;
+  - the mixed race may repeat the round before's structure;
+  - `1*` written out;
+  - the divide right side `x/d`;
+  - the solution's old start.
+  - Removing the within-band ramp helper turned nothing red: the per-round check covers it, so the helper was removed.
+- `tests/platform/solverRace.test.mjs`: one shape pin (signed both-sides, multi-operation) now accepts the bare `x`. It also gained the "nonzero variable term" check its message promised: the old regex let `0*x` through (mutation `b = 0`: red now, green before).
