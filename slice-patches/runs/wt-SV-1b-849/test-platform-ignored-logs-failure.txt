@@ -1,0 +1,17 @@
+  ...
+# Subtest: the places this repository ignores are the allowed ones: a checkout as built here has nothing else ignored
+not ok 4270 - the places this repository ignores are the allowed ones: a checkout as built here has nothing else ignored
+  ---
+  duration_ms: 942.702377
+  type: 'test'
+  location: '/tmp/claude-0/s/392754375278/scratchpad/wt-SV-1b-849/tests/platform/deploymentVouches.test.mjs:291:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    an ignored place this repository makes is missing from IGNORED_PLACES
+    + actual - expected
+    
+    + [
+    +   'tests/browser/emulator/firebase-debug.log',
+    +   'tests/browser/emulator/firestore-debug.log'
+    + ]
+    - []

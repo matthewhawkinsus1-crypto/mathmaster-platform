@@ -118,7 +118,56 @@ The pictures showed one fault of mine, now fixed: the laptop rail split "Assignm
 
 ## What ran, and the results
 
-RUN RESULTS TO COME.
+The whole run is `slice-patches/runner/wholerun.sh` with `BASE=e281c2f33`, in a scratch worktree of `main` `e281c2f33` + SV-1a + SV-1b (`wt-SV-1b-849`). Its record is `slice-patches/runs/wt-SV-1b-849/summary.txt` (start 16:52 UTC, end 22:28 UTC). **Browser results are on Playwright 1.63.0 here; CI uses 1.55.0** (`.github/actions/setup/action.yml:76`).
+
+**Which source each part ran on.** The run began at `9e8bb31c`. It was moved twice onto the fixes, and each time the off build was checked identical to `main` `e281c2f33` by `diff -r`, 781 files:
+- `test:rules`, both builds, the six emulator journeys under the runner and the first six browser gates ran at `9e8bb31c`. The source the patch carries differs from it only in the fixes above: the frame's stylesheet, its parts, its chrome, the fold's frame prop and its import, and tests. All of that is reached only with the switch on. The switch is off in every job.
+- Everything from the final `test:platform` on ran at `e81f0956`, tree `530e027a`: the branch's source at `1c6d6e4d`, the same files the patch carries.
+
+**Commands:**
+- `npm run test:platform` on the final source: 21,603 pass, 1 fail (1947 s). **The one failure is the run's, not the code's.** `deploymentVouches.test.mjs:291`, "a checkout as built here has nothing else ignored", found `tests/browser/emulator/firebase-debug.log` and `firestore-debug.log`. The emulator journeys wrote both at 17:28 in the run's worktree. With the two logs removed, `node --test tests/platform/deploymentVouches.test.mjs` gives 13 pass, 0 fail. That makes 21,604 pass, 0 fail on the code (`runs/wt-SV-1b-849/test-platform-ignored-logs-failure.txt`). The 280 test files that read the shell or App.jsx are inside it.
+- `npm run test:rules`: exit 0 (214 s). `npm run build`: exit 0 (3 s). `npm run build:firebase`: exit 0 (4 s).
+- `npm run lint`: exit 0. `npm run ledger:switches`: clean, every 1b record in box (b).
+- `npm run budget:exact`: within baseline with the switch off and on (bytes above).
+- The doc tests (`node --test` on every `tests/platform` file that reads `docs/plans` or `docs/handoffs`): 0 fail.
+
+**The 25 jobs**, each run with `node scripts/run-ci-plan-locally.mjs --base e281c2f33 --only <job>`:
+
+| Job | Result |
+| --- | --- |
+| `student-runtime-browser-gates/student-runtime` | exit 0 (752 s) |
+| `student-runtime-browser-gates/student-runtime-2` | exit 0 (1088 s) |
+| `student-runtime-browser-gates/student-runtime-3` | exit 0 (499 s) |
+| `student-runtime-browser-gates/student-runtime-4` | exit 0 (581 s) |
+| `student-runtime-browser-gates/pass3-student-screens` | exit 0 (460 s) |
+| `student-runtime-browser-gates/pass3-student-screens-2` | exit 0 (1078 s) |
+| `student-runtime-browser-gates/pass3-secure-screens` | **exit 1, and main fails the same way** (see below) |
+| `student-runtime-browser-gates/radical-step-algebra` | exit 0 (906 s), all 3 shards |
+| `student-runtime-browser-gates/radical-workshop` | exit 0 (90 s) |
+| `student-runtime-browser-gates/response-formats` | exit 0 (206 s) |
+| `student-pass3-emulator-journeys/pass3-systems-rush-screens` | exit 0 (40 s) |
+| `student-pass3-emulator-journeys/pass3-test-cycle-rich-tools` | refused by the local guard; run directly: exit 0 (216 s) |
+| `student-pass3-emulator-journeys/pass3-test-cycle-lifecycle` | refused by the local guard; run directly: exit 0 (94 s) |
+| `student-pass3-emulator-journeys/pass3-live-challenge-shell` | refused by the local guard; run directly: exit 0 (570 s) |
+| `student-pass3-emulator-journeys/pass3-graph-feature-rush` | refused by the local guard; run directly: **exit 1, and main fails the same way** (see below) |
+| `student-pass3-emulator-journeys/pass3-graph-the-line` | refused by the local guard; run directly: exit 0 (299 s) |
+| `student-teacher-journeys/student` | exit 0 (697 s) |
+| `student-teacher-journeys/student-teaching` | exit 0 (905 s) |
+| `student-teacher-journeys/student-replays` | exit 0 (446 s) |
+| `student-teacher-journeys/student-representations` | exit 0 (544 s); its first try was cut off when the run hit its time limit (`.killed.log` in the scratch run) |
+| `student-teacher-journeys/student-grade-journeys` | exit 0 (466 s) |
+| `student-teacher-journeys/pass3-student-journeys` | exit 0 (978 s) |
+| `student-teacher-journeys/submit-and-finish` | exit 0 (87 s) |
+| `student-teacher-journeys/restored-draft-focus` | exit 0 (198 s) |
+| `student-teacher-journeys/teacher` (the teacher shell) | exit 0 (818 s) |
+
+**Refused by the local guard**, as in 1a: the local runner's `scripts/lib/operatorLoadGuard.mjs` refuses `tests/integration/support/emulatorTransactions.mjs:80`, which loads `@google-cloud/firestore`. GitHub has no such guard. Each refused step was run directly, as `.github/workflows/student-pass3-emulator-journeys.yml` writes it: `PLAYWRIGHT_MODULE=playwright node tests/browser/<script>.mjs`.
+
+**The two failures are main's, the same as in 1a:**
+- **`pass3-secure-screens`:** step 4 (`node tests/browser/secureExamNavigation.mjs`) gives 562 pass, 2 fail. Both failures are "chromebook/phone backtrackJourney ran to the end — `page.setViewportSize: Protocol error (Browser.setWindowBounds): To resize minimized/maximized/fullscreen window, restore it to normal state first.`" (`runs/wt-SV-1b-849/pass3-secure-screens-failures.txt`). Main `48dc73cc1` fails the same 2 checks with the same error (`runs/wt-SV-1a-848/main-48dc73cc1-secureExamNavigation.txt`). It is likely Playwright 1.63's browser.
+- **`pass3-graph-feature-rush`:** scenario `inequality-phones` on `phone360`: "no prompt of one line and one of two came". All 9 prompts came as one line, with the frame `[314.2,336,160]` (`runs/wt-SV-1b-849/graphFeatureRush-failures.txt`). Main gives the same finding with the same frames (`runs/wt-SV-1a-848/main-48dc73cc1-graphFeatureRush.txt`).
+
+**Extra evidence, run directly:** the 16 district steps the local guard refuses all exit 0: `test:path-release`, `identity-repair`, `account-merge`, `district-export-purge`, `district-messaging-switches`, `district-backfill`, `district-settings-copy`, `district-backfill-undo`, `district-settings-read`, `district-readiness`, `unverified-teacher-sign-ins`, `student-purge`, `two-district-rehearsal`, `district-jobs`, `record-district` and `district-records`, each `:emulator`.
 
 **Mutations, each applied, its test run and seen red, and the source restored:**
 
@@ -142,4 +191,48 @@ RUN RESULTS TO COME.
 
 ## NOT RUN LOCALLY
 
-NOT-RUN LIST TO COME.
+`scripts/lib/ciAreas.mjs` plans **66 jobs** (91 job runs, counting each matrix entry) for this patch on `e281c2f33`, because any `src/**` file selects every browser workflow (`node scripts/run-ci-plan-locally.mjs --base e281c2f33 --list`). 25 were run (above), `radical-step-algebra` with its 3 shards. **These 41 jobs were NOT RUN LOCALLY. They run on GitHub when the integrator opens the pull request.** None of them is counted as passed. The list is also in `runs/wt-SV-1b-849/not-run-locally.txt`.
+
+- `full-platform-suite/platform-tests`
+- `full-platform-suite/live-challenge-launch`
+- `full-platform-suite/live-challenge-finish`
+- `full-platform-suite/firestore-certifications-rules`
+- `full-platform-suite/firestore-certifications-isolation`
+- `full-platform-suite/firestore-certifications-districts`
+- `full-platform-suite/firestore-certifications-classes`
+- `full-platform-suite/audits-and-builds`
+- `full-platform-suite/switch-ledger`
+- `accessibility-certification/browser-accessibility-ratchet`
+- `accessibility-certification/browser-accessibility-contrast-and-targets`
+- `accessibility-certification/browser-accessibility-contrast-dark`
+- `accessibility-certification/browser-accessibility-keyboard-and-names`
+- `accessibility-certification/browser-large-text`
+- `accessibility-certification/browser-teacher-large-text`
+- `accessibility-certification/browser-teacher-a11y-sweep`
+- `accessibility-certification/browser-focus-not-obscured`
+- `accessibility-certification/browser-keyboard-sweep`
+- `accessibility-certification/browser-accessibility-math-tools-lab`
+- `accessibility-certification/browser-accessibility-math-tools-lab-contrast`
+- `accessibility-certification/browser-accessibility-math-tools-lab-contrast-dark`
+- `accessibility-certification/browser-accessibility-new-teacher-view`
+- `interactive-capability-certification/certify`
+- `student-teacher-journeys/accommodation-review`
+- `student-teacher-journeys/teacher-case-review`
+- `student-teacher-journeys/teacher-drafts`
+- `student-teacher-journeys/question-editor`
+- `student-teacher-journeys/teams-family-emails`
+- `student-teacher-journeys/district-id`
+- `student-teacher-journeys/honors-ccmr`
+- `student-teacher-journeys/radical-server-grading`
+- `student-teacher-journeys/private-controls`
+- `student-teacher-journeys/step-algebra-operand`
+- `student-teacher-journeys/app-urls`
+- `student-teacher-journeys/every-question-renders`
+- `theme-certification/browser-readability`
+- `theme-certification/forced-colours`
+- `theme-certification/forced-colours-lab`
+- `work-view-browser-matrix/work-view-matrix`
+- `work-view-browser-matrix/work-view-opener-cover`
+- `work-view-stage-4-certification/certify`
+
+Among them are `theme-certification/forced-colours` and the accessibility jobs. Those run with the switch off, so they do not draw the frame; the forced-colours check above, with the switch on, is extra to them, not in place of them.

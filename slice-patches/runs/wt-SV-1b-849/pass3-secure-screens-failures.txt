@@ -1,0 +1,8 @@
+369:[19:54:34] 350 passed, 0 failed. Screenshots: /tmp/claude-0/shots-a3
+549:[19:55:44] FAIL chromebook backtrackJourney ran to the end page.setViewportSize: Protocol error (Browser.setWindowBounds): To resize minimized/maximized/fullscreen window, restore it to normal state first.
+845:[19:57:35] FAIL phone backtrackJourney ran to the end page.setViewportSize: Protocol error (Browser.setWindowBounds): To resize minimized/maximized/fullscreen window, restore it to normal state first.
+973:[19:58:36] 562 passed, 2 failed. Screenshots: /tmp/claude-0/shots-a1
+977:--- FAILED: student-runtime-browser-gates/pass3-secure-screens step 4 "Moving through a secure test"
+1206:86 passed, 0 failed
+1209:0 job run(s) passed, 1 failed.
+1210:  FAILED student-runtime-browser-gates/pass3-secure-screens  "pass3-secure-screens": step 4 "Moving through a secure test" (exit 1). Again: node scripts/run-ci-plan-locally.mjs --base e281c2f33 --only student-runtime-browser-gates/pass3-secure-screens
