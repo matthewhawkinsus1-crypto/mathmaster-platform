@@ -68,11 +68,11 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 
 | Path | `main` `e281c2f33` | SV-1b, switch on | Change | Files |
 | --- | --- | --- | --- | --- |
-| `signIn` | 136,889 | 137,078 | +189 | 19 → 19 |
-| `studentHome` | 707,116 | 708,462 | **+1,346** | 193 → 194 |
-| `teacherHome` | 820,793 | 822,156 | **+1,363** | 232 → 233 |
+| `signIn` | 136,889 | 137,063 | +174 | 19 → 19 |
+| `studentHome` | 707,116 | 708,306 | **+1,190** | 193 → 193 |
+| `teacherHome` | 820,793 | 822,005 | **+1,212** | 232 → 232 |
 
-The one added file on each path is `appUrl`: an existing module, which the build splits into its own chunk because the chrome shares it. No new module is on the first load; the chrome, its parts and its stylesheet are later files. `npm run budget:exact` is within baseline with the switch off and on. Re-measured after the whole run's fix (below): `signIn` and `teacherHome` moved by 2 and 12 bytes from the figures sent at 16:47 UTC (+191, +1,375), because the stylesheet's new hash renames the later files the first load lists; `studentHome` is unchanged.
+Measured on this branch at `f47e4a36` (the icon and `appUrl` fixes; a scratch copy with the switch flipped, then restored). **No path gains a file.** No new module is on the first load; the chrome, its parts and its stylesheet are later files. `npm run budget:exact` is within baseline with the switch off and on. Of sign-in's +174, 173 bytes are the `clientDiagnostics` namespace (the open question below) and 1 is the renamed later files the entry lists. The figures sent at 16:47 UTC (+191, +1,346, +1,375, with `appUrl` as one extra file) are superseded.
 
 ## The pictures, with the switch on
 
@@ -92,6 +92,29 @@ The pictures showed one fault of mine, now fixed: the laptop rail split "Assignm
 ## Known switch-on fault: 1c's first item
 
 `inclusion-phone360.png`: at the top of a phone page, a toast placed at the identity bar's published offset (39px from the top of the page) sits under the identity bar, because the frame's top bar pushes the identity bar down by its own height. Scrolled, the page is today's and the fault is gone. It is written into the switch's row: **not to be turned on for any student before slice 1c.**
+
+## Found by the whole run, and by the lead's two questions (19:00 UTC)
+
+**1. Two faults in 1b's own files, found by the whole run's `test:platform`** (21,600 pass, 2 fail, at `9e8bb31c`; log `slice-patches/runs/wt-SV-1b-849/npm_run_test_platform.first-2-fail.log`). Both are fixed (`2e7ae748`):
+- `pxFontSizeRatchet.test.mjs`: the count badge's line height was `18px`. Rewritten by the test's own codemod (`scripts/codemods/px-to-rem.mjs`) to `calc(18 * var(--mm-px))`, and the badge's fixed `height: 18px` made a `min-height`, so it grows with its text.
+- `forcedColorsStylesheet.test.mjs`: the frame's icons were not accounted for (below).
+
+**2. The exemption added to a guard test.** `tests/platform/forcedColorsStylesheet.test.mjs` gains one entry in `NOT_A_DRAWING`, its list of the `<svg>`s that are icons, not drawings:
+`['src/app/student/next/StudentFrameParts.jsx', 'className="sv-icon"', 'the new student view's place icons, in currentColor, aria-hidden beside each place's name']`.
+- **What it exempts, exactly:** an opening `<svg>` tag in `StudentFrameParts.jsx` that contains `className="sv-icon"`. There is one: `StudentFrameIcon` (`StudentFrameParts.jsx:42`), `fill="none" stroke="currentColor" aria-hidden="true" focusable="false"`. It draws seven paths: the six places' icons (home, assignments, grades, mathPath, rewards, secureExams) and `up`. The CSS selector is `.sv-icon`. No other file and no other `<svg>` is covered; the test's own second check fails if the tag goes away.
+- **The forced-colours check, and the fault it found.** Chromium with `forcedColors: 'active'`, dark and light themes, laptop 1366×768 and phone 360×740, the real App in the in-memory harness, switch on (`slice-patches/pictures/SV-1b/forced-colours/forced1b.cjs`, `forcedup3.cjs`; numbers in `report.json`). **Playwright 1.63.0 here; CI uses 1.55.0.** For each icon it reads the computed stroke, the colour behind it and their contrast, and counts the inked pixels in the icon's box.
+  - **Before the fix, the current place's icon was nearly invisible:** 1.53:1 in the dark theme (white on cyan Highlight) and 1.1:1 in the light theme (black on navy). See `before-fix-forced-dark-rail.png` and `before-fix-forced-light-rail.png`. The cause was the frame's own rule `@media (forced-colors: active) { .sv-icon { color: CanvasText; } }`. `src/theme/forcedColors.css:65-82` paints a current place Highlight, with HighlightText words, and deliberately lets an `<svg>` inside inherit; the frame's rule pinned the icon to CanvasText instead.
+  - **Fixed in the icons, not the list:** the rule is gone (`studentNext.css:46`), so each icon takes its words' forced colour. After the fix, every icon is at 13.76:1 to 21:1:
+    - the current place: 13.76:1 dark (black on cyan), 19.04:1 light (white on navy);
+    - the other places: 19.56:1 dark (yellow LinkText on black), 13.99:1 light (blue LinkText on white);
+    - Up, on an assignment result opened from Grades: 21:1 (white on black, black on white).
+    - Pictures: `forced-{dark,light}-{laptop,phone360}.png` and `forced-{dark,light}-up-laptop.png`.
+  - A new test holds it: `newStudentViewFrameStyles.test.mjs` test 6, "an icon has no colour of its own". No rule for `.sv-icon` may set `color`, `stroke`, `fill` or `forced-color-adjust`. It was broken once by putting the old rule back, and went red.
+- **For the audit:** please attack this entry first.
+
+**3. Sign-in's +189 bytes with the switch on.** Measured file by file on exact builds against `main` `e281c2f33`. No chrome code is on the sign-in page; the growth had two causes:
+- **+16, now gone:** the chrome's parts imported `studentPathFor` from `src/app/routes/appUrl.js`. So the build split `appUrl` out of the StudentGlobalNav chunk into a file of its own and named it in the entry's preload list, on every page. That was also studentHome's and teacherHome's one extra file. **Fixed** (`545d8dda`): the shell's fold hands the chrome the same `studentPathFor` that today's StudentGlobalNav uses, as `frame.pathFor`, and the frame's own files import nothing from `appUrl`. A new test holds it: `newStudentViewFrameModels.test.mjs` test 14, broken once, red.
+- **+173, the lead's call:** 1a's boundary fetches `clientDiagnostics.js` by `import()` (`studentFrameSlot.js:76`, the N1 path). That module is already on sign-in's first load, so the build has to make its namespace object (nine exports) in its file. A tried alternative brings sign-in to zero: the boundary would `import()` a two-line module that calls `recordClientDiagnostic`. Then sign-in's code is main's byte for byte, and only the names of later files differ (136,888 against 136,889). But a chrome that fails to download (offline, or a tab that outlived a deploy) would then usually not be recorded on the device, because the small module would not download either. 1a's TAKE and the switch row promise that record. Asked of the lead at 19:20 UTC.
 
 ## What ran, and the results
 

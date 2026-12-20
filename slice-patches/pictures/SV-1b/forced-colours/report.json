@@ -1,0 +1,470 @@
+[
+ {
+  "size": "laptop",
+  "theme": "forced-dark",
+  "forcedColorsMatches": true,
+  "errors": [],
+  "icons": [
+   {
+    "owner": "home",
+    "current": "page",
+    "stroke": "rgb(0, 0, 0)",
+    "bg": "rgba(0, 230, 255, 0.8)",
+    "ratio": 13.76,
+    "box": {
+     "x": 36.5,
+     "y": 64,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 182
+   },
+   {
+    "owner": "assignments",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 36.5,
+     "y": 131.09375,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 227
+   },
+   {
+    "owner": "grades",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 36.5,
+     "y": 198.1875,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 123
+   },
+   {
+    "owner": "mathPath",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 36.5,
+     "y": 265.28125,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 173
+   },
+   {
+    "owner": "rewards",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 36.5,
+     "y": 332.375,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 232
+   },
+   {
+    "owner": "secureExams",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 36.5,
+     "y": 399.46875,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 197
+   }
+  ]
+ },
+ {
+  "size": "laptop",
+  "theme": "forced-light",
+  "forcedColorsMatches": true,
+  "errors": [],
+  "icons": [
+   {
+    "owner": "home",
+    "current": "page",
+    "stroke": "rgb(255, 255, 255)",
+    "bg": "rgba(5, 0, 73, 0.8)",
+    "ratio": 19.04,
+    "box": {
+     "x": 36.5,
+     "y": 64,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 189
+   },
+   {
+    "owner": "assignments",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 36.5,
+     "y": 131.09375,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 227
+   },
+   {
+    "owner": "grades",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 36.5,
+     "y": 198.1875,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 123
+   },
+   {
+    "owner": "mathPath",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 36.5,
+     "y": 265.28125,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 176
+   },
+   {
+    "owner": "rewards",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 36.5,
+     "y": 332.375,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 232
+   },
+   {
+    "owner": "secureExams",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 36.5,
+     "y": 399.46875,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 199
+   }
+  ]
+ },
+ {
+  "size": "laptop",
+  "theme": "plain",
+  "forcedColorsMatches": false,
+  "errors": [],
+  "icons": [
+   {
+    "owner": "home",
+    "current": "page",
+    "stroke": "rgb(23, 78, 166)",
+    "bg": "rgb(232, 240, 254)",
+    "ratio": 6.85,
+    "box": {
+     "x": 36.5,
+     "y": 64,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 186
+   },
+   {
+    "owner": "assignments",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 36.5,
+     "y": 131.09375,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 227
+   },
+   {
+    "owner": "grades",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 36.5,
+     "y": 198.1875,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 123
+   },
+   {
+    "owner": "mathPath",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 36.5,
+     "y": 265.28125,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 173
+   },
+   {
+    "owner": "rewards",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 36.5,
+     "y": 332.375,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 232
+   },
+   {
+    "owner": "secureExams",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 36.5,
+     "y": 399.46875,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 197
+   }
+  ]
+ },
+ {
+  "size": "phone360",
+  "theme": "forced-dark",
+  "forcedColorsMatches": true,
+  "errors": [],
+  "icons": [
+   {
+    "owner": "home",
+    "current": "page",
+    "stroke": "rgb(0, 0, 0)",
+    "bg": "rgba(0, 230, 255, 0.8)",
+    "ratio": 13.76,
+    "box": {
+     "x": 34,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 182
+   },
+   {
+    "owner": "assignments",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 124,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 227
+   },
+   {
+    "owner": "grades",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 214,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 123
+   },
+   {
+    "owner": "mathPath",
+    "current": "",
+    "stroke": "rgb(255, 255, 0)",
+    "bg": "rgb(0, 0, 0)",
+    "ratio": 19.56,
+    "box": {
+     "x": 304,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 173
+   }
+  ]
+ },
+ {
+  "size": "phone360",
+  "theme": "forced-light",
+  "forcedColorsMatches": true,
+  "errors": [],
+  "icons": [
+   {
+    "owner": "home",
+    "current": "page",
+    "stroke": "rgb(255, 255, 255)",
+    "bg": "rgba(5, 0, 73, 0.8)",
+    "ratio": 19.04,
+    "box": {
+     "x": 34,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 189
+   },
+   {
+    "owner": "assignments",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 124,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 227
+   },
+   {
+    "owner": "grades",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 214,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 123
+   },
+   {
+    "owner": "mathPath",
+    "current": "",
+    "stroke": "rgb(0, 0, 159)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 13.99,
+    "box": {
+     "x": 304,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 176
+   }
+  ]
+ },
+ {
+  "size": "phone360",
+  "theme": "plain",
+  "forcedColorsMatches": false,
+  "errors": [],
+  "icons": [
+   {
+    "owner": "home",
+    "current": "page",
+    "stroke": "rgb(23, 78, 166)",
+    "bg": "rgb(232, 240, 254)",
+    "ratio": 6.85,
+    "box": {
+     "x": 34,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 186
+   },
+   {
+    "owner": "assignments",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 124,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 227
+   },
+   {
+    "owner": "grades",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 214,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 123
+   },
+   {
+    "owner": "mathPath",
+    "current": "",
+    "stroke": "rgb(95, 99, 104)",
+    "bg": "rgb(255, 255, 255)",
+    "ratio": 6.05,
+    "box": {
+     "x": 304,
+     "y": 684.390625,
+     "width": 22,
+     "height": 22
+    },
+    "inkPixels": 173
+   }
+  ]
+ }
+]
