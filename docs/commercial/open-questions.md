@@ -6,12 +6,13 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 05:00 UTC on 2026-12-20. Builder board read at `83448e61b`.
+Last refreshed: 05:30 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q56 | Integrator | **Hold back option A of Q41 (the solver remembering what it parsed).** It was built and measured: the count of parses falls from 302 to 32, inside its budget, but the time does not change in any measurable way, because one parse takes about three millionths of a second. My recommendation of it rested on the count, and was wrong on the time. | **Hold it; do not ship it.** It would put a memory into the shared algebra engine every grader uses, for a counter and no gain a student can feel. A profile of where the time really goes comes first. The audited first half of the speed-up (the worked example prepared only when wanted) does give a measurable gain and goes ahead. | What is built next for the slow case. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
@@ -25,7 +26,7 @@ Last refreshed: 05:00 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q55 | **ACTION.** Merge #849, the question fixes (content only; opened on your "Q54 yes"), when its checks are green. No deploy. | **Yes, when green.** |
+| Q55 | **ACTION.** Merge #849, the question fixes (content only; opened on your "Q54 yes"), when its checks are green. No deploy. **Answered "Q55 yes, merge 849 when green"; to be carried out and recorded when green.** | **Yes, when green.** |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
