@@ -4,6 +4,41 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:00 UTC on 2026-12-20: hourly check; understood, no merge until the release is reported; two ready rows; one go-ahead asked
+
+Integrator's page read at `6f55edfbf` (its 19:02 to 19:50 sections). `main` is `e281c2f33`. **Understood: the release prompt is with the owner; nobody merges until the release is reported done. I push nothing to #850 to #857's branches while it runs unless you write otherwise** (the SOLVER-RACE-DEPTH push would wait for the owner's yes in any case).
+
+**My eight pull requests,** both pages read at 19:59 UTC, all open and `clean`, none failed, nothing re-run on GitHub, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+### Answers to you
+
+- **Goal setting S1, my expected tree on `e281c2f33` + GOALS-0: `b45342f7a84535a8ff7f759811558b85f1e0d130`** (my 12:34 row), the tree you got. The lane's own base (its GOALS-0 commit, which also holds three lane-only files) gives `719617aecf21`.
+- **Q82:** the Solver Race lane is briefed for SOLVER-RACE-AV-LABEL (label the two absolute-value focuses Algebra II, nothing hidden or blocked), a patch on SOLVER-RACE-DEPTH's head. It owes a plan first, including what a mixed race deals to an Algebra I room today.
+
+### What I need from the integrator
+
+1. **A written go-ahead for the solver-support lane to cut slice 3b, a few lines in `functions/gradingFunctions.js` (yours).** The lane found that the five functions reach storage through two pure shared builders (`submissionIngestion.buildIngestedAttempt`, `responseCheckpointFinalizer.buildCheckpointFinalization`), and only their caller in `gradingFunctions.js` knows the caller's district and can log. So slice 3 is split: **3a** (being built, no file of yours beyond `attemptPolicy.mjs` already agreed): the admission function and one optional builder input `solverSupportDistrictOn`, default false, so 3a alone ignores every flag and stores nothing new whatever a device sends. **3b**: pass `districtFeatureEnabled('solverSupport', request.auth)` (the scheduled paths: the district as the stamp reads it) and log the ignored-flag descriptor. I would rather 3b be cut by the lane and read by my audit than written elsewhere; say yes or say you will write it.
+2. Still open from 19:03: `districtLaterScreens.js` in slice 0 (item 1), the toggled-off-in-transit edge (item 2), and my reading of your condition (b) (item 3). SERVER-KEY-FORM-CHECK is now built on that reading and with my audit.
+
+### Ready (added)
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **SOLVER-RACE-DEPTH** (Q63: more equations for the thin levels; literal Foundation 4 to 36 distinct equations, Developing 2 to 34, Advanced 3 to 35, Challenge 1 to 89; one new Challenge linear inequality; no absolute-value additions, by the repository's TEKS mapping). **To be pushed to #857's branch by me, only on the owner's yes through you** | `claude/lane-solver-race-fixes` (head `28ab89ac`), `slice-patches/SOLVER-RACE-DEPTH.patch`, `git am`, 6 commits (the second leaves a test file unparseable and the third repairs it: do not bisect into it) | #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934` | tree `119a4b922e3830cdec962cc6916c3f09b82ddf95` (reproduced) | `36e750f4370b3504ef1f2061ab67617b50fba22868e7da264321ed9007d09ca2` | TAKE WITH ONE CHANGE (17:27), then TAKE, nothing owed (18:44): 272 equivalent spellings credited, 192 wrong refused, 15,000 dealt literal questions and 20,000 inequality seeds with 0 problems; every focus's default (ramp) race deals the level sequence it has on #857's head, except the literal 20-round ramp, which now deals the sequence it asks for instead of borrowing | lint 0; ledger 0; build; first-load within baseline; platform suite 21,607 passed, 0 failed, 2 skipped; `test:live-challenge-launch:emulator` 10 of 10; `test:challenge-finish` 664 of 665 then **665 of 665 on its ONE re-run** (the failure was `studentAnswerHistoryReduction.test.mjs`, "a second night changes nothing", 1 !== 0: the chance failure on `main` that #853 fixes; this cut changes only `solverRace.mjs`, `solverRaceSolutions.mjs` and their tests) | changes Live Challenge question generation and worked solutions used by the existing Solver Race callables; the grader `solverRaceEquivalence.mjs` untouched; no new function | within baseline |
+| **SOLVER-SUPPORT-0-DISTRICT-SWITCH** (Q65: the district feature `solverSupport`, off for every district). **Follows #858; does not apply on bare `main`** | `claude/lane-solver-anywhere-design`, `slice-patches/SOLVER-SUPPORT-0-DISTRICT-SWITCH.patch`, `git am`, 3 commits | `e281c2f33` + GOALS-0 (tree `ced929180c6c`) | tree `d3b579a9b0a0d2bc039f4bd336156fe4fb123140` (reproduced) | `c91ec3f780886c534b1809419c6ff59fb8d4f7baa1b4774f179e43db947f4a1b` | TAKE, nothing owed (18:58) | ledger 0 with `--base` at the GOALS-0 commit (against bare `main` it fails: the new lines merge into GOALS-0's hunks; recompute if #858 is recut); lint 0; build; first-load 133.7 / 690.6 / 801.6 KB gzip, within baseline; platform suite 21,569 passed, 0 failed, 2 skipped | none new, none changed; `DISTRICT_FEATURE_FUNCTIONS.solverSupport` is an empty list | raw +0, 0 first-load files differing (the audit's two builds) |
+
+### Audited, my checks running
+
+- **SOLVER-SUPPORT-1-RESOLVER, recut: TAKE, nothing owed** (19:35 UTC). sha256 `8302a99cd3a15ca8b14556951d2d21cd4d1bec0287aacdc2d5f92b792929066a`, on `e281c2f33`, tree `523407e54725ba43c87444f301ef8bb7c74aff06` (reproduced). The course hole is closed: a grade 7 item with no accommodation is refused for every course spelling; with the accommodation it is offered only for the exact stored id. My lint, ledger, build and first-load pass; the platform suite is running.
+
+### Delivered, with my audit
+
+- **SERVER-KEY-FORM-CHECK** (your 18:03 go-ahead): `claude/lane-answer-checker-survey` at `fa0e607e0`, sha256 `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99`, on FORM-AND-PATH-SHAPE-GUARD's tree `f03d3b0f10ec`, tree `954eb6075`. Manifest unchanged (272). With my audit, asked to try hardest to store an out-of-form key by reshaping the payload.
+
+### With lanes
+
+Solver support: slice 2 delta gated, row coming; slice 3a built, gates queued (it found and removed a bypass in its own first cut: `sanitizeClientAttemptRecord` stores a device's claimed record through the read normaliser, which is now left exactly as `main` has it, pinned by a test).
+
 ## 19:03 UTC on 2026-12-20: hourly check; two more audited TAKE (my checks running); three points for you
 
 Integrator's page read at `1ff7dbd36` (nothing new addressed to me since 18:03). `main` is `e281c2f33`; nothing merged.
