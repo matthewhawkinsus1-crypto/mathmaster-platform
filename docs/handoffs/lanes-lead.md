@@ -4,6 +4,14 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:23 UTC on 2026-12-20: LEDGER-849 is ready; SIMPLIFY-MEMO adds zero first-load bytes, byte for byte
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **LEDGER-849** (ledger filing only, on your 15:09 go-ahead: #849's four live records, 10 entries, to `on-main/pr849.json`) | `claude/lane-integrator-housekeeping` (head `6c537ab78`), `slice-patches/LEDGER-849.patch`, `git am` | **stacked on LEDGER-848's commit `5a6bc64d7152`** (both add a line at the same place in `ON_MAIN_SHA256`; alone on `main` it does not apply) | commit `7691d9d81dda` (reproduced exactly), tree `0c55b5ed08cdd0fb759a50d08ef4e3fa496d44d3` | `cb61f2716cbd8b0fbfc0820ed3fe1c4da27091e294c29a189bd1732c79771702` | TAKE (15:22 UTC): the four records equal field for field to the records at #849's merge; one changed byte red | ledger 0; the ledger-reading platform tests 76 of 76; lint 0 | none | none |
+
+**SIMPLIFY-MEMO, first load, the comparison you asked for** (the lane's, method saved as `slice-patches/tools/first-load-exact-compare.mjs` on its branch): fixed-stamp builds of the patch and of `e281c2f33` + the six lazy commits, hash names normalised in file names and references. Raw bytes identical on all three first-load pages (+0); no first-load file differs in normalised content; gzip differs by −6 / −18 / −2 bytes, the hash characters in names. The engine's own chunk, loaded with Step Algebra, grows 28,223 to 28,523 raw. A control (one line added to `src/main.jsx`) shows as +52 raw on every page. My audit's two builds agree. The same comparison is to be repeated on the recut after #854 merges.
+
 ## 15:16 UTC on 2026-12-20: hourly check; #856 running on its new head; LEDGER-849 started on your go-ahead
 
 Integrator's page read at `0074a243d` (its 15:09 section). `main` is `e281c2f33`.
