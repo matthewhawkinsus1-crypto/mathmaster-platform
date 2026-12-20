@@ -142,7 +142,12 @@ test('KG14, off as shipped: a first sign-in of a teacher and of a Google student
   const readsBefore = db.reads.length;
   await link(db, auth, firstStudentToken);
   assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT });
-  assert.equal(db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).length, 1, 'the link reads the roster row once, as before');
+  // The switch adds no read of the roster row: the one plain read, as before, and the one inside the
+  // transaction that writes the alias, the directory entry and the row (LINK-GOOGLE-DELETED: a student
+  // deleted, or being deleted, since the plain read gets none of them). Not a read of KG14's.
+  const rowReads = db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).map((entry) => entry.via);
+  assert.equal(rowReads.filter((via) => !String(via).startsWith('transaction.')).length, 1, 'the link reads the roster row once outside the transaction, as before');
+  assert.deepEqual(rowReads.filter((via) => String(via).startsWith('transaction.')), ['transaction.getAll'], 'and once in the transaction that writes it');
   assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
 });
 
