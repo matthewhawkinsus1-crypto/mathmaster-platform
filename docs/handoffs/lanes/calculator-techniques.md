@@ -1,4 +1,4 @@
-STATE: finished (re-cut on audit four's verdict; every gate green; back with audit four for its second look)
+STATE: finished (audit four: TAKE, nothing owed, on the re-cut; row at c92adcdac on claude/lane-audit-four)
 
 # Lane: calculator techniques
 
@@ -73,10 +73,16 @@ Audit four's verdict (`5dd8a7669` on `claude/lane-audit-four`) was TAKE WITH CHA
    - K7: a disabled student is not counted;
    - K8: `truncated` is false at 200 students and true at 201.
 
+## Audit four's second look: TAKE, nothing owed
+
+Audit four reviewed the change from the first cut (row at `c92adcdac` on `claude/lane-audit-four`). It reproduced trees `b5478a904` (T5) and `6ee640b2c` (T3), and found the change was tests and notes only. Its findings:
+- 17 of 17 tests pass; lint and the ledger pass.
+- 8 of its 9 mutations turned red. The ninth, Q8, puts a literal `classId` in place of the filter's answer, which behaves exactly the same.
+- **Noted, not owed:** a shadowed filter that replaced the one listed clause inside `gradingFunctions.js` itself would still pass the index test. The class-stages test pins that file's import line exactly, but not against shadowing.
+
 ## What is owed next
 
-1. Audit four looks at the change since its review: T5 and T3.
-2. Nothing is waiting on a ruling.
+Nothing. Merging, deploying and turning the switch on are the owner's decisions, not this lane's.
 
 ## How to resume, from nothing
 

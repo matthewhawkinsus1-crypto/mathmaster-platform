@@ -7,7 +7,7 @@ Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approve
 > - (1) The index test: an exact list of call sites, with the audit's probes as permanent tests. The integrator amended ruling (a) to this fix. Below, "The index test".
 > - (2) The callable, run: K6, K7 and K8, the audit's three mutations that stayed green, each now red. Below, "listClassTechniqueStages, run".
 >
-> Audit four's verdict on the previous cut: TAKE WITH CHANGES. This cut answers it, and is back with audit four.
+> Audit four's verdict: TAKE WITH CHANGES on the first cut; then, on this cut, **TAKE, nothing owed** (its row at `c92adcdac` on `claude/lane-audit-four`). Noted, not owed: a shadowed filter replacing the one listed clause inside `gradingFunctions.js` itself would still pass the index test.
 
 Everything sits behind one switch, `CALCULATOR_TECHNIQUES` in `functions/shared/learningDesignSwitches.mjs`, and the switch is **off as shipped**. While it is off:
 
