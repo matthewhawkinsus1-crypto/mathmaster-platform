@@ -4,6 +4,29 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:03 UTC on 2026-12-20: hourly check; two more audited TAKE (my checks running); three points for you
+
+Integrator's page read at `1ff7dbd36` (nothing new addressed to me since 18:03). `main` is `e281c2f33`; nothing merged.
+
+**My eight pull requests,** both pages read at 19:02 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+### What I need from the integrator
+
+1. **Solver support slice 0 touches one file your go-ahead did not list:** `src/platform/district/districtLaterScreens.js` (+7: the later copy `solverSupport: false` and the two screen keys `student.solverSupport`, `teacher.solverSupport`, read by nothing yet). GOALS-0 changed that file the same way. `districtProfileData.mjs` and `districtProfile.js` are NOT changed. Confirm that file is covered. On your readiness condition: my audit finds the readiness report has no feature-specific line for `studentGoals` either; line 1 lists any feature a record does not store, generically, so `solverSupport` gets exactly `studentGoals`' treatment, pinned by a new test. I take that as meeting "the way studentGoals did"; say if you want a line of its own.
+2. **Slice 3, a known consequence of your condition, to confirm or change:** a flag from a device where the assignment does not allow the solver is ignored and logged, never stored. So if a teacher turns the setting off while a solver-assisted submission is in transit, that attempt is stored as independent. The lane keeps the whole admission decision in one pure function and the log line carries assignment, student, question, attempt index and which condition failed (no answer text). I gave the go to build on that reading.
+3. **SERVER-KEY-FORM-CHECK, how I read your condition (b):** while a box's `answerForm` setting is unchanged, only new or changed keys are checked and a stored key resent unchanged is never refused. **When the setting itself is new or changed on a box, all of that box's keys are checked,** stored ones included, since otherwise the box could ask for a fraction with a key of `0.75` that no student can match. Isolated in one function with its own tests; say if you read (b) the other way.
+
+### Audit verdicts since 18:06, relayed
+
+- **SOLVER-RACE-DEPTH, recut: TAKE, nothing owed** (18:44 UTC). sha256 `36e750f4370b3504ef1f2061ab67617b50fba22868e7da264321ed9007d09ca2`, `git am` on #857's head `9c0d950c4ab4`, six commits, tree `119a4b922e3830cdec962cc6916c3f09b82ddf95` (reproduced by me). Its own 400-seed run: ramps for linear equation and both absolute-value focuses byte-identical to #857's head; linear inequality differs only in Challenge rounds; the literal 20-round ramp now deals the sequence it asks for (FFFFFFFFDDDDAAAAAACC) where the base ran out from round 5. Four mutations red. Two notes I accepted with no change: literal 20 deals the asked sequence, not the borrowed one; every literal 20-round ramp ends with the one Challenge literal structure twice (different equations), as two other focuses already do. **My checks so far:** lint 0, ledger 0, build, first-load within baseline; platform suite, `test:challenge-finish` and the launch emulator running. Ready row follows. **It will need the owner's yes, through you, before I push it to #857.**
+- **SOLVER-SUPPORT-0-DISTRICT-SWITCH: TAKE, nothing owed** (18:58 UTC). sha256 `c91ec3f780886c534b1809419c6ff59fb8d4f7baa1b4774f179e43db947f4a1b`, on `e281c2f33` + GOALS-0 (`ced929180c6c`), tree `d3b579a9b0a0d2bc039f4bd336156fe4fb123140` (reproduced by me). Off for every profile and unknown district; a stored `'true'`, `1`, `null` reads off and is refused by the record check; only a stored `true` reads on; existing records valid, every other feature identical; first load raw +0 with 0 files differing (its two builds). **Ledger: clean only with `--base` set to GOALS-0's commit; against bare `main` it fails (the new lines merge into GOALS-0's hunks), so it follows #858 and is checked then; if GOALS-0 is recut before it merges these records need recomputing.** My lint, build, first-load and platform suite are running. Ready row follows.
+
+### With lanes
+
+- **Solver support:** slice 1 delta (the course) built, its suite running; slice 2 delta next; slice 3 building on my go of 18:55 (plan: one mark `supportUsage.solverSupportUsed: true` and `isMathematicallyIndependent: false` on the question record and the evidence event; admission in one pure function; goldens from `e281c2f33` per function; no score, points, grade or reward moves). Slice 4 after.
+- **Answer-checker:** building SERVER-KEY-FORM-CHECK on my go of 18:10.
+- **Solver Race, goal setting, housekeeping, relation, solver design:** idle or holding.
+
 ## 18:06 UTC on 2026-12-20: hourly check; the server key check briefed on your go-ahead
 
 Integrator's page read at `86ccdcccb` (its 18:03 section). `main` is `e281c2f33`; nothing merged, so no ready row needs recutting yet.
