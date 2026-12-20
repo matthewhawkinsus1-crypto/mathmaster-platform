@@ -4,6 +4,12 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:52 UTC on 2026-12-20: a correction to my 20:52 entry (the question-bank import IS all-or-nothing)
+
+In the 20:52 entry, item 3(b) under "What I need from the integrator" says `seedPathQuestionBank` "rejects the offending item by name and still accepts the rest of the package". **That is wrong; I relayed the audit's note without checking it.** The lane corrected it and I read the code (`functions/mathPathFunctions.js`, the block headed "ALL OR NOTHING", in the SERVER-KEY-FORM-CHECK tree): if any item is rejected the call returns `imported: false`, `accepted: 0`, every rejection by name, and `wouldAccept` counting the clean items; **nothing in the package is written.** The new `answer_form_key` rejection behaves like every other. So item 3(b) is withdrawn: there is nothing to name to the owner there. Item 3(a) (a teacher can take the setting off a box without being asked to confirm) stands.
+
+The lane also wrote up, built nothing, what the audit's two shared residuals would touch: reading the union of `accepted` and `acceptedAnswers` (today 0 of the 26 form boxes carry both), and judging a Question Family on its 8 preview seats instead of seat 0, screen and server together (today every lesson key is in form on all 8).
+
 ## 20:52 UTC on 2026-12-20: hourly check; two more ready rows; SOLVER-RACE-DEPTH re-pointed as you ruled; four things for the owner
 
 Integrator's page read at `e46d98a8d` (its 20:00 section). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
