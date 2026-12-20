@@ -4,43 +4,67 @@ Each slice is a patch for `main`, cut alone on the `main` named in its row, with
 
 | Slice | Patch | Base (`origin/main`) | Commit | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- | --- |
-| 1 SOLVER-NO-SHAKE | `SOLVER-NO-SHAKE.patch` | `0d9823305` | `c3389fcba` | `b245248c9` | `c64707851af46a7743638281f989b8bc975177a8607bd9ff07ea5795e276d449` |
-| 2 TYPED-SUBSTITUTION-ENGINE | `TYPED-SUBSTITUTION-ENGINE.patch` | `0d9823305` | `a5a9dceb2` | `74731af52` | `288b7774c302ddb84f2c70d732542e98b9e2bca0cc07a8b79dbc857ab7b4b353` |
+| 1 SOLVER-NO-SHAKE (final) | `SOLVER-NO-SHAKE.patch` | `0d9823305` | `6dbde0a90` | `b0652ab4b` | `f727a26abafe6c19d38cc068c3c3a4e3304d48f6ee129b972f59793d64b95f40` |
+| 2 TYPED-SUBSTITUTION-ENGINE | `TYPED-SUBSTITUTION-ENGINE.patch` | `0d9823305` | `a5a9dceb2` | `74731af52` | `288b7774c302ddb84f2c70d732542e98b9e2bca0cc07a8b79dbc857ab7b4b## 1. SOLVER-NO-SHAKE: no shake for a step that is not a mistake (FINAL cut)
 
-## 1. SOLVER-NO-SHAKE: no shake for a step that is not a mistake
+**This is the cut the audit reads:** commit `6dbde0a90`, tree `b0652ab4b`, on `origin/main` `0d9823305`. `git am` on a fresh `0d9823305` gives `b0652ab4b`. It supersedes `9afc1dfd5` (on `870565b4e`) and `c3389fcba` (the first recut). The only change from `c3389fcba` is the audit's required change below, its tests, and the notes.
 
-**Recut on `0d9823305`** (2026-12-20): the first cut (`9afc1dfd5` on `870565b4e`, tree `80176e96d`) does not apply there, because #847 rewrote `docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json`. The source and test files are byte for byte the same; the ledger records were regenerated with `--write-pending` and boxed again (8 hunks, d). `git am` on a fresh `0d9823305` gives tree `b245248c9`. All gates below were run again on the recut.
+**Owner's approval:** decisions Q32 to Q39 (2026-12-20, "slice 1 built now, alone"). It is a fix to live behaviour, so it is not behind a switch.
 
-**Owner's approval:** decisions Q32 to Q39 (2026-12-20, "slice 1 built now, alone"), a fix to live behaviour, not behind a switch.
+**The audit's change (the integrator's ruling, option a): a refusal is two things.** `triggerShake` used to do two things at once: send the refusal note (`onSlip`) and shake the board. Show the Step counts the note: after two, "Answer without this step" opens (`ShowTheStep.jsx`, `refused`, `offerSkip = … refusals >= 2`). The two are now split.
+- `noteRefusal()` sends `onSlip` for **every** refusal, exactly as on `main`. It is the one place `onSlip` is called.
+- `shakeBoard()` is the visual shake alone.
+- `triggerShake()` is both, for mistakes.
+- `refuseStep(reason)` always notes, and shakes only by the list.
+- The Simplify host: `noteRefusal(); if (shake) shakeBoard();`.
+- The unreadable pending side: `noteRefusal()` with no shake.
 
-**Files (9):** `src/platform/algebra/refusalShake.js` (new: the one list), `src/platform/algebra/simplify/SimplifyPanel.jsx`, `src/StepByStepAlgebraCore.jsx`; tests `tests/platform/solverNoShakeForNonMistake.test.mjs` (new), `tests/browser/stepSolverNoShakeNonMistake.mjs` (new, a local browser driver, not wired into CI, like `stepSolverClickNotDrag.mjs`); ledger records for the three source files (box d, 8 hunks) and notes `docs/plans/switch-ledger/notes/solver-no-shake.md`. Nothing in the grading code.
+Nothing changes but the shake. A student who cannot yet type readable mathematics is still offered the way round after two refusals.
 
-**What changes for a student.** No shake for: `empty`, `unreadable`, `unreadableSide`, `signsMissing`, `stale`, `closed`, `unknown`, `incomplete`, `noPairs`, `unchanged`, and a pending move's side that cannot be read yet. Every other refusal still shakes, including a reason not on the list: `notEqual`, `notEquivalent`, `quotients`, `sign`, `signsWrong`, `notEquivalentSide` and the rest. Every message is unchanged. **The named reason `unknown` is not "a reason not on the list".** `unknown` is a word the code returns: `commitStructureTool` returns `{ ok: false, reason: 'unknown' }` when the open tool is not one of the four it knows (`src/algebraStructureTools.js:69`). Nothing the student typed was judged; the tool state was not one the commit can read, so it is not an answer and is not a mistake. It keeps its message ("That step is not finished yet.") and does not shake. "A reason not on the list" is any other value: a reason added to a model later, a misspelt one, or none at all (`undefined`, `null`). `refusalShakes` shakes for those, so a real error is never left without its shake by omission. The contract test holds both: `refusalShakes('unknown') === false`; `refusalShakes('aReasonAddedLater')`, `refusalShakes(undefined)` and `refusalShakes(null)` are `true`.
+**Files (9):**
+- Source: `src/platform/algebra/refusalShake.js` (new: the one list), `src/platform/algebra/simplify/SimplifyPanel.jsx`, `src/StepByStepAlgebraCore.jsx`.
+- Tests: `tests/platform/solverNoShakeForNonMistake.test.mjs` (new) and `tests/browser/stepSolverNoShakeNonMistake.mjs` (new).
+- Ledger records for the three source files (11 hunks, box d) and the notes `docs/plans/switch-ledger/notes/solver-no-shake.md`.
+- Nothing in the grading code.
 
-One addition to the integrator's list: `signsMissing` ("Choose a sign for every term inside the parentheses"), an unanswered entry of the same kind as an empty box.
+**The browser driver is on disk, not in CI.** `tests/browser/stepSolverNoShakeNonMistake.mjs` is run by hand against `npx vite`, like its sibling `stepSolverClickNotDrag.mjs`. No workflow calls it.
 
-**Live Challenge.** Its step algebra mode mounts QuestionEngine, which mounts this same `StepByStepAlgebraCore` for `stepAlgebra`, `algebra` and `literal` (`LiveChallengeStudent.jsx:110`). The same change applies there: an empty or unreadable entry no longer shakes in speed play. A wrong step still shakes and still shows its message, so no real error is hidden. The relation solver already passed `notify={setMessage}` and never shook: unchanged.
+**What changes for a student.**
+- No shake for `empty`, `unreadable`, `unreadableSide`, `signsMissing`, `stale`, `closed`, `unknown`, `incomplete`, `noPairs`, `unchanged`, or a pending move's side that cannot be read yet.
+- Every other refusal still shakes, including a reason not on the list: `notEqual`, `notEquivalent`, `quotients`, `sign`, `signsWrong`, `notEquivalentSide` and the rest.
+- Every message is unchanged, and every refusal is still noted.
 
-**Found and not changed (for the integrator and the owner).** A wrong factorisation does **not** shake today and does not after this slice. The Factor tool refuses it in its own check (`StepAlgebraStructureTools.jsx`, `check`, at "Check factoring"), which reports through `notify={setMessage}` (`StepByStepAlgebraCore.jsx`, the structure tools' host). It never reaches `commitStructureToolStep`. The `notEquivalent` and `quotients` branch there is defensive, and it still shakes. The structure tools' "not finished" refusals are not reachable by a student either: Commit split appears only when complete, and Apply cancellation and Keep this order are disabled until there is something to apply. Making a wrong factorisation shake would be a new visible change. It is not in this slice; it is the owner's to ask for.
+**The named reason `unknown` is not "a reason not on the list".**
+- `unknown` is a word the code returns. `commitStructureTool` returns `{ ok: false, reason: 'unknown' }` when the open tool is not one of the four it knows (`src/algebraStructureTools.js:69`). Nothing the student typed was judged; the tool state was not one the commit can read. So it is not an answer and not a mistake: it keeps its message ("That step is not finished yet."), is noted, and does not shake.
+- "A reason not on the list" is any other value: a reason added to a model later, a misspelt one, or none at all (`undefined`, `null`). `refusalShakes` shakes for those, so a real error is never left without its shake by omission.
+- The contract test holds both.
 
-**What ran (on the recut commit `c3389fcba`, in a worktree of `origin/main` `0d9823305`; the browser driver and the mutations ran on the first cut, whose source and test files are identical):**
+**`signsMissing`**, my one addition to the integrator's list: "Choose a sign for every term inside the parentheses", an unanswered entry of the same kind as an empty box.
+
+**Live Challenge.** Its step algebra mode mounts QuestionEngine, which mounts this same `StepByStepAlgebraCore` for `stepAlgebra`, `algebra` and `literal` (`LiveChallengeStudent.jsx:110`). In speed play an empty or unreadable entry no longer shakes. A wrong step still shakes and shows its message, so no real error is hidden. The relation solver never shook (`notify={setMessage}`): unchanged.
+
+**For the owner, not changed here:**
+1. A wrong factorisation does not shake, today or after this slice. The Factor tool refuses it in its own check through `notify={setMessage}`, and never reaches `commitStructureToolStep`. Integrator: this goes to the owner as a question.
+2. The Factor tool's commit (`commitFactoring`) folds an **empty** or **unreadable** quotient box, and the phase before the quotients, into the one reason `quotients`. So those non-mistakes still shake when they reach `commitStructureToolStep`. A later slice could read `check.results` to tell them apart.
+3. For a student with reduced motion the shake was already cut to 1 ms (`src/App.css`, the `prefers-reduced-motion` block), effectively invisible. For them only the note matters, and it is unchanged.
+
+**What ran (on `6dbde0a90`, in a worktree of `origin/main` `0d9823305`):**
 
 | Gate | Result |
 | --- | --- |
-| `npm run lint` | exit 0, no warning in a changed file |
-| `npm run build` | exit 0 |
-| `npm run build:firebase` | exit 0 |
-| `node scripts/check-first-load-budget.mjs` | within baseline; signIn 133.7 KB, studentHome 690.6 KB, teacherHome 801.6 KB gzip, the **same three totals as `main`** (measured on both). Baseline not raised. |
-| `npm run test:platform -- --test-shard=N/4`, two at a time | On the recut: 1: 5,443 tests, 2 skipped; 2: 5,291; 3: 5,694; 4: 5,141, 1 skipped. **0 failed of 21,569** (the same counts on the first cut). |
-| #824-#828 and solver tests by name (`stepSolverClickIsNotDrag`, `solverRace`, `solverRaceSolutions`, `liveChallengeAutoSubmit`, `systemsCannotDetermineOnlyOffGraph`, `systemsRush`, `oneSimplifyEverywhere`, `simplifyNamesOneSlip`, `simplifySignWhereVerdictsWithheld`, `stepAlgebraStructureToolsWiring`, the new contract) | 125 of 125, untouched |
-| `npm run ledger:switches` | exit 0: 8 hunks in 3 files, every one boxed d, none unexplained |
+| `npm run lint` | exit 0 |
+| `npm run build`, `npm run build:firebase` | exit 0, exit 0 |
+| `node scripts/check-first-load-budget.mjs` | within baseline: signIn 133.7 KB, studentHome 690.6 KB, teacherHome 801.6 KB gzip, the same totals as `main`. Baseline not raised. |
 | `node scripts/functions-manifest.mjs --compare origin/main` | 272 functions at both; every definition identical |
-| `tests/platform/switchLedger.test.mjs` | 14 of 14 |
-| Contract mutations, each must turn the new test red | 8 of 8 red: a reason dropped from the list; `notEquivalent` or `quotients` added to it; the structure branch shaking always; the unreadable branch shaking; the host ignoring the verdict; either Simplify `notify` without it |
-| Browser driver, against `npx vite` at 1366×768 | **On `main`:** exit 1. An empty Simplify check, an unreadable Simplify entry and an unreadable pending-move side all shake. **With the patch:** exit 0. None of those three shakes. A wrong Simplify entry ("That is not equivalent to that side.") and a wrong pending-move side ("That is not equal to 21 − 6.") shake in both. Full output: `SOLVER-NO-SHAKE.browser.json`. |
-| `git am` on a fresh `origin/main` `0d9823305` | applies; tree `b245248c9` reproduced |
+| `npm run ledger:switches` | exit 0: 11 hunks in 3 files, every one boxed d, none unexplained |
+| `npm run test:platform -- --test-shard=N/4`, two at a time | 5,445 (2 skipped) + 5,291 + 5,694 + 5,141 (1 skipped) = **21,571 tests, 0 failed** (`main`'s count plus the 9 new) |
+| #824-#828 and solver tests | in the shards, untouched and green |
+| Contract mutations, each must turn the test red | **13 of 13 red:** a reason dropped from the list; `notEquivalent` or `quotients` added to it; the structure branch shaking always; the unreadable branch shaking; the host ignoring the verdict; either Simplify `notify` without it. The audit's: the Simplify host gating the note; `refuseStep` gating the note; the unreadable side not noted; the note sending nothing; a mistake shaking without its note. |
+| Browser driver at 1366×768 (`SOLVER-NO-SHAKE.browser.json`) | **On `main`:** exit 1. An empty Simplify check, an unreadable entry, an unreadable pending side and two empty checks inside Show the Step all shake; Show the Step still offers "Answer without this step" after the two. **With the patch:** exit 0. None of them shakes, and Show the Step **still offers "Answer without this step"** after two empty checks. A wrong Simplify entry and a wrong pending side shake in both. **With the note gated** (the audit's mutation, run in the browser): exit 1. Two empty checks no longer offer the way round. |
 
-**Server functions:** none new, none changed. **First-load bytes:** unchanged. **Emulators:** none needed (no rules, no functions).
+**Server functions:** none new, none changed. **First-load bytes:** unchanged. **Emulators:** none needed.
+
+ions).
 
 ## 2. TYPED-SUBSTITUTION-ENGINE: the engine, pure and imported by nothing yet
 

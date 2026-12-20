@@ -1,6 +1,6 @@
-From c3389fcba36d060f489413d0ef389267a1c522da Mon Sep 17 00:00:00 2001
+From 6dbde0a90eb81d7569273a9bd6bcd0324c2e87f4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 01:24:29 +0000
+Date: Sun, 20 Dec 2026 02:52:14 +0000
 Subject: [PATCH] Step solver: no shake for a step that is not a mistake
 
 An empty box, an entry not yet readable, a sign not yet chosen, a tool not
@@ -9,18 +9,22 @@ message and no longer shake. A wrong simplification, a wrong side, a wrong
 pending-move simplification and a structure tool's wrong result still shake.
 One list of the reasons that are not mistakes (src/platform/algebra/refusalShake.js).
 
+A refusal is split into the note every refusal still sends (onSlip, which
+Show the Step counts toward "Answer without this step") and the visual shake,
+which only a mistake gets.
+
 Claude-Session: https://claude.ai/code/session_01L3q7PPVe2zC7HoRq8wGCJU
 ---
- .../switch-ledger/notes/solver-no-shake.md    |  13 ++
- .../src/StepByStepAlgebraCore.jsx.json        |   6 +
+ .../switch-ledger/notes/solver-no-shake.md    |  19 ++
+ .../src/StepByStepAlgebraCore.jsx.json        |   9 +
  .../src/platform/algebra/refusalShake.js.json |   3 +
  .../algebra/simplify/SimplifyPanel.jsx.json   |   5 +
- src/StepByStepAlgebraCore.jsx                 |  10 +-
- src/platform/algebra/refusalShake.js          |  44 +++++
+ src/StepByStepAlgebraCore.jsx                 |  30 ++-
+ src/platform/algebra/refusalShake.js          |  44 ++++
  .../algebra/simplify/SimplifyPanel.jsx        |   7 +-
- tests/browser/stepSolverNoShakeNonMistake.mjs | 164 ++++++++++++++++++
- .../solverNoShakeForNonMistake.test.mjs       |  86 +++++++++
- 9 files changed, 333 insertions(+), 5 deletions(-)
+ tests/browser/stepSolverNoShakeNonMistake.mjs | 196 ++++++++++++++++++
+ .../solverNoShakeForNonMistake.test.mjs       | 114 ++++++++++
+ 9 files changed, 421 insertions(+), 6 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/solver-no-shake.md
  create mode 100644 docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json
@@ -31,10 +35,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPVe2zC7HoRq8wGCJU
 
 diff --git a/docs/plans/switch-ledger/notes/solver-no-shake.md b/docs/plans/switch-ledger/notes/solver-no-shake.md
 new file mode 100644
-index 00000000..096c1661
+index 00000000..13086d3a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/solver-no-shake.md
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,19 @@
 +# Lane solver-substitution (slice 1, SOLVER-NO-SHAKE): why each box
 +
 +One change, in three source files. Every box is d (a fix). The owner approved it as a fix to live behaviour, built now and alone, not behind a switch (decisions page Q32 to Q39 on the integrator's spine, "slice 1 built now, alone"; design: `docs/plans/2026-12-20-solver-typed-substitution-design.md`, section 5, on `claude/lane-solver-substitution-design`). No server function, nothing in the grading code, nothing in the first load (the solver is in the lazily loaded QuestionEngine chunk; `node scripts/check-first-load-budget.mjs` reports the same three totals as `main`).
@@ -43,45 +47,54 @@ index 00000000..096c1661
 +
 +Box d. `src/platform/algebra/refusalShake.js` (new): one list of the refusal reasons that are not mistakes (`empty`, `unreadable`, `unreadableSide`, `signsMissing`, `stale`, `closed`, `unknown`, `incomplete`, `noPairs`, `unchanged`); every other reason, an unknown one included, still shakes. `src/platform/algebra/simplify/SimplifyPanel.jsx`: each `notify` says whether its refusal shakes, by that list. `src/StepByStepAlgebraCore.jsx`: the Simplify host shakes only when told to (a host that says nothing still shakes); a structure tool's refusal shakes only for a wrong result (`notEquivalent`, `quotients`); a pending move's side that cannot be read yet keeps its message and no longer shakes. A wrong simplification, a wrong side and a wrong pending-move simplification still shake, and every student message is unchanged.
 +
++**A refusal is two things (the audit's change, the integrator's ruling, 2026-12-20).** `triggerShake` used to send the refusal note (`onSlip`) and shake the board together. Show the Step counts the note: after two, "Answer without this step" opens (`ShowTheStep.jsx`, `refused`, `offerSkip`). So the note is now sent for **every** refusal, exactly as before (`noteRefusal`), and only the visual shake (`shakeBoard`) is gated by the list (`refuseStep`, and the Simplify host's `noteRefusal(); if (shake) shakeBoard();`). A student who cannot yet type readable mathematics is still offered the way round after two refusals. `onSlip` is called from one place only. Nothing changes but the shake.
++
 +Where it reaches: `StepByStepAlgebraCore` is the one step solver, so every place it is mounted, Live Challenge's step algebra mode included (`LiveChallengeStudent.jsx` mounts QuestionEngine, which mounts it for `stepAlgebra`, `algebra` and `literal`). In speed play an empty box or an unreadable entry no longer shakes; a wrong step still shakes and still shows its message, so no real error is hidden. The relation solver (`MultiRelationAlgebraCore`) already passed `notify={setMessage}` and never shook: unchanged.
 +
 +Proof: `tests/platform/solverNoShakeForNonMistake.test.mjs` (red on main: the module does not exist; eight mutations each turn it red: a reason dropped from the list, `notEquivalent` or `quotients` added to it, the structure branch shaking always, the unreadable branch shaking, the host ignoring the verdict, either Simplify `notify` without it). Browser: `tests/browser/stepSolverNoShakeNonMistake.mjs` (on main: an empty Simplify check, an unreadable Simplify entry and an unreadable pending-move side shake; here none does, and a wrong Simplify entry and a wrong pending-move side shake in both).
 +
++Not run in CI: `tests/browser/stepSolverNoShakeNonMistake.mjs` is a local driver on disk, run by hand against `npx vite`, like its sibling `stepSolverClickNotDrag.mjs`; no workflow calls it.
++
++Residue for the owner, not changed here: the Factor tool's commit (`commitFactoring`, `src/algebraFactoringModel.js`) folds an **empty** or **unreadable** quotient box, and the phase before the quotients, into the one reason `quotients`. So those non-mistakes still shake when they reach `commitStructureToolStep`. A later slice could read `check.results` to tell them apart. For a student with reduced motion the shake was already cut to 1 ms, effectively invisible (`src/App.css`, the `prefers-reduced-motion` block); this slice changes nothing for them but the note, which is unchanged.
++
 +Not changed, and said so: a wrong factorisation is refused by the Factor tool's own check (`StepAlgebraStructureTools.jsx`, `check`), which reports through `notify={setMessage}` and has never shaken; this slice leaves it as it is (observed in the browser run). The structure tools' "not finished" refusals cannot be reached by a student (Commit split appears only when the split is complete; Apply cancellation and Keep this order are disabled until there is something to apply); their branch is held by the contract test.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 new file mode 100644
-index 00000000..e0c96c27
+index 00000000..c17af882
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,9 @@
 +[
-+{"key":"55222ea73bf93e4f","at":"+1541,4","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
-+{"key":"64a295b3a10153e1","at":"+39","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
-+{"key":"c87982bbb137d294","at":"+2945","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
-+{"key":"fd7f07fa721f07e3","at":"+1901","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
++{"key":"1d2444448b437041","at":"+2963","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"5d97600e5d55042c","at":"+1130,9","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"64a295b3a10153e1","at":"+39","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"6b08c2a818302093","at":"+1115,6","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"b89c832a78812be4","at":"+1122,2","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"b9b3ea88b938568c","at":"+1557,4","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"ed6ac5c38e7883cd","at":"+1917,3","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json b/docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json
 new file mode 100644
-index 00000000..0d6f7914
+index 00000000..ffe65724
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a01689e2a4c4bfaa","at":"+1,44 (added)","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
++{"key":"a01689e2a4c4bfaa","at":"+1,44 (added)","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/algebra/simplify/SimplifyPanel.jsx.json b/docs/plans/switch-ledger/src/platform/algebra/simplify/SimplifyPanel.jsx.json
 new file mode 100644
-index 00000000..3d238099
+index 00000000..ae696c6a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/algebra/simplify/SimplifyPanel.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"3d36af6b19edb27f","at":"+193,3","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
-+{"key":"e76eba4aa2437205","at":"+214","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
-+{"key":"eb942055b50ab1b8","at":"+47","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and do not shake (src/platform/algebra/refusalShake.js, one list); a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
++{"key":"3d36af6b19edb27f","at":"+193,3","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"e76eba4aa2437205","at":"+214","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
++{"key":"eb942055b50ab1b8","at":"+47","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index d92d915c..0a8083e2 100644
+index d92d915c..0284d59d 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
 @@ -36,6 +36,7 @@ import {
@@ -92,33 +105,67 @@ index d92d915c..0a8083e2 100644
  import { boardTerms, committedCancellationModel, equationIsSolved, simplifyPartsFor, strategicHintReadings, strategicMoveIsReadable } from './platform/algebra/committedEquationFacts.js';
  import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
  import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
-@@ -1537,7 +1538,10 @@ export default function StepByStepAlgebra({
+@@ -1111,14 +1112,30 @@ export default function StepByStepAlgebra({
+     return true;
+   };
+ 
+-  const triggerShake = () => {
++  // A REFUSED STEP IS TWO THINGS. The refusal note (onSlip) is sent for every
++  // refusal, a mistake or not: Show the Step counts it, and two open "Answer
++  // without this step" (ShowTheStep.jsx), so a student who cannot yet type
++  // readable mathematics is still offered the way out. The visual shake says
++  // "that was wrong", so it is only for a mistake (refusalShake.js).
++  const noteRefusal = () => {
+     onSlip?.();
++  };
++  const shakeBoard = () => {
+     setShake(false);
+     window.requestAnimationFrame(() => {
+       setShake(true);
+       window.setTimeout(() => setShake(false), 480);
+     });
+   };
++  const triggerShake = () => {
++    noteRefusal();
++    shakeBoard();
++  };
++  // A refusal for this reason: always noted, shaken only for a mistake.
++  const refuseStep = (reason) => {
++    noteRefusal();
++    if (refusalShakes(reason)) shakeBoard();
++  };
+ 
+   // A balanced move's step: committed (BALANCED_MOVE), or a rejected
+   // cancellation/simplification of the pending move (REJECTED_MOVE, a slip).
+@@ -1537,7 +1554,10 @@ export default function StepByStepAlgebra({
        : structureTool;
      const result = commitStructureTool(tool, equation);
      if (!result.ok) {
 -      triggerShake();
-+      // A wrong result (notEquivalent, quotients) shakes; a tool not finished,
-+      // closed or overtaken by a change to the equation is not a mistake and
-+      // keeps only its message (refusalShake.js).
-+      if (refusalShakes(result.reason)) triggerShake();
++      // Every refusal is noted; a wrong result (notEquivalent, quotients) also
++      // shakes. A tool not finished, closed or overtaken by a change to the
++      // equation is not a mistake and does not shake (refusalShake.js).
++      refuseStep(result.reason);
        setMessage({
          tone: 'growth',
          text: result.reason === 'stale'
-@@ -1894,7 +1898,7 @@ export default function StepByStepAlgebra({
+@@ -1894,7 +1914,9 @@ export default function StepByStepAlgebra({
      // only inside "(typed) - (expected)", where "4)+(4" is 8.
      const unreadable = targets.filter((target) => !typedSideReadable(simplificationAnswers[target.side]));
      if (unreadable.length) {
 -      triggerShake();
-+      // Not yet readable is not a mistake: the message, no shake (refusalShake.js).
++      // Not yet readable is not a mistake: the refusal is noted, with its
++      // message, and the board does not shake (refusalShake.js).
++      noteRefusal();
        setMessage({ tone: 'growth', text: unreadableSidesMessage(unreadable.map((target) => target.label.toLowerCase())) });
        return;
      }
-@@ -2938,7 +2942,7 @@ export default function StepByStepAlgebra({
+@@ -2938,7 +2960,7 @@ export default function StepByStepAlgebra({
            state={simplifyTool}
            update={(change) => setSimplifyTool((current) => (current ? (change(current) ?? current) : current))}
            onCommit={commitSimplifyResult}
 -          notify={(next) => { triggerShake(); setMessage(next); }}
-+          notify={(next, { shake = true } = {}) => { if (shake) triggerShake(); setMessage(next); }}
++          notify={(next, { shake = true } = {}) => { noteRefusal(); if (shake) shakeBoard(); setMessage(next); }}
            onClose={() => { closeSimplifyTool({ returnFocus: true }); setMessage(null); }}
            disabled={disabled || cancelAnimating}
            busy={savingStep}
@@ -206,10 +253,10 @@ index 3fce06c2..54573245 100644
      }
 diff --git a/tests/browser/stepSolverNoShakeNonMistake.mjs b/tests/browser/stepSolverNoShakeNonMistake.mjs
 new file mode 100644
-index 00000000..94d34dfa
+index 00000000..9f4f4f6c
 --- /dev/null
 +++ b/tests/browser/stepSolverNoShakeNonMistake.mjs
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,196 @@
 +// THE STEP SOLVER SHAKES ONLY FOR A MISTAKE, ASKED OF A REAL BROWSER.
 +//
 +//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
@@ -225,6 +272,8 @@ index 00000000..94d34dfa
 +//   pending-wrong         the same side typed as "14" (wrong): SHAKES
 +//   structure-gates       Split fraction offers no Commit before it is finished (its refusal is
 +//                         not reachable; the contract test holds that branch)
++//   show-the-step-two-empty-checks  inside Show the Step, two empty checks: no shake, and
++//                         "Answer without this step" still opens (every refusal is noted)
 +//   factor-wrong          Factor with a wrong remainder: refused with its message (observed and
 +//                         reported; this slice does not change the Factor tool's own check)
 +//
@@ -370,16 +419,46 @@ index 00000000..94d34dfa
 +  return { shook, said, extra: { note: 'refused by the Factor tool\'s own check (StepAlgebraStructureTools.jsx check); not changed by this slice' } };
 +});
 +
++// Show the Step counts every refusal, a mistake or not: two open "Answer without
++// this step" (ShowTheStep.jsx). Two empty checks inside its Step Algebra step:
++// no shake, and the way round still opens (the refusal note is kept).
++await journey('show-the-step-two-empty-checks', false, async () => {
++  const page = await context.newPage();
++  page.on('pageerror', (error) => findings.push({ journey: 'page', detail: String(error) }));
++  await page.goto(`${ORIGIN}/tests/browser/feedbackTeaches.html?q=stepMoves&role=practice&parts=1&run=${Date.now()}`, { waitUntil: 'networkidle' });
++  await page.locator('[data-show-the-step]').first().waitFor();
++  await settle(page, 900);
++  const stepHost = page.locator('[data-show-the-step]').first();
++  await openSimplify(page, stepHost);
++  await stepHost.locator('.mm-simplify-side-choice', { hasText: 'the left side' }).first().click();
++  await settle(page, 200);
++  const before = await stepHost.locator('[data-step-skip]').count();
++  let shook = false;
++  for (let attempt = 0; attempt < 2; attempt += 1) {
++    shook = (await shakeDuring(page, () => stepHost.locator('button.mm-simplify-side-check').first().click())) || shook;
++  }
++  const skip = stepHost.locator('[data-step-skip]');
++  await skip.first().waitFor({ timeout: 3000 }).catch(() => {});
++  const offered = await skip.count();
++  const skipText = offered ? await skip.first().innerText() : '';
++  const said = await messages(page);
++  await page.screenshot({ path: path.join(ARTIFACTS, 'show-the-step-two-empty-checks.png') });
++  await page.close();
++  expect('show-the-step-two-empty-checks', before === 0, 'the way round was offered before any refusal');
++  expect('show-the-step-two-empty-checks', offered === 1 && skipText === 'Answer without this step', `two empty checks did not offer the way round (${offered}, "${skipText}")`);
++  return { shook, said, extra: { skipOffered: offered, skipText } };
++});
++
 +await browser.close();
 +writeFileSync(path.join(ARTIFACTS, 'report.json'), JSON.stringify({ findings, report }, null, 2));
 +console.log(JSON.stringify({ findings, report }, null, 2));
 +process.exitCode = findings.length ? 1 : 0;
 diff --git a/tests/platform/solverNoShakeForNonMistake.test.mjs b/tests/platform/solverNoShakeForNonMistake.test.mjs
 new file mode 100644
-index 00000000..641e7f8e
+index 00000000..b090603c
 --- /dev/null
 +++ b/tests/platform/solverNoShakeForNonMistake.test.mjs
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,114 @@
 +// The step solver shakes only for a mistake. An empty box, an entry not yet
 +// readable, a tool not finished, a step the equation has overtaken: each keeps
 +// the plain message it has always had, and none shakes (a shake reads as "you
@@ -444,15 +523,42 @@ index 00000000..641e7f8e
 +  assert.equal(told, calls, 'no notify without its shake verdict');
 +});
 +
-+test('the solver shakes for Simplify only when told to, and a host that says nothing still shakes', () => {
++test('a refusal is two things: the note every refusal sends (onSlip) and the shake only a mistake gets', () => {
++  const split = region(core, 'const noteRefusal = () => {', 'const saveStep = async', 'the refusal helpers');
++  assert.match(region(split, 'const noteRefusal = () => {', 'const shakeBoard', 'noteRefusal'), /onSlip\?\.\(\);/);
++  assert.doesNotMatch(region(split, 'const shakeBoard = () => {', 'const triggerShake', 'shakeBoard'), /onSlip/, 'the shake alone sends no note');
++  assert.match(region(split, 'const triggerShake = () => {', 'const refuseStep', 'triggerShake'), /noteRefusal\(\);\s*shakeBoard\(\);/);
++  // refuseStep notes unconditionally, then shakes by the list.
++  const refuse = split.slice(split.indexOf('const refuseStep = (reason) => {'));
++  assert.match(refuse, /const refuseStep = \(reason\) => \{\s*noteRefusal\(\);\s*if \(refusalShakes\(reason\)\) shakeBoard\(\);/);
++  // onSlip is sent from one place only, so no path can shake without noting or note twice.
++  assert.equal((core.match(/onSlip\?\.\(\)/g) || []).length, 1);
++});
++
++test('the solver shakes for Simplify only when told to, notes every refusal, and a host that says nothing still shakes', () => {
 +  const host = region(core, '<SimplifyPanel', 'onClose=', 'the SimplifyPanel host');
-+  assert.match(host, /notify=\{\(next, \{ shake = true \} = \{\}\) => \{ if \(shake\) triggerShake\(\); setMessage\(next\); \}\}/);
++  assert.match(host, /notify=\{\(next, \{ shake = true \} = \{\}\) => \{ noteRefusal\(\); if \(shake\) shakeBoard\(\); setMessage\(next\); \}\}/);
++});
++
++test('Show the Step still counts a refusal that does not shake: two open "Answer without this step"', () => {
++  const step = executableSource(read('src/platform/supports/showTheStep/ShowTheStep.jsx'));
++  // Its Step Algebra step hands the workspace the refusal counter as onSlip.
++  assert.match(step, /onSlip=\{refused\}/);
++  assert.match(step, /const refused = useCallback\(\(\) => setRefusals\(\(count\) => count \+ 1\), \[\]\);/);
++  assert.match(step, /const offerSkip = [^;]*refusals >= 2;/);
++  // And every non-mistake refusal in the workspace reaches it: Simplify's host
++  // notes before it decides to shake, a structure tool's refusal goes through
++  // refuseStep, an unreadable pending side notes without shaking.
++  assert.match(region(core, '<SimplifyPanel', 'onClose=', 'host'), /=> \{ noteRefusal\(\);/);
++  assert.match(region(core, 'const commitStructureToolStep = async', 'const beforeEquation = equation;', 'structure'), /refuseStep\(result\.reason\);/);
++  const check = region(core, 'const unreadable = targets.filter', 'simplificationSlipMessage(incorrect)', 'the simplification check');
++  assert.match(region(check, 'if (unreadable.length) {', 'return;', 'the unreadable branch'), /noteRefusal\(\);/);
 +});
 +
 +test('a structure tool shakes only for a wrong result; not finished, closed or stale keeps its message', () => {
 +  const commit = region(core, 'const commitStructureToolStep = async', 'const beforeEquation = equation;', 'commitStructureToolStep');
-+  assert.match(commit, /if \(refusalShakes\(result\.reason\)\) triggerShake\(\);/);
-+  assert.equal((commit.match(/triggerShake\(\)/g) || []).length, 1, 'the one shake is gated by the list');
++  assert.match(commit, /refuseStep\(result\.reason\);/);
++  assert.doesNotMatch(commit, /triggerShake\(\)|shakeBoard\(\)/, 'the one shake is refuseStep\'s, gated by the list');
 +  // The student still reads the message each refusal had.
 +  assert.match(commit, /The equation changed, so that step was not applied\. Start it again\./);
 +  assert.match(commit, /That step is not finished yet\. Your equation has not been changed\./);
@@ -461,7 +567,8 @@ index 00000000..641e7f8e
 +test('a pending move\'s side that cannot be read yet does not shake; a wrong one still does', () => {
 +  const check = region(core, 'const unreadable = targets.filter', 'simplificationSlipMessage(incorrect)', 'the simplification check');
 +  const unreadableBranch = region(check, 'if (unreadable.length) {', 'return;', 'the unreadable branch');
-+  assert.doesNotMatch(unreadableBranch, /triggerShake\(\)/);
++  assert.doesNotMatch(unreadableBranch, /triggerShake\(\)|shakeBoard\(\)/);
++  assert.match(unreadableBranch, /noteRefusal\(\);/, 'still noted for Show the Step');
 +  assert.match(unreadableBranch, /unreadableSidesMessage\(/);
 +  const incorrectBranch = check.slice(check.indexOf('if (incorrect.length) {'));
 +  assert.match(incorrectBranch, /triggerShake\(\)/, 'a wrong simplification still shakes');

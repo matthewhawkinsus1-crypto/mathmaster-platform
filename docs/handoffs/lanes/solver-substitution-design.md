@@ -5,6 +5,7 @@ This lane writes a design page with pictures. It changes nothing under `src/`, `
 
 ## Status
 
+- 2026-12-20: **Slice 1 FINAL cut** with the audit's change (every refusal still noted for Show the Step; only the shake gated): `6dbde0a90`, tree `b0652ab4b`, on `0d9823305`, gates green. Slice 4's routing open point is written into the design page (a `givens` question with a square keeps today's path in slice 4).
 - 2026-12-20: **Both slices on main `0d9823305`, gates green.** Slice 1 recut: `c3389fcba`, tree `b245248c9`. **Slice 2 TYPED-SUBSTITUTION-ENGINE ready:** `a5a9dceb2`, tree `74731af52`. Rows in `slice-patches/README.md`. Slice 3 waits for the integrator's word.
 - 2026-12-20: **BUILD** (the owner accepted every recommendation, decisions Q32 to Q39). **Slice 1 SOLVER-NO-SHAKE ready:** `slice-patches/SOLVER-NO-SHAKE.patch` on `origin/main` `870565b4e`, commit `9afc1dfd5`, tree `80176e96d`; gates green; row in `slice-patches/README.md`. Slice 2 (the engine) in progress.
 - 2026-12-20: **second audit (TAKE AS A DESIGN on 6cfe3e2c): six specification items made** (section 11 of the page): odd-power base is a reminder; delimited = the variable's node is the whole group, splice on parser text; no-letters coincidence bounded; a function argument supplies the pair; unreadable checked before value; server stamps `finalWithoutSubstitution`; allow-list excludes reverse-reasoning items and the ladder family (reaches 17 / 18 / 18 items in grades 8 / 7 / 6). Next: the page goes to the owner through the integrator.
