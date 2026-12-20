@@ -155,21 +155,61 @@ Four mutations, each red:
 The platform harness supplies `studentDeletionMark`, and KG14 counts the plain read and the
 transaction read separately (mutation-checked: an extra plain read turns it red).
 
-### Row 3: `slice-patches/SIGNIN-AFTER-MARK.patch` (on top of row 2)
+### Row 3: `slice-patches/SIGNIN-AFTER-MARK.patch` (on rows 1 and 2), final recut on `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`
 
-| Base | Lane commit | Tree (base + all three) | sha256 | Size |
+The integrator ruled on two points and both are applied:
+1. **Commit A** drops the re-read of the row's `linkedEmail` and keeps the directory re-read.
+2. **Commit B** is new: it closes an older hole that the audit found on main.
+
+Rows 1 and 2 apply unchanged on `e281c2f`, giving tree `0974b61c6b423a396c100526830fbd10a21c038c`.
+
+| Patch | Lane commits | Tree (main + rows 1, 2 + this) | sha256 | Size |
 | --- | --- | --- | --- | --- |
-| row 2's tree | `1d192c3` (the patched files are identical) | `b4a678404625d83092c332d17ae12d5d49ddfca9` | `bcbb36e22e2f61a337b63af82ea3806100b7c69868e34c69520de2b28d57fb84` | 4 files, +113 −21 |
+| `SIGNIN-AFTER-MARK.patch` (A and B together) | `246f68a` + `b735563`, then `7c82f95` + `f96d204` | `a97559460b3c5c007bec0f07766dc728e919ce48` | `8edfa887f58c0e14bb31f1afb5aa074ee5e4aca8ef68b133e6813894ca798dc2` | 4 files, +185 −21 |
+| `SIGNIN-AFTER-MARK.1-directory-reread.patch` (A) | `246f68a`, its ledger `b735563` | `636ef5be1511fe54abad29b38564da4b32458ea9` | `910d53a28a284c992e28336d44f4507f3e5ad4f8336596bfdf980c7535a2075f` | 4 files, +106 −21 |
+| `SIGNIN-AFTER-MARK.2-other-students-email.patch` (B, on A) | `7c82f95`, its ledger `f96d204` | `a97559460b3c5c007bec0f07766dc728e919ce48` | `e4d16882f4d46628b5096872dd74afab02eb4a2b16769e3c310191c1524b958b` | 4 files, +79 −0 |
 
-**Function changed:** `permanentlyDeleteStudent`, at its `signInAccounts` stage
-(`functions/accountsFunctions.js`). No new function.
-- **The change:** after the mark, the stage reads `studentDirectory where studentId == id` and the
-  row's `linkedEmail` again. It adds those uids and emails to the first snapshot's.
-- **The audit's condition 1:** every account found this way gets the same revoke-then-delete as the
-  others. It is the same loop, and test 16 checks that the revoke comes before the delete.
-- **For an administrator:** nothing changes, unless a student's first Google sign-in lands while
-  that student is being deleted. Then that Google account is deleted too, instead of surviving.
-- **For a teacher or a student:** nothing changes.
+The tree after B is file-identical to lane commit `f96d204` for `functions/`, `tests/`,
+`docs/plans/switch-ledger/`, `package.json` and `.github/`.
+
+**Function changed:** `permanentlyDeleteStudent`, at its `signInAccounts` stage. No new function.
+
+**Commit A: the directory, read again after the mark.**
+- After the mark, the stage runs the first snapshot's own query again,
+  `studentDirectory where studentId == id`. Those accounts are revoked, then deleted, like the others
+  (the same loop; test 16 checks the revoke comes before the delete).
+- The row's `linkedEmail` is not re-read. `linkGoogleAccount` writes it in the same transaction as the
+  directory entry, so no reachable state has one without the other.
+- Tests 16 and 17 are red without the patch and green with it.
+- Mutations: without the directory re-read, tests 16 and 17 are red; without the revoke, test 16 is red.
+- Test 17 is the audit's condition 2: the deletion runs between `linkGoogleAccount`'s commit and its
+  `assignClaims`. The late claim fails, and no Auth account holds the deleted id.
+
+**Commit B: an email that now signs in another student is never deleted.**
+- **The hole.** `unlinkStudentAccount` (`functions/accountsFunctions.js:654-688` on `e281c2f`)
+  deletes the directory entry, then clears the row's `linkedEmail`. If it stops between the two, the
+  row keeps the email. If that Google account then links to student B, deleting A runs
+  `getUserByEmail(email)` from A's first snapshot and deletes B's Auth account.
+- **The guard.** On the email path, an email whose `studentDirectory` entry names another student is
+  skipped.
+- **An email with no directory entry** is looked up and its account deleted, as today (test 19). I
+  found no case where that is wrong: such an account signs in no one, so it is A's leftover.
+- **The first-snapshot email path is kept,** as ruled.
+- **Test 18** builds the state with the real `unlinkStudentAccount` (made to stop before its row
+  update) and the real `linkGoogleAccount` of the same account to B.
+  - Red on main's deletion code (which row 2 does not change) and at commit A: B's account was deleted.
+  - Green with the guard: B's account survives, still claiming B, with its directory entry untouched,
+    and A's own ID-and-PIN account is still deleted.
+  - Mutation: without the guard, test 18 is red.
+- **With no such stale email,** nothing changes. The deletion suites pass whole (student-deletion 46,
+  student-purge 29), and the 31 platform files that read the deletion pass (313 tests).
+
+**Who notices.**
+- *Administrator:* nothing changes, unless a first Google sign-in lands while that student is being
+  deleted (that account is now deleted too), or a stale email on the deleted row signs in another
+  student (that student's account is now kept).
+- *Teacher:* nothing changes.
+- *Student:* nothing changes, except that student B in the second case keeps their sign-in.
 
 **What the window allows today, without this patch.**
 - The Auth account keeps the claim `{role: "student", studentId: <deleted id>}`.
@@ -208,11 +248,11 @@ holds the deleted id.
 - The deletion suites pass whole: student-deletion 46 and student-purge 29. The 31 platform test
   files that read the deletion pass (313 tests).
 
-**Gates at `1d192c3` (all three patches). Everything passed.**
+**Gates at `f96d204` (rows 1 and 2, plus commits A and B, on `e281c2f`). Everything passed.**
 - Lint, `build`, `build:firebase`, and the first-load budget.
-- The four shards, two at a time: 5319, 5435, 5467 and 5338.
+- The four shards, two at a time: 5319, 5435, 5468 and 5338.
 - Emulator suites, one at a time:
-  - `test:roster-link-deleted-student:emulator` 17;
+  - `test:roster-link-deleted-student:emulator` 19;
   - `test:student-deletion:emulator` 46;
   - `test:student-purge:emulator` 29;
   - `test:record-district:emulator` 13;
@@ -222,7 +262,7 @@ holds the deleted id.
   - `test:classroom-push-drain:emulator` 6;
   - `test:classroom-regrade-report:emulator` 7;
   - `test:challenge-finish` 664.
-- `npm run ledger:switches`: 17 hunks, all (d).
+- `npm run ledger:switches`: 18 hunks, all (d).
 - **Not run:** the break rehearsal (not on main), `test:rules` (no rules change), and the browser
   workflows.
 
@@ -383,6 +423,6 @@ that carries a deleted id into this function is a `classroomRosterLinks` doc, an
 
 ## Status
 
-- Three patches, cut on `0d98233` in order: ROSTER-LINK-EXISTS, LINK-GOOGLE-DELETED and
-  SIGNIN-AFTER-MARK. Their rows and gates are above, with one question for the owner (retiring
+- Rows 1 and 2 are with the owner. Row 3 (SIGNIN-AFTER-MARK, commits A and B) is recut on `e281c2f`
+  with its gates above, for the audit's delta review. One question for the owner (retiring
   `linkStudentToClassroom`). Nothing is merged; no pull request.
