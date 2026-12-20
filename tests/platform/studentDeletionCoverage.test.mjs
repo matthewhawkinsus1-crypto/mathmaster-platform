@@ -58,6 +58,12 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "schools": "a district's school records: name, campus number, grades (no student)",
   "secureTestManifests": "a test blueprint",
   "settings": "shared settings",
+  // NOT YET WRITTEN (the goal-setting build, GOALS-0): no code writes a goal, a look-back or a student's words until
+  // slice S1, which seeds each in tests/integration/studentDeletion, adds it to the deletion lists and removes these
+  // three lines in the same slice. True today only because nothing writes them; never a reason to keep them.
+  "studentGoalCheckIns": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
+  "studentGoalWords": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
+  "studentGoals": "NOT YET WRITTEN by any code (S1 seeds it and deletes it with the student)",
   "teacherDirectory": "a teacher's directory entry",
   "teacherIntegrations": "a teacher's integrations",
   "teacherPreferences": "a teacher's preferences",

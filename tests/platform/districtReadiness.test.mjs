@@ -537,14 +537,15 @@ test('14. typed goal words: deletion is judged only when the district turns the 
 });
 
 test('14. the reader: not known in the emulator or when the read fails, else the field\'s own ttlConfig state, asked by its full name', async () => {
-  assert.deepEqual(await readGoalWordsTtl({ project: 'p', emulator: true }), { state: null, reason: 'the Firestore emulator has no time-to-live policies' });
+  // The one opener hands no reader against the emulator (scripts/lib/districtDataCli.mjs openServices).
+  assert.deepEqual(await readGoalWordsTtl({ project: 'p', readField: null }), { state: null, reason: 'the Firestore emulator has no time-to-live policies' });
   const asked = [];
-  const client = (answer) => ({ getField: async (request) => { asked.push(request.name); return answer(); } });
-  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', emulator: false, client: client(() => [{ ttlConfig: { state: 'ACTIVE' } }]) }), { state: 'ACTIVE', reason: '' });
+  const reader = (answer) => async (name) => { asked.push(name); return answer(); };
+  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => ({ ttlConfig: { state: 'ACTIVE' } })) }), { state: 'ACTIVE', reason: '' });
   assert.deepEqual(asked, ['projects/demo-x/databases/(default)/collectionGroups/studentGoalWords/fields/expireAt']);
   assert.equal(goalWordsTtlFieldName('demo-x'), asked[0]);
-  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', emulator: false, client: client(() => [{}]) }), { state: 'NONE', reason: '' }, 'a field with no policy');
-  const failed = await readGoalWordsTtl({ project: 'demo-x', emulator: false, client: client(() => { throw new Error('PERMISSION_DENIED'); }) });
+  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => ({})) }), { state: 'NONE', reason: '' }, 'a field with no policy');
+  const failed = await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => { throw new Error('PERMISSION_DENIED'); }) });
   assert.equal(failed.state, null);
   assert.match(failed.reason, /could not be read: PERMISSION_DENIED/);
 });

@@ -163,22 +163,22 @@ export const GOAL_WORDS_TTL = Object.freeze({ collection: 'studentGoalWords', fi
 export const goalWordsTtlFieldName = (project) => `projects/${project}/databases/(default)/collectionGroups/${GOAL_WORDS_TTL.collection}/fields/${GOAL_WORDS_TTL.field}`;
 
 /**
- * Line 14's reader: the field's time-to-live state from the database's own settings, through the Firestore
- * admin client that firebase-admin already brings (@google-cloud/firestore, v1.FirestoreAdminClient.getField).
- * Reads only. In the emulator, or when the read fails, the state is not known: { state: null, reason }.
+ * Line 14's reader: the field's time-to-live state from the database's own settings. `readField` is the one
+ * opener's reader (scripts/lib/districtDataCli.mjs openServices: readFirestoreField, through the Firestore admin
+ * API; null against the emulator, which has no such settings). Reads only. With no reader, or when the read
+ * fails, the state is not known: { state: null, reason }.
  */
-export const readGoalWordsTtl = async ({ project, emulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST), client = null } = {}) => {
-  if (emulator) return { state: null, reason: 'the Firestore emulator has no time-to-live policies' };
+export const readGoalWordsTtl = async ({ project, readField = null } = {}) => {
+  if (!readField) return { state: null, reason: 'the Firestore emulator has no time-to-live policies' };
   try {
-    const admin = client ?? new (functionsRequire('@google-cloud/firestore').v1.FirestoreAdminClient)();
-    const [field] = await admin.getField({ name: goalWordsTtlFieldName(project) });
+    const field = await readField(goalWordsTtlFieldName(project));
     return { state: field?.ttlConfig?.state ?? 'NONE', reason: '' };
   } catch (error) {
     return { state: null, reason: `the field's settings could not be read: ${String(error?.message ?? error)}` };
   }
 };
 
-export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), goalWordsTtl = readGoalWordsTtl }) => {
+export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), readField = null }) => {
   const reader = districtRecords.districtRecordsFor(db, { ttlMs: 0 });
   const recordFacts = async (id) => {
     const found = await reader.readDistrictRecord(id);
@@ -232,7 +232,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     known,
     unwalked,
     gradesInNoClass,
-    goalWords: { ownWords: record.goalOwnWords === true, ttl: await goalWordsTtl({ project }) },
+    goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
   };
 };
 
