@@ -89,3 +89,7 @@ If `main` has moved in any other way, this lane re-cuts first.
 ### The readiness lane's grades-create rule
 
 Pushed as DRAFTROSTER (`4a212efab`). The promotion is re-cut over it, with and without GOALS-0. GOALS-0 and DRAFTROSTER commute, to tree `ff5b4516e`. See the README, section "RULESPROMO-2 over DRAFTROSTER". To refresh #840 over either, follow the steps above with the matching patch. Also take `tests/rules/rosterCreateClassDistrictRules.test.mjs` from the rebuilt commit; the expected trees are `43a23bf6c` and `4a8953993`. Those two refreshes are not tried here.
+
+### Audit four's verdict (2026-12-20)
+
+TAKE WITH CHANGES, small. The change it owed was a test for mutation R7: a sign-in with no district claim on a record with no district, with the switch on. That test is now cut as `RULESPROMO-2-EMPTYDISTRICT-TEST.patch`, and with the non-roster test as the two-commit `RULESPROMO-2-DISTRICT-TESTS.patch`. Its note on billed reads is in the README.

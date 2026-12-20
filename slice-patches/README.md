@@ -266,3 +266,41 @@ DRAFTROSTER's rule comes over with the draft. Its test, `rosterCreateClassDistri
 **Not run:** the full gate, the read count, and the other mutations.
 
 `RULESPROMO-2-NONROSTER-TEST.patch` also applies with `git am` on both: trees `ab4a29752` and `ca00b5353`. It was not run there.
+
+## Audit four on RULESPROMO-2, and the test it owed (2026-12-20)
+
+**Audit four: TAKE WITH CHANGES, small** (its commit `40852dda9`).
+- It reproduced commit `d6f7f7789` and tree `0145bb6bf`, and claim 1 holds byte for byte.
+- Its own isolation matrix runs, absent, false and true, each exit 0. Its `test:platform` run passed 21,564, 0 failed.
+- Seven of its eight mutations went red. R7, which removes `callerDistrict() != ''` from `isCallerDistrict`, stayed green.
+
+**Owed, and now cut:** a test that, with the switch on, a sign-in with no district claim is refused on a record whose district is empty.
+
+| Patch | Base | Commit(s) | Tree | sha256 |
+|---|---|---|---|---|
+| `RULESPROMO-2-EMPTYDISTRICT-TEST.patch` (one commit, test only) | RULESPROMO-2 `d6f7f7789` | `a58057d3b6a4d4862bb869f8d67b8bf33be14916` | `1339ff93e37c8b59702198939038375cf7446f4d` | `2064a291c46cb5b516adba481bb698fdba3c17c3b1a7ceadb8eed16b59f5528d` |
+| `RULESPROMO-2-DISTRICT-TESTS.patch` (two commits: the non-roster test `f2db6f064`, then this one) | RULESPROMO-2 `d6f7f7789` | head `f25b26d7e9ef618da6e2fd1d0b38b61c02331dc7` | `c9a4e4f71d089cb102f670a13127d42c5ff47885` | `ada741d2be8d9f2f12b57a31b04f80684ec288e67f2d98cfc93c4e8d1655af6a` |
+
+The two single test patches change the same import line, so they don't apply on top of each other. To land both, use the two-commit series.
+
+**The test** is in `tests/rules/districtIsolationMatrixEnforced.test.mjs`. With the switch on, two sign-ins are refused: one with no district claim, and one with an empty district claim. Each is refused when it:
+- gets its own preferences record that has no district;
+- gets its own preferences record whose district is empty;
+- creates its own preferences record without a district.
+
+With the switch off, the same reads and the create are allowed.
+
+**Results:**
+- Lint exits 0.
+- `test:rules`: 415/415 for the single patch, 416/416 for the series.
+- R7 turns the new test red, and only that test, on both the single patch and the series.
+
+**The series on the other promotion versions:** it applies with `git am` on each, but was not run there.
+
+| Version | Tree |
+|---|---|
+| ON-GOALS0 | `4871d2e10` |
+| ON-DRAFTROSTER | `d275338c3` |
+| ON-GOALS0-DRAFTROSTER | `d53b54bd3` |
+
+**To know before deploy** (audit four): `districtEnforced()` uses `exists()`. That is one billed document read on every request that reaches it, even when the flag document is absent, and it counts toward the rules' limit of 10 document accesses per request, or 20 in a batch or transaction. The read count above measures it per view.
