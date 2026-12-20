@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Efficiency recognition mock-up</title>
+<style>
+:root{--bg:#0b1034;--card:#141b4d;--text:#eef1f6;--muted:#aab3d6;--ok:#3ddc97;--gold:#ffcf5c;--line:#2b3576}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f4f6fb;--card:#fff;--text:#16203a;--muted:#4a5578;--ok:#0f7a4c;--gold:#8a5a00;--line:#d5dbec}}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+p.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.pts{font-size:32px;font-weight:800;color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:6px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Option only: recognise the short road, never penalise the long one</h1>
+<p class="lead">Mock-up for owner question L2. The lane recommends NOT adding points for efficiency (the speed bonus already rewards it). If he wants recognition, this is the shape: a badge on the student's own result, zero points, nothing on the class board.</p>
+<section class="card" aria-label="Round result">
+  <div class="muted">Round 4 · 3x + 5 = 20</div>
+  <div class="pts">+1,075</div>
+  <table>
+    <tr><td>Correct</td><td>1,000</td></tr>
+    <tr><td>Speed</td><td>75</td></tr>
+    <tr><td>Streak</td><td>0</td></tr>
+  </table>
+  <p style="margin:12px 0 0"><span class="badge">Shortest road · 2 moves</span></p>
+  <p class="muted">Shown only to this student, only when the solve used the fewest balanced moves. A student who took 4 moves sees the same 1,000 for Correct and no badge, never a deduction.</p>
+</section>
+</main>
+</body>
+</html>

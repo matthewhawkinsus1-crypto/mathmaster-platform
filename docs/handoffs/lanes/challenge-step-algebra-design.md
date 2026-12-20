@@ -1,21 +1,21 @@
 # Lane: challenge-step-algebra-design (findings and design, no product change)
 
-Branch `claude/lane-challenge-step-algebra-design`, cut from main 0d98233. Reports to the integrator.
-Deliverable: `docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-design.md`.
+Branch `claude/lane-challenge-step-algebra-design`, cut from main 0d98233. Reports to the integrator (`@parent`).
+Deliverable: `docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-design.md` (DONE, parts A-D, L1-L7, mock-ups).
 
 ## Done
-- A (correct but not optimal): reproduced. Probe `scripts/lane-probes/solverRaceCorrectButRejected.mjs`;
-  red proof `tests/platform/laneSolverRaceLatexArithmeticCounts.test.mjs` (5 red, 2 controls green, RED ON PURPOSE).
-
-- B (same equations back to back): reproduced. Probes solverRaceVariety, solverRaceStructureRange, solverRaceSameStructureBackToBack; outputs saved beside the plan.
-
-- C (auto-submit): already on main (637ddeca). Found: issued inequality/absolute-value rounds still owe graph+interval or candidate checks after isolation; red proof tests/platform/laneSolverRaceRelationDoneWhenIsolated.test.mjs (3 red). Probes autoSubmitEdgeCases, solverRaceRelationCompletion.
-
-- D (systems cannot-be-determined): v1 (before 4f1a1b37) 5148 of 5504 crossed visibly inside; main 5376 of 5376 off graph, angles 22-68 deg (none look parallel). Galleries systems-cannot-determine-*.html.
+- A (correct but not optimal): reproduced, 5 of 19 correct LaTeX boards marked wrong (plus x = -(-5)). Red proof `tests/platform/laneSolverRaceLatexArithmeticCounts.test.mjs` (5 red).
+- B (same equations): literal pool 30; same structure back to back 78-100% with one band. Probes `solverRaceVariety`, `solverRaceStructureRange`, `solverRaceSameStructureBackToBack`.
+- C (auto-submit): on main since 637ddeca; issued relation rounds still owe graph+interval / candidate checks. Red proof `tests/platform/laneSolverRaceRelationDoneWhenIsolated.test.mjs` (3 red).
+- D (systems): v1 93.5% visible inside; main 100% off graph. Galleries `systems-cannot-determine-*.html`.
+- Mock-ups: `mockup-auto-submit.html`, `mockup-efficiency-recognition.html`.
+- Messages to the integrator after A, B, C, D and the final one with L-questions.
 
 ## Next
-- C auto-submit audit, D systems classification, the page, mock-ups.
+- Nothing owed. Waits on the owner's answers L1-L7 and an audit read. The two lane tests are red on purpose and are not for main as they stand (they move into the fix slices).
 
 ## How to resume
 `git fetch origin claude/lane-challenge-step-algebra-design && git checkout claude/lane-challenge-step-algebra-design`,
-`npm ci --ignore-scripts`, run the probes in `scripts/lane-probes/`. Head sha: see `git log -1`.
+`npm ci --ignore-scripts`, run `node scripts/lane-probes/<probe>.mjs`. The "before" comparisons read old generators with
+`git show db2dba43^:functions/shared/solverRace.mjs` and `git show 4f1a1b37^:functions/shared/systemsGenerator.mjs` (imports rewritten to absolute paths).
+Head sha: the commit that carries this file's latest version (`git log -1 -- docs/handoffs/lanes/challenge-step-algebra-design.md`).
