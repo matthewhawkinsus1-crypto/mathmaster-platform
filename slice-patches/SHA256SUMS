@@ -4,5 +4,5 @@ a4ce3963c774bf9f5ebbd785770576c911928ba9ca201ef3595e0fc8c517eb9c  local-test-bas
 a762f512e9d4912183f83f8a829dcde0b1c7e6ac5d25821351bac0030f902393  local-test-base/0004-R3-the-browser-carries-its-district.patch
 65872822beb269eaae34b9211f5497a39c7194b3bcece78dcd11b2292746824c  local-test-base/0005-R4-the-role-wide-lists-ask-by-district.patch
 5567d59d3884c03f5bcbd3343940944b7f6260ee222ee667b3c33b9c5a31a5e6  local-test-base/0006-R4-a-student-s-lists-that-fail-to-load-say-so-in-the.patch
-f3b3074b2fad484619d5f88190645e9f9d5fe6f3da1a8bd177ead167cbbb8f81  r5-wip/r5-on-local-test-base.patch
-750743fd3efa3a8826537c20ea2266093c50c60eb6c743386abf4290f48a08db  r6-wip/r6-on-r5-wip.patch
+df1f81f174fd7694ca1519d4847b122a2309bdc6d0fb0ea23620f9f4bc151bbb  r5-wip/r5-on-local-test-base.patch
+ae752236a865f7f6dbc90196bd96c1df8eb6d9dc5d45e7f83391698f0af203ad  r6-wip/r6-on-r5-wip.patch

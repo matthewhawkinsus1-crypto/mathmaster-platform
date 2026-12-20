@@ -5,7 +5,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 **Where this stands (2026-12-20): no release patch is cut yet.**
 
 - **R5 (`claimRequired`) is STOPPED.** Turning it on shows a fault in code already on main: a student ID that is not on the roster gets a different answer at the PIN sign-in. The failing test and its red run are in `r5-fault/`. The lead has been told. The lane's brief says not to widen the patch, so the fix is not made here.
-- R5's work so far is kept in `r5-wip/` so it is not lost. It is **not a release patch**: it has no ledger record, no full gate and no operator's steps yet, and it will change once the fault is fixed.
+- R5's work so far is kept in `r5-wip/` so it is not lost. It is **not a release patch**: it is on a local base, its last full gate is not complete, it has no operator's steps yet, and it will change once the fault is fixed. What has been run on it, with numbers, is the table in the lane file (`docs/handoffs/lanes/last-three-switches.md`, "What has been run, and what has not").
 - R6 and R7 are not started.
 
 The lane file `docs/handoffs/lanes/last-three-switches.md` says what was measured and why.
@@ -48,6 +48,6 @@ git apply --index slice-patches/r5-wip/r5-on-local-test-base.patch
 git apply slice-patches/r6-wip/r6-on-r5-wip.patch    # only to look at R6's work so far
 ```
 
-Trees, so a rebuild can be checked (`git write-tree` after each step; commit ids will differ, trees must not): the base is `5b318742b1ad2c518b2bfe82627f74da00db5650`; the base with R5's work so far is `b1f98f0b712a6aa5bc3fcd8b55d64198c04f569f`.
+Trees, so a rebuild can be checked (`git write-tree` after each step; commit ids will differ, trees must not): the base is `5b318742b1ad2c518b2bfe82627f74da00db5650`; the base with R5's work so far is `64d7f8ac102f22f28185400b9f132a8cfebf5088`; with R6's work so far on top (`git apply --index` the R6 file), `c07ba8ea60359e6de8cb83ea06bc6d68d93c0217`.
 
 When the re-cut R1 to R4 exist, each patch here is to be restacked on them and gated again, in full.

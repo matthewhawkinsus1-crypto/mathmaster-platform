@@ -1,4 +1,4 @@
-STATE: R5 STOPPED on a fault in code on main that claimRequired shows (a student ID not on the roster gets a different sign-in answer; failing test in `slice-patches/r5-fault/`); the lead has been told (two questions open, no answer yet) and R5 is not cut. R5's tests are otherwise adapted on a local base; its emulator suites are running. R6 (`scopeJobWalks`) is re-pinned on top of R5's work and its full test run is going; not cut. R7 not started. 2026-12-20.
+STATE: R5 STOPPED on a fault in code on main that claimRequired shows (a student ID not on the roster gets a different sign-in answer; failing test in `slice-patches/r5-fault/`); the lead has been asked who fixes it, no answer yet, so R5 is not cut. Apart from that fault R5's work is gated on a local base (table below). R6 (`scopeJobWalks`) is built on top of R5's work and gated the same way except its emulator suites, which are next; not cut. R7 (`knownDistrictsFromRecords`) is being sized. Nothing has been sent to audit: no patch is deliverable until the fault is fixed and R1 to R4 are re-cut. 2026-12-20.
 
 # Lane: the last three switches (R5, R6, R7)
 
@@ -11,6 +11,32 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. The owner
 Nothing here is merged, deployed or run against any Firebase project. Emulators only. No pull request.
 
 ## Where the lane stands
+
+### What has been run, and what has not (2026-12-20)
+
+Everything here is on the local test base (see "The test base"), so each line is a comparison with that base, not a green gate. "Base" is `e281c2f33` with R1 to R4's switch commits re-applied.
+
+| Check | Base | Base + R5 work | Base + R5 + R6 work |
+| --- | --- | --- | --- |
+| Platform and tools tests | 23,632 tests, 19 fail, 4 skipped | 23,639 tests, 22 fail on the last full run; the 3 extra were re-pinned and pass file by file; full run NOT repeated on R5 alone | 23,641 tests, 23,618 pass, 19 fail, 4 skipped: the base's own 19 and no other |
+| Lint (`npm run lint`) | exit 0, 696 warnings | exit 0, the same 696 warnings | NOT RUN |
+| `npm run build` | exit 0 | exit 0; with the same build stamp all 781 output files are byte-identical to the base's | NOT RUN |
+| `npm run build:firebase` | NOT RUN | exit 0 | NOT RUN |
+| First load (`npm run check:first-load`) | sign-in 133.7 KB, student home 691.3 KB, teacher home 802.4 KB gzip; within baseline | the same, line for line | NOT RUN |
+| Functions manifest (`node scripts/functions-manifest.mjs --compare`) | 272 functions | 272, every definition identical to the base | NOT RUN |
+| Path-admin functions manifest | NOT RUN (its packages are not installed here) | NOT RUN | NOT RUN |
+| Switch ledger, the patch's own hunks against the commit beneath it | fails on the base itself (R1 to R4's ledger commits are not in it) | exit 0: 2 hunks, a 1, c 1 | exit 0: 4 hunks, a 1, c 3 |
+| `npm run test:rules` | 413 pass | 413 pass | NOT RUN |
+| Emulator suites, one at a time (35) | 33 pass; `test:challenge-finish` fails 46 of 664 and `test:my-path-journey:emulator` 1 of 12 on the base itself | after re-pinning: the same 46 fail in `test:challenge-finish` (same names) and the same 1 in my-path-journey; every other suite that was re-run passes; one clean run of all 35 is going now | NOT RUN |
+| CI tools job's steps, browser journeys | NOT RUN | NOT RUN | NOT RUN |
+
+**What R5 needed in the tests.** With the switch on, a test caller with no district label over records that name no district is refused. 38 platform test files and 104 integration test files (the device farm's worker among them) measure something else with such callers or use the helper to stand switches in; each stands `claimRequired` in as off, by name, with its assertions unchanged (`tests/platform/helpers/claimNotRequired.mjs`). What R5 ships is measured where the claim is the subject: listed at the top of that helper, plus one new emulator case (every scheduled job, one district, every record stamped, as shipped).
+
+**What R6 needed in the tests.** With the switch on, a job body called outside a district's pass is refused and each walk asks by district. Four scheduler test files measure the walk as it was and stand `scopeJobWalks` in as off, by name (`tests/platform/helpers/jobWalksNotScoped.mjs`). New proof: every case of every wrapped server function run twice more over a fully stamped database, walks not scoped and scoped. Nothing differs in any case.
+
+**Mutations, R6** (each restored): the switch back off turns `districtStamping`, `jobWalkScope`, `districtJobWalksSwitch` and `switchLedger` red; the stamps taken out of the new proof turns `districtWrappedEntry` and `districtWrappedDiscipline` red (a scoped job finds nothing); the scope never applied turns `jobWalkScope` red (4 of 5) but NOT the wrapped proof, which only compares scoped with unscoped (the emulator case asserts a where on the district was really asked); a walked collection dropped from the guard's list turns `districtJobWalksSwitch` red.
+
+**Mutations, R5** (each restored): the switch back off, red in 14 files; the caller refusal removed, red in 5; the record refusal removed, red in 10; the proof's rule made to record nothing, red in 2; a labelled caller's difference let through, red in 1.
 
 ### R5 is stopped: `claimRequired` changes what a student sees when their ID is not on the roster (2026-12-20)
 

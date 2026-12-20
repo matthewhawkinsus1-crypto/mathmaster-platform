@@ -11,6 +11,53 @@ index 7b781f03..9d7bb1b9 100644
  | `DISTRICT_TENANCY.requestDistrictFromAccount` | same | on (R2, with `issueDistrictClaim`) | read a caller's district from their own staff or roster record | Each request of a caller with no label reads their own record once (kept a minute per server instance), and the request is in that record's district; with one district that is the current district, as before. Off, the undo, stays proven: `districtRequestDistrict.test.mjs`, `studentSignInDistrict.test.mjs`, with it set off, the same calls as before |
  | `DISTRICT_TENANCY.knownDistrictsFromRecords` | same | off | also accept a district whose record is active, with the profile built from its record | `districtRequestDistrict.test.mjs`, `districtKnownFromRecords.test.mjs` ("OFF: the wrappers do not load the records reader at all"): off, only the checked-in list |
  | `DISTRICT_TENANCY.readDistrictSettings` | same | off | read a district's own copy of a settings document, falling back to the shared one | `sharedSettingsStep3.test.mjs` ("SWITCHES OFF"), `tests/integration/districtSettingsRead` |
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+new file mode 100644
+index 00000000..829df98c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"074c6d27851133dd","at":"+53","box":"c","what":"R5: a comment only, the shipped switches' comment names claimRequired, on since release R5"},
++{"key":"ab9c2eb744a1b80d","at":"+64,9","box":"a","what":"R5: claimRequired on, with its comment (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). A caller whose sign-in carries the district's label, or whose own record names it, sees nothing change; a caller or a record with nothing that says its district is refused, so readiness lines 3, 6 and 13 read READY first; docs/plans/switch-ledger/notes/r5-claim-required.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/r5-claim-required.md b/docs/plans/switch-ledger/notes/r5-claim-required.md
+new file mode 100644
+index 00000000..cee7f299
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/r5-claim-required.md
+@@ -0,0 +1,31 @@
++# R5: the district claim is required (`claimRequired` on)
++
++Cut by the last-three-switches lane on the owner's "Start lanes on the rules promotion and last three switches" (2026-12-20). Cutting is not a yes to merge or to release. One switch changes value: `DISTRICT_TENANCY.claimRequired`, `false` to `true`. It assumes releases R1 to R4 are on: `stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`, `BROWSER_CARRIES_DISTRICT`, `QUERIES_ASK_BY_DISTRICT`.
++
++- **a:** `functions/shared/districtTenancy.mjs`, `claimRequired: true`, with its comment. The server refuses a caller with nothing that says their district: no label on the sign-in and no district on their own record. It refuses a record that names no district the same way, where the server asks whose it is.
++- **c:** one comment, the shipped switches' summary line.
++
++## What a person in the current district sees change
++
++Nothing, once the three readiness lines below read READY. Measured:
++
++- Every case of every wrapped server function is run once more with the switch on (`tests/platform/helpers/wrappedFunctionsProof.mjs`, "RELEASE R5", THE RULE). A caller whose sign-in carries this district's label, a caller with no sign-in, a trigger and a scheduled job: nothing differs (answer, database, log, outside calls, sign-in accounts, requests, touches). Each exception is named in its file with `expectClaimRequiredFindings`; every one is a record that names no district (before the backfill) or a caller with no label and no stamped record.
++- In the emulators every scheduled job, over one district with every record stamped, does its work and changes exactly what it changes with every switch off (`tests/integration/districtJobs/districtJobs.test.mjs`, "as shipped (R5)").
++
++## What must be true first (the readiness report)
++
++- Line 3, backfill completeness: every record carries its district.
++- Line 6, accounts, with `--expect issueDistrictClaim=true`: every sign-in account carries its label.
++- Line 13, first links, with `--expect claimRequired=true`: every class and class code carries its district.
++
++## What was measured about staff records
++
++A staff record with no district is NOT stamped at sign-in while the switch is on: its teacher is refused and nothing is written (`tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs`, in the emulators, with real accounts). The same holds for the root administrator. So the staff records must be stamped before the release (line 3), not by it.
++
++## The way back
++
++A release with `claimRequired` off: a caller and a record with no district are the current district's again. It must come before any release that turns R2's switches off: with `requestDistrictFromAccount` off and `claimRequired` on, a scheduled job has no district to be asked for and fails.
++
++## Known fault, not fixed here
++
++A student who types an ID that is not on the roster is answered "This account is not assigned to a district." in place of the first-time prompt (`functions/accountsFunctions.js`, `studentSignIn`). The failing test is in the lane's `slice-patches/r5-fault/`. This patch does not ship until that is fixed in its own patch.
 diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
 index 520bd4c6..617776ee 100644
 --- a/functions/shared/districtTenancy.mjs
@@ -42,6 +89,66 @@ index 520bd4c6..617776ee 100644
    /**
     * Which district a request is in, decided once per request by the request
     * wrapper (functions/lib/districtRequest.js) and asked by requestDistrict():
+diff --git a/tests/integration/assignmentKeyShadow.test.mjs b/tests/integration/assignmentKeyShadow.test.mjs
+index 8b0ce593..77f31815 100644
+--- a/tests/integration/assignmentKeyShadow.test.mjs
++++ b/tests/integration/assignmentKeyShadow.test.mjs
+@@ -24,6 +24,15 @@ import { fileURLToPath } from 'node:url';
+ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+ import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
+ import { ASSIGNMENT_KEYS_COLLECTION, mergeAssignment, splitAssignment } from '../../functions/shared/assignmentKeySplit.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/assignmentPrivacyMigration.test.mjs b/tests/integration/assignmentPrivacyMigration.test.mjs
+index c4da5f4c..fbe6f4ec 100644
+--- a/tests/integration/assignmentPrivacyMigration.test.mjs
++++ b/tests/integration/assignmentPrivacyMigration.test.mjs
+@@ -27,6 +27,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs b/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
+index 9843705c..8c368f30 100644
+--- a/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
++++ b/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
+@@ -18,6 +18,15 @@
+  */
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { NOTHING_CHANGED, changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
+ const { buildProgressEnvelope, buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
 diff --git a/tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs b/tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs
 new file mode 100644
 index 00000000..88b2247b
@@ -273,6 +380,2403 @@ index 00000000..88b2247b
 +});
 +
 +after(() => { console.log(`MEASURED ${JSON.stringify(measured)}`); });
+diff --git a/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs b/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs
+index bb507840..a45b2bfa 100644
+--- a/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs
++++ b/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs
+@@ -36,6 +36,15 @@ import { createHash } from 'node:crypto';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { pathToFileURL } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const {
+   NOTHING_CHANGED, changesBetween, db, deleteDocuments, googleCallsSince, googleMark, projectSnapshot, repo, shutdown,
+diff --git a/tests/integration/callableBoundaries/classroomPublicationOwnership.test.mjs b/tests/integration/callableBoundaries/classroomPublicationOwnership.test.mjs
+index 6ea800cb..35d044ea 100644
+--- a/tests/integration/callableBoundaries/classroomPublicationOwnership.test.mjs
++++ b/tests/integration/callableBoundaries/classroomPublicationOwnership.test.mjs
+@@ -28,6 +28,15 @@ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const {
+   NOTHING_CHANGED, answerGoogle, browser, changesBetween, db, deleteDocuments, googleCallsSince, googleFixtures, googleMark,
+diff --git a/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs b/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
+index f1df8440..32fa37f4 100644
+--- a/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
++++ b/tests/integration/callableBoundaries/classroomReconcileRuns.test.mjs
+@@ -37,7 +37,16 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+-import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const {
+   FieldPath, answerGoogle, db, fns, refusalOf, repo, shutdown, signedIn,
+@@ -164,7 +173,7 @@ const cleanup = async () => {
+ 
+ let restoreSwitches = () => {};
+ before(async () => {
+-  restoreSwitches = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
++  restoreSwitches = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+   await cleanup();
+   for (const [key, teacher] of Object.entries(TEACHER)) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/callableBoundaries/createStudentAccountRace.test.mjs b/tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
+index 5586eb45..7e16bc1f 100644
+--- a/tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
++++ b/tests/integration/callableBoundaries/createStudentAccountRace.test.mjs
+@@ -32,6 +32,15 @@ import {
+   shutdown,
+   signedIn,
+ } from './callableHost.mjs';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const requireFromFunctions = createRequire(path.join(repo, 'functions/package.json'));
+ const { WriteBatch } = requireFromFunctions('@google-cloud/firestore');
+diff --git a/tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs b/tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs
+index 7e995965..2de8a647 100644
+--- a/tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs
++++ b/tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs
+@@ -16,6 +16,15 @@
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
+ const requireHere = createRequire(import.meta.url);
+diff --git a/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs b/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
+index c4973e07..b4afc054 100644
+--- a/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
++++ b/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
+@@ -34,6 +34,15 @@
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { splitIntegrityConsequence } from '../../../functions/shared/integrityOverridePrivacy.mjs';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const {
+   FieldPath, NOTHING_CHANGED, browser, changesBetween, db, googleCallsSince, googleFixtures, googleMark,
+diff --git a/tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs b/tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs
+index 60055cfa..63f52dfc 100644
+--- a/tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs
++++ b/tests/integration/callableBoundaries/unverifiedTeacherSignIn.test.mjs
+@@ -27,6 +27,15 @@
+  */
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { adminAuth, db, shutdown, signedIn } = await import('./callableHost.mjs');
+ 
+diff --git a/tests/integration/callableIsolation/callableIsolation.test.mjs b/tests/integration/callableIsolation/callableIsolation.test.mjs
+index aca40d4e..d23461d8 100644
+--- a/tests/integration/callableIsolation/callableIsolation.test.mjs
++++ b/tests/integration/callableIsolation/callableIsolation.test.mjs
+@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
+ import { readFile } from 'node:fs/promises';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ // THE CALLABLE ISOLATION BASELINE, measured in the emulators
+ // (npm run test:callable-isolation:emulator; docs/plans/2026-12-10-callable-isolation-today.md).
+diff --git a/tests/integration/callableIsolation/callableIsolationRunner.mjs b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+index c697f702..cf317ac3 100644
+--- a/tests/integration/callableIsolation/callableIsolationRunner.mjs
++++ b/tests/integration/callableIsolation/callableIsolationRunner.mjs
+@@ -192,7 +192,10 @@ export const harness = Object.freeze({
+  * asks. The functions run in this process (callableHost.mjs), so the
+  * stand-in reaches them. Restored when the run ends.
+  */
+-export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
++// Since release R5 claimRequired is on as shipped: "every switch off as before R1" names it off too. With it on
++// and R2's switches off, no caller of this baseline has anything that says their district, and every one,
++// the owners too, is refused: that answers nothing this baseline asks either.
++export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
+ 
+ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
+   const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
+diff --git a/tests/integration/canonicalPersistenceCertification.test.mjs b/tests/integration/canonicalPersistenceCertification.test.mjs
+index 3a3d3a3c..5a4f3543 100644
+--- a/tests/integration/canonicalPersistenceCertification.test.mjs
++++ b/tests/integration/canonicalPersistenceCertification.test.mjs
+@@ -28,6 +28,15 @@ import {
+   refusal, resetClassroomCalls, runClassroomSync, seedFixture, seedRosteredStudent, studentRequest,
+   submissionEnvelope, teacherRequest, teardownFixture,
+ } from './canonicalPersistenceHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ before(seedFixture);
+ after(teardownFixture);
+diff --git a/tests/integration/challengeDryRun.test.mjs b/tests/integration/challengeDryRun.test.mjs
+index 3cb801b0..44d0d5c0 100644
+--- a/tests/integration/challengeDryRun.test.mjs
++++ b/tests/integration/challengeDryRun.test.mjs
+@@ -14,6 +14,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/classRewards.test.mjs b/tests/integration/classRewards.test.mjs
+index 20bc7eb9..ff24fc13 100644
+--- a/tests/integration/classRewards.test.mjs
++++ b/tests/integration/classRewards.test.mjs
+@@ -19,6 +19,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/classRewardsLifecycle.test.mjs b/tests/integration/classRewardsLifecycle.test.mjs
+index b786c1dc..a201eae5 100644
+--- a/tests/integration/classRewardsLifecycle.test.mjs
++++ b/tests/integration/classRewardsLifecycle.test.mjs
+@@ -14,6 +14,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs b/tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs
+index c0a65f5f..92508305 100644
+--- a/tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs
++++ b/tests/integration/classroomPushDrain/latePassFinishReturn.test.mjs
+@@ -24,6 +24,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-classroom-push-drain';
+diff --git a/tests/integration/classroomPushDrain/overlappingDrains.test.mjs b/tests/integration/classroomPushDrain/overlappingDrains.test.mjs
+index cdc2fde8..8575cc6b 100644
+--- a/tests/integration/classroomPushDrain/overlappingDrains.test.mjs
++++ b/tests/integration/classroomPushDrain/overlappingDrains.test.mjs
+@@ -29,6 +29,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-classroom-push-drain';
+diff --git a/tests/integration/classroomPushPacing.test.mjs b/tests/integration/classroomPushPacing.test.mjs
+index 39fa931b..dccb29f0 100644
+--- a/tests/integration/classroomPushPacing.test.mjs
++++ b/tests/integration/classroomPushPacing.test.mjs
+@@ -28,6 +28,15 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+ import { certAssignment, db, fns, repo, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
+ // The harness put its Classroom stub in place of lib/classroom.js; both
+diff --git a/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs b/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs
+index 7243290a..60f8bf4a 100644
+--- a/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs
++++ b/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs
+@@ -42,6 +42,15 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { promisify } from 'node:util';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../../..');
+diff --git a/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs b/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs
+index 047a9691..7e27740e 100644
+--- a/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs
++++ b/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs
+@@ -28,6 +28,16 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { promisify } from 'node:util';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../../..');
+@@ -45,7 +55,7 @@ const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'
+ const { FieldPath } = admin.firestore;
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+ const districtRequestLib = require(path.join(repo, 'functions/lib/districtRequest.js'));
+-const { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
++const { DISTRICT_FIELD, DISTRICT_TENANCY } = await import('../../../functions/shared/districtTenancy.mjs');
+ const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
+ 
+ const { runClassroomRegradeReport } = await import('../../../scripts/report-classroom-regrade-candidates.mjs');
+@@ -271,7 +281,7 @@ test('the count, then the step: only "raise" is raised, through the platform\'s
+     };
+     // R2's two switches off, as this was measured: this suite's class carries no district, and with
+     // requestDistrictFromAccount on the sync runs only for a grade whose class gives its district.
+-    const restoreSwitches = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
++    const restoreSwitches = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+     try {
+       await postsOf();
+     } finally {
+diff --git a/tests/integration/demoPeopleWriter/demoPeopleShapes.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleShapes.test.mjs
+index 50e9c91a..daec8919 100644
+--- a/tests/integration/demoPeopleWriter/demoPeopleShapes.test.mjs
++++ b/tests/integration/demoPeopleWriter/demoPeopleShapes.test.mjs
+@@ -16,6 +16,15 @@ import path from 'node:path';
+ 
+ import { adminAuth, db, repo, shutdown, signedIn } from '../callableBoundaries/callableHost.mjs';
+ import { aliasShape, auditShape, classShape, rosterShape, teacherShape } from '../../../scripts/lib/demoPeopleWriter.mjs';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
+ const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
+diff --git a/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
+index 62d554ea..eb84d80e 100644
+--- a/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
++++ b/tests/integration/demoPeopleWriter/demoPeopleWriter.test.mjs
+@@ -27,6 +27,15 @@ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const host = process.env.FIRESTORE_EMULATOR_HOST ?? '';
+ if (!/^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(host) || !String(process.env.GCLOUD_PROJECT ?? '').startsWith('demo-')) {
+@@ -159,7 +168,12 @@ test('the command line, with this checkout\'s switches as shipped, refuses and w
+     '--operator-email', 'operator@example.org', '--readiness', readiness, '--out', path.join(work, 'out'),
+   ], { cwd: repo, encoding: 'utf8', env: { ...process.env } });
+   assert.equal(result.status, 1, result.stderr);
+-  assert.match(result.stderr, /claimRequired is off in this checkout/);
++  // Release R5 turned claimRequired on, so the tool no longer names it (before R5 its first reason was
++  // "claimRequired is off in this checkout"; tests/platform/demoPeopleWriter.test.mjs holds that with the switch
++  // stood in as off). It still refuses, for the scheduled jobs' rule for two districts (R6 and R7 are not on).
++  assert.doesNotMatch(result.stderr, /claimRequired is off in this checkout/);
++  assert.match(result.stderr, /REFUSED\. Nothing was written:/);
++  assert.match(result.stderr, /The scheduled jobs' rule for two districts says: Stamping is on with 2 active districts, and scopeJobWalks is off/);
+   assert.equal(fs.existsSync(path.join(work, 'out', 'demo-people-plan.json')), false, 'a refused dry run writes no plan');
+   assert.deepEqual(await dump(), before);
+ });
+diff --git a/tests/integration/deviceReportBounds.test.mjs b/tests/integration/deviceReportBounds.test.mjs
+index 5af5dbd2..87cf49f7 100644
+--- a/tests/integration/deviceReportBounds.test.mjs
++++ b/tests/integration/deviceReportBounds.test.mjs
+@@ -29,6 +29,15 @@ import path from 'node:path';
+ import {
+   certAssignment, db, fns, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync, studentRequest,
+ } from './canonicalPersistenceHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+diff --git a/tests/integration/districtBackfill/districtBackfill.test.mjs b/tests/integration/districtBackfill/districtBackfill.test.mjs
+index 8c5656f3..163e4288 100644
+--- a/tests/integration/districtBackfill/districtBackfill.test.mjs
++++ b/tests/integration/districtBackfill/districtBackfill.test.mjs
+@@ -36,10 +36,20 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { ASSIGNMENT_KEYS_COLLECTION } from '../../../functions/shared/assignmentKeySplit.mjs';
+-import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
+ import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
+ import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture } from '../../../scripts/lib/districtTestFixture.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-backfill';
+@@ -181,7 +191,7 @@ const wake = async (name, before, after, params, { switches = R2_OFF } = {}) =>
+   touches.count = 0;
+   touches.log = [];
+   let error = null;
+-  const restoreSwitches = standInDistrictTenancyForTest(switches);
++  const restoreSwitches = standInOver(switches);
+   try {
+     await backend[name].run({ data: { before, after }, params, id: 'event-1', time: '2026-12-10T12:00:00.000Z' });
+   } catch (thrown) {
+@@ -271,7 +281,7 @@ test('ten grades and ten assignments are backfilled: the district added and noth
+         // where a copy it would make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
+         for (const stampNewWrites of [false, true]) {
+           // Stamping off is before release R1, so R2's switches are off too; on, R2's stay off (before R2, as the backfill is).
+-          const restore = standInDistrictTenancyForTest({ stampNewWrites, ...R2_OFF });
++          const restore = standInOver({ stampNewWrites, ...R2_OFF });
+           try {
+             // Control: the stamp the shadow writes with does put the district on a copy while the stand-in is on.
+             // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/districtDol2CorrectionsSteps.test.mjs b/tests/integration/districtDol2CorrectionsSteps.test.mjs
+index a046cfdd..c19b31f8 100644
+--- a/tests/integration/districtDol2CorrectionsSteps.test.mjs
++++ b/tests/integration/districtDol2CorrectionsSteps.test.mjs
+@@ -30,6 +30,15 @@ import { createRequire } from 'node:module';
+ import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readCorrectionPlan, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+ import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const secureItems = require('../../functions/lib/secureItems.js');
+diff --git a/tests/integration/districtDol2SecureReviewSteps.test.mjs b/tests/integration/districtDol2SecureReviewSteps.test.mjs
+index dc889ec8..5ed51bb3 100644
+--- a/tests/integration/districtDol2SecureReviewSteps.test.mjs
++++ b/tests/integration/districtDol2SecureReviewSteps.test.mjs
+@@ -32,6 +32,15 @@ import { createRequire } from 'node:module';
+ import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+ import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const secureItems = require('../../functions/lib/secureItems.js');
+diff --git a/tests/integration/districtGuard/requestDistrictContext.test.mjs b/tests/integration/districtGuard/requestDistrictContext.test.mjs
+index 2ea4c7ac..054fda22 100644
+--- a/tests/integration/districtGuard/requestDistrictContext.test.mjs
++++ b/tests/integration/districtGuard/requestDistrictContext.test.mjs
+@@ -26,8 +26,18 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { DISTRICT_FIELD, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, requestDistrict, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-guard';
+@@ -83,7 +93,7 @@ test.before(async () => {
+   assert.equal(response.status, 200);
+   // A staff record naming a district the platform does not know: the request is flagged, and every ask in it refused.
+   const records = { 'teacherDirectory/unknown@context.test': { [DISTRICT_FIELD]: MINE } };
+-  const restoreSwitches = standInDistrictTenancyForTest({ requestDistrictFromAccount: true });
++  const restoreSwitches = standInOver({ requestDistrictFromAccount: true });
+   const restoreReader = standInAccountRecordReaderForTest(async (documentPath) => records[documentPath] ?? null);
+   restore = () => { restoreReader(); restoreSwitches(); };
+ });
+diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
+index a183487e..61a846a4 100644
+--- a/tests/integration/districtJobs/districtJobs.test.mjs
++++ b/tests/integration/districtJobs/districtJobs.test.mjs
+@@ -368,15 +368,20 @@ const worldFor = async (nowMs, { oneDistrict = false } = {}) => {
+ // every pass walks both districts' records and stamps what it writes as the current district's, so
+ // records of B are left stamped A, and A's pass can find nothing left to do. The test of that rule,
+ // and each job's one-district pass as shipped, are at the end of this file.
+-const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
++// Since release R5 claimRequired is on as shipped. Every set below that is "before R5" names it off: the worlds
++// here hold records that name no district (as before the backfill), which R5 refuses, and with R2's switches
++// off a job's pass has no district to be asked for at all. What R5 ships is the last test of this file.
++const R1_OFF = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
+ // R2's two switches off, R1's on: the switches as R1 shipped them.
+-const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
++const AS_R1_SHIPPED = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
++// R5's switch off, R1's and R2's on: the switches as R2 shipped them.
++const AS_R2_SHIPPED = Object.freeze({ claimRequired: false });
+ // Every measured run lists the districts from their records (the lister's switch); BEFORE_R1 is every switch off.
+ const BEFORE_R1 = R1_OFF;
+ const SWITCHES_OFF = { ...R1_OFF, knownDistrictsFromRecords: true };
+ const TWO_DISTRICTS = { ...SWITCHES_OFF, requestDistrictFromAccount: true, stampNewWrites: true };
+ // Every switch as shipped (R1: stampNewWrites and dualWriteDistrictSettings on; R2: issueDistrictClaim and
+-// requestDistrictFromAccount on).
++// requestDistrictFromAccount on; R5: claimRequired on).
+ const AS_SHIPPED = null;
+ // The lead's decision of 2026-12-11 (docs/plans/2026-12-11-jobs-walk-their-own-district.md): under
+ // scopeJobWalks each walk takes only its own district's records. The key is the rehearsal lane's to add;
+@@ -970,14 +975,14 @@ const onlyA = (run) => ({
+   writes: run.passes.flatMap((pass) => pass.changed.map((entry) => `${entry.how} ${named(entry.where)}`)).sort(),
+ });
+ 
+-const oneDistrictAsShipped = async (switches) => {
++const oneDistrictAsShipped = async (switches, { prepare = null } = {}) => {
+   // The records a pass created carrying A as shipped and no district with every switch off: the stamp at work.
+   const stampedOnlyAsShipped = [];
+   for (const name of Object.keys(JOBS)) {
+     // eslint-disable-next-line no-await-in-loop
+-    const shipped = await runJob(name, { switches, oneDistrict: true });
++    const shipped = await runJob(name, { switches, oneDistrict: true, prepare });
+     // eslint-disable-next-line no-await-in-loop
+-    const off = await runJob(name, { switches: BEFORE_R1, oneDistrict: true });
++    const off = await runJob(name, { switches: BEFORE_R1, oneDistrict: true, prepare });
+     assert.equal(shipped.outcome, 'done', `${name}: done`);
+     assert.deepEqual(shipped.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: one pass, the current district's, with no error`);
+     const [pass] = shipped.passes;
+@@ -997,7 +1002,25 @@ test('as R1 shipped it (R2\'s switches stood in as off), one active district: ev
+   await oneDistrictAsShipped(AS_R1_SHIPPED);
+ });
+ 
+-test('as shipped (R2), one active district: the same; every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
+-  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, false], 'as shipped: stamping and R2 on, scopeJobWalks off');
+-  await oneDistrictAsShipped(AS_SHIPPED);
++test('as R2 shipped it (R5\'s switch stood in as off), one active district: the same; every job\'s one pass does its work, stamps what it writes as the current district\'s, and changes what it changes with every switch off', async () => {
++  await oneDistrictAsShipped(AS_R2_SHIPPED);
++});
++
++/*
++ * AS SHIPPED (release R5: claimRequired on). A record that names no district is refused where the server asks
++ * whose it is, so R5 goes on only after the backfill has stamped every record (the readiness report's line 3).
++ * The world here is that one: one active district, and every record of a district's collections carries A
++ * before the job runs. Every job then does what it does with every switch off over the same world.
++ */
++const stampEveryRecord = async () => {
++  const documents = await everyDocument();
++  for (const [where, record] of documents) {
++    // eslint-disable-next-line no-await-in-loop
++    if (placeIsStamped(where) && record[DISTRICT_FIELD] === undefined) await db.doc(where).update({ [DISTRICT_FIELD]: A });
++  }
++};
++
++test('as shipped (R5), one active district, every record stamped as the backfill leaves it: every job\'s one pass does its work and changes what it changes with every switch off', async () => {
++  assert.deepEqual([DISTRICT_TENANCY.stampNewWrites, DISTRICT_TENANCY.issueDistrictClaim, DISTRICT_TENANCY.requestDistrictFromAccount, DISTRICT_TENANCY.claimRequired, DISTRICT_TENANCY.scopeJobWalks], [true, true, true, true, false], 'as shipped: stamping, R2 and the claim on, scopeJobWalks off');
++  await oneDistrictAsShipped(AS_SHIPPED, { prepare: stampEveryRecord });
+ });
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index f0bb086e..42dd0c4b 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -40,6 +40,15 @@ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtRe
+ import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+ import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
+@@ -124,9 +133,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
+   assert.equal(lines['switches (this checkout)'].status, 'noted');
+   // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
+-  // requestDistrictFromAccount on as well; the rest off. (The tool reads the checkout's switches: no stand-in reaches it.)
++  // requestDistrictFromAccount on as well; release R5: claimRequired on; the rest off. (The tool reads the checkout's
++  // switches: no stand-in reaches it.)
+   assert.match(lines['switches (this checkout)'].why, /DISTRICT_TENANCY: stampNewWrites on, issueDistrictClaim on, .*requestDistrictFromAccount on, .*refuseInactiveDistrict off, readDistrictSettings off, dualWriteDistrictSettings on[^.]*\. OUTSIDE_ID_SWITCHES: lookup off\. SCHOOL_SWITCHES: records off\. This is the code in this checkout, NOT what is deployed\./);
+-  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'requestDistrictFromAccount', 'dualWriteDistrictSettings']);
++  assert.deepEqual(Object.entries(DISTRICT_TENANCY).filter(([, value]) => value === true).map(([name]) => name), ['stampNewWrites', 'issueDistrictClaim', 'claimRequired', 'requestDistrictFromAccount', 'dualWriteDistrictSettings']);
+   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
+   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
+   assert.equal(lines['known to the server'].status, 'ready');
+@@ -135,9 +145,13 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['not ready', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
+   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
+   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
+-  // Three since release R2 (line 12 above); two before it.
+   assert.match(text.stdout, /^NOT READY 12\. grades in no class: 1 student record is in no class: /m);
+-  assert.match(text.stdout, /NOT READY: 3 lines not ready\.\n$/);
++  // 13: release R5 ships claimRequired on, so the class without a district is not ready with no --expect (before R5
++  // it was noted, while the switch was not to go on: tests/platform/districtReadiness.test.mjs holds that).
++  assert.deepEqual([lines['first links: classes and class codes'].status, lines['first links: classes and class codes'].why], ['not ready', 'classes: 1 record without a district. Under claimRequired a student\'s first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused']);
++  assert.match(text.stdout, /^NOT READY 13\. first links: classes and class codes: classes: 1 record without a district\. /m);
++  // Four since release R5 (line 13 above); three since R2; two before it.
++  assert.match(text.stdout, /NOT READY: 4 lines not ready\.\n$/);
+   assertNoPerson(text.stdout + text.stderr);
+   assertNoPerson(JSON.stringify(report));
+ 
+diff --git a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs b/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
+index d44964d9..18b1c37a 100644
+--- a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
++++ b/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
+@@ -33,9 +33,19 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-settings-read';
+@@ -81,7 +91,7 @@ const refusingDb = (refusedPath) => ({
+ standInDistrictProfilesForTest(Object.fromEntries(['district-a', 'district-b', 'district-c'].map((id) => [id, { name: `District ${id}`, shortName: id, state: 'TX' }])));
+ const asDistrict = (district, run) => withRecordDistrict('districtSettingsReadTest', run)({ data: { exists: true, data: () => ({ [DISTRICT_FIELD]: district }) } });
+ const withSwitches = async (switches, run) => {
+-  const restore = standInDistrictTenancyForTest(switches);
++  const restore = standInOver(switches);
+   try {
+     return await run();
+   } finally {
+diff --git a/tests/integration/dolExtraTimeServer.test.mjs b/tests/integration/dolExtraTimeServer.test.mjs
+index 42f3b336..32683d75 100644
+--- a/tests/integration/dolExtraTimeServer.test.mjs
++++ b/tests/integration/dolExtraTimeServer.test.mjs
+@@ -42,6 +42,15 @@ import {
+   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+   studentAssignmentOverrideId,
+ } from '../../functions/shared/studentAssignmentOverrides.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+diff --git a/tests/integration/gradeAuthorityEndToEnd.test.mjs b/tests/integration/gradeAuthorityEndToEnd.test.mjs
+index 1c8b7388..7f626d53 100644
+--- a/tests/integration/gradeAuthorityEndToEnd.test.mjs
++++ b/tests/integration/gradeAuthorityEndToEnd.test.mjs
+@@ -25,6 +25,15 @@ import assert from 'node:assert/strict';
+ import { readFile } from 'node:fs/promises';
+ import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+ import { deleteField, doc, setDoc, updateDoc } from 'firebase/firestore';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const PROJECT = 'mathmaster-grade-authority-e2e';
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set — this suite must never reach a real project.');
+diff --git a/tests/integration/gradeTransferSnapshotRoster.test.mjs b/tests/integration/gradeTransferSnapshotRoster.test.mjs
+index 9dfd8a5e..82a15984 100644
+--- a/tests/integration/gradeTransferSnapshotRoster.test.mjs
++++ b/tests/integration/gradeTransferSnapshotRoster.test.mjs
+@@ -16,6 +16,15 @@ import test, { before } from 'node:test';
+ import assert from 'node:assert/strict';
+ 
+ import { db, fns, refusal, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const P = 'gtroster-';
+ const TEACHER = 'gtroster.teacher@desotoisd.org';
+diff --git a/tests/integration/gradeWritesPerSubmit.test.mjs b/tests/integration/gradeWritesPerSubmit.test.mjs
+index e85136ee..b1d5cb63 100644
+--- a/tests/integration/gradeWritesPerSubmit.test.mjs
++++ b/tests/integration/gradeWritesPerSubmit.test.mjs
+@@ -56,6 +56,15 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+ import { FieldPath as ClientFieldPath, doc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const PROJECT = 'mathmaster-grade-writes';
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set: this suite must never reach a real project.');
+diff --git a/tests/integration/graphFeatureRush.test.mjs b/tests/integration/graphFeatureRush.test.mjs
+index 70795266..a8459d63 100644
+--- a/tests/integration/graphFeatureRush.test.mjs
++++ b/tests/integration/graphFeatureRush.test.mjs
+@@ -15,6 +15,15 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/graphFeatureRushDomainRange.test.mjs b/tests/integration/graphFeatureRushDomainRange.test.mjs
+index ea146905..c817c339 100644
+--- a/tests/integration/graphFeatureRushDomainRange.test.mjs
++++ b/tests/integration/graphFeatureRushDomainRange.test.mjs
+@@ -15,6 +15,15 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/graphFeatureRushWrongTaps.test.mjs b/tests/integration/graphFeatureRushWrongTaps.test.mjs
+index d43c35e5..fb458855 100644
+--- a/tests/integration/graphFeatureRushWrongTaps.test.mjs
++++ b/tests/integration/graphFeatureRushWrongTaps.test.mjs
+@@ -14,6 +14,15 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/growthRewards.test.mjs b/tests/integration/growthRewards.test.mjs
+index ee07fa5a..46320f37 100644
+--- a/tests/integration/growthRewards.test.mjs
++++ b/tests/integration/growthRewards.test.mjs
+@@ -21,6 +21,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/inequalityRush.test.mjs b/tests/integration/inequalityRush.test.mjs
+index 591fe338..820acae9 100644
+--- a/tests/integration/inequalityRush.test.mjs
++++ b/tests/integration/inequalityRush.test.mjs
+@@ -15,6 +15,15 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/latePassBonusAndStep.test.mjs b/tests/integration/latePassBonusAndStep.test.mjs
+index 56a3804d..57777cb2 100644
+--- a/tests/integration/latePassBonusAndStep.test.mjs
++++ b/tests/integration/latePassBonusAndStep.test.mjs
+@@ -14,6 +14,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/latePassConcurrency.test.mjs b/tests/integration/latePassConcurrency.test.mjs
+index fd5b031e..5c6213de 100644
+--- a/tests/integration/latePassConcurrency.test.mjs
++++ b/tests/integration/latePassConcurrency.test.mjs
+@@ -13,6 +13,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/lineGraph.test.mjs b/tests/integration/lineGraph.test.mjs
+index db4b0459..13575766 100644
+--- a/tests/integration/lineGraph.test.mjs
++++ b/tests/integration/lineGraph.test.mjs
+@@ -25,6 +25,15 @@ import { fileURLToPath } from 'node:url';
+ 
+ import * as Q from '../../functions/shared/graphFeatureRational.mjs';
+ import { latticePointsInView, slopeOf, yInterceptOf } from '../../functions/shared/lineGraphMath.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index e3043dea..e9b03d28 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -50,6 +50,15 @@ import { createRequire } from 'node:module';
+ import { writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeAccommodationPrivacy.test.mjs b/tests/integration/liveChallengeAccommodationPrivacy.test.mjs
+index 6aa33e49..2f918be0 100644
+--- a/tests/integration/liveChallengeAccommodationPrivacy.test.mjs
++++ b/tests/integration/liveChallengeAccommodationPrivacy.test.mjs
+@@ -12,6 +12,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeBulkRoster.test.mjs b/tests/integration/liveChallengeBulkRoster.test.mjs
+index 66167f17..924ad574 100644
+--- a/tests/integration/liveChallengeBulkRoster.test.mjs
++++ b/tests/integration/liveChallengeBulkRoster.test.mjs
+@@ -24,6 +24,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeClassMemory.test.mjs b/tests/integration/liveChallengeClassMemory.test.mjs
+index 07d64ba6..94100aed 100644
+--- a/tests/integration/liveChallengeClassMemory.test.mjs
++++ b/tests/integration/liveChallengeClassMemory.test.mjs
+@@ -15,6 +15,15 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeConcurrency.test.mjs b/tests/integration/liveChallengeConcurrency.test.mjs
+index 81d3e95e..e5975367 100644
+--- a/tests/integration/liveChallengeConcurrency.test.mjs
++++ b/tests/integration/liveChallengeConcurrency.test.mjs
+@@ -27,6 +27,15 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/liveChallengeEngine.test.mjs b/tests/integration/liveChallengeEngine.test.mjs
+index f0344189..a66ffad6 100644
+--- a/tests/integration/liveChallengeEngine.test.mjs
++++ b/tests/integration/liveChallengeEngine.test.mjs
+@@ -15,6 +15,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeExperience.test.mjs b/tests/integration/liveChallengeExperience.test.mjs
+index 2cb769ae..097db31a 100644
+--- a/tests/integration/liveChallengeExperience.test.mjs
++++ b/tests/integration/liveChallengeExperience.test.mjs
+@@ -11,6 +11,15 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/liveChallengeFinish.test.mjs b/tests/integration/liveChallengeFinish.test.mjs
+index a16541e3..e9e706c3 100644
+--- a/tests/integration/liveChallengeFinish.test.mjs
++++ b/tests/integration/liveChallengeFinish.test.mjs
+@@ -21,6 +21,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/liveChallengeHardening.test.mjs b/tests/integration/liveChallengeHardening.test.mjs
+index 4d34910e..c8de03fb 100644
+--- a/tests/integration/liveChallengeHardening.test.mjs
++++ b/tests/integration/liveChallengeHardening.test.mjs
+@@ -25,6 +25,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+index 95f4cf93..66fc21b2 100644
+--- a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
++++ b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+@@ -52,6 +52,15 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeLifecycle.test.mjs b/tests/integration/liveChallengeLifecycle.test.mjs
+index 050e1921..5d950aa7 100644
+--- a/tests/integration/liveChallengeLifecycle.test.mjs
++++ b/tests/integration/liveChallengeLifecycle.test.mjs
+@@ -5,6 +5,15 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeRecap.test.mjs b/tests/integration/liveChallengeRecap.test.mjs
+index ab2b0d16..3beae0ae 100644
+--- a/tests/integration/liveChallengeRecap.test.mjs
++++ b/tests/integration/liveChallengeRecap.test.mjs
+@@ -22,6 +22,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeRewardDelivery.test.mjs b/tests/integration/liveChallengeRewardDelivery.test.mjs
+index 1f8cd2e3..ce7caf45 100644
+--- a/tests/integration/liveChallengeRewardDelivery.test.mjs
++++ b/tests/integration/liveChallengeRewardDelivery.test.mjs
+@@ -11,6 +11,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeScoring.test.mjs b/tests/integration/liveChallengeScoring.test.mjs
+index 7140306b..a57b8110 100644
+--- a/tests/integration/liveChallengeScoring.test.mjs
++++ b/tests/integration/liveChallengeScoring.test.mjs
+@@ -20,6 +20,15 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/liveChallengeSeatNames.test.mjs b/tests/integration/liveChallengeSeatNames.test.mjs
+index cca4c823..d6ccba0b 100644
+--- a/tests/integration/liveChallengeSeatNames.test.mjs
++++ b/tests/integration/liveChallengeSeatNames.test.mjs
+@@ -21,6 +21,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeSecondChance.test.mjs b/tests/integration/liveChallengeSecondChance.test.mjs
+index 26964c81..6e03d87b 100644
+--- a/tests/integration/liveChallengeSecondChance.test.mjs
++++ b/tests/integration/liveChallengeSecondChance.test.mjs
+@@ -19,6 +19,15 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/liveChallengeServerSweep.test.mjs b/tests/integration/liveChallengeServerSweep.test.mjs
+index 3877394d..edc8ca5a 100644
+--- a/tests/integration/liveChallengeServerSweep.test.mjs
++++ b/tests/integration/liveChallengeServerSweep.test.mjs
+@@ -23,6 +23,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeShell.test.mjs b/tests/integration/liveChallengeShell.test.mjs
+index 9d84e945..d4d94ffb 100644
+--- a/tests/integration/liveChallengeShell.test.mjs
++++ b/tests/integration/liveChallengeShell.test.mjs
+@@ -23,6 +23,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeSolverTimeout.test.mjs b/tests/integration/liveChallengeSolverTimeout.test.mjs
+index 401f4701..d6136e0a 100644
+--- a/tests/integration/liveChallengeSolverTimeout.test.mjs
++++ b/tests/integration/liveChallengeSolverTimeout.test.mjs
+@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/liveChallengeStandings.test.mjs b/tests/integration/liveChallengeStandings.test.mjs
+index 22e3fc24..d4de3715 100644
+--- a/tests/integration/liveChallengeStandings.test.mjs
++++ b/tests/integration/liveChallengeStandings.test.mjs
+@@ -33,6 +33,15 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/misconceptionEvidenceRecovery.test.mjs b/tests/integration/misconceptionEvidenceRecovery.test.mjs
+index 9f6a6abe..714afef3 100644
+--- a/tests/integration/misconceptionEvidenceRecovery.test.mjs
++++ b/tests/integration/misconceptionEvidenceRecovery.test.mjs
+@@ -27,6 +27,15 @@ import { db, fns, refusal, studentRequest, teacherRequest } from './canonicalPer
+ import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
+ import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
+ import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const P = 'mevrec-';
+ const TEACHER = 'mevrec.teacher@desotoisd.org';
+diff --git a/tests/integration/modelingLabAttempts.test.mjs b/tests/integration/modelingLabAttempts.test.mjs
+index b6de8ad3..e41dc2fe 100644
+--- a/tests/integration/modelingLabAttempts.test.mjs
++++ b/tests/integration/modelingLabAttempts.test.mjs
+@@ -27,6 +27,15 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+ import { db, fns, refusal, repo, studentRequest } from './canonicalPersistenceHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+diff --git a/tests/integration/myPathJourney/classWeek.test.mjs b/tests/integration/myPathJourney/classWeek.test.mjs
+index 47728a66..e0da7af2 100644
+--- a/tests/integration/myPathJourney/classWeek.test.mjs
++++ b/tests/integration/myPathJourney/classWeek.test.mjs
+@@ -18,6 +18,15 @@
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const h = await import('./journeyHarness.mjs');
+ const grade = await import('../../../functions/shared/weeklyPathGrade.mjs');
+diff --git a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+index f45b5147..d3cf00ba 100644
+--- a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
++++ b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+@@ -18,9 +18,18 @@ import test, { after } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const h = await import('./journeyHarness.mjs');
+-const { standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
+ const require = createRequire(path.join(h.repo, 'functions/package.json'));
+ const store = require('./lib/studentAnswerHistoryStore.js');
+ 
+@@ -144,7 +153,7 @@ test('as shipped (stamping off), the switch on in the database: every document a
+ });
+ 
+ test('stamping and the switch on: each attempt is kept, the wrong one first, with its district; a resent submission adds nothing', async () => {
+-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  const restore = standInOver({ stampNewWrites: true });
+   try {
+     store.resetCaptureSwitchCache();
+     await world();
+diff --git a/tests/integration/myPathJourney/teacherView.test.mjs b/tests/integration/myPathJourney/teacherView.test.mjs
+index 53361114..695b295f 100644
+--- a/tests/integration/myPathJourney/teacherView.test.mjs
++++ b/tests/integration/myPathJourney/teacherView.test.mjs
+@@ -11,6 +11,15 @@
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const h = await import('./journeyHarness.mjs');
+ const { buildClassMasteryProfiles, collectStudentEvidence } = await import('../../../src/masteryEngine.js');
+diff --git a/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs b/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs
+index 46217e3a..3921bb75 100644
+--- a/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs
++++ b/tests/integration/myPathJourney/weeksAndBoundaries.test.mjs
+@@ -12,6 +12,15 @@
+  */
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const h = await import('./journeyHarness.mjs');
+ const grade = await import('../../../functions/shared/weeklyPathGrade.mjs');
+diff --git a/tests/integration/oauthStateSingleUse.test.mjs b/tests/integration/oauthStateSingleUse.test.mjs
+index 347f37da..11ef254c 100644
+--- a/tests/integration/oauthStateSingleUse.test.mjs
++++ b/tests/integration/oauthStateSingleUse.test.mjs
+@@ -21,6 +21,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set: this suite loads the real Cloud Functions.');
+ 
+diff --git a/tests/integration/outsideIds/outsideIdStore.test.mjs b/tests/integration/outsideIds/outsideIdStore.test.mjs
+index 7110402d..d40cacf5 100644
+--- a/tests/integration/outsideIds/outsideIdStore.test.mjs
++++ b/tests/integration/outsideIds/outsideIdStore.test.mjs
+@@ -39,12 +39,21 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+-import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { outsideIdKey } from '../../../functions/shared/outsideIds.mjs';
+ import { exportDistrictData } from '../../../scripts/lib/districtExport.mjs';
+ import { purgeDistrictData, purgePathProblem } from '../../../scripts/lib/districtPurge.mjs';
+ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+ import { recordingQueryReads } from '../support/queryReads.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-outside-ids';
+@@ -99,7 +108,7 @@ const withLookup = async (run) => {
+ };
+ // Stamping and the settings dual write off, as before R1: a write with no caller may then make a second district's entry.
+ const withSwitchesOff = async (run) => {
+-  const restore = standInDistrictTenancyForTest({ stampNewWrites: false, dualWriteDistrictSettings: false });
++  const restore = standInOver({ stampNewWrites: false, dualWriteDistrictSettings: false });
+   try { return await run(); } finally { restore(); }
+ };
+ const link = (district, record, extra = {}) => store.linkOutsideId(db, {
+@@ -215,7 +224,7 @@ test('6. a link only to a record of ours that exists and carries the same distri
+ });
+ 
+ test('7. with stamping on, the stamp refuses an entry that is not the caller\'s district', async () => {
+-  const restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: true });
++  const restoreTenancy = standInOver({ stampNewWrites: true });
+   try {
+     await withLookup(async () => {
+       const before = await everything();
+diff --git a/tests/integration/pathChoiceIdEndToEnd.test.mjs b/tests/integration/pathChoiceIdEndToEnd.test.mjs
+index 8b581282..a9661ea5 100644
+--- a/tests/integration/pathChoiceIdEndToEnd.test.mjs
++++ b/tests/integration/pathChoiceIdEndToEnd.test.mjs
+@@ -26,6 +26,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs b/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
+index 66e63935..029e3479 100644
+--- a/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
++++ b/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
+@@ -41,6 +41,15 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { promisify } from 'node:util';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../../..');
+diff --git a/tests/integration/pathExamStyleFinalize.test.mjs b/tests/integration/pathExamStyleFinalize.test.mjs
+index e7784358..a52787b7 100644
+--- a/tests/integration/pathExamStyleFinalize.test.mjs
++++ b/tests/integration/pathExamStyleFinalize.test.mjs
+@@ -32,6 +32,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/pathIndependentFirstTry.test.mjs b/tests/integration/pathIndependentFirstTry.test.mjs
+index 56008bd0..96da4423 100644
+--- a/tests/integration/pathIndependentFirstTry.test.mjs
++++ b/tests/integration/pathIndependentFirstTry.test.mjs
+@@ -26,6 +26,15 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { masteryChecklist } from '../../functions/shared/masteryRule.mjs';
+ import { buildPrivateSupport } from '../../functions/shared/pathSolutionSupport.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/pathResponseClassConcurrency.test.mjs b/tests/integration/pathResponseClassConcurrency.test.mjs
+index 80f1b136..8b1f3a22 100644
+--- a/tests/integration/pathResponseClassConcurrency.test.mjs
++++ b/tests/integration/pathResponseClassConcurrency.test.mjs
+@@ -29,6 +29,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/pathRichToolStorage.test.mjs b/tests/integration/pathRichToolStorage.test.mjs
+index 4b8a7fda..6c8c3629 100644
+--- a/tests/integration/pathRichToolStorage.test.mjs
++++ b/tests/integration/pathRichToolStorage.test.mjs
+@@ -23,6 +23,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/pathSessionRecapEndToEnd.test.mjs b/tests/integration/pathSessionRecapEndToEnd.test.mjs
+index 455fad37..8216013d 100644
+--- a/tests/integration/pathSessionRecapEndToEnd.test.mjs
++++ b/tests/integration/pathSessionRecapEndToEnd.test.mjs
+@@ -36,6 +36,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/profileChangeClassroomResend.test.mjs b/tests/integration/profileChangeClassroomResend.test.mjs
+index 339491fc..14d4b7c8 100644
+--- a/tests/integration/profileChangeClassroomResend.test.mjs
++++ b/tests/integration/profileChangeClassroomResend.test.mjs
+@@ -35,6 +35,15 @@ import {
+   db, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync,
+ } from './canonicalPersistenceHarness.mjs';
+ import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
+ const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
+diff --git a/tests/integration/recordDistrict/recordDistrict.test.mjs b/tests/integration/recordDistrict/recordDistrict.test.mjs
+index 63da3f94..af490ea8 100644
+--- a/tests/integration/recordDistrict/recordDistrict.test.mjs
++++ b/tests/integration/recordDistrict/recordDistrict.test.mjs
+@@ -26,10 +26,20 @@ import Module, { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+ import { seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+ import { A as ISO, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-record-district';
+@@ -192,7 +202,7 @@ const runCase = async (name, value, switches) => {
+   const was = await everyDocument();
+   network.length = 0;
+   observed = { ranAs: undefined };
+-  const restore = standInDistrictTenancyForTest(switches);
++  const restore = standInOver(switches);
+   let error = null;
+   try {
+     await TRIGGERS[name].fn().run(event);
+@@ -414,7 +424,7 @@ test('as shipped (R2), each trigger answers exactly as with the request\'s distr
+  */
+ const ON = MODES.requestDistrictOn;
+ const runWith = async (switches, fn, event) => {
+-  const restore = standInDistrictTenancyForTest(switches);
++  const restore = standInOver(switches);
+   observed = { ranAs: undefined };
+   try {
+     await fn.run(event);
+@@ -477,7 +487,7 @@ for (const [name, path, eventOf, others] of [
+  * the owner's staff record. With its classes in two districts, each is refused and nothing is stamped.
+  */
+ const ranAsWith = async (switches, fn, event) => {
+-  const restore = standInDistrictTenancyForTest(switches);
++  const restore = standInOver(switches);
+   observed = { ranAs: undefined };
+   try {
+     await fn.run(event).catch(() => {});
+@@ -619,7 +629,7 @@ test('each creation stamp, fired as deployed and not under withRecordDistrict (a
+         const id = collection === 'presence' ? student : `${name}-record`;
+         await db.doc(`${collection}/${id}`).set({ ...record(student), ...(held === undefined ? {} : { [DISTRICT_FIELD]: held }) });
+         const created = await db.doc(`${collection}/${id}`).get();
+-        const restore = standInDistrictTenancyForTest(switches);
++        const restore = standInOver(switches);
+         observed = { ranAs: undefined };
+         try {
+           await fns[name].run({ params: { [param]: id }, data: created });
+@@ -650,7 +660,7 @@ test('why the stamp is on ask-teacher questions alone: it lasts through the app\
+   }, { project: PROJECT });
+   const where = 'askTeacherQuestions/stampCreatedAskTeacherQuestion-record';
+   await db.doc(where).set(askTeacherQuestion('stamp-student'));
+-  const restore = standInDistrictTenancyForTest(ON);
++  const restore = standInOver(ON);
+   try {
+     assert.equal(await fns.stampCreatedAskTeacherQuestion.run({ params: { questionId: 'stampCreatedAskTeacherQuestion-record' }, data: await db.doc(where).get() }), 'stamped');
+   } finally {
+diff --git a/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs b/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs
+index 737c9cab..6fae3d35 100644
+--- a/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs
++++ b/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs
+@@ -41,6 +41,15 @@ import {
+   recoveryAnswerKey,
+   recoveryDraftDocumentId,
+ } from '../../src/platform/recovery/recoveryAnswerDrafts.js';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+diff --git a/tests/integration/rewardActions.test.mjs b/tests/integration/rewardActions.test.mjs
+index 39ddb36f..106578b5 100644
+--- a/tests/integration/rewardActions.test.mjs
++++ b/tests/integration/rewardActions.test.mjs
+@@ -16,6 +16,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/schools/schoolStore.test.mjs b/tests/integration/schools/schoolStore.test.mjs
+index 5545dc85..e144484d 100644
+--- a/tests/integration/schools/schoolStore.test.mjs
++++ b/tests/integration/schools/schoolStore.test.mjs
+@@ -35,12 +35,21 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+-import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { newSchoolId } from '../../../functions/shared/schools.mjs';
+ import { exportDistrictData } from '../../../scripts/lib/districtExport.mjs';
+ import { purgeDistrictData, purgePathProblem } from '../../../scripts/lib/districtPurge.mjs';
+ import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
+ import { recordingQueryReads } from '../support/queryReads.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-schools';
+@@ -79,7 +88,7 @@ const withRecords = async (run) => {
+ };
+ // Stamping and the settings dual write off, as before R1: a write with no caller may then make a second district's record.
+ const withSwitchesOff = async (run) => {
+-  const restore = standInDistrictTenancyForTest({ stampNewWrites: false, dualWriteDistrictSettings: false });
++  const restore = standInOver({ stampNewWrites: false, dualWriteDistrictSettings: false });
+   try { return await run(); } finally { restore(); }
+ };
+ const create = (id, fields, extra = {}) => store.createSchool(db, { id, fields, createdBy: 'platform', reason: 'made-up campus list', ...extra });
+@@ -150,7 +159,7 @@ test('4. an id already held, or the same campus number twice in one district, is
+ });
+ 
+ test('5. with stamping on, the stamp refuses a school that is not the caller\'s district', async () => {
+-  const restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: true });
++  const restoreTenancy = standInOver({ stampNewWrites: true });
+   try {
+     await withRecords(async () => {
+       const before = await everything();
+diff --git a/tests/integration/sectionRecoveryPlatformFailure.test.mjs b/tests/integration/sectionRecoveryPlatformFailure.test.mjs
+index 213fbfad..b3185176 100644
+--- a/tests/integration/sectionRecoveryPlatformFailure.test.mjs
++++ b/tests/integration/sectionRecoveryPlatformFailure.test.mjs
+@@ -38,6 +38,15 @@ import {
+ import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
+ import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
+ import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+diff --git a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+index 5d286798..311ec1af 100644
+--- a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
++++ b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+@@ -43,6 +43,15 @@ import {
+ import {
+   admin, db, fns, readRecord, readSession, studentRequest, teacherRequest, TEACHER_EMAIL,
+ } from '../testCycleCertificationHarness.mjs';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { createRequire } = await import('node:module');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/secureExamNavigation.test.mjs b/tests/integration/secureExamNavigation.test.mjs
+index ad73ab28..6087cced 100644
+--- a/tests/integration/secureExamNavigation.test.mjs
++++ b/tests/integration/secureExamNavigation.test.mjs
+@@ -34,6 +34,15 @@ import {
+   db, fns, readRecord, readCorrectionPlan, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
+ } from './testCycleCertificationHarness.mjs';
+ import { createRequire } from 'node:module';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('../../functions/shared/rolePolicyIdentity.cjs');
+ 
+diff --git a/tests/integration/securityReview20261128.test.mjs b/tests/integration/securityReview20261128.test.mjs
+index 8a02bf89..6a9a293f 100644
+--- a/tests/integration/securityReview20261128.test.mjs
++++ b/tests/integration/securityReview20261128.test.mjs
+@@ -29,6 +29,15 @@ import assert from 'node:assert/strict';
+ import crypto from 'node:crypto';
+ 
+ import { db, fns, refusal, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { certAssignment, certFamilies } = await import('../fixtures/testCycleCertificationFixture.mjs');
+ 
+diff --git a/tests/integration/stepEvidenceMastery.test.mjs b/tests/integration/stepEvidenceMastery.test.mjs
+index 340dda6d..2670584b 100644
+--- a/tests/integration/stepEvidenceMastery.test.mjs
++++ b/tests/integration/stepEvidenceMastery.test.mjs
+@@ -24,6 +24,15 @@
+  */
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { db, fns, studentRequest } = await import('./canonicalPersistenceHarness.mjs');
+ const { buildSubmissionEnvelope, normalizeStepWork } = await import('../../functions/shared/submissionEnvelope.mjs');
+diff --git a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+index 3866ad7a..b2191c4e 100644
+--- a/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
++++ b/tests/integration/studentAccountMerge/combineStudentAccounts.test.mjs
+@@ -28,6 +28,15 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { canonicalPresentedAssignmentGrade } from '../../../src/platform/grading/canonicalGradeProjection.js';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../../..');
+diff --git a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+index 3bd77db0..876ce2d8 100644
+--- a/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
++++ b/tests/integration/studentAccountMerge/studentDeactivation.test.mjs
+@@ -19,6 +19,15 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../../..');
+diff --git a/tests/integration/studentAnswerHistoryCapture.test.mjs b/tests/integration/studentAnswerHistoryCapture.test.mjs
+index ded3a4d4..34e1c54e 100644
+--- a/tests/integration/studentAnswerHistoryCapture.test.mjs
++++ b/tests/integration/studentAnswerHistoryCapture.test.mjs
+@@ -21,9 +21,18 @@ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
++import { standInClaimNotRequired, standInOver } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { db, fns, repo, studentRequest, teacherRequest, refusal } = await import('./canonicalPersistenceHarness.mjs');
+-const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+ const require = createRequire(import.meta.url);
+ const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
+ const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
+@@ -174,7 +183,7 @@ test('as shipped (stamping off), the switch on in the database: every document a
+ });
+ 
+ test('stamping on, the switch off: nothing is written', async () => {
+-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  const restore = standInOver({ stampNewWrites: true });
+   try {
+     store.resetCaptureSwitchCache();
+     await FLAG.set({ assignmentAnswerHistory: false, pathAnswerHistory: false });
+@@ -189,7 +198,7 @@ test('stamping on, the switch off: nothing is written', async () => {
+ });
+ 
+ test('stamping and the switch on: both attempts are kept, the wrong one first, with the district, and the teacher\'s decision beside them', async () => {
+-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  const restore = standInOver({ stampNewWrites: true });
+   try {
+     store.resetCaptureSwitchCache();
+     await seed();
+@@ -234,7 +243,7 @@ test('setStudentDataCaptureSwitch: only the root administrator; ON refused while
+   assert.match(refused.message, /stamping is off/i);
+   assert.equal((await FLAG.get()).data().assignmentAnswerHistory, false, 'nothing was changed');
+   assert.equal((await refusal(fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'everything', on: false }))))?.code, 'invalid-argument');
+-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  const restore = standInOver({ stampNewWrites: true });
+   try {
+     const on = await fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: true }));
+     assert.equal(on.changed, true);
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+index 64274076..9786f9a4 100644
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -12,6 +12,15 @@ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const { db, fns, repo } = await import('./canonicalPersistenceHarness.mjs');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/studentAssignmentOverrides.test.mjs b/tests/integration/studentAssignmentOverrides.test.mjs
+index 37b60772..e8559da4 100644
+--- a/tests/integration/studentAssignmentOverrides.test.mjs
++++ b/tests/integration/studentAssignmentOverrides.test.mjs
+@@ -75,6 +75,15 @@ import {
+   planStudentDolGrant,
+   runStudentControlsCalls,
+ } from '../../src/platform/assessment/dolAttemptGrantClient.js';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
+diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
+index b44a4c96..8c1d0e5a 100644
+--- a/tests/integration/studentDeletion/studentDeletion.test.mjs
++++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
+@@ -28,6 +28,15 @@ import fs from 'node:fs';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../../..');
+diff --git a/tests/integration/support/deviceFarmWorker.mjs b/tests/integration/support/deviceFarmWorker.mjs
+index 73060d63..c7f0b1a2 100644
+--- a/tests/integration/support/deviceFarmWorker.mjs
++++ b/tests/integration/support/deviceFarmWorker.mjs
+@@ -21,6 +21,13 @@ const { registerClientFirebaseHooks } = await import('./registerClientFirebase.m
+ registerClientFirebaseHooks();
+ // The #422 retry, for this worker's copy of the server (idempotent if --import already loaded it).
+ await import('./emulatorTransactions.mjs');
++// R5 (claimRequired on as shipped): the farm's students carry no district label, and their roster records name
++// no district, so before R5 this worker's copy of the server read them as the current district's. The farm
++// measures a class launching, not the claim: claimRequired is stood in as off, by name, in each worker's own
++// copy of the switches, as the suites that drive the farm do in theirs
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++const { standInClaimNotRequired } = await import('../../platform/helpers/claimNotRequired.mjs');
++standInClaimNotRequired();
+ // Server reads and writes, counted per callable (the standings profile reads them).
+ const { installFirestoreAccounting, runAsCallable, accountingSince, resetAccounting } = await import('./firestoreAccounting.mjs');
+ installFirestoreAccounting();
+diff --git a/tests/integration/systemsRush.test.mjs b/tests/integration/systemsRush.test.mjs
+index f26d1b91..068cfb41 100644
+--- a/tests/integration/systemsRush.test.mjs
++++ b/tests/integration/systemsRush.test.mjs
+@@ -18,6 +18,15 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+diff --git a/tests/integration/teacherExtension.test.mjs b/tests/integration/teacherExtension.test.mjs
+index ac539611..35860142 100644
+--- a/tests/integration/teacherExtension.test.mjs
++++ b/tests/integration/teacherExtension.test.mjs
+@@ -27,6 +27,15 @@ import {
+ } from '../../functions/shared/studentAssignmentOverrides.mjs';
+ import { MAX_TEACHER_EXTENSION_DAYS } from '../../functions/shared/teacherExtension.mjs';
+ import { assignmentFinalCloseAt } from '../../functions/shared/sectionDeadline.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const P = 'tex-';
+ const TEACHER_A = 'tex.teacher.a@desotoisd.org';
+diff --git a/tests/integration/testCycleCertification.test.mjs b/tests/integration/testCycleCertification.test.mjs
+index e49e26d9..885d6c99 100644
+--- a/tests/integration/testCycleCertification.test.mjs
++++ b/tests/integration/testCycleCertification.test.mjs
+@@ -40,6 +40,15 @@ import {
+   OTHER_TEACHER_EMAIL, TEACHER_EMAIL, admin,
+ } from './testCycleCertificationHarness.mjs';
+ import { withinOneSchoolDay } from './support/schoolDay.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ // The tests that place a Test day relative to "today" (J, K, L, M) each run
+diff --git a/tests/integration/testCycleFewerItems.test.mjs b/tests/integration/testCycleFewerItems.test.mjs
+index 06094f55..3cc4c640 100644
+--- a/tests/integration/testCycleFewerItems.test.mjs
++++ b/tests/integration/testCycleFewerItems.test.mjs
+@@ -47,6 +47,15 @@ import { withClassTestDay } from '../../functions/shared/testCycleAvailability.m
+ import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
+ import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
+ import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const PREFIX = 'tc15_';
+ const CLASS_F = 'tc15-class-f';
+diff --git a/tests/integration/testCycleLifecycleSecurity.test.mjs b/tests/integration/testCycleLifecycleSecurity.test.mjs
+index d9f9f1df..372a0787 100644
+--- a/tests/integration/testCycleLifecycleSecurity.test.mjs
++++ b/tests/integration/testCycleLifecycleSecurity.test.mjs
+@@ -33,6 +33,15 @@ import {
+   db, fns, readRecord, readSession, refusal, sitSecureExam, studentRequest, teacherRequest,
+   OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
+ } from './testCycleCertificationHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const PREFIX = 'advlc_';
+ const CLASS_ID = 'advlc-class-1';
+diff --git a/tests/integration/testCycleReviewProgress.test.mjs b/tests/integration/testCycleReviewProgress.test.mjs
+index fd603310..e9b2c099 100644
+--- a/tests/integration/testCycleReviewProgress.test.mjs
++++ b/tests/integration/testCycleReviewProgress.test.mjs
+@@ -24,6 +24,15 @@ import assert from 'node:assert/strict';
+ 
+ import { CERT_TARGETS, certAssessmentPolicy, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const PREFIX = 'trvp_';
+ const CLASS_ID = 'trvp-class-1';
+diff --git a/tests/integration/testCycleRichToolCertification.test.mjs b/tests/integration/testCycleRichToolCertification.test.mjs
+index d11f63f3..a78c7626 100644
+--- a/tests/integration/testCycleRichToolCertification.test.mjs
++++ b/tests/integration/testCycleRichToolCertification.test.mjs
+@@ -48,6 +48,15 @@ import { assistanceKeysIn } from '../../functions/shared/questionRuntimePolicy.m
+ import {
+   db, fns, readCorrectionPlan, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
+ } from './testCycleCertificationHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const require = createRequire(import.meta.url);
+ const secureItems = require('../../functions/lib/secureItems.js');
+diff --git a/tests/integration/testCycleSecureWorkflow.test.mjs b/tests/integration/testCycleSecureWorkflow.test.mjs
+index ffdc73fa..b4b5df94 100644
+--- a/tests/integration/testCycleSecureWorkflow.test.mjs
++++ b/tests/integration/testCycleSecureWorkflow.test.mjs
+@@ -47,6 +47,15 @@ import { withClassTestDay, withFollowUpClose } from '../../functions/shared/test
+ import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
+ import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
+ import { withinOneSchoolDay } from './support/schoolDay.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const PREFIX = 'stcw_';
+ const PERIOD_A = 'STCW Period A';
+diff --git a/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs b/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs
+index 78e9e6fa..d4a1cfd7 100644
+--- a/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs
++++ b/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs
+@@ -26,6 +26,15 @@ import assert from 'node:assert/strict';
+ 
+ import { CERT_TARGETS, certAssessmentPolicy, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const PREFIX = 'wrbs_';
+ const CLASS_ID = 'wrbs-class-1';
+diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+index 32fee80b..34b4b4d3 100644
+--- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
++++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+@@ -48,7 +48,7 @@ import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/fi
+ import {
+   adminAuth, browser, db, refusalOf, repo, shutdown, signedIn,
+ } from '../callableBoundaries/callableHost.mjs';
+-import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy } from '../../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ import { buildDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
+@@ -57,6 +57,16 @@ import { districtRecordFromProfile } from '../../../functions/shared/districtRec
+ import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+ import { gatherReadiness, readinessReport } from '../../../scripts/lib/districtReadiness.mjs';
+ import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../../functions/shared/studentAssignmentOverrides.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
++// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
+ const { districtRecordsFor, clearDistrictRecordCache } = requireFunctions('./lib/districtRecords.js');
+@@ -240,7 +250,7 @@ const browserRead = async (firestore, docPath) => {
+  */
+ const TODAY_SWITCHES = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false });
+ let restoreSwitches = () => {};
+-const switches = (set) => { restoreSwitches(); restoreSwitches = standInDistrictTenancyForTest({ ...TODAY_SWITCHES, ...set }); };
++const switches = (set) => { restoreSwitches(); restoreSwitches = standInOver({ ...TODAY_SWITCHES, ...set }); };
+ 
+ /** The record of a district the checked-in profile file does not have: the record shape, from a profile built for it. */
+ const recordOfB = () => buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'Rehearsal B', state: 'TX' });
+diff --git a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
+index 0e5f3b08..f1248973 100644
+--- a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
++++ b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
+@@ -58,6 +58,15 @@ import {
+   useSchoolSchedule,
+   warmupStateAt,
+ } from '../../platform/helpers/warmupServerLifecycle.mjs';
++import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
++
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
++// after a top-level await.
++standInClaimNotRequired();
+ 
+ const TEACHER = 'warmup.reopen.teacher@desotoisd.org';
+ const STUDENT = 'wreopen-student-a';
 diff --git a/tests/platform/assignmentKeyShadow.test.mjs b/tests/platform/assignmentKeyShadow.test.mjs
 index bddb8c3a..ad90dac0 100644
 --- a/tests/platform/assignmentKeyShadow.test.mjs
