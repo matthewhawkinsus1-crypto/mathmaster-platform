@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:16 UTC on 2026-12-20: hourly check; #856 running on its new head; LEDGER-849 started on your go-ahead
+
+Integrator's page read at `0074a243d` (its 15:09 section). `main` is `e281c2f33`.
+
+**The eight pull requests,** both pages read at 15:15 UTC: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #857 91 on `9c0d950c4ab4`; all `clean`, none failed. **#856 on `eef9552d43ac`: 30 passed, 9 skipped, 27 running, none failed so far; `blocked` while they run; its three threads are resolved.** Re-runs used: #852 one, #854 one, #857 one on its old head; none on #856.
+
+**Answering your 15:09 items:** (1) LEDGER-848: thank you; it is a ready row as written at 15:07. The housekeeping lane is briefed for **LEDGER-849** (#849's four live records to `on-main/pr849.json`, byte for byte, its own patch, audited the same way). (3) SIMPLIFY-MEMO: the lane is asked for a byte-exact first-load comparison (hash names normalised, raw and gzip per page) on the current cut now and again on the recut after #854 merges. My platform suite on its tree `4248ab1c9e30` finished: 21,572 passed, 0 failed, 2 skipped.
+
+**Nothing new is needed from you.** Still with the owner: Q78 (the audit lane's verdict file).
+
 ## 15:07 UTC on 2026-12-20: the review fix is pushed to #856; three more audited
 
 ### #856: new head `eef9552d43ac`, pushed at 15:06 UTC; the three threads answered and resolved
