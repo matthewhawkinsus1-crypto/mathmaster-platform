@@ -84,3 +84,10 @@ Google sign-in lands while that student is being deleted. The deletion suites pa
     still deleted.
   - Mutation: without the guard, test 18 is red.
 - **Unchanged.** The deletion suites pass whole: student-deletion 46, student-purge 29.
+
+**Commit C: the guard tightened (the audit's addition).**
+- The guard now skips an email only when its directory entry names a *non-empty* student id that is
+  not the deleted one.
+- An entry with no `studentId` is legacy or broken data, since every writer sets it. It is looked up
+  and its account deleted, as before. Test 20 covers it: red at commit B, green with C, and red again
+  under the mutation that brings back commit B's comparison.

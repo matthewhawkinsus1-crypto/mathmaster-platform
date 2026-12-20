@@ -523,3 +523,14 @@ test('an email on the row with no directory entry at all is still looked up and 
   await deleteStudent(DOOMED);
   assert.equal(await userOrNull(google.uid), null, 'found by its email and deleted, as before');
 });
+
+test('an email on the row whose directory entry names no student (legacy or broken data) is looked up and its account deleted, as before', async () => {
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  await signInAs(google, code);
+  // The entry stays, but without a studentId: no writer makes this shape today.
+  await db.collection('studentDirectory').doc(google.email).update({ studentId: admin.firestore.FieldValue.delete() });
+  await deleteStudent(DOOMED);
+  assert.equal(await userOrNull(google.uid), null, 'found by its email and deleted, as before');
+});
