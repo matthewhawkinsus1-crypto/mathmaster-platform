@@ -283,7 +283,7 @@ both devices with the same numbers. The long-task ranges below are from timing r
 | Step | main: parse / simplify on screen | fix: parse / simplify on screen | main: long task on Next (Chromebook / phone) | fix: long task on Next (Chromebook / phone) |
 | --- | --- | --- | --- | --- |
 | (i) arrive-practice-tool: example on request | 298 / 61 | **85 / 4** (within 100 / 5) | 227–227 ms / 200–275 ms | **107–153 ms / 95–157 ms** |
-| (ii) next-to-tool: auto-open, Classwork, first on its skill | 302 / 62 | **282 / 48** (over 100 / 5: stays red) | 432–539 ms / 432–512 ms | 461–491 ms / 379–444 ms |
+| (ii) next-to-tool: auto-open, Classwork, first on its skill | 302 / 62 | **282 / 48** (over 100 / 5: stays red) | 432–539 ms / 432–512 ms | 393–492 ms / 379–487 ms |
 
 - What the long task on Next measures after the fix:
   - On (i) it is the question's own first render and its board: the board's own ~84 parses and the
