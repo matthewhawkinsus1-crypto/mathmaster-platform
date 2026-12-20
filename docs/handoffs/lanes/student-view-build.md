@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 03:05 UTC)
+## Where it stands (20 December, 04:55 UTC)
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
@@ -93,6 +93,8 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
   - The job runs all of `tests/integration/*.test.mjs` at once on one emulator.
   - Today, 20 December 2026, falls in `2026-27` (`functions/shared/studentAnswerHistory.mjs:347-349`). So a record that another file writes at the same moment is counted too.
   - Not this lane's to fix (see "Found").
+
+**SV-0's second pass (from 02:52 UTC):** the first five browser jobs exit 0, taking 760 to 1170 s each. The task limit stopped it at 04:51 and it was restarted. 32 CI jobs and the 16 direct steps remain. At this pace that is several hours more; the journeys' times are not yet known.
 
 **SV-1a so far:** `test:platform`, `test:rules`, `build`, `build:firebase` and the job `platform-tests` exit 0. It resumes after SV-0.
 
