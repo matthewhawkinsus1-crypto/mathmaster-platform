@@ -9,6 +9,10 @@
 // counts exactly what was seeded; the real resetPreproductionTestData then leaves the three goal collections empty,
 // reports the same counts as deleted, and leaves the configuration as it was.
 //
+// It starts by emptying both emulators, as studentDeletion.test.mjs does before each of its worlds, so it reads nothing
+// another file left and its result does not depend on file order; the other file in this glob does the same, so the
+// reset here wipes nothing it relies on.
+//
 // EMULATOR ONLY: a demo- project, and it stops at once without the emulators.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,6 +43,12 @@ const teacherRequest = (data) => ({
   rawRequest: { headers: {} },
 });
 
+const clearEmulators = async () => {
+  const project = process.env.GCLOUD_PROJECT;
+  assert.equal((await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${project}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
+  assert.equal((await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/emulator/v1/projects/${project}/accounts`, { method: 'DELETE' })).status, 200);
+};
+
 const GOAL_SEED = {
   studentGoals: { 'g-1': { studentId: 'zz-goal-1', classId: 'class-goals', status: 'active' }, 'g-2': { studentId: 'zz-goal-2', classId: 'class-goals', status: 'switched' } },
   studentGoalCheckIns: { 'g-1__2026-12-14': { goalId: 'g-1', studentId: 'zz-goal-1', weekKey: '2026-12-14' } },
@@ -58,7 +68,7 @@ const goalIds = async () => Object.fromEntries(await Promise.all(GOAL_COLLECTION
 const seededIds = () => Object.fromEntries(GOAL_COLLECTIONS.map((name) => [name, Object.keys(GOAL_SEED[name]).sort()]));
 
 test('the pre-production reset: a teacher is refused with nothing deleted; the root administrator\'s preview counts the goal collections, and the reset empties them and keeps the configuration', async () => {
-  await db.doc('adminControl/preproductionReset').delete();
+  await clearEmulators();
   for (const [name, docs] of Object.entries(GOAL_SEED)) {
     for (const [id, data] of Object.entries(docs)) {
       // eslint-disable-next-line no-await-in-loop
