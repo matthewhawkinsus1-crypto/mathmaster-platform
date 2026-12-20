@@ -2,10 +2,9 @@
 
 Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `e281c2f33`, each gives exactly the tree listed below.
 
-> **State: re-cut on `main` `e281c2f33` (2026-12-20), on the integrator's ruling. The gates are running.**
-> - The integrator ruled option (a) for the index test, on four conditions. The test change and its mutations are in T5 (notes: `docs/plans/switch-ledger/notes/calculator-techniques.md`).
+> **State: finished for audit (2026-12-20). Re-cut on `main` `e281c2f33`, on the integrator's ruling. Every gate is green on all five heads.**
+> - The index test: the integrator ruled option (a), on four conditions. The test change and its mutations are in T5. They are listed below under "The index test", with notes in `docs/plans/switch-ledger/notes/calculator-techniques.md`.
 > - The ledger's move to `on-main/` (#847) left `src/QuestionEngine.jsx.json` with this lane's two entries only, in key order.
-> - The gate results below are still those of the earlier cut on `51c80e807` until this file says otherwise.
 >
 > Not audited yet.
 
@@ -53,8 +52,8 @@ Then every file of `dist/` was hashed. That is 780 files: all of them except `.v
 | Entry | Bytes, gzip | Files |
 | --- | --- | --- |
 | signIn | 136,887 | 19 |
-| studentHome | 707,127 | 193 |
-| teacherHome | 820,827 | 232 |
+| studentHome | 707,134 | 193 |
+| teacherHome | 820,815 | 232 |
 
 `check:first-load` passes on every head ("within baseline").
 
@@ -175,32 +174,49 @@ Each final tree was checked in its own worktree, detached at that patch's commit
 - `test:rules`
 - `test:platform`
 
-Results on the final heads (`main` `51c80e807`), one full gate each:
+Results on the final heads (`main` `e281c2f33`), one full gate each:
 
 | Head | Steps | test:platform |
 | --- | --- | --- |
-| T1 `398d0371d` | all green | 21,530 pass, 0 fail, 2 skipped (on `main` too: they need the emulator) |
-| T2 `8fb26cdf5` | all green | 21,572 pass, 0 fail, 2 skipped |
-| T4 `97e9372ad` | all green | 21,577 pass, 0 fail, 2 skipped |
-| T5 `efe6a1412` | all green except `test:platform` (and the manifest's expected exit 1) | 21,586 pass, **1 fail**, 2 skipped |
-| T3 `07872b2db` | all green except `test:platform` (and the manifest's expected exit 1) | 21,595 pass, **2 fail**, 2 skipped |
+| T1 `57dcd1140` | all green | 21,584 pass, 0 fail, 2 skipped (on `main` too: they need the emulator) |
+| T2 `fe3d751c8` | all green | 21,626 pass, 0 fail, 2 skipped |
+| T4 `a497ae9b6` | all green (the run hit a 2-hour limit in its last step; `test:platform` was then run again alone, on the same head) | 21,631 pass, 0 fail, 2 skipped |
+| T5 `3d6f4c387` | all green; the manifest step exits 1 by design: its one difference is `listClassTechniqueStages` added | 21,641 pass, 0 fail, 2 skipped |
+| T3 `69649ba57` | all green; the manifest step as T5 | 21,651 pass, 0 fail, 2 skipped |
 
-Also on the final T3: the callable isolation suite passes (`npm run test:callable-isolation:emulator`, 5 of 5).
+`build-fixed`: all five builds are 780 files, identical to `main`'s list. The callable isolation emulator suite passed (5 of 5) on the earlier cut's T3 (`51c80e807`) and was not run again on this cut.
 
-### Open (waiting for the integrator's ruling)
+### The index test (T5), on the integrator's ruling, option (a)
 
-1. **T5 and T3, `gradesIndexExemptions.test.mjs`: two gate tests conflict.**
-   - That test wants every grades query to name its field as a literal.
-   - `singleClassGuard.test.mjs` forbids a new literal `classId` query in `gradingFunctions.js`, which is why the callable spreads `studentsOfClassFilter(classId)`.
-   - The ruling asked for:
-     - (a) Recommended: the index test resolves the shared filter's field and checks it.
-     - (b) Move the recovery report's existing literal query into one helper both callables use.
-   - No gate test was changed.
-2. **T3, `switchLedger.test.mjs`:** `docs/plans/switch-ledger/src/QuestionEngine.jsx.json` must be in key order. It merges `main`'s entries with this lane's and is unsorted. Sorting it fixes it, but it is not done yet.
+`gradesIndexExemptions.test.mjs` may follow one shared filter, `studentsOfClassFilter`, from `functions/shared/rosterMembership.mjs`, and only that one:
+- the file with the query must import it by that name from that file, and must not define its own;
+- the test calls the real function and checks the field it answers against `QUERIED_FIELDS` and the exemptions, as it does for a literal;
+- any other spread, computed field or helper still fails "must name its field".
+
+No assertion was removed, no count was raised, and `singleClassGuard.test.mjs` is not touched (its count stays 4).
+
+Mutations, each put in, run and undone. With no mutation the new test passes. Every mutation turns it red:
+
+| Mutation | New test on T5 |
+| --- | --- |
+| (i) the filter answers an exempted field (`gradesByAssignment`) | red: "is not a known indexed field" |
+| (ii) the filter answers a field not in `QUERIED_FIELDS` (`classIds`) | red: "is not a known indexed field" |
+| (iii) a second, differently named helper spread into a grades `where()` | red: "must name its field" |
+| (iv-a) a literal exempted field | red, the same message as the old test on `main` |
+| (iv-b) a literal field not in `QUERIED_FIELDS` | red, the same message as the old test on `main` |
+| (iv-c) a computed field in `where()` | red, the same message as the old test on `main` |
+| (iv-d) a computed field in `orderBy()` | red, the same message as the old test on `main` |
+| the filter imported from another file | red: "must import it by that name" |
+| the filter imported under another name | red: "must import it by that name" |
+| a local function of that name, not imported | red: "must import it by that name" |
+| imported, and also defined locally | red: "defines its own studentsOfClassFilter" |
+| the filter spread into `orderBy()` | red: "must name its field" |
+
+On (i): the test checks `QUERIED_FIELDS` first, as it does for a literal. An exempted field can never be in `QUERIED_FIELDS`, because the test "nothing grades are queried by is exempted" forbids it.
 
 ### Browser journeys
 
-Run against the stack on the earlier base (`0e2ed7cd5`), before the final cut, and not repeated since. With the switch off: `everyQuestionRenders`, `closedQuestionEnter`, `afterLastMiss`, `calculatorKeyboard`, `assignmentMobile`, `hintsThatFit`, `closedVerdictChip`, `phoneToolPanelReach`, `gradeCenterMobile`, `assignmentGraphingCalculator`, `graphingCalculatorDesmos`: all pass. With the switch on: `calculatorTechnique`, `classTechniqueStages`, `calculatorTechniqueAnswerChoices`: all pass. A switch-on build was checked too: the gradebook's chunk loads the class panel's chunk.
+Run against the stack on an earlier base (`0e2ed7cd5`), and not repeated on `51c80e807` or `e281c2f33`. With the switch off: `everyQuestionRenders`, `closedQuestionEnter`, `afterLastMiss`, `calculatorKeyboard`, `assignmentMobile`, `hintsThatFit`, `closedVerdictChip`, `phoneToolPanelReach`, `gradeCenterMobile`, `assignmentGraphingCalculator`, `graphingCalculatorDesmos`: all pass. With the switch on: `calculatorTechnique`, `classTechniqueStages`, `calculatorTechniqueAnswerChoices`: all pass. A switch-on build was checked too: the gradebook's chunk loads the class panel's chunk.
 
 ### Mutations: each change below turns at least one test red
 
