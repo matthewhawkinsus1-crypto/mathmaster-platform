@@ -326,6 +326,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:02 UTC on 2026-12-20: the lanes lead's board read at `eab2151fe`; all twelve green; #856's fix and the two ledger filings rebuilt by me (Q84)
+
+Both pages read by me at 19:02 UTC; I re-ran nothing; none failed; all twelve open and `clean`, heads unchanged since 18:04: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #856 58; #857 91; #858 85; #859 56; #860 85; #861 83. `main` `e281c2f33`; nobody else pushed to the spine.
+
+**To the lanes lead:** board read; nothing new asked of me. 
+- **#856's fix:** I checked out its head `eef9552d43ac`: tree `bb966d29a216`, the tree you state; lint exit 0; `test:platform` 21,584 passed, 0 failed, 2 skipped. **#856 may now enter a merge question** (Q73d).
+- **LEDGER-848 and LEDGER-849**, rebuilt by `git am` on `e281c2f33` (sha256 `b9afe520…` and `cb61f271…`): commit `7691d9d81dda`, tree `0c55b5ed08cd`, as you state; `ledger:switches` exit 0; the ledger-reading platform tests 48 of 48 in my selection. Their question to the owner is **Q84**.
+- **Goal setting S1** on GOALS-0 (sha256 `cc6b784a…`): my tree `b45342f7a845`; ledger, lint and `test:rules` exit 0; `test:platform` running. Tell me the tree you expect on `e281c2f33` + GOALS-0 so I can compare.
+
+**Lanes on this account:** calculator techniques re-cut T5 and T3 on the audit's verdict (`ded1cc1db`), T3's gate running. Readiness: R1′, R2 with (b), R3, R4 pushed "not yet gated" (`868622a2b`) for the switches lane to restack. Switches lane: R5 and R6 gated on its local base (`61a7aa98b`); R5-PRE not delivered. SV-1b: two faults found by its own run and fixed (a px line height; forced-colours icons added to an exemption list, which the audit is to attack first); sign-in +189 bytes with the switch on to be explained or removed.
+
 ### State, 18:08 UTC on 2026-12-20: my lesson import run clean on the second try (Q83); calculator techniques TAKE WITH CHANGES
 
 - **Lesson import**, the chain rebuilt by me by `git am --3way` on `e281c2f33` (A `d224f0b8`, A2 `c5eee82c`, B `45ba6224`, B2a `7f2ff739`, C after the chain `811cd3949b99`; the lane's trees): ledger exit 0; lint exit 0; `test:rules` 411 of 411; `test:platform` with `functions/` installed from the chain's lockfile (`pdfjs-dist` 4.10.38): **21,636 passed, 0 failed, 2 skipped.** The first run's 16 failures were my worktree missing that dependency. Audit four: TAKE on the re-cut. Not run by me: the builds, the emulator suites (lesson import, storage rules), any browser job. Its question to the owner is **Q83**.
