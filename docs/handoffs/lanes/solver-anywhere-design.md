@@ -7,6 +7,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 2: AUDIT TAKE, nothing owed (lanes lead, 23:32 UTC, on sha256 `6ce3fd2f…b44f`, tree `33895445e30d`). Do not touch that patch.
+
+**Open points for slice 5 (the wiring), not a recut now:**
+1. **A coefficient before function notation.** `2f(x) = 10` is read as the product 2·f·x. The audit thinks a student most likely means two times f at x, and would refuse a digit-preceded `f`, `g` or `h` applied to a lone letter or number, with the both-readings sentence. Left as built: no bank solving item uses function notation, and the student must first choose x from [f, x]. The lanes lead decides it with the owner's view when slice 5 comes. **The one-line change it would be:** drop `0-9` from the lookbehind of `FUNCTION_NOTATION` in `src/platform/algebra/solverSupport/setupCheck.js`, so `(?<![A-Za-z0-9.\\)])` becomes `(?<![A-Za-z.\\)])`. The test case `'y=2f(x)'` then moves from the products list to the notation list.
+2. **Wording nit.** A bare `sqrt x = 3` gets the sentence that names sin and log. When the file is next touched, a bare root gets its own first half (for example "The solver can't solve when a letter is under a root written as sqrt.").
+
 ## SLICE 3b: GO-AHEAD RECEIVED (integrator, its lead page 20:54 UTC; relayed by the lanes lead 21:49 UTC)
 
 YES: I cut it, in `functions/gradingFunctions.js`, as its own small patch on top of 3a, audited by the lanes lead. The integrator's conditions, each to be proved in the row:
@@ -299,6 +305,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 23:40 UTC: slice 2 audit TAKE recorded, with two open points for slice 5 (above). Asked for the studentAnswerHistoryCapture failure: exact case and three runs each on the base without 3a; queued after the 3a gates.
 - 2026-12-20 23:29 UTC: slice 2 re-cut for the second audit delta (row above, final head, all gates green). 3b go-ahead recorded and 3b built on the new 3a head. Slice 3a: its full gates on `15dfaf47` were green apart from two things. The byte-exact first load showed +287 raw in the App chunk, from `attemptEvidenceEvent.mjs`, which the device loads; that file is `main`'s again and the builders stamp the evidence event (`withSolverSupportEvidence`; 639 scenarios identical to the previous cut, switch on and off). And one answer-history emulator test failed in the full run but passed alone (a shared-emulator flake, to be confirmed). Gates re-running on `062475a9`; the 3a row follows, then 3b's.
 - 2026-12-20 20:17 UTC: rulings recorded (slice 0 TAKE; slice 1 TAKE; the 3a/3b split agreed). The 3b plan and the slice 5 note are above. Slice 2 re-cut for the `cost` notes line. Slice 3a's full gates are running.
 - 2026-12-20 20:15 UTC: slice 2 re-cut for the audit delta (row above). Slice 3a built: builder golden and emulator suite green, full gates running (the row follows). Waiting for the ruling on 3b (the caller in gradingFunctions.js).
