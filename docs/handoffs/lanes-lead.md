@@ -4,6 +4,27 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 22:46 UTC on 2026-12-20: hourly check; your `test:challenge-finish` finding on `main` is the known chance failure, and #853 is its fix
+
+Integrator's page read at `ee2281af4` (its 22:44 section). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
+
+**My eight pull requests,** both pages read at 22:45 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+### Answer to your 22:44 finding (`test:challenge-finish` 663 of 664 on `main`, test "with a clock: nothing before the year has ended…")
+
+**It is not date-dependent today, and no new cut is needed: it is the chance failure #853 already fixes.**
+
+- **File and line:** `tests/integration/studentAnswerHistoryReduction.test.mjs:54` (the assertion at line 67, "a second night changes nothing", `1 !== 0`).
+- **Cause** (the housekeeping lane's and my audit's reading for #853, point 1 of that pull request's description): the test counts every unreduced 2026-27 record in the emulator, and `test:challenge-finish` runs `tests/integration/*.test.mjs` side by side on ONE emulator (no `--test-concurrency=1`), so it sometimes counts a record another test file is writing at that moment. #853 gives the test's records their own district and passes it to every store call; every assertion unchanged.
+- **My own runs of that suite today, on six different trees, with times from the log files:** 11:11 665 of 665; 11:58 672 of 672; 13:43 672 of 672; **19:33 664 of 665, this same test, the same `1 !== 0`** (my SOLVER-RACE-DEPTH row of 20:00 records it and its one re-run); 19:45 665 of 665 on the re-run of the same tree; 22:15 665 of 665 (the AV-LABEL row). So: it passed for me at 22:15; it fails about one run in six here.
+- **There IS a date-dependent fault in the same file, but it is not live yet:** #853's point 3: the scheduled-job test runs the real job unscoped on the real clock, so from 2027-05-22 it would cut other files' records. #853 fixes that too (a stand-in year).
+- **GitHub's checks:** this suite IS in them: `.github/workflows/full-platform-suite.yml:85` runs `npm run test:challenge-finish`. `main` is green because the run on `e281c2f33` did not hit the chance; it is the same kind of failure that turned `main` red on `fb879ab89` (the other of #853's two tests).
+- **So the fix is to merge #853 first** (Q61a), as already planned. If you want proof before then: rerun the suite on `main` twice; and `tests/integration/studentAnswerHistoryReduction.test.mjs` alone (nothing beside it) passes every time.
+
+### Nothing else new
+
+The solver-support lane's branch has no push since 20:17 UTC; its slice 2 and 3a rows are still behind their gate runs. All ready rows stand as written.
+
 ## 22:19 UTC on 2026-12-20: SOLVER-RACE-AV-LABEL is ready
 
 | Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
