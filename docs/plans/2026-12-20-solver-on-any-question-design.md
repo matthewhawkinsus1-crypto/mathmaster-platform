@@ -2,6 +2,8 @@
 
 **Status: DESIGN, not built. Revised for the integrator's audit (TAKE AS A DESIGN WITH CHANGES, 2026-12-20); every change is answered in section 9; second round (retries, the A.6A counterexample, the honest value) answered there too.** Builder-side design lane `claude/lane-solver-anywhere-design`, written 2026-12-20 against `main` `0d98233056b0`. Nothing under `src/`, `functions/`, `tests/` or `scripts/` changed. It **builds on** the accepted design `docs/plans/2026-12-20-solver-typed-substitution-design.md` (branch `claude/lane-solver-substitution-design`, decisions Q32 to Q39), whose section 6 already settled the main rules for this tool. This page does not reopen those rules. It finishes the parts section 6 left open, and it corrects one thing that design assumed (section 3, "One correction").
 
+**Owner's answers (decisions page, spine `725748988`):** S1, S2, S4 to S7 and S11 accepted; the narrow first version (A to D) not to be built yet; S8 (Q44) answered YES, so the solver becomes a support on questions that measure solving. That feature is designed in `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md`, which reuses this page's set-up check, panel and refusals.
+
 Mock-ups (static HTML, laptop and phone side by side): `docs/plans/2026-12-20-solver-on-any-question-design/index.html`.
 
 | | |
