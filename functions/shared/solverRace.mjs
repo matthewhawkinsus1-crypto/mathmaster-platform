@@ -134,6 +134,25 @@ const seededDraw = (seedKey) => {
 };
 
 const add = (left, value) => `${left}${value < 0 ? '' : '+'}${value}`;
+/*
+ * A coefficient as a student writes it (SOLVER-RACE-VARIETY): never `1*x` or
+ * `1*|x+9|`, just the term. `times(3, 'x')` is `3*x`; `times(1, '(x+5)')` is
+ * `(x+5)`.
+ */
+const times = (coefficient, term) => (coefficient === 1 ? term : coefficient === -1 ? `-${term}` : `${coefficient}*${term}`);
+const gcdOf = (a, b) => (b === 0 ? Math.abs(a) : gcdOf(b, a % b));
+/*
+ * A number written as it would be in an answer: a whole number, or a fraction
+ * in lowest terms (sign in front). Never the right side's own divisor copied
+ * from the left (`x/6 = 9/6` gives the answer away: x = 9).
+ */
+const lowestTerms = (numerator, denominator) => {
+  const divisor = gcdOf(numerator, denominator) || 1;
+  const n = numerator / divisor;
+  const d = denominator / divisor;
+  if (d === 1 || d === -1) return `${n * d}`;
+  return `${(n < 0) !== (d < 0) ? '-' : ''}${Math.abs(n)}/${Math.abs(d)}`;
+};
 const subCenter = (variable, center) => center < 0 ? `${variable}+${-center}` : `${variable}-${center}`;
 const relation = (variable, operator, value) => `${variable} ${operator} ${value}`;
 const reverseInequality = (operator) => ({ '<': '>', '<=': '>=', '>': '<', '>=': '<=' })[operator];
@@ -175,12 +194,20 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
     if (key === 'add') { const c = draw.int(2, 12); equation = `x+${c} = ${x + c}`; params = { x, c }; }
     if (key === 'subtract') { const c = draw.int(2, 12); equation = `x-${c} = ${x - c}`; params = { x, c: -c }; }
     if (key === 'multiply') { const a = draw.int(2, 9); equation = `${a}*x = ${a * x}`; params = { x, a }; }
-    if (key === 'divide') { const d = draw.int(2, 9); equation = `x/${d} = ${x}/${d}`; params = { x, d }; }
+    if (key === 'divide') {
+      // The right side in lowest terms, from a divisor that shares a factor with
+      // x, so it is never x over the divisor (x/6 = 9/6 reads off x = 9):
+      // x/6 = 3/2. |x| = 11 shares none with 2..9: x/11 = 1.
+      const divisors = [2, 3, 4, 5, 6, 7, 8, 9].filter((value) => gcdOf(x, value) > 1);
+      const d = draw.pick(divisors.length ? divisors : [Math.abs(x)]);
+      equation = `x/${d} = ${lowestTerms(x, d)}`;
+      params = { x, d };
+    }
     if (key === 'two_step') { const a = draw.int(2, 8), b = draw.signed(2, 10); equation = `${add(`${a}*x`, b)} = ${a * x + b}`; params = { x, a, b }; }
     if (key === 'negative_coefficient') { const a = -draw.int(2, 8), b = draw.signed(2, 10); equation = `${add(`${a}*x`, b)} = ${a * x + b}`; params = { x, a, b }; }
     if (key === 'both_sides') {
       const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(2, 12), d = (a - b) * x + c;
-      equation = `${add(`${a}*x`, c)} = ${add(`${b}*x`, d)}`;
+      equation = `${add(`${a}*x`, c)} = ${add(times(b, 'x'), d)}`;
       params = { x, a, b, c, d };
     }
     if (key === 'signed_both_sides') {
@@ -188,7 +215,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
       // one side and a positive variable term on the other. Neither side may
       // collapse to 0*x, and the coefficients can never cancel each other.
       const a = -draw.int(2, 7), b = draw.int(1, 5), c = draw.signed(2, 12), d = (a - b) * x + c;
-      equation = `${add(`${a}*x`, c)} = ${add(`${b}*x`, d)}`;
+      equation = `${add(`${a}*x`, c)} = ${add(times(b, 'x'), d)}`;
       params = { x, a, b, c, d };
     }
     if (key === 'distribution' || key === 'negative_distribution') {
@@ -196,7 +223,13 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
       equation = `${add(`${a}*(${subCenter('x', h)})`, b)} = ${a * (x - h) + b}`;
       params = { x, a, h, b };
     }
-    if (key === 'fraction') { const h = draw.signed(1, 7), d = draw.int(2, 7), b = draw.signed(1, 6); equation = `(${subCenter('x', h)})/${d}${b < 0 ? '' : '+'}${b} = ${(x - h)}/${d}${b < 0 ? '' : '+'}${b}`; params = { x, h, d, b }; }
+    if (key === 'fraction') {
+      const h = draw.signed(1, 7), d = draw.int(2, 7), b = draw.signed(1, 6);
+      // One number on the right, never the left side's pattern copied
+      // ((x-1)/5-1 = 3/5-1 reads off x - 1 = 3).
+      equation = `(${subCenter('x', h)})/${d}${b < 0 ? '' : '+'}${b} = ${lowestTerms(x - h + b * d, d)}`;
+      params = { x, h, d, b };
+    }
     if (key === 'multi_operation') {
       const outer = draw.int(2, 5), inner = draw.int(2, 4), h = draw.signed(1, 6), b = draw.signed(1, 7);
       let right = draw.int(1, 5);
@@ -204,13 +237,13 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
       // constructed equation becomes an identity instead of having one solution.
       if (right === outer * inner) right = right === 5 ? 1 : right + 1;
       const constant = outer * (inner * x - h) + b - right * x;
-      equation = `${add(`${outer}*(${add(`${inner}*x`, -h)})`, b)} = ${add(`${right}*x`, constant)}`;
+      equation = `${add(`${outer}*(${add(`${inner}*x`, -h)})`, b)} = ${add(times(right, 'x'), constant)}`;
       params = { x, outer, inner, h, b, right, constant };
     }
     if (key === 'distributed_both_sides') {
       const a = draw.int(3, 6), b = draw.int(1, a - 1), h = draw.signed(1, 5), k = draw.signed(1, 5), c = draw.signed(1, 6);
       const d = a * (x + h) + c - b * (x + k);
-      equation = `${add(`${a}*(x${h < 0 ? '' : '+'}${h})`, c)} = ${add(`${b}*(x${k < 0 ? '' : '+'}${k})`, d)}`;
+      equation = `${add(`${a}*(x${h < 0 ? '' : '+'}${h})`, c)} = ${add(times(b, `(x${k < 0 ? '' : '+'}${k})`), d)}`;
       params = { x, a, b, h, k, c, d };
     }
     if (key === 'fraction_both_sides') {
@@ -243,7 +276,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
       params = { x, a, b, op };
     }
     if (key === 'negative_flip') { const a = -draw.int(2, 7), b = draw.signed(1, 9); equation = `${add(`${a}*x`, b)} ${op} ${a * x + b}`; expectedFinalRelation = relation('x', reverseInequality(op), x); params = { x, a, b, op }; }
-    if (key === 'both_sides') { const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(1, 8), d = (a - b) * x + c; equation = `${add(`${a}*x`, c)} ${op} ${add(`${b}*x`, d)}`; expectedFinalRelation = relation('x', op, x); params = { x, a, b, c, d, op }; }
+    if (key === 'both_sides') { const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(1, 8), d = (a - b) * x + c; equation = `${add(`${a}*x`, c)} ${op} ${add(times(b, 'x'), d)}`; expectedFinalRelation = relation('x', op, x); params = { x, a, b, c, d, op }; }
     if (key === 'compound') { const low = x - draw.int(2, 7), high = x + draw.int(2, 7), a = draw.int(2, 5), b = draw.signed(1, 6); equation = `${a * low + b} < ${add(`${a}*x`, b)} <= ${a * high + b}`; expectedFinalRelation = `${low} < x <= ${high}`; params = { x, low, high, a, b }; }
     if (key === 'fraction_negative') {
       const d = draw.int(2, 6), rhs = draw.signed(2, 8), c = x + d * rhs;
@@ -267,7 +300,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
     if (structure.challengeFamily === 'absoluteValueEquation') {
       if (key === 'no_solution') {
         const outside = draw.int(1, 4), shift = draw.int(1, 5), target = draw.int(1, 8);
-        equation = `${outside}*|${subCenter('x', center)}|+${shift} = -${target}`;
+        equation = `${times(outside, `|${subCenter('x', center)}|`)}+${shift} = -${target}`;
         expectedFinalRelation = 'no solution';
         params = { ...params, outside, shift, target };
       }
@@ -275,7 +308,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
         const effectiveRadius = ['inside_coefficient', 'negative_inside'].includes(key) ? inner * radius : radius;
         if (key === 'outside_coefficient') { const outside = draw.int(2, 5); equation = `${outside}*${absolute} = ${outside * radius}`; params = { ...params, outside }; }
         else if (key === 'isolate_first') { const outside = draw.int(2, 5), shift = draw.signed(1, 6); equation = `${add(`${outside}*${absolute}`, shift)} = ${outside * radius + shift}`; params = { ...params, outside, shift }; }
-        else if (key === 'fraction') equation = `|(${subCenter('x', center)})/${inner}| = ${radius}/${inner}`;
+        else if (key === 'fraction') equation = `|(${subCenter('x', center)})/${inner}| = ${lowestTerms(radius, inner)}`;
         else equation = `${absolute} = ${effectiveRadius}`;
         expectedFinalRelation = `x = ${endpoints[0]} OR x = ${endpoints[1]}`;
       }
@@ -368,8 +401,20 @@ export const generateDistinctSolverRaceQuestion = ({ structure, seedKey, usedKey
     tried.push(candidate);
   }
   const family = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === structure.challengeFamily && entry.id !== structure.id);
-  for (const alternative of nearestBandFirst(family, structure)) {
-    for (let attempt = 0; attempt <= 3; attempt += 1) {
+  // Within a band, the structure of the round before (and after, on a swap)
+  // goes last, so a fallback does not deal the same kind of equation twice in
+  // a row; the nearest band still comes first.
+  const neighbourStructures = new Set([previous].flat().filter(Boolean).map((question) => question.familyId));
+  const alternatives = nearestBandFirst(family, structure)
+    .map((entry, order) => ({ entry, order, distance: bandDistance(entry, structure), last: neighbourStructures.has(entry.id) ? 1 : 0 }))
+    .sort((a, b) => a.distance - b.distance || a.last - b.last || a.order - b.order)
+    .map(({ entry }) => entry);
+  for (const alternative of alternatives) {
+    // A structure of the same band is re-drawn as often as the planned one
+    // (its answers run out in a long race before its equations do); another
+    // band, as before, a few times.
+    const attempts = bandDistance(alternative, structure) === 0 ? DISTINCT_RESEEDS : 3;
+    for (let attempt = 0; attempt <= attempts; attempt += 1) {
       const candidate = generateSolverRaceQuestion(alternative, `${seedKey}|alternative-${alternative.id}-${attempt}`);
       if (isNew(candidate)) return candidate;
       tried.push(candidate);
@@ -388,6 +433,21 @@ const compressedSequence = (pool, count) => Array.from({ length: count }, (_, in
   return pool[Math.round(index * (pool.length - 1) / (count - 1))];
 });
 
+/*
+ * NEVER THE SAME KIND OF EQUATION TWICE IN A ROW (SOLVER-RACE-VARIETY, part 1).
+ * Every student in a room still gets the same equation each round; what
+ * changes is the order of the structures. A band the teacher chose is dealt in
+ * turn, from a seeded starting point, so a structure never follows itself
+ * while the band has another (the band is never left: borrowing from a
+ * neighbouring band is the owner's question L7). A band with one structure
+ * (linear inequalities, Challenge) still deals that one.
+ */
+const bandRotation = (pool, count, seed) => {
+  const start = pool.length ? hash(`${seed}|rotation`) % pool.length : 0;
+  return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
+};
+
+
 export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 'ramp', seed = '' } = {}) => {
   const families = solverRaceFamilyPlan(roundCount, focus);
   const selectedDifficulty = canonicalSolverRaceDifficulty(difficulty);
@@ -400,12 +460,19 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 
     const ordered = selectedDifficulty === 'ramp'
       ? familyCatalog
       : familyCatalog.filter((entry) => entry.difficultyBand === selectedDifficulty);
-    const sequence = families.length === ordered.length
-      ? ordered
-      : compressedSequence(ordered, families.length);
+    const sequence = selectedDifficulty === 'ramp'
+      ? (families.length === ordered.length ? ordered : compressedSequence(ordered, families.length))
+      : bandRotation(ordered, families.length, seed);
     const usedKeys = new Set();
     let previous = null;
-    return sequence.map((entry, roundIndex) => {
+    return sequence.map((planned, roundIndex) => {
+      // Never the round before's structure while the band has another: the
+      // ramp repeats a structure once the race is longer than the family (20
+      // rounds, 8 structures), and a distinct draw can move a round to another
+      // structure. Another of the SAME band is dealt instead, never a
+      // neighbouring band's.
+      const peers = familyCatalog.filter((candidate) => candidate.difficultyBand === planned.difficultyBand && candidate.id !== previous?.familyId);
+      const entry = planned.id === previous?.familyId && peers.length ? peers[hash(`${seed}|after-move|${roundIndex}`) % peers.length] : planned;
       const question = generateDistinctSolverRaceQuestion({ structure: entry, seedKey: `${seed}|${entry.id}|${roundIndex}`, usedKeys, previous });
       solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
       previous = question;
@@ -425,7 +492,10 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 
     const pool = exact.length ? exact : familyPool.filter((entry) => bandDistance(entry, planned) === nearest);
     const occurrence = used.get(family) || 0;
     used.set(family, occurrence + 1);
-    const selected = pool[(hash(`${seed}|${family}|${roundIndex}`) + occurrence) % pool.length];
+    let index = (hash(`${seed}|${family}|${roundIndex}`) + occurrence) % pool.length;
+    // Never the round before's structure while the band has another.
+    if (pool.length > 1 && pool[index].id === previous?.familyId) index = (index + 1) % pool.length;
+    const selected = pool[index];
     const question = generateDistinctSolverRaceQuestion({ structure: selected, seedKey: `${seed}|${selected.id}|${roundIndex}`, usedKeys, previous });
     solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
     previous = question;

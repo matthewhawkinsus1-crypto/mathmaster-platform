@@ -103,9 +103,10 @@ const linearEquation = (key, p) => {
       return done([start(`${term(p.a)} = ${num(p.a * X)}`), ...isolateLinear({ a: p.a, k: 0, right: p.a * X })], `${num(p.a)}(${num(X)}) = ${num(p.a * X)}`);
     case 'divide':
       return done([
-        start(`\\frac{x}{${p.d}} = \\frac{${num(X)}}{${p.d}}`),
+        // The right side as the round deals it: in lowest terms (SOLVER-RACE-VARIETY).
+        start(`\\frac{x}{${p.d}} = ${frac(X, p.d)}`),
         `Multiply both sides by $${p.d}$: $x = ${num(X)}$.`,
-      ], `\\frac{${num(X)}}{${p.d}} = \\frac{${num(X)}}{${p.d}}`);
+      ], `\\frac{${num(X)}}{${p.d}} = ${frac(X, p.d)}`);
     case 'two_step':
     case 'negative_coefficient': {
       const right = p.a * X + p.b;
@@ -135,7 +136,8 @@ const linearEquation = (key, p) => {
     case 'fraction': {
       const { h, d, b } = p;
       return done([
-        start(`\\frac{${shifted('x', h)}}{${d}}${plus(b)} = \\frac{${num(X - h)}}{${d}}${plus(b)}`),
+        // The right side as the round deals it: one number, in lowest terms.
+        start(`\\frac{${shifted('x', h)}}{${d}}${plus(b)} = ${frac(X - h + b * d, d)}`),
         `${removeConstant(b)}: $\\frac{${shifted('x', h)}}{${d}} = \\frac{${num(X - h)}}{${d}}$.`,
         `Multiply both sides by $${d}$: $${shifted('x', h)} = ${num(X - h)}$.`,
         `${removeConstant(-h)}: $x = ${num(X)}$.`,
@@ -277,7 +279,7 @@ const absoluteValueEquation = (key, p) => {
     }
     case 'fraction':
       return done([
-        start(`\\left|\\frac{${shifted('x', c)}}{${k}}\\right| = \\frac{${num(r)}}{${k}}`),
+        start(`\\left|\\frac{${shifted('x', c)}}{${k}}\\right| = ${frac(r, k)}`),
         `Split into two equations: $\\frac{${shifted('x', c)}}{${k}} = \\frac{${num(r)}}{${k}}$ or $\\frac{${shifted('x', c)}}{${k}} = -\\frac{${num(r)}}{${k}}$.`,
         `Multiply each by $${k}$: $${shifted('x', c)} = ${num(r)}$ or $${shifted('x', c)} = ${num(-r)}$.`,
         `${removeConstant(-c, 'both sides of each')}: ${pairOf(high, low)}.`,
