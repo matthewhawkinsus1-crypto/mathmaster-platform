@@ -3,9 +3,11 @@
 //
 // The rule is unit tested in tests/platform/studentGoals.test.mjs and the callables' gates in
 // tests/platform/studentGoalsCallables.test.mjs. This suite holds what the records do:
-//   * a goal is written with its district from its first write (the real stamp, stamping on), and its words,
-//     where allowed, in a record of their own whose expireAt is a date equal to the goal's end;
-//   * one running goal per class: a second is refused and nothing is written;
+//   * a goal is written with the district of the CALLER's sign-in from its first write (the real stamp, stamping on,
+//     request-district off, in a world of two districts: the audit's defect A), and its words, where allowed, in a
+//     record of their own whose expireAt is a date equal to the goal's end;
+//   * one running goal per class: a second is refused and nothing is written, however many goals the student has had
+//     (70 ended and 1 running: the audit's defect C);
 //   * a goal whose end has passed is settled by the next read (its verdict from the history at its end) and its
 //     words deleted in the same transaction, and it is settled the same whatever day it is read;
 //   * setting a new goal settles an ended one in the same transaction;
@@ -30,24 +32,23 @@ const tenancy = await import(path.join(repo, 'functions/shared/districtTenancy.m
 const { resolveDistrictProfile } = await import(path.join(repo, 'functions/shared/districtProfile.mjs'));
 const { MASTERY_STATUS_CODE } = await import(path.join(repo, 'functions/shared/masteryHistory.mjs'));
 
-const DISTRICT = resolveDistrictProfile().id;
+const fs = await import('node:fs');
+const CURRENT = resolveDistrictProfile().id;
+// A second district (the made-up profile the district tests use), stood in for every call: a goal of one of its
+// students must carry ITS district, never the current one the platform falls back to.
+const OTHER_PROFILE = JSON.parse(fs.readFileSync(path.join(repo, 'tests/platform/fixtures/madeUpDistrictProfile.json'), 'utf8'));
+const DISTRICT = OTHER_PROFILE.id;
+const { id: _ignored, ...OTHER_OVERRIDES } = OTHER_PROFILE;
+const twoDistricts = async (run) => {
+  const restoreProfiles = tenancy.standInDistrictProfilesForTest({ [DISTRICT]: OTHER_OVERRIDES });
+  const restoreTenancy = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true, requestDistrictFromAccount: false });
+  try { return await run(); } finally { restoreTenancy(); restoreProfiles(); }
+};
+const studentAuth = (district = DISTRICT) => ({ uid: 'sg-student', token: { role: 'student', studentId: 'sg', [tenancy.DISTRICT_FIELD]: district } });
 const DAY = 86_400_000;
 const NOW = Date.parse('2027-01-12T15:00:00.000Z');
 let counter = 0;
 
-/** The real stamp with stamping on, as the callable gets it for a sign-in labelled with the district. */
-const stampOn = () => {
-  const restore = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
-  try {
-    return tenancy.districtStamper({ uid: 'student', token: { role: 'student', [tenancy.DISTRICT_FIELD]: DISTRICT } });
-  } finally {
-    restore();
-  }
-};
-const stampWith = (stamp) => (place, record) => {
-  const restore = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
-  try { return stamp(place, record); } finally { restore(); }
-};
 
 /** A student with a Developing 8.5I (and a Secure 8.8C a DOK-3 success makes Mastered reachable on) and recent work. */
 const seedStudent = async ({ events = 4, oldEvents = 0 } = {}) => {
@@ -73,23 +74,29 @@ const setHistory = (studentId, weeks) => db.collection('studentMasteryHistory').
 });
 
 const GOAL = { standard: '8.5I', kind: 'skill', target: 'oneLevel', plan: { when: 'getOneWrong', will: 'workedExampleBeforeNext' } };
-const set = (studentId, data, { now = NOW, ownWordsAllowed = false, stamp = stampWith(stampOn()) } = {}) => store.setGoal(db, {
-  studentId, classId: 'sg-class', teacherEmails: ['sg.teacher@example.test'], data, ownWordsAllowed, stamp, now, Timestamp,
-});
+const set = (studentId, data, { now = NOW, ownWordsAllowed = false, auth = studentAuth() } = {}) => twoDistricts(() => store.setGoal(db, {
+  auth, studentId, classId: 'sg-class', teacherEmails: ['sg.teacher@example.test'], data, ownWordsAllowed, now, Timestamp,
+}));
+const goalsAt = (studentId, now) => store.goalsFor(db, { studentId, classId: 'sg-class', now });
 const goalsOf = async (studentId) => (await db.collection('studentGoals').where('studentId', '==', studentId).get()).docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 const wordsOf = async (goalId) => db.collection('studentGoalWords').doc(goalId).get();
 
-test('a goal is written with its district from its first write; its words, where allowed, in their own record expiring at its end', async () => {
+test('a goal is written with the caller\'s district from its first write (a second district, request-district off); its words too, expiring at its end', async () => {
+  assert.notEqual(DISTRICT, CURRENT, 'two districts');
   const studentId = await seedStudent();
   const goal = await set(studentId, { ...GOAL, ownWords: 'I want to stop guessing b.' }, { ownWordsAllowed: true });
   const [stored] = await goalsOf(studentId);
   assert.equal(stored.id, goal.id);
   assert.equal(stored[tenancy.DISTRICT_FIELD], DISTRICT, 'stamped at the first write');
-  assert.deepEqual([stored.standard, stored.status, stored.hasOwnWords, stored.start.status, stored.endsAt], ['8.5I', 'active', true, 'Developing', NOW + 21 * DAY]);
+  assert.deepEqual([stored.standard, stored.status, stored.hasOwnWords, stored.start.status], ['8.5I', 'active', true, 'Developing']);
+  assert.equal(stored.endsAt, goal.endsAt);
+  assert.ok(stored.endsAt - NOW >= 21 * DAY && stored.endsAt - NOW < 28 * DAY, 'it ends where a week starts, 21 to 27 days on');
   assert.equal(JSON.stringify(stored).includes('guessing'), false, 'the words are never on the goal');
   const words = await wordsOf(goal.id);
   assert.equal(words.data().text, 'I want to stop guessing b.');
-  assert.equal(words.data()[tenancy.DISTRICT_FIELD], DISTRICT, 'the words are stamped too');
+  assert.equal(words.data()[tenancy.DISTRICT_FIELD], DISTRICT, 'the words are stamped with the caller\'s district too');
+  // With no sign-in the store refuses: it never falls back to a district it was not given.
+  await assert.rejects(set(studentId, GOAL, { auth: null }), (error) => error.code === 'failed-precondition');
   assert.ok(words.data().expireAt instanceof Timestamp, 'the time-to-live field is a date');
   assert.equal(words.data().expireAt.toMillis(), stored.endsAt, 'and it is the goal\'s end');
   assert.equal(goal.ownWords, 'I want to stop guessing b.');
@@ -115,21 +122,22 @@ test('an ended goal is settled by the next read, its words deleted in the same t
     const studentId = await seedStudent();
     // eslint-disable-next-line no-await-in-loop
     const goal = await set(studentId, { ...GOAL, ownWords: 'mine' }, { ownWordsAllowed: true });
-    // The week of the end reads Secure; a later week (after the end) reads Needs Attention and must not count.
+    // The goal's last whole week reads Secure; the week its end starts (after the end) reads Needs Attention and must
+    // not count.
     // eslint-disable-next-line no-await-in-loop
-    await setHistory(studentId, { '2027-01-25': 'Secure', '2027-02-15': 'Needs Attention' });
+    await setHistory(studentId, { '2027-02-01': 'Secure', '2027-02-08': 'Needs Attention' });
     // eslint-disable-next-line no-await-in-loop
-    const before = await store.goalsFor(db, { studentId, classId: 'sg-class', now: NOW + DAY });
+    const before = await goalsAt(studentId, NOW + DAY);
     assert.equal(before.active?.id, goal.id, 'running before its end');
     assert.equal(before.active.ownWords, 'mine');
     assert.deepEqual(before.active.week, { tries: 2, right: 2, onOwn: 2, withHelp: 0 }, 'this week\'s tries on its skill');
     // eslint-disable-next-line no-await-in-loop
-    const after = await store.goalsFor(db, { studentId, classId: 'sg-class', now: NOW + (21 + readAfter) * DAY });
+    const after = await goalsAt(studentId, goal.endsAt + readAfter * DAY);
     assert.equal(after.active, null);
     verdicts.push(after.past.map((entry) => [entry.id === goal.id, entry.status]));
     // eslint-disable-next-line no-await-in-loop
     const [stored] = await goalsOf(studentId);
-    assert.deepEqual([stored.status, stored.verdictWeek], ['reached', '2027-01-25']);
+    assert.deepEqual([stored.status, stored.verdictWeek], ['reached', '2027-02-01']);
     // eslint-disable-next-line no-await-in-loop
     assert.equal((await wordsOf(goal.id)).exists, false, 'the words went with the settling');
   }
@@ -139,7 +147,7 @@ test('an ended goal is settled by the next read, its words deleted in the same t
 test('setting a new goal after one has ended settles the old one in the same transaction', async () => {
   const studentId = await seedStudent();
   const first = await set(studentId, { ...GOAL, ownWords: 'old words' }, { ownWordsAllowed: true });
-  const second = await set(studentId, { ...GOAL, standard: '8.8C' }, { now: NOW + 22 * DAY });
+  const second = await set(studentId, { ...GOAL, standard: '8.8C' }, { now: first.endsAt + DAY });
   const stored = Object.fromEntries((await goalsOf(studentId)).map((goal) => [goal.id, goal.status]));
   assert.deepEqual(stored, { [first.id]: 'notYet', [second.id]: 'active' }, 'no history week: not yet');
   assert.equal((await wordsOf(first.id)).exists, false);
@@ -159,4 +167,28 @@ test('the reads are bounded: at most 200 evidence events, from the last six week
   assert.ok(facts.facts.every((fact) => fact.occurredAt >= NOW - 42 * DAY));
   const suggestions = await store.suggestGoals(db, { studentId, classId: 'sg-class', now: NOW });
   assert.deepEqual(suggestions.skills.map((skill) => skill.standard).sort(), ['8.5I', '8.8C']);
+});
+
+test('70 ended goals and one running: the running goal is found, a second is refused, and it is settled when it ends', async () => {
+  const studentId = await seedStudent();
+  const batch = db.batch();
+  // Ids that sort BEFORE the running goal's, as many as a limit by id would have read first.
+  for (let n = 0; n < 70; n += 1) {
+    batch.set(db.collection('studentGoals').doc(`aa-ended-${String(n).padStart(3, '0')}`), {
+      studentId, classId: 'sg-class', standard: '8.5I', status: n % 2 ? 'reached' : 'notYet', startsAt: NOW - (200 - n) * DAY,
+      endsAt: NOW - (180 - n) * DAY, start: { status: 'Developing' }, target: 'oneLevel', hasOwnWords: false, [tenancy.DISTRICT_FIELD]: DISTRICT,
+    });
+  }
+  await batch.commit();
+  const running = await set(studentId, { ...GOAL, ownWords: 'running words' }, { ownWordsAllowed: true });
+  await assert.rejects(set(studentId, { ...GOAL, standard: '8.8C' }, { now: NOW + DAY }), (error) => error.code === 'failed-precondition');
+  assert.equal((await goalsOf(studentId)).filter((goal) => goal.status === 'active').length, 1, 'never two running goals');
+  const during = await goalsAt(studentId, NOW + DAY);
+  assert.equal(during.active?.id, running.id);
+  assert.equal(during.past.length, 20, 'the newest 20 ended goals');
+  assert.ok(during.past.every((goal, i, all) => i === 0 || all[i - 1].startsAt >= goal.startsAt), 'newest first');
+  const after = await goalsAt(studentId, running.endsAt + DAY);
+  assert.equal(after.active, null);
+  assert.equal(after.past[0].id, running.id, 'settled, and listed first');
+  assert.equal((await wordsOf(running.id)).exists, false, 'its words went with the settling');
 });

@@ -18,6 +18,7 @@
  */
 
 const mathPath = require("./mathPath");
+const { districtStampFor } = require("./districtStamp");
 
 let modules = null;
 const load = async () => {
@@ -33,38 +34,60 @@ const load = async () => {
 };
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-// A student has a few goals a year; this bounds the one query that lists them.
-const OWN_GOALS_LIMIT = 60;
+// A student has at most one running goal per class; this bounds the read of their running goals.
+const RUNNING_GOALS_LIMIT = 10;
 
-/** One student's mastery profile, mastery history and recent evidence, as the goals read them. */
-async function readGoalFacts(db, studentId, { now }) {
-  const { goals, scoring, history: masteryHistory } = await load();
-  const since = now - goals.GOAL_RULES.recentWeeks * WEEK;
-  const [profileSnapshot, historySnapshot, eventsSnapshot] = await Promise.all([
-    db.collection("studentMasteryProfiles").doc(studentId).get(),
-    db.collection(masteryHistory.MASTERY_HISTORY_COLLECTION).doc(studentId).get(),
-    db.collection("grades").doc(studentId).collection("evidenceEvents")
-      .where("occurredAt", ">=", since).orderBy("occurredAt", "desc").limit(goals.GOAL_RULES.recentEventLimit).get(),
-  ]);
-  const facts = eventsSnapshot.docs.map((snapshot) => {
-    const event = snapshot.data() || {};
-    const { codes } = scoring.masteryEventFacts(event, mathPath, { eventId: snapshot.id });
+/** A student's evidence events since `since`, newest first, at most `limit`, as the goals read them. */
+async function readGoalEvents(db, studentId, { since, limit }) {
+  const { goals, scoring } = await load();
+  const snapshot = await db.collection("grades").doc(studentId).collection("evidenceEvents")
+    .where("occurredAt", ">=", since).orderBy("occurredAt", "desc").limit(limit).get();
+  return snapshot.docs.map((entry) => {
+    const event = entry.data() || {};
+    const { codes } = scoring.masteryEventFacts(event, mathPath, { eventId: entry.id });
     return goals.goalEventFacts({ codes, event });
   });
-  return {
-    profiles: (profileSnapshot.exists && profileSnapshot.data()?.profiles) || {},
-    history: historySnapshot.exists ? historySnapshot.data() : null,
-    facts,
-  };
 }
 
-/** The student's own goals, newest first: [{ id, ref, goal }]. */
-async function ownGoals(db, studentId, transaction = null) {
+const readProfiles = async (db, studentId) => {
+  const snapshot = await db.collection("studentMasteryProfiles").doc(studentId).get();
+  return (snapshot.exists && snapshot.data()?.profiles) || {};
+};
+const readHistory = async (db, studentId) => {
+  const { history: masteryHistory } = await load();
+  const snapshot = await db.collection(masteryHistory.MASTERY_HISTORY_COLLECTION).doc(studentId).get();
+  return snapshot.exists ? snapshot.data() : null;
+};
+
+/** One student's mastery profile, mastery history and recent evidence, as the suggestions and a new goal read them. */
+async function readGoalFacts(db, studentId, { now }) {
   const { goals } = await load();
-  const query = db.collection(goals.STUDENT_GOALS_COLLECTION).where("studentId", "==", studentId).limit(OWN_GOALS_LIMIT);
+  const [profiles, history, facts] = await Promise.all([
+    readProfiles(db, studentId),
+    readHistory(db, studentId),
+    readGoalEvents(db, studentId, { since: now - goals.GOAL_RULES.recentWeeks * WEEK, limit: goals.GOAL_RULES.recentEventLimit }),
+  ]);
+  return { profiles, history, facts };
+}
+
+/**
+ * The student's RUNNING goals (status active), by equalities only: never lost behind other goals however many there
+ * are (the audit's defect C). [{ id, ref, goal }]
+ */
+async function runningGoals(db, studentId, transaction = null) {
+  const { goals } = await load();
+  const query = db.collection(goals.STUDENT_GOALS_COLLECTION)
+    .where("studentId", "==", studentId).where("status", "==", goals.GOAL_STATUS.ACTIVE).limit(RUNNING_GOALS_LIMIT);
   const snapshot = transaction ? await transaction.get(query) : await query.get();
-  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }))
-    .sort((a, b) => (Number(b.goal.startsAt) - Number(a.goal.startsAt)) || a.id.localeCompare(b.id));
+  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }));
+}
+
+/** The student's newest goals, newest first, at most `limit` (firestore.indexes.json: studentId, startsAt desc). */
+async function newestGoals(db, studentId, limit) {
+  const { goals } = await load();
+  const snapshot = await db.collection(goals.STUDENT_GOALS_COLLECTION)
+    .where("studentId", "==", studentId).orderBy("startsAt", "desc").limit(limit).get();
+  return snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, goal: doc.data() || {} }));
 }
 
 /**
@@ -86,18 +109,21 @@ function settleEnded(transaction, list, { history, now, goals, db }) {
 async function suggestGoals(db, { studentId, classId, now }) {
   const { goals } = await load();
   const { profiles, facts } = await readGoalFacts(db, studentId, { now });
-  const list = await ownGoals(db, studentId);
+  const list = await runningGoals(db, studentId);
   const running = list.some(({ goal }) => goal.classId === (classId || null) && !goals.goalHasEnded(goal, now));
   return { ...goals.suggestGoals({ profiles, facts }), hasActiveGoal: running };
 }
 
 /**
  * Set a goal. One running goal per class: a goal still running refuses; one whose end has passed is
- * settled in the same transaction. The goal and its words are stamped by `stamp` at their first write.
- * Throws { code, message } (code 'invalid-argument' or 'failed-precondition') for the caller to refuse with.
+ * settled in the same transaction. The goal and its words are stamped at their first write with the district of
+ * the CALLER's sign-in (`auth`: the audit's defect A; without it the stamp would fall back to the platform's current
+ * district). Throws { code, message } (code 'invalid-argument' or 'failed-precondition') for the caller to refuse with.
  */
-async function setGoal(db, { studentId, classId, teacherEmails, data, ownWordsAllowed, stamp, now, Timestamp }) {
+async function setGoal(db, { auth, studentId, classId, teacherEmails, data, ownWordsAllowed, now, Timestamp }) {
   const { goals } = await load();
+  if (!auth?.token) throw Object.assign(new Error("A goal is stamped with its student's own district: the sign-in is needed."), { code: "failed-precondition" });
+  const stamp = await districtStampFor(auth);
   const validated = goals.validateGoalInput(data, { ownWordsAllowed });
   if (!validated.ok) throw Object.assign(new Error(validated.message), { code: "invalid-argument" });
   const { choice } = validated;
@@ -109,7 +135,7 @@ async function setGoal(db, { studentId, classId, teacherEmails, data, ownWordsAl
   const wordsRef = db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION).doc(goalRef.id);
   const record = goals.buildGoalRecord({ studentId, classId, choice, profiles, now, teacherEmails });
   await db.runTransaction(async (transaction) => {
-    const list = settleEnded(transaction, await ownGoals(db, studentId, transaction), { history, now, goals, db });
+    const list = settleEnded(transaction, await runningGoals(db, studentId, transaction), { history, now, goals, db });
     const running = list.find(({ goal }) => goal.classId === record.classId && !goals.goalHasEnded(goal, now));
     if (running) {
       throw Object.assign(new Error(`You already have a goal in this class until ${new Date(Number(running.goal.endsAt)).toISOString().slice(0, 10)}.`), { code: "failed-precondition" });
@@ -124,18 +150,27 @@ async function setGoal(db, { studentId, classId, teacherEmails, data, ownWordsAl
 }
 
 /**
- * The student's goals: the running one in this class with its progress read now (the skill's level by the
- * one rule, and this week's tries on it), and the ended ones with their verdicts, settling any whose end
- * has passed (its verdict written and its words deleted, in one transaction).
+ * The student's goals: the running one in this class with its progress read now (the skill's level by the one rule,
+ * and this week's tries on it), and the ended ones with their verdicts. Reads only what is needed (the audit's item
+ * 4): the running goals; the profile and this week's evidence only when a goal is running in this class; the history
+ * and a transaction only when a running goal's end has passed (it is settled: its verdict written and its words
+ * deleted); and the newest past goals.
  */
 async function goalsFor(db, { studentId, classId, now }) {
   const { goals } = await load();
-  const { profiles, facts, history } = await readGoalFacts(db, studentId, { now });
-  const list = await db.runTransaction(async (transaction) => settleEnded(transaction, await ownGoals(db, studentId, transaction), { history, now, goals, db }));
-  const weekStart = now - (((new Date(now).getUTCDay() + 6) % 7) * 24 * 60 * 60 * 1000) - (now % (24 * 60 * 60 * 1000));
-  const runningEntry = list.find(({ goal }) => goal.classId === (classId || null) && !goals.goalHasEnded(goal, now)) || null;
+  const running = await runningGoals(db, studentId);
+  if (running.some(({ goal }) => goals.goalHasEnded(goal, now))) {
+    const history = await readHistory(db, studentId);
+    await db.runTransaction(async (transaction) => settleEnded(transaction, await runningGoals(db, studentId, transaction), { history, now, goals, db }));
+  }
+  const runningEntry = running.find(({ goal }) => goal.classId === (classId || null) && !goals.goalHasEnded(goal, now)) || null;
   let active = null;
   if (runningEntry) {
+    const weekStart = goals.weekStartInstant(goals.currentWeekKey(now));
+    const [profiles, facts] = await Promise.all([
+      readProfiles(db, studentId),
+      readGoalEvents(db, studentId, { since: weekStart, limit: goals.GOAL_RULES.weekEventLimit }),
+    ]);
     let ownWords = null;
     if (runningEntry.goal.hasOwnWords) {
       const words = await db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION).doc(runningEntry.id).get();
@@ -149,10 +184,13 @@ async function goalsFor(db, { studentId, classId, now }) {
       ownWords,
     });
   }
-  const past = list.filter((entry) => entry !== runningEntry && entry.goal.status !== goals.GOAL_STATUS.ACTIVE)
+  // Read after any settling, so a goal settled just now is listed with its verdict.
+  const past = (await newestGoals(db, studentId, goals.GOAL_RULES.pastGoalsLimit + RUNNING_GOALS_LIMIT))
+    .filter((entry) => entry.goal.status !== goals.GOAL_STATUS.ACTIVE)
     .slice(0, goals.GOAL_RULES.pastGoalsLimit)
     .map(({ id, goal }) => goals.publicGoal({ id, goal }));
   return { active, past };
 }
+
 
 module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor };

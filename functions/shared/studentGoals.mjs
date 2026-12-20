@@ -16,17 +16,27 @@
 
 import { MASTERY_RULE, MASTERY_STATUS, classifyMasteryStatus, masteryFactsFromProfile, masteryStatusRank } from './masteryRule.mjs';
 import { masteryStatusFromCode } from './masteryHistory.mjs';
+import { shiftWeekKey, weekKeyFor } from './weeklyPathGrade.mjs';
 
 export const STUDENT_GOALS_COLLECTION = 'studentGoals';
 export const STUDENT_GOAL_CHECK_INS_COLLECTION = 'studentGoalCheckIns';
 export const STUDENT_GOAL_WORDS_COLLECTION = 'studentGoalWords';
 export const STUDENT_GOAL_SCHEMA_VERSION = 1;
 
+/**
+ * Whether a goal may be SET. False until combineStudentAccounts and resetPreproductionTestData handle the three goal
+ * collections (slice S1b): a merge would otherwise leave goals and words under the retired id, which no later deletion
+ * reaches, and a pre-production reset would not clear them. tests/platform/studentGoalsMergeReset.test.mjs holds this
+ * equal to whether both do, so it can be true only once they do, and must be true once they do.
+ */
+export const GOAL_WRITES_UNLOCKED = false;
+
 const DAY = 24 * 60 * 60 * 1000;
 
 /** The bounds every read keeps to (the design, 5.4) and the cycle. */
 export const GOAL_RULES = Object.freeze({
-  // A cycle with no unit set (G3: the teacher's unit when set, otherwise 21 days).
+  // A cycle with no unit set (G3: the teacher's unit when set, otherwise 21 days), rounded UP to the start of a week
+  // (goalEndsAt): the mastery history keeps one entry per week, so a goal ends where a week does.
   cycleDays: 21,
   // How many close skills are offered, besides "a skill I keep missing".
   suggestionCount: 3,
@@ -41,6 +51,8 @@ export const GOAL_RULES = Object.freeze({
   ownWordsMaxLength: 140,
   // How many ended goals a student is shown.
   pastGoalsLimit: 20,
+  // This week's evidence on a running goal: at most this many events.
+  weekEventLimit: 100,
 });
 
 export const GOAL_KIND = Object.freeze({ SKILL: 'skill', KEEP_MISSING: 'keepMissing' });
@@ -124,6 +136,9 @@ export const suggestGoals = ({ profiles = {}, facts = [] } = {}) => {
 
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/g;
+// Unicode format characters: the bidirectional overrides and isolates (U+202A–202E, U+2066–2069), zero-width spaces
+// and joiners, the byte-order mark. Invisible, and able to make words read differently from what they hold.
+const FORMAT = /\p{Cf}/gu;
 const STANDARD = /^[A-Za-z0-9.()_-]{1,24}$/;
 
 /**
@@ -139,7 +154,7 @@ export const validateGoalInput = (data = {}, { ownWordsAllowed = false } = {}) =
   if (!PLAN_WHEN.includes(data.plan?.when) || !PLAN_WILL.includes(data.plan?.will)) return refuse('Choose your plan.');
   const rawWords = data.ownWords == null ? '' : data.ownWords;
   if (typeof rawWords !== 'string') return refuse('Your own words must be text.');
-  const ownWords = rawWords.replace(CONTROL, ' ').trim();
+  const ownWords = rawWords.replace(FORMAT, '').replace(CONTROL, ' ').trim();
   if (ownWords && !ownWordsAllowed) return refuse('Your school has not turned on writing your own words.');
   if (ownWords.length > GOAL_RULES.ownWordsMaxLength) return refuse(`Keep your own words to ${GOAL_RULES.ownWordsMaxLength} letters.`);
   return { ok: true, choice: { standard, kind: data.kind, target: data.target, plan: { when: data.plan.when, will: data.plan.will }, ownWords } };
@@ -162,6 +177,37 @@ export const goalChoiceProblem = ({ choice, profiles = {}, facts = [] }) => {
   return null;
 };
 
+/**
+ * The first instant of a week (its Monday's midnight in the weeks' time zone, as weekKeyFor counts weeks): found from
+ * weekKeyFor itself, so it can never disagree with how the mastery history keys its weeks.
+ */
+export const weekStartInstant = (weekKey) => {
+  const utcMidnight = Date.parse(`${weekKey}T00:00:00Z`);
+  for (let hour = -14; hour <= 14; hour += 1) {
+    const at = utcMidnight + hour * 60 * 60 * 1000;
+    if (weekKeyFor(at) === weekKey) {
+      // The first minute of the hour that is in the week.
+      let first = at;
+      while (weekKeyFor(first - 60 * 1000) === weekKey) first -= 60 * 1000;
+      return first;
+    }
+  }
+  throw new Error(`No instant falls in the week ${weekKey}.`);
+};
+
+/**
+ * A goal's end: the first start of a week at or after `cycleDays` from its start (21 to 27 days). The mastery history
+ * keeps one entry per week, holding that week's last update, so a goal that ended mid-week would be judged by a week
+ * still changing; ending where a week starts, its verdict is read from the last whole week, which no later work moves.
+ * The student is told the day before (the Sunday) as the goal's last day.
+ */
+export const goalEndsAt = (startsAt) => {
+  const target = startsAt + GOAL_RULES.cycleDays * DAY;
+  const week = weekKeyFor(target);
+  const start = weekStartInstant(week);
+  return start >= target ? start : weekStartInstant(shiftWeekKey(week, 1));
+};
+
 /** The record of a new goal. Its own words, if any, are never on it (they are a record of their own). */
 export const buildGoalRecord = ({ studentId, classId, choice, profiles, now, teacherEmails = [] }) => {
   const entry = profiles[choice.standard];
@@ -178,7 +224,7 @@ export const buildGoalRecord = ({ studentId, classId, choice, profiles, now, tea
     hasOwnWords: Boolean(choice.ownWords),
     suggestedBy: 'student',
     startsAt: now,
-    endsAt: now + GOAL_RULES.cycleDays * DAY,
+    endsAt: goalEndsAt(now),
     status: GOAL_STATUS.ACTIVE,
     verdictWeek: null,
     createdAt: now,
@@ -201,20 +247,26 @@ export const buildGoalWordsRecord = ({ goalId, goal, text }) => ({
 
 export const goalHasEnded = (goal, now) => goal.status !== GOAL_STATUS.ACTIVE || now >= Number(goal.endsAt);
 
-/** The weekly history's latest week on or before a time: its key, or null when there is none. */
-export const historyWeekOnOrBefore = (history, at) => {
-  const day = new Date(Number(at)).toISOString().slice(0, 10);
-  const keys = Object.keys(history?.weeks || {}).filter((key) => key <= day).sort();
+/** The week an instant is in, as the mastery history keys it. */
+export const currentWeekKey = (now) => weekKeyFor(now);
+
+/** The last whole week of a goal: the week before the one its end starts. */
+export const goalLastWeek = (goal) => shiftWeekKey(weekKeyFor(Number(goal.endsAt)), -1);
+
+/** The weekly history's latest week on or before a week (a week with no work has no entry): its key, or null. */
+export const historyWeekThrough = (history, weekKey) => {
+  const keys = Object.keys(history?.weeks || {}).filter((key) => key <= weekKey).sort();
   return keys.length ? keys[keys.length - 1] : null;
 };
 
 /**
- * The verdict of an ended goal, from the mastery history's latest week on or before its end (the 17
- * December design's rule): REACHED at or past the target (one level above where it started, or
- * Mastered), MOVED_UP above where it started, NOT_YET otherwise, including with no week of work at all.
+ * The verdict of an ended goal, from the mastery history's latest week on or before the goal's LAST WHOLE WEEK (the
+ * week before its end starts; the audit's defect B): work after the end, in the week the end starts or later, never
+ * moves it, whatever day it is read. REACHED at or past the target (one level above where it started, or Mastered),
+ * MOVED_UP above where it started, NOT_YET otherwise, including with no week of work at all.
  */
 export const goalVerdict = ({ goal, history }) => {
-  const week = historyWeekOnOrBefore(history, goal.endsAt);
+  const week = historyWeekThrough(history, goalLastWeek(goal));
   const code = week ? history.weeks[week]?.skills?.[goal.standard]?.[1] : undefined;
   const endStatus = code === undefined ? MASTERY_STATUS.NOT_ENOUGH_EVIDENCE : masteryStatusFromCode(code);
   const start = Math.max(0, masteryStatusRank(goal.start?.status));

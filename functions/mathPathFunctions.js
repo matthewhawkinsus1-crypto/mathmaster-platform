@@ -1505,6 +1505,9 @@ async function goalContext(request) {
   const studentSnapshot = await db.collection("grades").doc(studentId).get();
   if (!studentSnapshot.exists) throw new HttpsError("not-found", "Your MathMaster student record is unavailable.");
   const student = studentSnapshot.data() || {};
+  // A deactivated account: its sessions are revoked, but a token issued before stays valid up to an hour and a callable
+  // does not ask the sign-in service again, so the roster row decides (as Class Rewards does).
+  if (student.status === "disabled") throw new HttpsError("permission-denied", "Your account is turned off. Ask your teacher.");
   const classRecord = await loadStudentClass(db, student);
   const tenancy = await import("./shared/districtTenancy.mjs");
   const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
@@ -1531,15 +1534,18 @@ exports.suggestMyGoals = onCall(withCallerDistrict("suggestMyGoals", async (requ
 /** Set the student's goal in their class: one running at a time; stamped with its district at its first write. */
 exports.setMyGoal = onCall(withCallerDistrict("setMyGoal", async (request) => {
   const { db, studentId, student, classRecord, ownWordsAllowed } = await goalContext(request);
-  const stamp = await districtStampFor();
+  // Not until merges and resets handle goal records (S1b): see GOAL_WRITES_UNLOCKED.
+  const { GOAL_WRITES_UNLOCKED } = await import("./shared/studentGoals.mjs");
+  if (!GOAL_WRITES_UNLOCKED) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
   try {
     const goal = await goalStore().setGoal(db, {
+      // The district of the caller's own sign-in stamps the goal (the audit's defect A).
+      auth: request.auth,
       studentId,
       classId: classRecord?.classId || null,
       teacherEmails: [classRecord?.teacherOfRecord, student.assignedTeacherEmail],
       data: request.data || {},
       ownWordsAllowed,
-      stamp,
       now: Date.now(),
       Timestamp,
     });

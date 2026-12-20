@@ -173,3 +173,21 @@ test('switch on, district known: the suggestions come from the student\'s own re
   assert.ok(Math.abs(NOW - sixWeeks - 42 * DAY) < 60 * 1000, 'the window is six weeks');
   assert.ok(reads.every((read) => read.includes(STUDENT) || read === 'classes/class-1'), `only the student's own records and their class: ${reads.join(', ')}`);
 });
+
+test('a deactivated student is refused by every goal callable, with nothing written, even with a token still valid', async () => {
+  // A deactivated account's sessions are revoked, but a token issued before stays valid up to an hour and a callable
+  // does not ask the sign-in service again: requireStudent reads only the token, so the roster row decides.
+  for (const name of NAMES) {
+    seed();
+    store.set(`grades/${STUDENT}`, { ...store.get(`grades/${STUDENT}`), status: 'disabled' });
+    const refused = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
+    assert.deepEqual([refused.error?.code, refused.error?.message, refused.writes], ['permission-denied', 'Your account is turned off. Ask your teacher.', 0], name);
+  }
+});
+
+test('setMyGoal is refused while merges and resets do not handle goal records (GOAL_WRITES_UNLOCKED), switch on and district known, with nothing written', async () => {
+  const { GOAL_WRITES_UNLOCKED } = await import('../../functions/shared/studentGoals.mjs');
+  assert.equal(GOAL_WRITES_UNLOCKED, false, 'locked until slice S1b');
+  const refused = await call('setMyGoal', student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
+  assert.deepEqual([refused.error?.code, refused.error?.message, refused.writes], ['failed-precondition', 'Goals are not available for your class yet.', 0]);
+});

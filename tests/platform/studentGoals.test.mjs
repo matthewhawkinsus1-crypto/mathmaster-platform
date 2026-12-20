@@ -10,11 +10,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  GOAL_RULES, GOAL_STATUS, GOAL_TARGET, PLAN_WILL, buildGoalRecord, buildGoalWordsRecord, goalChoiceProblem,
-  goalEventFacts, goalHasEnded, goalVerdict, goalWeekFacts, historyWeekOnOrBefore, publicGoal, suggestGoals, validateGoalInput,
+  GOAL_RULES, GOAL_STATUS, GOAL_TARGET, PLAN_WILL, buildGoalRecord, buildGoalWordsRecord, goalChoiceProblem, goalEndsAt,
+  goalEventFacts, goalHasEnded, goalLastWeek, goalVerdict, goalWeekFacts, historyWeekThrough, publicGoal, suggestGoals, validateGoalInput,
+  weekStartInstant,
 } from '../../functions/shared/studentGoals.mjs';
 import { MASTERY_STATUS } from '../../functions/shared/masteryRule.mjs';
-import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
+import { MASTERY_STATUS_CODE, buildMasteryHistoryDocument } from '../../functions/shared/masteryHistory.mjs';
+import { weekKeyFor } from '../../functions/shared/weeklyPathGrade.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.parse('2027-01-12T15:00:00Z');
@@ -92,6 +94,10 @@ test('a student\'s choices: only from the lists; typed words refused unless the 
   assert.equal(validateGoalInput({ ...INPUT, ownWords: 'x'.repeat(GOAL_RULES.ownWordsMaxLength + 1) }, { ownWordsAllowed: true }).ok, false);
   assert.equal(validateGoalInput({ ...INPUT, ownWords: 'x'.repeat(GOAL_RULES.ownWordsMaxLength) }, { ownWordsAllowed: true }).ok, true);
   assert.equal(validateGoalInput({ ...INPUT, ownWords: 7 }, { ownWordsAllowed: true }).ok, false);
+  // Unicode format characters go: bidirectional overrides and isolates, zero-width spaces and joiners, the BOM.
+  const hidden = validateGoalInput({ ...INPUT, ownWords: 'a\u202Eb\u2066c\u2069d\u200Be\u200Df\uFEFFg\u202Ah\u2067' }, { ownWordsAllowed: true });
+  assert.equal(hidden.choice.ownWords, 'abcdefgh');
+  assert.equal(validateGoalInput({ ...INPUT, ownWords: '\u202E\u200B' }, { ownWordsAllowed: true }).choice.ownWords, '', 'only format characters: no words');
 });
 
 test('a choice may become a goal only for a recent, not-Mastered skill of the student\'s own; Mastered only where reachable', () => {
@@ -111,28 +117,68 @@ test('the records: the goal carries no words and no access to anyone but its cla
   assert.deepEqual(goal, {
     schemaVersion: 1, studentId: 'S1', classId: 'c1', authorizedTeacherEmails: ['t@school.test'], standard: '8.5I', kind: 'skill',
     start: { status: 'Developing', estimate: 60 }, target: 'oneLevel', plan: { when: 'getOneWrong', will: 'workedExampleBeforeNext' },
-    hasOwnWords: true, suggestedBy: 'student', startsAt: NOW, endsAt: NOW + 21 * DAY, status: 'active', verdictWeek: null, createdAt: NOW, updatedAt: NOW,
+    hasOwnWords: true, suggestedBy: 'student', startsAt: NOW, endsAt: goalEndsAt(NOW), status: 'active', verdictWeek: null, createdAt: NOW, updatedAt: NOW,
   });
   assert.ok(!JSON.stringify(goal).includes('mine'), 'the words are never on the goal');
   const words = buildGoalWordsRecord({ goalId: 'g1', goal, text: 'mine' });
   assert.deepEqual(words, { schemaVersion: 1, goalId: 'g1', studentId: 'S1', classId: 'c1', authorizedTeacherEmails: ['t@school.test'], text: 'mine', hidden: null, expireAt: goal.endsAt });
-  assert.equal(goalHasEnded(goal, NOW + 21 * DAY - 1), false);
-  assert.equal(goalHasEnded(goal, NOW + 21 * DAY), true);
+  assert.equal(goalHasEnded(goal, goal.endsAt - 1), false);
+  assert.equal(goalHasEnded(goal, goal.endsAt), true);
   assert.equal(goalHasEnded({ ...goal, status: GOAL_STATUS.REACHED }, NOW), true);
   assert.ok(!('authorizedTeacherEmails' in publicGoal({ id: 'g1', goal })), 'the student is never shown the access list');
 });
 
-test('the verdict: from the history\'s latest week on or before the end, the same whatever day it is read', () => {
-  const goal = { standard: '8.5I', start: { status: 'Developing' }, target: 'oneLevel', endsAt: Date.parse('2027-02-02T15:00:00Z') };
-  const at = (weeks) => ({ weeks: Object.fromEntries(Object.entries(weeks).map(([key, status]) => [key, { skills: { '8.5I': [70, MASTERY_STATUS_CODE[status]] } }])) });
-  // The week after the end does not count, however it reads.
-  const history = at({ '2027-01-18': 'Developing', '2027-01-25': 'Secure', '2027-02-08': 'Needs Attention' });
-  assert.equal(historyWeekOnOrBefore(history, goal.endsAt), '2027-01-25');
-  assert.deepEqual(goalVerdict({ goal, history }), { status: 'reached', endStatus: 'Secure', verdictWeek: '2027-01-25' });
-  assert.equal(goalVerdict({ goal: { ...goal, target: 'mastered' }, history }).status, 'movedUp', 'up, but short of Mastered');
-  assert.equal(goalVerdict({ goal, history: at({ '2027-01-25': 'Developing' }) }).status, 'notYet');
-  assert.deepEqual(goalVerdict({ goal, history: null }), { status: 'notYet', endStatus: 'Not Enough Evidence', verdictWeek: null }, 'no week of work: not yet');
-  assert.equal(goalVerdict({ goal, history: at({ '2027-02-01': 'Mastered' }) }).status, 'reached');
+test('a goal ends where a week starts: the first Monday midnight (the weeks\' time zone) at least 21 days on, never sooner', () => {
+  for (const day of ['2027-01-11', '2027-01-13', '2027-01-17', '2027-03-10', '2027-11-01']) {
+    for (const hour of ['06:00', '15:00', '23:30']) {
+      const start = Date.parse(`${day}T${hour}:00Z`);
+      const end = goalEndsAt(start);
+      assert.ok(end - start >= 21 * DAY && end - start < 28 * DAY, `${day} ${hour}: ${(end - start) / DAY} days`);
+      assert.equal(end, weekStartInstant(weekKeyFor(end)), 'it is the first instant of its week');
+      assert.notEqual(weekKeyFor(end - 1), weekKeyFor(end), 'the instant before is the week before');
+    }
+  }
+  // A Wednesday start (the audit's case) ends on the Monday 26 days later, Chicago midnight (UTC-6 in winter).
+  assert.equal(new Date(goalEndsAt(Date.parse('2027-01-13T15:00:00Z'))).toISOString(), '2027-02-08T06:00:00.000Z');
+});
+
+// The history as the mastery trigger writes it: one entry per week, keyed by its Monday, holding that week's LAST update.
+const historyFrom = (updates) => updates.reduce((existing, { at, estimate }) => buildMasteryHistoryDocument({
+  existing,
+  profiles: { '8.5I': entry({ estimate }) },
+  studentId: 'S1',
+  occurredAt: at,
+  now: at,
+}), null);
+
+test('the verdict, built with the real history builder: from the last whole week before the end; work after the end never moves it, whatever day it is read', () => {
+  // The audit's case: set Wednesday 13 January, Developing; Developing still in the goal's last whole week.
+  const startsAt = Date.parse('2027-01-13T15:00:00Z');
+  const goal = { standard: '8.5I', start: { status: 'Developing' }, target: 'oneLevel', startsAt, endsAt: goalEndsAt(startsAt) };
+  assert.equal(goalLastWeek(goal), '2027-02-01');
+  const during = [
+    { at: Date.parse('2027-01-14T15:00:00Z'), estimate: 60 },
+    { at: Date.parse('2027-02-03T15:00:00Z'), estimate: 62 }, // the last whole week: still Developing
+  ];
+  const afterEnd = [
+    { at: Date.parse('2027-02-10T15:00:00Z'), estimate: 75 }, // the week the end starts: Secure, but after the end
+    { at: Date.parse('2027-02-12T15:00:00Z'), estimate: 80 },
+  ];
+  const settledOnTheDay = goalVerdict({ goal, history: historyFrom(during) });
+  const settledAWeekLater = goalVerdict({ goal, history: historyFrom([...during, ...afterEnd]) });
+  assert.deepEqual(settledOnTheDay, { status: 'notYet', endStatus: 'Developing', verdictWeek: '2027-02-01' });
+  assert.deepEqual(settledAWeekLater, settledOnTheDay, 'the same verdict whichever day it is read');
+  // Work in the last whole week counts, however late in it.
+  const lateInTheLastWeek = historyFrom([...during, { at: Date.parse('2027-02-07T20:00:00Z'), estimate: 74 }]);
+  assert.equal(goalVerdict({ goal, history: lateInTheLastWeek }).status, 'reached');
+  assert.equal(goalVerdict({ goal, history: historyFrom([...during, { at: Date.parse('2027-02-07T20:00:00Z'), estimate: 74 }, ...afterEnd]) }).status, 'reached');
+  // A week with no work has no entry: the latest week before counts; none at all: not yet.
+  assert.equal(historyWeekThrough(historyFrom([during[0]]), '2027-02-01'), '2027-01-11');
+  assert.deepEqual(goalVerdict({ goal, history: null }), { status: 'notYet', endStatus: 'Not Enough Evidence', verdictWeek: null });
+  assert.equal(goalVerdict({ goal: { ...goal, target: 'mastered' }, history: lateInTheLastWeek }).status, 'movedUp', 'up, but short of Mastered');
+  // Hand-set codes read the same way (Mastered at the end of the last week).
+  const coded = { weeks: { '2027-02-01': { skills: { '8.5I': [92, MASTERY_STATUS_CODE.Mastered] } } } };
+  assert.equal(goalVerdict({ goal: { ...goal, target: 'mastered' }, history: coded }).status, 'reached');
 });
 
 test('the week\'s facts: tries and right answers on the goal\'s skill since the week began, on their own and with help', () => {
