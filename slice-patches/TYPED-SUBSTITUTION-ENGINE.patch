@@ -1,0 +1,622 @@
+From a5a9dceb28b6ca659e23c64fd536dbab302fcf4f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 01:24:29 +0000
+Subject: [PATCH] Typed substitution engine: where the boxes go, what a typed
+ box means, the line it makes
+
+Pure and imported by nothing yet (functions/shared/algebra/typedSubstitution.mjs).
+A box is judged in order: readable first; the pair, its own or one the parent
+draws, judged by value; a delimited position a reminder; an inline position a
+mistake only when the line as seen differs from the paired line by sampling.
+The committed line is the one the systems workspace writes today.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPVe2zC7HoRq8wGCJU
+---
+ .../shared/algebra/typedSubstitution.mjs.json |   3 +
+ .../notes/typed-substitution-engine.md        |   9 +
+ .../shared/algebra/typedSubstitution.mjs      | 393 ++++++++++++++++++
+ .../platform/typedSubstitutionEngine.test.mjs | 166 ++++++++
+ 4 files changed, 571 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/typed-substitution-engine.md
+ create mode 100644 functions/shared/algebra/typedSubstitution.mjs
+ create mode 100644 tests/platform/typedSubstitutionEngine.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json b/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
+new file mode 100644
+index 00000000..59998abc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2e2c3b0fac9185a0","at":"+1,393 (added)","box":"b","what":"Typed substitution engine (new, pure): where the boxes go, what a typed box means, the committed line. Code nothing loads: no file under src/ or functions/ imports it (tests/platform/typedSubstitutionEngine.test.mjs, 'the engine is imported by nothing yet'); the solver and the server step verifier reach it in later slices behind their switch. No server function, first-load bytes unchanged"}
++]
+diff --git a/docs/plans/switch-ledger/notes/typed-substitution-engine.md b/docs/plans/switch-ledger/notes/typed-substitution-engine.md
+new file mode 100644
+index 00000000..53c01bf7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/typed-substitution-engine.md
+@@ -0,0 +1,9 @@
++# Lane solver-substitution (slice 2, TYPED-SUBSTITUTION-ENGINE): why each box
++
++One new file, `functions/shared/algebra/typedSubstitution.mjs`. Box b: code nothing loads. It is grading-side code (the server step verifier will run it in slice 3), built on the integrator's instruction of 2026-12-20 and read by the integrator's audit. Design: `docs/plans/2026-12-20-solver-typed-substitution-design.md`, section 2.3, "the rule, exactly", on `claude/lane-solver-substitution-design`; the owner accepted it (decisions Q32 to Q39).
++
++What it is: `substitutionBoxes` (every occurrence of the variable, from the parse tree, with whether its parent already groups it or draws its parentheses), `readTypedBox` and `judgeSubstitutionBox` (the four steps of the rule, in order: readable first; the pair, own or supplied, judged by value; a delimited position a reminder; an inline position compared as seen against the paired line, by sampling), and `assembleSubstitutedLine` / `substituteIntoSide` (the committed line, byte for byte the line the systems workspace writes today: a test compares them over eight cases). Student text is bounded (`MAX_BOX_LENGTH`) before it is parsed, and parsed only by the hardened instance.
++
++Why b holds: no file under `src/` or `functions/` imports it; a test walks both trees and fails if one does. So nothing in today's district runs it. Not in the first load (nothing imports it). No server function.
++
++Proof: `tests/platform/typedSubstitutionEngine.test.mjs`, 14 tests. Twelve mutations of the module each turn it red: the exponent read inline, fraction parts read inline, a base of a power read delimited, a function argument giving no pair, the full stop not checked first, no length bound, text after the pair ignored, no missing pair ever a mistake, every missing pair a mistake, any paired value accepted, the wrong variable not told, the committed group not kept one term.
+diff --git a/functions/shared/algebra/typedSubstitution.mjs b/functions/shared/algebra/typedSubstitution.mjs
+new file mode 100644
+index 00000000..d2f85057
+--- /dev/null
++++ b/functions/shared/algebra/typedSubstitution.mjs
+@@ -0,0 +1,393 @@
++/*
++ * TYPED SUBSTITUTION: WHERE THE BOXES GO, WHAT A TYPED BOX MEANS, AND THE LINE IT MAKES.
++ *
++ * The student picks a variable; every occurrence of it becomes an empty box;
++ * the student types the parentheses and the value into each box. This module
++ * is the one definition of that step (design:
++ * docs/plans/2026-12-20-solver-typed-substitution-design.md, section 2.3 "the
++ * rule, exactly"). The device runs it to answer each box at once; the server's
++ * step verifier will run the same function on the raw step (a later slice).
++ * Pure: the hardened mathjs instance and the shared algebra engine.
++ *
++ * A box is judged in this order:
++ *
++ *   1. Readable first. Empty, too long, unreadable, unbalanced, a trailing
++ *      full stop, or anything outside the pair -> a REMINDER, never compared
++ *      by value.
++ *   2. Has the pair? The typed text is "(u)", optionally after a · or *, or
++ *      the variable's parent already draws the parentheses (a function's
++ *      argument, f(x); a variable already in parentheses, 2(x)) -> judged by
++ *      value: u equal to the given -> ACCEPTED; equal to another given
++ *      variable's value -> MISTAKE (wrong variable); else MISTAKE (wrong value).
++ *   3. No pair, delimited position: the variable's own node is the whole group
++ *      (a whole numerator or denominator, a whole exponent, a whole radicand).
++ *      The drawn line already groups it -> REMINDER.
++ *   4. No pair, inline position (a factor, a term, the right of a minus, the
++ *      base of a power, a factor inside a denominator). The typed text is
++ *      spliced in the variable's place within the innermost delimited group,
++ *      written the way the board draws it (a number before a letter with no
++ *      sign between them), and that reading is compared with the same group
++ *      holding "(u)", both evaluated at fixed sample points (every other
++ *      letter sampled). Any difference, or a reading that cannot be parsed ->
++ *      MISTAKE; all agree -> REMINDER. When no letter remains the line is
++ *      evaluated once and the readings can coincide (x² at x = 1/2); that is
++ *      bounded, because a box commits only with its pair.
++ *
++ * Student text is data: every typed entry is bounded in length before it is
++ * parsed, and parsed only by the hardened instance (safeMath.mjs).
++ */
++import { OperatorNode, ParenthesisNode, SymbolNode, evaluate, parse } from './safeMath.mjs';
++import { expressionsEquivalent, latexToExpression } from './algebraAstEngine.mjs';
++
++export const SUBSTITUTION_VERDICTS = Object.freeze({ ACCEPTED: 'accepted', REMINDER: 'reminder', MISTAKE: 'mistake' });
++const { ACCEPTED, REMINDER, MISTAKE } = SUBSTITUTION_VERDICTS;
++
++/** The reasons a box is answered with, by verdict. */
++export const SUBSTITUTION_REASONS = Object.freeze({
++  // accepted
++  VALUE: 'value',
++  // reminders: nothing is wrong with the mathematics yet
++  EMPTY: 'empty',
++  TOO_LONG: 'tooLong',
++  UNREADABLE: 'unreadable',
++  UNBALANCED: 'unbalanced',
++  FULL_STOP: 'fullStop',
++  OUTSIDE_PAIR: 'outsidePair',
++  NEEDS_PAIR: 'needsPair',
++  // mistakes
++  WRONG_VALUE: 'wrongValue',
++  WRONG_VARIABLE: 'wrongVariable',
++  MEANING_CHANGES: 'meaningChanges',
++});
++const R = SUBSTITUTION_REASONS;
++
++/** The longest entry a box reads; longer is a reminder, never parsed. */
++export const MAX_BOX_LENGTH = 160;
++
++// Functions the board draws without parentheses: the argument is delimited by
++// the radical sign or the bars. Every other function draws its own parentheses.
++const DRAWN_WITHOUT_PARENTHESES = new Set(['sqrt', 'nthRoot', 'cbrt', 'abs']);
++const PLACEHOLDER = 'MMSUBSTITUTIONBOX';
++const SAMPLE_PROBES = Object.freeze([-7, -3, -1, 2, 5, 11]);
++const TOLERANCE = 1e-9;
++
++const text = (value) => String(value ?? '');
++
++// --- reading the board --------------------------------------------------------------
++
++const splitEquation = (equation) => {
++  const raw = text(equation);
++  const parts = raw.split('=');
++  if (parts.length !== 2) throw new Error('A substitution needs one equation with one equals sign.');
++  return { left: latexToExpression(parts[0].trim()), right: latexToExpression(parts[1].trim()) };
++};
++
++const isVariableNode = (node, variable) => node?.type === 'SymbolNode' && node.name === variable;
++
++// How a node sits in its parent: does the parent draw a group around it?
++const childRelation = (parent, node) => {
++  if (!parent) return 'inline';
++  if (parent.type === 'ParenthesisNode') return 'parenthesised';
++  if (parent.type === 'FunctionNode') {
++    return DRAWN_WITHOUT_PARENTHESES.has(parent.fn?.name) ? 'delimited' : 'parenthesised';
++  }
++  if (parent.type === 'OperatorNode') {
++    if (parent.fn === 'divide') return 'delimited';
++    if (parent.fn === 'pow') return parent.args[1] === node ? 'delimited' : 'inline';
++  }
++  return 'inline';
++};
++
++// Every occurrence of the variable on a side, in reading order, with the chain
++// of ancestors from the side's root to it.
++const occurrences = (root, variable) => {
++  const found = [];
++  const walk = (node, ancestors) => {
++    if (isVariableNode(node, variable)) {
++      found.push({ node, ancestors });
++      return;
++    }
++    const children = node.type === 'ParenthesisNode' ? [node.content]
++      : Array.isArray(node.args) ? node.args
++        : [];
++    for (const child of children) walk(child, [...ancestors, node]);
++  };
++  walk(root, []);
++  return found;
++};
++
++/**
++ * Where the boxes go: every occurrence of `variable` in the equation, left side
++ * first, in reading order. Each says whether its parent already groups it
++ * ("delimited": a whole numerator, denominator, exponent or radicand) or draws
++ * the parentheses itself ("pairSupplied": a function's argument, a variable
++ * already in parentheses).
++ */
++export const substitutionBoxes = (equation, variable) => {
++  const sides = splitEquation(equation);
++  const boxes = [];
++  for (const side of ['left', 'right']) {
++    for (const { node, ancestors } of occurrences(parse(sides[side]), variable)) {
++      const relation = childRelation(ancestors[ancestors.length - 1], node);
++      boxes.push({ index: boxes.length, side, delimited: relation === 'delimited', pairSupplied: relation === 'parenthesised' });
++    }
++  }
++  return boxes;
++};
++
++// --- reading a typed box ------------------------------------------------------------
++
++// Light normalisation of what the box holds, keeping its parentheses as typed.
++const normaliseTyped = (raw) => text(raw)
++  .replace(/\\left\s*\(/g, '(')
++  .replace(/\\right\s*\)/g, ')')
++  .replace(/\\cdot|\\times|[×·∙⋅]/g, '*')
++  .replace(/[−–]/g, '-')
++  .replace(/\\placeholder\{\}/g, '')
++  .replace(/[\u00a0\u200b-\u200d\u2060\ufeff]/g, ' ')
++  .trim();
++
++const balanced = (value) => {
++  let depth = 0;
++  for (const character of value) {
++    if (character === '(') depth += 1;
++    if (character === ')') depth -= 1;
++    if (depth < 0) return false;
++  }
++  return depth === 0;
++};
++
++// The index of the parenthesis that closes the one at `start`.
++const closingIndex = (value, start) => {
++  let depth = 0;
++  for (let index = start; index < value.length; index += 1) {
++    if (value[index] === '(') depth += 1;
++    if (value[index] === ')') {
++      depth -= 1;
++      if (depth === 0) return index;
++    }
++  }
++  return -1;
++};
++
++const readable = (expression) => {
++  try {
++    parse(expression);
++    return true;
++  } catch {
++    return false;
++  }
++};
++
++/**
++ * What a box holds: { reason } when it is not yet readable (a reminder), or
++ * { paired, inner, bare } where `inner` is the expression inside the pair (or
++ * the whole entry when there is none) and `bare` the entry as the parser reads
++ * it without the pair.
++ */
++export const readTypedBox = (typed) => {
++  const raw = text(typed);
++  if (raw.length > MAX_BOX_LENGTH) return { reason: R.TOO_LONG };
++  const value = normaliseTyped(raw);
++  if (!value) return { reason: R.EMPTY };
++  if (!balanced(value)) return { reason: R.UNBALANCED };
++  if (/\.\s*$/.test(value)) return { reason: R.FULL_STOP };
++  const lead = value.match(/^\*\s*/)?.[0] || '';
++  const body = value.slice(lead.length);
++  if (body.startsWith('(')) {
++    const close = closingIndex(body, 0);
++    if (close !== body.length - 1) return { reason: R.OUTSIDE_PAIR };
++    const innerRaw = body.slice(1, -1).trim();
++    if (!innerRaw) return { reason: R.EMPTY };
++    const inner = latexToExpression(innerRaw);
++    if (!readable(inner)) return { reason: R.UNREADABLE };
++    return { paired: true, inner, bare: inner };
++  }
++  if (lead) {
++    // "*3": a sign and no pair. The value is read, and the box asks for the pair.
++    const inner = latexToExpression(body);
++    if (!readable(inner)) return { reason: R.UNREADABLE };
++    return { paired: false, inner, bare: `*${inner}` };
++  }
++  const inner = latexToExpression(body);
++  if (!readable(inner)) return { reason: R.UNREADABLE };
++  return { paired: false, inner, bare: inner };
++};
++
++// --- comparing two readings -----------------------------------------------------------
++
++const symbolsOf = (expression) => {
++  const names = new Set();
++  parse(expression).traverse((node) => {
++    if (node.type === 'SymbolNode' && !['e', 'pi', 'i'].includes(node.name)) names.add(node.name);
++  });
++  // A function's own name is not a value to sample.
++  parse(expression).traverse((node) => { if (node.type === 'FunctionNode') names.delete(node.fn?.name); });
++  return [...names].sort();
++};
++
++const close = (a, b) => Math.abs(a - b) <= TOLERANCE * Math.max(1, Math.abs(a), Math.abs(b));
++
++/**
++ * Do two readings have the same value everywhere they are sampled? Readings
++ * that cannot be parsed or evaluated anywhere are `null` (not known).
++ */
++const sameEverywhere = (first, second) => {
++  let symbols;
++  try {
++    symbols = [...new Set([...symbolsOf(first), ...symbolsOf(second)])];
++  } catch {
++    return false;
++  }
++  const scopes = symbols.length
++    ? SAMPLE_PROBES.map((_, row) => Object.fromEntries(symbols.map((name, column) => [name, SAMPLE_PROBES[(row + column) % SAMPLE_PROBES.length] + 0.37 * column])))
++    : [{}];
++  let compared = 0;
++  for (const scope of scopes) {
++    let a;
++    let b;
++    try {
++      a = Number(evaluate(first, scope));
++      b = Number(evaluate(second, scope));
++    } catch {
++      return false;
++    }
++    if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
++    compared += 1;
++    if (!close(a, b)) return false;
++  }
++  return compared ? true : null;
++};
++
++// --- the box -------------------------------------------------------------------------
++
++// The innermost delimited group holding this occurrence (the whole side when
++// none does).
++const innermostGroup = (sideRoot, occurrence) => {
++  const { ancestors, node } = occurrence;
++  let group = sideRoot;
++  for (let index = ancestors.length - 1; index >= 0; index -= 1) {
++    const child = index === ancestors.length - 1 ? node : ancestors[index + 1];
++    if (childRelation(ancestors[index], child) !== 'inline') {
++      group = child;
++      break;
++    }
++  }
++  return group;
++};
++
++// The group as the student sees it: written the way the board draws it (a
++// number before a letter with no sign between them), the box's text in the
++// variable's place, character for character.
++const readingAsSeen = (group, node, bare) => group
++  .transform((candidate) => (candidate === node ? new SymbolNode(PLACEHOLDER) : candidate))
++  .toString({ parenthesis: 'keep', implicit: 'hide' })
++  .replace(new RegExp(`\\s*${PLACEHOLDER}\\s*`), () => bare);
++
++// The group with the value in its pair, built on the tree (never re-read from
++// text), and written with every multiplication shown so it reads back the same.
++const readingWithPair = (group, node, inner) => group
++  .transform((candidate) => (candidate === node ? new ParenthesisNode(parse(inner)) : candidate))
++  .toString({ parenthesis: 'keep', implicit: 'show' });
++
++const valueVerdict = (inner, given, otherGivens) => {
++  if (expressionsEquivalent(inner, latexToExpression(text(given)))) return { kind: ACCEPTED, reason: R.VALUE };
++  for (const [name, value] of Object.entries(otherGivens || {})) {
++    if (expressionsEquivalent(inner, latexToExpression(text(value)))) return { kind: MISTAKE, reason: R.WRONG_VARIABLE, variable: name };
++  }
++  return { kind: MISTAKE, reason: R.WRONG_VALUE };
++};
++
++/**
++ * Judge one typed box. `equation` is the board's equation, `variable` the
++ * letter being replaced, `boxIndex` the box (substitutionBoxes order),
++ * `typed` what the student typed, `given` the variable's value, and
++ * `otherGivens` the values of the other given variables ({ y: '2x + 1' }).
++ * Returns { kind: 'accepted' | 'reminder' | 'mistake', reason, variable? }.
++ */
++export const judgeSubstitutionBox = ({ equation, variable, boxIndex, typed, given, otherGivens = {} } = {}) => {
++  const read = readTypedBox(typed);
++  if (read.reason) return { kind: REMINDER, reason: read.reason };
++
++  const sides = splitEquation(equation);
++  const located = ['left', 'right'].flatMap((side) => {
++    const root = parse(sides[side]);
++    return occurrences(root, variable).map((occurrence) => ({ ...occurrence, root }));
++  });
++  const occurrence = located[boxIndex];
++  if (!occurrence) throw new Error(`There is no box ${boxIndex} for ${variable}.`);
++  const relation = childRelation(occurrence.ancestors[occurrence.ancestors.length - 1], occurrence.node);
++
++  if (read.paired || relation === 'parenthesised') return valueVerdict(read.inner, given, otherGivens);
++  if (relation === 'delimited') return { kind: REMINDER, reason: R.NEEDS_PAIR };
++
++  const group = innermostGroup(occurrence.root, occurrence);
++  const asSeen = readingAsSeen(group, occurrence.node, read.bare);
++  const withPair = readingWithPair(group, occurrence.node, read.inner);
++  if (!readable(asSeen)) return { kind: MISTAKE, reason: R.MEANING_CHANGES };
++  const same = sameEverywhere(asSeen, withPair);
++  return same === false ? { kind: MISTAKE, reason: R.MEANING_CHANGES } : { kind: REMINDER, reason: R.NEEDS_PAIR };
++};
++
++// --- the committed line ----------------------------------------------------------------
++
++// The same canonical form the systems engine gives a substitution token
++// (algebraicSystemsEngine.mjs normalizeSubstitutionBoundaryExpression).
++const boundaryExpression = (rawValue) => {
++  let value = latexToExpression(rawValue)
++    .replace(/\u00a0/g, ' ')
++    .replace(/[\u200b-\u200d\u2060\ufeff]/g, '')
++    .replace(/[×·∙⋅]/g, '*')
++    .trim();
++  value = value.replace(/\)\s*\(/g, ')*(');
++  if (!value) throw new Error('Substitution expression is empty.');
++  return parse(value).toString({ parenthesis: 'keep', implicit: 'show' });
++};
++
++const additiveTermCount = (value) => {
++  const count = (node) => {
++    if (node.type === 'ParenthesisNode') return count(node.content);
++    if (node.type === 'OperatorNode' && ['add', 'subtract'].includes(node.fn) && node.args.length === 2) return count(node.args[0]) + count(node.args[1]);
++    return 1;
++  };
++  try {
++    return count(parse(text(value)));
++  } catch {
++    return 1;
++  }
++};
++
++/**
++ * One side with every `variable` replaced by `(value)`. A multi-term value
++ * replacing a negated, subtracted or added variable is written as the product
++ * 1(…) or -1(…), so the group stays one visible term for the student to remove
++ * (the same line the systems workspace has always written).
++ */
++export const substituteIntoSide = (sideText, variable, value) => {
++  const node = parse(text(sideText));
++  const replacementText = boundaryExpression(value);
++  const replacement = parse(`(${replacementText})`);
++  const isVariable = (candidate) => isVariableNode(candidate, variable);
++  const grouped = additiveTermCount(replacementText) > 1;
++  const substitute = (candidate) => {
++    if (grouped && candidate.type === 'OperatorNode' && candidate.fn === 'unaryMinus' && isVariable(candidate.args[0])) {
++      return parse(`-1 * (${replacementText})`);
++    }
++    if (grouped && candidate.type === 'OperatorNode' && candidate.fn === 'subtract' && candidate.args.length === 2 && isVariable(candidate.args[1])) {
++      return new OperatorNode('-', 'subtract', [candidate.args[0].transform(substitute), parse(`1 * (${replacementText})`)]);
++    }
++    if (grouped && candidate.type === 'OperatorNode' && candidate.fn === 'add' && candidate.args.length === 2 && (isVariable(candidate.args[0]) || isVariable(candidate.args[1]))) {
++      const side = (arg) => (isVariable(arg) ? parse(`1 * (${replacementText})`) : arg.transform(substitute));
++      return new OperatorNode('+', 'add', [side(candidate.args[0]), side(candidate.args[1])]);
++    }
++    return isVariable(candidate) ? replacement : candidate;
++  };
++  return node.transform(substitute).toString({ parenthesis: 'keep', implicit: 'show' });
++};
++
++/** The committed line: the equation with every `variable` replaced by `(value)`. */
++export const assembleSubstitutedLine = (equation, variable, value) => {
++  const parts = text(equation).split('=');
++  if (parts.length !== 2) throw new Error('A substitution needs one equation with one equals sign.');
++  return `${substituteIntoSide(parts[0].trim(), variable, value)} = ${substituteIntoSide(parts[1].trim(), variable, value)}`;
++};
+diff --git a/tests/platform/typedSubstitutionEngine.test.mjs b/tests/platform/typedSubstitutionEngine.test.mjs
+new file mode 100644
+index 00000000..78c7db4a
+--- /dev/null
++++ b/tests/platform/typedSubstitutionEngine.test.mjs
+@@ -0,0 +1,166 @@
++// TYPED SUBSTITUTION: the one definition of what a typed box means
++// (functions/shared/algebra/typedSubstitution.mjs; design
++// docs/plans/2026-12-20-solver-typed-substitution-design.md, section 2.3, "the
++// rule, exactly", on claude/lane-solver-substitution-design). Pure, and
++// imported by nothing yet: the solver and the server reach it in later slices.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import {
++  MAX_BOX_LENGTH,
++  SUBSTITUTION_REASONS as R,
++  assembleSubstitutedLine,
++  judgeSubstitutionBox,
++  readTypedBox,
++  substitutionBoxes,
++} from '../../functions/shared/algebra/typedSubstitution.mjs';
++import { substituteIntoEquation } from '../../functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs';
++
++const judge = (equation, variable, typed, given, { boxIndex = 0, otherGivens = {} } = {}) => judgeSubstitutionBox({ equation, variable, boxIndex, typed, given, otherGivens });
++const verdict = (...args) => {
++  const { kind, reason } = judge(...args);
++  return `${kind}:${reason}`;
++};
++
++test('a value in its pair is judged by value: right, wrong, or another variable\'s', () => {
++  assert.equal(verdict('y = 2x + 5', 'x', '(-3)', '-3'), 'accepted:value');
++  assert.equal(verdict('y = 2x + 5', 'x', '\\left(-3\\right)', '-3'), 'accepted:value', 'MathLive\'s own parentheses');
++  assert.equal(verdict('y = 2x + 5', 'x', '( −3 )', '-3'), 'accepted:value', 'spaces and a typeset minus');
++  assert.equal(verdict('y = 2x + 5', 'x', '\\cdot\\left(-3\\right)', '-3'), 'accepted:value', 'a redundant multiplication sign');
++  assert.equal(verdict('y = 2x + 5', 'x', '*(-3)', '-3'), 'accepted:value');
++  assert.equal(verdict('y = 2x + 5', 'x', '(-6/2)', '-3'), 'accepted:value', 'the inside is compared by value');
++  assert.equal(verdict('y = 2x + 5', 'x', '(3)', '-3'), 'mistake:wrongValue');
++  // Systems: the isolated y = 2x + 1 substituted at y, at x by mistake.
++  assert.equal(verdict('3x + y = 11', 'y', '(2x + 1)', '2x + 1'), 'accepted:value');
++  assert.equal(verdict('3x + y = 11', 'y', '(1 + 2x)', '2x + 1'), 'accepted:value', 'any equivalent inside');
++  const wrongVariable = judge('3x + y = 11', 'x', '(2x + 1)', '4', { otherGivens: { y: '2x + 1' } });
++  assert.deepEqual(wrongVariable, { kind: 'mistake', reason: R.WRONG_VARIABLE, variable: 'y' });
++});
++
++test('step 1: what is not yet readable is a reminder, checked before any value', () => {
++  assert.equal(verdict('y = 2x + 5', 'x', '', '-3'), 'reminder:empty');
++  assert.equal(verdict('y = 2x + 5', 'x', '()', '-3'), 'reminder:empty');
++  assert.equal(verdict('y = 2x + 5', 'x', '(\\placeholder{})', '-3'), 'reminder:empty');
++  assert.equal(verdict('y = 2x + 5', 'x', '(-', '-3'), 'reminder:unbalanced');
++  assert.equal(verdict('y = 2x + 5', 'x', '(2x + 1', '-3'), 'reminder:unbalanced');
++  assert.equal(verdict('y = 2x + 5', 'x', '(-3).', '-3'), 'reminder:fullStop', 'a full stop after the pair is never accepted by value');
++  assert.equal(verdict('y = 2x + 5', 'x', '3.', '3'), 'reminder:fullStop', 'nor a bare one');
++  assert.equal(verdict('y = 2x + 5', 'x', '(-3)+1', '-3'), 'reminder:outsidePair');
++  assert.equal(verdict('y = 2x + 5', 'x', '(-3)(2)', '-6'), 'reminder:outsidePair');
++  assert.equal(verdict('y = 2x + 5', 'x', '(3 +* 4)', '7'), 'reminder:unreadable');
++});
++
++test('step 1: a box reads a bounded entry and refuses what is longer without parsing it', () => {
++  assert.equal(readTypedBox(`(${'1+'.repeat(MAX_BOX_LENGTH)}1)`).reason, R.TOO_LONG);
++  assert.equal(verdict('y = 2x + 5', 'x', `(${'9'.repeat(MAX_BOX_LENGTH + 1)})`, '-3'), 'reminder:tooLong');
++  // Within the bound, a name the hardened instance refuses is unreadable, not run.
++  assert.equal(verdict('y = 2x + 5', 'x', '(evaluate(3))', '3'), 'reminder:unreadable');
++});
++
++test('step 2: a function\'s own parentheses are the pair; the student never writes f((−2))', () => {
++  assert.equal(verdict('g = f(x) + 1', 'x', '-2', '-2'), 'accepted:value');
++  assert.equal(verdict('g = f(x) + 1', 'x', '3', '-2'), 'mistake:wrongValue');
++  // A variable already in parentheses on the board: 2(x).
++  assert.equal(verdict('y = 2(x) + 5', 'x', '-3', '-3'), 'accepted:value');
++  const [box] = substitutionBoxes('g = f(x) + 1', 'x');
++  assert.equal(box.pairSupplied, true);
++});
++
++test('step 3: a variable that is a whole numerator, denominator, exponent or radicand is a reminder without the pair', () => {
++  assert.equal(verdict('y = 3/x', 'x', '-3', '-3'), 'reminder:needsPair', '3/(−3) drawn as a fraction');
++  assert.equal(verdict('y = 3/x', 'x', '2y + 1', '2y + 1'), 'reminder:needsPair', 'the fraction bar groups it');
++  assert.equal(verdict('y = x/2', 'x', '-4', '-4'), 'reminder:needsPair');
++  assert.equal(verdict('y = 2^x', 'x', '-3', '-3'), 'reminder:needsPair', 'a whole exponent');
++  assert.equal(verdict('z = 2^x', 'x', 'y + 1', 'y + 1'), 'reminder:needsPair', '2 to the y + 1: the raised exponent groups it');
++  assert.equal(substitutionBoxes('z = 2^x', 'x')[0].delimited, true);
++  assert.equal(verdict('y = sqrt(x) + 1', 'x', '9', '9'), 'reminder:needsPair', 'a whole radicand');
++  assert.equal(substitutionBoxes('y = 3/x', 'x')[0].delimited, true);
++});
++
++test('step 4: a factor inside a denominator is inline: 3/(2x) at x = −3 reads 3/(2 − 3)', () => {
++  assert.equal(substitutionBoxes('y = 3/(2x)', 'x')[0].delimited, false);
++  assert.equal(verdict('y = 3/(2x)', 'x', '-3', '-3'), 'mistake:meaningChanges');
++  assert.equal(verdict('y = 3/(2x)', 'x', '(-3)', '-3'), 'accepted:value');
++});
++
++test('step 4: without the pair, a mistake only when the line\'s meaning changes', () => {
++  assert.equal(verdict('y = 2x + 5', 'x', '-3', '-3'), 'mistake:meaningChanges', '2 − 3 subtracts 3');
++  assert.equal(verdict('y = 2x + 5', 'x', '3', '3'), 'mistake:meaningChanges', '2 and 3 make 23');
++  assert.equal(verdict('y = 2x + 5', 'x', '*3', '3'), 'reminder:needsPair', '2·3 is the same value');
++  assert.equal(verdict('y = x + 5', 'x', '3', '3'), 'reminder:needsPair', 'a lone term');
++  assert.equal(verdict('w = 3x', 'x', '2y + 1', '2y + 1'), 'mistake:meaningChanges', 'only the 2y would be multiplied');
++  assert.equal(verdict('y = 5 - x', 'x', '-2', '-2'), 'reminder:needsPair', '5 − −2 is 7, as 5 − (−2) is: the same value');
++  assert.equal(verdict('y = 5 - x', 'x', '2y + 1', '2y + 1'), 'mistake:meaningChanges', '5 − 2y + 1 is not 5 − (2y + 1)');
++});
++
++test('step 4: the base of a power: an even power changes, an odd one does not', () => {
++  assert.equal(verdict('y = x^2 + 1', 'x', '-2', '-2'), 'mistake:meaningChanges', '−2² = −4, (−2)² = 4');
++  assert.equal(verdict('y = x^3 + 1', 'x', '-2', '-2'), 'reminder:needsPair', '−2³ = (−2)³ = −8');
++  assert.equal(verdict('y = -x^3', 'x', '-2', '-2'), 'reminder:needsPair');
++});
++
++test('step 4: with no letters left the readings may coincide (x² at 1/2); the box still cannot commit without the pair', () => {
++  const result = judge('y = x^2', 'x', '1/2', '1/2');
++  assert.deepEqual(result, { kind: 'reminder', reason: R.NEEDS_PAIR }, '1/2^2 and (1/2)^2 are both 1/4');
++  assert.notEqual(result.kind, 'accepted', 'a coincidence never gives credit');
++  assert.equal(verdict('y = x^2', 'x', '(1/2)', '1/2'), 'accepted:value');
++});
++
++test('3/5x is read as (3/5)·x, so the box is a factor: its position comes from the tree, not the text', () => {
++  const [box] = substitutionBoxes('y = 3/5x', 'x');
++  assert.equal(box.delimited, false, 'not a denominator');
++  assert.equal(verdict('y = 3/5x', 'x', '-5', '-5'), 'mistake:meaningChanges', '3/5 − 5 is not (3/5)(−5)');
++  assert.equal(verdict('y = 3/5x', 'x', '(-5)', '-5'), 'accepted:value');
++});
++
++test('a negated variable: −x at x = −8 without the pair reads −−8, the same value, so a reminder', () => {
++  assert.equal(verdict('y = -x + 6', 'x', '-8', '-8'), 'reminder:needsPair');
++  assert.equal(verdict('y = -x + 6', 'x', '(-8)', '-8'), 'accepted:value');
++});
++
++test('several places: one box per occurrence, left side first, each judged on its own', () => {
++  const boxes = substitutionBoxes('f = x^2 + 3x - 4', 'x');
++  assert.equal(boxes.length, 2);
++  assert.deepEqual(boxes.map((box) => box.side), ['right', 'right']);
++  assert.equal(verdict('f = x^2 + 3x - 4', 'x', '(-2)', '-2', { boxIndex: 0 }), 'accepted:value');
++  assert.equal(verdict('f = x^2 + 3x - 4', 'x', '-2', '-2', { boxIndex: 0 }), 'mistake:meaningChanges');
++  assert.equal(verdict('f = x^2 + 3x - 4', 'x', '-2', '-2', { boxIndex: 1 }), 'mistake:meaningChanges', '3 − 2');
++  assert.equal(substitutionBoxes('2x + 1 = x - 3', 'x').map((box) => box.side).join(), 'left,right');
++  assert.throws(() => judge('y = 2x + 5', 'x', '(1)', '1', { boxIndex: 1 }), /no box 1/);
++});
++
++test('the committed line is the one the systems workspace has always written', () => {
++  const cases = [
++    ['3x + y = 11', 'y', '2x + 1'],
++    ['3x - y = 4', 'y', '-4x + 12'],
++    ['-y + 2x = 5', 'y', '6 - x'],
++    ['y + 2 = 3x', 'y', '-2x + 1'],
++    ['2x + 3y = 12', 'x', '-3'],
++    ['y = 2x + 5', 'x', '-3'],
++    ['x + y + z = 6', 'z', '6 - x - y'],
++    ['4x - 2y = 8', 'x', '\\frac{1}{2}y + 2'],
++  ];
++  for (const [equation, variable, value] of cases) {
++    assert.equal(assembleSubstitutedLine(equation, variable, value), substituteIntoEquation(equation, variable, value), `${equation} with ${variable} = ${value}`);
++  }
++  assert.equal(assembleSubstitutedLine('y = 2x + 5', 'x', '-3'), 'y = 2 * (-3) + 5');
++  assert.equal(assembleSubstitutedLine('3x + y = 11', 'y', '2x + 1'), '3 * x + 1 * (2 * x + 1) = 11', 'the group stays one term');
++});
++
++test('the engine is imported by nothing yet (a later slice wires it in)', () => {
++  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++  const importers = [];
++  const walk = (directory) => {
++    for (const name of readdirSync(directory)) {
++      if (name === 'node_modules' || name.startsWith('.')) continue;
++      const full = path.join(directory, name);
++      if (statSync(full).isDirectory()) walk(full);
++      else if (/\.(m?js|jsx)$/.test(name) && /typedSubstitution(\.mjs)?['"]/.test(readFileSync(full, 'utf8'))) importers.push(path.relative(repo, full));
++    }
++  };
++  walk(path.join(repo, 'src'));
++  walk(path.join(repo, 'functions'));
++  assert.deepEqual(importers, []);
++});
+-- 
+2.43.0
+

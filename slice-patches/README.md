@@ -5,6 +5,7 @@ Each slice is a patch for `main`, cut alone on the `main` named in its row, with
 | Slice | Patch | Base (`origin/main`) | Commit | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- | --- |
 | 1 SOLVER-NO-SHAKE | `SOLVER-NO-SHAKE.patch` | `0d9823305` | `c3389fcba` | `b245248c9` | `c64707851af46a7743638281f989b8bc975177a8607bd9ff07ea5795e276d449` |
+| 2 TYPED-SUBSTITUTION-ENGINE | `TYPED-SUBSTITUTION-ENGINE.patch` | `0d9823305` | `a5a9dceb2` | `74731af52` | `288b7774c302ddb84f2c70d732542e98b9e2bca0cc07a8b79dbc857ab7b4b353` |
 
 ## 1. SOLVER-NO-SHAKE: no shake for a step that is not a mistake
 
@@ -40,3 +41,36 @@ One addition to the integrator's list: `signsMissing` ("Choose a sign for every 
 | `git am` on a fresh `origin/main` `0d9823305` | applies; tree `b245248c9` reproduced |
 
 **Server functions:** none new, none changed. **First-load bytes:** unchanged. **Emulators:** none needed (no rules, no functions).
+
+## 2. TYPED-SUBSTITUTION-ENGINE: the engine, pure and imported by nothing yet
+
+**Grading-side code**, built here on the integrator's instruction of 2026-12-20, for the integrator's audit. Slice 3, which wires it into the server, waits for the integrator's word.
+
+**Files (4):** `functions/shared/algebra/typedSubstitution.mjs` (new); `tests/platform/typedSubstitutionEngine.test.mjs` (new); the ledger record `docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json` (1 hunk, box b: code nothing loads); notes in `docs/plans/switch-ledger/notes/typed-substitution-engine.md`. It imports only `safeMath.mjs` and `algebraAstEngine.mjs`. The test also imports the systems engine, for the parity check. It touches neither `stepAlgebraEquationVerdict.mjs` nor any replay file, and needs neither.
+
+**What it is.**
+- `substitutionBoxes(equation, variable)` finds every occurrence from the parse tree, left side first. For each it says whether the parent already groups it (`delimited`) or draws its parentheses (`pairSupplied`).
+- `readTypedBox` and `judgeSubstitutionBox` apply the four steps of the design's rule, in order:
+  1. Readable first: empty, too long (`MAX_BOX_LENGTH` = 160, refused before parsing), unbalanced, a trailing full stop, or text outside the pair. Each is a reminder.
+  2. The pair, its own or one the parent supplies, is judged by value. The result is accepted, a wrong variable (it names which), or a wrong value.
+  3. A delimited position without the pair is a reminder.
+  4. An inline position without the pair compares the reading as seen with the paired reading, which is built on the tree, at fixed sample points. A difference is a mistake; otherwise it is a reminder.
+- `assembleSubstitutedLine` and `substituteIntoSide` build the committed line. It is byte for byte the line `algebraicSystemsEngine.mjs` `substituteIntoEquation` writes today; a test compares the two over eight cases.
+
+**Cases held by the test** (each named in the design): the pair by value: `(−3)`, MathLive's `\left(…\right)`, `·(−3)`, `(−6/2)`; a wrong value; a wrong variable; any equivalent expression. Reminders: empty; `()`; a placeholder; unbalanced; `(−3).` and `3.` (the full stop is checked before any value); `(−3)+1` and `(−3)(2)` (text outside the pair); an unreadable entry; the length bound; a refused function name. `f(x)` and `2(x)` supply the pair. `3/x`, `x/2`, `2^x`, an exponent `y + 1` and `sqrt(x)` are delimited. `3/(2x)` is inline: `3/(2−3)` is a mistake. `2−3`, `23`, `3·2y + 1` and `5 − 2y + 1` are mistakes; `*3`, a lone term and `5 −−2` are reminders. `x²` at −2 is a mistake, `x³` at −2 a reminder. `x²` at 1/2 is a reminder, and never accepted without the pair. `3/5x` is read as `(3/5)·x`, so it is inline. Several occurrences are judged one by one. A missing box index throws.
+
+**What ran** (commit `a5a9dceb2`, in a worktree of `origin/main` `0d9823305`):
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build`, `npm run build:firebase` | exit 0, exit 0 |
+| `node scripts/check-first-load-budget.mjs` | within baseline; the same three totals as `main` (133.7 / 690.6 / 801.6 KB gzip) |
+| `node scripts/functions-manifest.mjs --compare origin/main` | 272 functions at both; every definition identical |
+| `npm run ledger:switches` | exit 0: 1 hunk, box b, none unexplained |
+| `npm run test:platform -- --test-shard=N/4`, two at a time | 5,333 + 5,380 + 5,508 + 5,355 = **21,576 tests, 0 failed**, 3 skipped (`main`'s count plus the 14 new) |
+| The new test | 14 of 14 |
+| Mutations of the module, each must turn the test red | **12 of 12 red:** the exponent read inline; fraction parts read inline; a base of a power read delimited; a function argument giving no pair; the full stop not checked first; no length bound; text after the pair ignored; a missing pair never a mistake; every missing pair a mistake; any paired value accepted; the wrong variable not told; the committed group not kept one term. One more tried and dropped as not a real mutation: keeping the space beside the box. `2 3` cannot be parsed, so it is read as a mistake either way. |
+| `git am` on a fresh `origin/main` `0d9823305` | applies; tree `74731af52` reproduced |
+
+**Server functions:** none new, none changed. **First-load bytes:** unchanged. **Emulators:** none needed.
