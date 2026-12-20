@@ -233,3 +233,36 @@ Mutations, each run on the enforced suite. Each turns the new test red with "Exp
 | `districtUnchanged()` removed from `rosterInCallerDistrict` alone | new test red; old test green |
 
 It also applies with `git am` on RULESPROMO-2-ON-GOALS0 (tree `a7be1a320c2a5f2cdd6a4ed9abbe250f5639a949`); not run there.
+
+## RULESPROMO-2 over DRAFTROSTER, with and without GOALS-0 (2026-12-20)
+
+DRAFTROSTER is the readiness lane's draft rule: with the switch on, a teacher's new roster row names only their own class, in their district. It is on `claude/lane-first-release-readiness` at `4a212efab` as `slice-patches/DRAFTROSTER.patch`, sha256 `2e5b353d3e489b09286b5418f4b4bce1676bb0c46394f58e9c2272e81e47395f`. Applied with `git am --committer-date-is-author-date` on `e281c2f33`, it gives the commit its patch names, `8bb996648`, with tree `0cabc61f9d94c008681e97245e9ed46b34736bda`.
+
+GOALS-0 and DRAFTROSTER give the same tree in either order, `ff5b4516e430baa7111699b6e88e1be3c7e68726`. So one variant with GOALS-0 covers both orders.
+
+| Patch | Base | Commit (`git am --committer-date-is-author-date`) | Tree | sha256 |
+|---|---|---|---|---|
+| `RULESPROMO-2-ON-DRAFTROSTER.patch` | `8bb996648` (`e281c2f33` + DRAFTROSTER), tree `0cabc61f9` | `ea2322815d724d198a5163f09d8d3e21c8148291` | `43a23bf6cd939904519c9ae780e613b2bf76d515` | `9987c38cc4193b14bee5efd2788e464a3d23b3ccf8ce7d7e2a9bc30569c99c9a` |
+| `RULESPROMO-2-ON-GOALS0-DRAFTROSTER.patch` | any commit with tree `ff5b4516e` (here `92f84b774`: GOALS-0's `f9880fb9e`, then DRAFTROSTER by `git am`) | `0ddf4827bb76ffacc49b31b45ffdf60a47ee5ade` | `4a8953993322339da8674717bad11bf912ae5783` | `c807ccfd6e4d579134de90a62e8c649ea0f089017b04629705d12370591bd26d` |
+
+**The cut.** It is the same as RULESPROMO-2 and RULESPROMO-2-ON-GOALS0. The only conflict is the draft's deletion:
+- `firestore.rules` becomes the draft less lines 116 to 118 (the same comment, checked);
+- the permissions page's generated section is regenerated;
+- the promotion page's status line names the patch.
+
+DRAFTROSTER's rule comes over with the draft. Its test, `rosterCreateClassDistrictRules`, compared the draft with `firestore.rules`. It now runs `firestore.rules` with the switch absent, off and on.
+- The switch-off answer for its twelve teacher creates is what `firestore.rules` decided before the promotion. I measured it on `8bb996648`: every one allowed. It is pinned in the test, so a self-comparison doesn't stand in for it.
+- Two comments no longer say "in the draft": one in that test, one in `rosterDistrictServerOnly`.
+
+**Proved, each on a worktree built from its patch with `git am`:**
+
+| | absent / false / true matrices | `test:rules` | platform guards (`rulesOneFile`, `testsAffected`, `rulesPermissions`, and `studentGoalsRulesBlocks` where GOALS-0 is in) |
+|---|---|---|---|
+| On DRAFTROSTER | all match | 422/422 | 14/14 |
+| On GOALS-0 + DRAFTROSTER | all match | 424/424 | 16/16 |
+
+**Mutation, on the DRAFTROSTER variant:** I removed the switch guard (`!districtEnforced() ||`) from `rosterCreateClassIsCallersOwn`. The pinned switch-off test goes red: district B's class becomes refused with the switch off.
+
+**Not run:** the full gate, the read count, and the other mutations.
+
+`RULESPROMO-2-NONROSTER-TEST.patch` also applies with `git am` on both: trees `ab4a29752` and `ca00b5353`. It was not run there.

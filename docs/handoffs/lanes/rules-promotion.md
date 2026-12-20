@@ -88,4 +88,4 @@ If `main` has moved in any other way, this lane re-cuts first.
 
 ### The readiness lane's grades-create rule
 
-Not pushed yet. `claude/lane-first-release-readiness` at `caf869806` has eight patches, and none touches a rules file. When it is pushed, this lane re-cuts the promotion over it the same way and tells the lead.
+Pushed as DRAFTROSTER (`4a212efab`). The promotion is re-cut over it, with and without GOALS-0. GOALS-0 and DRAFTROSTER commute, to tree `ff5b4516e`. See the README, section "RULESPROMO-2 over DRAFTROSTER". To refresh #840 over either, follow the steps above with the matching patch. Also take `tests/rules/rosterCreateClassDistrictRules.test.mjs` from the rebuilt commit; the expected trees are `43a23bf6c` and `4a8953993`. Those two refreshes are not tried here.
