@@ -2,10 +2,10 @@
 
 Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `e281c2f33`, each gives exactly the tree listed below.
 
-> **State: T5 and T3 re-cut after the third audit (2026-12-20); their gates are running.**
-> - Audit four broke the first version of the index test: a commented-out import with a parameter of that name, a real import shadowed by an inner parameter, and a destructure from another object all passed it.
-> - The integrator amended ruling (a) to the audit's fix: an exact list of call sites. The test is rebuilt that way, and the audit's probes are permanent tests (below, "The index test").
-> - T1, T2 and T4 are unchanged and green. The gate rows for T5 and T3 below are still those of the version the audit broke, until this file says otherwise.
+> **State: T5 and T3 re-cut on audit four's verdict, TAKE WITH CHANGES (2026-12-20). T5 is gated green; T3's gate is running.**
+> - (1) The index test: an exact list of call sites, with the audit's probes as permanent tests. The integrator amended ruling (a) to this fix. Below, "The index test".
+> - (2) The callable, run: K6, K7 and K8, the audit's three mutations that stayed green, each now red. Below, "listClassTechniqueStages, run".
+> - T1, T2 and T4 are unchanged and green.
 >
 > Not audited yet.
 
@@ -25,8 +25,8 @@ TEKS codes in this work (A.5A for G1) are named from memory. They are **to be ch
 | `T1.patch` | The switch, the technique record (the calculator's state and the named actions of section 2.1, never keystrokes), the calculator's side (the observer bus), the server's refusal while off | `68a77aa86ed4743688ba6092cef95a1827622fe9d2b0dbc4556d36d24ba97498` | `57dcd1140bbf0360bb682625bcee1a1c4eff8b22` | `c973b8aa8dcebf83daf58c713ba1e92909629c32` |
 | `T2.patch` | G1, solve by graphing each side: its stages, its server grader, the registrations, the item's screen (Learn and Show), its Pre-Flight check, its saved-draft restore, pictures | `f9c183d8c1de5994d3ece884788494d52598bfb2453f950ff6a57fa8b021fbdb` | `fe3d751c8007960ffe2bff6624a51deaf7be3dd2` | `e9ad62e867a92474019306a479c1212c4f6979e3` |
 | `T4.patch` | The G1 teacher-import set (ten items) and the compiler's route for it | `3b585b365799022bceac78397cc9651abbecbe8e3f4a79e9c61ba60a8acc72a8` | `a497ae9b6140fd36cd2d3426c8c32db158385d06` | `f340f5102520a6883cc1f72d0051a2f0124284de` |
-| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `e322382ebe33359338bbce94cab06e0c8c0ab87a7f09e6c04e0090ac925a3279` | `fb7fd17bc3bcb70f0a9d65576e35e06f715c9dae` | `c58696047ab7841941a2afab6ed8a54de67c18bb` |
-| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `d7f5ee5a771f224ec6c7da5adf45d5a0e035022dbb2a44947dbadfee3a402d93` | `80e4ebbb22d32363aaa9fdf296fcf38fa8592017` | `23d5602d88cd203c6e317eca8e908b71f8742552` |
+| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `3f92ac840b82f2c7ff1726ce3683d4f7e2492d8d9e82ae51f2b652f01c1e94c8` | `a2917eff98fe42408bbc60445e24b419d1a94bc9` | `b5478a904b6e25e93cd2999e9eacd5defd6eef45` |
+| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `5ff2c337770aac6c4ac2ab8b3725e48b51e322b56f33145e4872361291bf224c` | `21433cb7eb89e9062aaf73d635b6c35884ad1c16` | `6ee640b2cc710ddedc9ba7ff52409c3f2e035f73` |
 
 Each commit names no model and carries no co-author line and no session link.
 
@@ -182,8 +182,8 @@ Results on the final heads (`main` `e281c2f33`), one full gate each:
 | T1 `57dcd1140` | all green | 21,584 pass, 0 fail, 2 skipped (on `main` too: they need the emulator) |
 | T2 `fe3d751c8` | all green | 21,626 pass, 0 fail, 2 skipped |
 | T4 `a497ae9b6` | all green (the run hit a 2-hour limit in its last step; `test:platform` was then run again alone, on the same head) | 21,631 pass, 0 fail, 2 skipped |
-| T5 `3d6f4c387` | all green; the manifest step exits 1 by design: its one difference is `listClassTechniqueStages` added | 21,641 pass, 0 fail, 2 skipped |
-| T3 `69649ba57` | all green; the manifest step as T5 | 21,651 pass, 0 fail, 2 skipped |
+| T5 `a2917eff9` | all green; the manifest step exits 1 by design: its one difference is `listClassTechniqueStages` added | 21,653 pass, 0 fail, 2 skipped |
+| T3 `21433cb7e` | the gate is running | (to come) |
 
 `build-fixed`: all five builds are 780 files, identical to `main`'s list. The callable isolation emulator suite passed (5 of 5) on the earlier cut's T3 (`51c80e807`) and was not run again on this cut.
 
@@ -210,7 +210,7 @@ No assertion was removed, and no count was raised. `singleClassGuard.test.mjs` i
 
 There are also tests that the listed clause found a second time fails, and that the listed site passes only because it is listed. The file has 13 tests; all pass.
 
-**Mutations.** Each was put into the tree as a real file or edit, run, and undone, on T5 `fb7fd17bc`. With nothing changed, both tests pass. "Index" is `gradesIndexExemptions.test.mjs`; "class stages" is `calculatorTechniqueClassStages.test.mjs`, which pins the listed file's import line exactly.
+**Mutations.** Each was put into the tree as a real file or edit, run, and undone, on T5 `fb7fd17bc` (the same test is in T5 `a2917eff9`; only the new callable test was added after it). With nothing changed, both tests pass. "Index" is `gradesIndexExemptions.test.mjs`; "class stages" is `calculatorTechniqueClassStages.test.mjs`, which pins the listed file's import line exactly.
 
 | Mutation | Index | Class stages |
 | --- | --- | --- |
@@ -234,6 +234,24 @@ There are also tests that the listed clause found a second time fails, and that 
 Two things to know about the table:
 - **(v) and (vi):** the index test checks the listed site's clause text, not its import. These two are caught by the class-stages test, which asserts the exact import line.
 - **The four old cases** fail with the same message the old test gives on `main`.
+
+### `listClassTechniqueStages`, run (T5; audit four's K6, K7 and K8)
+
+`calculatorTechniqueClassStagesCallable.test.mjs` runs the callable as the class's teacher, with the switch on around those calls only, in district A's world from the callable-isolation suite:
+
+| Test | What it checks | Its control |
+| --- | --- | --- |
+| control | the teacher is answered for the class's own assignment; nothing is written | |
+| K6 | an assignment not given to the class is refused (`failed-precondition`), and its title is not in the answer | |
+| K7 | a disabled student is not counted | the same student, enabled, is counted |
+| K8 | `truncated` is true at 201 students, which count as 200 | at exactly 200, `truncated` is false |
+
+Mutations of the callable, each turning the test red:
+- the audience check removed (K6);
+- the disabled filter removed (K7);
+- `truncated` always false (K8);
+- `truncated` set at 200, with `>=` (K8);
+- counting 201 students (K8).
 
 ### Browser journeys
 

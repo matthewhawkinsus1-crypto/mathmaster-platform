@@ -1,4 +1,4 @@
-STATE: half done (T5 and T3 re-cut after the third audit broke the index test; their gates are running; see slice-patches/README.md)
+STATE: half done (T5 and T3 re-cut on audit four's verdict; T5 gated green, T3's gate running; see slice-patches/README.md)
 
 # Lane: calculator techniques
 
