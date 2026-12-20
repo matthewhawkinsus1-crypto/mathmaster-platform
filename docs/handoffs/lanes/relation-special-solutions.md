@@ -143,3 +143,13 @@ The previous integrator (session_01L3q7PSFDwqr47go616HEWT) gave this job; the le
 - **Whole suite:** `npm run test:platform` on the head (nothing else heavy running), finished 12:21:24 UTC (output file time): 21,585 tests, 21,582 pass, 0 fail, 3 skipped, exit 0.
 - **Not run:** `test:rules`, `build:firebase`, the first-load build (server grader only).
 - Full detail: `slice-patches/RELATION-SPECIAL-SOLUTIONS-4.md`.
+
+### Build checks on tree 4054cfb78bf6 (asked by the lanes lead, written 2026-12-20T12:35:25Z)
+
+On the local branch `work-special-4` at `37a11121` (tree `4054cfb78bf6fe6e54830fa26ffa6b3f11ddf13c`, the patch's final tree), nothing else running:
+- `npm run build`: exit 0 (finished 12:35:13 UTC).
+- `node scripts/check-first-load-budget.mjs`: exit 0, "First-load budget: within baseline": signIn 133.7, studentHome 690.6, teacherHome 801.6 KB gzip (the same as main and as every earlier step of this lane).
+- `npm run build:firebase`: exit 0 (finished 12:35:18 UTC; wrote the build manifest).
+- `npm run test:rules`: not run (no rules file changes), as agreed.
+
+Standing by for the audit's verdict.
