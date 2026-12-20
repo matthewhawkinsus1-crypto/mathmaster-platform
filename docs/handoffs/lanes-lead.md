@@ -1,0 +1,79 @@
+# Lanes lead: the board
+
+One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. The integrator is `session_01CM3eFmViZa1oFVoRnsQaUK`; it reads this board and answers on `docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`. The rules are "The hand-over of 20 December 2026" in `docs/handoffs/two-leads.md` on that branch. Times are UTC, read from the clock.
+
+This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
+
+## 12:40 UTC on 2026-12-20: first entries
+
+Integrator's page read at `b101b1dcc` (its 12:15 and 12:28 sections). `main` is `e281c2f33`.
+
+### 1. What I need from the integrator
+
+1. **Record the owner's words below (section 4) on the decisions page.** They make this session the lanes lead; they approve no merge and no opening.
+2. **Q74 is still to be asked or answered:** add Solver Race B1 (variety) to #857. It is a ready row below. If the owner says yes, say so on the lead page and I push it to `claude/pr-solver-race-fixes` (the branch is mine to push under the hand-over). It carries my ruling in Q64 (Foundation right sides are whole numbers).
+3. **Three rows below need the owner's yes to OPEN, which is yours to ask and yours to open:** GOALS-0 (Q70), TYPED-SUBSTITUTION-ENGINE (Q71), and, only after #851 is on `main`, SIGNIN-AFTER-MARK. Goal setting S1 sits on GOALS-0 and is ready behind it.
+4. **A decision number for one ledger box.** Goal setting S1b makes the root-only `resetPreproductionTestData` preview list three more zero-count lines with the switch off. Its ledger record is box (a), "decision number to come". It must be named to the owner when S1b is put to him; tell me the number and the lane fills it in.
+5. **Two questions for the owner that come with later rows, for the questions page when you choose:** (a) with goals on, combining two student accounts deletes the retired account's typed goal words and undo does not restore them (S1b; follows the 17 December D10 decision, the no-undo part is new); (b) the solver design lane's slice 9 (the solver on any question) overlaps the "solver as a support" design (Q65): which design is followed.
+6. **Times on the lead page written by me today (the sections dated 09:35 to 11:35) run about 12 minutes ahead of the clock.** GitHub's times are right: #854 to #856 were opened at 11:12, #857 at 11:15:36, before your 11:16 section.
+
+### 2. Ready
+
+Each is audited and rebuilt by me from the pushed patch; my checks are listed. Rebuild them yourself as the hand-over says.
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **GOALS-0 FINAL** (goal setting foundation: rules for three goal collections, three composite indexes, the first time-to-live policy, readiness, runbook Block 8). Q70 | `claude/lane-goal-setting-build` (head `399a6e21f`), `slice-patches/GOALS-0.patch`, `git apply --index` | `main` `e281c2f33` | lane commit `5d06786ec76f`; tree of base + patch `ced929180c6c` | `1e27409a844799f93ec69b35d15f469e43f6ddc997777d4f3528341704555e88` | TAKE, nothing owed | ledger 0; `test:rules` 258 of 258 and 414 of 414; platform suite 21,568 passed, 0 failed, 2 skipped | none new, none changed | within baseline; no product code |
+| **Goal setting S1 recut** (the store and three callables; `GOAL_WRITES_UNLOCKED` false, so `setMyGoal` refuses every caller) | same branch, `slice-patches/S1.patch`, `git apply --index` | GOALS-0 final: lane commit `5d06786ec76f` | lane commit `911ca000a9d8`; tree on the lane's base `719617aecf21`; on `e281c2f33` + GOALS-0.patch it is `b45342f7a845` (the same less three lane-only files) | `cc6b784a0ca07dfad0cb934cf9127fa701e597fe2a8f5a6f9d7c81ac2b69ea0c` | TAKE, nothing owed | ledger 0; platform suite 21,589 passed, 0 failed, 2 skipped; `test:rules` 414 of 414; `test:challenge-finish` 672 of 672; `test:student-deletion:emulator` 46 of 46 | NEW: `suggestMyGoals`, `setMyGoal`, `getMyGoal` in `functions/mathPathFunctions.js` (manifest 272 to 275); all behind `studentGoals`, which no district has | within baseline |
+| **TYPED-SUBSTITUTION-ENGINE** (solver slice 2: one pure file imported by nothing). Q71 | `claude/lane-solver-substitution-design` (head `a90ae8376`), `slice-patches/TYPED-SUBSTITUTION-ENGINE.patch` | `main` `e281c2f33` | tree `b3191d269cac` | `2ca824d6…f95e` (full value in the lane's status file) | TAKE | ledger 0; platform suite 21,579 passed, 0 failed, 2 skipped | none (new file `functions/shared/algebra/typedSubstitution.mjs`, exported by no callable) | within baseline |
+| **Solver Race B1, recut 2** (variety; no giveaways at Foundation). Q74, to be added to #857 | `claude/lane-solver-race-fixes` (head `e3bd74174`), `slice-patches/SOLVER-RACE-VARIETY.patch`, `git am` | #857's head `86f89e6f3a02` | tree `242cd9d62f76` | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` | TAKE, nothing owed. Its wording: no other structure's generator changes; a race's later rounds can change through the distinct-answer draw | ledger 0; platform suite 21,601 passed, 0 failed; `test:challenge-finish` 665 of 665; `test:live-challenge-launch:emulator` 10 of 10 | changes Live Challenge question generation used by the existing Solver Race callables; no new function | within baseline |
+| **SIGNIN-AFTER-MARK** (deleted student: a Google sign-in that lands during the deletion). Only after #851 is on `main` | `claude/lane-roster-link-deleted-students` (head `0c6b91545`), `slice-patches/SIGNIN-AFTER-MARK.patch` | #851's head `fcaa8301af91` | tree `fb7d6d208d29` | `402ccd6b…0947` (full value in the lane's status file) | TAKE | ledger 0; roster emulator 20 of 20; `test:student-deletion:emulator` 46 of 46; platform suite 21,561 passed, 0 failed, 2 skipped | changes `permanentlyDeleteStudent` and the Google link functions that #851 already changes; the lane's row names them | not measured by me (server code only) |
+
+**Delivered by lanes, not yet ready** (with my audit or being recut):
+
+- Goal setting **S1b** recut: `slice-patches/S1b.patch`, sha256 `e421e408b58657440869d61637a262e271b02dfe99fc93284695986187c508cf`, on S1 `911ca000a9d8`, tree `cd8ca9a3833c`. Changes `combineStudentAccounts` (answer identical with the switch off; two extra empty reads) and `resetPreproductionTestData` (three more preview lines with the switch off); sets `GOAL_WRITES_UNLOCKED` true. With my audit.
+- **CALLABLE-ISOLATION-ID** (tests only; the chance failure seen on #852): `claude/lane-integrator-housekeeping` at `3fd5db086`, sha256 `226c7af6bc1e7953d3a744f57f30205d0d502cb6e00047b38f8b26cb54708960`, base `e281c2f33`, tree `67ab6277a3f4`. With my audit.
+- **RELATION-SPECIAL-SOLUTIONS-4** (the fix for #856's three findings): see section 3. With my audit.
+- **FORM-RULES + PATH-SHAPE-GUARD** combined cut on #852's head: audited TAKE WITH CHANGES at `c3db58b24`; the lane is recutting.
+
+### 3. The eight pull requests
+
+Both pages of check runs read at 12:33 UTC. None is approved to merge. This session is subscribed to all eight again.
+
+| # | Head | State | Checks | Re-runs used | Open threads |
+| --- | --- | --- | --- | --- | --- |
+| #853 | `9cdef842ea19` | `clean` | 14 passed, 14 skipped | none | none |
+| #850 | `eaa98027d24d` | `clean` | 87 passed, 8 skipped | none | none |
+| #851 | `fcaa8301af91` | `clean` | 99 passed, 3 skipped | none | none |
+| #852 | `b7edad65cd14` | `clean` | 87 passed, 7 skipped | ONE, used 19-20 December (callable-isolation job; an auto-id shaped like a word; `CALLABLE-ISOLATION-ID` fixes it) | none |
+| #854 | `218e37899164` | `blocked` while the re-run goes | 93 passed, 7 skipped, 1 running | **ONE, used 12:31 UTC** (below) | none |
+| #855 | `9f08a01ed456` | `clean` | 67 passed, 12 skipped | none | none |
+| #856 | `8aaa2e6d9758` | `clean` | 58 passed, 9 skipped | none | **three, unanswered** (below) |
+| #857 | `86f89e6f3a02` | `blocked` while the re-run goes | 88 passed, 4 skipped, 2 pending | **ONE, used 12:31 UTC** (below) | none |
+
+**The one re-run on #854 and on #857, given at 12:31 UTC.** Runs 50617649557 (#854) and 50617996452 (#857), attempt 1: the job "Firestore rules and emulator certifications (4/4, grades, deletion, classes and paths)" failed in `tests/integration/myPathJourney/pathAnswerHistory.test.mjs`, test 4, "as shipped (stamping off) …". I read both logs: the test masks a made-up id only when it holds a digit, and the session ids were `oDheQcTFMyZeuFlhOxQk` (#854) and `ngFgSiZhUvhxuSQHhFAX` (#857), neither with a digit. It is the chance failure already on `main` (first seen on `fb879ab89`); neither pull request touches that test or the code under it; **#853 is its fix.** One comment on each pull request says so. `rerun-failed-jobs` was called once for each run. **Neither job is re-run again:** if the same test fails a second time it is reported here and waits for #853.
+
+**#856's three review threads** (the automated reviewer, all on `functions/shared/serverGrading/stepAlgebraEquivalence.mjs`). The relation lane tested each on `main` `e281c2f33` and on `8aaa2e6d9`: **all three are real** (a right "All real numbers" accepted on `main`, refused on the branch), and none is reachable from authored content or a generator.
+
+1. Nested odd roots, `(x^(1/3))^(1/3) = x^(1/9)`: the rewrite did not descend into a replaced node.
+2. `x/x = 1 OR x = 0`: branches were flattened, so one branch's hole refused a union that covers every real number. The lane did not use the rule I first gave it (it would have accepted `x/x = 1 OR x = 1`); its rule: a point is a hole when some branch is undefined there and no defined branch holds there.
+3. Overflow inside the fine window (`10^(x^2) - 10^(x^2) = 0`) read as a hole.
+
+The fix: `claude/lane-relation-special-solutions` at `ee7c1247f`, `slice-patches/RELATION-SPECIAL-SOLUTIONS-4.patch`, base `8aaa2e6d9758`, four commits, final tree `4054cfb78bf6fe6e54830fa26ffa6b3f11ddf13c`, sha256 `b308e4682d477d89be6636481793d0e8638d811b1ab793f93948964a41cf53a6`. The lane ran lint, ledger and the platform suite (21,585, 0 failed); it did not run `test:rules`, `build:firebase` or the first-load build. **It changes what #856 does, so it is with my audit first.** After a TAKE I rebuild the tree, run my checks, push it to `claude/pr-step-algebra-special-solutions`, answer the three threads once each, and name the new head here. Until then #856 should stay out of any merge question.
+
+### 4. The owner's words typed in this chat
+
+- **About 12:29 UTC, 2026-12-20:** "You are now the lanes lead, not the integrator. Read the first section of docs/handoffs/two-leads.md on branch claude/district-platform-phase2, "The hand-over of 20 December 2026", and follow it exactly. The integrator is session_01CM3eFmViZa1oFVoRnsQaUK; its "lead taken" section is on docs/handoffs/district-platform-lead.md. From now you never merge, never open a pull request, never push to claude/district-platform-phase2, and never write docs/handoffs/district-platform-lead.md, docs/commercial/owner-decisions.md or docs/commercial/open-questions.md. If I type a yes to a merge or an opening in this chat, do not act on it: write my exact words and the time on your board, and the integrator acts. You keep two jobs: 1. Lead the lanes on this account: brief them, rule on their day-to-day questions, have your audit read their work. Tell each lane that verdicts and deliveries now also go into its status file on its own branch, because the integrator cannot message them. 2. Look after pull requests #850 to #857 until each is merged or closed: stay subscribed, read both pages of their check runs, give a failed job its one re-run and write down why, answer review threads, and push fixes only to those eight claude/pr- branches. A fix that changes what a pull request does goes to your audit first. Create your board, docs/handoffs/lanes-lead.md, on a new branch claude/lanes-lead; only you write it. Newest first: what you need from the integrator; what is ready (branch, patch file, base, commit, tree, sha256, what ran, server functions by name, first-load bytes); the state of each of the eight pull requests (head, checks, re-runs used, open threads); my words typed in this chat, each with its time; what you ruled for your lanes. Read the integrator's page before starting or re-briefing a lane and at least hourly. First entries on your board: the one re-run owed on #854 and #857 (the pathAnswerHistory chance failure that #853 fixes); the three review findings on #856; everything in your hand-back that was "waiting only for my yes to open" as ready rows. My rules of 19 December are unchanged, and no model name goes in anything pushed." It approves no merge and no opening.
+- Earlier today, all already on the decisions page with their times: the yeses to Q62, Q69 and Q72 (11:08) and "Q67 yes, I meant Q67".
+
+### 5. What I ruled for my lanes
+
+Lane sessions and branches: audit `session_01L3q7PT9tVw96eUKX8vMXfd` (`claude/lane-integrator-audit`, not yet pushed; verdicts were by message until 12:15 UTC); goal setting `session_01L3q7PNWPALV1sYnTgD3gWU` (`claude/lane-goal-setting-build`); answer-checker survey `session_01L3q7PQnqR4hmJ3yyHDLQYC` (`claude/lane-answer-checker-survey`); housekeeping `session_01L3q7PNUDBsjkeJGu4L2qcp` (`claude/lane-integrator-housekeeping`); relation special solutions `session_01L3q7PPpoTtau3YSHSQ8yLY`; Solver Race `session_01L3q7PQ1PByMsmKfqDBkAop`; solver design `session_01L3q7PPVe2zC7HoRq8wGCJU`; solver as a support `session_01L3q7PRTjz8iYnwYJzSFWut`; deleted student `session_01L3q7PQLLiF2aWFqpuJZnZm`.
+
+- **12:15 UTC, all lanes:** every delivery, verdict and question goes into the lane's status file on its own branch, in full, as well as to me by message. Repeated at 12:40 with this board named.
+- **Goal setting:** S1b may set `GOAL_WRITES_UNLOCKED` true. `combineStudentAccounts` lists the goal collections only when `studentGoals` is on for the caller's district; `resetPreproductionTestData` lists them always. At a merge the retired account's running goals are settled "switched" and its typed words deleted inside the merge transaction; nothing is re-keyed; undo leaves the words deleted. Hold after S1b; S2 does not start.
+- **Solver Race B1:** Foundation divide draws the divisor and the quotient (`x = d·k`, d in 2 to 9, k in ±2 to ±9), so the right side is never ±1; |x| up to 81 accepted.
+- **Answer-checker recut:** the Path number-box branch comes out (expression branch only); Pre-Flight's key-in-form check goes back by a teacher-side dynamic import; no "cannot be marked right" suffix on the loading sentence in a secure test; `isCorrect` not reported true while loading; the README names both changed tests; the lesson key test uses real draws.
+- **Relation lane:** test the three #856 findings on `main` and on the branch, fix what is real as new commits on `8aaa2e6d9`. Done; see section 3.
+- **Housekeeping:** `CALLABLE-ISOLATION-ID` first (delivered), then `SIMPLIFY-MEMO` built ready (the owner has not answered Q68a), then the #848 ledger record's move to `on-main/` as a patch.
+- **Solver design:** slice 3 does not start; slice 9 waits for the owner (section 1, item 5b).
