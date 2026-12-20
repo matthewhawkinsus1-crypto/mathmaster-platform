@@ -11,10 +11,10 @@ step() { # step <label> <command>
 for wt in "$@"; do
   cd $S/$wt || exit 1
   out=$S/run-$wt; mkdir -p $out
-  [ -f $out/summary.txt ] || echo "$wt head $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree}) base $(git rev-parse fb879ab89) start $(date -u +%FT%TZ)" > $out/summary.txt
+  [ -f $out/summary.txt ] || echo "$wt head $(git rev-parse HEAD) tree $(git rev-parse HEAD^{tree}) base $(git rev-parse ${BASE:-fb879ab89}) start $(date -u +%FT%TZ)" > $out/summary.txt
   for cmd in "npm run test:platform" "npm run test:rules" "npm run build" "npm run build:firebase"; do step "$cmd" "$cmd"; done
-  [ -f $out/jobs.txt ] || node scripts/run-ci-plan-locally.mjs --base fb879ab89 --list 2>&1 | grep -E '^[a-z0-9-]+/[a-z0-9-]+ ' | awk '{print $1}' | awk '!seen[$0]++' > $out/jobs.txt
-  [ -n "$DIRECT_ONLY" ] || while read job; do step "ci $job" "node scripts/run-ci-plan-locally.mjs --base fb879ab89 --only $job"; done < $out/jobs.txt
+  [ -f $out/jobs.txt ] || node scripts/run-ci-plan-locally.mjs --base ${BASE:-fb879ab89} --list 2>&1 | grep -E '^[a-z0-9-]+/[a-z0-9-]+ ' | awk '{print $1}' | awk '!seen[$0]++' > $out/jobs.txt
+  [ -n "$DIRECT_ONLY" ] || while read job; do step "ci $job" "node scripts/run-ci-plan-locally.mjs --base ${BASE:-fb879ab89} --only $job"; done < $out/jobs.txt
   # Steps the local runner's own guard refuses (scripts/lib/ciGuardedSteps.mjs on main 870565b4e says: run them directly),
   # with every later step of those jobs, which the refusal kept from running.
   for cmd in test:path-release:emulator test:identity-repair:emulator test:account-merge:emulator test:district-export-purge:emulator \

@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 05:15 UTC)
+## Where it stands (20 December, 05:25 UTC)
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
@@ -95,6 +95,28 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
   - Not this lane's to fix (see "Found").
 
 **SV-0's second pass (from 02:52 UTC):** the first five browser jobs exit 0, taking 760 to 1170 s each. The task limit stopped it at 04:51 and it was restarted. 32 CI jobs and the 16 direct steps remain. At this pace that is several hours more; the journeys' times are not yet known.
+
+**The builder lead's rulings of 04:57 and 05:00 UTC (these replace the ruling below where they differ):**
+
+- **SV-0** runs no more browser CI jobs. Instead:
+  - its changed driver runs once end to end: `open-grades` and `open-grades-teams` at all four sizes (`sv0driver.sh`);
+  - the 16 direct steps count, on base `fb879ab89`.
+- **SV-0 is delivered on `48dc73cc1` too:** it applies unchanged there, to tree `fccfd00d…`. It is not waiting for SV-1a.
+- **SV-1a is re-cut on `48dc73cc1`.** The integrator asked for cuts on `0d9823305` or later because of the ledger filing.
+  - The branch merged main in `b9a37556`.
+  - `slice-patches/SV-1a-on-48dc73cc1.patch`: head `bc255559`, tree `351ee380b354b2150adb3988b9e68f36683b9924`, sha256 `20dbc65310f57a4c6ab2afc69401683b8e4d93442d98f2f505bc0f29dfaaebae`.
+  - Every one of its 16 files is byte for byte the branch's.
+  - `studentShellViews.jsx.json` is now a new file holding slice 1a's 3 entries.
+- **On the re-cut head, so far:**
+  - lint exits 0, with no warning in a file of this slice's;
+  - the ledger tool exits 0: 7 hunks in 5 files, all (b);
+  - the two exact off-builds (main `48dc73cc1` and the re-cut) are **IDENTICAL** under `diff -r`;
+  - on, exact gzip bytes against `48dc73cc1`: `signIn` +174 (136,891 to 137,065), `studentHome` +970 (707,124 to 708,094), `teacherHome` +975 (820,819 to 821,794);
+  - `budget:exact` exits 0 both off (133.7, 690.6 and 801.6 KB) and on (133.9, 691.5 and 802.5 KB).
+- **Still to run on the re-cut:**
+  - `test:platform`, `test:rules`, `build` and `build:firebase`;
+  - 25 browser jobs (`slice-patches/runs/wt-SV-1a-848/jobs.txt`): the 10 `student-runtime-browser-gates`, the 6 `student-pass3-emulator-journeys`, 8 student `student-teacher-journeys`, and `student-teacher-journeys/teacher` for the teacher shell.
+- The runner takes `BASE=48dc73cc1`.
 
 **The builder lead's ruling of 04:54 UTC: not every browser job runs here.** Locally, run:
 - (a) what has been done already;
