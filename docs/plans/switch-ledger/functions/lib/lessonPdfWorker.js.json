@@ -1,0 +1,3 @@
+[
+{"key":"8abe7df2f3c7585a","at":"+1,26 (added)","box":"b","what":"the child process that reads a lesson PDF: bytes in on its standard input, one marked line of JSON out, started with a bare environment; started only by lib/lessonPdfText.js for a draft; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); tests/platform/lessonPdfText.test.mjs"}
+]

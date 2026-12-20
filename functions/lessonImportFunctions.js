@@ -8,7 +8,11 @@
  *   discardLessonImport        the teacher deletes an import's file and content now
  *   purgeExpiredLessonImports  daily, once per district: deletes imports older than 30 days, file and record
  *
- * None of these calls an AI model. draftAssignmentFromLesson is the next patch.
+ * The first three call no AI model.
+ *   draftAssignmentFromLesson  reads the uploaded PDF on the server, takes names out, asks the model (through
+ *                              lib/lessonModelClient.js), checks the answer keys it can with the math engine,
+ *                              and stores the draft on the import. It saves, publishes and assigns nothing. Behind
+ *                              the same switch; reserves its largest cost first (lib/aiSpend.js).
  *
  * BEHIND `aiLessonImport` (functions/shared/districtServerFeatures.mjs), off for every district until the owner
  * turns it on in that district's record. startLessonImport checks, in order: who is calling (a teacher), the
@@ -29,6 +33,9 @@ const { districtStampFor } = require("./lib/districtStamp");
 const { requireTeacher, requireDistrictFeature } = require("./functionsCommon");
 const { AiSpendError, assertAiAllowed } = require("./lib/aiSpend");
 const importStore = require("./lib/lessonImportStore");
+const { draftFromImport } = require("./lib/lessonDraftRun");
+const { generate } = require("./lib/lessonModelClient");
+const { ASSIGNMENT_AI_SECRETS } = require("./lib/config");
 const { files } = require("./lib/lessonImportFiles");
 
 let tenancyModule = null;
@@ -44,7 +51,7 @@ async function policy() {
 
 /** The store's and the spend helper's refusals become callable errors with their own code and words. */
 const asCallableError = (error) => {
-  if (error instanceof importStore.LessonImportError || error instanceof AiSpendError || error?.name === "LessonImportInputError") {
+  if (error instanceof importStore.LessonImportError || error instanceof AiSpendError || error?.name === "LessonImportInputError" || error?.name === "AiSpendError") {
     return new HttpsError(error.code, error.message);
   }
   return error;
@@ -68,6 +75,25 @@ exports.startLessonImport = onCall(withCallerDistrict("startLessonImport", async
     const district = (await tenancy()).requestDistrict(request.auth);
     const stamp = await districtStampFor(request.auth);
     return importStore.startImport({ db, stamp, files, district, uid, input, nowMs: Date.now() });
+  });
+}));
+
+exports.draftAssignmentFromLesson = onCall({
+  secrets: ASSIGNMENT_AI_SECRETS,
+  timeoutSeconds: 540,
+  memory: "1GiB",
+  // One request at a time per instance: the PDF is read in a child process that may reach 384 MB, and two of those
+  // beside the function itself would pass the 1 GiB the instance has.
+  concurrency: 1,
+}, withCallerDistrict("draftAssignmentFromLesson", async (request) => {
+  const uid = await requireTeacher(request);
+  await requireDistrictFeature("aiLessonImport", request.auth);
+  const db = getFirestore();
+  return translated(async () => {
+    await assertAiAllowed(db);
+    const district = (await tenancy()).requestDistrict(request.auth);
+    const stamp = await districtStampFor(request.auth);
+    return draftFromImport({ db, stamp, files, generate, district, uid, importId: request.data?.importId, nowMs: Date.now(), logger });
   });
 }));
 

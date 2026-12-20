@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  DEFAULT_MONTHLY_BUDGET_MICROS, LESSON_IMPORT_LIMITS, LessonImportInputError, importExpiryMs, importObjectPath, isImportId, monthDocId, normalizeStartImportInput, signedUploadOptions,
+  DEFAULT_MONTHLY_BUDGET_MICROS, LESSON_DRAFT_LIMITS, LESSON_IMPORT_LIMITS, LessonImportInputError, importExpiryMs, importObjectPath, isImportId, monthDocId, normalizeStartImportInput, signedUploadOptions,
 } from '../../functions/shared/aiLessonImportPolicy.mjs';
 
 const GOOD = { course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 2048, fileName: 'Unit 3.pdf', note: ' keep the 3 word problems ' };
@@ -41,6 +41,19 @@ test('the one object an import lives at is under the district and the import id,
   assert.throws(() => importObjectPath('../x', id));
   assert.throws(() => importObjectPath('tx-desoto', '../../x'));
   assert.throws(() => importObjectPath('', id));
+});
+
+test('a teacher holds at most five open imports, and drafts at most twenty a week, as numbers', () => {
+  assert.equal(LESSON_IMPORT_LIMITS.maxOpenImportsPerTeacher, 5);
+  assert.equal(LESSON_DRAFT_LIMITS.maxDraftsPerTeacherPerWeek, 20);
+  assert.equal(LESSON_DRAFT_LIMITS.maxRepairRounds, 2);
+  assert.equal(LESSON_IMPORT_LIMITS.maxPages, 10);
+});
+
+test('the time a draft may take fits inside the function, and a claim is stale only after the function must have ended', () => {
+  const rounds = 1 + LESSON_DRAFT_LIMITS.maxRepairRounds;
+  assert.ok(rounds * LESSON_DRAFT_LIMITS.providerTimeoutMs < LESSON_DRAFT_LIMITS.functionTimeoutSeconds * 1000, 'a first request and two repair rounds, each cut off at the provider limit, end before the function does');
+  assert.ok(LESSON_DRAFT_LIMITS.functionTimeoutSeconds * 1000 < LESSON_DRAFT_LIMITS.claimStaleMs, 'a claim is taken again only when its process cannot still be running');
 });
 
 test('the signed upload is one PUT, the type fixed, the size bounded by the signature, and good for ten minutes', () => {

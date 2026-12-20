@@ -304,7 +304,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade
     commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
     createAssignmentContentVersion createChallengeDryRun createLiveChallenge createSecureExamSession
-    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport
+    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport draftAssignmentFromLesson
     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
     familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam

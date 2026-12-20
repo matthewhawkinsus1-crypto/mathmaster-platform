@@ -87,3 +87,36 @@ export const monthDocId = (district, nowMs) => `${district}_${monthKey(nowMs)}`;
 export const DEFAULT_MONTHLY_BUDGET_MICROS = 25 * 1000 * 1000;
 
 export const isWholeMicros = (value) => Number.isSafeInteger(value) && value >= 0;
+
+// ---------------------------------------------------------------- the draft (patch B)
+
+export const LESSON_DRAFT_LIMITS = Object.freeze({
+  maxQuestions: 40,
+  maxOutputTokens: 12000,
+  maxRepairRounds: 2,
+  maxDraftsPerTeacherPerWeek: 20,
+  promptMaxChars: 2000,
+  instructionTokens: 3000,
+  // The function runs at most `functionTimeoutSeconds`; every model request is cut off after `providerTimeoutMs`, so the first
+  // request and two repair rounds always fit inside it; a claim older than `claimStaleMs` is a process that died (out of memory,
+  // or killed at the limit), and may be taken again.
+  providerTimeoutMs: 150 * 1000,
+  functionTimeoutSeconds: 540,
+  claimStaleMs: 10 * 60 * 1000,
+});
+/** The large model's price in whole micro-dollars per token (the page's planning figures: $3 per million read, $15 written; cached read a tenth). */
+export const LARGE_MODEL_MICROS = Object.freeze({ inputPerToken: 3, outputPerToken: 15, cachedInputPerToken: 0.3 });
+
+/** The most one draft can cost, for reserving it first: the first request and every repair round at their largest. */
+export const estimateDraftReserveMicros = ({ inputChars }) => {
+  const rounds = 1 + LESSON_DRAFT_LIMITS.maxRepairRounds;
+  const inputTokens = Math.ceil(Math.max(0, inputChars) / 3) + LESSON_DRAFT_LIMITS.instructionTokens;
+  return rounds * (inputTokens * LARGE_MODEL_MICROS.inputPerToken + LESSON_DRAFT_LIMITS.maxOutputTokens * LARGE_MODEL_MICROS.outputPerToken);
+};
+
+/** What a request really cost, from the provider's own usage figures, rounded up to a whole micro-dollar. */
+export const costMicrosOf = ({ tokensIn = 0, tokensOut = 0, tokensCached = 0 }) => {
+  const cached = Math.min(Math.max(0, tokensCached), Math.max(0, tokensIn));
+  return Math.ceil((Math.max(0, tokensIn) - cached) * LARGE_MODEL_MICROS.inputPerToken
+    + cached * LARGE_MODEL_MICROS.cachedInputPerToken + Math.max(0, tokensOut) * LARGE_MODEL_MICROS.outputPerToken);
+};

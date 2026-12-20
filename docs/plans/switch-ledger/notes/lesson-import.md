@@ -1,0 +1,7 @@
+# Lane challenge-solver-faults, AI lesson import (patches A and B): why the boxes
+
+Box b (behind a switch that is off, or loaded by nothing): everything reached only from `draftAssignmentFromLesson` or `startLessonImport`, which refuse before reading anything while `aiLessonImport` is off, and it is off for every district, tx-desoto included (`districtFeatureGate.test.mjs`). That is the spend helper, the draft pass, the PDF reader and its dependency `pdfjs-dist` (loaded only inside that reader), the model client (stood in by every test), the checks, the redaction, the policy data, and the storage operations (the storage SDK loads only when one runs).
+
+Box c (no behaviour change for today's district): the domain module that holds the four functions and its one line in `index.js`; with the switch off `discardLessonImport` finds nothing and the daily purge reads an empty collection and writes nothing, and neither is behind the switch on purpose (a district must be able to delete what it holds); the gate's reading of a server-only switch and the profile's default of it off; the export of `requestOpenAi` that the model client uses. Every existing switch and function reads and answers exactly as before.
+
+Proof: `tests/platform/lessonImportFunctions.test.mjs`, `lessonDraftFunction.test.mjs`, `lessonPdfText.test.mjs`, `districtServerFeatures.test.mjs`, `tests/integration/lessonImport` (emulator).

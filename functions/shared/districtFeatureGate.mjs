@@ -78,9 +78,9 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
   // Reads a released secure Test's sessions and counts them; no AI, no write.
   recommendations: Object.freeze(['getTestItemAnalysis']),
-  // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the function that starts an
-  // import is behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
-  aiLessonImport: Object.freeze(['startLessonImport']),
+  // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the functions that start and draft an
+  // import are behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
+  aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
 });
 
 /**
