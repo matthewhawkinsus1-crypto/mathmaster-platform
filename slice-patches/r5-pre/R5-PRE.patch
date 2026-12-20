@@ -1,0 +1,739 @@
+From 697340f966edc7c8007465796b135e941dde5ecc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 23:00:00 +0000
+Subject: [PATCH] R5-PRE: a student ID that is not on the roster is told what
+ it is told today
+
+studentSignIn asks for its stamp before its own refusals, and counts wrong
+guesses through a stamp. With claimRequired on (release R5) a stamp refuses a
+request that has no district, and the sign-in of an ID with no roster record
+is such a request: a mistyped ID was told "This account is not assigned to a
+district." and the first-time fields never opened. For such a request the
+sign-in's stamp now waits to refuse until it is used, which is after the
+sign-in's own refusals, and a wrong guess is counted unstamped, as a first
+sign-in awaiting its district already has it counted.
+
+Six root-administrator callables wrote before their first stamp
+(setStudentAccountStatus, resetPreproductionTestData, setClassStatus,
+setTeacherAccess, setAssignmentRepairerAccess, permanentlyDeleteStudent), so
+with claimRequired on an administrator with no
+district was refused with part of the work done. Each now asks before its
+first write.
+
+With the switches as shipped nothing changes: every new branch runs only when
+claimRequired is on. No switch changes value. The ledger record and its note
+are in docs/plans/switch-ledger/. Cut on the integrator's ruling of
+2026-12-20; cutting is not a yes to merge or to release.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../functions/accountsFunctions.js.json       |   8 +
+ .../functions/lib/districtStamp.js.json       |  10 +
+ .../functions/shared/districtTenancy.mjs.json |   3 +
+ .../notes/r5-pre-sign-in-id-not-on-roster.md  |  36 +++
+ functions/accountsFunctions.js                |  16 +-
+ functions/lib/districtStamp.js                |  41 ++-
+ functions/shared/districtTenancy.mjs          |   3 +
+ ...adminWithoutDistrictWritesNothing.test.mjs | 144 +++++++++++
+ .../helpers/serverCallableHarness.mjs         |   3 +-
+ .../studentSignInIdNotOnRoster.test.mjs       | 235 ++++++++++++++++++
+ .../unissuedDistrictRefusedFirst.test.mjs     |  17 +-
+ 11 files changed, 507 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/accountsFunctions.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md
+ create mode 100644 tests/platform/adminWithoutDistrictWritesNothing.test.mjs
+ create mode 100644 tests/platform/studentSignInIdNotOnRoster.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+new file mode 100644
+index 00000000..460daedb
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"2a3fa28a8c2ace1f","at":"+1236,2","box":"b","what":"R5-PRE, behind claimRequired (off): setClassStatus asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"7369ff7f867625f8","at":"+2061,2","box":"b","what":"R5-PRE, behind claimRequired (off): setStudentAccountStatus asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"7369ff7f867625f8#2","at":"+2242,2","box":"b","what":"R5-PRE, behind claimRequired (off): setAssignmentRepairerAccess asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"7369ff7f867625f8#3","at":"+2470,2","box":"b","what":"R5-PRE, behind claimRequired (off): resetPreproductionTestData asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"7369ff7f867625f8#4","at":"+3167,2","box":"b","what":"R5-PRE, behind claimRequired (off): permanentlyDeleteStudent asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"d076e57f7181e5f4","at":"+2199,2","box":"b","what":"R5-PRE, behind claimRequired (off): setTeacherAccess asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+new file mode 100644
+index 00000000..9a2d94cc
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
+@@ -0,0 +1,10 @@
++[
++{"key":"362084eb280b632c","at":"+60,7","box":"b","what":"R5-PRE, behind claimRequired (off): the guess counter's stamp is refused only with claimRequired on, so the catch never runs as shipped (tests/platform/studentSignInIdNotOnRoster.test.mjs: the counter with every switch off, and with R1 and R2 on, is as before)"},
++{"key":"69e0042abfb18efc","at":"+122","box":"b","what":"R5-PRE, behind claimRequired (off): asked with onlyWhenClaimRequired, the early refusal returns at once while claimRequired is off; asked without it, as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs; tests/platform/unissuedDistrictRefusedFirst.test.mjs)"},
++{"key":"87ca2f4dc22d89e0","at":"+88,6","box":"b","what":"R5-PRE, behind claimRequired (off): the sign-in's stamp (beforeSignIn) for a request that nothing gives a district waits to refuse until it is used; a stamp is refused for want of a district only with claimRequired on. Every other refusal is thrown as before (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps)"},
++{"key":"95f36e44bcba8525","at":"+49,6","box":"b","what":"R5-PRE, behind claimRequired (off): the comment and the opening of the same guess-counter branch (tests/platform/studentSignInIdNotOnRoster.test.mjs)"},
++{"key":"ad37bd3f03251375","at":"+112,6","box":"c","what":"R5-PRE: a comment only, what onlyWhenClaimRequired is for"},
++{"key":"bf616ea4b26d0696","at":"+86","box":"c","what":"R5-PRE: the catch of the plain stamp written as two statements: an error that is not a district refusal is rethrown as it was, and a district refusal is thrown as the same HttpsError (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps; tests/platform/districtStamping.test.mjs)"},
++{"key":"e1a98ef3a13f7beb","at":"+23,8","box":"b","what":"R5-PRE: requestHasNoDistrictYet, asked only where a stamp has been refused, which for want of a district is only with claimRequired on (off); and the option's name in the signature, which changes nothing until a caller passes it (tests/platform/studentSignInIdNotOnRoster.test.mjs)"},
++{"key":"ec3cff5198c88317","at":"+119","box":"c","what":"R5-PRE: the option's name in the early refusal's signature; without the option every call is as before (tests/platform/unissuedDistrictRefusedFirst.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+new file mode 100644
+index 00000000..723f787a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"721892c69d481bb1","at":"+466,3","box":"b","what":"R5-PRE, behind claimRequired (off): requestNamesUnknownDistrict reads the request's own identity, and is asked only by requestHasNoDistrictYet (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md b/docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md
+new file mode 100644
+index 00000000..430d69cc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md
+@@ -0,0 +1,36 @@
++# R5-PRE, the PIN sign-in of an ID that is not on the roster: why each box
++
++## The fault (found cutting release R5, 2026-12-20)
++
++`studentSignIn` decides the request's district from the typed ID's roster record. For an ID with no roster record it decides nothing: the sign-in refuses such an ID itself, in its own words. But it asks for its stamp (`districtStampFor`) before those refusals, and its wrong guesses are counted through a stamp too (`recordFailedAttempt`, `functions/lib/auth.js`). With `claimRequired` on, a stamp refuses a request that has no district. So a mistyped ID, or a student not yet added, was told "This account is not assigned to a district." instead of what it is told today, and the first-time fields of the sign-in screen never opened.
++
++## The change
++
++Both parts are in `functions/lib/districtStamp.js`, and both are reached only with `claimRequired` on. A request "that nothing gives a district" is one the wrapper began with no sign-in and no record has settled since; a sign-in naming a district the platform does not have is not one, and neither is code outside any request.
++
++- **b**, behind `claimRequired` (off): the sign-in's own stamp (`{ beforeSignIn: true }`, asked by `studentSignIn` on the line where it always asked). For a request that nothing gives a district, the refusal waits until the stamp is used. It never is: the sign-in's own refusals come first, and a sign-in that reaches the PIN write has had its district settled from its roster record.
++- **b**, behind `claimRequired` (off): the guess counter. Such a request's wrong guesses are counted unstamped, as a first sign-in awaiting its district already has them counted. Refused, a class code could be tried against such an ID without limit.
++- **c:** the `catch` of the plain stamp written as two statements. (The option's name in the signature is boxed with the question it sits beside.)
++
++With `claimRequired` off no stamp is refused for want of a district, so neither branch runs, and every call, answer and write is as before.
++
++## Why not move the stamp
++
++The two smaller-looking changes (take the stamp after the not-on-the-roster refusals, or only where the PIN is written) both change something with every switch off: a caller already signed in whose label names a district the platform does not have is refused by `studentSignIn` today before anything is read or written, and the proof of `accountsFunctions.js` pins it (`tests/platform/districtWrappedAccounts.test.mjs`, the row "again, with the PIN"). Moved, the stamp would refuse them later, or not at all. Mutation PRE-M9 is that change, and it is red there.
++
++## Tests
++
++`tests/platform/studentSignInIdNotOnRoster.test.mjs`: five tries with an ID that is not on the roster, each with every switch off, with R1 and R2 on, and with `claimRequired` on: the same answers, and the same database after but for the counter's district; a first sign-in on the roster still stamps its PIN record; the lockout after eight wrong class codes; and both stamps, with the plain one beside them, per kind of request and per set of switches (one row of fifteen changes). Mutations, each red: the sign-in asking as any writer; the counter refused again; an unknown district treated as none; code outside a request treated as none; the waiting refusal never coming; the sign-in's stamp waiting for every request; the PIN record not stamped; the counter never stamped; the stamp taken only where the PIN is written.
++
++## Left as it is
++
++An ID that has a working PIN, no roster record and no sign-in alias is still told about its district with `claimRequired` on (`resolveCanonicalStudentId` writes the alias through its own stamp before the roster refusal). No writer of the platform leaves that state: a PIN is set only by a sign-in that then writes the alias, and the student deletion removes both.
++
++## Six administrator callables that wrote before they were refused
++
++`setStudentAccountStatus`, `resetPreproductionTestData`, `permanentlyDeleteStudent`, `setClassStatus` (deleting a class), `setTeacherAccess` and `setAssignmentRepairerAccess` (`functions/accountsFunctions.js`) write before their first stamp. With `claimRequired` on, a root administrator whose sign-in carries no district label and whose own record names none was refused at that stamp with part of the work done and left: a student's sessions ended and linked accounts disabled with the roster row still active; test data deleted with no audit line; a student's records marked and partly deleted; a class deleted with no audit line; a teacher's sign-in account disabled, or its claims changed and sessions ended, with the staff record unchanged. What was written is lasting and visible, so each now asks first.
++
++- **b**, behind `claimRequired` (off): `refuseUnissuedDistrict` asked with `onlyWhenClaimRequired` (`functions/lib/districtStamp.js`) and its six calls, each placed after the callable's own refusals (not found, the typed confirmations, students still in the class, the root administrator's own address, a teacher who is not active) and before its first write. With `claimRequired` off it decides nothing.
++- It is behind `claimRequired`, not `requestDistrictFromAccount`, so that nothing changes while R2 is on and R5 is not. One case is therefore left as it is: a sign-in whose label names a district the platform does not have is still refused only at the stamp while `claimRequired` is off. No sign-in the platform issues carries such a label.
++- Tests: `tests/platform/adminWithoutDistrictWritesNothing.test.mjs`, per callable: refused with nothing written under `claimRequired`; the work done with it off, and with it on for an administrator of this district; the callable's own refusals first; the case left as it is; the dry runs. `tests/platform/unissuedDistrictRefusedFirst.test.mjs` holds the list of callers. Mutations, each red: each callable not asking first (six); asked with `claimRequired` off too; the option stopping every refusal; asked before the callable's own refusals.
++- Not changed: `combineStudentAccounts` finishing a merge that is already committed disables the retired account's sign-in again before its stamp. That repeats what the committed merge already did, so nothing new is left behind.
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index b5e96a96..9889029b 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -480,7 +480,8 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+ 
+   let classPeriod = null;
+   let joinMembership = null;
+-  const stamp = await districtStampFor(request.auth);
++  // `beforeSignIn`: an ID with no roster record gets this sign-in's own refusals (functions/lib/districtStamp.js).
++  const stamp = await districtStampFor(request.auth, { beforeSignIn: true });
+ 
+   if (needsSetup) {
+     const rawCode = request.data?.classCode;
+@@ -1247,6 +1248,8 @@ exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (requ
+         `${members.size} student${members.size === 1 ? " is" : "s are"} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`,
+       );
+     }
++    // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
++    await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+     await ref.delete();
+     await writeAdminAudit(db, actor, "class_deleted", classId, { name: snapshot.data()?.name || null });
+     return { classId, deleted: true, memberCount: 0 };
+@@ -2077,6 +2080,8 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
+   const studentRef = db.collection("grades").doc(studentId);
+   const studentSnapshot = await studentRef.get();
+   if (!studentSnapshot.exists) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
++  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
++  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+ 
+   // A disabled account must stop working NOW, not when its token happens to
+   // expire, so the linked Firebase user is disabled and its sessions revoked.
+@@ -2214,7 +2219,8 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
+   const ref = db.collection(authLib.TEACHER_COLLECTION).doc(email);
+   const existing = await ref.get();
+   const uid = existing.data()?.uid || null;
+-
++  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
++  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+   if (uid) {
+     if (active) {
+       await getAuth().updateUser(uid, { disabled: false });
+@@ -2257,6 +2263,8 @@ exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRe
+   if (!snapshot.exists || snapshot.data()?.active === false) throw new HttpsError("failed-precondition", "Assignment Repairer access can only be changed for an active teacher.");
+   const enabled = request.data?.enabled === true;
+   const uid = snapshot.data()?.uid || null;
++  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
++  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+   if (uid) {
+     const userRecord = await getAuth().getUser(uid);
+     await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled }, snapshot.data() ?? null);
+@@ -2485,6 +2493,8 @@ exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproducti
+       `Pre-production reset requires the exact confirmation ${adminPolicy.preproductionResetConfirmation()}.`,
+     );
+   }
++  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
++  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+ 
+   // Delete student Firebase Auth identities first. Teacher/root identities are
+   // protected independently by both UID and email.
+@@ -3183,6 +3193,8 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
+       `Deleting the kept records too requires the exact confirmation ${studentKeptRecords().keptRecordsConfirmation(studentId)}.`,
+     );
+   }
++  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
++  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
+ 
+   const run = async () => {
+     const { results, notFound, failed } = await runPermanentDeletions({ db, actor, students: [{ studentId, studentKey }], deleteKept });
+diff --git a/functions/lib/districtStamp.js b/functions/lib/districtStamp.js
+index 9bb3018c..dadc9c64 100644
+--- a/functions/lib/districtStamp.js
++++ b/functions/lib/districtStamp.js
+@@ -20,7 +20,14 @@ const { HttpsError } = require("firebase-functions/v2/https");
+ 
+ let tenancy = null;
+ 
+-async function districtStampFor(auth = null, { guessCounter = false, storedDecides = false } = {}) {
++/**
++ * Whether the request now running is one whose stamp is refused only for want of a district: a request the
++ * wrapper began with no sign-in that nothing has settled since. Not one whose sign-in names a district the
++ * platform does not have, and not code outside any request.
++ */
++const requestHasNoDistrictYet = () => tenancy.requestIsRunning() && !tenancy.requestNamesUnknownDistrict();
++
++async function districtStampFor(auth = null, { guessCounter = false, storedDecides = false, beforeSignIn = false } = {}) {
+   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+   // A STAFF RECORD WRITTEN AT SIGN-IN (finding A2 of the real-shape sweep): with claimRequired off, an account
+   // whose record names no district is the current district's only BECAUSE it names none. A record of a later
+@@ -40,8 +47,20 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+   // what was typed or by the signed-in account (`googleLink_<uid>`) and holds no district data. A first
+   // sign-in awaiting its district has nothing yet that says its district, so its wrong guesses are counted
+   // unstamped: refusing the write would leave them uncounted, and class codes guessed unthrottled.
++  // BEFORE SIGN-IN, WITH NOTHING THAT SAYS A DISTRICT (found cutting release R5): the PIN sign-in of a student
++  // ID that has no roster record is a request with no district of its own, and once claimRequired is on its
++  // stamp is refused. Its wrong guesses are counted unstamped for the same reason: refused, a class code
++  // could be tried against such an ID without limit, and the ID would be answered about its district
++  // instead of what it is answered today. Only that request: one whose sign-in names a district the
++  // platform does not have is refused as before, and with claimRequired off no stamp is refused here.
+   if (guessCounter) {
+-    const stamp = await districtStampFor(auth);
++    let stamp;
++    try {
++      stamp = await districtStampFor(auth);
++    } catch (error) {
++      if (!requestHasNoDistrictYet()) throw error;
++      return (place, record) => record;
++    }
+     return (place, record, options) => (tenancy.requestAwaitsDistrict() ? record : stamp(place, record, options));
+   }
+   // A first sign-in awaiting its district (KG14, functions/lib/districtRequest.js FIRST_SIGN_IN_CALLABLES):
+@@ -61,9 +80,14 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+   try {
+     stamp = tenancy.districtStamper(auth);
+   } catch (error) {
++    if (!(error instanceof tenancy.DistrictTenancyError)) throw error;
+     // A sign-in that names no district the platform has: refused as a callable refuses.
+-    if (error instanceof tenancy.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+-    throw error;
++    const refusal = new HttpsError(error.code, error.message);
++    // THE PIN SIGN-IN (`beforeSignIn`), FOR A REQUEST THAT NOTHING HAS GIVEN A DISTRICT: the same refusal, when
++    // the stamp is used. The sign-in asks for its stamp before its own refusals, and an ID with no roster
++    // record is to get those (found cutting release R5). Reached only with claimRequired on.
++    if (beforeSignIn && requestHasNoDistrictYet()) return () => { throw refusal; };
++    throw refusal;
+   }
+   // `options.stored`: the record already stored at `place`, when the writer holds it (a snapshot or its data).
+   return (place, record, options) => {
+@@ -86,10 +110,17 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+  * errors answered "internal". Called right after the callable's own role check, this gives the same
+  * refusal first. Switch off (as shipped): nothing is decided here, as before. A known district, or
+  * a request with none, passes. The same decision requestDistrict() makes, with the same words.
++ *
++ * `onlyWhenClaimRequired` (found cutting release R5): asked only once claimRequired is on, when the caller
++ * refused is also one whose sign-in carries no district label and whose own record names none. For a
++ * callable that writes before its first stamp (an account disabled before the roster row and the audit
++ * line; records deleted before the audit line), called before that first write. With claimRequired off
++ * nothing is decided, so nothing changes for it while release R2 is on and R5 is not.
+  */
+-async function refuseUnissuedDistrict(auth = null) {
++async function refuseUnissuedDistrict(auth = null, { onlyWhenClaimRequired = false } = {}) {
+   if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
+   if (!tenancy.districtTenancy().requestDistrictFromAccount) return;
++  if (onlyWhenClaimRequired && !tenancy.districtTenancy().claimRequired) return;
+   try {
+     tenancy.requestDistrict(auth);
+   } catch (error) {
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index 146a4a80..f415dafa 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -463,6 +463,9 @@ export const requestIsRunning = () => Boolean(requestContext());
+ /** Whether the request now running is a first sign-in still awaiting its district (KG14): it can stamp nothing yet. */
+ export const requestAwaitsDistrict = () => requestContext()?.awaitingDistrict === true;
+ 
++/** Whether the request now running is one whose sign-in names no district the platform has (with claimRequired on: or carries none, and its own record names none). */
++export const requestNamesUnknownDistrict = () => requestContext()?.unknownDistrict === true;
++
+ export const requestDistrict = (auth = null) => {
+   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
+   const current = requestContext();
+diff --git a/tests/platform/adminWithoutDistrictWritesNothing.test.mjs b/tests/platform/adminWithoutDistrictWritesNothing.test.mjs
+new file mode 100644
+index 00000000..3cf5cc69
+--- /dev/null
++++ b/tests/platform/adminWithoutDistrictWritesNothing.test.mjs
+@@ -0,0 +1,144 @@
++// AN ADMINISTRATOR WITH NO DISTRICT IS REFUSED BEFORE ANYTHING IS WRITTEN, ONCE claimRequired IS ON.
++//
++// THE FAULT THIS PINS (found cutting release R5, 2026-12-20). Six root-administrator callables write
++// before their first stamp: setStudentAccountStatus ends the student's sessions and disables their linked
++// accounts, then stamps the roster row; resetPreproductionTestData deletes, then stamps its audit line;
++// permanentlyDeleteStudent marks and deletes, then stamps; setClassStatus deletes the class, then stamps its
++// audit line; setTeacherAccess and setAssignmentRepairerAccess change the teacher's sign-in account, then
++// stamp the staff record. With claimRequired on, a stamp refuses a caller whose sign-in carries no district
++// label and whose own record names none. So such an administrator was refused with part of the work done
++// and left: sessions ended with the roster row still active, a class or test data deleted with no audit
++// line, a teacher's account disabled with the staff record still active. Each now asks first
++// (refuseUnissuedDistrict with onlyWhenClaimRequired, functions/lib/districtStamp.js).
++//
++// With claimRequired off nothing is asked, and every call is as before, including the one case that is
++// left as it is: a sign-in whose label names a district the platform does not have (no sign-in the platform
++// issues is one) is still refused only at the stamp.
++//
++// Every switch is stood in by name, so this file says the same thing whichever switches are on as shipped.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
++import { CALLERS, CURRENT, TEACHER, UNKNOWN, modulesOf, uidOf } from './helpers/wrappedFunctionsProof.mjs';
++
++const NOW = Date.parse('2026-12-04T15:00:00.000Z');
++const STUDENT_ID = '1500101';
++const USERS = {
++  [`student:${STUDENT_ID}`]: { customClaims: { role: 'student', studentId: STUDENT_ID } },
++  'student:1500102': {},
++  [uidOf('root administrator')]: { email: CALLERS['root administrator'].token.email },
++  [uidOf('teacher')]: { email: TEACHER, customClaims: { role: 'teacher' } },
++};
++const ACCOUNTS = { file: 'accountsFunctions.js', nowMs: NOW, fresh: true, users: USERS };
++const SEED = Object.freeze({
++  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
++  [`grades/${STUDENT_ID}`]: { classId: 'c1', classPeriod: '1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, sisStudentId: STUDENT_ID, [DISTRICT_FIELD]: CURRENT },
++  'grades/1500102': { classId: 'c1', classPeriod: '1', firstName: 'Bo', lastName: 'Byron', assignedTeacherEmail: TEACHER, sisStudentId: '1500102', [DISTRICT_FIELD]: CURRENT },
++  [`teacherDirectory/${TEACHER}`]: { email: TEACHER, active: true, uid: uidOf('teacher'), [DISTRICT_FIELD]: CURRENT },
++  // A class nobody is in, and a teacher who is no longer active.
++  'classes/c9': { name: 'Period 9', period: '9', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
++  'teacherDirectory/gone@desotoisd.org': { email: 'gone@desotoisd.org', active: false, [DISTRICT_FIELD]: CURRENT },
++});
++
++const ALL_OFF = { stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
++const EARLIER = { stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, requestDistrictFromAccount: true };
++const R1_AND_R2 = { ...EARLIER, claimRequired: false };
++const WITH_R5 = { ...EARLIER, claimRequired: true };
++
++// The root administrator as signed in today (no district label; this database holds no staff record of theirs),
++// with this district's label, and with a label naming a district the platform does not have.
++const ROOT = CALLERS['root administrator'];
++const ROOT_LABELLED = { ...ROOT, token: { ...ROOT.token, [DISTRICT_FIELD]: CURRENT } };
++const ROOT_UNKNOWN = CALLERS['root administrator, unknown district'];
++assert.equal(ROOT.token[DISTRICT_FIELD], undefined);
++assert.equal(ROOT_UNKNOWN.token[DISTRICT_FIELD], UNKNOWN);
++
++const CALLS = Object.freeze({
++  setStudentAccountStatus: { studentId: STUDENT_ID, active: false },
++  resetPreproductionTestData: { confirmation: 'RESET TEST DATA' },
++  permanentlyDeleteStudent: { studentId: '1500102', confirmation: 'DELETE 1500102' },
++  setClassStatus: { classId: 'c9', action: 'delete' },
++  setTeacherAccess: { email: TEACHER, active: false },
++  setAssignmentRepairerAccess: { email: TEACHER, enabled: true },
++});
++const NO_DISTRICT = 'permission-denied: This account is not assigned to a district.';
++
++const call = async (switches, name, auth, data = CALLS[name]) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  try {
++    const before = JSON.stringify(documentDb(SEED).dump());
++    const ran = await runOnce(modulesOf(ACCOUNTS).wrapped, name, { data, auth, rawRequest: { headers: {} } }, {
++      makeDb: () => documentDb(SEED), dump: (db) => db.dump(), nowMs: NOW, users: USERS,
++    });
++    return {
++      answer: ran.outcome.failed ? `${ran.outcome.failed.code}: ${ran.outcome.failed.message}` : 'answered',
++      databaseChanged: JSON.stringify(ran.after) !== before,
++      accountWrites: ran.auth.calls.filter(([method]) => !/^(get|list)/.test(method)).map(([method]) => method),
++      writes: ran.touched.writes,
++    };
++  } finally {
++    restore();
++  }
++};
++const wroteSomething = (ran) => ran.databaseChanged || ran.accountWrites.length > 0;
++
++for (const name of Object.keys(CALLS)) {
++  test(`${name}: with claimRequired on, an administrator with no district is refused before anything is written`, async () => {
++    const ran = await call(WITH_R5, name, ROOT);
++    assert.equal(ran.answer, NO_DISTRICT);
++    assert.deepEqual({ databaseChanged: ran.databaseChanged, accountWrites: ran.accountWrites, writes: ran.writes }, { databaseChanged: false, accountWrites: [], writes: 0 });
++  });
++
++  test(`${name}: an administrator of this district does the work, claimRequired on or off; and with it off, so does one with no label`, async () => {
++    for (const [label, switches, auth] of [
++      ['every switch off', ALL_OFF, ROOT],
++      ['R1 and R2 on', R1_AND_R2, ROOT],
++      ['claimRequired on, this district\'s label', WITH_R5, ROOT_LABELLED],
++    ]) {
++      const ran = await call(switches, name, auth);
++      assert.equal(ran.answer, 'answered', label);
++      assert.ok(wroteSomething(ran), `${label}: the work is done`);
++    }
++  });
++
++  test(`${name}: the callable's own refusals still come first, in their own words, for an administrator with no district`, async () => {
++    const OWN = {
++      setStudentAccountStatus: [{ studentId: '1599999', active: false }, 'not-found: That student account is not present in MathMaster.'],
++      resetPreproductionTestData: [{ confirmation: 'no' }, 'failed-precondition: Pre-production reset requires the exact confirmation RESET TEST DATA.'],
++      permanentlyDeleteStudent: [{ studentId: '1500102', confirmation: 'no' }, 'failed-precondition: Permanent deletion requires the exact confirmation DELETE 1500102.'],
++      setClassStatus: [{ classId: 'c1', action: 'delete' }, 'failed-precondition: 2 students are still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.'],
++      setTeacherAccess: [{ email: ROOT.token.email, active: false }, 'failed-precondition: The root administrator cannot be revoked or changed from the teacher access list.'],
++      setAssignmentRepairerAccess: [{ email: 'gone@desotoisd.org', enabled: true }, 'failed-precondition: Assignment Repairer access can only be changed for an active teacher.'],
++    };
++    const [data, words] = OWN[name];
++    for (const switches of [ALL_OFF, R1_AND_R2, WITH_R5]) {
++      const ran = await call(switches, name, ROOT, data);
++      assert.equal(ran.answer, words);
++      assert.equal(wroteSomething(ran), false);
++    }
++  });
++
++  test(`${name}: left as it is with claimRequired off, a label naming a district the platform does not have is refused only at the stamp`, async () => {
++    const before = await call(R1_AND_R2, name, ROOT_UNKNOWN);
++    assert.equal(before.answer, NO_DISTRICT);
++    assert.ok(wroteSomething(before), 'part of the work is done before the refusal, as it was before this change');
++    const required = await call(WITH_R5, name, ROOT_UNKNOWN);
++    assert.equal(required.answer, NO_DISTRICT);
++    assert.equal(wroteSomething(required), false, 'with claimRequired on, refused before anything is written');
++  });
++}
++
++test('the dry runs: the reset\'s is answered as before; the deletion\'s, which was refused at its stamp, is refused before it', async () => {
++  const reset = { before: await call(R1_AND_R2, 'resetPreproductionTestData', ROOT, { dryRun: true }), after: await call(WITH_R5, 'resetPreproductionTestData', ROOT, { dryRun: true }) };
++  assert.equal(reset.before.answer, 'answered');
++  assert.deepEqual(reset.after, reset.before);
++  assert.equal(wroteSomething(reset.after), false);
++  const deletion = { before: await call(R1_AND_R2, 'permanentlyDeleteStudent', ROOT, { studentId: '1500102', dryRun: true }), after: await call(WITH_R5, 'permanentlyDeleteStudent', ROOT, { studentId: '1500102', dryRun: true }) };
++  assert.equal(deletion.before.answer, 'answered');
++  assert.equal(deletion.after.answer, NO_DISTRICT);
++  assert.equal(wroteSomething(deletion.after), false);
++  assert.equal(deletion.after.writes, 0);
++});
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 675030ea..ed6c44fa 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -24,7 +24,7 @@ import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictCo
+ const require = createRequire(import.meta.url);
+ export const authLib = require('../../../functions/lib/auth.js');
+ // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
+-const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
++const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
+ const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
+ // The district request wrapper, as deployed: a wrapped callable runs through it here too.
+ const { currentDistrictRequest, withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
+@@ -390,6 +390,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     HttpsError,
+     authLib,
+     districtStampFor,
++    refuseUnissuedDistrict,
+     signInClaimsFor,
+     FieldValue: FAKE_FIELD_VALUE,
+     getFirestore: () => db,
+diff --git a/tests/platform/studentSignInIdNotOnRoster.test.mjs b/tests/platform/studentSignInIdNotOnRoster.test.mjs
+new file mode 100644
+index 00000000..b5f9ddf7
+--- /dev/null
++++ b/tests/platform/studentSignInIdNotOnRoster.test.mjs
+@@ -0,0 +1,235 @@
++// A STUDENT ID THAT IS NOT ON THE ROSTER IS TOLD WHAT IT IS TOLD TODAY, WHATEVER THE DISTRICT SWITCHES SAY.
++//
++// What a student sees today, typing a student ID that is not on the roster (a mistyped ID, or a student
++// their teacher has not added yet):
++//   - with no class code: "First time here? Enter your class code and choose a PIN.", on which the sign-in
++//     screen opens its first-time fields (src/LoginScreen.jsx does this on the server's needs-setup answer);
++//   - with a class code that is not one: "That class code is not valid. Ask your teacher for the current one.";
++//   - with their class's code: "That student ID is not on the MathMaster roster yet. Ask your teacher to add
++//     your district student ID before first sign-in.";
++//   - and an ID that has a PIN but no roster record any more: the wrong-PIN answer, or with the right PIN
++//     "That student ID is not on the MathMaster roster. Ask your teacher to add the official district
++//     student ID before signing in."
++//
++// THE FAULT THIS PINS (found cutting release R5, 2026-12-20). studentSignIn decides the request's district
++// from the typed ID's roster record, and for an ID with no roster record decides nothing ("the sign-in
++// refuses such an ID itself, further on"). It took its stamp (districtStampFor) before those refusals, and
++// with claimRequired on the stamp refuses a request that has no district: every answer above became "This
++// account is not assigned to a district.", and the first-time fields never opened. Now that refusal waits
++// until the stamp is used (which is after the sign-in's own refusals), and such a request's wrong guesses
++// are counted unstamped. Every other request is answered, and refused, exactly where it was.
++//
++// Every switch is stood in by name, so this file says the same thing whichever switches are on as shipped.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
++import { CALLERS, CURRENT, TEACHER, modulesOf, stateAfter } from './helpers/wrappedFunctionsProof.mjs';
++
++const authLib = createRequire(import.meta.url)('../../functions/lib/auth.js');
++
++const NOW = Date.parse('2026-12-04T15:00:00.000Z');
++const ON_ROSTER = '1500101';
++const NOT_ON_ROSTER = '1599999';
++const HAS_A_PIN = '1588888';
++const PIN = '4826';
++const ACCOUNTS = { file: 'accountsFunctions.js', nowMs: NOW, fresh: true };
++const BASE = Object.freeze({
++  'classes/c1': { name: 'Period 1', period: '1', teacherOfRecord: TEACHER, course: 'algebra1', [DISTRICT_FIELD]: CURRENT },
++  [`grades/${ON_ROSTER}`]: { classId: 'c1', classPeriod: '1', firstName: 'Ada', lastName: 'Lovelace', assignedTeacherEmail: TEACHER, sisStudentId: ON_ROSTER, [DISTRICT_FIELD]: CURRENT },
++  [`teacherDirectory/${TEACHER}`]: { email: TEACHER, active: true, [DISTRICT_FIELD]: CURRENT },
++  // An ID whose PIN was set while it was on the roster, and whose roster record is gone since.
++  [`${authLib.ALIAS_COLLECTION}/${HAS_A_PIN}`]: { key: HAS_A_PIN, studentId: HAS_A_PIN },
++  [`${authLib.CREDENTIALS_COLLECTION}/${HAS_A_PIN}`]: { studentIdKey: HAS_A_PIN, ...authLib.hashPasscode(PIN, 'a1'.repeat(16)), resetRequired: false },
++});
++
++// Every district switch off (main today); releases R1 and R2 on, as R5 assumes; then R5's own switch on.
++const ALL_OFF = { stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
++const EARLIER = { stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, requestDistrictFromAccount: true };
++const SWITCHES = Object.freeze({
++  'every switch off': ALL_OFF,
++  'R1 and R2 on': { ...EARLIER, claimRequired: false },
++  'claimRequired on': { ...EARLIER, claimRequired: true },
++});
++
++const withSwitches = async (switches, run) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  try { return await run(); } finally { restore(); }
++};
++const signIn = async (data, seed) => {
++  const ran = await runOnce(modulesOf(ACCOUNTS).wrapped, 'studentSignIn', { data, rawRequest: { headers: {} } }, {
++    makeDb: () => documentDb(seed), dump: (db) => db.dump(), nowMs: NOW, users: {},
++  });
++  return {
++    answer: ran.outcome.failed ? `${ran.outcome.failed.code}: ${ran.outcome.failed.message}` : 'signed in',
++    after: ran.after,
++    accounts: ran.auth.calls.filter(([method]) => !/^(get|list)/.test(method)).map(([method]) => method),
++  };
++};
++// A class code the platform itself issued, with every switch off.
++const seedWithClassCode = async () => {
++  const issued = await withSwitches(ALL_OFF, () => stateAfter(ACCOUNTS, 'issueClassJoinCode', { data: { classId: 'c1' }, auth: CALLERS.teacher }, BASE));
++  assert.equal(typeof issued.outcome.answered?.code, 'string');
++  return { seed: issued.seed, classCode: issued.outcome.answered.code };
++};
++const storedAt = (after, path) => new Map(after).get(path);
++
++const TODAY = Object.freeze({
++  'no class code': 'failed-precondition: First time here? Enter your class code and choose a PIN.',
++  'a class code that is not one': 'permission-denied: That class code is not valid. Ask your teacher for the current one.',
++  "the class's code": 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in.',
++  'a PIN but no roster record, wrong PIN': 'permission-denied: That student ID and PIN do not match. 7 attempts left before a short lockout.',
++  'a PIN but no roster record, right PIN': 'failed-precondition: That student ID is not on the MathMaster roster. Ask your teacher to add the official district student ID before signing in.',
++});
++
++test('a student ID that is not on the roster is answered as today, and leaves what it leaves today, with claimRequired on or off', async () => {
++  const { seed, classCode } = await seedWithClassCode();
++  const tries = {
++    'no class code': { studentId: NOT_ON_ROSTER, passcode: PIN },
++    'a class code that is not one': { studentId: NOT_ON_ROSTER, classCode: classCode === 'QQQQQQ' ? 'WWWWWW' : 'QQQQQQ', passcode: PIN },
++    "the class's code": { studentId: NOT_ON_ROSTER, classCode, passcode: PIN },
++    'a PIN but no roster record, wrong PIN': { studentId: HAS_A_PIN, passcode: '9731' },
++    'a PIN but no roster record, right PIN': { studentId: HAS_A_PIN, passcode: PIN },
++  };
++  assert.deepEqual(Object.keys(tries), Object.keys(TODAY));
++  const seedDump = documentDb(seed).dump();
++  const ran = {};
++  for (const [name, switches] of Object.entries(SWITCHES)) {
++    ran[name] = await withSwitches(switches, async () => {
++      const out = {};
++      for (const [label, data] of Object.entries(tries)) out[label] = await signIn(data, seed);
++      return out;
++    });
++    assert.deepEqual(Object.fromEntries(Object.entries(ran[name]).map(([label, { answer }]) => [label, answer])), TODAY, `the answers, ${name}`);
++    for (const [label, { accounts }] of Object.entries(ran[name])) assert.deepEqual(accounts, [], `${label}, ${name}: no sign-in account is made or changed`);
++  }
++  // What is left written. A wrong guess is counted, in every set of switches; nothing else is written; no
++  // PIN is set for an ID that is not on the roster. With claimRequired on the database after is what it is
++  // with it off, but for one field: the counter of a request that nothing gives a district carries none
++  // (functions/lib/districtStamp.js, the guess counter), where R1 stamped it the current district's.
++  const COUNTED = { 'a class code that is not one': `authThrottle/student_${NOT_ON_ROSTER}`, 'a PIN but no roster record, wrong PIN': `authThrottle/student_${HAS_A_PIN}` };
++  const withoutDistrictAt = (after, path) => after.map(([at, record]) => (at === path ? [at, Object.fromEntries(Object.entries(record).filter(([field]) => field !== DISTRICT_FIELD))] : [at, record]));
++  for (const label of Object.keys(tries)) {
++    const counter = COUNTED[label];
++    for (const name of Object.keys(SWITCHES)) {
++      const { after } = ran[name][label];
++      assert.equal(storedAt(after, `${authLib.CREDENTIALS_COLLECTION}/${NOT_ON_ROSTER}`), undefined, `${label}, ${name}: no PIN record`);
++      const wrote = after.filter(([path, record]) => JSON.stringify(record) !== JSON.stringify(storedAt(seedDump, path))).map(([path]) => path);
++      assert.deepEqual(wrote, counter ? [counter] : [], `${label}, ${name}: what was written`);
++      assert.equal(after.length, seedDump.length + (counter ? 1 : 0), `${label}, ${name}: nothing removed`);
++      if (counter) assert.equal(storedAt(after, counter).failures, 1, `${label}, ${name}: the guess is counted`);
++    }
++    if (counter) {
++      assert.equal(storedAt(ran['every switch off'][label].after, counter)[DISTRICT_FIELD], undefined, `${label}: the counter, switches off`);
++      assert.equal(storedAt(ran['R1 and R2 on'][label].after, counter)[DISTRICT_FIELD], CURRENT, `${label}: the counter, R1 and R2 on`);
++      assert.equal(storedAt(ran['claimRequired on'][label].after, counter)[DISTRICT_FIELD], undefined, `${label}: the counter, claimRequired on`);
++    }
++    assert.deepEqual(ran['claimRequired on'][label].after, counter ? withoutDistrictAt(ran['R1 and R2 on'][label].after, counter) : ran['R1 and R2 on'][label].after, `${label}: the database after`);
++  }
++});
++
++test('a first sign-in on the roster still sets its PIN through the stamp: unstamped with the switches off, the district\'s with them on', async () => {
++  const { seed, classCode } = await seedWithClassCode();
++  for (const [name, switches] of Object.entries(SWITCHES)) {
++    const ran = await withSwitches(switches, () => signIn({ studentId: ON_ROSTER, classCode, passcode: PIN }, seed));
++    assert.equal(ran.answer, 'signed in', name);
++    const pin = storedAt(ran.after, `${authLib.CREDENTIALS_COLLECTION}/${ON_ROSTER}`);
++    assert.equal(pin?.studentIdKey, ON_ROSTER, `${name}: the PIN record is written`);
++    assert.equal(pin[DISTRICT_FIELD], switches.stampNewWrites ? CURRENT : undefined, `${name}: the PIN record's district`);
++  }
++});
++
++test('class codes cannot be tried without limit against an ID that is not on the roster: the lockout comes as today, claimRequired on or off', async () => {
++  const { seed, classCode } = await seedWithClassCode();
++  const wrongCode = classCode === 'QQQQQQ' ? 'WWWWWW' : 'QQQQQQ';
++  const answersBySwitches = {};
++  for (const [name, switches] of Object.entries(SWITCHES)) {
++    answersBySwitches[name] = await withSwitches(switches, async () => {
++      const answers = [];
++      let state = seed;
++      for (let attempt = 0; attempt < 10; attempt += 1) {
++        const step = await stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: NOT_ON_ROSTER, classCode: wrongCode, passcode: PIN }, rawRequest: { headers: {} } }, state);
++        answers.push(`${step.outcome.failed.code}: ${step.outcome.failed.message}`);
++        state = step.seed;
++      }
++      return answers;
++    });
++  }
++  const today = answersBySwitches['every switch off'];
++  const refused = 'permission-denied: That class code is not valid. Ask your teacher for the current one.';
++  assert.equal(today[0], refused);
++  const lockedFrom = today.findIndex((answer) => answer.startsWith('resource-exhausted: Too many incorrect PINs.'));
++  assert.equal(lockedFrom, authLib.MAX_FAILED_ATTEMPTS, 'the try after the last counted guess is locked out');
++  assert.deepEqual(today.slice(0, lockedFrom), Array(lockedFrom).fill(refused));
++  assert.deepEqual(answersBySwitches['R1 and R2 on'], today);
++  assert.deepEqual(answersBySwitches['claimRequired on'], today);
++});
++
++test('the two stamps of the PIN sign-in, per kind of request: changed only for a request that nothing gives a district, and only with claimRequired on', async () => {
++  const require = createRequire(import.meta.url);
++  const { districtStampFor } = require('../../functions/lib/districtStamp.js');
++  const { runWithDistrictRequest } = require('../../functions/lib/districtGuard.js');
++  // The wrapper's own hook-up of the request's identity to the shared module (functions/lib/districtRequest.js).
++  await modulesOf(ACCOUNTS).wrapped.studentSignIn.run({ data: {}, rawRequest: { headers: {} } }).catch(() => {});
++  const said = (error) => `${error.code}: ${error.message}`;
++  // What asking for the stamp does, then what using it does.
++  const stamped = async (request, options) => {
++    const run = async () => {
++      let stamp;
++      try { stamp = await districtStampFor(null, options); } catch (error) { return `refused when asked (${said(error)})`; }
++      try { return stamp('authThrottle', { failures: 1 })[DISTRICT_FIELD] ?? 'unstamped'; } catch (error) { return `refused when used (${said(error)})`; }
++    };
++    return request ? runWithDistrictRequest(request, run) : run();
++  };
++  const REQUESTS = {
++    'before sign-in, nothing settled': { district: null, name: 'studentSignIn' },
++    'before sign-in, settled from a record': { district: CURRENT, name: 'studentSignIn' },
++    'a first sign-in awaiting its district': { district: null, name: 'linkGoogleAccount', awaitingDistrict: true },
++    'a sign-in naming a district the platform does not have': { district: null, name: 'linkGoogleAccount', unknownDistrict: true },
++    'outside any request': null,
++  };
++  const STAMPS = { 'any writer': {}, 'the PIN sign-in': { beforeSignIn: true }, 'the guess counter': { guessCounter: true } };
++  const NO_DISTRICT = 'permission-denied: This account is not assigned to a district.';
++  const ASKED = `refused when asked (${NO_DISTRICT})`;
++  const USED = `refused when used (${NO_DISTRICT})`;
++  const table = {};
++  for (const [name, switches] of Object.entries(SWITCHES)) {
++    table[name] = await withSwitches(switches, async () => {
++      const rows = {};
++      for (const [label, request] of Object.entries(REQUESTS)) {
++        const row = [];
++        for (const options of Object.values(STAMPS)) row.push(await stamped(request, options));
++        rows[label] = row;
++      }
++      return rows;
++    });
++  }
++  assert.deepEqual(Object.keys(STAMPS), ['any writer', 'the PIN sign-in', 'the guess counter']);
++  assert.deepEqual(table, {
++    'every switch off': {
++      'before sign-in, nothing settled': ['unstamped', 'unstamped', 'unstamped'],
++      'before sign-in, settled from a record': ['unstamped', 'unstamped', 'unstamped'],
++      'a first sign-in awaiting its district': ['unstamped', 'unstamped', 'unstamped'],
++      'a sign-in naming a district the platform does not have': ['unstamped', 'unstamped', 'unstamped'],
++      'outside any request': ['unstamped', 'unstamped', 'unstamped'],
++    },
++    'R1 and R2 on': {
++      'before sign-in, nothing settled': [CURRENT, CURRENT, CURRENT],
++      'before sign-in, settled from a record': [CURRENT, CURRENT, CURRENT],
++      'a first sign-in awaiting its district': [USED, USED, 'unstamped'],
++      'a sign-in naming a district the platform does not have': [ASKED, ASKED, ASKED],
++      'outside any request': [CURRENT, CURRENT, CURRENT],
++    },
++    'claimRequired on': {
++      // The one row this change changes: before it, all three were refused when asked.
++      'before sign-in, nothing settled': [ASKED, USED, 'unstamped'],
++      'before sign-in, settled from a record': [CURRENT, CURRENT, CURRENT],
++      'a first sign-in awaiting its district': [USED, USED, 'unstamped'],
++      'a sign-in naming a district the platform does not have': [ASKED, ASKED, ASKED],
++      'outside any request': [ASKED, ASKED, ASKED],
++    },
++  });
++});
+diff --git a/tests/platform/unissuedDistrictRefusedFirst.test.mjs b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+index 1059800c..8c70f767 100644
+--- a/tests/platform/unissuedDistrictRefusedFirst.test.mjs
++++ b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+@@ -112,13 +112,28 @@ const callersOf = (source) => {
+ const BACKEND = readdirSync(new URL('../../functions/', import.meta.url))
+   .filter((name) => /\.js$/.test(name));
+ 
+-test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each', () => {
++test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each; and, only once claimRequired is on, from the six administrator callables that write before their first stamp', () => {
+   const all = BACKEND.flatMap((file) => callersOf(readFunction(file)).map((name) => `${file}: ${name}`)).sort();
+   assert.deepEqual(all, [
+     'accountsFunctions.js: migrateStudentAssignmentOverrides',
++    // R5-PRE: these six ask with onlyWhenClaimRequired, before their first write; their own proof is
++    // tests/platform/adminWithoutDistrictWritesNothing.test.mjs. With claimRequired off they decide nothing.
++    'accountsFunctions.js: permanentlyDeleteStudent',
++    'accountsFunctions.js: resetPreproductionTestData',
++    'accountsFunctions.js: setAssignmentRepairerAccess',
++    'accountsFunctions.js: setClassStatus',
++    'accountsFunctions.js: setStudentAccountStatus',
++    'accountsFunctions.js: setTeacherAccess',
+     'authoringFunctions.js: manageAssignmentLifecycle',
+     'platformFunctions.js: managePlatformHealthReporting',
+   ]);
++  // Which of them ask only once claimRequired is on: exactly those six.
++  const conditional = BACKEND.flatMap((file) => {
++    const source = readFunction(file);
++    return [...source.matchAll(/^[ \t]*await refuseUnissuedDistrict\(request\.auth, \{ onlyWhenClaimRequired: true \}\);/gm)]
++      .map((match) => [...source.slice(0, match.index).matchAll(/withCallerDistrict\("([A-Za-z]+)"/g)].at(-1)[1]);
++  }).sort();
++  assert.deepEqual(conditional, ['permanentlyDeleteStudent', 'resetPreproductionTestData', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setTeacherAccess']);
+   // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it).
+   for (const folder of ['lib', 'shared']) {
+     for (const file of readdirSync(new URL(`../../functions/${folder}/`, import.meta.url)).filter((name) => /\.(c?js|mjs)$/.test(name))) {
+-- 
+2.43.0
+

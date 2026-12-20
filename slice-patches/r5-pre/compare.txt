@@ -1,0 +1,76 @@
+252 runs; 228 identical in everything; 24 differ
+every switch off: 84 runs, 0 differ
+R1 and R2 on: 84 runs, 0 differ
+claimRequired on: 84 runs, 24 differ
+- claimRequired on | PIN sign-in, ID not on the roster, no class code
+    main  : This account is not assigned to a district. | reads 5 writes 0
+    R5-PRE: First time here? Enter your class code and choose a PIN. | reads 5 writes 0
+- claimRequired on | PIN sign-in, ID not on the roster, a class code that is not one
+    main  : This account is not assigned to a district. | reads 5 writes 0
+    R5-PRE: That class code is not valid. Ask your teacher for the current one. | reads 7 writes 1
+- claimRequired on | PIN sign-in, ID not on the roster, the class's code
+    main  : This account is not assigned to a district. | reads 5 writes 0
+    R5-PRE: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in. | reads 8 writes 0
+- claimRequired on | PIN sign-in, a PIN but no roster record, wrong PIN
+    main  : This account is not assigned to a district. | reads 4 writes 0
+    R5-PRE: That student ID and PIN do not match. 7 attempts left before a short lockout. | reads 5 writes 1
+- claimRequired on | PIN sign-in, a PIN but no roster record, right PIN
+    main  : This account is not assigned to a district. | reads 4 writes 0
+    R5-PRE: That student ID is not on the MathMaster roster. Ask your teacher to add the official district student ID before signing in. | reads 6 writes 1
+- claimRequired on | PIN sign-in, a PIN but no roster record and no alias, right PIN
+    main  : This account is not assigned to a district. | reads 5 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 7 writes 1
+- claimRequired on | setStudentAccountStatus, deactivate, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 2 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | setStudentAccountStatus, deactivate, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 2 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | resetPreproductionTestData, confirmed, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 109 writes 6
+    R5-PRE: This account is not assigned to a district. | reads 55 writes 0
+- claimRequired on | resetPreproductionTestData, confirmed, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 109 writes 6
+    R5-PRE: This account is not assigned to a district. | reads 55 writes 0
+- claimRequired on | permanentlyDeleteStudent, confirmed, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 12 writes 2
+    R5-PRE: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | permanentlyDeleteStudent, confirmed, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 12 writes 2
+    R5-PRE: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | permanentlyDeleteStudent, a dry run, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 12 writes 2
+    R5-PRE: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | permanentlyDeleteStudent, a dry run, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 12 writes 2
+    R5-PRE: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | setClassStatus, delete an empty class, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 2 writes 1
+    R5-PRE: This account is not assigned to a district. | reads 2 writes 0
+- claimRequired on | setClassStatus, delete an empty class, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 2 writes 1
+    R5-PRE: This account is not assigned to a district. | reads 2 writes 0
+- claimRequired on | setTeacherAccess, revoke, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 1 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | setTeacherAccess, revoke, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 1 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | setTeacherAccess, grant, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 1 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | setTeacherAccess, grant, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 1 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | setAssignmentRepairerAccess, grant, by the root administrator, no label
+    main  : This account is not assigned to a district. | reads 1 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | setAssignmentRepairerAccess, grant, by the root administrator, a label naming an unknown district
+    main  : This account is not assigned to a district. | reads 1 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | permanentlyDeleteStudent, no such student, by the root administrator, no label
+    main  : That student account is not present in MathMaster. | reads 3 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | permanentlyDeleteStudent, no such student, by the root administrator, a label naming an unknown district
+    main  : That student account is not present in MathMaster. | reads 3 writes 0
+    R5-PRE: This account is not assigned to a district. | reads 0 writes 0

@@ -1,0 +1,5 @@
+switches as shipped: {"stampNewWrites":true,"issueDistrictClaim":true,"requestDistrictFromAccount":true,"claimRequired":true}
+no class code      : First time here? Enter your class code and choose a PIN.
+not a class code   : That class code is not valid. Ask your teacher for the current one.
+the class's code   : That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in.
+on the roster      : signed in

@@ -1,0 +1,44 @@
+Off-means-off ledger: 26c50934 against the merge base e281c2f3 (origin/main), stamp call and request wrapper taken out.
+3 files, 15 hunks.
+  (a) owner-approved visible change: 0
+  (b) behind a switch that is off, or loaded by nothing: 12
+  (c) no behaviour change for today's district: 3
+  (d) a fix: 0
+  (e) unexplained: 0
+  without a box: 0
+ON THE BASE: functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json +26397 [12b5c3bd19e0e4ba] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json +26410,3 [24a956221fcd08a0] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json +15524 [31e2a1d7159fba43] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json +16939 [cb27b7381129d211] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json +26406 [ec07798443f2ec69] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json +9837 [9d1f26cf63e573e5] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json +9610 [46b538089daa3905] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json +9761 [bc2184dccce61f3d] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/typedEntryGuard.mjs +70,4 [fbdede6fca3b0aaa] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/path/pathReleaseManifest.generated.js +13,2 [2ef0bce0ebf65084] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/path/pathReleaseManifest.generated.js +20 [4cd12cd6794f85f3] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+
+### The answer: `26c50934` against the merge base `e281c2f3` (origin/main)
+
+**15 hunks in 3 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 0 |
+| (b) behind a switch that is off, or loaded by nothing | 12 |
+| (c) no behaviour change for today's district | 3 |
+| (d) a fix | 0 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 15 |
+
+### Per file
+
+| File | (a) | (b) | (c) | (d) | (e) |
+| --- | --- | --- | --- | --- | --- |
+| `functions/accountsFunctions.js` |  | 6 |  |  |  |
+| `functions/lib/districtStamp.js` |  | 5 | 3 |  |  |
+| `functions/shared/districtTenancy.mjs` |  | 1 |  |  |  |
+
+11 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
+
+Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone.

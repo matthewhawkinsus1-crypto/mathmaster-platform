@@ -1,3 +1,4 @@
+c3bfce13ca34dce063b50e9bb0aeec1a1661829fcffb47214d94469384d09b40  ./README.md
 5a668b6221e4fe5829fc9b8e718a7d525d58a3828ccd799687172f38730fea5e  ./candidates/R5.patch
 32e1151e83fd0554beef7b831cc8c688371174f81711e31b4ecd1d095a886f85  ./candidates/R6.patch
 f8b800e6fa7f331c4464197e0483f99b45ec791f1701064c819f11d89015fc11  ./candidates/R7.patch
@@ -6,3 +7,12 @@ b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/res
 87afa6907594ddafba368a6b6a1e814f877bd0652521f059bbbe65791b7f7a72  ./r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs
 870c59e29b3e073342adb4a25d9653d9070e18aac5ca2e6ee737145943479ec3  ./r5-measurement/claimRequiredStaffRecord.test.mjs
 1e52d6c3cc3fdbc860f8ad995dda8e052fb736757c28076391b122d83fc5596c  ./r5-measurement/result.txt
+b567fa9847b4fc3e336e00cfd4ca1678efec15c6af2cb1d588826892ecc83f28  ./r5-pre/R5-PRE.patch
+f9c8dc0a19e618a40e52beff22a88496a580981263183027dc1c9a69d81b64f6  ./r5-pre/README.md
+92b9d37cbad498a7d3f9752475807c7de523538ba914b74803057faed832d28f  ./r5-pre/as-shipped-on-stack.txt
+6695cddf4a81679b177498dd91831f9efac173591a961886b2f93d67f594265a  ./r5-pre/compare.py
+5af0d88c558fc79af6e2bf110342240b5ab4489302d3cd150ff19932ee8ad36d  ./r5-pre/compare.txt
+1b2c1e10674ca983fab6c0217afdf038be414a223fdc2afc89b51fc91b53d449  ./r5-pre/ledger.txt
+df44cc37629a5925e277961f6580a9f8008c56dd3babaccfff66b3be393c52b1  ./r5-pre/mutations.txt
+d0862c9ebf2a495ea42d37c482a84d68cc33d1626611b31d19187270a28bc344  ./r5-pre/signInRuns.mjs
+1854fd7d66e1ab37574e5f864c71bde15168e3a7a67d5273f06953a6f4e7ba33  ./r5-pre/sweep-static.md

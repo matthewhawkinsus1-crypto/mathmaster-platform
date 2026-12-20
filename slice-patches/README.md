@@ -4,6 +4,8 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 
 ## Where this stands
 
+> **Update, late 2026-12-20.** The integrator ruled that this lane fixes the fault itself, as its own patch on bare `main`, ahead of R5. That patch is **R5-PRE**, in [`r5-pre/`](r5-pre/README.md), with its own record. It is not yet gated. The three candidates below are as they were when the base was the re-cut of 19:10: NOT YET GATED, and to be restacked once on R5-PRE and on the readiness lane's next re-cut. Found on that base alone, with nothing of this lane's: `test:challenge-finish` fails 348 of 661 and `test:secure-exam-auto-finalize` 11 of 11, so those two rows of the gate table are the base's own. With R5 on, `test:my-path-journey:emulator` failed 1 of 12, a missing stand-in in this lane's R5 patch, fixed locally for the restack.
+
 **Three candidate patches are built, each one commit turning on exactly one switch. None is delivered for release.**
 
 - **R5 (`claimRequired`) is STOPPED on a fault in code already on `main`.** With the switch on, a student who types an ID that is not on the roster is answered "This account is not assigned to a district." instead of the first-time prompt. The failing test is in `r5-fault/`. The lane's brief says to stop and not widen the patch, so the fix is not made here. The lead has been asked who fixes it.
@@ -19,6 +21,7 @@ The candidates are in `candidates/` so the work can be read and rebuilt. When th
 | `candidates/` | `R5.patch`, `R6.patch`, `R7.patch`: one commit each, in order, on the base below. |
 | `r5-measurement/` | The emulator measurement that settled R5's open question. |
 | `r5-fault/` | The failing test for the fault, and its red runs on `main` and on the re-cut base. |
+| `r5-pre/` | R5-PRE: the fix for the fault, one commit on bare `main`, with its record, proofs and the sweep. |
 | `SHA256SUMS` | sha256 of every file here. |
 
 The earlier folders (`local-test-base/`, `r5-wip/`, `r6-wip/`, `r7-wip/`) are removed. They were built on a base this lane made for itself before the re-cut R1 to R4 existed; the branch history keeps them.
