@@ -1,3 +1,42 @@
+From a9613de0ad2648d4df818438046ab37820beddbc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 22:01:00 +0000
+Subject: [PATCH] R6: scopeJobWalks on
+
+One switch changes value: DISTRICT_TENANCY.scopeJobWalks, false to true. Each
+walk of a scheduled job asks only for its own district's records. Assumes
+releases R1 to R5 are on; its guard (jobWalksReadiness, already on main) needs
+stampNewWrites, issueDistrictClaim, requestDistrictFromAccount and the
+browser's BROWSER_CARRIES_DISTRICT on, and no walked record without a district.
+Cut on the owner's "Start lanes on the rules promotion and last three
+switches" (2026-12-20); cutting is not a yes to merge or to release.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ ...2-11-what-changes-with-every-switch-off.md |  2 +-
+ .../functions/shared/districtTenancy.mjs.json |  4 +
+ .../switch-ledger/notes/r6-scope-job-walks.md | 21 +++++
+ functions/shared/districtTenancy.mjs          | 12 ++-
+ .../classroomReconcileRuns.test.mjs           |  7 ++
+ .../demoPeopleWriter.test.mjs                 |  7 +-
+ .../districtJobs/districtJobs.test.mjs        | 86 ++++++++++++++++---
+ .../districtReadiness.test.mjs                |  4 +-
+ .../twoDistrictRehearsal.rehearsal.mjs        | 16 ++--
+ .../warmupReopenServerLifecycle.test.mjs      |  7 ++
+ .../classroomCheckpointScans.test.mjs         | 12 ++-
+ .../classroomGradePushCapacity.test.mjs       |  8 +-
+ .../classroomSectionReconcileCases.test.mjs   |  8 +-
+ .../platform/districtJobWalksSwitch.test.mjs  | 43 +++++++---
+ tests/platform/districtStamping.test.mjs      | 11 ++-
+ .../districtWrappedOAuthCallback.test.mjs     |  2 +-
+ tests/platform/helpers/jobWalksNotScoped.mjs  | 36 ++++++++
+ .../helpers/wrappedFunctionsProof.mjs         | 86 ++++++++++++++++++-
+ tests/platform/jobWalkScope.test.mjs          | 21 ++++-
+ .../weeklyPathClassroomSyncRuns.test.mjs      |  8 +-
+ 20 files changed, 341 insertions(+), 60 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/r6-scope-job-walks.md
+ create mode 100644 tests/platform/helpers/jobWalksNotScoped.mjs
+
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 9d7bb1b9..a1468d31 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -12,18 +51,22 @@ index 9d7bb1b9..a1468d31 100644
  | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
  | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-index 829df98c..5b69ea97 100644
+index 76d28f3f..9785f120 100644
 --- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-@@ -1,4 +1,8 @@
- [
+@@ -2,9 +2,13 @@
  {"key":"074c6d27851133dd","at":"+53","box":"c","what":"R5: a comment only, the shipped switches' comment names claimRequired, on since release R5"},
--{"key":"ab9c2eb744a1b80d","at":"+64,9","box":"a","what":"R5: claimRequired on, with its comment (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). A caller whose sign-in carries the district's label, or whose own record names it, sees nothing change; a caller or a record with nothing that says its district is refused, so readiness lines 3, 6 and 13 read READY first; docs/plans/switch-ledger/notes/r5-claim-required.md"}
+ {"key":"27508417342d5f95","at":"+75","box":"a","what":"R2: requestDistrictFromAccount on (with issueDistrictClaim): each request is in its caller's own record's district; the owner's go-ahead G4 is NOT yet given, so this is cut on the lead's order \"Cut R2\" (2026-12-19) and held until G4; docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+ {"key":"2c0900ac245def9e","at":"+63","box":"a","what":"R2: issueDistrictClaim on, G4 \"Switch on the district label on every sign-in\" (not yet asked; cut on the lead's order \"Cut R2\", 2026-12-19, held until the owner's yes); docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
 +{"key":"2ff63dd1db1486c9","at":"+140","box":"a","what":"R6: scopeJobWalks on (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). Each scheduled job's pass walks only its own district's records; with one district and every walked record stamped it finds the same records and changes the same ones (wrappedFunctionsProof.mjs RELEASE R6; districtJobs.test.mjs \"as shipped (R6)\"); readiness lines 3, 9, 10 and 11 read READY first; docs/plans/switch-ledger/notes/r6-scope-job-walks.md"},
 +{"key":"46e72b607a01702e","at":"+53","box":"c","what":"R6: a comment only, the shipped switches' comment names scopeJobWalks, on since release R6"},
-+{"key":"ab9c2eb744a1b80d","at":"+64,9","box":"a","what":"R5: claimRequired on, with its comment (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). A caller whose sign-in carries the district's label, or whose own record names it, sees nothing change; a caller or a record with nothing that says its district is refused, so readiness lines 3, 6 and 13 read READY first; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+ {"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
+ {"key":"9cad4dc634a9a5e0","at":"+100","box":"a","what":"R1: dualWriteDistrictSettings on, with stampNewWrites (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); docs/plans/switch-ledger/notes/r1-stamping.md"},
+ {"key":"ab9c2eb744a1b80d","at":"+64,9","box":"a","what":"R5: claimRequired on, with its comment (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). A caller whose sign-in carries the district's label, or whose own record names it, sees nothing change; a caller or a record with nothing that says its district is refused, so readiness lines 3, 6 and 13 read READY first; docs/plans/switch-ledger/notes/r5-claim-required.md"},
 +{"key":"cfcf028b9465bdb2","at":"+136,3","box":"c","what":"R6: a comment only, the switch's comment says the way back is a release with it off and which tests hold it off"},
-+{"key":"d159bed5468d6277","at":"+122,3","box":"c","what":"R6: a comment only, \"it must not go on yet\" becomes \"on since release R6\" and what had to be true first"}
++{"key":"d159bed5468d6277","at":"+122,3","box":"c","what":"R6: a comment only, \"it must not go on yet\" becomes \"on since release R6\" and what had to be true first"},
+ {"key":"d96a8fc7a2667a49","at":"+56","box":"a","what":"R1: stampNewWrites on (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); one active district only until scopeJobWalks (R6); docs/plans/switch-ledger/notes/r1-stamping.md"},
+ {"key":"e1db6d847701b301","at":"+53","box":"c","what":"R2: a comment only, the shipped switches' comment names what R1 and R2 turn on"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/r6-scope-job-walks.md b/docs/plans/switch-ledger/notes/r6-scope-job-walks.md
 new file mode 100644
@@ -261,10 +304,10 @@ index 61a846a4..551a2837 100644
 +  console.log(`# jobs whose walk asked for its own district: ${scopedSomewhere.join(', ')}`);
  });
 diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
-index 1bbf1811..0bfb2f75 100644
+index d1df387c..4adf5492 100644
 --- a/tests/integration/districtReadiness/districtReadiness.test.mjs
 +++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
-@@ -133,10 +133,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+@@ -151,10 +151,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
    assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
    assert.equal(lines['switches (this checkout)'].status, 'noted');
    // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
@@ -278,7 +321,7 @@ index 1bbf1811..0bfb2f75 100644
    assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
    assert.equal(lines['known to the server'].status, 'ready');
 diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
-index 34b4b4d3..7e1f9bb7 100644
+index bf698011..39c09962 100644
 --- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 +++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 @@ -248,7 +248,8 @@ const browserRead = async (firestore, docPath) => {
@@ -313,10 +356,10 @@ index 34b4b4d3..7e1f9bb7 100644
    assert.equal(forA.status, 1, forA.stderr);
    assert.equal(forA.report.ready, false);
 diff --git a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
-index f1248973..27604262 100644
+index 107bc919..9476d0ab 100644
 --- a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
 +++ b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
-@@ -59,6 +59,7 @@ import {
+@@ -60,6 +60,7 @@ import {
    warmupStateAt,
  } from '../../platform/helpers/warmupServerLifecycle.mjs';
  import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired.mjs';
@@ -324,7 +367,7 @@ index f1248973..27604262 100644
  
  // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
  // that names their district, so before R5 the server read them as the current district's. These cases measure
-@@ -67,6 +68,12 @@ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired
+@@ -68,6 +69,12 @@ import { standInClaimNotRequired } from '../../platform/helpers/claimNotRequired
  // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
  // after a top-level await.
  standInClaimNotRequired();
@@ -607,7 +650,7 @@ index 00000000..62c76337
 +/** The same, with claimRequired off as well (helpers/claimNotRequired.mjs), for a file that stood that in already. */
 +export const standInJobWalksNotScopedAndClaimNotRequired = () => standInOver({ ...CLAIM_NOT_REQUIRED, ...JOB_WALKS_NOT_SCOPED });
 diff --git a/tests/platform/helpers/wrappedFunctionsProof.mjs b/tests/platform/helpers/wrappedFunctionsProof.mjs
-index dfabb2c3..7379bbc9 100644
+index 2d58dff3..5c8e235a 100644
 --- a/tests/platform/helpers/wrappedFunctionsProof.mjs
 +++ b/tests/platform/helpers/wrappedFunctionsProof.mjs
 @@ -24,7 +24,7 @@ import { appendFileSync } from 'node:fs';
@@ -616,7 +659,7 @@ index dfabb2c3..7379bbc9 100644
  import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
 -import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 +import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, placeIsStamped, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
- import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
+ import { documentDb, forgetKeptCaptureSwitch, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
  
  const require = createRequire(import.meta.url);
 @@ -74,13 +74,17 @@ export const modulesOf = (spec) => {
@@ -648,7 +691,7 @@ index dfabb2c3..7379bbc9 100644
  const R2_SWITCHES_AS_SHIPPED = Object.freeze({
    issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
    requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
-@@ -224,6 +228,24 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
+@@ -246,6 +250,25 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
      restoreRequired();
    }
    const requiredExtra = extra ? extra() : null;
@@ -662,6 +705,7 @@ index dfabb2c3..7379bbc9 100644
 +  const walks = async (copy, scopeJobWalks) => {
 +    const restoreWalks = standInSwitches({ ...R2_SWITCHES_AS_SHIPPED, claimRequired: true, scopeJobWalks });
 +    try {
++      forgetKeptCaptureSwitch();
 +      const ran = await runOnce(modules[copy], name, input, { ...options, makeDb: stampedSetUp });
 +      return { ran, ranExtra: extra ? extra() : null };
 +    } finally {
@@ -673,7 +717,7 @@ index dfabb2c3..7379bbc9 100644
    assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
    if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
    assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
-@@ -260,6 +282,7 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
+@@ -282,6 +305,7 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
      AS_SHIPPED_RUNS.set(where, { before: kept(wrapped, wrappedExtra), shipped: kept(shipped, shippedExtra), documents });
    }
    noteClaimRequiredRun(where, input, { shipped, shippedExtra, required, requiredExtra });
@@ -681,7 +725,7 @@ index dfabb2c3..7379bbc9 100644
    return { ...wrapped, extra: wrappedExtra };
  };
  
-@@ -320,6 +343,60 @@ const noteClaimRequiredRun = (where, input, { shipped, shippedExtra, required, r
+@@ -342,6 +366,60 @@ const noteClaimRequiredRun = (where, input, { shipped, shippedExtra, required, r
    CLAIM_REQUIRED_FINDINGS.set(where, `${now} ${required.wrote ? 'Wrote.' : 'Wrote nothing.'} Differs: ${differs.join(', ')}.`);
  };
  
@@ -806,3 +850,6 @@ index 0340fa59..9959f46a 100644
  
  // Monday 2026-11-30, 07:00 in Chicago: the week of 2026-11-23 has just closed;
  // the week of 2026-11-30 is open; 2026-11-16 is an earlier week.
+-- 
+2.43.0
+

@@ -1,3 +1,201 @@
+From 3ecd68d23b5e89d4d423ce49452b7b4265e97b98 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 22:00:00 +0000
+Subject: [PATCH] R5: claimRequired on
+
+One switch changes value: DISTRICT_TENANCY.claimRequired, false to true. A caller
+whose sign-in carries no district label, and whose own record names none, is
+refused instead of being read as the current district. Assumes releases R1 to
+R4 are on. Cut on the owner's "Start lanes on the rules promotion and last
+three switches" (2026-12-20); cutting is not a yes to merge or to release.
+
+The ledger record and its note are in docs/plans/switch-ledger/. Tests that
+measure something else with unlabelled callers stand the switch in as off, by
+name; what R5 ships is measured where the claim is the subject.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../functions/shared/districtTenancy.mjs.json |   2 +
+ .../switch-ledger/notes/r5-claim-required.md  |  32 +++
+ functions/shared/districtTenancy.mjs          |  13 +-
+ .../integration/assignmentKeyShadow.test.mjs  |   9 +
+ .../assignmentPrivacyMigration.test.mjs       |   9 +
+ .../acceptedVerdictIngestion.test.mjs         |   9 +
+ .../claimRequiredStaffRecord.test.mjs         | 225 ++++++++++++++++++
+ .../classroomPublicationLists.test.mjs        |   9 +
+ .../classroomPublicationOwnership.test.mjs    |   9 +
+ .../classroomReconcileRuns.test.mjs           |  13 +-
+ .../createStudentAccountRace.test.mjs         |   9 +
+ .../pathBankWithdrawal.test.mjs               |   9 +
+ .../responseInspectorBoundaries.test.mjs      |   9 +
+ .../unverifiedTeacherSignIn.test.mjs          |   9 +
+ .../callableIsolation.test.mjs                |   9 +
+ .../callableIsolationRunner.mjs               |   5 +-
+ ...canonicalPersistenceCertification.test.mjs |   9 +
+ tests/integration/challengeDryRun.test.mjs    |   9 +
+ tests/integration/classRewards.test.mjs       |   9 +
+ .../classRewardsLifecycle.test.mjs            |   9 +
+ .../latePassFinishReturn.test.mjs             |   9 +
+ .../overlappingDrains.test.mjs                |   9 +
+ .../integration/classroomPushPacing.test.mjs  |   9 +
+ .../classroomRegradeReport.test.mjs           |   9 +
+ .../upwardRegradeApply.test.mjs               |  14 +-
+ .../demoPeopleShapes.test.mjs                 |   9 +
+ .../demoPeopleWriter.test.mjs                 |  16 +-
+ tests/integration/deviceReportBounds.test.mjs |   9 +
+ .../districtBackfill.test.mjs                 |  16 +-
+ .../districtDol2CorrectionsSteps.test.mjs     |   9 +
+ .../districtDol2SecureReviewSteps.test.mjs    |   9 +
+ .../requestDistrictContext.test.mjs           |  14 +-
+ .../districtJobs/districtJobs.test.mjs        |  41 +++-
+ .../districtReadiness.test.mjs                |  25 +-
+ .../districtSettingsRead.test.mjs             |  14 +-
+ tests/integration/dolExtraTimeServer.test.mjs |   9 +
+ .../gradeAuthorityEndToEnd.test.mjs           |   9 +
+ .../gradeTransferSnapshotRoster.test.mjs      |   9 +
+ .../integration/gradeWritesPerSubmit.test.mjs |   9 +
+ tests/integration/graphFeatureRush.test.mjs   |   9 +
+ .../graphFeatureRushDomainRange.test.mjs      |   9 +
+ .../graphFeatureRushWrongTaps.test.mjs        |   9 +
+ tests/integration/growthRewards.test.mjs      |   9 +
+ tests/integration/inequalityRush.test.mjs     |   9 +
+ .../integration/latePassBonusAndStep.test.mjs |   9 +
+ .../integration/latePassConcurrency.test.mjs  |   9 +
+ tests/integration/lineGraph.test.mjs          |   9 +
+ .../lineGraphLaunchCertification.test.mjs     |   9 +
+ ...liveChallengeAccommodationPrivacy.test.mjs |   9 +
+ .../liveChallengeBulkRoster.test.mjs          |   9 +
+ .../liveChallengeClassMemory.test.mjs         |   9 +
+ .../liveChallengeConcurrency.test.mjs         |   9 +
+ .../integration/liveChallengeEngine.test.mjs  |   9 +
+ .../liveChallengeExperience.test.mjs          |   9 +
+ .../integration/liveChallengeFinish.test.mjs  |   9 +
+ .../liveChallengeHardening.test.mjs           |   9 +
+ .../liveChallengeLaunchCertification.test.mjs |   9 +
+ .../liveChallengeLifecycle.test.mjs           |   9 +
+ tests/integration/liveChallengeRecap.test.mjs |   9 +
+ .../liveChallengeRewardDelivery.test.mjs      |   9 +
+ .../integration/liveChallengeScoring.test.mjs |   9 +
+ .../liveChallengeSeatNames.test.mjs           |   9 +
+ .../liveChallengeSecondChance.test.mjs        |   9 +
+ .../liveChallengeServerSweep.test.mjs         |   9 +
+ tests/integration/liveChallengeShell.test.mjs |   9 +
+ .../liveChallengeSolverTimeout.test.mjs       |   9 +
+ .../liveChallengeStandings.test.mjs           |   9 +
+ .../misconceptionEvidenceRecovery.test.mjs    |   9 +
+ .../integration/modelingLabAttempts.test.mjs  |   9 +
+ .../myPathJourney/classWeek.test.mjs          |   9 +
+ .../myPathJourney/pathAnswerHistory.test.mjs  |  13 +-
+ .../myPathJourney/teacherView.test.mjs        |   9 +
+ .../myPathJourney/weeksAndBoundaries.test.mjs |   9 +
+ .../integration/oauthStateSingleUse.test.mjs  |   9 +
+ .../outsideIds/outsideIdStore.test.mjs        |  15 +-
+ .../integration/pathChoiceIdEndToEnd.test.mjs |   9 +
+ .../pathChoiceIdRegradeReport.test.mjs        |   9 +
+ .../pathExamStyleFinalize.test.mjs            |   9 +
+ .../pathIndependentFirstTry.test.mjs          |   9 +
+ .../pathResponseClassConcurrency.test.mjs     |   9 +
+ .../integration/pathRichToolStorage.test.mjs  |   9 +
+ .../pathSessionRecapEndToEnd.test.mjs         |   9 +
+ .../profileChangeClassroomResend.test.mjs     |   9 +
+ .../recordDistrict/recordDistrict.test.mjs    |  22 +-
+ .../recoveryAnswerDraftsCrossDevice.test.mjs  |   9 +
+ tests/integration/rewardActions.test.mjs      |   9 +
+ .../integration/schools/schoolStore.test.mjs  |  15 +-
+ .../sectionRecoveryPlatformFailure.test.mjs   |   9 +
+ .../secureExamAutoFinalize.test.mjs           |   9 +
+ .../integration/secureExamNavigation.test.mjs |   9 +
+ .../securityReview20261128.test.mjs           |   9 +
+ .../integration/stepEvidenceMastery.test.mjs  |   9 +
+ .../combineStudentAccounts.test.mjs           |   9 +
+ .../studentDeactivation.test.mjs              |   9 +
+ .../studentAnswerHistoryCapture.test.mjs      |  17 +-
+ .../studentAnswerHistoryReduction.test.mjs    |   9 +
+ .../studentAssignmentOverrides.test.mjs       |   9 +
+ .../studentDeletion/studentDeletion.test.mjs  |   9 +
+ .../integration/support/deviceFarmWorker.mjs  |   7 +
+ tests/integration/systemsRush.test.mjs        |   9 +
+ tests/integration/teacherExtension.test.mjs   |   9 +
+ .../testCycleCertification.test.mjs           |   9 +
+ .../integration/testCycleFewerItems.test.mjs  |   9 +
+ .../testCycleLifecycleSecurity.test.mjs       |   9 +
+ .../testCycleReviewProgress.test.mjs          |   9 +
+ .../testCycleRichToolCertification.test.mjs   |   9 +
+ .../testCycleSecureWorkflow.test.mjs          |   9 +
+ ...estCycleWaiveReviewBeforeSessions.test.mjs |   9 +
+ .../twoDistrictRehearsal.rehearsal.mjs        |  14 +-
+ .../warmupReopenServerLifecycle.test.mjs      |   9 +
+ tests/platform/assignmentKeyShadow.test.mjs   |   7 +
+ tests/platform/classTeamsOutlook.test.mjs     |   7 +
+ tests/platform/classroomDraftReceipt.test.mjs |   2 +-
+ .../classroomGradePushCapacity.test.mjs       |   7 +
+ .../classroomSectionReconcileCases.test.mjs   |   7 +
+ .../platform/classroomStudentCutoff.test.mjs  |  10 +-
+ .../classroomWholeReturnRefusal.test.mjs      |   7 +
+ .../createStudentAccountLock.test.mjs         |   7 +
+ tests/platform/disciplineFormBatch.test.mjs   |   5 +-
+ .../platform/districtClaimsBackfill.test.mjs  |  59 ++++-
+ tests/platform/districtFeatureGate.test.mjs   |  22 ++
+ .../platform/districtInactiveRefusal.test.mjs |  80 ++++++-
+ tests/platform/districtRequest.test.mjs       |  12 +-
+ .../platform/districtRequestDistrict.test.mjs | 122 ++++++++--
+ tests/platform/districtSignInClaims.test.mjs  |  28 ++-
+ .../districtStampDeclaredBeforeUse.test.mjs   |   7 +
+ .../districtStampStoredMigration.test.mjs     |   4 +-
+ tests/platform/districtStampTriggers.test.mjs |   4 +-
+ tests/platform/districtStamping.test.mjs      |  37 ++-
+ .../districtWithoutTeamsWalkthrough.test.mjs  |   7 +
+ .../platform/districtWrappedAccounts.test.mjs |  25 +-
+ .../districtWrappedClassroom.test.mjs         |   8 +-
+ .../platform/districtWrappedGrading.test.mjs  |  11 +-
+ .../districtWrappedOAuthCallback.test.mjs     |  12 +-
+ tests/platform/familyMessageOutbox.test.mjs   |   7 +
+ tests/platform/familyOutreachServer.test.mjs  |   7 +
+ .../growthRewardMasteryHistory.test.mjs       |   7 +
+ tests/platform/helpers/claimNotRequired.mjs   |  50 ++++
+ .../helpers/wrappedFunctionsProof.mjs         |  87 ++++++-
+ tests/platform/inAnotherDistrict.test.mjs     |  19 +-
+ tests/platform/jobWalkScope.test.mjs          |  10 +-
+ tests/platform/latePassBonus.test.mjs         |   7 +
+ tests/platform/latePassConcurrency.test.mjs   |   7 +
+ tests/platform/latePassFinish.test.mjs        |   7 +
+ tests/platform/latePassReviewFixes.test.mjs   |   7 +
+ tests/platform/latePassSecondUse.test.mjs     |  11 +-
+ tests/platform/latePassSteps.test.mjs         |   7 +
+ tests/platform/latePassStore.test.mjs         |   7 +
+ .../platform/latePassTeacherControls.test.mjs |   7 +
+ tests/platform/latePassWoven.test.mjs         |   7 +
+ .../listClassesInCallerDistrict.test.mjs      |  24 +-
+ ...iveChallengeDeletedStudentEffects.test.mjs |   7 +
+ tests/platform/outsideIdStore.test.mjs        |   7 +
+ tests/platform/platformHealthService.test.mjs |   7 +
+ tests/platform/platformRoles.test.mjs         |   9 +-
+ .../practicePassEligibilityPhase3.test.mjs    |   7 +
+ .../retroactiveAccommodationServer.test.mjs   |   7 +
+ .../schoolStatusExtensionRunner.test.mjs      |   7 +
+ tests/platform/sharedSettingsDocs.test.mjs    |   6 +-
+ tests/platform/sharedSettingsStep3.test.mjs   |  26 +-
+ .../signInUnderClaimRequired.test.mjs         |  71 +++++-
+ .../staffRecordStampAtSignIn.test.mjs         |  20 +-
+ tests/platform/studentAnswerHistory.test.mjs  |  26 +-
+ .../studentDeactivationTruth.test.mjs         |   7 +
+ .../studentDistrictFromClass.test.mjs         |  34 ++-
+ .../studentDistrictIdCorrection.test.mjs      |  10 +-
+ tests/platform/studentSignInDistrict.test.mjs |  69 +++++-
+ tests/platform/teacherTokenSealing.test.mjs   |  10 +-
+ tests/platform/teamsEmailDriver.test.mjs      |   7 +
+ tests/platform/teamsEmailRunner.test.mjs      |   7 +
+ tests/platform/teamsLongGameServer.test.mjs   |   7 +
+ tests/platform/teamsNoticeOutbox.test.mjs     |   7 +
+ .../testItemAnalysisCallable.test.mjs         |  11 +-
+ .../unissuedDistrictRefusedFirst.test.mjs     |   9 +-
+ .../weeklyPathClassroomSyncRuns.test.mjs      |   7 +
+ 176 files changed, 2306 insertions(+), 199 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/r5-claim-required.md
+ create mode 100644 tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs
+ create mode 100644 tests/platform/helpers/claimNotRequired.mjs
+
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 7b781f03..9d7bb1b9 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -12,21 +210,26 @@ index 7b781f03..9d7bb1b9 100644
  | `DISTRICT_TENANCY.knownDistrictsFromRecords` | same | off | also accept a district whose record is active, with the profile built from its record | `districtRequestDistrict.test.mjs`, `districtKnownFromRecords.test.mjs` ("OFF: the wrappers do not load the records reader at all"): off, only the checked-in list |
  | `DISTRICT_TENANCY.readDistrictSettings` | same | off | read a district's own copy of a settings document, falling back to the shared one | `sharedSettingsStep3.test.mjs` ("SWITCHES OFF"), `tests/integration/districtSettingsRead` |
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-new file mode 100644
-index 00000000..829df98c
---- /dev/null
+index 62a10a68..76d28f3f 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,8 +1,10 @@
+ [
 +{"key":"074c6d27851133dd","at":"+53","box":"c","what":"R5: a comment only, the shipped switches' comment names claimRequired, on since release R5"},
-+{"key":"ab9c2eb744a1b80d","at":"+64,9","box":"a","what":"R5: claimRequired on, with its comment (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). A caller whose sign-in carries the district's label, or whose own record names it, sees nothing change; a caller or a record with nothing that says its district is refused, so readiness lines 3, 6 and 13 read READY first; docs/plans/switch-ledger/notes/r5-claim-required.md"}
-+]
+ {"key":"27508417342d5f95","at":"+75","box":"a","what":"R2: requestDistrictFromAccount on (with issueDistrictClaim): each request is in its caller's own record's district; the owner's go-ahead G4 is NOT yet given, so this is cut on the lead's order \"Cut R2\" (2026-12-19) and held until G4; docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+ {"key":"2c0900ac245def9e","at":"+63","box":"a","what":"R2: issueDistrictClaim on, G4 \"Switch on the district label on every sign-in\" (not yet asked; cut on the lead's order \"Cut R2\", 2026-12-19, held until the owner's yes); docs/plans/switch-ledger/notes/r2-sign-in-district.md"},
+ {"key":"4d26a52dadfd6559","at":"+9,2","box":"c","what":"R1: a comment only, the module header says the switch is on since release R1"},
+ {"key":"9cad4dc634a9a5e0","at":"+100","box":"a","what":"R1: dualWriteDistrictSettings on, with stampNewWrites (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); docs/plans/switch-ledger/notes/r1-stamping.md"},
++{"key":"ab9c2eb744a1b80d","at":"+64,9","box":"a","what":"R5: claimRequired on, with its comment (cut on the owner's \"Start lanes on the rules promotion and last three switches\", 2026-12-20; cutting is not a yes to merge or release). A caller whose sign-in carries the district's label, or whose own record names it, sees nothing change; a caller or a record with nothing that says its district is refused, so readiness lines 3, 6 and 13 read READY first; docs/plans/switch-ledger/notes/r5-claim-required.md"},
+ {"key":"d96a8fc7a2667a49","at":"+56","box":"a","what":"R1: stampNewWrites on (runbook 5b; the owner's answer to question 11, G1, 2026-12-10, after G2; \"Cut R1\", 2026-12-18); one active district only until scopeJobWalks (R6); docs/plans/switch-ledger/notes/r1-stamping.md"},
+ {"key":"e1db6d847701b301","at":"+53","box":"c","what":"R2: a comment only, the shipped switches' comment names what R1 and R2 turn on"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/r5-claim-required.md b/docs/plans/switch-ledger/notes/r5-claim-required.md
 new file mode 100644
-index 00000000..cee7f299
+index 00000000..f4f83833
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r5-claim-required.md
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,32 @@
 +# R5: the district claim is required (`claimRequired` on)
 +
 +Cut by the last-three-switches lane on the owner's "Start lanes on the rules promotion and last three switches" (2026-12-20). Cutting is not a yes to merge or to release. One switch changes value: `DISTRICT_TENANCY.claimRequired`, `false` to `true`. It assumes releases R1 to R4 are on: `stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`, `BROWSER_CARRIES_DISTRICT`, `QUERIES_ASK_BY_DISTRICT`.
@@ -39,6 +242,7 @@ index 00000000..cee7f299
 +Nothing, once the three readiness lines below read READY. Measured:
 +
 +- Every case of every wrapped server function is run once more with the switch on (`tests/platform/helpers/wrappedFunctionsProof.mjs`, "RELEASE R5", THE RULE). A caller whose sign-in carries this district's label, a caller with no sign-in, a trigger and a scheduled job: nothing differs (answer, database, log, outside calls, sign-in accounts, requests, touches). Each exception is named in its file with `expectClaimRequiredFindings`; every one is a record that names no district (before the backfill) or a caller with no label and no stamped record.
++- A student's district is their class's (release R2, `studentRecordFromClass`), so the switch refuses no student on the roster of a class that carries its district: a roster record naming none signs in with the PIN exactly as before (`tests/platform/studentSignInDistrict.test.mjs`, "AS SHIPPED (release R5"). A class naming none is already refused by R2, with this switch on or off.
 +- In the emulators every scheduled job, over one district with every record stamped, does its work and changes exactly what it changes with every switch off (`tests/integration/districtJobs/districtJobs.test.mjs`, "as shipped (R5)").
 +
 +## What must be true first (the readiness report)
@@ -130,7 +334,7 @@ index c4da5f4c..fbe6f4ec 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs b/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
-index 9843705c..8c368f30 100644
+index c7e42750..182c49ae 100644
 --- a/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
 +++ b/tests/integration/callableBoundaries/acceptedVerdictIngestion.test.mjs
 @@ -18,6 +18,15 @@
@@ -492,7 +696,7 @@ index 7e995965..2de8a647 100644
  const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
  const requireHere = createRequire(import.meta.url);
 diff --git a/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs b/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
-index c4973e07..b4afc054 100644
+index 350c979f..58c8fda3 100644
 --- a/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
 +++ b/tests/integration/callableBoundaries/responseInspectorBoundaries.test.mjs
 @@ -34,6 +34,15 @@
@@ -708,7 +912,7 @@ index 39fa931b..dccb29f0 100644
  const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
  // The harness put its Classroom stub in place of lib/classroom.js; both
 diff --git a/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs b/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs
-index 7243290a..60f8bf4a 100644
+index 70b0d86e..a68e2b35 100644
 --- a/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs
 +++ b/tests/integration/classroomRegrade/classroomRegradeReport.test.mjs
 @@ -42,6 +42,15 @@ import os from 'node:os';
@@ -728,7 +932,7 @@ index 7243290a..60f8bf4a 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../../..');
 diff --git a/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs b/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs
-index 047a9691..7e27740e 100644
+index bab97baa..05f6994b 100644
 --- a/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs
 +++ b/tests/integration/classroomRegrade/upwardRegradeApply.test.mjs
 @@ -28,6 +28,16 @@ import os from 'node:os';
@@ -757,10 +961,10 @@ index 047a9691..7e27740e 100644
  const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
  
  const { runClassroomRegradeReport } = await import('../../../scripts/report-classroom-regrade-candidates.mjs');
-@@ -271,7 +281,7 @@ test('the count, then the step: only "raise" is raised, through the platform\'s
+@@ -273,7 +283,7 @@ test('the count, then the step: only "raise" is raised, through the platform\'s
+       assert.equal(raisedPosts.at(-1).grade, teacherPosts.at(-1)?.grade, 'the same grade as the teacher\'s correction posts');
      };
-     // R2's two switches off, as this was measured: this suite's class carries no district, and with
-     // requestDistrictFromAccount on the sync runs only for a grade whose class gives its district.
+     // R2's two switches off, as this was measured (off, nothing reads the class's district): then as shipped.
 -    const restoreSwitches = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
 +    const restoreSwitches = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false });
      try {
@@ -1033,10 +1237,10 @@ index a183487e..61a846a4 100644
 +  await oneDistrictAsShipped(AS_SHIPPED, { prepare: stampEveryRecord });
  });
 diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
-index f0bb086e..1bbf1811 100644
+index a4763290..d1df387c 100644
 --- a/tests/integration/districtReadiness/districtReadiness.test.mjs
 +++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
-@@ -40,6 +40,15 @@ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtRe
+@@ -45,6 +45,15 @@ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtRe
  import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
  import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
  import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
@@ -1052,7 +1256,7 @@ index f0bb086e..1bbf1811 100644
  
  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
  const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
-@@ -124,9 +133,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+@@ -142,9 +151,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
    assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
    assert.equal(lines['switches (this checkout)'].status, 'noted');
    // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
@@ -1065,30 +1269,30 @@ index f0bb086e..1bbf1811 100644
    for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
    assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
    assert.equal(lines['known to the server'].status, 'ready');
-@@ -135,9 +145,13 @@ test('1. the current district before it is ready: exit 1, and each line says exa
-   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['not ready', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
-   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
-   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
--  // Three since release R2 (line 12 above); two before it.
+@@ -161,9 +171,13 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+   assert.ok(text.stdout.includes(`NOT READY 19. ${LINE_19}: ${LINE_19_WHY}\n`), text.stdout);
+   // Another district's report does not count this district's rows (none of its classes, and no class without a district holds a row).
+   assert.deepEqual([byTopic(json(['--profile', FIXTURE, '--project', PROJECT]).report)[LINE_19].status], ['ready']);
+-  // Four since release R2 (lines 12 and 19 above); two before it.
    assert.match(text.stdout, /^NOT READY 12\. grades in no class: 1 student record is in no class: /m);
--  assert.match(text.stdout, /NOT READY: 3 lines not ready\.\n$/);
+-  assert.match(text.stdout, /NOT READY: 4 lines not ready\.\n$/);
 +  // 13: release R5 ships claimRequired on, so the class without a district is not ready with no --expect (before R5
 +  // it was noted, while the switch was not to go on: tests/platform/districtReadiness.test.mjs holds that).
 +  assert.deepEqual([lines['first links: classes and class codes'].status, lines['first links: classes and class codes'].why], ['not ready', 'classes: 1 record without a district. Under claimRequired a student\'s first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused']);
 +  assert.match(text.stdout, /^NOT READY 13\. first links: classes and class codes: classes: 1 record without a district\. /m);
-+  // Four since release R5 (line 13 above); three since R2; two before it.
-+  assert.match(text.stdout, /NOT READY: 4 lines not ready\.\n$/);
++  // Five since release R5 (line 13 above); four since R2 (lines 12 and 19); two before it.
++  assert.match(text.stdout, /NOT READY: 5 lines not ready\.\n$/);
    assertNoPerson(text.stdout + text.stderr);
    assertNoPerson(JSON.stringify(report));
  
-@@ -146,8 +160,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+@@ -172,8 +186,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
    assert.equal(expected.status, 1);
    const judged = byTopic(expected.report);
    // Since release R2, issueDistrictClaim is on in this checkout: its line is met, and line 12 is not ready (above).
 +  // Since release R5, claimRequired is on in this checkout: line 13 is not ready (above).
    assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
--    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class']);
-+    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', 'first links: classes and class codes']);
+-    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', LINE_19]);
++    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', 'first links: classes and class codes', LINE_19]);
    assert.deepEqual([judged['switch issueDistrictClaim (this checkout)'].status, judged['switch issueDistrictClaim (this checkout)'].why], ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
    // Expected off, it is not met: on in this checkout since release R2.
    assert.match(run(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=false']).stdout, /^NOT READY 5\. switch issueDistrictClaim \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);
@@ -1367,7 +1571,7 @@ index db4b0459..13575766 100644
  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
  const require = createRequire(import.meta.url);
 diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
-index e3043dea..e9b03d28 100644
+index 01ddc66a..5548632a 100644
 --- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 +++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 @@ -50,6 +50,15 @@ import { createRequire } from 'node:module';
@@ -1547,7 +1751,7 @@ index 4d34910e..c8de03fb 100644
  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
  const require = createRequire(import.meta.url);
 diff --git a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
-index 95f4cf93..66fc21b2 100644
+index f62b4618..fb77a5fb 100644
 --- a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
 +++ b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
 @@ -52,6 +52,15 @@ import { createRequire } from 'node:module';
@@ -1827,7 +2031,7 @@ index 47728a66..e0da7af2 100644
  const h = await import('./journeyHarness.mjs');
  const grade = await import('../../../functions/shared/weeklyPathGrade.mjs');
 diff --git a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
-index f45b5147..d3cf00ba 100644
+index 52069ac2..802ae61a 100644
 --- a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
 +++ b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
 @@ -18,9 +18,18 @@ import test, { after } from 'node:test';
@@ -1850,7 +2054,7 @@ index f45b5147..d3cf00ba 100644
  const require = createRequire(path.join(h.repo, 'functions/package.json'));
  const store = require('./lib/studentAnswerHistoryStore.js');
  
-@@ -144,7 +153,7 @@ test('as shipped (stamping off), the switch on in the database: every document a
+@@ -152,7 +161,7 @@ test('stamping off (as shipped before R1), the switch on in the database: every
  });
  
  test('stamping and the switch on: each attempt is kept, the wrong one first, with its district; a resent submission adds nothing', async () => {
@@ -1985,7 +2189,7 @@ index 8b581282..a9661ea5 100644
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
 diff --git a/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs b/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
-index 66e63935..029e3479 100644
+index a5a94a7d..6d81ff44 100644
 --- a/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
 +++ b/tests/integration/pathChoiceReport/pathChoiceIdRegradeReport.test.mjs
 @@ -41,6 +41,15 @@ import os from 'node:os';
@@ -2730,7 +2934,7 @@ index 78e9e6fa..d4a1cfd7 100644
  const PREFIX = 'wrbs_';
  const CLASS_ID = 'wrbs-class-1';
 diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
-index 32fee80b..34b4b4d3 100644
+index 4e08015b..bf698011 100644
 --- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 +++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 @@ -48,7 +48,7 @@ import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/fi
@@ -2769,10 +2973,10 @@ index 32fee80b..34b4b4d3 100644
  /** The record of a district the checked-in profile file does not have: the record shape, from a profile built for it. */
  const recordOfB = () => buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'Rehearsal B', state: 'TX' });
 diff --git a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
-index 0e5f3b08..f1248973 100644
+index 03b15711..107bc919 100644
 --- a/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
 +++ b/tests/integration/warmupReopen/warmupReopenServerLifecycle.test.mjs
-@@ -58,6 +58,15 @@ import {
+@@ -59,6 +59,15 @@ import {
    useSchoolSchedule,
    warmupStateAt,
  } from '../../platform/helpers/warmupServerLifecycle.mjs';
@@ -2807,7 +3011,7 @@ index bddb8c3a..ad90dac0 100644
  const require = createRequire(import.meta.url);
  const shadow = require('../../functions/lib/assignmentKeyShadow.js');
 diff --git a/tests/platform/classTeamsOutlook.test.mjs b/tests/platform/classTeamsOutlook.test.mjs
-index de0555ad..8c293926 100644
+index a7b2d89a..1c3a46e7 100644
 --- a/tests/platform/classTeamsOutlook.test.mjs
 +++ b/tests/platform/classTeamsOutlook.test.mjs
 @@ -35,6 +35,13 @@ import {
@@ -3298,7 +3502,7 @@ index 120c6860..daaf56d5 100644
    assert.deepEqual((await withCallerDistrict('beforeSignIn', observing())({ data: {} })).seen[0], who(null, 'beforeSignIn'));
    // A sign-in naming a district the platform does not have: NOT refused here.
 diff --git a/tests/platform/districtRequestDistrict.test.mjs b/tests/platform/districtRequestDistrict.test.mjs
-index c127d9bd..ccd321e0 100644
+index 2a69e43b..b3565d57 100644
 --- a/tests/platform/districtRequestDistrict.test.mjs
 +++ b/tests/platform/districtRequestDistrict.test.mjs
 @@ -72,7 +72,14 @@ const withReader = async (reader, run) => {
@@ -3338,16 +3542,16 @@ index c127d9bd..ccd321e0 100644
    // What R2 changes: the wrapper reads a teacher with no label's staff record (each once, then kept), and a PIN
    // student's roster row. A student account with no student id has no record to read.
    assert.deepEqual(reader.reads, [`teacherDirectory/${TEACHER}`, `teacherDirectory/${CALLERS['another teacher'].token.email}`, `teacherDirectory/${CALLERS['root administrator'].token.email}`, 'grades/1001']);
-@@ -150,7 +157,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record
-     'grades/1001': { [DISTRICT_FIELD]: CURRENT },
-   };
+@@ -159,7 +166,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record
+   const classes = recordsReader({ 'classes/class-1001': { teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT }, 'classes/class-unstamped': { name: 'Period 4', teacherOfRecord: TEACHER } });
    const reader = recordsReader(records);
+   const restoreClasses = standInRecordAnchorReaderForTest(classes.read);
 -  await withSwitches({ requestDistrictFromAccount: true }, () => withReader(reader, async () => {
 +  await withSwitches(ON_BEFORE_R5, () => withReader(reader, async () => {
      assert.deepEqual((await insideCallable(CALLERS['teacher, this district'])).asked, { district: CURRENT });
      assert.deepEqual(reader.reads, [], 'a label: no read');
      assert.deepEqual((await insideCallable(CALLERS.teacher)).asked, { district: CURRENT });
-@@ -167,7 +174,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record
+@@ -184,7 +191,7 @@ test('ON: a label wins and nothing is read; no label, the account\'s own record
  });
  
  test('ON: a trigger is in its record\'s district, a job in the district it runs for', async () => {
@@ -3356,7 +3560,7 @@ index c127d9bd..ccd321e0 100644
      const trigger = await asKnownElsewhere(() => withRecordDistrict('probe', () => outcome(() => requestDistrict()))({ data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } }));
      assert.deepEqual(trigger, { district: 'district-elsewhere' });
      const seen = [];
-@@ -177,7 +184,7 @@ test('ON: a trigger is in its record\'s district, a job in the district it runs
+@@ -194,7 +201,7 @@ test('ON: a trigger is in its record\'s district, a job in the district it runs
  });
  
  test('outside any wrapped request (a function not yet wrapped, a script): callerDistrictId; with claimRequired on, a caller with no label, and no caller, are REFUSED', async () => {
@@ -3365,7 +3569,7 @@ index c127d9bd..ccd321e0 100644
      assert.deepEqual(outcome(() => requestDistrict(CALLERS.teacher)), { district: CURRENT });
      assert.deepEqual(outcome(() => requestDistrict()), { district: CURRENT });
    });
-@@ -245,7 +252,7 @@ test('AS SHIPPED (piece 2, release R2: stamping and the request\'s district on),
+@@ -262,7 +269,7 @@ test('AS SHIPPED (piece 2, release R2: stamping and the request\'s district on),
  
  test('ON (piece 2): a writer handed no caller stamps the request\'s district: a trigger\'s record, a job\'s run, a callable\'s own record', async () => {
    const reader = recordsReader({ [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT } });
@@ -3374,7 +3578,7 @@ index c127d9bd..ccd321e0 100644
      const fromTrigger = await asKnownElsewhere(() => withRecordDistrict('probe', async () => [districtStamper()('grades/s1', {}), (await districtStampFor())('grades/s1', {})])(
        { data: { before: snapshot(null), after: snapshot({ [DISTRICT_FIELD]: 'district-elsewhere' }) } },
      ));
-@@ -276,7 +283,7 @@ test('a district refusal from a writer that stamps for itself reaches the browse
+@@ -297,7 +304,7 @@ test('a district refusal from a writer that stamps for itself reaches the browse
  
  test('the callers\' records kept per instance have a ceiling: past it the oldest is dropped, and is read again when asked', async () => {
    const reader = recordsReader();
@@ -3383,7 +3587,7 @@ index c127d9bd..ccd321e0 100644
      const teacherNumbered = (n) => ({ uid: `t${n}`, token: { role: 'teacher', email: `t${n}@example.test` } });
      for (let n = 0; n < ACCOUNT_RECORD_CACHE_LIMIT + 3; n += 1) {
        // eslint-disable-next-line no-await-in-loop
-@@ -295,7 +302,7 @@ test('"no record" is kept for the minute like any answer, on purpose: decided as
+@@ -316,7 +323,7 @@ test('"no record" is kept for the minute like any answer, on purpose: decided as
    const records = {};
    const reader = recordsReader(records);
    const newcomer = { uid: 'new', token: { role: 'teacher', email: 'new@example.test' } };
@@ -3392,7 +3596,7 @@ index c127d9bd..ccd321e0 100644
      assert.deepEqual((await insideCallable(newcomer)).asked, { district: CURRENT }, 'no record: the current district while there is one');
      records['teacherDirectory/new@example.test'] = { [DISTRICT_FIELD]: UNKNOWN };
      assert.deepEqual((await insideCallable(newcomer)).asked, { district: CURRENT }, 'the record made a moment ago is not seen within the minute');
-@@ -375,7 +382,7 @@ test('two districts through the test hook: B\'s teacher is judged by B\'s featur
+@@ -396,7 +403,7 @@ test('two districts through the test hook: B\'s teacher is judged by B\'s featur
      assert.equal(await withCallerDistrict('probe', (request) => districtFeatureEnabled(feature, request.auth))({ auth: aTeacher, data: {} }), true, 'A\'s teacher, A\'s switch');
      // And with the request's district on, a B teacher with no label is judged by their own record: B's features.
      const reader = recordsReader({ 'teacherDirectory/teacher@b.example.test': { [DISTRICT_FIELD]: B } });
@@ -3401,7 +3605,7 @@ index c127d9bd..ccd321e0 100644
        const unlabelled = { uid: 'b-teacher', token: { role: 'teacher', email: 'teacher@b.example.test' } };
        assert.equal(await withCallerDistrict('probe', (request) => districtFeatureEnabled(feature, request.auth))({ auth: unlabelled, data: {} }), false);
        assert.equal(districtFeatureEnabled(feature, unlabelled), true, 'outside any request, today\'s answer: the current district');
-@@ -394,11 +401,13 @@ test('family outreach\'s own profile function: off, the same for every caller; w
+@@ -415,11 +422,13 @@ test('family outreach\'s own profile function: off, the same for every caller; w
        return { refused: `${error.code}: ${error.message}` };
      }
    };
@@ -3419,7 +3623,7 @@ index c127d9bd..ccd321e0 100644
      // eslint-disable-next-line no-await-in-loop
      await withSwitches(switches, () => withReader(reader, async () => {
        for (const [kind, account] of Object.entries(CALLERS)) {
-@@ -406,17 +415,30 @@ test('family outreach\'s own profile function: off, the same for every caller; w
+@@ -427,17 +436,30 @@ test('family outreach\'s own profile function: off, the same for every caller; w
          // eslint-disable-next-line no-await-in-loop
          const inside = await withCallerDistrict('probe', () => profileOrRefusal(auth))({ auth, data: {} });
          const expected = auth.token?.[DISTRICT_FIELD] === UNKNOWN ? { refused: 'permission-denied: This account is not assigned to a district.' } : today;
@@ -3453,7 +3657,7 @@ index c127d9bd..ccd321e0 100644
        const unlabelled = { uid: 'b-teacher', token: { role: 'teacher', email: 'teacher@b.example.test' } };
        const forB = await withCallerDistrict('probe', (request) => profileOrRefusal(request.auth))({ auth: unlabelled, data: {} });
        assert.equal(forB.channels.text.enabled, false, 'B\'s own switch: no text messages');
-@@ -445,7 +467,9 @@ test('the stamp and the stored record: off, nothing is checked; on, another dist
+@@ -466,7 +488,9 @@ test('the stamp and the stored record: off, nothing is checked; on, another dist
      'not stored (a snapshot that does not exist)': [snapshotOf(null), { district: stamped }],
      'nothing held (null)': [null, { district: stamped }],
    };
@@ -3464,7 +3668,7 @@ index c127d9bd..ccd321e0 100644
      for (const [label, [stored, expected]] of Object.entries(cases)) {
        const got = outcome(() => stampDistrict(place, write, CURRENT, { stored }));
        assert.deepEqual('district' in got ? { district: got.district } : got, expected, label);
-@@ -460,3 +484,55 @@ test('the stamp and the stored record: off, nothing is checked; on, another dist
+@@ -481,3 +505,63 @@ test('the stamp and the stored record: off, nothing is checked; on, another dist
      }
    });
  });
@@ -3494,20 +3698,28 @@ index c127d9bd..ccd321e0 100644
 +      'root administrator': refused,
 +      'root administrator, unknown district': refused,
 +    });
-+    assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, refused, 'a PIN student whose roster row names none');
++    assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, refused, 'a PIN student with no roster row');
 +  });
-+  // Records that name the district (after the backfill): a caller with no label is in their record's district.
++  // Records that name the district (after the backfill): a caller with no label is in their record's district. A
++  // student's is their class's (studentRecordFromClass, release R2): the class is stamped, and names the teacher
++  // the row names.
 +  const stamped = recordsReader({
 +    [`teacherDirectory/${TEACHER}`]: { [DISTRICT_FIELD]: CURRENT },
 +    [`teacherDirectory/${CALLERS['root administrator'].token.email}`]: { [DISTRICT_FIELD]: CURRENT },
-+    'grades/1001': { [DISTRICT_FIELD]: CURRENT },
++    'grades/1001': { classId: 'class-1001', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
++    'grades/1004': { classId: 'class-unstamped', assignedTeacherEmail: TEACHER, [DISTRICT_FIELD]: CURRENT },
 +  });
++  const classes = recordsReader({ 'classes/class-1001': { teacherOfRecord: TEACHER, [DISTRICT_FIELD]: CURRENT }, 'classes/class-unstamped': { teacherOfRecord: TEACHER } });
++  const restoreClasses = standInRecordAnchorReaderForTest(classes.read);
 +  await withReader(stamped, async () => {
 +    assert.deepEqual((await insideCallable(CALLERS.teacher)).asked, { district: CURRENT });
 +    assert.deepEqual((await insideCallable(CALLERS['root administrator'])).asked, { district: CURRENT });
 +    assert.deepEqual((await insideCallable(studentAccount('1001'))).asked, { district: CURRENT });
 +    assert.deepEqual((await insideCallable(CALLERS['another teacher'])).asked, refused, 'no record of their own');
-+  });
++    // A student whose class names no district is refused by the wrapper itself, in the class's words, as R2 shipped.
++    const inUnstampedClass = await insideCallable(studentAccount('1004')).then(() => null, (error) => `${error.code}: ${error.message}`);
++    assert.equal(inUnstampedClass, `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
++  }).finally(restoreClasses);
 +  // Outside any request: only a label.
 +  assert.deepEqual(outcome(() => requestDistrict(CALLERS['teacher, this district'])), { district: CURRENT });
 +  assert.deepEqual(outcome(() => requestDistrict(CALLERS.teacher)), refused);
@@ -3521,10 +3733,10 @@ index c127d9bd..ccd321e0 100644
 +  assert.deepEqual(fromJob, [{ district: CURRENT }]);
 +});
 diff --git a/tests/platform/districtSignInClaims.test.mjs b/tests/platform/districtSignInClaims.test.mjs
-index f6471853..a1071c2e 100644
+index 31468e3e..ae15b1ee 100644
 --- a/tests/platform/districtSignInClaims.test.mjs
 +++ b/tests/platform/districtSignInClaims.test.mjs
-@@ -38,9 +38,15 @@ import {
+@@ -39,9 +39,15 @@ import {
  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
  const HERE = resolveDistrictProfile().id;
  // requestDistrictFromAccount is named off: R2 ships it on, and these cases are the claim without it.
@@ -3542,7 +3754,7 @@ index f6471853..a1071c2e 100644
  
  const withSwitches = async (switches, run) => {
    const restore = standInDistrictTenancyForTest(switches);
-@@ -50,8 +56,16 @@ const withSwitches = async (switches, run) => {
+@@ -51,8 +57,16 @@ const withSwitches = async (switches, run) => {
  test('the switch is on as shipped (release R2), and off the claims are the very ones given', async () => {
    // Turning it on writes to sign-in accounts: the owner's go-ahead, release R2 (a change of its own).
    assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'on as shipped since release R2');
@@ -3561,21 +3773,25 @@ index f6471853..a1071c2e 100644
    await withSwitches(BEFORE_R2, () => claimsAreTheOnesGiven());
  });
  
-@@ -243,7 +257,9 @@ test('off (as shipped before release R2, stood in): every sign-in path writes ex
+@@ -251,11 +265,13 @@ test('off (as shipped before release R2, stood in): every sign-in path writes ex
    assert.equal(auth.claims.has('uid-teacher'), false);
  }));
  
--test('as shipped (release R2), one district whose records name none yet: every sign-in path writes the claims it wrote before, plus the current district', async () => {
-+test('with R5 off (release R2; only claimRequired stood in as off), one district whose records name none yet: every sign-in path writes the claims it wrote before, plus the current district', () => withSwitches(BEFORE_R5, async () => {
+-test('as shipped (release R2), one district whose records name none yet: every staff sign-in path writes the claims it wrote before, plus the current district; a student whose class names none is refused', async () => {
++test('with R5 off (release R2; only claimRequired stood in as off), one district whose records name none yet: every staff sign-in path writes the claims it wrote before, plus the current district; a student whose class names none is refused', () => withSwitches(BEFORE_R5, async () => {
+   // The lead's ruling on R2: a student's district is their class's (studentRecordFromClass), never the roster row's
+   // own (a teacher's browser can write it). So "records name none yet: the current district" no longer holds for a
+   // student: with their class naming no district, the PIN sign-in and the Google student's resolve are refused,
+   // before any claims are written. (Before the ruling, each was given the current district.) Staff are unchanged.
 +  // (As shipped since release R5 these sign-ins, over records that name no district, are refused:
 +  // tests/platform/signInUnderClaimRequired.test.mjs, its last test, and studentSignInDistrict.test.mjs.)
    const db = school();
    const auth = fakeAdminAuth();
-   const signedIn = await pinSignIn(db, auth);
-@@ -265,7 +281,7 @@ test('as shipped (release R2), one district whose records name none yet: every s
-   auth.claims.delete('uid-teacher');
-   await resolve(db, auth, 'uid-teacher', { email: TEACHER, email_verified: true, role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: HERE });
-   assert.equal(auth.claims.has('uid-teacher'), false);
+   assert.equal(await refusal(pinSignIn(db, auth)), `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`);
+@@ -286,7 +302,7 @@ test('as shipped (release R2), one district whose records name none yet: every s
+   assert.deepEqual(tokenClaims(signedIn), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
+   await resolve(classStamped, stampedAuth, 'google-uid-ada', { email: STUDENT_EMAIL, email_verified: true });
+   assert.deepEqual(stampedAuth.claims.get('google-uid-ada'), { role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: HERE });
 -});
 +}));
  
@@ -3730,7 +3946,7 @@ index ebffbf42..3f113f94 100644
  /** The made-up district. Everything it does not say is the platform default. */
  const DISTRICT = buildDistrictProfile('made-up-district', {
 diff --git a/tests/platform/districtWrappedAccounts.test.mjs b/tests/platform/districtWrappedAccounts.test.mjs
-index 20c29d9a..dbb37705 100644
+index 65c4a546..1d361511 100644
 --- a/tests/platform/districtWrappedAccounts.test.mjs
 +++ b/tests/platform/districtWrappedAccounts.test.mjs
 @@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
@@ -3742,26 +3958,19 @@ index 20c29d9a..dbb37705 100644
  
  // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
  // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
-@@ -50,6 +50,36 @@ const BASE = Object.freeze({
+@@ -52,6 +52,29 @@ const BASE = Object.freeze({
  });
  const at = (seed) => () => documentDb(seed);
  
 +
 +// RELEASE R5 (claimRequired on): the cases of this file that break the rule in wrappedFunctionsProof.mjs, each
-+// measured, and why. The databases here are as before any backfill: no roster row or staff record names a district.
++// measured, and why. The databases here are as before any backfill of the roster and staff records: neither names a district, nor does the class.
 +const REFUSED = 'This account is not assigned to a district.';
 +expectClaimRequiredFindings({
-+  // THE PIN SIGN-IN OVER A ROSTER ROW THAT NAMES NO DISTRICT: refused before anything is written, whoever calls
-+  // (the sign-in's district is the roster row's, not the caller's). The backfill of `grades` must be complete
-+  // before R5; a stamped row signs in as before (tests/platform/studentSignInDistrict.test.mjs, as shipped).
-+  'studentSignIn first time, with the class code, no sign-in': `${REFUSED} Wrote nothing. Differs: answer, database, sign-in accounts, touches.`,
-+  'studentSignIn first time, with the class code, teacher, this district': `${REFUSED} Wrote nothing. Differs: answer, database, sign-in accounts, touches.`,
-+  'studentSignIn first time, a wrong class code, no sign-in': `${REFUSED} Wrote nothing. Differs: answer, database, touches.`,
-+  'studentSignIn first time, a wrong class code, teacher, this district': `${REFUSED} Wrote nothing. Differs: answer, database, touches.`,
-+  'studentSignIn again, with the PIN, no sign-in': `${REFUSED} Wrote nothing. Differs: answer, sign-in accounts, touches.`,
-+  'studentSignIn again, with the PIN, teacher, this district': `${REFUSED} Wrote nothing. Differs: answer, sign-in accounts, touches.`,
-+  'studentSignIn again, a wrong PIN, no sign-in': `${REFUSED} Wrote nothing. Differs: answer, database, touches.`,
-+  'studentSignIn again, a wrong PIN, teacher, this district': `${REFUSED} Wrote nothing. Differs: answer, database, touches.`,
++  // THE PIN SIGN-IN OVER A ROSTER ROW THAT NAMES NO DISTRICT is not here: a student's district is their class's
++  // (studentRecordFromClass, release R2). The class here names none, so release R2 already refuses the sign-in in
++  // the class's words, and R5 changes nothing about it; over a class that names this district the student signs
++  // in as with R5 off (both in tests/platform/studentSignInDistrict.test.mjs, as shipped).
 +  // A TEACHER'S SIGN-IN OVER A STAFF RECORD THAT NAMES NO DISTRICT: refused, though the sign-in carries the label
 +  // (the record decides; measured in the emulators, tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs).
 +  'resolveSignedInRole resolve, teacher, this district': `${REFUSED} Wrote nothing. Differs: answer, database, touches.`,
@@ -3780,31 +3989,27 @@ index 20c29d9a..dbb37705 100644
    // The teacher issues a class code, and the student signs in for the first time with it: both by the platform itself.
    const issued = await stateAfter(ACCOUNTS, 'issueClassJoinCode', { data: { classId: 'c1' }, auth: CALLERS.teacher }, BASE);
 diff --git a/tests/platform/districtWrappedClassroom.test.mjs b/tests/platform/districtWrappedClassroom.test.mjs
-index 7e5a218c..87ae1514 100644
+index 50aab2f8..550b2091 100644
 --- a/tests/platform/districtWrappedClassroom.test.mjs
 +++ b/tests/platform/districtWrappedClassroom.test.mjs
 @@ -18,7 +18,7 @@ import { createRequire } from 'node:module';
  
  import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
  import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
--import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
-+import { AS_SHIPPED_DIFFERENCES, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
+-import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused } from './helpers/wrappedFunctionsProof.mjs';
++import { AS_SHIPPED_DIFFERENCES, asShippedWithClassUnstamped, AS_SHIPPED_RUNS, CALLERS, CURRENT, RAN, TEACHER, UNKNOWN, WROTE, asShippedSummaryOf, callerRequest, compareCase, dumpStore, proveIdentical, standInR2SwitchesOff, stateAfter, studentAccount, tableOf, uidOf, unknownDistrictCasesNotRefused, expectClaimRequiredFindings } from './helpers/wrappedFunctionsProof.mjs';
  
  // "Exactly as before" is the module before R2: R2's two switches (issueDistrictClaim, requestDistrictFromAccount)
  // stood in as off for every test here, whatever ships. Each case is also run once more, wrapped, with them as
-@@ -229,6 +229,16 @@ const states = async () => {
+@@ -233,6 +233,12 @@ const states = async () => {
    return built;
  };
  
 +
-+// RELEASE R5 (claimRequired on): the one case of this file that breaks the rule in wrappedFunctionsProof.mjs.
-+// A caller who already carries this district's label links a roster row that names no district: the link is
-+// written (stamped with the caller's district), and then the claim, read from the row, is refused. It needs a
-+// roster row the backfill missed; with `grades` complete it cannot happen. Reported to the lead as an
-+// observation, not changed here.
-+expectClaimRequiredFindings({
-+  'linkGoogleAccount Ada, with the class code, teacher, this district': 'This account is not assigned to a district. Wrote. Differs: answer, sign-in accounts, touches.',
-+});
++// RELEASE R5 (claimRequired on): no case of this file breaks the rule in wrappedFunctionsProof.mjs. (Before the
++// student's district came from their class, a caller carrying this district's label who linked a roster row naming
++// none had the link written and the claim then refused; the class decides now, and the case is as with R5 off.)
++expectClaimRequiredFindings({});
 +
  test('classroomFunctions: the twenty-six callables, wrapped, behave exactly as before', async () => {
    const s = await states();
@@ -3986,7 +4191,7 @@ index 00000000..ecc88f4c
 + */
 +export const standInClaimNotRequired = () => standInOver(CLAIM_NOT_REQUIRED);
 diff --git a/tests/platform/helpers/wrappedFunctionsProof.mjs b/tests/platform/helpers/wrappedFunctionsProof.mjs
-index cefd135f..dfabb2c3 100644
+index b76c29d3..2d58dff3 100644
 --- a/tests/platform/helpers/wrappedFunctionsProof.mjs
 +++ b/tests/platform/helpers/wrappedFunctionsProof.mjs
 @@ -73,12 +73,14 @@ export const modulesOf = (spec) => {
@@ -4021,7 +4226,7 @@ index cefd135f..dfabb2c3 100644
  const R2_SWITCHES_AS_SHIPPED = Object.freeze({
    issueDistrictClaim: DISTRICT_TENANCY.issueDistrictClaim,
    requestDistrictFromAccount: DISTRICT_TENANCY.requestDistrictFromAccount,
-@@ -202,6 +209,21 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
+@@ -223,6 +230,22 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
      restoreShipped();
    }
    const shippedExtra = extra ? extra() : null;
@@ -4035,6 +4240,7 @@ index cefd135f..dfabb2c3 100644
 +      const restoreSetUp = standInSwitches({ claimRequired: false });
 +      try { return await setup(); } finally { restoreSetUp(); }
 +    };
++    forgetKeptCaptureSwitch();
 +    required = await runOnce(modules.required, name, input, { ...options, makeDb: setUpAsBefore });
 +  } finally {
 +    restoreRequired();
@@ -4043,7 +4249,7 @@ index cefd135f..dfabb2c3 100644
    assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
    if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
    assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
-@@ -237,9 +259,67 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
+@@ -258,9 +281,67 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
      const kept = ({ after: _after, ...run }, runExtra) => ({ ...run, extra: runExtra });
      AS_SHIPPED_RUNS.set(where, { before: kept(wrapped, wrappedExtra), shipped: kept(shipped, shippedExtra), documents });
    }
@@ -4207,7 +4413,7 @@ index f8809855..15709ca2 100644
  const HOUR = 3_600_000;
  const NOW = Date.parse('2026-12-09T16:00:00Z');
 diff --git a/tests/platform/latePassFinish.test.mjs b/tests/platform/latePassFinish.test.mjs
-index 5f307a08..8c2a4813 100644
+index aab956bb..b6a5bb61 100644
 --- a/tests/platform/latePassFinish.test.mjs
 +++ b/tests/platform/latePassFinish.test.mjs
 @@ -39,6 +39,13 @@ import { finishLatePassErrorMessage } from '../../src/platform/rewards/latePassC
@@ -4309,7 +4515,7 @@ index a1c4543b..314cf1e9 100644
  const HOUR = 3_600_000;
  const NOW = Date.parse('2026-12-09T16:00:00Z'); // Wed 10:00 am Chicago
 diff --git a/tests/platform/latePassTeacherControls.test.mjs b/tests/platform/latePassTeacherControls.test.mjs
-index 0b446a9e..7e2173c7 100644
+index b3c41ab0..d39491c7 100644
 --- a/tests/platform/latePassTeacherControls.test.mjs
 +++ b/tests/platform/latePassTeacherControls.test.mjs
 @@ -35,6 +35,13 @@ import { latePassFinishByWords } from '../../src/platform/rewards/latePassCandid
@@ -4619,7 +4825,7 @@ index 09a3c964..830fa443 100644
  
  test('READ ON: a district with no copy reads the shared document, and the fall-back is logged with the district and document only', async () => {
 diff --git a/tests/platform/signInUnderClaimRequired.test.mjs b/tests/platform/signInUnderClaimRequired.test.mjs
-index 2e1e4f1e..1de9d184 100644
+index 3cc8fa27..3b89255f 100644
 --- a/tests/platform/signInUnderClaimRequired.test.mjs
 +++ b/tests/platform/signInUnderClaimRequired.test.mjs
 @@ -19,11 +19,12 @@
@@ -4651,7 +4857,7 @@ index 2e1e4f1e..1de9d184 100644
  
  // The request wrapper reads a caller's own record (a sign-in with no district) from `db`, as the server does.
  const withSwitches = async (switches, db, run) => {
-@@ -73,10 +76,10 @@ const schoolWithAdmin = (adminRecord) => new FakeFirestore({
+@@ -76,10 +79,10 @@ const schoolWithAdmin = (adminRecord) => new FakeFirestore({
    teacherDirectory: adminRecord ? { [ROOT_ADMIN_EMAIL]: { email: ROOT_ADMIN_EMAIL, active: true, accessLevel: 'rootAdmin', ...adminRecord } } : {},
  });
  
@@ -4666,7 +4872,7 @@ index 2e1e4f1e..1de9d184 100644
      for (const adminRecord of [null, {}, { assignmentRepairer: true }]) {
        const db = schoolWithAdmin(adminRecord);
        // eslint-disable-next-line no-await-in-loop
-@@ -162,7 +165,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
+@@ -167,7 +170,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
    const db = january({ teacherDistrict: null, studentDistrict: null });
    await withSwitches(SWITCHES_OFF, () => db, () => firstSignIns(db));
    assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
@@ -4675,16 +4881,16 @@ index 2e1e4f1e..1de9d184 100644
    // current district's, and the staff record, naming no district, is written as given. Since release R2 the
    // claims written carry the current district too, and the link reads the roster row twice: with
    // requestDistrictFromAccount on, linkGoogleAccount (functions/classroomFunctions.js) first reads the typed id's
-@@ -170,7 +173,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
-   // then reads it again as before to link it. Both are the handler's own reads; the wrapper's read of a caller's
-   // record goes through the harness's reader, which is not counted.
-   const shipped = january({ teacherDistrict: null, studentDistrict: null });
+@@ -177,7 +180,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
+   // The student's class names the current district (the backfill's, readiness line 3; the roster row names none):
+   // a student's district is their class's (studentRecordFromClass).
+   const shipped = january({ teacherDistrict: null, studentDistrict: null, classDistrict: HERE });
 -  await withSwitches({}, () => shipped, () => firstSignIns(shipped, { [DISTRICT_FIELD]: HERE }, 2));
 +  await withSwitches(BEFORE_R5, () => shipped, () => firstSignIns(shipped, { [DISTRICT_FIELD]: HERE }, 2));
    assert.deepEqual(districtsWritten(shipped).filter(([, district]) => district !== null), [
      ['grades/555002', HERE], ['studentAliases/555002', HERE], [`studentDirectory/${NEW_STUDENT_EMAIL}`, HERE],
    ]);
-@@ -599,3 +602,45 @@ test('K13b: with the claim issued but requestDistrictFromAccount off, resolveSig
+@@ -634,3 +637,47 @@ test('K13b: with the claim issued but requestDistrictFromAccount off, resolveSig
      assert.equal(auth.claims.size, 0);
    });
  });
@@ -4711,12 +4917,14 @@ index 2e1e4f1e..1de9d184 100644
 +    assert.equal((await resolve(stamped, auth, 'uid-root', { email: ROOT_ADMIN_EMAIL, email_verified: true })).rootAdmin, true);
 +    assert.deepEqual(auth.claims.get('uid-root'), { role: 'teacher', admin: true, rootAdmin: true, [DISTRICT_FIELD]: HERE });
 +  });
-+  // A first sign-in (KG14): a teacher and a Google student whose records name no district are refused.
++  // A first sign-in (KG14): a teacher and a Google student whose records name no district are refused. The
++  // student's district is their class's (release R2's studentRecordFromClass), and the class here names none: the
++  // refusal is the class's own words, as R2 shipped it.
 +  const bare = january({ teacherDistrict: null, studentDistrict: null });
 +  await withSwitches({}, () => bare, async () => {
 +    const auth = fakeAdminAuth();
 +    assert.equal(await refusal(resolve(bare, auth, 'uid-new-teacher', firstTeacherToken)), NOT_ASSIGNED);
-+    assert.equal(await refusal(link(bare, auth, firstStudentToken)), NOT_ASSIGNED);
++    assert.equal(await refusal(link(bare, auth, firstStudentToken)), CLASS_HAS_NONE);
 +    assert.equal(auth.claims.size, 0);
 +    assert.deepEqual(bare.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
 +  });
@@ -4794,14 +5002,15 @@ index 6a343095..c65627b8 100644
    });
  });
 diff --git a/tests/platform/studentAnswerHistory.test.mjs b/tests/platform/studentAnswerHistory.test.mjs
-index 34846862..b1f0990c 100644
+index 9f12ccc2..f24fe4f8 100644
 --- a/tests/platform/studentAnswerHistory.test.mjs
 +++ b/tests/platform/studentAnswerHistory.test.mjs
-@@ -6,7 +6,13 @@ import assert from 'node:assert/strict';
+@@ -6,8 +6,14 @@ import assert from 'node:assert/strict';
  import { createRequire } from 'node:module';
  
  import * as history from '../../functions/shared/studentAnswerHistory.mjs';
 -import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 +import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
 +
 +// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
@@ -4812,7 +5021,16 @@ index 34846862..b1f0990c 100644
  
  const require = createRequire(import.meta.url);
  const store = require('../../functions/lib/studentAnswerHistoryStore.js');
-@@ -149,7 +155,7 @@ test('stamping off (as shipped): the writer reads nothing and writes nothing, no
+@@ -143,7 +149,7 @@ const STAMPING_OFF = Object.freeze({ stampNewWrites: false });
+ 
+ test('stamping off (as shipped before R1): the writer reads nothing and writes nothing, not even the switch', async () => {
+   store.resetCaptureSwitchCache();
+-  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
++  const restore = standInOver(STAMPING_OFF);
+   try {
+     const db = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: true } });
+     const outcome = await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
+@@ -156,7 +162,7 @@ test('stamping off (as shipped before R1): the writer reads nothing and writes n
  
  test('stamping on, switch off: one read of the switch and no write', async () => {
    store.resetCaptureSwitchCache();
@@ -4821,7 +5039,7 @@ index 34846862..b1f0990c 100644
    try {
      const db = fakeDb({ flag: { assignmentAnswerHistory: false } });
      assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'off');
-@@ -159,7 +165,7 @@ test('stamping on, switch off: one read of the switch and no write', async () =>
+@@ -166,7 +172,7 @@ test('stamping on, switch off: one read of the switch and no write', async () =>
  
  test('stamping and the switch on: the attempt is recorded with its district; the switch is read once a minute, and OFF takes effect within that minute', async () => {
    store.resetCaptureSwitchCache();
@@ -4830,7 +5048,7 @@ index 34846862..b1f0990c 100644
    try {
      const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
      const t0 = Date.parse('2026-12-01T15:00:00Z');
-@@ -181,7 +187,7 @@ test('stamping and the switch on: the attempt is recorded with its district; the
+@@ -188,7 +194,7 @@ test('stamping and the switch on: the attempt is recorded with its district; the
  
  test('a switch that cannot be read is OFF (fail closed), and nothing is thrown to the student', async () => {
    store.resetCaptureSwitchCache();
@@ -4839,7 +5057,7 @@ index 34846862..b1f0990c 100644
    try {
      const db = fakeDb({ flag: { assignmentAnswerHistory: true }, failFlagRead: true });
      assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'off');
-@@ -191,7 +197,7 @@ test('a switch that cannot be read is OFF (fail closed), and nothing is thrown t
+@@ -198,7 +204,7 @@ test('a switch that cannot be read is OFF (fail closed), and nothing is thrown t
  
  test('a history write that fails is logged as missed and never thrown', async () => {
    store.resetCaptureSwitchCache();
@@ -4848,7 +5066,7 @@ index 34846862..b1f0990c 100644
    try {
      const db = fakeDb({ flag: { assignmentAnswerHistory: true }, failTransaction: true });
      assert.equal(await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() }), 'missed');
-@@ -200,7 +206,7 @@ test('a history write that fails is logged as missed and never thrown', async ()
+@@ -207,7 +213,7 @@ test('a history write that fails is logged as missed and never thrown', async ()
  
  test('an override is recorded only beside an existing record; it never starts one', async () => {
    store.resetCaptureSwitchCache();
@@ -4857,23 +5075,38 @@ index 34846862..b1f0990c 100644
    try {
      const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
      assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: { kind: 'response-grade', credit: 1 } }), 'none');
-@@ -377,7 +383,7 @@ test('the C2 writer does nothing, and reads nothing, while stamping is off; with
+@@ -348,7 +354,7 @@ test('the C1 writers do nothing, and read nothing, while stamping is off', async
+   const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
+   const { calls } = db;
+   store.resetCaptureSwitchCache();
+-  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
++  const restore = standInOver(STAMPING_OFF);
+   try {
+     assert.equal(await store.recordAssignmentAttempt(db, {
+       studentId: 's1', assignmentId: 'a1', questionIndex: 0, built: built(), response: { value: '1' },
+@@ -388,12 +394,12 @@ test('the C2 writer does nothing, and reads nothing, while stamping is off; with
+   const input = { studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: 'sub-1', grading: { isCorrect: true, score: 1, attemptNumber: 1 }, response: {} };
+   store.resetCaptureSwitchCache();
    const db = fakeDb({ flag: { pathAnswerHistory: true } });
-   assert.equal(await store.recordPathAttempt(db, input), 'off');
-   assert.deepEqual(db.calls, []);
+-  const restoreOff = standInDistrictTenancyForTest(STAMPING_OFF);
++  const restoreOff = standInOver(STAMPING_OFF);
+   try {
+     assert.equal(await store.recordPathAttempt(db, input), 'off');
+     assert.deepEqual(db.calls, []);
+   } finally { restoreOff(); store.resetCaptureSwitchCache(); }
 -  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
 +  const restore = standInOver({ stampNewWrites: true });
    try {
      store.resetCaptureSwitchCache();
      const assignmentOnly = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: false } });
 diff --git a/tests/platform/studentDeactivationTruth.test.mjs b/tests/platform/studentDeactivationTruth.test.mjs
-index 7bab10ff..e155ccb6 100644
+index d7f67e70..09630753 100644
 --- a/tests/platform/studentDeactivationTruth.test.mjs
 +++ b/tests/platform/studentDeactivationTruth.test.mjs
-@@ -15,6 +15,13 @@ import assert from 'node:assert/strict';
- import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
- import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+@@ -17,6 +17,13 @@ import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
  import { accountStatusMessage } from '../../src/components/admin/accountStatusMessage.js';
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 +import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
 +
 +// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
@@ -4884,11 +5117,70 @@ index 7bab10ff..e155ccb6 100644
  
  const STUDENT = '734120';
  const KEY = authLib.studentIdKey(STUDENT);
+diff --git a/tests/platform/studentDistrictFromClass.test.mjs b/tests/platform/studentDistrictFromClass.test.mjs
+index 7a4b7422..128045b3 100644
+--- a/tests/platform/studentDistrictFromClass.test.mjs
++++ b/tests/platform/studentDistrictFromClass.test.mjs
+@@ -39,6 +39,7 @@ import { createRequire } from 'node:module';
+ import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+ import { DISTRICT_FIELD, DISTRICT_TENANCY, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { standInOver } from './helpers/claimNotRequired.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const {
+@@ -57,7 +58,8 @@ const PIN = '2580';
+ const JOIN = 'ALG1P2';
+ // A class with no `district` (the default parameter would take an undefined for the current district).
+ const NONE = Symbol('no district');
+-const BOTH_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false });
++// (claimRequired, on as shipped since release R5, is stood in as off with them: R5's undo comes before R2's.)
++const BOTH_OFF = Object.freeze({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
+ const CLASS_HAS_NONE = `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}`;
+ const DISAGREES = `permission-denied: ${STUDENT_ROSTER_DISAGREES}`;
+ const TAUGHT_BY_ANOTHER = `unavailable: ${STUDENT_CLASS_TAUGHT_BY_ANOTHER}`;
+@@ -306,16 +308,26 @@ test('the Google link (linkGoogleAccount), as shipped: linked in the class\'s di
+     }
+     // The row naming another district than its class: answered as an id not on the roster (the audit's SI2b: a
+     // guess learns nothing of another district), or refused in the class's words; either way nothing is linked.
+-    for (const [options, expected] of [[{ row: B, klass: HERE }, NOT_ON_ROSTER], [{ row: HERE, klass: B }, NOT_ON_ROSTER], [{ klass: NONE }, CLASS_HAS_NONE], [{ klass: NONE, row: HERE }, CLASS_HAS_NONE]]) {
+-      const db = school(options);
+-      const auth = fakeAdminAuth();
+-      // eslint-disable-next-line no-await-in-loop
+-      const answer = await refusal(link(db, auth));
+-      if (expected instanceof RegExp) assert.match(answer ?? '', expected, JSON.stringify(options));
+-      else assert.equal(answer, expected, JSON.stringify(options));
+-      assert.equal(auth.claims.size, 0, 'no claims');
+-      assert.deepEqual(writesBut(db, 'authThrottle'), [], 'nothing but the guess throttle is written');
+-    }
++    // Since release R5 (claimRequired on as shipped) the last of these, a row that names this district in a class
++    // that names none, is answered as an id not on the roster too: under claimRequired the link is judged by the
++    // class, which names no district, before the row is looked at. Refused either way, with nothing linked; what
++    // changed is the words. With claimRequired stood in as off (R5's undo) it is the class's refusal, as R2 shipped.
++    const refusedLinks = async (expectedForStampedRowInUnstampedClass) => {
++      for (const [options, expected] of [[{ row: B, klass: HERE }, NOT_ON_ROSTER], [{ row: HERE, klass: B }, NOT_ON_ROSTER], [{ klass: NONE }, CLASS_HAS_NONE], [{ klass: NONE, row: HERE }, expectedForStampedRowInUnstampedClass]]) {
++        const db = school(options);
++        const auth = fakeAdminAuth();
++        // eslint-disable-next-line no-await-in-loop
++        const answer = await refusal(link(db, auth));
++        if (expected instanceof RegExp) assert.match(answer ?? '', expected, JSON.stringify(options));
++        else assert.equal(answer, expected, JSON.stringify(options));
++        assert.equal(auth.claims.size, 0, 'no claims');
++        assert.deepEqual(writesBut(db, 'authThrottle'), [], 'nothing but the guess throttle is written');
++      }
++    };
++    assert.equal(DISTRICT_TENANCY.claimRequired, true, 'R5 ships claimRequired on');
++    await refusedLinks(NOT_ON_ROSTER);
++    const restoreBeforeR5 = standInOver({ claimRequired: false });
++    try { await refusedLinks(CLASS_HAS_NONE); } finally { restoreBeforeR5(); }
+   });
+ });
+ 
 diff --git a/tests/platform/studentDistrictIdCorrection.test.mjs b/tests/platform/studentDistrictIdCorrection.test.mjs
-index c1e84ef6..41fd8084 100644
+index 210c80c4..be69ad10 100644
 --- a/tests/platform/studentDistrictIdCorrection.test.mjs
 +++ b/tests/platform/studentDistrictIdCorrection.test.mjs
-@@ -33,7 +33,6 @@ import {
+@@ -34,7 +34,6 @@ import {
  import * as districtIds from '../../functions/shared/studentDistrictId.mjs';
  import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
  import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
@@ -4896,7 +5188,7 @@ index c1e84ef6..41fd8084 100644
  import { normalizeTeacherRosterSummary } from '../../src/platform/teacher/teacherRosterSummary.js';
  import {
    DISTRICT_ID_COPY,
-@@ -44,6 +43,13 @@ import {
+@@ -45,6 +44,13 @@ import {
  import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
  import { buildGradebookZip } from '../../src/platform/gradeTransfer/gradeTransferPackage.js';
  import { teamsCsv, transferPackagePath } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
@@ -4910,7 +5202,7 @@ index c1e84ef6..41fd8084 100644
  
  const TEACHER = 'teacher.rivera@school.example';
  const OTHER_TEACHER = 'teacher.okafor@school.example';
-@@ -302,7 +308,7 @@ test('7. she keeps signing in to the same account — PIN and Google — and 222
+@@ -315,7 +321,7 @@ test('7. she keeps signing in to the same account — PIN and Google — and 222
    // The account they name is the same.
    assert.deepEqual(auth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID, district: resolveDistrictProfile().id });
    // With both R2 switches off (the undo): exactly the claims of before R2.
@@ -4920,28 +5212,32 @@ index c1e84ef6..41fd8084 100644
      const offAuth = fakeAdminAuth();
      const offSignedIn = await runServerCallable('studentSignIn', { db, auth: offAuth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } });
 diff --git a/tests/platform/studentSignInDistrict.test.mjs b/tests/platform/studentSignInDistrict.test.mjs
-index aef143f1..124fd116 100644
+index bf1a4cbf..7ebf1ee2 100644
 --- a/tests/platform/studentSignInDistrict.test.mjs
 +++ b/tests/platform/studentSignInDistrict.test.mjs
-@@ -15,12 +15,17 @@
+@@ -15,13 +15,20 @@
  //     does not know is refused there, having written nothing. Everything the
  //     sign-in then writes is stamped with that district. As shipped since
  //     release R2 the switch is on: the same, checked without a stand-in.
 +//   - AS SHIPPED SINCE RELEASE R5 (claimRequired on): a student whose roster
-+//     record names no district is refused there too, having written nothing;
-+//     one whose record names the current district signs in with the calls of
-+//     before. The R2 cases stand claimRequired in as off (R5's undo).
++//     record names the current district signs in with the calls of before,
++//     and so does one whose record names none in a class that does (their
++//     district is their class's, release R2); a class naming none is refused
++//     in the class's words, with R5 on or off, having written nothing.
++//     The R2 cases stand claimRequired in as off (R5's undo).
  
  import test from 'node:test';
  import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
  
- import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+-import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, districtTenancy, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
  import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 +import { standInOver } from './helpers/claimNotRequired.mjs';
  import { CALLERS, CURRENT, TEACHER, UNKNOWN, modulesOf, stateAfter } from './helpers/wrappedFunctionsProof.mjs';
  
  const NOW = Date.parse('2026-12-04T15:00:00.000Z');
-@@ -99,6 +104,11 @@ const signIn = async (data, seed) => {
+@@ -102,6 +109,11 @@ const signIn = async (data, seed) => {
  
  /** The cases, and the seeds they start from: a class code issued, then a first sign-in made, by the platform itself. */
  const cases = async () => {
@@ -4953,7 +5249,7 @@ index aef143f1..124fd116 100644
    const issued = await stateAfter(ACCOUNTS, 'issueClassJoinCode', { data: { classId: 'c1' }, auth: CALLERS.teacher }, BASE);
    const classCode = issued.outcome.answered?.code;
    const first = await stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: STUDENT_ID, classCode, passcode: '4826' } }, issued.seed);
-@@ -185,7 +195,7 @@ const BEFORE = Object.freeze({
+@@ -188,7 +200,7 @@ const BEFORE = Object.freeze({
  });
  
  // The two switches release R2 turned on, stood in as off: as shipped before R2, when BEFORE was recorded.
@@ -4962,7 +5258,7 @@ index aef143f1..124fd116 100644
  
  test('OFF: every PIN sign-in case makes exactly the database and sign-in calls it made before, in the same order, with the same answer', async () => {
    const restore = standInDistrictTenancyForTest(BEFORE_R2);
-@@ -234,8 +244,8 @@ test('ON: a student whose roster record names a district the platform does not k
+@@ -248,8 +260,8 @@ test('ON: a student whose roster record names a district the platform does not k
  });
  
  /** Each case in today's district: the decision reads first, then the calls of before; what it writes carries the current district. */
@@ -4973,7 +5269,7 @@ index aef143f1..124fd116 100644
      // eslint-disable-next-line no-await-in-loop
      const run = await signIn(data, seed);
      assert.equal(run.answer.refused ?? 'token', BEFORE[label].answer, label);
-@@ -250,14 +260,37 @@ const todaysDistrict = async () => {
+@@ -264,14 +276,55 @@ const todaysDistrict = async () => {
  };
  
  test('ON, today\'s district: the decision reads first, then the sign-in makes the calls it always made; what it writes carries the current district', () => (
@@ -4989,7 +5285,8 @@ index aef143f1..124fd116 100644
    await todaysDistrict();
 +}));
 +
-+test('AS SHIPPED (release R5, no stand-in): a roster record naming the current district signs in with the calls of before; one naming none is refused before anything is written', async () => {
++test('AS SHIPPED (release R5, no stand-in): a roster record naming the current district signs in with the calls of before; one naming none signs in by its class; a class naming none is refused before anything is written', async () => {
++  assert.equal(districtTenancy().claimRequired, true, 'claimRequired is on, as release R5 ships it');
 +  // Stamped (what the backfill leaves): the decision's reads, then the calls of before, as with R5 off.
 +  // The three cases of a student who IS on the roster. An ID that is not on the roster is answered differently
 +  // with claimRequired on; that is a fault found cutting R5, written up with its failing test in
@@ -5000,20 +5297,37 @@ index aef143f1..124fd116 100644
 +  const run = await signIn(data, seed);
 +  assert.deepEqual(run.calls, [`get studentAliases/${STUDENT_ID}`, `get grades/${STUDENT_ID}`, ...BEFORE['again, a wrong PIN'].calls]);
 +  await todaysDistrict(stamped);
-+  // Not stamped: refused, having written nothing and touched no sign-in account.
++  // A roster record naming none, in a class of the current district: the student's district is their class's
++  // (studentRecordFromClass, release R2), so R5 refuses nobody here; they sign in with the calls of before.
 +  const bare = await cases();
-+  for (const label of ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']) {
++  for (const label of ['first time, with the class code', 'again, with the PIN']) {
 +    // eslint-disable-next-line no-await-in-loop
-+    const refused = await signIn(...bare[label]);
-+    assert.deepEqual(refused.answer, { refused: 'permission-denied: This account is not assigned to a district.' }, label);
-+    assert.deepEqual(refused.calls.filter((call) => WRITE.test(call)), [], `${label}: nothing written`);
-+    assert.deepEqual(refused.auth, [], `${label}: no sign-in account touched`);
-+    assert.equal(refused.calls[0], `get studentAliases/${STUDENT_ID}`, `${label}: the decision is the first thing it does`);
++    const signedIn = await signIn(...bare[label]);
++    assert.ok(String(signedIn.answer.token).includes(CURRENT), `${label}: ${JSON.stringify(signedIn.answer)}`);
++  }
++  // A class naming none: refused in the class's words (release R2's refusal, the same with R5 off), having written
++  // nothing and touched no sign-in account.
++  const { STUDENT_CLASS_HAS_NO_DISTRICT } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
++  for (const label of ['first time, with the class code', 'again, with the PIN', 'again, a wrong PIN']) {
++    const [request, seed] = bare[label];
++    const classNamingNone = Object.fromEntries(Object.entries(seed['classes/c1']).filter(([field]) => field !== DISTRICT_FIELD));
++    for (const switches of [null, { claimRequired: false }]) {
++      const undo = switches ? standInOver(switches) : () => {};
++      let refused;
++      try {
++        // eslint-disable-next-line no-await-in-loop
++        refused = await signIn(request, { ...seed, 'classes/c1': classNamingNone });
++      } finally { undo(); }
++      assert.deepEqual(refused.answer, { refused: `permission-denied: ${STUDENT_CLASS_HAS_NO_DISTRICT}` }, label);
++      assert.deepEqual(refused.calls.filter((call) => WRITE.test(call)), [], `${label}: nothing written`);
++      assert.deepEqual(refused.auth, [], `${label}: no sign-in account touched`);
++      assert.equal(refused.calls[0], `get studentAliases/${STUDENT_ID}`, `${label}: the decision is the first thing it does`);
++    }
 +  }
  });
  
  test('ON, two districts through the test hook: a district B student\'s PIN sign-in writes everything in district B, a wrong PIN\'s count included', async () => {
-@@ -276,8 +309,8 @@ test('ON, two districts through the test hook: a district B student\'s PIN sign-
+@@ -290,8 +343,8 @@ test('ON, two districts through the test hook: a district B student\'s PIN sign-
        assert.equal(wrong.after[`authThrottle/student_${STUDENT_ID}`][DISTRICT_FIELD], B, 'the count of wrong PINs');
      });
      // Control: the same with the switch off (stood in: on as shipped since release R2) writes them in the current
@@ -5090,10 +5404,10 @@ index d2de7eb0..e43d5e51 100644
  const RUNNER = 'ext-runner-email';
  
 diff --git a/tests/platform/teamsLongGameServer.test.mjs b/tests/platform/teamsLongGameServer.test.mjs
-index 578ede58..23d9d389 100644
+index 6a2414fb..5054a2a1 100644
 --- a/tests/platform/teamsLongGameServer.test.mjs
 +++ b/tests/platform/teamsLongGameServer.test.mjs
-@@ -18,6 +18,13 @@ import { NEED_STATE } from '../../functions/shared/teamsLongGame.mjs';
+@@ -20,6 +20,13 @@ import { NEED_STATE } from '../../functions/shared/teamsLongGame.mjs';
  import {
    OUTLOOK_CLASS_ID as CLASS, OUTLOOK_SECTION as SECTION, OUTLOOK_TEACHER as TEACHER, buildClassOutlookSchool,
  } from './fixtures/classTeamsOutlook.mjs';
@@ -5125,11 +5439,59 @@ index 31bf9180..89c82df7 100644
  
  const prepare = (db, overrides = {}) => outbox.prepareTeamsNotices({ db, teacherEmail: TEACHER, classId: CLASS_ID, kind: 'failure', nowMs: at('08:00'), ...overrides });
  const sentReport = (handout, extra = {}) => ({ confirmation: { selectedAtSend: handout.districtIds, familyCount: handout.districtIds.length, ...extra } });
+diff --git a/tests/platform/testItemAnalysisCallable.test.mjs b/tests/platform/testItemAnalysisCallable.test.mjs
+index 0b266458..35015860 100644
+--- a/tests/platform/testItemAnalysisCallable.test.mjs
++++ b/tests/platform/testItemAnalysisCallable.test.mjs
+@@ -22,7 +22,8 @@ import { fileURLToPath } from 'node:url';
+ import { DISTRICT_FEATURE_OFF_MESSAGE, standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
+ import { currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+ import { TEST_CYCLE_CONTRACT } from '../integration/callableIsolation/callableIsolationWorld.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -128,7 +129,7 @@ const seed = () => {
+ const recommendationsOn = { ...currentDistrictFeatures(), recommendations: true };
+ const call = async (name, auth, data, { switches = recommendationsOn, tenancy = null } = {}) => {
+   const restoreSwitches = standInDistrictFeaturesForTest(switches);
+-  const restoreTenancy = standInDistrictTenancyForTest(tenancy);
++  const restoreTenancy = standInOver(tenancy ?? {});
+   const accountReads = [];
+   // Installed afresh for each call, so nothing a call before kept is used: each call reads as a first one does.
+   const restoreAccountReader = standInAccountRecordReaderForTest(async (place) => {
+@@ -149,6 +150,12 @@ const call = async (name, auth, data, { switches = recommendationsOn, tenancy =
+ };
+ const analysis = (auth, data = {}, options) => call('getTestItemAnalysis', auth, { assignmentId: TEST, ...data }, options);
+ 
++// R5 (claimRequired on as shipped): the callers here carry no district label, and the database here holds no
++// staff record of them, so before R5 the server read them as the current district's. These cases measure their
++// own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
++test.after(standInClaimNotRequired());
++
+ test.beforeEach(seed);
+ 
+ test('as shipped (recommendations off), every caller is refused before the database is read', async () => {
 diff --git a/tests/platform/unissuedDistrictRefusedFirst.test.mjs b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
-index 1059800c..2bc3309a 100644
+index 01aac98b..43073488 100644
 --- a/tests/platform/unissuedDistrictRefusedFirst.test.mjs
 +++ b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
-@@ -79,7 +79,9 @@ for (const [name, row] of Object.entries(CALLABLES)) {
+@@ -20,8 +20,9 @@ import { standInDistrictTenancyForTest } from '../../functions/shared/districtTe
+ 
+ const NOW = Date.parse('2026-12-04T15:00:00.000Z');
+ const R2 = { stampNewWrites: true, requestDistrictFromAccount: true };
+-// R2's two switches off, the others as shipped: the platform as it was before R2 turned them on.
+-const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
++// R2's two switches off: the platform as it was before R2 turned them on. claimRequired (on as shipped since
++// release R5) is stood in as off with them: R5's undo comes before R2's.
++const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
+ const REFUSAL = 'This account is not assigned to a district.';
+ const question = (id, answer) => ({ id, type: 'numeric', prompt: `What is ${answer}?`, answer: String(answer), acceptedAnswers: [String(answer)], solution: 'Add.' });
+ const assignment = {
+@@ -81,7 +82,9 @@ for (const [name, row] of Object.entries(CALLABLES)) {
    }
  
    test(`${name}: a known district is answered as before, with its writes, with request districts on`, async () => {
@@ -5158,3 +5520,6 @@ index 254d659e..0340fa59 100644
  
  // Monday 2026-11-30, 07:00 in Chicago: the week of 2026-11-23 has just closed;
  // the week of 2026-11-30 is open; 2026-11-16 is an earlier week.
+-- 
+2.43.0
+
