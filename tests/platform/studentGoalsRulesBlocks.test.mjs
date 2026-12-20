@@ -24,6 +24,8 @@ const COLLECTIONS = Object.freeze({
 
 const read = (file) => stripComments(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The path of every `match` statement, as written ('/studentGoals/{goalId}', '/{path=**}/studentGoals/{id}'). */
+const matchPaths = (rulesText) => [...rulesText.matchAll(/\bmatch\s+((?:\/(?:[A-Za-z_]\w*|\{[^}]+\}))+)\s*\{/g)].map(([, matched]) => matched);
 
 /** Every problem with the goal blocks in one rules text: [] when each is there, alone, and denies all. */
 export const goalBlockProblems = (rulesText) => {
@@ -32,7 +34,9 @@ export const goalBlockProblems = (rulesText) => {
     const exact = new RegExp(`match /${escape(collection)}/\\{${id}\\} \\{ allow read, write: if false; \\}`, 'g');
     const found = rulesText.match(exact) ?? [];
     if (found.length !== 1) problems.push(`${collection}: ${found.length} deny-all blocks, expected exactly 1`);
-    const anyMatch = rulesText.match(new RegExp(`match /${escape(collection)}[/{]`, 'g')) ?? [];
+    // Every match whose path names the collection at any depth, a recursive wildcard's ({path=**}/studentGoals/…)
+    // or a nested one's included: only the deny-all block may.
+    const anyMatch = matchPaths(rulesText).filter((matched) => matched.split('/').includes(collection));
     if (anyMatch.length !== 1) problems.push(`${collection}: ${anyMatch.length} blocks match it, expected only its deny-all block`);
   }
   return problems;
@@ -55,4 +59,9 @@ test('the check can fail: a deleted block, a block that grants, and a second blo
   assert.deepEqual(goalBlockProblems(granting), ['studentGoals: 0 deny-all blocks, expected exactly 1']);
   const second = `${good}\nmatch /studentGoalCheckIns/{id} { allow read: if signedIn(); }`;
   assert.deepEqual(goalBlockProblems(second), ['studentGoalCheckIns: 2 blocks match it, expected only its deny-all block']);
+  // The audit's case: a recursive wildcard that reaches the collection from anywhere.
+  const recursive = `${good}\n    match /{path=**}/studentGoals/{goalId} { allow read: if request.auth != null; }`;
+  assert.deepEqual(goalBlockProblems(recursive), ['studentGoals: 2 blocks match it, expected only its deny-all block']);
+  const nested = `${good}\n    match /grades/{studentId}/studentGoalWords/{goalId} { allow read: if true; }`;
+  assert.deepEqual(goalBlockProblems(nested), ['studentGoalWords: 2 blocks match it, expected only its deny-all block']);
 });
