@@ -278,56 +278,139 @@ test('with stampNewWrites on, a link writes its district on the roster row and o
   assert.equal((await rosterRecord(OTHER)).googleName, 'Quenby Marlowe');
 });
 
-// THE SIBLING WRITERS IN THE SAME MODULE: each checks that the roster record
-// exists with a plain read, then writes it with set-with-merge later, outside
-// any transaction. The same interleaving, placed the same way: the first write
-// of the given collection is held until the real deletion has finished.
-// THESE PIN TODAY'S FINDINGS (as studentDeletion's LEFTOVERS does): they are
-// outside this lane's fix. When a fix closes one, its test fails here and
-// names it: turn its assertions into "stays deleted", as route 4 does.
-const holdNextSet = (collection, meanwhile) => {
-  const { DocumentReference } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/reference/document-reference.js'));
-  const original = DocumentReference.prototype.set;
-  let ran = false;
-  DocumentReference.prototype.set = async function heldSet(...args) {
-    if (ran || !this.path.startsWith(`${collection}/`)) return original.apply(this, args);
-    ran = true;
-    DocumentReference.prototype.set = original;
-    await meanwhile();
-    return original.apply(this, args);
-  };
-  return { restore: () => { DocumentReference.prototype.set = original; }, ran: () => ran };
+// THE SIBLING WRITERS IN THE SAME MODULE (slice-patches/LINK-GOOGLE-DELETED.patch). Each checked
+// the roster row with a plain read and wrote it with set-with-merge later, outside any transaction.
+// On main 870565b4 the two "while the deletion runs" tests below are red: a stub row, a stored link
+// (linkStudentToClassroom), and an alias and a directory entry (linkGoogleAccount) came back.
+const studentGoogle = async () => {
+  const uid = 'rl-google-doomed';
+  const email = 'quenby.google@student.example.test';
+  await admin.auth().createUser({ uid, email, emailVerified: true });
+  return { uid, email, auth: { uid, token: { email, email_verified: true, firebase: { sign_in_provider: 'google.com' } } } };
+};
+const signInAs = (google, classCode) => fns.linkGoogleAccount.run(request(google.auth, { studentId: DOOMED, classCode }));
+const aliasesNaming = async (studentId) => (await db.collection('studentAliases').where('studentId', '==', studentId).get()).docs.map((doc) => doc.id);
+const directoryNaming = async (studentId) => (await db.collection('studentDirectory').where('studentId', '==', studentId).get()).docs.map((doc) => doc.id);
+const stopDeletionBefore = async (stageName) => {
+  const deletionStages = require(path.join(repo, 'functions/lib/studentDeletionStages.js'));
+  const stopped = deletionStages.standInStageFailureForTest(stageName);
+  try { await assert.rejects(deleteStudent(DOOMED)); } finally { stopped(); }
+  assert.ok((await rosterRecord(DOOMED))?.permanentDeletionStartedAt, 'the row is marked for deletion');
 };
 
-test('sibling linkStudentToClassroom (no screen calls it today): a link committed while the deletion runs writes a stub and a stored link', async () => {
+test('sibling linkStudentToClassroom: a link committed while the deletion runs: the student stays deleted, no stored link names them', async () => {
   const classId = await buildWorld();
-  const hold = holdNextSet('classroomRosterLinks', () => deleteStudent(DOOMED));
+  const hold = holdNextCommit(() => deleteStudent(DOOMED));
+  let outcome;
   try {
-    await asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: DOOMED, googleUserId: GOOGLE_DOOMED, name: 'Quenby Marlowe', email: 'quenby@student.example.test' });
+    outcome = await asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: DOOMED, googleUserId: GOOGLE_DOOMED, name: 'Quenby Marlowe', email: 'quenby@student.example.test' })
+      .then((value) => ({ value }), (error) => ({ error }));
   } finally { hold.restore(); }
-  assert.ok(hold.ran(), 'the link write was held and the deletion ran in between');
-  const stub = await rosterRecord(DOOMED);
-  assert.notEqual(stub, null, 'TODAY: grades/{deleted student} exists again (classroomFunctions.js ~900)');
-  assert.equal(stub.googleName, 'Quenby Marlowe');
-  assert.equal((await linksNaming(DOOMED)).length, 1, 'TODAY: a stored link names the deleted student again');
+  assert.ok(hold.ran(), 'the link\'s commit was held and the deletion ran meanwhile');
+  await hold.finished();
+  if (outcome.error) assert.equal(outcome.error.code, 'not-found', String(outcome.error));
+  assert.equal(await rosterRecord(DOOMED), null, `the deleted student stays deleted: ${JSON.stringify(await rosterRecord(DOOMED))}`);
+  assert.deepEqual(await linksNaming(DOOMED), [], 'no stored link names the deleted student');
 });
 
-test('sibling linkGoogleAccount (a student\'s first Google sign-in): a link made while the deletion runs writes a stub, an alias and a directory entry', async () => {
+test('sibling linkStudentToClassroom: a student whose deletion stopped after its link stage (row marked) is refused as missing, and nothing is written', async () => {
+  const classId = await buildWorld();
+  await stopDeletionBefore('keptRecords');
+  const before = await rosterRecord(DOOMED);
+  await assert.rejects(
+    asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: DOOMED, googleUserId: GOOGLE_DOOMED, name: 'Quenby Marlowe' }),
+    (error) => error.code === 'not-found' && error.message === `MathMaster student ${DOOMED} does not exist.`,
+  );
+  assert.deepEqual(await linksNaming(DOOMED), []);
+  assert.deepEqual(await rosterRecord(DOOMED), before, 'the marked row is as it was');
+});
+
+test('sibling linkStudentToClassroom between living students is unchanged', async () => {
+  const classId = await buildWorld();
+  const result = await asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: OTHER, googleUserId: GOOGLE_OTHER, name: 'Ottoline Fairweather' });
+  assert.equal(result.linked, true);
+  assert.equal((await rosterRecord(OTHER)).googleUserId, GOOGLE_OTHER);
+  assert.equal((await rosterRecord(OTHER)).googleName, 'Ottoline Fairweather');
+  assert.equal((await linksNaming(OTHER)).length, 1);
+});
+
+test('sibling linkGoogleAccount: a first Google sign-in committed while the deletion runs: no row, alias or directory entry comes back', async () => {
   const classId = await buildWorld();
   const { code } = await asTeacher('issueClassJoinCode', { classId });
-  const googleUid = 'rl-google-doomed';
-  const googleEmail = 'quenby.google@student.example.test';
-  await admin.auth().createUser({ uid: googleUid, email: googleEmail, emailVerified: true });
-  const studentGoogle = { uid: googleUid, token: { email: googleEmail, email_verified: true, firebase: { sign_in_provider: 'google.com' } } };
-
-  const hold = holdNextSet('studentAliases', () => deleteStudent(DOOMED));
+  const google = await studentGoogle();
+  const hold = holdNextCommit(() => deleteStudent(DOOMED));
+  let outcome;
   try {
-    await fns.linkGoogleAccount.run(request(studentGoogle, { studentId: DOOMED, classCode: code }));
+    outcome = await signInAs(google, code).then((value) => ({ value }), (error) => ({ error }));
   } finally { hold.restore(); }
-  assert.ok(hold.ran(), 'the alias write was held and the deletion ran in between');
-  const stub = await rosterRecord(DOOMED);
-  assert.notEqual(stub, null, 'TODAY: grades/{deleted student} exists again (classroomFunctions.js ~436)');
-  assert.equal(stub.linkedEmail, googleEmail, `the stub: ${JSON.stringify(stub)}`);
-  const directory = await db.collection('studentDirectory').doc(googleEmail).get();
-  assert.equal(directory.data()?.studentId, DOOMED, 'TODAY: a directory entry signs the Google account in as the deleted student');
+  assert.ok(hold.ran(), 'the sign-in\'s commit was held and the deletion ran meanwhile');
+  await hold.finished();
+  if (outcome.error) assert.equal(outcome.error.code, 'failed-precondition', String(outcome.error));
+  assert.equal(await rosterRecord(DOOMED), null, `the deleted student stays deleted: ${JSON.stringify(await rosterRecord(DOOMED))}`);
+  assert.deepEqual(await aliasesNaming(DOOMED), [], 'no alias names the deleted student');
+  assert.deepEqual(await directoryNaming(DOOMED), [], 'no directory entry signs a Google account in as the deleted student');
+});
+
+test('sibling linkGoogleAccount: a student whose deletion stopped part-way (row marked) is refused as not on the roster; no alias, directory entry, row change or claim', async () => {
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  await stopDeletionBefore('keptRecords');
+  const before = await rosterRecord(DOOMED);
+  // The student's own sign-in alias (createStudentAccount's) is still there: the stopped deletion has not reached it.
+  const aliasesBefore = await aliasesNaming(DOOMED);
+  const aliasData = async () => Promise.all(aliasesBefore.map(async (id) => (await db.collection('studentAliases').doc(id).get()).data()));
+  const aliasDataBefore = await aliasData();
+  await assert.rejects(signInAs(google, code), (error) => error.code === 'failed-precondition' && /not on the MathMaster roster yet/.test(error.message));
+  assert.deepEqual(await rosterRecord(DOOMED), before, 'the marked row is as it was');
+  assert.deepEqual(await aliasesNaming(DOOMED), aliasesBefore, 'no alias written');
+  assert.deepEqual(await aliasData(), aliasDataBefore, 'the student\'s own alias is untouched');
+  assert.deepEqual(await directoryNaming(DOOMED), []);
+  assert.equal((await admin.auth().getUser(google.uid)).customClaims?.studentId, undefined, 'no claim names the student');
+});
+
+test('sibling linkGoogleAccount for a living student is unchanged; an account already linked elsewhere is refused and still leaves the alias, as before', async () => {
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  const result = await signInAs(google, code);
+  assert.equal(result.studentId, DOOMED);
+  assert.equal((await rosterRecord(DOOMED)).linkedEmail, google.email);
+  assert.deepEqual(await directoryNaming(DOOMED), [google.email]);
+  assert.equal((await admin.auth().getUser(google.uid)).customClaims?.studentId, DOOMED);
+
+  // The same Google account tries the classmate's id: refused, the classmate's alias written as it was before.
+  await db.collection('studentAliases').where('studentId', '==', OTHER).get().then((snap) => Promise.all(snap.docs.map((doc) => doc.ref.delete())));
+  await assert.rejects(fns.linkGoogleAccount.run(request(google.auth, { studentId: OTHER, classCode: code })), (error) => error.code === 'already-exists');
+  assert.equal((await aliasesNaming(OTHER)).length, 1, 'the alias is written before the refusal, as before');
+  assert.equal((await rosterRecord(OTHER)).linkedEmail, undefined);
+});
+
+// THE OTHER DIRECTION (asked by the integrator; described, NOT fixed here). permanentlyDeleteStudent
+// deletes the student's sign-in accounts from the directory and the row it read at its very start
+// (findStudentForDeletion), before its mark. A first Google sign-in that commits between that read and
+// the mark is swept from Firestore later (aliases, directory and row are queried at their own stages),
+// but its Google account in Auth survives, holding a claim that names the deleted id. This pins today's
+// leftover; the deletion's re-read that closes it is in docs/handoffs/lanes/roster-link-deleted-students.md.
+test('the other direction, pinned: a Google sign-in committed just before the deletion\'s mark leaves that Auth account, claiming the deleted id', async () => {
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  // Hold the deletion's first write (the mark) and complete the sign-in meanwhile.
+  const { DocumentReference } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/reference/document-reference.js'));
+  const original = DocumentReference.prototype.update;
+  let signedIn = null;
+  DocumentReference.prototype.update = async function heldMark(...args) {
+    if (this.path !== `grades/${DOOMED}`) return original.apply(this, args);
+    DocumentReference.prototype.update = original;
+    signedIn = await signInAs(google, code);
+    return original.apply(this, args);
+  };
+  try { await deleteStudent(DOOMED); } finally { DocumentReference.prototype.update = original; }
+  assert.equal(signedIn?.studentId, DOOMED, 'the sign-in completed between the deletion\'s first read and its mark');
+  assert.equal(await rosterRecord(DOOMED), null, 'the row is deleted');
+  assert.deepEqual(await aliasesNaming(DOOMED), [], 'the alias is swept (queried at its own stage)');
+  assert.deepEqual(await directoryNaming(DOOMED), [], 'the directory entry is swept');
+  const user = await admin.auth().getUser(google.uid).catch(() => null);
+  assert.equal(user?.customClaims?.studentId, DOOMED, 'TODAY: the Google account survives, claiming the deleted id');
 });

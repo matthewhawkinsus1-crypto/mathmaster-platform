@@ -421,20 +421,36 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // leaves no alias and is counted in no district). Off: nothing is settled and nothing more is read.
   await settleFirstSignInFromRecord(record);
   const stamp = await districtStampFor(request.auth);
-  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
-    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
-    { merge: true },
-  );
-  const callerLink = await directoryRef.get();
-  const callerLinkedStudent = callerLink.exists ? String(callerLink.data()?.studentId || "") : "";
-  if (callerLinkedStudent && callerLinkedStudent !== studentId) {
+  const { rosterRowAcceptsEffects } = await studentDeletionMark();
+  // The roster row is read again in one transaction with the three writes
+  // (the alias, the directory entry, the row): a student permanently deleted
+  // (or being deleted, its row marked) since the check above gets none of
+  // them, and no claim, and is refused as a missing row is
+  // (linkClassroomRosterBatch says why).
+  const rosterRef = db.collection("grades").doc(studentId);
+  const outcome = await db.runTransaction(async (transaction) => {
+    const [rosterNow, callerLink] = await transaction.getAll(rosterRef, directoryRef);
+    if (!rosterRowAcceptsEffects(rosterNow)) return { gone: true };
+    transaction.set(
+      db.collection(authLib.ALIAS_COLLECTION).doc(key),
+      stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
+      { merge: true },
+    );
+    const callerLinkedStudent = callerLink.exists ? String(callerLink.data()?.studentId || "") : "";
+    // Refused after the alias is written, as before.
+    if (callerLinkedStudent && callerLinkedStudent !== studentId) return { linkedElsewhere: true };
+    transaction.set(
+      directoryRef,
+      stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }, { stored: callerLink }),
+      { merge: true },
+    );
+    transaction.set(rosterRef, stamp("grades", { linkedEmail: email }, { stored: rosterNow }), { merge: true });
+    return {};
+  });
+  if (outcome.gone) throw new HttpsError("failed-precondition", notOnRoster);
+  if (outcome.linkedElsewhere) {
     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
   }
-  await directoryRef.set(
-    stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }, { stored: callerLink }),
-    { merge: true },
-  );
-  await db.collection("grades").doc(studentId).set(stamp("grades", { linkedEmail: email }, { stored: rosterSnapshot }), { merge: true });
   await assignClaims(request.auth.uid, { role: "student", studentId }, record);
   await authLib.clearThrottle(db, throttleKey);
 
@@ -871,45 +887,59 @@ exports.linkStudentToClassroom = onCall(withCallerDistrict("linkStudentToClassro
     );
   }
   const cleanStudentId = String(studentId).trim();
-  const { student } = await assertMappedStudent(db, teacherUid, String(courseId), effectiveClassId, cleanStudentId);
+  await assertMappedStudent(db, teacherUid, String(courseId), effectiveClassId, cleanStudentId);
 
   const rosterLinkId = rosterLinkDocumentId(String(courseId), cleanStudentId);
   const rosterLinkRef = db.doc(`classroomRosterLinks/${rosterLinkId}`);
   const identity = await studentIdentity();
   const cleanGoogleUserId = String(googleUserId);
-  const existingLink = await rosterLinkRef.get();
   // Only a real name/email is copied; a blank one never erases what is on file.
   const linkInput = { studentId: cleanStudentId, googleUserId: cleanGoogleUserId, name, email };
   const stamp = await districtStampFor(request.auth);
-  await rosterLinkRef.set(
-    stamp(rosterLinkRef, {
-      rosterLinkId,
-      teacherUid,
-      classId: effectiveClassId,
-      courseId: String(courseId),
-      studentId: cleanStudentId,
-      googleUserId: cleanGoogleUserId,
-      ...classroomGoogleIdentityFields(
-        identity,
-        { ...linkInput, previousGoogleUserId: existingLink.exists ? existingLink.data()?.googleUserId : null },
-        { nameField: "name", emailField: "email" },
-      ),
-      updatedAt: FieldValue.serverTimestamp(),
-    }, { stored: existingLink }),
-    { merge: true }
-  );
-  await db.doc(`grades/${cleanStudentId}`).set(
-    stamp("grades", {
-      googleUserId: cleanGoogleUserId,
-      ...classroomGoogleIdentityFields(
-        identity,
-        { ...linkInput, previousGoogleUserId: student?.googleUserId },
-        { nameField: "googleName", emailField: "googleEmail" },
-      ),
-      classroomCourseIds: FieldValue.arrayUnion(String(courseId)),
-    }, { stored: student }),
-    { merge: true }
-  );
+  const { rosterRowAcceptsEffects } = await studentDeletionMark();
+  // The roster row is read again in one transaction with both writes: a
+  // student permanently deleted (or being deleted, its row marked) since the
+  // check above gets nothing, and is refused as a missing student is
+  // (linkClassroomRosterBatch says why).
+  await db.runTransaction(async (transaction) => {
+    const studentRef = db.doc(`grades/${cleanStudentId}`);
+    const [studentSnap, existingLink] = await transaction.getAll(studentRef, rosterLinkRef);
+    if (!rosterRowAcceptsEffects(studentSnap)) {
+      throw new HttpsError("not-found", `MathMaster student ${cleanStudentId} does not exist.`);
+    }
+    const student = studentSnap.data();
+    transaction.set(
+      rosterLinkRef,
+      stamp(rosterLinkRef, {
+        rosterLinkId,
+        teacherUid,
+        classId: effectiveClassId,
+        courseId: String(courseId),
+        studentId: cleanStudentId,
+        googleUserId: cleanGoogleUserId,
+        ...classroomGoogleIdentityFields(
+          identity,
+          { ...linkInput, previousGoogleUserId: existingLink.exists ? existingLink.data()?.googleUserId : null },
+          { nameField: "name", emailField: "email" },
+        ),
+        updatedAt: FieldValue.serverTimestamp(),
+      }, { stored: existingLink }),
+      { merge: true }
+    );
+    transaction.set(
+      studentRef,
+      stamp("grades", {
+        googleUserId: cleanGoogleUserId,
+        ...classroomGoogleIdentityFields(
+          identity,
+          { ...linkInput, previousGoogleUserId: student?.googleUserId },
+          { nameField: "googleName", emailField: "googleEmail" },
+        ),
+        classroomCourseIds: FieldValue.arrayUnion(String(courseId)),
+      }, { stored: student }),
+      { merge: true }
+    );
+  });
   return {
     linked: true,
     rosterLinkId,
