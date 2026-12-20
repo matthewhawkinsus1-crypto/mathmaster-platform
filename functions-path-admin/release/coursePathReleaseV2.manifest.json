@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-b38a3afd85b50fc7",
-  "contentHash": "b38a3afd85b50fc7a90687fc5fe1361cb1f7aa9bce6f76aed431b8433fcfbaec",
+  "releaseId": "course-path-v2-9b384eb9b572eec5",
+  "contentHash": "9b384eb9b572eec55da01cc0344e30ddb13377a884bb0f104568af239f40cc68",
   "questionCount": 1161,
   "courses": [
     "grade6",
@@ -30,20 +30,20 @@
     {
       "courseId": "grade7",
       "file": "grade7_pathQuestionBank_seed.json",
-      "sha256": "04e55c951ac232538720465b1ec51397a6370c4a041e38e916abd40cc759d1f2",
-      "bytes": 429957
+      "sha256": "58e5678b10064fbc011cea8e776302da94dc3a4aa0906e0c6a542ad8be4f1b6e",
+      "bytes": 429971
     },
     {
       "courseId": "grade8",
       "file": "grade8_pathQuestionBank_seed.json",
-      "sha256": "eec2780bd45b1e22ac9ba29146ee54c80a0194876106e3a5f67e9e15a69dacf4",
-      "bytes": 479586
+      "sha256": "2eaab8b096f1f1a907b3aef5654aca7f5f33c334c39ea46f23376c9b9546aa04",
+      "bytes": 479624
     },
     {
       "courseId": "algebra1",
       "file": "algebra1_pathQuestionBank_seed.json",
-      "sha256": "94e24a1e42eba77a7e4ba76c187e5d54e483164b19342d85377c6756dc56d883",
-      "bytes": 941342
+      "sha256": "cb6368e5d03a8821dd842f5cbc147b8c4df35b3cc224a15948ffe868979f21a4",
+      "bytes": 941381
     },
     {
       "courseId": "algebra2",
@@ -2003,7 +2003,7 @@
       "id": "mm_A_11B_v2_product-integral-powers",
       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
       "courseId": "algebra1",
-      "contentHash": "2d8de042b3c59ad654a65fb790db5ea3a8359fc441963debc5e5033a0139f74b",
+      "contentHash": "c978de95edd1fc76689d2eccb8b9a6663818e94d2f11ca413d57a62192e7f4a1",
       "samples": 12
     },
     {
@@ -3081,7 +3081,7 @@
       "id": "mm_A_6C_v2_leading-coefficient-from-zeros",
       "familyId": "mathmaster:A.6C:v2-leading-coefficient-from-zeros",
       "courseId": "algebra1",
-      "contentHash": "41762c932c90ec5e8b2f8cb4a0b7b809823d058b41b06089655494b21aaa7f3d",
+      "contentHash": "8fd45b396890a49a324eb70ef3889046035c0f2831cc5e1e6740bf9c10f849e4",
       "samples": 12
     },
     {
@@ -3151,7 +3151,7 @@
       "id": "mm_A_7B_v2_factor-from-zeros",
       "familyId": "mathmaster:A.7B:v2-factor-from-zeros",
       "courseId": "algebra1",
-      "contentHash": "cb4d6f7d0ff4fdc4571e09b95b6f5d041f77413ac04d48f1f257e9f9cdfc8877",
+      "contentHash": "79d7f2d2723887843b5069e323248ba6401a76961358eb7af397c3381e0a9305",
       "samples": 12
     },
     {
@@ -5111,7 +5111,7 @@
       "id": "mm_gen_7_7_10A_at-least-inequality",
       "familyId": "mathmaster:7.10A:gen-at-least-inequality",
       "courseId": "grade7",
-      "contentHash": "77675d28a92364aea31becb6152bfba1a913f376cabfa766e2dd60e0768a4c63",
+      "contentHash": "aaf4d06dd492ea888e3274903d9d5855e91534a6ac8a8ba6b825c215cdff77a8",
       "samples": 12
     },
     {
@@ -8009,14 +8009,14 @@
       "id": "mm_gen_8_8_8A_table-model",
       "familyId": "mathmaster:8.8A:gen-table-model",
       "courseId": "grade8",
-      "contentHash": "39287cae4fc50c549eae53a5ef4dbbf0d2855e527c1420f7e403b3ad88fa2ee7",
+      "contentHash": "1da5f915997a5e323ee44c423b8be4ee76d451074222839e6a99ec56ad35bb0d",
       "samples": 12
     },
     {
       "id": "mm_gen_8_8_8A_two-plans-equation",
       "familyId": "mathmaster:8.8A:gen-two-plans-equation",
       "courseId": "grade8",
-      "contentHash": "0be3221ee9cc1ea65933d2c455a83e2f261a2f66d86d1d0da6fc43bb6b49ac23",
+      "contentHash": "148edda349ab3b84074d4cb9a18f44cb5dc71965b0606e056ae76e410a258556",
       "samples": 12
     },
     {
@@ -8182,10 +8182,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-10-25T12:17:54.964Z",
+    "builtAt": "2026-12-20T01:57:57.089Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "54b11b9a65da6461a0fda3964feedcdfd707f119",
-    "nodeVersion": "v22.22.0",
-    "certificationMs": 7621
+    "gitCommit": "dc295921a9a4bf16c93ea56c2aa6ee0db7761c01",
+    "nodeVersion": "v22.23.5",
+    "certificationMs": 1328
   }
 }
