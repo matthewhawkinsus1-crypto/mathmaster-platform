@@ -1,0 +1,848 @@
+From 8a4443e462a7c704294aa05d8c258c739843bd0d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:02:59 +0000
+Subject: [PATCH 1/4] Grade 7: 7.4A and 7.7 graph-a-line questions replace the
+ Function Investigation point questions
+
+Content only, no grader, contract or tool change. The owner took Function
+Investigation out of grade 7 questions until the tool is checked. Both
+questions now open Graphing (graphing2, slopeIntercept, line m and b): the
+student plots two points and the server grades the line. familyVersion 1 to 2.
+Adds a test that no active grade 6 or 7 Path question opens a calculator-flagged
+tool.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnNYVXk8BQz81KKsuU
+---
+ drafts/grade7.json                            | 82 +++++++------------
+ .../release/coursePathReleaseV2.manifest.json | 18 ++--
+ .../grade7_pathQuestionBank_seed.json         | 82 +++++++------------
+ .../grade7_pathQuestionBank_seed.json         | 82 +++++++------------
+ .../path/pathReleaseManifest.generated.js     |  6 +-
+ ...deSixSevenNoCalculatorFlaggedTool.test.mjs | 39 +++++++++
+ 6 files changed, 141 insertions(+), 168 deletions(-)
+ create mode 100644 tests/platform/gradeSixSevenNoCalculatorFlaggedTool.test.mjs
+
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index c6854e1b..53ba8185 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -1393,56 +1393,45 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.4A:gen-graph-point",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+       "dok": 2,
+       "calculatorPolicy": "inherit",
+       "assessedConstruct": "7.4A",
+-      "taskType": "modeling",
++      "taskType": "representationTranslation",
+       "representation": "graph",
+       "authoring": {
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "type": "functionInvestigation",
+-      "prompt": "Graph a point on the constant-rate relationship $y={{r}}x$ when $x={{x}}$.",
+-      "functionSpec": {
+-        "type": "linear",
++      "type": "graphing2",
++      "mode": "slopeIntercept",
++      "line": {
+         "m": "{{r}}",
+         "b": 0
+       },
+-      "graph": {
+-        "xMin": 0,
++      "prompt": "Graph the constant-rate relationship $y={{r}}x$ by plotting two points on the line.",
++      "graphBounds": {
++        "xMin": -1,
+         "xMax": 10,
+-        "yMin": 0,
++        "yMin": -10,
+         "yMax": 100
+       },
+-      "pointTasks": [
+-        {
+-          "id": "rate-point",
+-          "label": "Plot the requested point",
+-          "x": "{{x}}",
+-          "expected": [
+-            "{{x}}",
+-            "{{y}}"
+-          ]
+-        }
+-      ],
+       "solutionReview": {
+-        "headline": "A point on the graph must satisfy the rate equation.",
++        "headline": "A constant rate graphs as a line through the origin.",
+         "reasoning": [
+-          "Substitute $x={{x}}$ into $y={{r}}x$.",
+-          "This gives the point $({{x}},{{y}})$."
+-        ],
+-        "answerSummary": "Review the completed representation."
++          "The point $(0,0)$ is on the line, because $y={{r}}\\cdot0=0$.",
++          "Substitute $x={{x}}$ into $y={{r}}x$ to get a second point, $({{x}},{{y}})$.",
++          "The line through the two points is the graph."
++        ]
+       },
+       "attemptFeedback": [
+-        "Check your representation against the original condition."
++        "Check that both points satisfy the equation, then draw the line through them."
+       ],
+       "supportHints": [
+-        "Use the relationship shown to plan the next step."
++        "Find two points that satisfy the equation, then plot them."
+       ],
+       "generator": {
+         "parameters": {
+@@ -7250,56 +7239,45 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.7:gen-graph-point",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+       "dok": 2,
+       "calculatorPolicy": "inherit",
+       "assessedConstruct": "7.7",
+-      "taskType": "modeling",
++      "taskType": "representationTranslation",
+       "representation": "graph",
+       "authoring": {
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "type": "functionInvestigation",
+-      "prompt": "For the linear relationship $y={{m}}x+{{b}}$, plot the point where $x={{x}}$.",
+-      "functionSpec": {
+-        "type": "linear",
++      "type": "graphing2",
++      "mode": "slopeIntercept",
++      "line": {
+         "m": "{{m}}",
+         "b": "{{b}}"
+       },
+-      "graph": {
++      "prompt": "Graph $y={{m}}x{{b|signed}}$ by plotting two points on the line.",
++      "graphBounds": {
+         "xMin": -10,
+         "xMax": 10,
+         "yMin": -30,
+         "yMax": 80
+       },
+-      "pointTasks": [
+-        {
+-          "id": "point",
+-          "label": "Plot the requested point",
+-          "x": "{{x}}",
+-          "expected": [
+-            "{{x}}",
+-            "{{y}}"
+-          ]
+-        }
+-      ],
+       "solutionReview": {
+-        "headline": "The graphed point must satisfy the linear equation.",
++        "headline": "Two points on the line are enough to graph it.",
+         "reasoning": [
+-          "Substitute $x={{x}}$ into the equation.",
+-          "The matching coordinate is $({{x}},{{y}})$."
+-        ],
+-        "answerSummary": "Review the completed representation."
++          "The point $(0,{{b}})$ is on the line.",
++          "Substitute $x={{x}}$ to get a second point, $({{x}},{{y}})$.",
++          "The line through the two points is the graph."
++        ]
+       },
+       "attemptFeedback": [
+-        "Check your representation against the original condition."
++        "Check that both points satisfy the equation, then draw the line through them."
+       ],
+       "supportHints": [
+-        "Use the relationship shown to plan the next step."
++        "Find two points that satisfy the equation, then plot them."
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 6372877a..58d94b5a 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-9b384eb9b572eec5",
+-  "contentHash": "9b384eb9b572eec55da01cc0344e30ddb13377a884bb0f104568af239f40cc68",
++  "releaseId": "course-path-v2-1c89ebd0b1a0b72e",
++  "contentHash": "1c89ebd0b1a0b72eb1231e14c75113438e1f567d835788ba8185c6e83c5b57bb",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -30,8 +30,8 @@
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "58e5678b10064fbc011cea8e776302da94dc3a4aa0906e0c6a542ad8be4f1b6e",
+-      "bytes": 429971
++      "sha256": "2b6ad72b49488fd438d2d3fabac2edad34e852b211cf1333b7202d565cb58178",
++      "bytes": 429654
+     },
+     {
+       "courseId": "grade8",
+@@ -5685,7 +5685,7 @@
+       "id": "mm_gen_7_7_4A_graph-point",
+       "familyId": "mathmaster:7.4A:gen-graph-point",
+       "courseId": "grade7",
+-      "contentHash": "bceed52f23aa2d574643c003233c63a1d5c51214cf2ac3125dffcc17f177c95a",
++      "contentHash": "f9d95050459f0d3d570ac3161c1306dfc31a68727a22da99c73c107056922d55",
+       "samples": 12
+     },
+     {
+@@ -6308,7 +6308,7 @@
+       "id": "mm_gen_7_7_7_graph-point",
+       "familyId": "mathmaster:7.7:gen-graph-point",
+       "courseId": "grade7",
+-      "contentHash": "c83fa0d6e166472ff913287f3f7beed060d96a3d9fbabe31e40847849891ecc1",
++      "contentHash": "aa210a99c9cfb59f0961cc58fb7494831250cb665ca6881ca6259b228e15db54",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-20T01:57:57.089Z",
++    "builtAt": "2026-12-20T13:02:45.641Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "dc295921a9a4bf16c93ea56c2aa6ee0db7761c01",
++    "gitCommit": "e281c2f33c483529aae51ee86dcca6b5aaa9e33f",
+     "nodeVersion": "v22.23.5",
+-    "certificationMs": 1328
++    "certificationMs": 1153
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index ffe1e282..56682444 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -1393,56 +1393,45 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.4A:gen-graph-point",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+       "dok": 2,
+       "calculatorPolicy": "inherit",
+       "assessedConstruct": "7.4A",
+-      "taskType": "modeling",
++      "taskType": "representationTranslation",
+       "representation": "graph",
+       "authoring": {
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "type": "functionInvestigation",
+-      "prompt": "Graph a point on the constant-rate relationship $y={{r}}x$ when $x={{x}}$.",
+-      "functionSpec": {
+-        "type": "linear",
++      "type": "graphing2",
++      "mode": "slopeIntercept",
++      "line": {
+         "m": "{{r}}",
+         "b": 0
+       },
+-      "graph": {
+-        "xMin": 0,
++      "prompt": "Graph the constant-rate relationship $y={{r}}x$ by plotting two points on the line.",
++      "graphBounds": {
++        "xMin": -1,
+         "xMax": 10,
+-        "yMin": 0,
++        "yMin": -10,
+         "yMax": 100
+       },
+-      "pointTasks": [
+-        {
+-          "id": "rate-point",
+-          "label": "Plot the requested point",
+-          "x": "{{x}}",
+-          "expected": [
+-            "{{x}}",
+-            "{{y}}"
+-          ]
+-        }
+-      ],
+       "solutionReview": {
+-        "headline": "A point on the graph must satisfy the rate equation.",
++        "headline": "A constant rate graphs as a line through the origin.",
+         "reasoning": [
+-          "Substitute $x={{x}}$ into $y={{r}}x$.",
+-          "This gives the point $({{x}},{{y}})$."
+-        ],
+-        "answerSummary": "Review the completed representation."
++          "The point $(0,0)$ is on the line, because $y={{r}}\\cdot0=0$.",
++          "Substitute $x={{x}}$ into $y={{r}}x$ to get a second point, $({{x}},{{y}})$.",
++          "The line through the two points is the graph."
++        ]
+       },
+       "attemptFeedback": [
+-        "Check your representation against the original condition."
++        "Check that both points satisfy the equation, then draw the line through them."
+       ],
+       "supportHints": [
+-        "Use the relationship shown to plan the next step."
++        "Find two points that satisfy the equation, then plot them."
+       ],
+       "generator": {
+         "parameters": {
+@@ -7250,56 +7239,45 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.7:gen-graph-point",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+       "dok": 2,
+       "calculatorPolicy": "inherit",
+       "assessedConstruct": "7.7",
+-      "taskType": "modeling",
++      "taskType": "representationTranslation",
+       "representation": "graph",
+       "authoring": {
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "type": "functionInvestigation",
+-      "prompt": "For the linear relationship $y={{m}}x+{{b}}$, plot the point where $x={{x}}$.",
+-      "functionSpec": {
+-        "type": "linear",
++      "type": "graphing2",
++      "mode": "slopeIntercept",
++      "line": {
+         "m": "{{m}}",
+         "b": "{{b}}"
+       },
+-      "graph": {
++      "prompt": "Graph $y={{m}}x{{b|signed}}$ by plotting two points on the line.",
++      "graphBounds": {
+         "xMin": -10,
+         "xMax": 10,
+         "yMin": -30,
+         "yMax": 80
+       },
+-      "pointTasks": [
+-        {
+-          "id": "point",
+-          "label": "Plot the requested point",
+-          "x": "{{x}}",
+-          "expected": [
+-            "{{x}}",
+-            "{{y}}"
+-          ]
+-        }
+-      ],
+       "solutionReview": {
+-        "headline": "The graphed point must satisfy the linear equation.",
++        "headline": "Two points on the line are enough to graph it.",
+         "reasoning": [
+-          "Substitute $x={{x}}$ into the equation.",
+-          "The matching coordinate is $({{x}},{{y}})$."
+-        ],
+-        "answerSummary": "Review the completed representation."
++          "The point $(0,{{b}})$ is on the line.",
++          "Substitute $x={{x}}$ to get a second point, $({{x}},{{y}})$.",
++          "The line through the two points is the graph."
++        ]
+       },
+       "attemptFeedback": [
+-        "Check your representation against the original condition."
++        "Check that both points satisfy the equation, then draw the line through them."
+       ],
+       "supportHints": [
+-        "Use the relationship shown to plan the next step."
++        "Find two points that satisfy the equation, then plot them."
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index ffe1e282..56682444 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -1393,56 +1393,45 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.4A:gen-graph-point",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+       "dok": 2,
+       "calculatorPolicy": "inherit",
+       "assessedConstruct": "7.4A",
+-      "taskType": "modeling",
++      "taskType": "representationTranslation",
+       "representation": "graph",
+       "authoring": {
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "type": "functionInvestigation",
+-      "prompt": "Graph a point on the constant-rate relationship $y={{r}}x$ when $x={{x}}$.",
+-      "functionSpec": {
+-        "type": "linear",
++      "type": "graphing2",
++      "mode": "slopeIntercept",
++      "line": {
+         "m": "{{r}}",
+         "b": 0
+       },
+-      "graph": {
+-        "xMin": 0,
++      "prompt": "Graph the constant-rate relationship $y={{r}}x$ by plotting two points on the line.",
++      "graphBounds": {
++        "xMin": -1,
+         "xMax": 10,
+-        "yMin": 0,
++        "yMin": -10,
+         "yMax": 100
+       },
+-      "pointTasks": [
+-        {
+-          "id": "rate-point",
+-          "label": "Plot the requested point",
+-          "x": "{{x}}",
+-          "expected": [
+-            "{{x}}",
+-            "{{y}}"
+-          ]
+-        }
+-      ],
+       "solutionReview": {
+-        "headline": "A point on the graph must satisfy the rate equation.",
++        "headline": "A constant rate graphs as a line through the origin.",
+         "reasoning": [
+-          "Substitute $x={{x}}$ into $y={{r}}x$.",
+-          "This gives the point $({{x}},{{y}})$."
+-        ],
+-        "answerSummary": "Review the completed representation."
++          "The point $(0,0)$ is on the line, because $y={{r}}\\cdot0=0$.",
++          "Substitute $x={{x}}$ into $y={{r}}x$ to get a second point, $({{x}},{{y}})$.",
++          "The line through the two points is the graph."
++        ]
+       },
+       "attemptFeedback": [
+-        "Check your representation against the original condition."
++        "Check that both points satisfy the equation, then draw the line through them."
+       ],
+       "supportHints": [
+-        "Use the relationship shown to plan the next step."
++        "Find two points that satisfy the equation, then plot them."
+       ],
+       "generator": {
+         "parameters": {
+@@ -7250,56 +7239,45 @@
+       ],
+       "courseId": "grade7",
+       "familyId": "mathmaster:7.7:gen-graph-point",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+       "dok": 2,
+       "calculatorPolicy": "inherit",
+       "assessedConstruct": "7.7",
+-      "taskType": "modeling",
++      "taskType": "representationTranslation",
+       "representation": "graph",
+       "authoring": {
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "type": "functionInvestigation",
+-      "prompt": "For the linear relationship $y={{m}}x+{{b}}$, plot the point where $x={{x}}$.",
+-      "functionSpec": {
+-        "type": "linear",
++      "type": "graphing2",
++      "mode": "slopeIntercept",
++      "line": {
+         "m": "{{m}}",
+         "b": "{{b}}"
+       },
+-      "graph": {
++      "prompt": "Graph $y={{m}}x{{b|signed}}$ by plotting two points on the line.",
++      "graphBounds": {
+         "xMin": -10,
+         "xMax": 10,
+         "yMin": -30,
+         "yMax": 80
+       },
+-      "pointTasks": [
+-        {
+-          "id": "point",
+-          "label": "Plot the requested point",
+-          "x": "{{x}}",
+-          "expected": [
+-            "{{x}}",
+-            "{{y}}"
+-          ]
+-        }
+-      ],
+       "solutionReview": {
+-        "headline": "The graphed point must satisfy the linear equation.",
++        "headline": "Two points on the line are enough to graph it.",
+         "reasoning": [
+-          "Substitute $x={{x}}$ into the equation.",
+-          "The matching coordinate is $({{x}},{{y}})$."
+-        ],
+-        "answerSummary": "Review the completed representation."
++          "The point $(0,{{b}})$ is on the line.",
++          "Substitute $x={{x}}$ to get a second point, $({{x}},{{y}})$.",
++          "The line through the two points is the graph."
++        ]
+       },
+       "attemptFeedback": [
+-        "Check your representation against the original condition."
++        "Check that both points satisfy the equation, then draw the line through them."
+       ],
+       "supportHints": [
+-        "Use the relationship shown to plan the next step."
++        "Find two points that satisfy the equation, then plot them."
+       ],
+       "generator": {
+         "parameters": {
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index b828781c..7a14ad48 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-9b384eb9b572eec5",
+-  contentHash: "9b384eb9b572eec55da01cc0344e30ddb13377a884bb0f104568af239f40cc68",
++  releaseId: "course-path-v2-1c89ebd0b1a0b72e",
++  contentHash: "1c89ebd0b1a0b72eb1231e14c75113438e1f567d835788ba8185c6e83c5b57bb",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-20T01:57:57.089Z",
++  builtAt: "2026-12-20T13:02:45.641Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/tests/platform/gradeSixSevenNoCalculatorFlaggedTool.test.mjs b/tests/platform/gradeSixSevenNoCalculatorFlaggedTool.test.mjs
+new file mode 100644
+index 00000000..405da434
+--- /dev/null
++++ b/tests/platform/gradeSixSevenNoCalculatorFlaggedTool.test.mjs
+@@ -0,0 +1,39 @@
++// No active grade 6 or grade 7 Path question opens a tool that is flagged as
++// having a calculator.
++//
++// Grades 6 and 7 are no-calculator on the state tests (the owner's rule), and
++// the owner took Function Investigation out of grade 7 questions until the tool
++// is checked. The flag in src/tools/toolCapabilities.js is only a declaration
++// (nothing reads it), so this test reads it and the bank together: a question
++// that names a flagged tool in grade 6 or 7 fails here, whichever tool it is.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { TOOL_CAPABILITIES } from '../../src/tools/toolCapabilities.js';
++
++// A Path question names its tool in `type`; the capability table uses the
++// registered tool id. Only Function Investigation is spelled differently.
++const CAPABILITY_ID = { functionInvestigation: 'functionInvestigation2' };
++
++const bank = (course) => JSON.parse(readFileSync(
++  new URL(`../../seed/pathQuestionBank/${course}_pathQuestionBank_seed.json`, import.meta.url), 'utf8',
++)).documents;
++
++for (const course of ['grade6', 'grade7']) {
++  test(`no active ${course} Path question opens a calculator-flagged tool`, () => {
++    const offenders = bank(course)
++      .filter((q) => q.active !== false && q.type)
++      .filter((q) => TOOL_CAPABILITIES[CAPABILITY_ID[q.type] || q.type]?.supportsCalculator === true)
++      .map((q) => `${q.id} (${q.type})`);
++    assert.deepEqual(offenders, []);
++  });
++}
++
++test('the two seed copies of the grade 6 and grade 7 banks are byte for byte equal', () => {
++  for (const course of ['grade6', 'grade7']) {
++    const name = `${course}_pathQuestionBank_seed.json`;
++    const a = readFileSync(new URL(`../../seed/pathQuestionBank/${name}`, import.meta.url));
++    const b = readFileSync(new URL(`../../functions/seeds/pathQuestionBank/${name}`, import.meta.url));
++    assert.ok(a.equals(b), `${name} differs between seed/ and functions/seeds/`);
++  }
++});
+
+base-commit: e281c2f33c483529aae51ee86dcca6b5aaa9e33f
+-- 
+2.43.0
+
+
+From ac58b82b12f0e4ba88dc2cb7f0d48fe54709ead3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:03:52 +0000
+Subject: [PATCH 2/4] Switch ledger records for the grade 7 Function
+ Investigation move (box d, a fix)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnNYVXk8BQz81KKsuU
+---
+ .../grade7_pathQuestionBank_seed.json.json    | 21 ++++++++++++++++++-
+ .../notes/g7-no-function-investigation.md     |  6 ++++++
+ .../pathReleaseManifest.generated.js.json     |  4 +++-
+ 3 files changed, 29 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/g7-no-function-investigation.md
+
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+index fe9bf982..ec6144d6 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -1,3 +1,22 @@
+ [
+-{"key":"9d1f26cf63e573e5","at":"+9837","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 7.10A at-least-inequality names its letter x, as drafts/grade7.json does. A fix: no switch, no code."}
++{"key":"0104ca9654280c46","at":"+1425,4","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"16c74472dc5109ba","at":"+7267,0","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"26c110e91744c283","at":"+1434","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"26c110e91744c283#2","at":"+7280","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"3140080052672bc5","at":"+1431","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"3140080052672bc5#2","at":"+7277","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"324f96bd9ba57eec","at":"+1423","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"5e537cca93427d94","at":"+1396","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"5e537cca93427d94#2","at":"+7242","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"621fd5f566c0fe55","at":"+1403","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"621fd5f566c0fe55#2","at":"+7249","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"6dae27ea44084ee6","at":"+1415,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"7042d949360a21da","at":"+7261,2","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"738d615fceca277a","at":"+1421,0","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"996c6d706e9ca86a","at":"+7269","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"9d1f26cf63e573e5","at":"+9837","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 7.10A at-least-inequality names its letter x, as drafts/grade7.json does. A fix: no switch, no code."},
++{"key":"c15f8da95b391762","at":"+7271,4","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"c8504a3f4efcc250","at":"+1409,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"d7e0a80278cf56e6","at":"+7255,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"fd97c936273de36d","at":"+1419","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/g7-no-function-investigation.md b/docs/plans/switch-ledger/notes/g7-no-function-investigation.md
+new file mode 100644
+index 00000000..a18507b7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/g7-no-function-investigation.md
+@@ -0,0 +1,6 @@
++# G7-NO-FUNCTION-INVESTIGATION: the boxes
++
++Every hunk this patch adds under `functions/` and `src/` is box **(d), a fix**. The owner took Function Investigation out of grade 7 questions until the tool is checked; two active grade 7 questions opened it (7.4A, 7.7).
++
++- **Under `functions/seeds/pathQuestionBank/`.** The two questions move to Graphing (`graphing2`, `slopeIntercept`, `line` m and b). Content only: no grader, contract or tool changes. The grade 7 seed is edited as its draft (`drafts/grade7.json`) is, as the earlier question-fix pull request did.
++- **`src/platform/path/pathReleaseManifest.generated.js`.** The Path release identity and build time, written by `npm run release:path:build` because the bank changed.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index 8d1cd786..ec4f450e 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"2ef0bce0ebf65084","at":"+13,2","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
+-{"key":"4cd12cd6794f85f3","at":"+20","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."}
++{"key":"4cd12cd6794f85f3","at":"+20","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
++{"key":"54c1a270d90d2b5e","at":"+20","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."},
++{"key":"ad3ed6cffff5187f","at":"+13,2","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."}
+ ]
+-- 
+2.43.0
+
+
+From ab879705cdf095cc5c75ec0eb8f73f16d34f760c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:11:19 +0000
+Subject: [PATCH 3/4] Grade 7 7.4A: ask for the point at x as well, so the
+ question draws enough different versions
+
+The recap rule withholds the answer of a template that draws fewer than 8
+distinct questions in 30 draws; the line-only wording drew too few. Content only.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnNYVXk8BQz81KKsuU
+---
+ drafts/grade7.json                               |  2 +-
+ .../release/coursePathReleaseV2.manifest.json    | 16 ++++++++--------
+ .../grade7_pathQuestionBank_seed.json            |  2 +-
+ .../grade7_pathQuestionBank_seed.json            |  2 +-
+ .../path/pathReleaseManifest.generated.js        |  6 +++---
+ 5 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index 53ba8185..a9dac7c4 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -1412,7 +1412,7 @@
+         "m": "{{r}}",
+         "b": 0
+       },
+-      "prompt": "Graph the constant-rate relationship $y={{r}}x$ by plotting two points on the line.",
++      "prompt": "Graph the constant-rate relationship $y={{r}}x$. Plot the point where $x={{x}}$ and one more point on the line.",
+       "graphBounds": {
+         "xMin": -1,
+         "xMax": 10,
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 58d94b5a..51ba6a3a 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-1c89ebd0b1a0b72e",
+-  "contentHash": "1c89ebd0b1a0b72eb1231e14c75113438e1f567d835788ba8185c6e83c5b57bb",
++  "releaseId": "course-path-v2-34404d8fa2350ddb",
++  "contentHash": "34404d8fa2350ddb3c7e6748a2ff1b5c41162d58dd02d064dbbcfad2ed183448",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -30,8 +30,8 @@
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "2b6ad72b49488fd438d2d3fabac2edad34e852b211cf1333b7202d565cb58178",
+-      "bytes": 429654
++      "sha256": "163edb4c705ad2df99aec73fc1bf012a6eee39a0189512e1775c5c750900522b",
++      "bytes": 429682
+     },
+     {
+       "courseId": "grade8",
+@@ -5685,7 +5685,7 @@
+       "id": "mm_gen_7_7_4A_graph-point",
+       "familyId": "mathmaster:7.4A:gen-graph-point",
+       "courseId": "grade7",
+-      "contentHash": "f9d95050459f0d3d570ac3161c1306dfc31a68727a22da99c73c107056922d55",
++      "contentHash": "fec433408d196443d0bcd2dc47efdee53fbddecdeda69f747680978dd10fa5b1",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-12-20T13:02:45.641Z",
++    "builtAt": "2026-12-20T13:11:19.662Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "e281c2f33c483529aae51ee86dcca6b5aaa9e33f",
++    "gitCommit": "ac58b82b12f0e4ba88dc2cb7f0d48fe54709ead3",
+     "nodeVersion": "v22.23.5",
+-    "certificationMs": 1153
++    "certificationMs": 1109
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index 56682444..a987e2d9 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -1412,7 +1412,7 @@
+         "m": "{{r}}",
+         "b": 0
+       },
+-      "prompt": "Graph the constant-rate relationship $y={{r}}x$ by plotting two points on the line.",
++      "prompt": "Graph the constant-rate relationship $y={{r}}x$. Plot the point where $x={{x}}$ and one more point on the line.",
+       "graphBounds": {
+         "xMin": -1,
+         "xMax": 10,
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index 56682444..a987e2d9 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -1412,7 +1412,7 @@
+         "m": "{{r}}",
+         "b": 0
+       },
+-      "prompt": "Graph the constant-rate relationship $y={{r}}x$ by plotting two points on the line.",
++      "prompt": "Graph the constant-rate relationship $y={{r}}x$. Plot the point where $x={{x}}$ and one more point on the line.",
+       "graphBounds": {
+         "xMin": -1,
+         "xMax": 10,
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 7a14ad48..d900b482 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-1c89ebd0b1a0b72e",
+-  contentHash: "1c89ebd0b1a0b72eb1231e14c75113438e1f567d835788ba8185c6e83c5b57bb",
++  releaseId: "course-path-v2-34404d8fa2350ddb",
++  contentHash: "34404d8fa2350ddb3c7e6748a2ff1b5c41162d58dd02d064dbbcfad2ed183448",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-12-20T13:02:45.641Z",
++  builtAt: "2026-12-20T13:11:19.662Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+-- 
+2.43.0
+
+
+From 83e8adac0495c5c9dd9deafb9f8fb4047ae031a3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:11:33 +0000
+Subject: [PATCH 4/4] Switch ledger records follow the 7.4A wording change (box
+ d)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnNYVXk8BQz81KKsuU
+---
+ .../pathQuestionBank/grade7_pathQuestionBank_seed.json.json   | 2 +-
+ .../src/platform/path/pathReleaseManifest.generated.js.json   | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+index ec6144d6..aa968ded 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0104ca9654280c46","at":"+1425,4","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
++{"key":"144355fd8557a14e","at":"+1415,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"16c74472dc5109ba","at":"+7267,0","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"26c110e91744c283","at":"+1434","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"26c110e91744c283#2","at":"+7280","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+@@ -10,7 +11,6 @@
+ {"key":"5e537cca93427d94#2","at":"+7242","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"621fd5f566c0fe55","at":"+1403","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"621fd5f566c0fe55#2","at":"+7249","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"6dae27ea44084ee6","at":"+1415,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"7042d949360a21da","at":"+7261,2","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"738d615fceca277a","at":"+1421,0","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+ {"key":"996c6d706e9ca86a","at":"+7269","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+index ec4f450e..dd897de4 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -1,6 +1,6 @@
+ [
++{"key":"022b6b5bdb8f1680","at":"+20","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."},
+ {"key":"2ef0bce0ebf65084","at":"+13,2","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
+ {"key":"4cd12cd6794f85f3","at":"+20","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
+-{"key":"54c1a270d90d2b5e","at":"+20","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."},
+-{"key":"ad3ed6cffff5187f","at":"+13,2","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."}
++{"key":"64424a7470b5127b","at":"+13,2","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."}
+ ]
+-- 
+2.43.0
+
