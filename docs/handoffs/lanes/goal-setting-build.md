@@ -14,7 +14,7 @@ Standing ruling: **hold after S1b; S2 does not start.**
 ## 2026-12-20 14:07 UTC: S1c audit TAKE; the lanes lead's last S1c change was already in recut 2, and re-checked as ruled
 
 - **Verdict:** S1c audit TAKE, read on the first cut (`e8653783`). The lanes lead ruled in one last change: the new test
-  must empty the emulators first, as one new commit on `ef4eae28`. That commit is `0ec4014d` (parent `ef4eae28`), already
+  must empty the emulators first, as one new commit on `ef4eae28`. That commit is `0ec4014d`. Its parent is `2682ee6d`, which changes only the row and this file after `ef4eae28`, both of which the patch leaves out. It is already
   cut as **S1c recut 2**: sha256 `3a34eb21cca466961e311e0e59611c123d8026721f67611c937bc9d8c6259af7`, tree
   `b7a2d9834d8cfb627e29104d49cc52ae2c433110` on `fa634f61a214`. The patch is unchanged by the re-check below. That is the
   last change to S1c.
