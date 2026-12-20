@@ -92,12 +92,16 @@ test('the phone\'s bar draws its four places; a decluttered frame draws no count
   });
 });
 
-test('the Up place is the place\'s heading on a place, and below one a button naming the level above', async () => {
+test('the Up place is the place\'s name on a place, and below one a button naming the level above', async () => {
   await withParts(async ({ React, parts, draw, press, container }) => {
+    // While today's screen keeps its own <h1>, the place's name is not a second one.
     await draw(React.createElement(parts.StudentUpPlace, { up: studentUpPlace(LEVEL.GRADES) }));
+    assert.equal(container.querySelectorAll('h1').length, 0);
+    assert.equal(container.querySelector('span').textContent, 'Grades');
+    assert.equal(container.querySelectorAll('button').length, 0);
+    await draw(React.createElement(parts.StudentUpPlace, { up: studentUpPlace(LEVEL.GRADES), asHeading: true }));
     const heading = container.querySelector('h1');
     assert.equal(heading.textContent, 'Grades');
-    assert.equal(container.querySelectorAll('button').length, 0);
     const went = [];
     await draw(React.createElement(parts.StudentUpPlace, { up: studentUpPlace(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }), onUp: (level) => went.push(level) }));
     const up = container.querySelector('button');

@@ -169,3 +169,25 @@ test('the breadcrumb runs from Home to the level, by place names, under the plac
     assert.equal(crumbs.at(-2).level, studentUpPlace(level, { origin }).level, level);
   }
 });
+
+test('App\'s screen state is today\'s level, with the origin it was opened from', async () => {
+  const { studentFrameLevelFor } = await import('../../src/platform/student/nextView/studentFrameLevel.js');
+  const at = (state) => { const { level, origin, ownsItsExit } = studentFrameLevelFor(state); return [level, origin, ownsItsExit]; };
+  assert.deepEqual(at({}), [LEVEL.HOME, null, false]);
+  assert.deepEqual(at({ dashboardMode: 'assignmentsCenter' }), [LEVEL.ASSIGNMENTS, null, false]);
+  assert.deepEqual(at({ dashboardMode: 'grades' }), [LEVEL.GRADES, null, false]);
+  assert.deepEqual(at({ dashboardMode: 'rewards' }), [LEVEL.REWARDS, null, false]);
+  assert.deepEqual(at({ dashboardMode: 'mathPath' }), [LEVEL.MATH_PATH, null, false]);
+  assert.deepEqual(at({ dashboardMode: 'secureExams' }), [LEVEL.SECURE_EXAMS, null, false]);
+  assert.deepEqual(at({ dashboardMode: 'liveChallenge' }), [LEVEL.LIVE_CHALLENGE, null, true]);
+  assert.deepEqual(at({ dashboardMode: 'testCycle', testCycleOrigin: LEVEL.GRADES }), [LEVEL.TEST_CYCLE, LEVEL.GRADES, true]);
+  assert.deepEqual(at({ dashboardMode: 'somethingNew' }), [LEVEL.HOME, null, false]);
+  assert.deepEqual(at({ activeView: 'assignmentResult', resultRoute: { origin: LEVEL.GRADES } }), [LEVEL.ASSIGNMENT_RESULT, LEVEL.GRADES, false]);
+  // An origin the result does not accept is today's default parent.
+  assert.deepEqual(at({ activeView: 'assignmentResult', resultRoute: { origin: LEVEL.REWARDS } }), [LEVEL.ASSIGNMENT_RESULT, LEVEL.ASSIGNMENTS, false]);
+  assert.deepEqual(at({ activeView: 'assignment' }), [LEVEL.ASSIGNMENT, null, true]);
+  // A place's level, and the Up place, agree with what the level says.
+  const { level, origin } = studentFrameLevelFor({ activeView: 'assignmentResult', resultRoute: { origin: LEVEL.HOME } });
+  assert.equal(studentFramePlaceFor(level, { origin }).id, LEVEL.HOME);
+  assert.equal(studentUpPlace(level, { origin }).level, LEVEL.HOME);
+});

@@ -83,12 +83,16 @@ class StudentFrameBoundary extends Component {
   }
 }
 
-/** Today's screen, with the new view's chrome beside it once that has loaded. */
-export function StudentFrameSlot({ children, chrome = StudentFrameChrome }) {
+/**
+ * Today's screen, with the new view's chrome beside it once that has loaded.
+ * `frame` is what the shell's fold hands the chrome (StudentFrameChrome.js):
+ * it goes to the chrome only, so today's screen is drawn as it always is.
+ */
+export function StudentFrameSlot({ children, chrome = StudentFrameChrome, frame = null }) {
   return createElement(
     'div',
     { 'data-student-frame-slot': '' },
-    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, chrome ? createElement(chrome) : null)),
+    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, chrome ? createElement(chrome, { frame }) : null)),
     children,
   );
 }

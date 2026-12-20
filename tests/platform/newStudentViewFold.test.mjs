@@ -1,5 +1,6 @@
-// THE NEW STUDENT VIEW'S SWITCH AND ITS FOLD (the student view build, slice 1a;
-// docs/plans/2026-12-19-student-view-build-design-check.md, section 2).
+// THE NEW STUDENT VIEW'S SWITCH AND ITS FOLD (the student view build, slices
+// 1a and 1b; docs/plans/2026-12-19-student-view-build-design-check.md,
+// section 2).
 //
 // With the switch off the build must be byte for byte main's. That holds only
 // for one shape of the fold, so the shape is held here, read from the syntax
@@ -9,9 +10,16 @@
 //   globalThis.__NEW_STUDENT_VIEW__ from it;
 // - renderStudentIdentityShell keeps its name and its one body: today's shell
 //   is `const today = <div data-authenticated-student-shell …>`, and the
-//   function's last statement is the one folded return. A wrapper or a
-//   rename builds differently (the audit's C1);
+//   function's last statement is the one folded return, whose one prop,
+//   `frame`, is built inside the fold (1b). A wrapper or a rename builds
+//   differently (the audit's C1);
 // - nothing else in the shell's file reaches the new view;
+// - App.jsx reaches it in one statement only (1b, the lead's ruling A with
+//   V2): `if (globalThis.__NEW_STUDENT_VIEW__)
+//   renderStudentIdentityShell.routes = { … }`, straight after the shell is
+//   made, with no else, and `.routes` is read nowhere else in App.jsx. A
+//   folded trailing argument to createStudentShellViews instead (V1) leaves
+//   `,void 0)` in App's chunk and every hash after it moves: tried, do not;
 // - in studentFrameSlot.js every lazy() and import() sits in the consequent of
 //   a `globalThis.__NEW_STUDENT_VIEW__ ?` test, every top-level statement is a
 //   declaration with nothing to run, and the only static imports are ones the
@@ -32,6 +40,14 @@ const root = new URL('../../', import.meta.url);
 const raw = (file) => readFileSync(new URL(file, root), 'utf8');
 const SHELL = 'src/app/student/studentShellViews.jsx';
 const SLOT = 'src/app/student/next/studentFrameSlot.js';
+const APP = 'src/App.jsx';
+const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (<StudentFrameSlot frame={{ '
+  + 'routes: renderStudentIdentityShell.routes, activeView, secureExam: secureExamActive, student: { ...studentRecord, ...user }, '
+  + 'support: getStudentSupportPresentation(user?.profile), saveStatus: studentSaveStatusNow(), lateOrMissing: studentLateOrMissingNow(), '
+  + 'classPoints: studentClassPoints.unavailable ? null : studentClassPoints.account.balance, onLogout: handleLogout, '
+  + 'logoutRisk: studentShellLogoutRisk, }} > {today} </StudentFrameSlot>) : today;';
+const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
+  + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };';
 
 const walk = (node, visit, parents = []) => {
   if (!node || typeof node.type !== 'string') return;
@@ -64,7 +80,7 @@ test('NEW_STUDENT_VIEW is off as shipped, and the build folds it', () => {
   assert.match(config, /^\s*'globalThis\.__NEW_STUDENT_VIEW__': JSON\.stringify\(NEW_STUDENT_VIEW\),$/m);
 });
 
-test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as `today`, one folded return', () => {
+test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as `today`, one folded return with its one prop', () => {
   const source = raw(SHELL);
   const declarations = shellFunction(source);
   assert.equal(declarations.length, 1, 'renderStudentIdentityShell is declared once, under that name (a rename or a wrapper builds differently)');
@@ -89,8 +105,34 @@ test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as 
   assert.equal(returns.length, 1, 'the function returns in one place');
   const last = statements[statements.length - 1];
   assert.equal(last, returns[0], 'the folded return is the function\'s last statement');
-  assert.equal(squash(source.slice(last.start, last.end)),
-    'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;');
+  assert.equal(squash(source.slice(last.start, last.end)), FOLDED_RETURN);
+});
+
+test('App.jsx reaches the new view in one folded statement, straight after the shell is made', () => {
+  const source = raw(APP);
+  const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
+  const touching = [];
+  walk(ast, (node, parents) => {
+    if (node.type === 'IfStatement' && isSwitch(node.test)) touching.push({ node, parents });
+  });
+  assert.equal(touching.length, 1, 'one statement in App.jsx tests the switch');
+  const [{ node, parents }] = touching;
+  assert.equal(squash(source.slice(node.start, node.end)), APP_STATEMENT);
+  assert.equal(node.alternate, null, 'nothing runs with the switch off');
+
+  const block = parents[parents.length - 1];
+  const before = block.body[block.body.indexOf(node) - 1];
+  assert.equal(before?.type, 'VariableDeclaration', 'the statement follows the shell\'s making');
+  const made = before.declarations[0];
+  assert.equal(made.init?.type, 'CallExpression');
+  assert.equal(made.init.callee?.name, 'createStudentShellViews');
+  assert.ok(made.id.elements.some((element) => element?.name === 'renderStudentIdentityShell'),
+    'the routes go on the shell this render just made, not one kept from an earlier render');
+
+  const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
+    .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
+  assert.deepEqual(mentions, [APP_STATEMENT], 'nothing else in App.jsx names the switch, the routes or the frame');
+  assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
 });
 
 test('nothing else in the shell\'s file reaches the new view', () => {

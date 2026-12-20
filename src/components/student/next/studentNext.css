@@ -22,18 +22,24 @@
 /* ------------------------------------------------------------ The frame around today's screen */
 html[data-student-view='new'] { --sv-rail: calc(84 * var(--mm-px)); --sv-top: 56px; --sv-bar: 64px; scroll-padding-top: calc(var(--sv-top) + 16px); }
 html[data-student-view='new'] #root { width: auto; max-width: none; border-inline: 0; }
-html[data-student-view='new'] [data-student-frame-slot] {
-  display: grid; grid-template-columns: var(--sv-rail) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+/* Laid out as a frame only where the chrome drew its top bar: with no frame (a secure exam) the page is today's. */
+html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
+  display: grid; grid-template-columns: var(--sv-rail) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
   min-height: 100vh; background: var(--mm-page-bg);
 }
-html[data-student-view='new'] [data-student-frame-slot] > [data-authenticated-student-shell] { grid-column: 2; grid-row: 2; min-width: 0; }
-html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot] { grid-template-columns: minmax(0, 1fr); }
-html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot] > [data-authenticated-student-shell] {
+html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
+html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
+html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
   grid-column: 1; padding-bottom: calc(var(--sv-bar) + env(safe-area-inset-bottom));
 }
 html[data-student-view='new'][data-student-layout='phone'] {
   --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar) + 12px + env(safe-area-inset-bottom));
 }
+
+/* The one empty place above the top bar, for a pass that stays on screen on every page (the design check, section 4). */
+.sv-pinned { grid-column: 2; grid-row: 1; min-width: 0; }
+.sv-pinned:empty { display: none; }
+html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
 
 /* ------------------------------------------------------------ Icons (drawn, not emoji) */
 .sv-icon { width: 22px; height: 22px; flex: 0 0 auto; }
@@ -41,7 +47,7 @@ html[data-student-view='new'][data-student-layout='phone'] {
 
 /* ------------------------------------------------------------ Rail (laptop, Chromebook, tablet) */
 .sv-rail {
-  grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 0; z-index: 30; align-self: start;
+  grid-column: 1; grid-row: 1 / -1; position: sticky; top: 0; z-index: 30; align-self: start;
   height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0;
   background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
 }
@@ -67,12 +73,20 @@ html[data-student-view='new'][data-student-layout='phone'] {
 
 /* ------------------------------------------------------------ Top bar and the one Up place */
 .sv-top {
-  grid-column: 2; grid-row: 1; position: sticky; top: 0; z-index: 20; box-sizing: border-box; min-height: var(--sv-top);
+  grid-column: 2; grid-row: 2; position: sticky; top: 0; z-index: 20; box-sizing: border-box; min-height: var(--sv-top);
   display: flex; align-items: center; gap: 12px; padding: 6px 16px;
   background: var(--mm-surface); border-bottom: 1px solid var(--mm-border-soft); text-align: left;
 }
 html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; gap: 8px; }
 .sv-top__grow { flex: 1 1 auto; }
+.sv-saved { font-size: calc(13 * var(--mm-px)); font-weight: 800; color: var(--mm-success-text); }
+.sv-saved[data-save-tone='saving'] { color: var(--mm-text-muted); }
+.sv-saved[data-save-tone='offline'], .sv-saved[data-save-tone='attention'] { color: var(--mm-warning-text); }
+.sv-points {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  background: var(--mm-warning-soft); color: var(--mm-warning-text); font-size: calc(13 * var(--mm-px)); font-weight: 800; white-space: nowrap;
+}
+.sv-points .sv-icon { width: 15px; height: 15px; }
 .sv-up {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 10px 0 4px;
   border: 0; border-radius: 9px; background: transparent; color: var(--mm-text-strong);

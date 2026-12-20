@@ -34,6 +34,7 @@ const ICON_PATHS = {
   rewards: <><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1" /></>,
   secureExams: <><path d="M9 3h6l1 3H8z" /><rect x="5" y="5" width="14" height="16" rx="2" /><path d="M9 12l2 2 4-4" /></>,
   up: <path d="M15 5l-7 7 7 7" />,
+  star: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" />,
 };
 
 export function StudentFrameIcon({ name }) {
@@ -54,10 +55,10 @@ const placeHref = (id) => studentPathFor({ dashboardMode: STUDENT_DESTINATION_DA
  * `counts` is the badge per place (Assignments: late or missing); an
  * accommodation that declutters draws none (studentFrameSupport.js).
  */
-export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null }) {
+export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '' }) {
   const places = variant === 'bar' ? STUDENT_FRAME_PLACES.filter((place) => STUDENT_PHONE_BAR_PLACES.includes(place.id)) : STUDENT_FRAME_PLACES;
   return (
-    <nav aria-label="Student places" className={variant === 'bar' ? 'sv-bar' : 'sv-rail'} data-student-frame-places={variant}>
+    <nav aria-label="Student places" className={[variant === 'bar' ? 'sv-bar' : 'sv-rail', className].filter(Boolean).join(' ')} data-student-frame-places={variant}>
       {variant === 'rail' && <div className="sv-rail__mark" aria-hidden="true">M</div>}
       {places.map((place) => {
         const active = current === place.id;
@@ -92,13 +93,20 @@ export function StudentFramePlaces({ variant = 'rail', current = null, counts = 
 
 /**
  * The one "up a level" place: the first thing in the top bar on every screen.
- * On a place it is the place's name, the page's heading, with no arrow; below
- * one it is a button naming the level above (studentUpPlace).
+ * On a place it is the place's name with no arrow; below one it is a button
+ * naming the level above (studentUpPlace).
+ *
+ * The design makes the place's name the page's heading. While today's screens
+ * are drawn inside the frame they keep their own <h1> (slice 1b), so the name
+ * is drawn as one only where the screen has none (`asHeading`): a page has one
+ * heading at its top, not two. The new screens (slices 2 to 4) draw none of
+ * their own, and the frame's becomes the heading.
  */
-export function StudentUpPlace({ up, onUp = null }) {
+export function StudentUpPlace({ up, onUp = null, asHeading = false }) {
   if (!up) return null;
   if (up.kind !== 'up') {
-    return <h1 className="sv-up sv-up--place" data-student-up="place">{up.label}</h1>;
+    const Tag = asHeading ? 'h1' : 'span';
+    return <Tag className="sv-up sv-up--place" data-student-up="place">{up.label}</Tag>;
   }
   return (
     <button type="button" className="sv-up" data-student-up={up.level} aria-label={up.name} onClick={() => onUp?.(up.level)}>
