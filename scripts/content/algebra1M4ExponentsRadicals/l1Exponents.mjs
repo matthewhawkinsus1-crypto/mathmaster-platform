@@ -22,7 +22,7 @@
  * justifying each step of a simplification, and finding and fixing mistakes.
  */
 import '../../lib/operatorLoadGuard.mjs';
-import { auditedCcmrQuestion, choice, expression, number, simplest, sortBoard } from '../lib/lessonKit.mjs';
+import { auditedCcmrQuestion, choice, number, simplest, sortBoard } from '../lib/lessonKit.mjs';
 import { VARIANT_POLICY, blue, clone, cut, example, exitItem, green, item, purple, slip, teks, tex, withOwnHint } from './shared.mjs';
 
 const T = teks('A.11B');
