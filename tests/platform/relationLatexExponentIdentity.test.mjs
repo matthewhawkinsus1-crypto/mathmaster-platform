@@ -12,9 +12,9 @@
  *
  * An "All real numbers" that is not a polynomial EQUATION, for example (x+1)^2 >= x^2 + 2x + 1, was
  * judged by the region scan in both forms and marked wrong (rounding noise at ±1e12 read as
- * crossings); it is now decided exactly by the constant-difference check (the last test). The
- * region scan's acceptance of an identity whose sides are undefined somewhere (x^(1/2) = sqrt(x))
- * is not changed here; the third test pins it.
+ * crossings); it is now decided exactly by the constant-difference check (the last test). And the
+ * region scan accepted an identity whose sides are undefined somewhere (x^(1/2) = sqrt(x)); that is
+ * refused since the hole check (the third test).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,18 +56,17 @@ test('a generated set of identities and non-identities (degrees 1 to 4, fraction
   assert.deepEqual(wrong, []);
 });
 
-test('a power that is not a whole number from 0 to 10 is not read as a polynomial, bracketed or not: verdicts unchanged', () => {
-  // These never reach the exact polynomial check, before or after this fix, in either form. They
-  // are judged by the region scan, which today ACCEPTS "All real numbers" for both, although
-  // neither side is defined for x < 0 (or at x = 0): the scan skips the points where the original
-  // is undefined. That is its own finding (named in the lane's status), not changed here; pinned
-  // so that a fix of it shows up as a deliberate change.
+test('a power that is not a whole number from 0 to 10 is not read as a polynomial, bracketed or not: the same verdict, and no All real numbers with a hole', () => {
+  // These never reach the exact polynomial check, in either form. The region scan ACCEPTED "All
+  // real numbers" for both (it skipped the points where the original is undefined); neither side
+  // is defined for x < 0 (or at x = 0), so it is refused since the hole check
+  // (tests/platform/relationHoles.test.mjs).
   for (const [ascii, latex] of [
     ['x^(1/2) = sqrt(x)', 'x^{\\frac{1}{2}} = \\sqrt{x}'],
     ['x^(-1) = 1/x', 'x^{-1} = \\frac{1}{x}'],
   ]) {
     assert.equal(allRealsVerdict(latex), allRealsVerdict(ascii), `${latex} judged as ${ascii} is`);
-    assert.equal(allRealsVerdict(ascii), true, `today's verdict for ${ascii}`);
+    assert.equal(allRealsVerdict(ascii), false, `All real numbers for ${ascii}`);
   }
 });
 

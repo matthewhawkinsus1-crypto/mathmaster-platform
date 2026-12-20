@@ -744,6 +744,45 @@ const constantRelationHolds = ({ k, relation }) => {
   return { '=': sign === 0, '<': sign < 0, '<=': sign <= 0, '>': sign > 0, '>=': sign >= 0 }[relation];
 };
 
+/*
+ * "ALL REAL NUMBERS" NEEDS THE ORIGINAL DEFINED AT EVERY REAL NUMBER. x/x = 1 holds wherever it
+ * means anything, but not at 0, where neither side exists; x^(1/2) = sqrt(x) means nothing for a
+ * negative x. The region scan skips such points, so it accepted "All real numbers" for these. A
+ * hole is looked for in the scan's FINE window only (±50, its 4,001 points): never the far
+ * windows, whose large values overflow (2^x at 1e12). A value that is not a number (0/0, the
+ * square root of a negative, an error) is a hole; an infinite value is a hole only when both its
+ * neighbours are finite (1/x at 0), so a run of overflow reaching the window's edge (10^(x^2)) is
+ * not. A hole off the grid (between its points) or beyond ±50 is not seen.
+ */
+const FINE_WINDOW = SCAN_WINDOWS.find((window) => window.fine);
+
+const pointKind = (code, scope) => {
+  let raw;
+  try {
+    raw = code.evaluate({ ...scope });
+  } catch {
+    return 'undefined';
+  }
+  const value = typeof raw === 'number' ? raw : Number(raw);
+  if (Number.isNaN(value)) return 'undefined';
+  return Number.isFinite(value) ? 'finite' : 'infinite';
+};
+
+const originalHasHole = (original, variable) => {
+  const codes = (original?.branches || []).flatMap((branch) => (branch?.expressions || []).map((expression) => compiled(parseNode(expression))));
+  if (!codes.length || codes.some((code) => !code)) return false;
+  const { range, steps } = FINE_WINDOW;
+  return codes.some((code) => {
+    const kinds = [];
+    for (let index = 0; index <= steps; index += 1) {
+      kinds.push(pointKind(code, { [variable]: -range + (2 * range * index) / steps }));
+    }
+    return kinds.some((kind, index) => kind === 'undefined' || (
+      kind === 'infinite' && kinds[index - 1] === 'finite' && kinds[index + 1] === 'finite'
+    ));
+  });
+};
+
 /**
  * Does the final relation state have exactly the original relation's solution
  * set? `summary` is relationSolutionSummary(final).
@@ -813,6 +852,9 @@ export const relationMatchesOriginal = ({ original, final, summary } = {}) => {
     const constant = constantDifferenceOf(original, variable);
     if (constant) return summary.special === 'allReals' ? constantRelationHolds(constant) : !constantRelationHolds(constant);
   }
+
+  // Defined everywhere, or not every real number is a solution.
+  if (summary.kind === 'special' && summary.special === 'allReals' && originalHasHole(original, variable)) return false;
 
   if (summary.kind === 'special' && summary.special === 'allReals' && !hasAbsolute) {
     const identity = polynomialIdentity(original, variable);
