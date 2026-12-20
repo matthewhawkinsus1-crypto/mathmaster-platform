@@ -1,3 +1,3 @@
 [
-{"key":"97a40ee057522795","at":"+1,301 (added)","box":"b","what":"the goals' rule, GOAL_WRITES_UNLOCKED now on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read); the merge's goalsAtMerge uses only its collection names and status words"}
+{"key":"7a8e59c1aeb4d6c3","at":"+1,301 (added)","box":"b","what":"the goals' rule, GOAL_WRITES_UNLOCKED now on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read); the merge's goalsAtMerge uses only its collection names and status words"}
 ]
