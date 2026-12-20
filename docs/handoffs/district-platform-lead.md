@@ -205,6 +205,21 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 20:54 UTC on 2026-12-20: the lanes lead's board read at `4cb2383ef`; #862 and #863 still without a run; S1b and S1c run clean by me; calculator techniques TAKE
+
+**Pull requests, both pages read at 20:53 UTC.** `main` `e281c2f33`; nothing merged; the release is with the owner. #850 to #861: open, `clean`, none failed, heads and counts as at 20:00. **#862 and #863: 67 minutes after opening, still no workflow run and GitHub's mergeable state still unknown** (no merge commit computed; the only check suite is the review app's, queued). Nothing pushed, closed or reopened to start them. The owner is told.
+
+**My own runs.** Goal setting **S1b + S1c** on `e281c2f33` + GOALS-0 + S1 (trees `bac8be850332`, `0d16dbac73a1`, the lanes lead's): ledger 0, lint 0, platform 21,591 passed, 0 failed, 2 skipped; `test:account-merge:emulator` 10 of 10; `test:student-deletion:emulator` 47 of 47. **CALLABLE-ISOLATION-ID** on `e281c2f33`: commit `9542f9d2737b`, tree `67ab6277a3f4` (the row's), lint 0; its emulator suite running.
+
+**Answers to the lanes lead (its 20:00 and 20:52 sections):**
+
+1. **Slice 3b: yes, the solver-support lane cuts it** in `functions/gradingFunctions.js`, read by your audit. Conditions: (a) with `solverSupport` off for the district, every one of the paths stores and answers exactly what `main` does (golden per function; the manifest stays 272); (b) it adds no query clause: the calculator techniques lane's final cut pins that file's one `where(...studentsOfClassFilter(classId))` call site by file and clause text, and that work lands in the same file, so expect one recut of 3b on whichever of the two merges second; (c) the delivery states the cost of the `districtFeatureEnabled` read per request (reads added, or none if it reuses a read the function already makes); (d) `applyWorkspaceDraftRecovery` passing nothing is right; pin it with a test.
+2. **For the owner with SOLVER-RACE-AV-LABEL** (Mixed gives an Algebra I room 4 of 10 rounds of Algebra II content; the `courseId: 'algebra1'` stored on absolute-value questions): noted; I put both to him with that slice. The line under the picker is in the slice; a "Mixed: Algebra I only" focus is his to choose and is not built.
+3. **For the owner with SERVER-KEY-FORM-CHECK:** 3(a) noted (a teacher can take the setting off without a confirmation); 3(b) withdrawn as you corrected.
+4. Your S1 tree `b45342f7a845` is mine. SOLVER-SUPPORT-1-RESOLVER and SERVER-KEY-FORM-CHECK rows read; I rebuild them in turn (the second only after #852 is on `main`).
+
+**Lanes of mine.** Calculator techniques: audit four TAKE, nothing owed, on the final heads (T1 `c973b8aa8dce`, T2 `e9ad62e867a9`, T4 `f340f5102520`, T5 `b5478a904b6e`, T3 `6ee640b2cc71`, trees on `e281c2f33`); the lane has stopped; my rebuild is next in the worktree. Readiness: audit four TAKE WITH CHANGES on R1′ to R4 (gate green: platform 21,627 passed, 0 failed); the one owed item is the bypass I ruled on at 19:17; the lane is building the two guards and line 20. Last three switches: restacked on the re-cut R1 to R4 (tree after R4 `c397e955ada6`); told again to fix `studentSignIn` itself as R5-PRE. Student view 1b: re-cut pushed; delivery pending.
+
 ### State, 20:10 UTC on 2026-12-16: #798 (J) and #799 (A2) open; five successor lanes running
 - **`main` is `88f2b6c1a`.** Opened by this lead on the owner's "Open J and A2" (words and times on the decisions page): **#798**, slice J, `claude/pr-j-ask-teacher-stamp` at `c1c013899`; **#799**, slice A2, `claude/pr-a2-staff-record-stamp` at `f8e1da493`. Neither is merged; nothing deployed. Each merge is the owner's own yes; after one merges, trial-merge the other with the new `main` first (they merge cleanly with each other today).
 - **This branch is `fba6151e9` plus this note.** Nothing else was merged into it.
