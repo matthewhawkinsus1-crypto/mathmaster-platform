@@ -1265,7 +1265,10 @@ const squareBase = (expression) => {
   try {
     const node = parse(String(expression));
     if (node?.isOperatorNode && node.fn === 'pow' && node.args?.length === 2) {
-      if (constantNodeValue(node.args[1]) === 2) {
+      // The exponent is the number 2, inside any brackets: LaTeX b^{2} arrives
+      // as b ^ (2), the same square as b ^ 2 (isPolynomialNode and
+      // factoredProductOf read their exponents the same way).
+      if (constantNodeValue(plainNode(node.args[1])) === 2) {
         return node.args[0].toString({ parenthesis: 'keep', implicit: 'hide' });
       }
     }
