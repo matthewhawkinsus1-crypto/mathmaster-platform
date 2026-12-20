@@ -7,6 +7,24 @@ Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/
 | --- | --- | --- | --- | --- | --- | --- |
 | GOALS-0, recut (the integrator's territory, a proposal) | `GOALS-0.patch` | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `dea3c2d986c61901378ff18d0820542239ca0b5b` | `8f22b7d201bd2df4be319279179824d0cbc2b1939261a1bded34038a3d22bebd` | ready for the integrator |
 | GOALS-0, first cut (replaced by the recut) | (the patch above replaces it) | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `1848b4447eabe36cf8facfb539900b1853f14ac6` | `ecf13f9d8c647905610206202d548ac991c7bde4` | `ff3c4ace4a644de86c6df0542111b5ef5e771c276d5867ad9015b96dab2b4f8a` | superseded |
+| S1 (records and the student's three functions), on GOALS-0 | `S1.patch` | `main` 48dc73cc + GOALS-0 = commit `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `24433bcb8d5861f2138b7dbdb5c2c92c341cd24b` | `ff5c71c46209a32e1357ae604ec32ed520cf1afb` | `a79895f221171bb4ede5fb089d6a4d15ce9ae0ffb1b88dabf92d122977022518` | ready for the integrator (after GOALS-0) |
+
+## S1, on `24433bcb` (cut on GOALS-0 at `afde32c4`)
+
+New functions: `suggestMyGoals`, `setMyGoal`, `getMyGoal` (`functions/mathPathFunctions.js`), behind `studentGoals` (off) and the
+known-district check. `node scripts/functions-manifest.mjs --compare origin/main`: 272 → 275, exactly these three added, none changed.
+
+- `npm run test:platform`: 21,580 tests, 21,577 passed, 0 failed, 3 skipped (existing).
+- `npm run test:challenge-finish` (holds the new `tests/integration/studentGoals.test.mjs`): 671 of 671.
+- `npm run test:student-deletion:emulator` 46 of 46 (the goal collections seeded and deleted);
+  `npm run test:callable-isolation:emulator` 5 of 5 (the table regenerated: 3 lines added);
+  `npm run test:student-purge:emulator` 29 of 29.
+- `npm run lint` 0; `npm run ledger:switches`: 12 hunks, none unexplained.
+- The browser build: every built file identical to GOALS-0's, content-hash names included (no file under `src/` changes).
+
+Mutations, each red then restored: `studentGoalWords` off the deletion list (deletion suite: 24 red); the verdict reading past the
+goal's end; typed words allowed regardless of the district; the known-district check removed; the switch check removed (4 red);
+settling a goal keeping its words (2 red); a second running goal allowed; the evidence read unbounded; the goal written unstamped.
 
 ## GOALS-0 recut, on `afde32c4` (`main` 48dc73cc merged in, never rebased)
 
