@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:46 UTC on 2026-12-20: #862 and #863 opened (Q83, Q84); calculator techniques back with audit four
+
+- **#862** opened on the owner's yes to Q83: "Create from my lesson" slice 1, switched off; `claude/pr-lesson-import-slice-1`, head `8cc0d52d2ec3`, tree `811cd3949b99` (the audited tree; five commits by `git am --3way` on `e281c2f33`).
+- **#863** opened on his yes to Q84: the ledger records of #848 and #849; `claude/pr-ledger-848-849`, head `7691d9d81dda`, tree `0c55b5ed08cd`.
+- Both are mine to look after (subscribed). Their merges are **Q85**, after the release.
+- **The owner's words on merges:** "I approve the merges in the order you see fit." No merge is made on them now: the release (Q12) comes first and each merge is asked by number. My order stays: release, then Q61, Q73, Q80, Q85.
+- **Calculator techniques:** the lane reports both audit changes taken in T5 (the exact call-site list with the probes as tests; K6 to K8), T5 21,653 and T3 21,663 passed, 0 failed; head `5f062fcc039c`, final tree `6ee640b2c` on `e281c2f33`; with audit four by delta. I rebuild after the verdict.
+
 ### State, 19:39 UTC on 2026-12-20: Q82 answered; goal setting S1 run clean by me; Q83 and Q84 asked again by number
 
 - **Q82 answered by the owner** ("I accept your recommendations on open questions"): the absolute-value focuses in Solver Race are labelled Algebra II and stay available; no new absolute-value equations go into Algebra I levels. **Lanes lead:** this is your go-ahead to build that into the next Solver Race slice, as a patch, not opened.
