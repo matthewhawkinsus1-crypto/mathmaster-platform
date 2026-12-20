@@ -95,6 +95,7 @@ const {
   resolveJoinCodeMembership,
   runTestCyclePreflight,
   serializableDate,
+  studentDeletionMark,
   studentIdentity,
   studentOmittedFor,
   studentRequiredIndices,
@@ -947,136 +948,163 @@ exports.linkClassroomRosterBatch = onCall(withCallerDistrict("linkClassroomRoste
   if (!classSnap.exists) throw new HttpsError("not-found", "The mapped MathMaster class no longer exists.");
   const classRecord = classSnap.data();
 
-  const prepared = [];
-  for (const item of links) {
-    const studentId = String(item?.studentId || "").trim();
-    const googleUserId = String(item?.googleUserId || "").trim();
-    if (!studentId || !googleUserId) continue;
-    // eslint-disable-next-line no-await-in-loop
-    const studentSnap = await db.doc(`grades/${studentId}`).get();
-    if (!studentSnap.exists) {
-      throw new HttpsError("not-found", `MathMaster student ${studentId} does not exist.`);
-    }
-    if (!studentBelongsToMappedClass(studentSnap.data(), classRecord, cleanClassId)) {
-      throw new HttpsError(
-        "failed-precondition",
-        `MathMaster student ${studentId} is not enrolled in the mapped class.`
-      );
-    }
-    prepared.push({
-      studentId,
-      googleUserId,
-      // Raw Classroom values; classroomGoogleIdentityFields decides what is
-      // a real name/email before anything is written.
-      email: item.email,
-      name: item.name,
-      previousGoogleUserId: studentSnap.data()?.googleUserId || null,
-    });
-  }
-
-  // One Google student can own only one MathMaster ID inside one Classroom
-  // course. Read the teacher's existing links once so a teacher correction can
-  // atomically replace a mistaken link instead of creating two grade-passback
-  // routes for the same child.
-  const existingSnapshot = await db
-    .collection("classroomRosterLinks")
-    .where("teacherUid", "==", teacherUid)
-    .limit(1000)
-    .get();
-  const existingLinks = existingSnapshot.docs.map((doc) => ({
-    ref: doc.ref,
-    id: doc.id,
-    ...(doc.data() || {}),
-  }));
-
-  const linksBeingReplaced = new Map();
-  prepared.forEach((item) => {
-    existingLinks
-      .filter((entry) => (
-        String(entry.courseId || "") === cleanCourseId
-        && String(entry.googleUserId || "") === item.googleUserId
-        && String(entry.studentId || "") !== item.studentId
-      ))
-      .forEach((entry) => linksBeingReplaced.set(entry.id, entry));
-  });
-
-  const batch = db.batch();
-  const targetRosterLinkIds = new Set(
-    prepared.map((item) => rosterLinkDocumentId(cleanCourseId, item.studentId))
-  );
-  for (const replaced of linksBeingReplaced.values()) {
-    // If this same document is also one of the new targets (for example two
-    // links being corrected/swapped in one teacher action), the later set()
-    // replaces it. Avoid a delete+set pair on one document in the same batch.
-    if (!targetRosterLinkIds.has(replaced.id)) batch.delete(replaced.ref);
-  }
-
-  // Remove the course from any old MathMaster owner. If that old ID has no
-  // other Classroom link after this replacement, also clear the copied Google
-  // identity so the wrong student's name can never remain on the account.
-  const oldStudentIds = [...new Set(
-    [...linksBeingReplaced.values()].map((entry) => String(entry.studentId || "")).filter(Boolean)
-  )];
-  const targetStudentIds = new Set(prepared.map((item) => item.studentId));
+  // ONE TRANSACTION, READS FIRST. A student permanently deleted while this
+  // runs must stay deleted: the deletion's first write marks the roster row
+  // (shared/studentDeletionMark.mjs) and its last deletes it, and every
+  // grades/{id} write below is a set-with-merge, which would create a missing
+  // row. Reading each row in the transaction serializes it against the mark:
+  // a row that is gone or marked is never written. A target that is gone is
+  // refused as before; an old owner that is gone is skipped and reported.
+  const { rosterRowAcceptsEffects } = await studentDeletionMark();
   const stamp = await districtStampFor(request.auth);
-  for (const oldStudentId of oldStudentIds) {
+  const identity = await studentIdentity();
+  const outcome = await db.runTransaction(async (transaction) => {
+    const prepared = [];
+    // Every target row in ONE read, so the rows are held for one round trip,
+    // not one per link (up to 200); checked below in the links' order.
+    const requested = links
+      .map((item) => ({ item, studentId: String(item?.studentId || "").trim(), googleUserId: String(item?.googleUserId || "").trim() }))
+      .filter(({ studentId, googleUserId }) => studentId && googleUserId);
+    const targetIds = [...new Set(requested.map(({ studentId }) => studentId))];
+    const targetRows = targetIds.length
+      ? await transaction.getAll(...targetIds.map((studentId) => db.doc(`grades/${studentId}`)))
+      : [];
+    const targetRowById = new Map(targetIds.map((studentId, index) => [studentId, targetRows[index]]));
+    for (const { item, studentId, googleUserId } of requested) {
+      const studentSnap = targetRowById.get(studentId);
+      if (!rosterRowAcceptsEffects(studentSnap)) {
+        throw new HttpsError("not-found", `MathMaster student ${studentId} does not exist.`);
+      }
+      if (!studentBelongsToMappedClass(studentSnap.data(), classRecord, cleanClassId)) {
+        throw new HttpsError(
+          "failed-precondition",
+          `MathMaster student ${studentId} is not enrolled in the mapped class.`
+        );
+      }
+      prepared.push({
+        studentId,
+        googleUserId,
+        // Raw Classroom values; classroomGoogleIdentityFields decides what is
+        // a real name/email before anything is written.
+        email: item.email,
+        name: item.name,
+        previousGoogleUserId: studentSnap.data()?.googleUserId || null,
+      });
+    }
+
+    // One Google student can own only one MathMaster ID inside one Classroom
+    // course. Read the teacher's existing links once so a teacher correction can
+    // atomically replace a mistaken link instead of creating two grade-passback
+    // routes for the same child.
+    const existingSnapshot = await transaction.get(db
+      .collection("classroomRosterLinks")
+      .where("teacherUid", "==", teacherUid)
+      .limit(1000));
+    const existingLinks = existingSnapshot.docs.map((doc) => ({
+      ref: doc.ref,
+      id: doc.id,
+      ...(doc.data() || {}),
+    }));
+
+    const linksBeingReplaced = new Map();
+    prepared.forEach((item) => {
+      existingLinks
+        .filter((entry) => (
+          String(entry.courseId || "") === cleanCourseId
+          && String(entry.googleUserId || "") === item.googleUserId
+          && String(entry.studentId || "") !== item.studentId
+        ))
+        .forEach((entry) => linksBeingReplaced.set(entry.id, entry));
+    });
+
+    // Remove the course from any old MathMaster owner. If that old ID has no
+    // other Classroom link after this replacement, also clear the copied Google
+    // identity so the wrong student's name can never remain on the account.
+    const oldStudentIds = [...new Set(
+      [...linksBeingReplaced.values()].map((entry) => String(entry.studentId || "")).filter(Boolean)
+    )];
+    const targetStudentIds = new Set(prepared.map((item) => item.studentId));
     // A student who is also a target in this same batch remains linked to the
     // course; the target write below will replace the copied Google identity.
-    if (targetStudentIds.has(oldStudentId)) continue;
-    const hasRemainingLink = existingLinks.some((entry) => (
-      String(entry.studentId || "") === oldStudentId
-      && !linksBeingReplaced.has(entry.id)
-    ));
-    batch.set(
-      db.doc(`grades/${oldStudentId}`),
-      stamp("grades", {
-        classroomCourseIds: FieldValue.arrayRemove(cleanCourseId),
-        ...(hasRemainingLink ? {} : {
-          googleUserId: FieldValue.delete(),
-          googleEmail: FieldValue.delete(),
-          googleName: FieldValue.delete(),
-        }),
-      }),
-      { merge: true }
-    );
-  }
+    const oldOwners = oldStudentIds.filter((oldStudentId) => !targetStudentIds.has(oldStudentId));
+    const oldRows = oldOwners.length
+      ? await transaction.getAll(...oldOwners.map((oldStudentId) => db.doc(`grades/${oldStudentId}`)))
+      : [];
+    // Guarded twice: by this read of the row, and by the query above, which read the stored link the
+    // deletion deletes (so the deletion waits for this commit or re-runs it). Either alone keeps it closed.
+    const skippedStudentIds = oldOwners.filter((oldStudentId, index) => !rosterRowAcceptsEffects(oldRows[index]));
 
-  const identity = await studentIdentity();
-  const existingLinkById = new Map(existingLinks.map((entry) => [entry.id, entry]));
-  for (const item of prepared) {
-    const rosterLinkId = rosterLinkDocumentId(cleanCourseId, item.studentId);
-    // Only a real name/email is copied; a blank one never erases what is on
-    // file (googleName is the only name some legacy students have).
-    batch.set(
-      db.doc(`classroomRosterLinks/${rosterLinkId}`),
-      stamp("classroomRosterLinks", {
-        rosterLinkId,
-        teacherUid,
-        classId: cleanClassId,
-        courseId: cleanCourseId,
-        studentId: item.studentId,
-        googleUserId: item.googleUserId,
-        ...classroomGoogleIdentityFields(
-          identity,
-          { ...item, previousGoogleUserId: existingLinkById.get(rosterLinkId)?.googleUserId || null },
-          { nameField: "name", emailField: "email" },
-        ),
-        updatedAt: FieldValue.serverTimestamp(),
-      }),
-      { merge: true }
+    const targetRosterLinkIds = new Set(
+      prepared.map((item) => rosterLinkDocumentId(cleanCourseId, item.studentId))
     );
-    batch.set(
-      db.doc(`grades/${item.studentId}`),
-      stamp("grades", {
-        googleUserId: item.googleUserId,
-        ...classroomGoogleIdentityFields(identity, item, { nameField: "googleName", emailField: "googleEmail" }),
-        classroomCourseIds: FieldValue.arrayUnion(cleanCourseId),
-      }),
-      { merge: true }
-    );
-  }
-  if (prepared.length || linksBeingReplaced.size) await batch.commit();
-  return { linked: prepared.length, replaced: linksBeingReplaced.size };
+    for (const replaced of linksBeingReplaced.values()) {
+      // If this same document is also one of the new targets (for example two
+      // links being corrected/swapped in one teacher action), the later set()
+      // replaces it. Avoid a delete+set pair on one document in the same batch.
+      if (!targetRosterLinkIds.has(replaced.id)) transaction.delete(replaced.ref);
+    }
+
+    for (const oldStudentId of oldOwners) {
+      if (skippedStudentIds.includes(oldStudentId)) continue;
+      const hasRemainingLink = existingLinks.some((entry) => (
+        String(entry.studentId || "") === oldStudentId
+        && !linksBeingReplaced.has(entry.id)
+      ));
+      transaction.set(
+        db.doc(`grades/${oldStudentId}`),
+        stamp("grades", {
+          classroomCourseIds: FieldValue.arrayRemove(cleanCourseId),
+          ...(hasRemainingLink ? {} : {
+            googleUserId: FieldValue.delete(),
+            googleEmail: FieldValue.delete(),
+            googleName: FieldValue.delete(),
+          }),
+        }),
+        { merge: true }
+      );
+    }
+
+    const existingLinkById = new Map(existingLinks.map((entry) => [entry.id, entry]));
+    for (const item of prepared) {
+      const rosterLinkId = rosterLinkDocumentId(cleanCourseId, item.studentId);
+      // Only a real name/email is copied; a blank one never erases what is on
+      // file (googleName is the only name some legacy students have).
+      transaction.set(
+        db.doc(`classroomRosterLinks/${rosterLinkId}`),
+        stamp("classroomRosterLinks", {
+          rosterLinkId,
+          teacherUid,
+          classId: cleanClassId,
+          courseId: cleanCourseId,
+          studentId: item.studentId,
+          googleUserId: item.googleUserId,
+          ...classroomGoogleIdentityFields(
+            identity,
+            { ...item, previousGoogleUserId: existingLinkById.get(rosterLinkId)?.googleUserId || null },
+            { nameField: "name", emailField: "email" },
+          ),
+          updatedAt: FieldValue.serverTimestamp(),
+        }),
+        { merge: true }
+      );
+      transaction.set(
+        db.doc(`grades/${item.studentId}`),
+        stamp("grades", {
+          googleUserId: item.googleUserId,
+          ...classroomGoogleIdentityFields(identity, item, { nameField: "googleName", emailField: "googleEmail" }),
+          classroomCourseIds: FieldValue.arrayUnion(cleanCourseId),
+        }),
+        { merge: true }
+      );
+    }
+    return {
+      linked: prepared.length,
+      replaced: linksBeingReplaced.size,
+      // Old owners with no roster record (permanently deleted): nothing written for them.
+      ...(skippedStudentIds.length ? { skippedStudentIds } : {}),
+    };
+  });
+  return outcome;
 }));
 
 exports.ensureClassroomTopics = onCall(
