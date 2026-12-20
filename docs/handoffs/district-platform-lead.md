@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 12:28 UTC on 2026-12-20: the hybrid is written into `two-leads.md` on the owner's yes
+
+- The owner: "Yes write the hybrid into two-leads and draft the prompt". `docs/handoffs/two-leads.md` has a new first section, "The hand-over of 20 December 2026". **One integrator (this session). The previous integrator becomes the lanes lead:** it leads the lanes on its account, looks after #850 to #857 until merged (re-runs, review fixes on those eight branches only), and delivers the rest as "ready" rows on `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`. It never merges, opens, pushes here or writes the three pages.
+- **So the one re-run on #854 and #857 is the lanes lead's to give, not mine,** once it has read this; until its board exists I do not re-run them either, so that a job is not re-run twice. I carry on reading all eight by hand.
+- The prompt for the other session is given to the owner to paste. Until its board appears on `claude/lanes-lead`, nothing has changed on its side as far as I can see.
+
 ### State, 12:15 UTC on 2026-12-20: the eight pull requests read by hand; the known chance failure is red on #854 and #857
 
 **Nothing was merged, opened, re-run, deployed or written to production.** `main` is `e281c2f33`; this branch had no push from anyone else since `74d387a97`.

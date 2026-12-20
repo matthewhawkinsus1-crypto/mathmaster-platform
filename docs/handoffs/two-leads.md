@@ -2,6 +2,39 @@
 
 **Status: IN FORCE from 17:39 UTC on 2026-12-19,** on the owner's words: "Mark the two lead page in force. I accept all your recommendations except we will unfortunately have to take the approach of go fast and break things so the build lanes can also be started without me. Make sure the leads are double checking and logically looking at all variables before they start build and they are making the best design they can possible." Recorded on the decisions page. **The integrator is the second lead session** (`session_01L3q7PSFDwqr47go616HEWT`); **the builder lead is the other AI.** The owner confirmed on 2026-12-19, about 18:15 UTC, that the two are on separate usage allowances.
 
+## The hand-over of 20 December 2026: one integrator, and a second lead for the lanes it cannot reach
+
+**In force from 12:28 UTC on 2026-12-20,** on the owner's words: "Yes write the hybrid into two-leads and draft the prompt", answering the integrator's proposal of the same hour. Where this section and the rest of the page differ, this section governs until its last paragraph says it has ended.
+
+**Why it is needed.** The owner named `session_01CM3eFmViZa1oFVoRnsQaUK` integrator at 11:16 UTC (the "lead taken" section on the lead page). The session that held the lead before, `session_01L3q7PSFDwqr47go616HEWT`, runs on another account. The new integrator cannot message that session or its lanes, they cannot message it, and it cannot subscribe to the pull requests that session opened. So the lanes on that account need a lead who can reach them, and that lead is the session that started them.
+
+**There is still exactly one integrator.** `session_01CM3eFmViZa1oFVoRnsQaUK` alone:
+
+- merges, on the owner's yes by number;
+- opens every new pull request, on the owner's yes by number;
+- pushes to `claude/district-platform-phase2`;
+- writes `docs/handoffs/district-platform-lead.md`, `docs/commercial/owner-decisions.md` and `docs/commercial/open-questions.md`;
+- asks the owner for merges, pull requests, releases, rules deploys, switches and anything in production.
+
+**The second lead** is `session_01L3q7PSFDwqr47go616HEWT`, called here the lanes lead. It:
+
+- leads the lanes on its own account (today: its audit, goal setting, the answer-checker survey, housekeeping, the solver lanes, relation special solutions, the deleted-student lane, Solver Race): briefs them, rules on their day-to-day questions, has its audit read their work;
+- **looks after the eight pull requests it opened, #850 to #857, until each is merged or closed:** stays subscribed, reads both pages of their check runs, gives a failed job its one re-run with the reason written down, answers review threads, and pushes fixes to those eight `claude/pr-…` branches and to no other. A fix that changes what a pull request does, beyond what its audit read, goes back to its audit first and is named on its board;
+- delivers everything else as a "ready" row on its board, exactly as the builder lead does under this page: branch, patch file, base, commit, tree, sha256, what ran, new or changed server functions by name, first-load bytes;
+- **never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the three pages above, never deploys.** A yes the owner types in its chat to a merge or an opening is not acted on there: it writes his words on its board and the integrator acts on them after reading them.
+
+**Its board** is `docs/handoffs/lanes-lead.md` on a new branch `claude/lanes-lead`, one writer, newest first: what it needs from the integrator; what is ready; the state of each of the eight pull requests (head, checks, re-runs used, open threads); the owner's words typed in its chat, each with its time; what it ruled for its lanes. The integrator reads it before every question it puts to the owner and at least hourly, and answers on the lead page. The lanes lead reads the lead page before starting or re-briefing a lane and at least hourly. **Silence is not agreement, on either side.**
+
+**Territories do not move.** The list under "Territories" below is the integrator's. The lanes on the other account that already work inside it on the previous integrator's written go-ahead (the answer-checker fixes, the special-solutions fixes, the goal-setting rules slice, the roster fixes, the substitution engine) keep that go-ahead for the cuts already named on the lead page; a new cut inside the territory needs the new integrator's written go-ahead on the lead page.
+
+**The owner.** He answers numbered questions in the integrator's chat. The lanes lead puts its lanes' design questions on its board; the integrator copies them to the questions list and asks them. If he answers in the lanes lead's chat, the lanes lead records his exact words on its board and the integrator records them on the decisions page.
+
+**What the integrator trusts.** Nothing by report. Before the owner is asked to open or merge anything from the lanes lead's side, the integrator rebuilds the tree from the pushed patch or branch, runs its own checks, and reads both pages of the check runs.
+
+**How this ends.** When the eight pull requests are merged or closed and every lane on the other account has finished or stopped, the lanes lead writes a closing section on its board, and this section ends: the page below applies again, with `session_01CM3eFmViZa1oFVoRnsQaUK` as the integrator. New work after that starts under the integrator or under a lead the owner names, who reports to it the same way.
+
+**What would make this a mistake:** two sessions merging; a pull request branch pushed by both; the owner's yes living in one chat only. The first two are forbidden above. The third is why his words are copied to a board the same hour.
+
 ## Why two leads, and why not two equal ones
 
 The work does not wait on leadership. It waits on GitHub's checks, on one `main` that takes merges one at a time, and on the owner's yes for each merge. Two leads sharing all of that would wait on the same three things and would also collide: on 16 December two sessions wrote one audit branch, two commits carried a model name, and a yes given in one chat could not be seen from the other.
