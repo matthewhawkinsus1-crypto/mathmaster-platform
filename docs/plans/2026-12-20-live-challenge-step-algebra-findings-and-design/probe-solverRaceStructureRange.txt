@@ -1,0 +1,52 @@
+┌─────────┬─────────────────────────────────────────────┬──────────────┬──────────────┬──────────────────────────┐
+│ (index) │ structure                                   │ band         │ distinctEver │ example                  │
+├─────────┼─────────────────────────────────────────────┼──────────────┼──────────────┼──────────────────────────┤
+│ 0       │ 'linearEquation_add'                        │ 'foundation' │ 242          │ 'x+11 = 5'               │
+│ 1       │ 'linearEquation_subtract'                   │ 'foundation' │ 242          │ 'x-11 = -17'             │
+│ 2       │ 'linearEquation_multiply'                   │ 'foundation' │ 176          │ '2*x = -12'              │
+│ 3       │ 'linearEquation_divide'                     │ 'foundation' │ 176          │ 'x/2 = -6/2'             │
+│ 4       │ 'linearEquation_two_step'                   │ 'developing' │ 2771         │ '6*x-4 = -40'            │
+│ 5       │ 'linearEquation_negative_coefficient'       │ 'developing' │ 2771         │ '-6*x-4 = 32'            │
+│ 6       │ 'linearEquation_both_sides'                 │ 'developing' │ 9784         │ '5*x-7 = 1*x-31'         │
+│ 7       │ 'linearEquation_signed_both_sides'          │ 'advanced'   │ 10894        │ '-6*x-7 = 3*x+47'        │
+│ 8       │ 'linearEquation_distribution'               │ 'advanced'   │ 12900        │ '2*(x+4)-9 = -13'        │
+│ 9       │ 'linearEquation_negative_distribution'      │ 'advanced'   │ 12900        │ '-2*(x+4)-9 = -5'        │
+│ 10      │ 'linearEquation_fraction'                   │ 'advanced'   │ 13155        │ '(x+2)/4-6 = -4/4-6'     │
+│ 11      │ 'linearEquation_multi_operation'            │ 'challenge'  │ 19132        │ '2*(3*x+1)+1 = 2*x-21'   │
+│ 12      │ 'linearEquation_distributed_both_sides'     │ 'challenge'  │ 19433        │ '3*(x-2)-2 = 1*(x+3)-23' │
+│ 13      │ 'linearEquation_fraction_both_sides'        │ 'challenge'  │ 3551         │ '(x-7)/2 = (x-20)/4'     │
+│ 14      │ 'literalEquation_subtract_a'                │ 'foundation' │ 3            │ 'q = n + k'              │
+│ 15      │ 'literalEquation_add_a'                     │ 'foundation' │ 3            │ 'q = n - k'              │
+│ 16      │ 'literalEquation_divide_a'                  │ 'foundation' │ 3            │ 'q = k*n'                │
+│ 17      │ 'literalEquation_multiply_a'                │ 'foundation' │ 3            │ 'q = n/k'                │
+│ 18      │ 'literalEquation_two_step'                  │ 'developing' │ 3            │ 'q = k*n + d'            │
+│ 19      │ 'literalEquation_grouped'                   │ 'developing' │ 3            │ 'q = k*(n+d)'            │
+│ 20      │ 'literalEquation_invisible_negative'        │ 'advanced'   │ 3            │ 'q = d-n'                │
+│ 21      │ 'literalEquation_negative_multi'            │ 'advanced'   │ 3            │ 'q = d-k*n'              │
+│ 22      │ 'literalEquation_perimeter'                 │ 'advanced'   │ 3            │ 'T = 2*r+2*s'            │
+│ 23      │ 'literalEquation_fraction_group'            │ 'challenge'  │ 3            │ 'q = (k*n-d)/m'          │
+│ 24      │ 'linearInequality_one_add'                  │ 'foundation' │ 792          │ 'x+9 < 3'                │
+│ 25      │ 'linearInequality_one_subtract'             │ 'foundation' │ 792          │ 'x-9 < -15'              │
+│ 26      │ 'linearInequality_positive_coefficient'     │ 'foundation' │ 528          │ '6*x < -36'              │
+│ 27      │ 'linearInequality_two_step'                 │ 'developing' │ 7657         │ '6*x-4 < -40'            │
+│ 28      │ 'linearInequality_negative_flip'            │ 'developing' │ 8330         │ '-6*x-4 < 32'            │
+│ 29      │ 'linearInequality_both_sides'               │ 'advanced'   │ 15233        │ '5*x-8 < 3*x-20'         │
+│ 30      │ 'linearInequality_compound'                 │ 'advanced'   │ 9576         │ '-47 < 4*x+1 <= -7'      │
+│ 31      │ 'linearInequality_fraction_negative'        │ 'challenge'  │ 1540         │ '(-38-x)/4 >= -8'        │
+│ 32      │ 'absoluteValueEquation_basic'               │ 'foundation' │ 8            │ '|x| = 2'                │
+│ 33      │ 'absoluteValueEquation_translated'          │ 'foundation' │ 144          │ '|x+8| = 6'              │
+│ 34      │ 'absoluteValueEquation_inside_coefficient'  │ 'developing' │ 576          │ '|4*x+32| = 24'          │
+│ 35      │ 'absoluteValueEquation_outside_coefficient' │ 'developing' │ 576          │ '5*|x+8| = 30'           │
+│ 36      │ 'absoluteValueEquation_isolate_first'       │ 'developing' │ 6529         │ '5*|x+8|-5 = 25'         │
+│ 37      │ 'absoluteValueEquation_negative_inside'     │ 'advanced'   │ 576          │ '|-32-4*x| = 24'         │
+│ 38      │ 'absoluteValueEquation_fraction'            │ 'advanced'   │ 576          │ '|(x+8)/4| = 6/4'        │
+│ 39      │ 'absoluteValueEquation_no_solution'         │ 'challenge'  │ 2879         │ '4*|x+8|+3 = -7'         │
+│ 40      │ 'absoluteValueInequality_and_open'          │ 'foundation' │ 8            │ '|x| < 2'                │
+│ 41      │ 'absoluteValueInequality_and_closed'        │ 'foundation' │ 144          │ '|x+8| <= 6'             │
+│ 42      │ 'absoluteValueInequality_or_open'           │ 'developing' │ 144          │ '|x+8| > 6'              │
+│ 43      │ 'absoluteValueInequality_or_closed'         │ 'developing' │ 576          │ '|4*x+32| >= 24'         │
+│ 44      │ 'absoluteValueInequality_isolate_and'       │ 'developing' │ 6529         │ '5*|x+8|-5 < 25'         │
+│ 45      │ 'absoluteValueInequality_isolate_or'        │ 'advanced'   │ 6529         │ '5*|x+8|-5 >= 25'        │
+│ 46      │ 'absoluteValueInequality_all_real'          │ 'advanced'   │ 144          │ '|x+8| >= -8'            │
+│ 47      │ 'absoluteValueInequality_none'              │ 'challenge'  │ 576          │ '|4*x+32| < -8'          │
+└─────────┴─────────────────────────────────────────────┴──────────────┴──────────────┴──────────────────────────┘

@@ -1,0 +1,30 @@
+┌─────────┬───────────────────────────────────────┬──────────────────┬──────────────────────────────────────────────────┬─────────────────────────────────────┬──────────────┬───────────────┬───────────────┬────────────────────┐
+│ (index) │ structure                             │ equation         │ road                                             │ sent                                │ screenSolved │ screenCorrect │ serverCorrect │ score              │
+├─────────┼───────────────────────────────────────┼──────────────────┼──────────────────────────────────────────────────┼─────────────────────────────────────┼──────────────┼───────────────┼───────────────┼────────────────────┤
+│ 0       │ 'linearEquation_two_step'             │ '3*x+5 = 20'     │ 'short road, simplified'                         │ ' x = 5'                            │ true         │ true          │ true          │ 1                  │
+│ 1       │ 'linearEquation_two_step'             │ '3*x+5 = 20'     │ 'subtract 5 then divide, arithmetic kept'        │ ' x = \\frac{20-5}{3}'              │ true         │ true          │ false         │ 0.5                │
+│ 2       │ 'linearEquation_two_step'             │ '3*x+5 = 20'     │ 'subtract, divide, quotient kept'                │ ' x = \\frac{15}{3}'                │ true         │ true          │ true          │ 1                  │
+│ 3       │ 'linearEquation_two_step'             │ '3*x+5 = 20'     │ 'divide first, then subtract 5/3 (longer road)'  │ ' x = \\frac{20}{3}-\\frac{5}{3}'   │ true         │ true          │ false         │ 0.5                │
+│ 4       │ 'linearEquation_two_step'             │ '3*x+5 = 20'     │ 'variable on the right'                          │ '5 =  x'                            │ true         │ true          │ true          │ 1                  │
+│ 5       │ 'linearEquation_negative_coefficient' │ '-2*x+3 = 13'    │ 'divide by -2 first'                             │ ' x = \\frac{13}{-2}-\\frac{3}{-2}' │ true         │ true          │ false         │ 0.5                │
+│ 6       │ 'linearEquation_negative_coefficient' │ '-2*x+3 = 13'    │ 'short road kept as quotient'                    │ ' x = \\frac{10}{-2}'               │ true         │ true          │ true          │ 1                  │
+│ 7       │ 'linearEquation_negative_coefficient' │ '-2*x+3 = 13'    │ 'subtract 3, divide, sign kept'                  │ ' x = -\\frac{10}{2}'               │ true         │ true          │ true          │ 1                  │
+│ 8       │ 'linearEquation_fraction'             │ '(x-3)/4+2 = 5'  │ 'multiply by 4 first'                            │ ' x = 20-8+3'                       │ true         │ true          │ true          │ 1                  │
+│ 9       │ 'linearEquation_fraction'             │ '(x-3)/4+2 = 5'  │ 'subtract 2, multiply 4, add 3 kept'             │ ' x = 4\\left(5-2\\right)+3'        │ true         │ true          │ false         │ 0.3333333333333333 │
+│ 10      │ 'linearEquation_both_sides'           │ '5*x-4 = 2*x+11' │ 'x terms to the right (longer, negative divide)' │ ' x = \\frac{-15}{-3}'              │ true         │ true          │ true          │ 1                  │
+│ 11      │ 'linearEquation_divide'               │ 'x/4 = 3'        │ 'multiply by 4 kept'                             │ ' x = 3\\left(4\\right)'            │ true         │ true          │ false         │ 0.9                │
+│ 12      │ 'linearEquation_divide'               │ 'x/4 = 3'        │ 'decimal'                                        │ ' x = 12'                           │ true         │ true          │ true          │ 1                  │
+│ 13      │ 'literalEquation_two_step'            │ 'y = a*x + b'    │ 'short road'                                     │ ' x = \\frac{ y-b}{ a}'             │ true         │ true          │ true          │ 1                  │
+│ 14      │ 'literalEquation_two_step'            │ 'y = a*x + b'    │ 'divide first'                                   │ ' x = \\frac{ y}{ a}-\\frac{b}{ a}' │ true         │ true          │ true          │ 1                  │
+│ 15      │ 'literalEquation_two_step'            │ 'y = a*x + b'    │ 'variable on the right'                          │ '\\frac{ y-b}{ a} =  x'             │ true         │ true          │ true          │ 1                  │
+│ 16      │ 'literalEquation_grouped'             │ 'y = a*(x+b)'    │ 'distribute first'                               │ ' x = \\frac{ y- ab}{ a}'           │ true         │ true          │ true          │ 1                  │
+│ 17      │ 'literalEquation_negative_multi'      │ 'y = b-a*x'      │ 'divide by -a'                                   │ ' x = \\frac{ y-b}{- a}'            │ true         │ true          │ true          │ 1                  │
+│ 18      │ 'literalEquation_perimeter'           │ 'P = 2*L+2*W'    │ 'divide by 2 first'                              │ 'W = \\frac{ P}{2}-L'               │ true         │ true          │ true          │ 1                  │
+└─────────┴───────────────────────────────────────┴──────────────────┴──────────────────────────────────────────────────┴─────────────────────────────────────┴──────────────┴───────────────┴───────────────┴────────────────────┘
+
+5 of 19 correct finished boards: the screen says correct (auto-submit sends) but the server marks WRONG.
+ - 3*x+5 = 20  [subtract 5 then divide, arithmetic kept]  sent " x = \frac{20-5}{3}"
+ - 3*x+5 = 20  [divide first, then subtract 5/3 (longer road)]  sent " x = \frac{20}{3}-\frac{5}{3}"
+ - -2*x+3 = 13  [divide by -2 first]  sent " x = \frac{13}{-2}-\frac{3}{-2}"
+ - (x-3)/4+2 = 5  [subtract 2, multiply 4, add 3 kept]  sent " x = 4\left(5-2\right)+3"
+ - x/4 = 3  [multiply by 4 kept]  sent " x = 3\left(4\right)"

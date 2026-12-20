@@ -1,0 +1,34 @@
+┌─────────┬───────────────────────────┬──────────────┬───────────────┬──────────────────┬──────────────────┬────────────────┬──────────────────────┬────────────────────┬──────────────┐
+│ (index) │ focus                     │ difficulty   │ drawsPerClass │ distinctPerClass │ immediateRepeat% │ repeatWithin5% │ repeatsInsideOneRace │ distinctAllClasses │ planFailures │
+├─────────┼───────────────────────────┼──────────────┼───────────────┼──────────────────┼──────────────────┼────────────────┼──────────────────────┼────────────────────┼──────────────┤
+│ 0       │ 'mixed'                   │ 'ramp'       │ 200           │ 170.5            │ 0                │ 0              │ 0                    │ 3842               │ 0            │
+│ 1       │ 'mixed'                   │ 'foundation' │ 200           │ 143.8            │ 0                │ 0              │ 0                    │ 1815               │ 0            │
+│ 2       │ 'mixed'                   │ 'developing' │ 200           │ 170.5            │ 0                │ 0              │ 0                    │ 4064               │ 0            │
+│ 3       │ 'mixed'                   │ 'advanced'   │ 200           │ 171.1            │ 0                │ 0              │ 0                    │ 4213               │ 0            │
+│ 4       │ 'mixed'                   │ 'challenge'  │ 200           │ 170.2            │ 0                │ 0              │ 0                    │ 3836               │ 0            │
+│ 5       │ 'linearEquation'          │ 'ramp'       │ 200           │ 197.7            │ 0                │ 0              │ 0                    │ 4793               │ 0            │
+│ 6       │ 'linearEquation'          │ 'foundation' │ 200           │ 178.5            │ 0                │ 0              │ 0                    │ 835                │ 0            │
+│ 7       │ 'linearEquation'          │ 'developing' │ 200           │ 197.9            │ 0                │ 0              │ 0                    │ 4385               │ 0            │
+│ 8       │ 'linearEquation'          │ 'advanced'   │ 200           │ 199.7            │ 0                │ 0              │ 0                    │ 5762               │ 0            │
+│ 9       │ 'linearEquation'          │ 'challenge'  │ 200           │ 199.4            │ 0                │ 0              │ 0                    │ 5597               │ 0            │
+│ 10      │ 'literalEquation'         │ 'ramp'       │ 200           │ 29.7             │ 8.03             │ 9.58           │ 1339                 │ 30                 │ 0            │
+│ 11      │ 'literalEquation'         │ 'foundation' │ 200           │ 29.5             │ 12.95            │ 26.62          │ 1970                 │ 30                 │ 0            │
+│ 12      │ 'literalEquation'         │ 'developing' │ 200           │ 29.5             │ 15.1             │ 37.17          │ 2407                 │ 30                 │ 0            │
+│ 13      │ 'literalEquation'         │ 'advanced'   │ 200           │ 29.5             │ 13.37            │ 27.23          │ 1955                 │ 30                 │ 0            │
+│ 14      │ 'literalEquation'         │ 'challenge'  │ 200           │ 29.6             │ 16.55            │ 37.43          │ 2407                 │ 30                 │ 0            │
+│ 15      │ 'linearInequality'        │ 'ramp'       │ 200           │ 198.7            │ 0                │ 0              │ 0                    │ 4964               │ 0            │
+│ 16      │ 'linearInequality'        │ 'foundation' │ 200           │ 191.2            │ 0                │ 0              │ 0                    │ 1966               │ 0            │
+│ 17      │ 'linearInequality'        │ 'developing' │ 200           │ 198.9            │ 0                │ 0              │ 0                    │ 5100               │ 0            │
+│ 18      │ 'linearInequality'        │ 'advanced'   │ 200           │ 199.3            │ 0                │ 0              │ 0                    │ 5473               │ 0            │
+│ 19      │ 'linearInequality'        │ 'challenge'  │ 200           │ 186.5            │ 0.02             │ 0.07           │ 0                    │ 1520               │ 0            │
+│ 20      │ 'absoluteValueEquation'   │ 'ramp'       │ 200           │ 181.7            │ 0                │ 0              │ 0                    │ 3034               │ 0            │
+│ 21      │ 'absoluteValueEquation'   │ 'foundation' │ 200           │ 91.8             │ 0                │ 0              │ 0                    │ 152                │ 0            │
+│ 22      │ 'absoluteValueEquation'   │ 'developing' │ 200           │ 190.4            │ 0                │ 0              │ 0                    │ 2460               │ 0            │
+│ 23      │ 'absoluteValueEquation'   │ 'advanced'   │ 200           │ 184.5            │ 0                │ 0              │ 0                    │ 1143               │ 0            │
+│ 24      │ 'absoluteValueEquation'   │ 'challenge'  │ 200           │ 173.5            │ 0                │ 0.07           │ 0                    │ 854                │ 0            │
+│ 25      │ 'absoluteValueInequality' │ 'ramp'       │ 200           │ 182.5            │ 0                │ 0              │ 0                    │ 3320               │ 0            │
+│ 26      │ 'absoluteValueInequality' │ 'foundation' │ 200           │ 91.1             │ 0                │ 0              │ 0                    │ 152                │ 0            │
+│ 27      │ 'absoluteValueInequality' │ 'developing' │ 200           │ 185              │ 0                │ 0              │ 0                    │ 2059               │ 0            │
+│ 28      │ 'absoluteValueInequality' │ 'advanced'   │ 200           │ 197.8            │ 0                │ 0              │ 0                    │ 3996               │ 0            │
+│ 29      │ 'absoluteValueInequality' │ 'challenge'  │ 200           │ 197.5            │ 0                │ 0              │ 0                    │ 4114               │ 0            │
+└─────────┴───────────────────────────┴──────────────┴───────────────┴──────────────────┴──────────────────┴────────────────┴──────────────────────┴────────────────────┴──────────────┘
