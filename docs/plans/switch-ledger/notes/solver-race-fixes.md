@@ -188,3 +188,12 @@ The lane changes none of this; within the borrowed band the rounds now take turn
 - **(a) Fewer rounds when a band is thin.** The setup screen offers at most as many rounds as the band can deal; this tells the teacher before the race.
 - **(b) Repeat a structure with fresh numbers when its answers allow.** Keep the band and deal its one structure again. For "No solution" or "All real numbers" this means relaxing the one-answer-a-race rule (#464 B1) for those two answers, whose worked solution does not answer a different equation.
 - **(c) More structures in those bands.** Author new Challenge structures, and literal equations with numbers (the later literal slice); the band then rarely runs out.
+
+### B1 recut 2: Foundation divide never deals ±1 (the integrator's ruling of 20 Dec)
+
+The whole-number divide of the first recut took a divisor of x, falling back to d = |x|. It dealt `x/d = ±1` in 60% of rounds, and in every round where |x| is 2, 3, 5, 7 or 11. That prints the answer as the divisor, the same read-off the ruling removed. Now the divisor and the quotient are drawn: d in 2..9, k in ±2..9, x = d·k, and the right side is k (`x/6 = 3`, `x/9 = -7`). Box d, 2 hunks.
+
+- **Distinct Foundation divide equations:** 128 (first recut 42; first cut 76; main 176, all giving the answer away). The right side is never ±1 (0 of 20,000 draws).
+- **Inside a race:** Foundation linear races stay 10/10 and 20/20 distinct, with 0 exact repeats over 1,000 races. A 20-round mixed Foundation race stays 20/20 distinct. No round leaves Foundation.
+- **The range of x.** |x| now reaches 81 (`x/9 = 9`), larger than the ±2..12 every other structure draws. No document states a cap on x for Foundation or for Solver Race. ±2..12 is the generator's one shared draw (`draw.signed(2, 12)`), not a stated Foundation rule, so the ruling's range is built as given. Keeping within ±12 would need d in 2..6: 24 equations, still never ±1, races still 10/10 and 20/20 distinct (measured, not built). That is the alternative if the owner wants ±12 kept.
+- **Proof.** The part-3 test pins "the right side is never ±1". Putting the first recut's draw back turns it red.
