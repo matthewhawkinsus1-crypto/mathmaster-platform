@@ -6,12 +6,13 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 08:15 UTC on 2026-12-20. Builder board read at `83448e61b`.
+Last refreshed: 08:30 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q65 | Integrator (the solver as a support on solving questions, your Q44 yes; `claude/lane-solver-anywhere-design` at `3e845e963`, page `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md`; audited, its changes made) | **The design** (the lane's T1 to T7 and T9): a teacher turns it on per assignment, for Classwork and Independent Practice sections only, off by default; the student presses "Solve it step by step" and always writes the equation themselves; the result is shown, never copied; hints and worked examples are off inside it; wrong moves are still refused. **What it costs the student, said to them before their first move and to the teacher at the switch:** the question keeps its points, but counts three quarters toward mastering the skill, is not an independent success, and does not count toward unlocking Recovery. Opening it, looking and closing costs nothing; it counts from the first move. Never offered on questions that ask to correct a named error or that the solver's own moves would answer (6 questions pinned). The solver says it checks moves, not the equation. In Algebra I it can carry 16 of the solving questions today. Inequalities later. | **Yes to the design, and yes to building it switched off**, one audited slice at a time; the slice that records "solved with the solver" touches attempt records and comes to you before it is opened. | The build. |
 | Q63 | Integrator (Solver Race, found while fixing variety; measured by the audit) | **Live Challenge already leaves the difficulty level a teacher chose, today, in some races.** When a level runs out of different equations, the race quietly takes rounds from a neighbouring level instead of repeating one. Share of rounds from outside the chosen level in a 10-round race: literal equations 60 to 90% at every level; absolute-value equations and inequalities at Challenge 90 to 95%; mixed Challenge 30%; every other type and level 0%. You answered "no borrowing" (Q47) for the new variety rule, and it does not borrow; this older behaviour is separate and is not changed. | **Leave it as it is for now, and fix the cause: give those thin levels more equations** (numeric literal equations, which you already accepted, and more structures at Challenge), as the next Solver Race slice. Stopping it today would bring back the exact repeats you complained about. | The next Solver Race slice. |
 | Q64 | Integrator (Solver Race variety, my ruling, yours to overturn) | **Removing the giveaway `x/6 = 9/6` at Foundation.** The fix first wrote it as `x/6 = 3/2`, which adds a fraction step that Foundation did not have. I ruled: at Foundation the right side is a whole number (`x/6 = 3`), so there is no giveaway and no new step; at Advanced the fraction in lowest terms stays, where a real step is fair. | **Keep my ruling** unless you want Foundation students multiplying by fractions. | Nothing; it is being built this way. |
 
@@ -19,6 +20,7 @@ Last refreshed: 08:15 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 | # | From | Question | What I can tell you | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q66 | Integrator (the lane's T8) | Should the solver ever be a per-student accommodation, possibly on tests? | It needs a district and state policy answer first (what STAAR and a district's accommodation rules allow); nothing is designed for it. | Nothing now. |
 | Q49 | Integrator (goal setting, set apart) | Three decisions left that are yours or your lawyer's: (a) is goal setting part of the core product or a paid extra; (b) may it be marketed as T-TESS evidence, and in what words; (c) must the district data agreement name student goals and reflections as data elements. (You accepted my lean on the other two on 2026-12-20: (d) a district never sees goal data by teacher, counts only; (e) the weekly Path does not lean toward a student's goal now, not before a pilot.) | (a) to (c) do not hold up building it switched off; (b) and (c) must be settled before a district uses it. | Turning it on for any district. |
 
 ## ACTION
