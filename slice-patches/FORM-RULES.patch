@@ -1,0 +1,1910 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index e991d7f94..808a2120e 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,4 +1,8 @@
+ [
+ {"key":"5497bc06ea8847ba","at":"+781","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"c261e9280b701699","at":"+786,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
++{"key":"7bf31969d6258e3e","at":"+816,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path stores the box form at issue (private grading and public field, new issues only) and its grader refuses an entry not in it. Test: answerFormRules.test.mjs."},
++{"key":"c1cdf7247bfdbc26","at":"+370,4","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path stores the box form at issue (private grading and public field, new issues only) and its grader refuses an entry not in it. Test: answerFormRules.test.mjs."},
++{"key":"c261e9280b701699","at":"+786,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"eb24dbcecce8d039","at":"+138,13","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path stores the box form at issue (private grading and public field, new issues only) and its grader refuses an entry not in it. Test: answerFormRules.test.mjs."},
++{"key":"ee5d56fcb784feae","at":"+715,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path stores the box form at issue (private grading and public field, new issues only) and its grader refuses an entry not in it. Test: answerFormRules.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..aa5cbf649
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json.json
+@@ -0,0 +1,12 @@
++[
++{"key":"9a6595e1d05ee6c8","at":"+27204","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"9a6595e1d05ee6c8#2","at":"+27314","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"9a6595e1d05ee6c8#3","at":"+27422","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"9a6595e1d05ee6c8#4","at":"+27527","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"9a6595e1d05ee6c8#5","at":"+27647","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"e79cede30fa20ee3","at":"+27177","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"e79cede30fa20ee3#2","at":"+27264","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"e79cede30fa20ee3#3","at":"+27367","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"e79cede30fa20ee3#4","at":"+27494","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."},
++{"key":"e79cede30fa20ee3#5","at":"+27584","box":"a","what":"Q51 (the owner accepted 2026-12-20; FORM-RULES): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2/algebra2/A2.7A.json. The typed final box of five A2.7A families carries answerForm complexStandardForm; familyVersion 3 -> 4. Test: answerFormRules.test.mjs; the survey before/after lists every changed verdict."}
++]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..de93bff42
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json.json
+@@ -0,0 +1,10 @@
++[
++{"key":"21979c41fd9f9c3b","at":"+1360","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
++{"key":"21979c41fd9f9c3b#2","at":"+1620","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
++{"key":"21979c41fd9f9c3b#3","at":"+4902","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
++{"key":"21979c41fd9f9c3b#4","at":"+5192","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
++{"key":"7832fb396013e96c","at":"+1379","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
++{"key":"7832fb396013e96c#2","at":"+1639","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
++{"key":"7832fb396013e96c#3","at":"+4921","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
++{"key":"7832fb396013e96c#4","at":"+5211","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+new file mode 100644
+index 000000000..c9d2ea9fe
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7aebf6b455cf8450","at":"+1,134 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the two forms a box may ask for on top of its value, complexStandardForm and fraction, read only on a box with the setting. One pair of brackets around a whole complex entry is allowed ((2i), (6-9i)), as the grading-parity audit's redundant-brackets probe expects. Test: tests/platform/answerFormRules.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+index 8a87c2457..fa3b78fb1 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"0b0d36a6d9f12125","at":"+356,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson grader refuses an entry not in its box form, as the screen holds it back; an entry written as a key never. Test: answerFormRules.test.mjs (screen and server agree)."},
+ {"key":"3b11c6ffdeec0170","at":"+343,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+ {"key":"42e724974a477d7f","at":"+335","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+ {"key":"4a9c76c7e72f363e","at":"+26","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"d6f4bba8abe11e60","at":"+28","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson grader refuses an entry not in its box form, as the screen holds it back; an entry written as a key never. Test: answerFormRules.test.mjs (screen and server agree)."},
+ {"key":"deed9a470831f5af","at":"+340","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+new file mode 100644
+index 000000000..ab847c601
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"37121682109c4300","at":"+684,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
++{"key":"3845fbac67753bed","at":"+69","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
++{"key":"8fbeaf79743a25a0","at":"+375","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
++{"key":"f508227d31b6102a","at":"+258","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/answer-checker-form-rules.md b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
+new file mode 100644
+index 000000000..bf63a61d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
+@@ -0,0 +1,45 @@
++# FORM-RULES (the owner's Q51 and Q52): why each hunk is in its box
++
++Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`); its 34 box (d) records are kept as they are.
++
++## Box (a): an owner-approved visible change
++
++The owner accepted the integrator's recommendations on Q51 and Q52 on 2026-12-20. A box may ask for a form on top of its value, as a field setting, `answerForm`:
++
++- `complexStandardForm`: one complex number with nothing left to combine or multiply, in either order, with the key's own spelling (`6+(-9)*i`). A zero part may be written in either order (`2i+0`), because the A2.7A fidelity test and the Path bank sweep take the key's terms reversed and stay untouched. One pair of brackets around the whole entry is allowed (`(2i)`, `(6-9i)`): the grading-parity audit takes a right answer in redundant brackets as right.
++- `fraction`: a fraction, a mixed number, or a whole number for a whole value. Never a decimal or a calculation.
++
++These change what is marked right, so they are box (a), not (d).
++
++- **The rule.** It lives in `functions/shared/answerFormRules.mjs` and is read only on a box with the setting. Nothing reads a letter `i` or the word "fraction".
++- **The screen.** An entry not in the form is held back with a sentence before it is sent, so no try is spent. This applies to:
++  - the lesson shape guard (`answerShapeGuard.js`);
++  - the Path entry rule (`pathResponseEntry.js`);
++  - Live Challenge (`liveChallengeEntry.js`, `LiveChallengeFieldQuestion.jsx`);
++  - the Test Cycle runtime (`RichQuestionRuntime.jsx`).
++- **The graders.** They refuse the same entries (`answerUtils.mjs` `matchesFieldAnswer`, `mathPath.js` `valuesEquivalent`). An entry written exactly as a key is never refused.
++- **What the Path stores.** It stores the setting at issue, on the private grading and on the public field, on new issues only. A stored item keeps what it was issued with, and nothing is re-graded.
++- **Pre-Flight** (`gradingContract.js`) accepts the two settings and names a key that is not in its box's form.
++- **The response inspector** names the form when an equal answer was refused for it.
++
++The boxes that carry the setting:
++
++| Form | Boxes |
++| --- | --- |
++| `complexStandardForm`, 11 boxes | The typed final box of five A2.7A families (familyVersion 3 → 4). The six root boxes of `a2r1-cw-6` and `a2r1-p-7`. |
++| `fraction`, 15 boxes | Grade 6: 6.2E ×2, 6.4E and 6.4F (familyVersion 1 → 2). DOL5 review q10, q11, q20 and q24, and the Honors q11, q20 and q24. `m4t1l1-pr-7` and its Honors twin, the "as a fraction" box only. `a2r3-wu-2`. `tgp-u10-3`. |
++
++The grading-parity audit (`scripts/lib/gradingParityAudit/audit.mjs`, not a ledgered file) now writes a follow-through answer carried onto a box with `answerForm: fraction` as a fraction (`1/126`), the way the follow-through key is written. Before, it wrote it as a decimal (`0.007937`), which that box refuses. With this change the parity output is identical to CHECKER-FIXES's. Without it, `tgp-u10-3` becomes the one firm verdict not on the review list.
++
++## Box (c): no behaviour change
++
++- `pathReleaseManifest.generated.js`: the release identity, regenerated by `npm run release:path:build`.
++
++## Proof
++
++- `tests/platform/answerFormRules.test.mjs`. Each insertion point is mutation-checked.
++- **The survey before and after**, on CHECKER-FIXES and on this patch: 12 verdicts change, every one on a box with the setting.
++- **A probe of every box with the setting**: Path and Test Cycle at 3 draws, lessons at 2 seats, 729 entries. It finds:
++  - 0 entries held on the screen but right on a grader;
++  - 0 disagreements between screen and server;
++  - 0 changes to an entry not held back.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+new file mode 100644
+index 000000000..fa9bce169
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"92ce95eb00744019","at":"+249","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"f331af4bebd42513","at":"+170","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+new file mode 100644
+index 000000000..a9c648717
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"100916fe4c6a8f92","at":"+262,7","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Test Cycle runtime says it at the box. Test: answerFormRules.test.mjs (wiring)."},
++{"key":"54a0f15e37f70b6b","at":"+12,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Test Cycle runtime says it at the box. Test: answerFormRules.test.mjs (wiring)."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
+new file mode 100644
+index 000000000..84c617ad7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"6025f8ffc313f3ed","at":"+204,12","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Pre-Flight accepts the two forms and names a key not written in its box form. Test: answerFormRules.test.mjs."},
++{"key":"978b7377439c1a4f","at":"+217","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Pre-Flight accepts the two forms and names a key not written in its box form. Test: answerFormRules.test.mjs."},
++{"key":"9ef241d289fb87e5","at":"+11","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Pre-Flight accepts the two forms and names a key not written in its box form. Test: answerFormRules.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+index c3409c4dd..26ef2ce9a 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -1,6 +1,7 @@
+ [
+-{"key":"036f929876323dbc","at":"+2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"036414c7cef72f2a","at":"+65,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs."},
+ {"key":"41dd1d56df951193","at":"+77,3","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"67ffd4ff479dfdba","at":"+2,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs. This hunk now also holds CHECKER-FIXES' import of withoutTrailingFullStop (Q30a, box d there), which joined it."},
+ {"key":"8253e9c0065c9032","at":"+30,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+ {"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json
+new file mode 100644
+index 000000000..1c1facfc5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1c2353dfdeebf3df","at":"+29","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"7180127e1845da76","at":"+31","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"cb1738c0fcb2b171","at":"+1,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"ce852ff5da9d4681","at":"+21,5","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"f4b0fcb720bc6c7c","at":"+19","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+new file mode 100644
+index 000000000..d5b4596d3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"05947273c18d46df","at":"+13,2","box":"c","what":"Q51/Q52 (FORM-RULES): the browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only). No behaviour change beyond naming the new release."},
++{"key":"69feca24efe40ae9","at":"+20","box":"c","what":"Q51/Q52 (FORM-RULES): the browser Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only). No behaviour change beyond naming the new release."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json b/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json
+new file mode 100644
+index 000000000..c08815ca7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"596e9ab8c6f2c4ad","at":"+20,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs."},
++{"key":"e77b73d915241d46","at":"+2,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs."}
++]
+diff --git a/drafts/algebra2.json b/drafts/algebra2.json
+index 2a51d2d67..3e9ba0c3a 100644
+--- a/drafts/algebra2.json
++++ b/drafts/algebra2.json
+@@ -27170,7 +27170,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27197,6 +27197,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -27256,7 +27257,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27306,6 +27307,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "0+({{im}})*i"
+         }
+       ],
+@@ -27358,7 +27360,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27413,6 +27415,7 @@
+           "id": "answer",
+           "label": "Simplified product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -27484,7 +27487,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27517,6 +27520,7 @@
+           "id": "answer",
+           "label": "Final complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+0*i"
+         }
+       ],
+@@ -27573,7 +27577,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27636,6 +27640,7 @@
+           "id": "answer",
+           "label": "Corrected product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+diff --git a/drafts/fidelity-v2/algebra2/A2.7A.json b/drafts/fidelity-v2/algebra2/A2.7A.json
+index de182fa07..7cf37659c 100644
+--- a/drafts/fidelity-v2/algebra2/A2.7A.json
++++ b/drafts/fidelity-v2/algebra2/A2.7A.json
+@@ -12,7 +12,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -39,6 +39,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -98,7 +99,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -148,6 +149,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "0+({{im}})*i"
+         }
+       ],
+@@ -200,7 +202,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -255,6 +257,7 @@
+           "id": "answer",
+           "label": "Simplified product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -326,7 +329,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -359,6 +362,7 @@
+           "id": "answer",
+           "label": "Final complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+0*i"
+         }
+       ],
+@@ -415,7 +419,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -478,6 +482,7 @@
+           "id": "answer",
+           "label": "Corrected product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+diff --git a/drafts/grade6.json b/drafts/grade6.json
+index 578257b06..85b1879dd 100644
+--- a/drafts/grade6.json
++++ b/drafts/grade6.json
+@@ -1353,7 +1353,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.2E:gen-division-to-fraction",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -1372,6 +1372,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{a}}/{{b}}"
+         }
+       ],
+@@ -1612,7 +1613,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.2E:gen-context-sharing",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -1631,6 +1632,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{items}}/{{people}}"
+         }
+       ],
+@@ -4893,7 +4895,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4E:gen-percent-to-fraction",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -4912,6 +4914,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{p}}/100"
+         }
+       ],
+@@ -5182,7 +5185,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4F:gen-twenty-five-percent",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5201,6 +5204,7 @@
+           "id": "answer",
+           "label": "Fraction",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{pct}}/100"
+         }
+       ],
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 37d186ea3..db63e9e6f 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-b38a3afd85b50fc7",
+-  "contentHash": "b38a3afd85b50fc7a90687fc5fe1361cb1f7aa9bce6f76aed431b8433fcfbaec",
++  "releaseId": "course-path-v2-c34e29b631373885",
++  "contentHash": "c34e29b63137388562c8b27259a17fdc86631d1b067526fc5116785657e9c1e8",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -24,8 +24,8 @@
+     {
+       "courseId": "grade6",
+       "file": "grade6_pathQuestionBank_seed.json",
+-      "sha256": "6d7631e2916493377179b5408637ed7be048d7e209a46029232416d653b14e21",
+-      "bytes": 470509
++      "sha256": "4f2826389fd4f362e0c6633e03a1931dd261dea01fd067546b8634311c1a17ec",
++      "bytes": 470653
+     },
+     {
+       "courseId": "grade7",
+@@ -48,8 +48,8 @@
+     {
+       "courseId": "algebra2",
+       "file": "algebra2_pathQuestionBank_seed.json",
+-      "sha256": "95c0e2818ff26723d3d41bdd30f650339e0ae3204d8785f4b71eeee66f3a1ba2",
+-      "bytes": 1133966
++      "sha256": "b8c73c75bd5fdcf0fde18174d2fd5d644fb61fb025cf1f05e2ea8fff424b3f87",
++      "bytes": 1134201
+     }
+   ],
+   "documents": [
+@@ -1317,35 +1317,35 @@
+       "id": "mm_A2_7A_v2_add-components-standard-form",
+       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
+       "courseId": "algebra2",
+-      "contentHash": "9ab73552a7c03088333d4026a551513ff40d6e20705fb4c9e5617b41325d6373",
++      "contentHash": "43f34d58bded2b4fc48e00eeb4c3b4d9470c71227694552bc55611746524bdb1",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_7A_v2_conjugate-product-minus-real-pure-real",
+       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
+       "courseId": "algebra2",
+-      "contentHash": "1018ae02c9a3e713901c4a02eca616399e5d36ab202c9190ca1e93e6bb1546fb",
++      "contentHash": "95618fdc4f8d4617b25e909e2d3351a1e6d8e5629c17f16e39e1c5e76aafe9e4",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_7A_v2_i-square-error-full-repair",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+       "courseId": "algebra2",
+-      "contentHash": "e7758375603b2a87de3ffc08d0839dbd696597b898ff64185f19bbe1da9e38da",
++      "contentHash": "8b66a3bfe5a249becdd9dec32d10ae59b285a663441eccef866ea76d752339f1",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_7A_v2_multiply-general-components",
+       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
+       "courseId": "algebra2",
+-      "contentHash": "4647668a40eb169c996b120b914cde105bfc3f8a9bb7bc86d33315fde3957990",
++      "contentHash": "c4853fdd85c7ab7dc93cf41794d74b0edd9054334f72bf9e26773be1e9c1671d",
+       "samples": 12
+     },
+     {
+       "id": "mm_A2_7A_v2_subtract-pure-imaginary-edge",
+       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
+       "courseId": "algebra2",
+-      "contentHash": "34ed86ade6b6a2e8a881a4691f8a7f8051b4db95bb909bca7bdb0b99c965a363",
++      "contentHash": "3c40caef69b9e42367d221ace3553c83f22453cb47f008451ca272fcae1ff19e",
+       "samples": 12
+     },
+     {
+@@ -3963,14 +3963,14 @@
+       "id": "mm_gen_6_6_2E_context-sharing",
+       "familyId": "mathmaster:6.2E:gen-context-sharing",
+       "courseId": "grade6",
+-      "contentHash": "8a9ee4fb39bf28e95e222bdfc9438a2006a546db04e8a73df017f3085e1d0df0",
++      "contentHash": "0c5a89059e1c6979d4683a1b3024b6a568b1ba4295b66f071cd217746818c75b",
+       "samples": 12
+     },
+     {
+       "id": "mm_gen_6_6_2E_division-to-fraction",
+       "familyId": "mathmaster:6.2E:gen-division-to-fraction",
+       "courseId": "grade6",
+-      "contentHash": "616f87ffa9d0927a5f381fcf75454d53651305f692fd1e32732ccdcdd741305a",
++      "contentHash": "c93fa423cc0902eb2f47ff164c3b4018a72a7e2c45b9efa547791699f3949ac7",
+       "samples": 12
+     },
+     {
+@@ -4348,7 +4348,7 @@
+       "id": "mm_gen_6_6_4E_percent-to-fraction",
+       "familyId": "mathmaster:6.4E:gen-percent-to-fraction",
+       "courseId": "grade6",
+-      "contentHash": "89993d7f5263fa01a325317c6de9cd57106b0480e06e70f22528f7487720f2f2",
++      "contentHash": "83192449657e04fd587c9bb778237475a84ba870b565ecbca10c750cb8253041",
+       "samples": 12
+     },
+     {
+@@ -4397,7 +4397,7 @@
+       "id": "mm_gen_6_6_4F_twenty-five-percent",
+       "familyId": "mathmaster:6.4F:gen-twenty-five-percent",
+       "courseId": "grade6",
+-      "contentHash": "dfabf892dcf4aadaa462f1d985c3faa236ba8adff5fc1815ce4bfbfeffc22f1a",
++      "contentHash": "f9dce8b4971c92f10c24297dee39cfec18e3b402530ff291bfcfa3afa2f6d748",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-10-25T12:17:54.964Z",
++    "builtAt": "2026-12-20T05:01:08.672Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "54b11b9a65da6461a0fda3964feedcdfd707f119",
+-    "nodeVersion": "v22.22.0",
+-    "certificationMs": 7621
++    "gitCommit": "012c4490337a5918e63aa4d04152848fe9967e6c",
++    "nodeVersion": "v22.23.5",
++    "certificationMs": 888
+   }
+ }
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 07061f849..76443bbdf 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -135,6 +135,19 @@ async function improperFractionPolicy() {
+   return improperFractionModule;
+ }
+ 
++// The form a box asks for on top of its value (answerForm; answerFormRules.mjs,
++// the owner's Q51 and Q52), stored at issue on the box's private grading.
++let answerFormRulesModule = null;
++async function answerFormRules() {
++  if (!answerFormRulesModule) answerFormRulesModule = await import('../shared/answerFormRules.mjs');
++  return answerFormRulesModule;
++}
++// The same list as answerFormRules.mjs ANSWER_FORM_RULES (this CommonJS module
++// reads it at issue, before that module is loaded;
++// tests/platform/answerFormRules.test.mjs keeps the two the same).
++const ANSWER_FORM_RULES = Object.freeze(['complexStandardForm', 'fraction']);
++const answerFormOf = (field) => (ANSWER_FORM_RULES.includes(field?.answerForm) ? { answerForm: field.answerForm } : {});
++
+ // Feedback, hints and the solution review. Loaded the same lazy way, and shared
+ // with the Teacher Path Simulator so a teacher previewing a question sees the
+ // student's actual sequence rather than a teacher-only summary.
+@@ -354,6 +367,10 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
+       // Short instruction rendered with the input ("Give your answer in interval
+       // notation"). Presentation only.
+       responseHint: field?.responseHint ? String(field.responseHint).slice(0, 160) : null,
++      // The form the box asks for (answerFormRules.mjs), so the screen can hold
++      // an entry not in it back before a try is spent. Not a key; only a box
++      // that has one carries it.
++      ...answerFormOf(field),
+       placeholder: field?.placeholder ? String(field.placeholder).slice(0, 60) : null,
+       ...(Array.isArray(field?.choices) ? { choices: normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }) } : {}),
+       // SP-3: the parts this field's label builds on, so the screen writes the
+@@ -695,6 +712,9 @@ function privateGradingDefinition(question) {
+       // A number box whose answer is a calculation (GR01: answerEquivalence
+       // fieldAllowsArithmetic). Stored on new issues only, like the kind below.
+       ...(field?.allowArithmetic === true ? { allowArithmetic: true } : {}),
++      // The form the box asks for on top of the value (answerFormRules.mjs).
++      // Stored on new issues only: a stored item keeps what it was issued with.
++      ...answerFormOf(field),
+       // What kind of answer the field takes, so the grader can tell a list
+       // or a pair (where `1,250` is two values) from one number
+       // (answerEquivalence fieldAcceptsThousandsSeparators). Stored on new
+@@ -793,6 +813,9 @@ async function valuesEquivalent(typedValue, field) {
+   if (equivalence.refusesTypedEntry(actual, candidates)) return false;
+   // A mixed number where the question asked for an improper fraction.
+   if (field.mixedNumbers === false && equivalence.looksLikeMixedNumber(String(actual ?? ''))) return false;
++  // A box that asks for a form on top of the value (answerFormRules.mjs): an
++  // entry not written in it is refused, as the Path screen holds it back.
++  if ((await answerFormRules()).answerFormProblem(field, actual, candidates)) return false;
+   // A number followed by the unit stored from the field's label is that
+   // number, graded as the number alone; another unit is never removed.
+   if (Array.isArray(field.units) && field.units.length) {
+diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index 962724766..55a10e12e 100644
+--- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -27174,7 +27174,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27201,6 +27201,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -27260,7 +27261,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27310,6 +27311,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "0+({{im}})*i"
+         }
+       ],
+@@ -27362,7 +27364,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27417,6 +27419,7 @@
+           "id": "answer",
+           "label": "Simplified product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -27488,7 +27491,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27521,6 +27524,7 @@
+           "id": "answer",
+           "label": "Final complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+0*i"
+         }
+       ],
+@@ -27577,7 +27581,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27640,6 +27644,7 @@
+           "id": "answer",
+           "label": "Corrected product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+diff --git a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index bce04a2a9..2b2cfff14 100644
+--- a/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -1357,7 +1357,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.2E:gen-division-to-fraction",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -1376,6 +1376,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{a}}/{{b}}"
+         }
+       ],
+@@ -1616,7 +1617,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.2E:gen-context-sharing",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -1635,6 +1636,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{items}}/{{people}}"
+         }
+       ],
+@@ -4897,7 +4899,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4E:gen-percent-to-fraction",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -4916,6 +4918,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{p}}/100"
+         }
+       ],
+@@ -5186,7 +5189,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4F:gen-twenty-five-percent",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5205,6 +5208,7 @@
+           "id": "answer",
+           "label": "Fraction",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{pct}}/100"
+         }
+       ],
+diff --git a/functions/shared/answerFormRules.mjs b/functions/shared/answerFormRules.mjs
+new file mode 100644
+index 000000000..faae04bb1
+--- /dev/null
++++ b/functions/shared/answerFormRules.mjs
+@@ -0,0 +1,134 @@
++/*
++ * TWO FORMS A BOX MAY ASK FOR, ON TOP OF THE VALUE (the owner, Q51 and Q52,
++ * 2026-12-20; docs/plans/2026-12-19-answer-checker-survey.md, "Three proposed
++ * checker rules").
++ *
++ * A box opts in with its own setting, `answerForm`, and only a box the author
++ * set is read this way: nothing here looks at a letter `i` or at the word
++ * "fraction" in a prompt. A box without the setting is graded as before.
++ *
++ *   complexStandardForm  a complex number with nothing left to do: at most one
++ *                        real term and one imaginary term, in either order,
++ *                        and nothing left to combine or multiply. `6-9i`,
++ *                        `6+-9i`, `-9i+6`, `6+(-9)i` and the key's own
++ *                        `6+(-9)*i` are in it; `5+1+(-9)i`, `i+i` and the
++ *                        prompt's own `(3+(-9)i)+(3+(0)i)` are not. A zero
++ *                        part may be written, in either order (`0+4i`,
++ *                        `61+0i` as the keys are written, and `-9i+0`, `0i+61`:
++ *                        the A2.7A fidelity test takes the key's terms in
++ *                        either order). One pair of brackets around the whole
++ *                        entry is allowed: `(2i)`, `(6-9i)`.
++ *   fraction             a fraction: `p/q`, `\frac{p}{q}`, a mixed number, or
++ *                        a whole number (a value that is whole stays right
++ *                        written whole: `1` for 100/100). Never a decimal and
++ *                        never a calculation.
++ *
++ * The rule says only whether the entry is written in the form. Whether it is
++ * the right value is the field's own comparison, unchanged. The screen holds
++ * an entry that is not in the form back with a sentence, before it is sent,
++ * so no try is spent (src/platform/interaction/answerShapeGuard.js,
++ * src/platform/path/pathResponseEntry.js); the graders refuse the same
++ * entries if one is sent all the same (answerUtils matchesFieldAnswer,
++ * mathPath valuesEquivalent). An entry written exactly as one of the box's
++ * keys is never refused.
++ *
++ * This module imports nothing, so the Path screen can load it without the
++ * graders.
++ */
++
++export const COMPLEX_STANDARD_FORM = 'complexStandardForm';
++export const FRACTION_FORM = 'fraction';
++export const ANSWER_FORM_RULES = Object.freeze([COMPLEX_STANDARD_FORM, FRACTION_FORM]);
++
++export const ANSWER_FORM_MESSAGES = Object.freeze({
++  [COMPLEX_STANDARD_FORM]: 'Combine the real parts and the imaginary parts: write it as one complex number, a + bi.',
++  [FRACTION_FORM]: 'Write it as a fraction, not a decimal or a calculation.',
++});
++
++/** The form rule a field asks for, or null. */
++export const answerFormRuleOf = (field = {}) => (ANSWER_FORM_RULES.includes(field?.answerForm) ? field.answerForm : null);
++
++// The editor's spellings of the same characters (MathLive 0.110): products,
++// brackets, minus signs and spacing commands.
++const plain = (value) => String(value ?? '')
++  .replace(/\\left|\\right/g, '')
++  .replace(/\\cdot|\\times|[·×⋅∙*]/g, '*')
++  .replace(/[−–—]/g, '-')
++  .replace(/\\[,;:! ]|\\quad|\\qquad/g, '')
++  .replace(/\s+/g, '');
++
++// A plain number: 9, 2.5, \frac{3}{2} (a coefficient may be any of these).
++const NUMBER = String.raw`(?:\d+(?:\.\d+)?|\\[dt]?frac\{\d+(?:\.\d+)?\}\{\d+(?:\.\d+)?\})`;
++const SIGNS = '[+-]{0,2}';
++// One term: its sign, then a real number or an imaginary one. A bracketed
++// coefficient carries its own sign: `(-9)i`, `(-9)*i`.
++const COEFFICIENT = String.raw`(?:${NUMBER}|\(${SIGNS}${NUMBER}\)|\{${SIGNS}${NUMBER}\})`;
++const TERM = new RegExp(String.raw`^(${SIGNS})(?:(${COEFFICIENT})\*?(i)|(i)|(${COEFFICIENT}))`);
++
++// One pair of brackets around the whole entry changes nothing: `(2i)` is
++// `2i`. Taking the outer characters off `(2)+(3i)` leaves `2)+(3i`, which no
++// shape below reads, so its brackets still count.
++const withoutOuterBrackets = (text) => (text.startsWith('(') && text.endsWith(')') ? text.slice(1, -1) : text);
++
++/** Is the entry one complex number in standard form (see above)? */
++export const isComplexStandardForm = (value) => {
++  let rest = withoutOuterBrackets(plain(value));
++  if (!rest) return false;
++  const terms = [];
++  while (rest) {
++    const match = TERM.exec(rest);
++    if (!match || (terms.length && !match[1])) return false;
++    terms.push({ imaginary: Boolean(match[3] || match[4]) });
++    rest = rest.slice(match[0].length);
++  }
++  if (terms.length > 2) return false;
++  // At most one real and one imaginary term.
++  return !(terms.length === 2 && terms[0].imaginary === terms[1].imaginary);
++};
++
++const INTEGER = String.raw`[+-]?\d+`;
++const FRACTION_SHAPES = [
++  new RegExp(String.raw`^[+-]?\d+$`),
++  new RegExp(String.raw`^[+-]?\(?${INTEGER}\)?/\(?${INTEGER}\)?$`),
++  new RegExp(String.raw`^[+-]?\\[dt]?frac\{${INTEGER}\}\{${INTEGER}\}$`),
++  new RegExp(String.raw`^[+-]?\\[dt]?frac\d\d$`),
++];
++// A mixed number as the graders read one (answerEquivalence mixedNumberShape):
++// `2 1/9`, or the editor's `2\frac{1}{9}`.
++const MIXED_SHAPES = [
++  /^[+-]?\d+\s+\d+\s*\/\s*\d+$/,
++  /^[+-]?\d+\s*\\[dt]?frac\{\d+\}\{\d+\}$/,
++];
++
++/** Is the entry written as a fraction, a mixed number or a whole number? */
++export const isFractionForm = (value) => {
++  const text = String(value ?? '').replace(/[−–—]/g, '-').replace(/\\left|\\right/g, '').trim();
++  if (!text) return false;
++  if (MIXED_SHAPES.some((shape) => shape.test(text))) return true;
++  // Spaces go, except between two digits: `2 1/9` is a mixed number (above),
++  // never the fraction 21/9.
++  const compact = text.replace(/(?<!\d)\s+|\s+(?!\d)/g, '');
++  return FRACTION_SHAPES.some((shape) => shape.test(compact));
++};
++
++const sameAsWritten = (value, key) => plain(value) === plain(key);
++
++/**
++ * The rule this entry breaks, or null. `keys` are the box's own keys where
++ * they are known (the lesson screen and every grader); an entry written as
++ * one of them is never refused. The Path screen has no keys, and every key
++ * a box with a rule has is in its form (Pre-Flight, gradingContract.js).
++ */
++export const answerFormProblem = (field = {}, value = '', keys = []) => {
++  const rule = answerFormRuleOf(field);
++  if (!rule || !String(value ?? '').trim()) return null;
++  if ((Array.isArray(keys) ? keys : []).some((key) => sameAsWritten(value, key))) return null;
++  if (rule === COMPLEX_STANDARD_FORM) return isComplexStandardForm(value) ? null : rule;
++  return isFractionForm(value) ? null : rule;
++};
++
++/** The sentence the screen shows for an entry that breaks its box's form, or ''. */
++export const answerFormMessage = (field = {}, value = '', keys = []) => {
++  const problem = answerFormProblem(field, value, keys);
++  return problem ? ANSWER_FORM_MESSAGES[problem] : '';
++};
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index b9efdc0d2..1a39f98f6 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -25,6 +25,7 @@ import { exactConstantValue } from './exactConstantValue.mjs';
+ import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
+ import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { answerWithoutFieldUnit } from './fieldUnits.mjs';
++import { answerFormProblem } from './answerFormRules.mjs';
+ 
+ export const normalizeMathAnswer = normalizeAnswer;
+ export const parseNumericAnswer = asNumber;
+@@ -352,6 +353,12 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
+   // (improperFractionPolicy.mjs): `1 1/4` copies "1 1/4" back.
+   if (field?.mixedNumbers === false && looksLikeMixedNumber(String(studentAnswer ?? ''))) return false;
+ 
++  // A box that asks for a form on top of the value (answerForm
++  // 'complexStandardForm' or 'fraction'; answerFormRules.mjs, the owner's Q51
++  // and Q52): an entry not written in it is refused, as the screen holds it
++  // back. An entry written as one of the keys never is.
++  if (answerFormProblem(field, studentAnswer, acceptedAnswers)) return false;
++
+   // A number followed by the unit the box's label already shows (`15 feet`
+   // in "Height after 3 bounces (feet)", `60 mph` in "Speed, in miles per
+   // hour") is that number, graded exactly as the number alone. A different
+diff --git a/functions/shared/responseInspectorReasons.mjs b/functions/shared/responseInspectorReasons.mjs
+index e1c736c36..70d725558 100644
+--- a/functions/shared/responseInspectorReasons.mjs
++++ b/functions/shared/responseInspectorReasons.mjs
+@@ -66,6 +66,7 @@ import {
+ } from './ordinaryResponseGrading.mjs';
+ import { resolveGradingSurfaceId } from './serverGrading/gradingManifest.mjs';
+ import { fieldRequiresSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
++import { COMPLEX_STANDARD_FORM, answerFormRuleOf } from './answerFormRules.mjs';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const text = (value) => (value === null || value === undefined ? '' : String(value));
+@@ -254,6 +255,7 @@ const fieldRules = (field) => {
+   const rules = [];
+   if (isChoiceAnswerField(field)) rules.push({ rule: 'choice-option', relax: (f) => [without(f, ['inputProfile', 'inputMode', 'type'])] });
+   if (fieldRequiresSimplifiedPolynomial(field)) rules.push({ rule: 'simplified-polynomial', relax: (f) => [without(f, ['answerForm'])] });
++  if (answerFormRuleOf(field)) rules.push({ rule: answerFormRuleOf(field) === COMPLEX_STANDARD_FORM ? 'complex-standard-form' : 'fraction-form', relax: (f) => [without(f, ['answerForm'])] });
+   if (own(FORM_MODE_RULES, field.gradingMode)) rules.push({ rule: own(FORM_MODE_RULES, field.gradingMode), relax: (f) => [without(f, ['gradingMode'])] });
+   if (fieldIsNumberBox(field) && field.allowArithmetic !== true) rules.push({ rule: 'calculation', relax: (f) => [{ ...f, allowArithmetic: true }] });
+   if (field.lineForm !== LINE_FORM_ANY) rules.push({ rule: 'line-form', relax: (f) => [{ ...f, lineForm: LINE_FORM_ANY }] });
+@@ -370,7 +372,7 @@ const acceptsAny = (unit, typed, configs) => configs.some((config) => safely(()
+ 
+ // Rules that name a form of their own; the written-form default adds nothing
+ // to a sentence that already names one.
+-const NAMED_FORM_RULES = new Set(['simplified-polynomial', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
++const NAMED_FORM_RULES = new Set(['simplified-polynomial', 'complex-standard-form', 'fraction-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
+ 
+ // The configurations left when `chosen` rules are switched off, in order. A
+ // rule with nothing to switch off (written-form on a box with a named form)
+@@ -679,6 +681,8 @@ const v = (value) => ({ value: shownValue(value) });
+ const EQUIVALENT_RULE_TEXT = Object.freeze({
+   'choice-option': 'it is a choice, and a choice is marked by the option picked.',
+   'simplified-polynomial': 'this box asks for a simplified polynomial.',
++  'complex-standard-form': 'this box asks for one complex number in standard form, a + bi.',
++  'fraction-form': 'this box asks for a fraction.',
+   'factored-form': 'this box asks for factored form.',
+   'simplest-radical-form': 'this box asks for simplest radical form.',
+   'sides-as-keyed': 'this box asks for the equation with its sides as the key has them.',
+diff --git a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs b/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
+index 890a25733..971714c9a 100644
+--- a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
++++ b/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
+@@ -648,7 +648,7 @@ const practiceRegular = (P) => [
+     responses: [
+       number('zero', '{{b}}⁰ =', '1'),
+       number('minusOne', '{{b}}⁻¹ =', '1/{{b}}'),
+-      simplest('fraction', '{{b}}^(−{{n}}) as a fraction', '1/{{bn}}'),
++      simplest('fraction', '{{b}}^(−{{n}}) as a fraction', '1/{{bn}}', { answerForm: 'fraction' }),
+       choice('equal', 'Which equals {{b}}^{{n}}?', ['1/{{b}}^(−{{n}})', '{{b}}^(−{{n}})', '−{{b}}^{{n}}', '1/{{b}}^{{n}}'], '1/{{b}}^(−{{n}})'),
+     ],
+     hints: ['What is {{b}} ÷ {{b}}? Keep dividing by {{b}}.', 'A negative exponent means one over the power; one over a negative power is the positive power.'],
+diff --git a/scripts/content/algebra2HonorsRadicals/l1NthRoots.mjs b/scripts/content/algebra2HonorsRadicals/l1NthRoots.mjs
+index 7fd3fb04f..bd52b79c0 100644
+--- a/scripts/content/algebra2HonorsRadicals/l1NthRoots.mjs
++++ b/scripts/content/algebra2HonorsRadicals/l1NthRoots.mjs
+@@ -474,10 +474,10 @@ const classwork = [
+         'a real number: −4 is negative, and an odd root of a negative is real',
+         'not a real number: every root of a negative number is imaginary',
+       ], 'not a real number: the index is even and the radicand is negative'),
+-      expression('rootPlus', '√(−4) =', '2i', { type: 'math' }),
+-      expression('rootMinus', 'The other square root of −4 is', '-2i', { type: 'math' }),
+-      expression('cypRoot', '√(−16) =', '4i', { type: 'math' }),
+-      expression('cypOther', 'The other square root of −16 is', '-4i', { type: 'math' }),
++      expression('rootPlus', '√(−4) =', '2i', { type: 'math', answerForm: 'complexStandardForm' }),
++      expression('rootMinus', 'The other square root of −4 is', '-2i', { type: 'math', answerForm: 'complexStandardForm' }),
++      expression('cypRoot', '√(−16) =', '4i', { type: 'math', answerForm: 'complexStandardForm' }),
++      expression('cypOther', 'The other square root of −16 is', '-4i', { type: 'math', answerForm: 'complexStandardForm' }),
+     ],
+     hints: [
+       'Is (−2)² equal to 4 or −4?',
+@@ -974,8 +974,8 @@ const practice = [
+       choice('real', '√(−{{p}}) is…', ['not a real number', 'equal to −{{n}}', 'equal to {{n}}', 'equal to ±{{n}}'], 'not a real number'),
+       // A math box, as its neighbours are: the box chooser reads a key with no
+       // sign it knows (7i) as words, and drew a plain text box.
+-      expression('rootPlus', '√(−{{p}}) =', '{{n}}i', { type: 'math' }),
+-      expression('rootMinus', 'The other square root of −{{p}} is', '-{{n}}i', { type: 'math' }),
++      expression('rootPlus', '√(−{{p}}) =', '{{n}}i', { type: 'math', answerForm: 'complexStandardForm' }),
++      expression('rootMinus', 'The other square root of −{{p}} is', '-{{n}}i', { type: 'math', answerForm: 'complexStandardForm' }),
+       number('cube', '∛(−{{q}}) =', '{{nm}}'),
+     ],
+     hints: [
+diff --git a/scripts/content/algebra2HonorsRadicals/l3RationalExponents.mjs b/scripts/content/algebra2HonorsRadicals/l3RationalExponents.mjs
+index ebb7de18e..dbcc74cc8 100644
+--- a/scripts/content/algebra2HonorsRadicals/l3RationalExponents.mjs
++++ b/scripts/content/algebra2HonorsRadicals/l3RationalExponents.mjs
+@@ -92,7 +92,7 @@ const warmup = [
+     prompt: tex`Negative exponents. Write $ {{b}}^{-{{n}}} $ as a fraction, and write $x^{-{{k}}}$ with a positive exponent.`,
+     directionSteps: ['Write the first power as a fraction.', 'Rewrite the second power with a positive exponent.'],
+     responses: [
+-      number('number', '{{b}}^(−{{n}}) =', '1/{{bn}}'),
++      number('number', '{{b}}^(−{{n}}) =', '1/{{bn}}', { answerForm: 'fraction' }),
+       expression('variable', 'x^(−{{k}}) =', '1/x^{{k}}'),
+     ],
+     hints: ['What does a negative exponent tell you to do with the positive power?', 'Evaluate the positive power first, then take its reciprocal.'],
+diff --git a/scripts/content/algebra2HonorsThanksgivingPacket/units9to11.mjs b/scripts/content/algebra2HonorsThanksgivingPacket/units9to11.mjs
+index 912b3b23c..507f765ec 100644
+--- a/scripts/content/algebra2HonorsThanksgivingPacket/units9to11.mjs
++++ b/scripts/content/algebra2HonorsThanksgivingPacket/units9to11.mjs
+@@ -377,7 +377,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
+       responses: [
+         number('root', 'The denominator is the root: √25 =', 5),
+         number('power', 'The numerator is the power: 5³ =', 125),
+-        number('value', 'A negative exponent means the reciprocal. As a fraction, 25^(−3/2) =', '1/125', builtOn(['power'], '1/{power}')),
++        number('value', 'A negative exponent means the reciprocal. As a fraction, 25^(−3/2) =', '1/125', { ...builtOn(['power'], '1/{power}'), answerForm: 'fraction' }),
+         choice('why', 'Explain why the answer is not a negative number.', [
+           'A negative exponent means “one over”, and one over a positive number is positive.',
+           'A negative exponent means “the opposite”, and the opposite of a negative number is positive.',
+diff --git a/scripts/content/build-algebra1-dol5-review.mjs b/scripts/content/build-algebra1-dol5-review.mjs
+index ad909108b..eaead5404 100644
+--- a/scripts/content/build-algebra1-dol5-review.mjs
++++ b/scripts/content/build-algebra1-dol5-review.mjs
+@@ -556,7 +556,7 @@ const q10 = {
+   questionWeight: 1,
+   prompt: 'Look at this system of equations: {{p}}x + {{q}}y = 0 and y = x − {{k}}. What is the value of x in the solution of the system? Write it as a fraction.',
+   responses: [
+-    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number' },
++    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'fraction' },
+   ],
+   hints: [
+     'The second equation is already solved for y. Substitute x − {{k}} for y in the first equation.',
+@@ -605,7 +605,7 @@ const q11 = {
+   questionWeight: 1,
+   prompt: 'What is the slope of the line {{A}}x {{B|signed}}y = {{C}}? Write it as a fraction in simplest form.',
+   responses: [
+-    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number' },
++    { id: 'slope', label: 'Slope', answer: '{{sn}}/{{sd}}', inputProfile: 'number', answerForm: 'fraction' },
+   ],
+   hints: [
+     'Solve the equation for y, so it is in the form y = mx + b.',
+@@ -1143,7 +1143,7 @@ const q20 = {
+   questionWeight: 1,
+   prompt: 'What value of x makes the equation ({{p}}/{{q}})x + {{r}} = {{s}} − x true? Write it as a fraction in simplest form.',
+   responses: [
+-    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number' },
++    { id: 'x', label: 'x =', answer: '{{xn}}/{{xd}}', inputProfile: 'number', answerForm: 'fraction' },
+   ],
+   hints: [
+     'Get the x-terms on one side: add x to both sides.',
+@@ -1358,7 +1358,7 @@ const q24 = {
+     ],
+   },
+   responses: [
+-    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number' },
++    { id: 'slope', label: 'Slope', answer: '{{sp}}/{{q}}', inputProfile: 'number', answerForm: 'fraction' },
+   ],
+   hints: [
+     'Slope is the change in y divided by the change in x. Use any two rows.',
+diff --git a/scripts/lib/gradingParityAudit/audit.mjs b/scripts/lib/gradingParityAudit/audit.mjs
+index 49dbfc634..0e1869b05 100644
+--- a/scripts/lib/gradingParityAudit/audit.mjs
++++ b/scripts/lib/gradingParityAudit/audit.mjs
+@@ -172,8 +172,11 @@ export const followThroughAnswersFor = (question, box) => {
+   const original = numberOf(box.key);
+   if (original !== null && Math.abs(original - carried) < 1e-9) return [];
+   const moved = { ...box, others };
++  // A box that asks for a fraction (answerForm) takes the carried value
++  // written as one, as the follow-through key is: `1/126`, not `0.007937`.
++  const carriedText = box.field?.answerForm === 'fraction' ? String(built[0]) : decimalText(carried);
+   return [
+-    { box: moved, answer: { text: decimalText(carried), category: 'follow-through', spellingClass: `carried from a wrong ${rule.from.join(', ')}`, expect: 'right', firm: true } },
++    { box: moved, answer: { text: carriedText, category: 'follow-through', spellingClass: `carried from a wrong ${rule.from.join(', ')}`, expect: 'right', firm: true } },
+     { box: moved, answer: { text: decimalText(carried + 1), category: 'follow-through', spellingClass: 'carried, then off by one', expect: 'wrong', firm: true } },
+   ];
+ };
+diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+index 962724766..55a10e12e 100644
+--- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
+@@ -27174,7 +27174,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27201,6 +27201,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -27260,7 +27261,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27310,6 +27311,7 @@
+           "id": "answer",
+           "label": "Simplified complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "0+({{im}})*i"
+         }
+       ],
+@@ -27362,7 +27364,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27417,6 +27419,7 @@
+           "id": "answer",
+           "label": "Simplified product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+@@ -27488,7 +27491,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27521,6 +27524,7 @@
+           "id": "answer",
+           "label": "Final complex number",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+0*i"
+         }
+       ],
+@@ -27577,7 +27581,7 @@
+       ],
+       "courseId": "algebra2",
+       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "calculatorPolicy": "inherit",
+@@ -27640,6 +27644,7 @@
+           "id": "answer",
+           "label": "Corrected product",
+           "inputProfile": "expression",
++          "answerForm": "complexStandardForm",
+           "expected": "{{re}}+({{im}})*i"
+         }
+       ],
+diff --git a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+index bce04a2a9..2b2cfff14 100644
+--- a/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade6_pathQuestionBank_seed.json
+@@ -1357,7 +1357,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.2E:gen-division-to-fraction",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 1,
+@@ -1376,6 +1376,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{a}}/{{b}}"
+         }
+       ],
+@@ -1616,7 +1617,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.2E:gen-context-sharing",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -1635,6 +1636,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{items}}/{{people}}"
+         }
+       ],
+@@ -4897,7 +4899,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4E:gen-percent-to-fraction",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -4916,6 +4918,7 @@
+           "id": "answer",
+           "label": "Answer",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{p}}/100"
+         }
+       ],
+@@ -5186,7 +5189,7 @@
+       ],
+       "courseId": "grade6",
+       "familyId": "mathmaster:6.4F:gen-twenty-five-percent",
+-      "familyVersion": 1,
++      "familyVersion": 2,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -5205,6 +5208,7 @@
+           "id": "answer",
+           "label": "Fraction",
+           "inputProfile": "expression",
++          "answerForm": "fraction",
+           "expected": "{{pct}}/100"
+         }
+       ],
+diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+index c0bf1bd7b..5d45428da 100644
+--- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
++++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+@@ -167,7 +167,7 @@ function MathField({ field, value, disabled, onChange, onSubmit }) {
+           maxWidth={820}
+         />
+       </div>
+-      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('math', value)} entry={value ?? ''} />
++      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('math', value, field)} entry={value ?? ''} />
+     </div>
+   );
+ }
+@@ -246,7 +246,7 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+   // over-long entry cannot be locked in, and its box says why
+   // (liveChallengeEntry.js; #557, #558).
+   const complete = readiness.eligible
+-    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field) })), responses);
++    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field), answerForm: field.answerForm })), responses);
+ 
+   const submit = async () => {
+     if (!complete || disabled || busy) return;
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index f317fce35..1335c64cd 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -9,7 +9,8 @@ import LinearRegressionPanel from '../assessment/LinearRegressionPanel.jsx';
+ import SecureItemAccessSupports from '../assessment/SecureItemAccessSupports.jsx';
+ import SecureMathAnswerField from '../assessment/SecureMathAnswerField.jsx';
+ import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
+-import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
++import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
++import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
+ import { secureFieldTakesWords } from '../../platform/assessment/unfinishedAnswer.js';
+ import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
+ import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
+@@ -258,7 +259,13 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+     // format holds mathematics, so there it is unfinished and its part is
+     // not answered (unfinishedAnswer.js).
+     const words = secureFieldTakesWords(field);
+-    const message = typed ? typedEntryNotice(responses[field.id], { words, tries: !navigationMode }) : '';
++    // A box that asks for a form on top of the value (answerForm, public on the
++    // field; answerFormRules.mjs) says so too: the grader refuses an entry
++    // not in it.
++    const message = typed
++      ? (typedEntryNotice(responses[field.id], { words, tries: !navigationMode })
++        || (words ? '' : answerFormMessage(field, withoutTrailingFullStop(responses[field.id] ?? ''))))
++      : '';
+     return [field.id, message && navigationMode ? `${message} As it stands it cannot be marked right.` : message];
+   }));
+   const locked = busy || closed;
+diff --git a/src/platform/grading/gradingContract.js b/src/platform/grading/gradingContract.js
+index 22261992f..9042cf2da 100644
+--- a/src/platform/grading/gradingContract.js
++++ b/src/platform/grading/gradingContract.js
+@@ -8,6 +8,7 @@ import { sameEquivalentExpression } from '../../equivalentExpression.js';
+ import { matchesFieldAnswer } from '../../answerUtils.js';
+ import { gradeResponseField } from '../../grading/fieldGrader.js';
+ import { SIMPLIFIED_POLYNOMIAL_FORM, simplifiedPolynomialProblem } from '../../../functions/shared/simplifiedPolynomialForm.mjs';
++import { ANSWER_FORM_RULES, COMPLEX_STANDARD_FORM, answerFormProblem } from '../../../functions/shared/answerFormRules.mjs';
+ 
+ const clean = (value) => String(value ?? '').trim();
+ const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+@@ -200,9 +201,20 @@ const validateField = (field, {
+   // (functions/shared/simplifiedPolynomialForm.mjs); its keys must be written
+   // that way themselves, or no student could match them.
+   if (isPresent(field.answerForm)) {
+-    if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
++    if (ANSWER_FORM_RULES.includes(field.answerForm)) {
++      // A complex number in standard form or a fraction (answerFormRules.mjs,
++      // the owner's Q51 and Q52): the screen holds back, with no key to read
++      // on the Path, an entry not in the form, so every key must be in it.
++      const notInForm = [primary, ...accepted].filter(isPresent).filter((value) => answerFormProblem(field, String(value), []) !== null);
++      if (notInForm.length) {
++        const form = field.answerForm === COMPLEX_STANDARD_FORM ? 'a complex number in standard form, a + bi' : 'a fraction';
++        errors.push(
++          `${display} asks for ${form} (answerForm "${field.answerForm}"), but its key ${notInForm.map((value) => `"${clean(value)}"`).join(', ')} is not written that way.`,
++        );
++      }
++    } else if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
+       errors.push(
+-        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The only supported answerForm is "${SIMPLIFIED_POLYNOMIAL_FORM}".`,
++        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The supported answerForm values are "${SIMPLIFIED_POLYNOMIAL_FORM}", ${ANSWER_FORM_RULES.map((rule) => `"${rule}"`).join(' and ')}.`,
+       );
+     } else {
+       const unsimplified = [primary, ...accepted].filter(isPresent).filter((value) => simplifiedPolynomialProblem(value) !== null);
+diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
+index f60e83264..1d81d6e01 100644
+--- a/src/platform/interaction/answerShapeGuard.js
++++ b/src/platform/interaction/answerShapeGuard.js
+@@ -1,5 +1,6 @@
+ import { answerFormatOf } from './answerFormatHints.js';
+ import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer, withoutTrailingFullStop } from '../../../functions/shared/answerEquivalence.mjs';
++import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
+ import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
+ 
+ /*
+@@ -61,7 +62,12 @@ export const formatProblemForResponse = (field = {}, typed = '') => {
+   if (field?.numberRules === 'digitalSAT' && looksLikeMixedNumber(value) && !keys.some(looksLikeMixedNumber)) {
+     return 'The SAT doesn\'t take mixed numbers. Enter it as an improper fraction or a decimal.';
+   }
+-  return '';
++  // A box that asks for a form on top of the value (answerForm; the owner's
++  // Q51 and Q52): a complex number with nothing left to combine, or a
++  // fraction. The graders refuse the same entries (answerFormRules.mjs), so
++  // this holds back nothing they would accept, and an entry written as a key
++  // is never held back.
++  return answerFormMessage(field, value, keys);
+ };
+ 
+ /*
+diff --git a/src/platform/liveChallenge/liveChallengeEntry.js b/src/platform/liveChallenge/liveChallengeEntry.js
+index 7c27ebee7..c12cba54c 100644
+--- a/src/platform/liveChallenge/liveChallengeEntry.js
++++ b/src/platform/liveChallenge/liveChallengeEntry.js
+@@ -1,4 +1,5 @@
+-import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
++import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
++import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
+ 
+ /*
+  * WHEN A LIVE CHALLENGE ANSWER MAY BE LOCKED IN (#557, #558).
+@@ -15,12 +16,16 @@ import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs'
+  * not on the device, so none is consulted. A lock-in is the round's one
+  * answer, not a try: the sentence names no try.
+  */
+-export const liveChallengeEntryProblem = (kind, value) => {
++export const liveChallengeEntryProblem = (kind, value, field = {}) => {
+   if (kind === 'choice') return '';
+-  const message = typedEntryNotice(value, { words: kind === 'text', tries: false });
++  // A math box that asks for a form on top of the value (answerForm, public on
++  // the field; answerFormRules.mjs): the round's grader refuses an entry not
++  // in it, so it is not locked in as it is.
++  const message = typedEntryNotice(value, { words: kind === 'text', tries: false })
++    || (kind === 'math' ? answerFormMessage(field, withoutTrailingFullStop(value)) : '');
+   return message ? `${message} It cannot be locked in as it is.` : '';
+ };
+ 
+-/** Every field answered, with an entry that can be locked in. `fields` are `{ id, kind }`. */
++/** Every field answered, with an entry that can be locked in. `fields` are `{ id, kind, answerForm? }`. */
+ export const liveChallengeResponseComplete = (fields = [], responses = {}) => fields.length > 0
+-  && fields.every(({ id, kind }) => String(responses[id] ?? '').trim() !== '' && !liveChallengeEntryProblem(kind, responses[id]));
++  && fields.every((field) => String(responses[field.id] ?? '').trim() !== '' && !liveChallengeEntryProblem(field.kind, responses[field.id], field));
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 01e3396d2..377858df4 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-b38a3afd85b50fc7",
+-  contentHash: "b38a3afd85b50fc7a90687fc5fe1361cb1f7aa9bce6f76aed431b8433fcfbaec",
++  releaseId: "course-path-v2-c34e29b631373885",
++  contentHash: "c34e29b63137388562c8b27259a17fdc86631d1b067526fc5116785657e9c1e8",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-10-25T12:17:54.964Z",
++  builtAt: "2026-12-20T05:01:08.672Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/src/platform/path/pathResponseEntry.js b/src/platform/path/pathResponseEntry.js
+index 2a65d6bf0..375f0e283 100644
+--- a/src/platform/path/pathResponseEntry.js
++++ b/src/platform/path/pathResponseEntry.js
+@@ -1,5 +1,6 @@
+ import { normalizeInteractionInputProfile } from '../interaction/interactionContract.js';
+-import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
++import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
++import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
+ 
+ /*
+  * WHEN A MY MATH PATH ANSWER MAY BE CHECKED (PathResponseFields.jsx draws the
+@@ -16,7 +17,12 @@ const normalizeProfile = (profile) => normalizeInteractionInputProfile(profile)
+ export const pathEntryProblem = (field = {}, value = '') => {
+   const profile = normalizeProfile(field.inputProfile);
+   if (profile === 'choice') return '';
+-  return typedEntryNotice(value, { words: profile === 'text' });
++  // A box that asks for a form on top of the value (answerForm, public on the
++  // field; answerFormRules.mjs): held back with a sentence, as the grader
++  // would refuse it. Read as the grader reads it, without one trailing full
++  // stop. No key is on the device, and every key of such a box is in its form.
++  return typedEntryNotice(value, { words: profile === 'text' })
++    || answerFormMessage(field, withoutTrailingFullStop(value));
+ };
+ 
+ /**
+diff --git a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json
+index 251bf2ab8..62cc109f6 100644
+--- a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json
++++ b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json
+@@ -1018,7 +1018,8 @@
+               "id": "x",
+               "label": "x =",
+               "answer": "{{xn}}/{{xd}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             }
+           ],
+           "hints": [
+@@ -1099,7 +1100,8 @@
+               "id": "slope",
+               "label": "Slope",
+               "answer": "{{sn}}/{{sd}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             }
+           ],
+           "hints": [
+@@ -2016,7 +2018,8 @@
+               "id": "x",
+               "label": "x =",
+               "answer": "{{xn}}/{{xd}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             }
+           ],
+           "hints": [
+@@ -2463,7 +2466,8 @@
+               "id": "slope",
+               "label": "Slope",
+               "answer": "{{sp}}/{{q}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             }
+           ],
+           "hints": [
+diff --git a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json
+index 6c523cde0..89274bdd3 100644
+--- a/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json
++++ b/teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json
+@@ -1156,7 +1156,8 @@
+               "id": "slope",
+               "label": "Slope",
+               "answer": "{{sn}}/{{sd}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             }
+           ],
+           "hints": [
+@@ -2073,7 +2074,8 @@
+               "id": "x",
+               "label": "x =",
+               "answer": "{{xn}}/{{xd}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             }
+           ],
+           "hints": [
+@@ -2565,7 +2567,8 @@
+               "id": "slope",
+               "label": "Slope",
+               "answer": "{{sp}}/{{q}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             }
+           ],
+           "hints": [
+diff --git a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json
+index 15f86be6e..a898eaac8 100644
+--- a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json
++++ b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json
+@@ -2089,7 +2089,8 @@
+               "label": "{{b}}^(−{{n}}) as a fraction",
+               "answer": "1/{{bn}}",
+               "inputProfile": "expression",
+-              "gradingMode": "simplestRadicalForm"
++              "gradingMode": "simplestRadicalForm",
++              "answerForm": "fraction"
+             },
+             {
+               "id": "equal",
+diff --git a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json
+index 789951452..80375966b 100644
+--- a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json
++++ b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json
+@@ -2089,7 +2089,8 @@
+               "label": "{{b}}^(−{{n}}) as a fraction",
+               "answer": "1/{{bn}}",
+               "inputProfile": "expression",
+-              "gradingMode": "simplestRadicalForm"
++              "gradingMode": "simplestRadicalForm",
++              "answerForm": "fraction"
+             },
+             {
+               "id": "equal",
+diff --git a/teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json b/teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json
+index eb50cf66b..6f6b5442b 100644
+--- a/teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json
++++ b/teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json
+@@ -1109,28 +1109,32 @@
+               "label": "√(−4) =",
+               "answer": "2i",
+               "inputProfile": "expression",
+-              "type": "math"
++              "type": "math",
++              "answerForm": "complexStandardForm"
+             },
+             {
+               "id": "rootMinus",
+               "label": "The other square root of −4 is",
+               "answer": "-2i",
+               "inputProfile": "expression",
+-              "type": "math"
++              "type": "math",
++              "answerForm": "complexStandardForm"
+             },
+             {
+               "id": "cypRoot",
+               "label": "√(−16) =",
+               "answer": "4i",
+               "inputProfile": "expression",
+-              "type": "math"
++              "type": "math",
++              "answerForm": "complexStandardForm"
+             },
+             {
+               "id": "cypOther",
+               "label": "The other square root of −16 is",
+               "answer": "-4i",
+               "inputProfile": "expression",
+-              "type": "math"
++              "type": "math",
++              "answerForm": "complexStandardForm"
+             }
+           ],
+           "hints": [
+@@ -2422,14 +2426,16 @@
+               "label": "√(−{{p}}) =",
+               "answer": "{{n}}i",
+               "inputProfile": "expression",
+-              "type": "math"
++              "type": "math",
++              "answerForm": "complexStandardForm"
+             },
+             {
+               "id": "rootMinus",
+               "label": "The other square root of −{{p}} is",
+               "answer": "-{{n}}i",
+               "inputProfile": "expression",
+-              "type": "math"
++              "type": "math",
++              "answerForm": "complexStandardForm"
+             },
+             {
+               "id": "cube",
+diff --git a/teacher-import-jsons/algebra2-honors-radicals/L3_Rational_Exponents.json b/teacher-import-jsons/algebra2-honors-radicals/L3_Rational_Exponents.json
+index 107119026..6981db58e 100644
+--- a/teacher-import-jsons/algebra2-honors-radicals/L3_Rational_Exponents.json
++++ b/teacher-import-jsons/algebra2-honors-radicals/L3_Rational_Exponents.json
+@@ -198,7 +198,8 @@
+               "id": "number",
+               "label": "{{b}}^(−{{n}}) =",
+               "answer": "1/{{bn}}",
+-              "inputProfile": "number"
++              "inputProfile": "number",
++              "answerForm": "fraction"
+             },
+             {
+               "id": "variable",
+diff --git a/teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json b/teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json
+index fe3b61afc..a5562ae9a 100644
+--- a/teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json
++++ b/teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json
+@@ -6393,7 +6393,8 @@
+                   "power"
+                 ],
+                 "answer": "1/{power}"
+-              }
++              },
++              "answerForm": "fraction"
+             },
+             {
+               "id": "why",
+diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
+new file mode 100644
+index 000000000..142fe5e40
+--- /dev/null
++++ b/tests/platform/answerFormRules.test.mjs
+@@ -0,0 +1,189 @@
++// A BOX MAY ASK FOR A FORM ON TOP OF THE VALUE (the owner, Q51 and Q52,
++// 2026-12-20; functions/shared/answerFormRules.mjs).
++//
++//   complexStandardForm  one complex number with nothing left to combine or
++//                        multiply, in either order; the key's own `6+(-9)*i`.
++//   fraction             a fraction, a mixed number or a whole number; never a
++//                        decimal or a calculation.
++//
++// Only a box with the setting is read this way. The screen holds an entry not
++// in the form back with a sentence (no try is spent); the graders refuse the
++// same entries; screen and server agree; a box without the setting is graded
++// as before.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++import * as rules from '../../functions/shared/answerFormRules.mjs';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
++import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
++import { validateQuestionGradingContracts } from '../../src/platform/grading/gradingContract.js';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++
++const COMPLEX_RIGHT = ['6+(-9)*i', '6-9i', '6+-9i', '-9i+6', '6+(-9)i', '6 - 9i', '6-9\\cdot i', '6-9i.'];
++const COMPLEX_HELD = ['5+1+(-9)i', '(3+(-9)i)+(3+(0)i)', '6-9i+0', '-9i+6+0', '-10i+i+6', '3+3-9i'];
++
++test('the rule module: the two forms, and nothing but a box\'s own setting turns them on', () => {
++  assert.deepEqual([...rules.ANSWER_FORM_RULES], ['complexStandardForm', 'fraction']);
++  for (const value of [...COMPLEX_RIGHT, '0+(4)*i', '61+0*i', '61', '2i', '-2i', 'i', '-i', '0+4i', '2i+0', '0i+5', '-9*i+0', '0*i+58', '(2i)', '(6-9i)', '\\left(6-9i\\right)']) {
++    assert.equal(rules.isComplexStandardForm(value.replace(/\.$/, '')), true, value);
++  }
++  for (const value of [...COMPLEX_HELD, 'i+i', '(-3+(-4)i)(3+(-6)i)', '\\sqrt{4}i', '2*3i', '(2)+(3i)', '(6-9i)+(1)', '((2i)']) {
++    assert.equal(rules.isComplexStandardForm(value), false, value);
++  }
++  for (const value of ['12/100', '3/25', '1', '-5/7', '\\frac{1}{25}', '-\\frac{5}{7}', '2 1/9', '2\\frac{1}{9}', '(3/25)']) {
++    assert.equal(rules.isFractionForm(value), true, value);
++  }
++  for (const value of ['0.25', '1.0', '.04', '5^{-2}', '1/5^2', '1/25+0', '(1/5)+(1/5)']) assert.equal(rules.isFractionForm(value), false, value);
++  // No setting, no rule: an `i` or the word "fraction" turns nothing on.
++  assert.equal(rules.answerFormProblem({ label: 'Simplified complex number' }, 'i+i'), null);
++  assert.equal(rules.answerFormProblem({ label: 'As a fraction' }, '0.25'), null);
++  // The key as written is never refused.
++  assert.equal(rules.answerFormProblem({ answerForm: 'complexStandardForm' }, '6+(-9)*i+0', ['6+(-9)*i+0']), null);
++});
++
++test('mathPath keeps the same list of forms as the rule module', () => {
++  const source = fs.readFileSync(new URL('../../functions/lib/mathPath.js', import.meta.url), 'utf8');
++  const listed = /const ANSWER_FORM_RULES = Object\.freeze\((\[[^\]]*\])\)/.exec(source);
++  assert.ok(listed, 'mathPath.js lists the forms');
++  assert.deepEqual(JSON.parse(listed[1].replace(/'/g, '"')), [...rules.ANSWER_FORM_RULES]);
++});
++
++const pathQuestion = (field) => ({ id: 'q', prompt: 'Give it.', questionType: 'response', responseFields: [{ id: 'f', label: 'Answer', ...field }] });
++// The plan's private grading, and the question as the student's device gets it.
++const pathPlan = async (field) => ({
++  ...(await mathPath.buildIssuePlan(pathQuestion(field))),
++  question: mathPath.buildSanitizedQuestion(pathQuestion(field)),
++});
++const pathGrade = async (field, value) => {
++  const plan = await pathPlan(field);
++  return (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: value } })).isCorrect;
++};
++
++test('a Path box with complexStandardForm: the grader takes standard form in either order and refuses what is left to combine; the screen holds the same back', async () => {
++  const complex = { label: 'Simplified complex number', inputProfile: 'expression', expected: '6+(-9)*i', answerForm: 'complexStandardForm' };
++  const plan = await pathPlan(complex);
++  assert.equal(plan.privateGrading.fields[0].answerForm, 'complexStandardForm');
++  const publicField = plan.question.responseFields[0];
++  assert.equal(publicField.answerForm, 'complexStandardForm');
++  for (const value of COMPLEX_RIGHT) {
++    assert.equal(await pathGrade(complex, value), true, value);
++    assert.equal(pathEntryProblem(publicField, value), '', value);
++  }
++  for (const value of COMPLEX_HELD) {
++    assert.equal(await pathGrade(complex, value), false, value);
++    assert.match(pathEntryProblem(publicField, value), /Combine the real parts and the imaginary parts/, value);
++    assert.equal(pathResponseComplete([publicField], { f: value }), false, value);
++  }
++  // A wrong value in standard form is not held back: it is a wrong answer.
++  assert.equal(pathEntryProblem(publicField, '6+9i'), '');
++  assert.equal(await pathGrade(complex, '6+9i'), false);
++  // Pure real and pure imaginary keys.
++  const real = { ...complex, expected: '61+0*i' };
++  for (const [value, right] of [['61', true], ['61+0i', true], ['61+0*i', true], ['0i+61', true], ['60+1', false]]) assert.equal(await pathGrade(real, value), right, value);
++  const imaginary = { ...complex, expected: '0+(4)*i' };
++  for (const [value, right] of [['4i', true], ['0+4i', true], ['0+(4)*i', true], ['4i+0', true], ['2i+2i', false]]) assert.equal(await pathGrade(imaginary, value), right, value);
++});
++
++test('without the setting a Path box is graded as before: the copied sum is still taken', async () => {
++  const plain = { label: 'Simplified complex number', inputProfile: 'expression', expected: '6+(-9)*i' };
++  const plan = await pathPlan(plain);
++  assert.equal('answerForm' in plan.privateGrading.fields[0], false);
++  assert.equal('answerForm' in plan.question.responseFields[0], false);
++  assert.equal(await pathGrade(plain, '5+1+(-9)i'), true);
++  assert.equal(pathEntryProblem(plan.question.responseFields[0], '5+1+(-9)i'), '');
++  // A setting the platform does not know is not stored or read.
++  const unknown = await pathPlan({ ...plain, answerForm: 'somethingElse' });
++  assert.equal('answerForm' in unknown.privateGrading.fields[0], false);
++});
++
++test('a Path box with fraction: a decimal is refused and held back; any equal fraction, and a whole number for a whole value, is right', async () => {
++  const fraction = { label: 'Answer', inputProfile: 'number', expected: '12/100', answerForm: 'fraction' };
++  const publicField = (await pathPlan(fraction)).question.responseFields[0];
++  for (const value of ['12/100', '3/25', '\\frac{3}{25}', '\\frac{12}{100}', '3/25.']) {
++    assert.equal(await pathGrade(fraction, value), true, value);
++    assert.equal(pathEntryProblem(publicField, value), '', value);
++  }
++  for (const value of ['0.12', '.12', '12/100+0']) {
++    assert.equal(await pathGrade(fraction, value), false, value);
++    assert.match(pathEntryProblem(publicField, value), /Write it as a fraction/, value);
++  }
++  // A mixed number is a fraction too, where the question allows one.
++  const improper = { ...fraction, expected: '19/9' };
++  const improperPublic = (await pathPlan(improper)).question.responseFields[0];
++  for (const value of ['2 1/9', '2\\frac{1}{9}', '19/9']) {
++    assert.equal(await pathGrade(improper, value), true, value);
++    assert.equal(pathEntryProblem(improperPublic, value), '', value);
++  }
++  const whole = { ...fraction, expected: '100/100' };
++  assert.equal(await pathGrade(whole, '1'), true);
++  assert.equal(await pathGrade(whole, '100/100'), true);
++  assert.equal(await pathGrade(whole, '1.0'), false);
++  // Without the setting the decimal is right, as today.
++  assert.equal(await pathGrade({ ...fraction, answerForm: undefined }, '0.12'), true);
++});
++
++const lessonVerdicts = (field, value) => {
++  const question = deliveredQuestionForGrading({ type: 'multiAnswer', prompt: 'Give it.', answerFields: [{ id: 'f', ...field }] });
++  const screen = gradeMultiAnswerResponse(question, { f: value });
++  const response = JSON.parse(JSON.stringify(normalizeOrdinaryResponse({ question, answerState: { parts: screen.parts } })));
++  const server = gradeServerResponse({ question, response });
++  return {
++    held: formatProblemForResponse(question.answerFields[0], value),
++    screen: screen.parts.find((part) => part.id === 'f').isCorrect,
++    server: server.parts.find((part) => part.id === 'f').isCorrect,
++  };
++};
++
++test('a lesson box: the shape guard holds back exactly what the screen and the server refuse for its form, and they agree', () => {
++  const complex = { label: '√(−4) =', answer: '2i', type: 'math', answerForm: 'complexStandardForm' };
++  for (const [value, right] of [['2i', true], ['0+2i', true], ['2i.', true], ['2i+0', true], ['i+i', false], ['3i-i', false]]) {
++    const verdict = lessonVerdicts(complex, value);
++    assert.equal(verdict.screen, right, `screen ${value}`);
++    assert.equal(verdict.server, right, `server ${value}`);
++    assert.equal(verdict.held === '', right, `held ${value}`);
++  }
++  const fraction = { label: '5^(−2) as a fraction', answer: '1/25', inputProfile: 'number', answerForm: 'fraction' };
++  for (const [value, right] of [['1/25', true], ['\\frac{1}{25}', true], ['2/50', true], ['0.04', false], ['.04', false]]) {
++    const verdict = lessonVerdicts(fraction, value);
++    assert.equal(verdict.screen, right, `screen ${value}`);
++    assert.equal(verdict.server, right, `server ${value}`);
++    assert.equal(verdict.held === '', right, `held ${value}`);
++  }
++  assert.match(lessonVerdicts(fraction, '0.04').held, /Write it as a fraction/);
++  assert.match(lessonVerdicts(complex, 'i+i').held, /Combine the real parts and the imaginary parts/);
++  // Without the setting: as today.
++  assert.equal(lessonVerdicts({ ...fraction, answerForm: undefined }, '0.04').server, true);
++  assert.equal(lessonVerdicts({ ...fraction, answerForm: undefined }, '0.04').held, '');
++  assert.equal(matchesFieldAnswer('i+i', { ...complex, answerForm: undefined }), matchesFieldAnswer('i+i', { label: '√(−4) =', answer: '2i', type: 'math' }));
++});
++
++test('Live Challenge and the Test Cycle screens say it too, before a lock-in', () => {
++  const field = { id: 'f', answerForm: 'fraction', inputProfile: 'number' };
++  assert.match(liveChallengeEntryProblem('math', '0.25', field), /Write it as a fraction.*cannot be locked in/);
++  assert.equal(liveChallengeEntryProblem('math', '1/4', field), '');
++  assert.equal(liveChallengeEntryProblem('math', '0.25', { id: 'f' }), '');
++  assert.equal(liveChallengeEntryProblem('math', '0.25'), '');
++  assert.equal(liveChallengeResponseComplete([{ id: 'f', kind: 'math', answerForm: 'fraction' }], { f: '0.25' }), false);
++  assert.equal(liveChallengeResponseComplete([{ id: 'f', kind: 'math', answerForm: 'fraction' }], { f: '1/4' }), true);
++  const runtime = fs.readFileSync(new URL('../../src/components/question/RichQuestionRuntime.jsx', import.meta.url), 'utf8');
++  assert.match(runtime, /answerFormMessage\(field, withoutTrailingFullStop\(responses\[field\.id\]/);
++});
++
++test('Pre-Flight: a key not written in its box\'s form is named; a supported form is not refused', () => {
++  const question = (field) => ({ type: 'multiAnswer', prompt: 'Give it.', answerFields: [{ id: 'f', label: 'Answer', ...field }] });
++  assert.deepEqual(validateQuestionGradingContracts(question({ answer: '6+(-9)*i', type: 'math', answerForm: 'complexStandardForm' })).errors.filter((e) => /answerForm/.test(e)), []);
++  assert.deepEqual(validateQuestionGradingContracts(question({ answer: '1/25', inputProfile: 'number', answerForm: 'fraction' })).errors.filter((e) => /answerForm/.test(e)), []);
++  assert.ok(validateQuestionGradingContracts(question({ answer: '0.04', inputProfile: 'number', answerForm: 'fraction' })).errors.some((e) => /asks for a fraction/.test(e)));
++  assert.ok(validateQuestionGradingContracts(question({ answer: '3+3-9i', type: 'math', answerForm: 'complexStandardForm' })).errors.some((e) => /standard form/.test(e)));
++  assert.ok(validateQuestionGradingContracts(question({ answer: '1/25', answerForm: 'decimal' })).errors.some((e) => /unsupported answerForm/.test(e)));
++});
+diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
+index 2b04b0aff..a760355be 100644
+--- a/tests/platform/responseInspectorReasons.test.mjs
++++ b/tests/platform/responseInspectorReasons.test.mjs
+@@ -91,6 +91,8 @@ test('each box setting that refuses an equal answer is the rule named, never the
+     [{ id: 'n', label: 'Value', answer: '58', inputProfile: 'number' }, '64-6', ['calculation'], 'this box asks for one number, not a calculation.'],
+     [{ id: 'f', label: 'Factored', answer: '(x+2)(x+3)', gradingMode: 'factoredForm' }, 'x^2+5x+6', ['factored-form'], 'this box asks for factored form.'],
+     [{ id: 's', label: 'Simplified', answer: 'a^3+8a-9', answerForm: 'simplifiedPolynomial' }, '2a^3+5a-7-a^3+3a-2', ['simplified-polynomial'], 'this box asks for a simplified polynomial.'],
++    [{ id: 'r', label: 'As a fraction', answer: '1/25', inputProfile: 'number', answerForm: 'fraction' }, '0.04', ['fraction-form'], 'this box asks for a fraction.'],
++    [{ id: 'z', label: 'Simplified complex number', answer: '6-9i', type: 'math', answerForm: 'complexStandardForm' }, '5+1-9i', ['complex-standard-form'], 'this box asks for one complex number in standard form, a + bi.'],
+     [{ id: 'k', label: 'Equation', answer: 'y=2x+1', gradingMode: 'sidesAsKeyed' }, '2x+1=y', ['sides-as-keyed'], 'this box asks for the equation with its sides as the key has them.'],
+     [{ id: 'c', label: 'Simplest', type: 'choice', options: ['(2a^2b)(4a^3b)', '8a^5b^2'], answer: '8a^5b^2' }, '(2a^2b)(4a^3b)', ['choice-option'], 'it is a choice, and a choice is marked by the option picked.'],
+   ];
+diff --git a/tests/platform/typedEntryScreens.test.mjs b/tests/platform/typedEntryScreens.test.mjs
+index 7b517c2fb..ba151b7b7 100644
+--- a/tests/platform/typedEntryScreens.test.mjs
++++ b/tests/platform/typedEntryScreens.test.mjs
+@@ -150,12 +150,15 @@ test('review: Live Challenge cannot lock in an unfinished or over-long entry, an
+   assert.equal(liveChallengeEntryProblem('choice', 'B+'), '');
+ 
+   const source = read('src/components/liveChallenge/LiveChallengeFieldQuestion.jsx');
+-  assert.match(source, /const complete = readiness\.eligible\s+&& liveChallengeResponseComplete\(fields\.map\(\(field\) => \(\{ id: field\.id, kind: fieldKind\(field\) \}\)\), responses\);/);
++  // Each field also carries its form setting (answerForm; the owner's Q51 and
++  // Q52), so an entry not in the form is not locked in either.
++  assert.match(source, /const complete = readiness\.eligible\s+&& liveChallengeResponseComplete\(fields\.map\(\(field\) => \(\{ id: field\.id, kind: fieldKind\(field\), answerForm: field\.answerForm \}\)\), responses\);/);
+   // Lock In and Enter both go through `complete`.
+   assert.match(region(source, 'const submit = async () => {', 'setLockPressed(true)', 'the lock-in'), /if \(!complete \|\| disabled \|\| busy\) return;/);
+   assert.match(source, /disabled=\{!complete \|\| disabled \|\| busy\} onClick=\{submit\}/);
+-  for (const [box, kind] of [['function MathField(', 'math'], ['function TextField(', 'text']]) {
+-    assert.ok(region(source, box, '\n}\n', box).includes(`<TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('${kind}', value)}`), `${box} draws the notice`);
++  // The math box passes its field, for its form setting (answerForm).
++  for (const [box, call] of [['function MathField(', "liveChallengeEntryProblem('math', value, field)"], ['function TextField(', "liveChallengeEntryProblem('text', value)"]]) {
++    assert.ok(region(source, box, '\n}\n', box).includes(`<TypedEntryNotice message={disabled ? '' : ${call}}`), `${box} draws the notice`);
+   }
+ });
+ 

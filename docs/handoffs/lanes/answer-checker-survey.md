@@ -63,7 +63,7 @@ Each count is probable fault / teacher / intended.
 
 ## In flight
 
-Nothing. FORM-RULES and PATH-SHAPE-GUARD are being built.
+Nothing. FORM-RULES and PATH-SHAPE-GUARD are built and waiting for the audit.
 
 ## Fix patches (the owner's Q30a to Q30e)
 
@@ -71,7 +71,9 @@ They are in `slice-patches/`; the rows are in `slice-patches/README.md`.
 
 - **`CHECKER-FIXES.patch`**, third cut on `48dc73cc1` (after #848), head `4eb095344`, tree `5a958a5ae`. The code is the second cut's; the ledger is written again and four #848 cases are added. Full gates and the survey re-run are green.
 - **`QUESTION-FIXES.patch`** on `0d9823305`, head `8c9bb09a7`. It also applies cleanly on `48dc73cc1`, giving tree `15dedf5d5`. Three Q30d questions, and the expanded cubic of a fourth, are left as on `main` (the integrator's decision).
-- **Next:** FORM-RULES (Q51, Q52) and PATH-SHAPE-GUARD (Q53), on top of CHECKER-FIXES, for the audit and then the owner.
+- **`FORM-RULES.patch`** (Q51, Q52) on CHECKER-FIXES `4eb095344`, head `318c31715`, tree `d7749aeef`. Two field settings, `complexStandardForm` (11 boxes) and `fraction` (15 boxes). Held back on screen; refused by the graders. The survey changes 12 verdicts, all on boxes with the setting. `2i+0` stays right (the untouched A2.7A fidelity test and bank sweep need it).
+- **`PATH-SHAPE-GUARD.patch`** (Q53) on CHECKER-FIXES `4eb095344`, head `ed033fffa`, tree `40a1a225e`. Screen only: the Path typed box holds `f(x)=…` back with the lesson sentence. The first load is unchanged.
+- The two conflict in `pathResponseEntry.js` and in two ledger records; taking both needs a small merge. Both wait for the audit, then the owner.
 
 **Regenerating the verdict file**, for the housekeeping lane's before/after:
 

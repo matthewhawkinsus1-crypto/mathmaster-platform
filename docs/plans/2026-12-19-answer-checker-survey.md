@@ -119,7 +119,7 @@ They are ordered by how wrong the mark is and how many students meet it. "Sees" 
 
 Question patch Q30d left three questions on `main`. Content alone could not fix them without loosening a test or losing a behaviour. The integrator asked for each to be written up as a proposed rule in the answer checker.
 
-None of the three is made, and nothing is to be built on them until the owner answers. The integrator put them to the owner as Q51 to Q53, each in its smallest form (given under each rule).
+The integrator put them to the owner as Q51 to Q53, each in its smallest form (given under each rule). The owner accepted all three on 2026-12-20. They are built as two patches on top of CHECKER-FIXES, `FORM-RULES.patch` (Q51, Q52) and `PATH-SHAPE-GUARD.patch` (Q53), for the audit and then the owner (`slice-patches/README.md`). Nothing is on `main`.
 
 Each was measured on today's bank and lessons with the real graders (scratch harness on `main` `0d9823305`):
 
@@ -140,12 +140,12 @@ The terms in either order (`-9i+6`) stay right: `algebra2FidelityV2Staged.test.m
 **The key's own spelling must stay right.** The A2.7A keys are written from the template `{{re}}+({{im}})*i`, so the key for 6 − 9i is `6+(-9)*i`. The rule must accept that spelling, and also `6-9i`, `6+-9i`, `-9i+6` and `6+(-9)i`.
 
 **Questions it would touch: 7.**
-- **Path, 5 families of A2.7A (6 boxes):**
+- **Path, 5 families of A2.7A (5 boxes, the typed final box of each):**
   - `add-components-standard-form`;
   - `subtract-pure-imaginary-edge`;
   - `multiply-general-components`;
   - `conjugate-product-minus-real-pure-real`;
-  - `i-square-error-full-repair` (2 boxes).
+  - `i-square-error-full-repair`. (An earlier count said 6 boxes. Each family has one typed final box.)
 - **Lessons, 2:**
   - `algebra2-honors-radicals/L1_nth_Roots.json` `a2r1-cw-6` (keys `2i`, `-2i`, `4i`, `-4i`);
   - `a2r1-p-7` (keys `10i`, `-10i`).
@@ -162,7 +162,7 @@ The terms in either order (`-9i+6`) stay right: `algebra2FidelityV2Staged.test.m
 
 The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are not accepted on the multiply questions.
 
-**Recommendation: yes, as a field setting.** The A2.7A boxes say "write the simplified result in standard a+bi form". A form rule like `factoredForm`, set only on those 6 boxes, would end the copied-prompt answer and keep every other box as it is.
+**Recommendation: yes, as a field setting.** The A2.7A boxes say "write the simplified result in standard a+bi form". A form rule like `factoredForm`, set only on those 5 boxes, would end the copied-prompt answer and keep every other box as it is.
 
 **As put to the owner (Q51):** a box setting with a sentence on the screen, so an unsimplified answer is held back before it is sent and no try is lost.
 

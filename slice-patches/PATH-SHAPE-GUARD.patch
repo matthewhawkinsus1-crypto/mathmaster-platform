@@ -1,0 +1,239 @@
+diff --git a/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md b/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md
+new file mode 100644
+index 000000000..162269aaf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md
+@@ -0,0 +1,24 @@
++# PATH-SHAPE-GUARD (the owner's Q53): why each hunk is in its box
++
++Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`). Two of its box (d) hunks in `answerShapeGuard.js` joined this patch's hunks; the tool dropped them, and those hunks say so.
++
++## Box (a): an owner-approved visible change
++
++The owner accepted the smaller option on Q53 on 2026-12-20. Path's typed box gets the same equals-sign guard the lesson boxes have, and no grading changes.
++
++- **`answerShapeGuard.js`.** The equals-sign part of the lesson guard becomes its own export, `equalsSignProblemForResponse`.
++  - The lesson guard calls it with its keys, in the same order and with the same sentences, so no lesson verdict changes.
++  - Without keys it counts only a bare `=`, never the `=` in `>=`, `<=` or `!=`, and it never asks for an equation.
++- **`pathResponseEntry.js`.** The Path entry rule asks that function, so these are held back with the lesson box's own sentence, before a try is spent:
++  - `f(x)=…`, with any name, and `y=…` in an expression box;
++  - `m=…` in a number box.
++
++## Proof
++
++- `tests/platform/pathShapeGuard.test.mjs`, mutation-checked.
++- **The Path bank, 3 draws of every family.**
++  - 0 of the 14,343 keys and accepted answers is held back.
++  - `f(x)=key` is held back in every expression box (714) and every number box (3,801).
++- **Path boxes keyed with an equals sign.**
++  - Every Path expression or number box whose key has an `=` has it as `>=`, `<=` or `!=`: inequalities and set-builder notation.
++  - The one bare-`=` key, `P(x)=…` accepted in `a2h_pr_build_polynomial`, is a Test Cycle item. Test Cycle has its own runtime, which this patch does not change.
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+index c3409c4dd..d1c870e31 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"036f929876323dbc","at":"+2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"11bbb355cccd8523","at":"+58,14","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."},
++{"key":"3f50de34693d7a8b","at":"+52","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."},
+ {"key":"41dd1d56df951193","at":"+77,3","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+-{"key":"8253e9c0065c9032","at":"+30,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+-{"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
++{"key":"beb907d9ef405a5e","at":"+30,14","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."},
++{"key":"fa20ca20e88d429d","at":"+45,2","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the equals-sign part of the lesson shape guard becomes its own export, equalsSignProblemForResponse, so the Path box can ask it without keys (only a bare =, never the equation rule). The lesson guard calls it with its keys, in the same order, with the same sentences: no lesson verdict changes. This hunk also holds CHECKER-FIXES lines (Q30a, box d there) that joined it. Test: pathShapeGuard.test.mjs and the lesson guard tests."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json b/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json
+new file mode 100644
+index 000000000..814229fe7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9997958441318d26","at":"+20,7","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the Path typed box asks the lesson guard equals-sign part, so f(x)=..., any name, and y=... in an expression box (m=... in a number box) are held back with the lesson box sentence, before a try is spent. Screen only. Test: tests/platform/pathShapeGuard.test.mjs; no Path key or accepted answer in the bank is held back (14,343 checked)."},
++{"key":"f02b351ea81e7d91","at":"+3","box":"a","what":"Q53 (the owner accepted 2026-12-20; PATH-SHAPE-GUARD): the Path typed box asks the lesson guard equals-sign part, so f(x)=..., any name, and y=... in an expression box (m=... in a number box) are held back with the lesson box sentence, before a try is spent. Screen only. Test: tests/platform/pathShapeGuard.test.mjs; no Path key or accepted answer in the bank is held back (14,343 checked)."}
++]
+diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
+index f60e83264..a0f60527a 100644
+--- a/src/platform/interaction/answerShapeGuard.js
++++ b/src/platform/interaction/answerShapeGuard.js
+@@ -27,27 +27,48 @@ const authoredAnswers = (field = {}) => [
+   ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []),
+ ].filter((entry) => entry !== undefined && entry !== null).map(String);
+ 
+-export const formatProblemForResponse = (field = {}, typed = '') => {
+-  if (!String(typed ?? '').trim()) return '';
++/*
++ * THE EQUALS-SIGN PART OF THE GUARD, ALSO FOR A BOX WHOSE KEYS ARE NOT ON THE
++ * DEVICE (the owner, Q53, 2026-12-20). On My Math Path `f(x)=…` in an
++ * expression box was sent and marked wrong, a try spent, where the lesson box
++ * holds it back with the sentence below (pathResponseEntry.js).
++ *
++ *   keys     the box's own keys, where the screen has them (a lesson box).
++ *   noKeys   true where it has none (a Path box): only a bare `=` counts,
++ *            never the `=` of `>=`, `<=` or `!=` (a Path box keyed `y>=-4x-1`
++ *            or `{x|x!=1}` is an expression box). The "write the full
++ *            equation" rule reads the keys, so with none it never applies.
++ */
++const hasBareEqualsSign = (value) => /(^|[^<>!])=/.test(String(value ?? ''));
++export const equalsSignProblemForResponse = (field = {}, value = '', { keys = [], noKeys = false } = {}) => {
+   const format = answerFormatOf(field);
+-  const keys = authoredAnswers(field);
+-  // Read as the grader reads it: one trailing full stop is not part of the
+-  // answer (Q30a, typedEntryGuard.mjs). Read raw, `2 1/2.` was held back as a
+-  // calculation the grader would have taken, and `3 1/2.` got round the SAT
+-  // mixed-number rule.
+-  const value = withoutTrailingFullStop(typed, keys);
+-  if (format === 'expression' && hasEqualsSign(value) && !keys.some(hasEqualsSign)) {
++  const equals = noKeys ? hasBareEqualsSign : hasEqualsSign;
++  if (format === 'expression' && equals(value) && !keys.some(hasEqualsSign)) {
+     return 'Write only the expression, without an equals sign. Leave out the part before "=".';
+   }
+   // A number box gets the same protection. "b = 4" in the y-intercept box was
+   // graded wrong and spent a try, and once a slope of -2/3 became a number
+   // (platform quirks audit) "m = -2/3" would have too.
+-  if (format === 'number' && hasEqualsSign(value) && !keys.some(hasEqualsSign)) {
++  if (format === 'number' && equals(value) && !keys.some(hasEqualsSign)) {
+     return 'Write only the number, without an equals sign. Leave out the part before "=".';
+   }
+   if (format === 'equation' && !hasEqualsSign(value) && keys.length && keys.every(hasEqualsSign)) {
+     return 'Write the full equation, including the equals sign.';
+   }
++  return '';
++};
++
++export const formatProblemForResponse = (field = {}, typed = '') => {
++  if (!String(typed ?? '').trim()) return '';
++  const keys = authoredAnswers(field);
++  // Read as the grader reads it: one trailing full stop is not part of the
++  // answer (Q30a, typedEntryGuard.mjs). Read raw, `2 1/2.` was held back as a
++  // calculation the grader would have taken, and `3 1/2.` got round the SAT
++  // mixed-number rule.
++  const value = withoutTrailingFullStop(typed, keys);
++  // The equals sign, read as above (expression, number and equation boxes).
++  const equalsSign = equalsSignProblemForResponse(field, value, { keys });
++  if (equalsSign) return equalsSign;
+   // A number box takes the value, never the calculation (GR01). The grader
+   // refuses `64 − 6` for every key unless the field allows a calculation, so
+   // this asks the grader's own question (fieldAllowsArithmetic) and holds back
+diff --git a/src/platform/path/pathResponseEntry.js b/src/platform/path/pathResponseEntry.js
+index 2a65d6bf0..9c69e9bae 100644
+--- a/src/platform/path/pathResponseEntry.js
++++ b/src/platform/path/pathResponseEntry.js
+@@ -1,5 +1,6 @@
+ import { normalizeInteractionInputProfile } from '../interaction/interactionContract.js';
+ import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
++import { equalsSignProblemForResponse } from '../interaction/answerShapeGuard.js';
+ 
+ /*
+  * WHEN A MY MATH PATH ANSWER MAY BE CHECKED (PathResponseFields.jsx draws the
+@@ -16,7 +17,13 @@ const normalizeProfile = (profile) => normalizeInteractionInputProfile(profile)
+ export const pathEntryProblem = (field = {}, value = '') => {
+   const profile = normalizeProfile(field.inputProfile);
+   if (profile === 'choice') return '';
+-  return typedEntryNotice(value, { words: profile === 'text' });
++  // The lesson boxes' equals-sign guard (answerShapeGuard.js; the owner, Q53):
++  // `f(x)=…`, any name, or `y=…` in an expression box, and `m=…` in a number
++  // box, are held back with the lesson's sentence, before a try is spent. No
++  // key is on the device, so only a bare `=` counts and an equation box is
++  // never asked for one.
++  return typedEntryNotice(value, { words: profile === 'text' })
++    || equalsSignProblemForResponse(field, value, { noKeys: true });
+ };
+ 
+ /**
+diff --git a/tests/platform/pathShapeGuard.test.mjs b/tests/platform/pathShapeGuard.test.mjs
+new file mode 100644
+index 000000000..f07b29b00
+--- /dev/null
++++ b/tests/platform/pathShapeGuard.test.mjs
+@@ -0,0 +1,89 @@
++// THE PATH TYPED BOX HOLDS `f(x)=…` BACK, AS A LESSON BOX DOES (the owner,
++// Q53, 2026-12-20; docs/plans/2026-12-19-answer-checker-survey.md, Rule 3).
++//
++// On My Math Path `f(x)=2(x+2)(x-1)(x-4)` in an expression box was sent and
++// marked wrong, a try spent; the lesson box holds it back first with "Write
++// only the expression, without an equals sign." The Path entry rule now uses
++// the lesson guard's equals-sign part (answerShapeGuard.js
++// equalsSignProblemForResponse). No key is on the device, so only a bare `=`
++// counts and an equation box is never asked for one. No grading changes.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++
++import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
++import { equalsSignProblemForResponse, formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++
++const EXPRESSION_SENTENCE = 'Write only the expression, without an equals sign. Leave out the part before "=".';
++const NUMBER_SENTENCE = 'Write only the number, without an equals sign. Leave out the part before "=".';
++
++test('an expression box: a named prefix, any name, and `y=` are held back with the lesson box\'s own sentence', () => {
++  const field = { id: 'f', label: 'f(x) =', inputProfile: 'expression' };
++  for (const value of ['f(x)=2(x+2)(x-1)(x-4)', 'g(x)=2(x+2)(x-1)(x-4)', 'P(t)=t^2', 'y=2x+3', 'f\\left(x\\right)=x+1', 'x=5', 'f(x)=x+1.']) {
++    assert.equal(pathEntryProblem(field, value), EXPRESSION_SENTENCE, value);
++    assert.equal(pathResponseComplete([field], { f: value }), false, value);
++  }
++  // The same sentence a lesson box shows.
++  assert.equal(formatProblemForResponse({ id: 'f', label: 'f(x) =', answer: '2(x+2)(x-1)(x-4)', inputProfile: 'expression' }, 'f(x)=2(x+2)(x-1)(x-4)'), EXPRESSION_SENTENCE);
++  for (const value of ['2(x+2)(x-1)(x-4)', 'x+1', 'y\\ge -4x-1', 'y>=-4x-1', 'x<=3', '\\{x|x!=1\\}', '\\{x|x\\ne1\\}']) {
++    assert.equal(pathEntryProblem(field, value), '', value);
++    assert.equal(pathResponseComplete([field], { f: value }), true, value);
++  }
++});
++
++test('a number box: `m=…` is held back; a number is not', () => {
++  const field = { id: 'm', label: 'Slope', inputProfile: 'number' };
++  assert.equal(pathEntryProblem(field, 'm=-2/3'), NUMBER_SENTENCE);
++  assert.equal(pathEntryProblem(field, 'b = 4'), NUMBER_SENTENCE);
++  for (const value of ['-2/3', '4', '0.5']) assert.equal(pathEntryProblem(field, value), '', value);
++});
++
++test('a box that asks for an equation or an inequality is never held back for its equals sign, with or without one', () => {
++  for (const field of [
++    { id: 'e', label: 'Equation', inputProfile: 'equation' },
++    { id: 'l', label: 'Line', inputProfile: 'equation', answerFormat: 'equation' },
++    { id: 'i', label: 'Inequality', inputProfile: 'inequality' },
++    { id: 't', label: 'Explain', inputProfile: 'text' },
++    { id: 's', label: 'Solution set', inputProfile: 'set' },
++  ]) {
++    for (const value of ['y=2x+3', '2x+3', 'x>=3', 'x\\ge3', 'y = mx + b']) assert.equal(pathEntryProblem(field, value), '', `${field.id} ${value}`);
++  }
++});
++
++test('the lesson guard is unchanged: its keys still decide, and a key with an equals sign steps it aside', () => {
++  assert.equal(formatProblemForResponse({ answer: 'y=2x+3', inputProfile: 'expression' }, 'y=2x+3'), '');
++  assert.equal(formatProblemForResponse({ answer: '2x+3', inputProfile: 'expression' }, 'y=2x+3'), EXPRESSION_SENTENCE);
++  assert.equal(formatProblemForResponse({ answer: 'y=2x+3', inputProfile: 'equation' }, '2x+3'), 'Write the full equation, including the equals sign.');
++  assert.equal(formatProblemForResponse({ answer: '2x+3', inputProfile: 'expression' }, 'y>=2x+3'), EXPRESSION_SENTENCE);
++  // Without keys the equation rule never applies, and only a bare `=` counts.
++  assert.equal(equalsSignProblemForResponse({ inputProfile: 'equation' }, '2x+3', { noKeys: true }), '');
++  assert.equal(equalsSignProblemForResponse({ inputProfile: 'expression' }, 'y>=2x+3', { noKeys: true }), '');
++  assert.equal(equalsSignProblemForResponse({ inputProfile: 'expression' }, 'y=2x+3', { noKeys: true }), EXPRESSION_SENTENCE);
++});
++
++test('a real Path item: an Algebra I expression box holds `f(x)=…` back, and that entry is the one its grader marks wrong', async () => {
++  const seed = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json', import.meta.url), 'utf8'));
++  let found = null;
++  for (const document of seed.documents) {
++    if (!(document.responseFields || []).some((field) => field.inputProfile === 'expression')) continue;
++    const { question } = await mathPath.instantiateQuestion(document, 'path-shape-guard-0');
++    const field = (question?.responseFields || []).find((entry) => entry.inputProfile === 'expression' && /^[^{}=<>]+$/.test(String(entry.expected ?? '')));
++    if (field) { found = { question, field }; break; }
++  }
++  assert.ok(found, 'an Algebra I Path family with an expression box');
++  const { question, field } = found;
++  const key = String(field.expected);
++  const publicField = mathPath.buildSanitizedQuestion(question).responseFields.find((entry) => entry.id === field.id);
++  assert.equal(pathEntryProblem(publicField, key), '');
++  assert.equal(pathEntryProblem(publicField, `f(x)=${key}`), EXPRESSION_SENTENCE);
++  assert.equal(pathEntryProblem(publicField, `y=${key}`), EXPRESSION_SENTENCE);
++  const plan = await mathPath.buildIssuePlan(question);
++  const grade = async (value) => (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { [field.id]: value } })).fieldResults?.find((entry) => entry.id === field.id)?.isCorrect;
++  assert.equal(await grade(key), true);
++  assert.equal(await grade(`f(x)=${key}`), false);
++});
