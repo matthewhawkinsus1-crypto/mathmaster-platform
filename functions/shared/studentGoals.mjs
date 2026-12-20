@@ -197,7 +197,7 @@ export const weekStartInstant = (weekKey) => {
 };
 
 /**
- * A goal's end: the first start of a week at or after `cycleDays` from its start (21 to 27 days). The mastery history
+ * A goal's end: the first start of a week at or after `cycleDays` from its start (from 21 days up to 28). The mastery history
  * keeps one entry per week, holding that week's last update, so a goal that ended mid-week would be judged by a week
  * still changing; ending where a week starts, its verdict is read from the last whole week, which no later work moves.
  * The student is told the day before (the Sunday) as the goal's last day.
