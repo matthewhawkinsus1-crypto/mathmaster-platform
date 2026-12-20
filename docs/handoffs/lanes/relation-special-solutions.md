@@ -90,3 +90,56 @@ The automated reviewer's three findings were all real (each accepted on main, re
 Added to the KNOWN RESIDUALS:
 7. A complex middle that comes back real at the top (`sqrt(x)^2 = sqrt(x)^2`) is not seen as a hole (before and after). Proposed fix: run the part-by-part reading at every point, not only where the top value is not finite (costlier).
 8. `sqrt(x)^2 = x OR x < 0` (true everywhere) is refused by the far scan's rounding, as on main: the residual family 3/4.
+
+## FOR THE NEW INTEGRATOR AND THE AUDIT LANE: the three automated-review findings on #856 (written 2026-12-20T12:27:14Z)
+
+The previous integrator (session_01L3q7PSFDwqr47go616HEWT) gave this job; the lead passed to session_01CM3eFmViZa1oFVoRnsQaUK at 11:16 UTC (lead page, "lead taken" section, checked on claude/district-platform-phase2 at 2026-12-20T12:27:14Z). This section is the delivery: nothing was sent to the new integrator. Pull request #856 head at the start: `8aaa2e6d9758` (tree `0fb3c471b8e9`), on main `e281c2f33`. Test file: `tests/platform/relationHoleReview.test.mjs` (one test per finding). Verdicts are for "All real numbers"; [truth] in brackets.
+
+### Finding 1: nested odd roots (`withRealOddRoots`)
+- **Test:** `(x^(1/3))^(1/3) = x^(1/9)` and `((x^3)^(1/3))^(1/3) = cbrt(x)`, both ASCII and LaTeX, must be right; `(x^(1/2))^(1/3) = x^(1/6)` and `((x^3)^(1/3))^(1/3) = abs(x)^(1/3)` must stay wrong.
+- **Main e281c2f33:** accepted [right]. **8aaa2e6d9:** REFUSED. The claim was real.
+- **Reachable:** no relation source in the bank, imports or generators has a power of a fractional power. `(x^(1/3))^2` appears only as a label in an Algebra II sort item.
+- **Fixed** (commit 1): the real-root rewrite works bottom-up (`realOddRootNode`, children first).
+
+### Finding 2: an OR whose other branch covers the hole (`originalHasHole`)
+- **Test:**
+  - must be right: `x/x = 1 OR x = 0`, `x/x = 1 or x = 0`, `(1/x)*x = 1 OR x = 0`, `\frac{x}{x} = 1 OR x = 0`;
+  - must stay wrong: `x/x = 1`, `x/x = 1 OR x = 1`, `x/x = 1 OR x > 0`, `sqrt(x)^2 = x OR x < -1`.
+- **Main:** `x/x = 1 OR x = 0` accepted [right]; it also wrongly ACCEPTS `x/x = 1` and `x/x = 1 OR x = 1`. **8aaa2e6d9:** `x/x = 1 OR x = 0` REFUSED; the other two correctly refused. The claim was real.
+- **Reachable:** the only OR originals in content are compound linear inequalities (an Algebra II interval lesson), which have no hole.
+- **Fixed** (commit 2): a point is a hole only when some branch is undefined there AND no defined branch holds there.
+  - Not the previous integrator's looser rule ("only if no branch is defined"): it would accept `x/x = 1 OR x = 1`, which fails at 0 (the second branch is defined but false).
+  - `x/x = 1` alone stays refused.
+
+### Finding 3: overflow read as a hole (`pointKind`)
+- **Test:**
+  - must be right: `10^(x^2) - 10^(x^2) = 0`, `0 * 10^(x^2) = 0`, `2^(x^2) - 2^(x^2) = 0`, `e^(x^2) - e^(x^2) = 0`, `10^{x^{2}} - 10^{x^{2}} = 0`, `10^(x^2) = 10^(x^2)`, `10^(x^2)/10^(x^2) = 1`;
+  - must stay wrong: `x/x = 1`, `1/x * x = 1`, `x^(-1) = 1/x`, `log(x^2) = 2*log(abs(x))`, `(10^(x^2)*x)/x = 10^(x^2)`.
+- **Main:** the overflow identities are accepted [right]. **8aaa2e6d9:** REFUSED (except `10^(x^2) = 10^(x^2)`, accepted on both). The claim was real.
+- **Reachable:** none authored. Overflow inside ±50 starts for `10^(x^2)` at |x| > 17.557, `e^(x^2)` at 26.642, `2^(x^2)` at 32. `10^x`, `e^x` and `2^x` overflow only past x = 308, 709 and 1024, never inside ±50 (10^50 is finite).
+- **Fixed** (commit 3): where an expression is not finite at a point, its parts are evaluated bottom-up (`holeReader`). The point is a hole only when a part is not finite although every input to it is finite:
+  - not a number (0/0, sqrt(-1), an even root of a negative, an error);
+  - or infinite at a pole (division by 0, 0 to a negative power, a function other than exp/sinh/cosh).
+  - Infinity from overflow, and anything inheriting it (∞ − ∞, 0 · ∞), is not.
+  - Still wrong: an unlisted function that overflows from finite input reads as a pole (`gamma`; unused).
+
+### The row: slice-patches/RELATION-SPECIAL-SOLUTIONS-4.patch
+- **Base:** `8aaa2e6d9758`.
+- **Commits** (made locally on `work-special-4`, not pushed; the patch is the deliverable):
+  - `4131c20f` nested odd roots, tree `134f12be1d63c26a3216a2a7857b61a4ba330cec`;
+  - `b3671996` OR coverage, tree `2a755dc6f8871f346ee63315172b93db1db36976`;
+  - `fdfbc835` overflow, tree `fdbcb49fec86d70a9d01d75c82d2c8a91cf6a0a3`;
+  - `37a11121` ledger box d and notes, tree `4054cfb78bf6fe6e54830fa26ffa6b3f11ddf13c` (final).
+- **Checked:** `git am` of the patch on 8aaa2e6d9 in a clean worktree gives all four trees.
+- **sha256:** `b308e4682d477d89be6636481793d0e8638d811b1ab793f93948964a41cf53a6`.
+- **Lint:** `npm run lint` exit 0, 0 errors.
+- **Ledger:** `npm run ledger:switches` passes (recut: the merged helper hunk re-boxed d).
+- **Tests:**
+  - each finding's test is red at the commit before its fix and green after;
+  - mutations, each red: (1) children not rewritten first; (2) the looser rule, and every-branch-undefined; (3) an inherited non-finite counted as born, ÷0 as overflow, a born NaN not a hole, every function's infinity as overflow;
+  - unchanged from 8aaa2e6d9: 1,118 hole/defined-everywhere verdicts, 178 finite-answer verdicts, 612 constant-difference verdicts;
+  - `fuzz:graders` and `audit:grading-parity` identical; 122 relation/step-algebra/equivalence files, 1,061 tests, identical;
+  - the existing relation tests are green with no assertion changed.
+- **Whole suite:** `npm run test:platform` on the head (nothing else heavy running), finished about 11:50 UTC: 21,585 tests, 21,582 pass, 0 fail, 3 skipped, exit 0.
+- **Not run:** `test:rules`, `build:firebase`, the first-load build (server grader only).
+- Full detail: `slice-patches/RELATION-SPECIAL-SOLUTIONS-4.md`.
