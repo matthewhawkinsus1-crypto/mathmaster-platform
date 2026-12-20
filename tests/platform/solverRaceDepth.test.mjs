@@ -237,3 +237,44 @@ test('the new Challenge inequality always flips to one ray, never all reals or t
     assert.match(question.expectedFinalRelation, /^x (?:<=|>=|<|>) -?\d+$/, question.equation);
   }
 });
+
+/*
+ * THE DEFAULT RAMP KEEPS ITS SHAPE (the lanes lead's ruling on the audit).
+ * A focused ramp walks the family's catalogue, so a new structure would add
+ * rounds at its band. Pinned here, per focus, at 10 and 20 rounds: the band
+ * each round asks for, exactly as on #857's head 9c0d950c (read there with
+ * the same walk), and the band each round is dealt. They are the same, except
+ * where a level still runs out: the two absolute-value Challenge levels, whose
+ * second Challenge round at 20 rounds borrows Advanced as on 9c0d950c. (On
+ * 9c0d950c the 20-round literal ramp also borrowed, from round 5:
+ * FFFFDDAAACDDAAAAAACA; with the numbered forms it is dealt as asked.)
+ */
+const RAMP_BANDS_ON_9C0D950C = {
+  mixed: { 10: 'FFFFDDDAAC', 20: 'FFFFFFFFDDDDDDAAAAAC' },
+  linearEquation: { 10: 'FFFDDAAACC', 20: 'FFFFFFDDDDAAAAAACCCC' },
+  literalEquation: { 10: 'FFFFDDAAAC', 20: 'FFFFFFFFDDDDAAAAAACC' },
+  linearInequality: { 10: 'FFFFDDAAAC', 20: 'FFFFFFFDDDDDDAAAAACC' },
+  absoluteValueEquation: { 10: 'FFDDDDAAAC', 20: 'FFFFFDDDDDDDDAAAAACC' },
+  absoluteValueInequality: { 10: 'FFDDDDAAAC', 20: 'FFFFFDDDDDDDDAAAAACC' },
+};
+const STILL_BORROWS = { absoluteValueEquation: { 20: 'FFFFFDDDDDDDDAAAAACA' }, absoluteValueInequality: { 20: 'FFFFFDDDDDDDDAAAAACA' } };
+
+test('a ramp of 10 and of 20 rounds deals, for every focus, the band sequence it dealt on 9c0d950c; the new structure only inside Challenge rounds', () => {
+  assert.deepEqual(Object.keys(RAMP_BANDS_ON_9C0D950C).sort(), ['mixed', ...SOLVER_RACE_FAMILIES].sort());
+  const letters = (plan) => plan.map((question) => question.difficultyBand[0].toUpperCase()).join('');
+  for (const [focus, byCount] of Object.entries(RAMP_BANDS_ON_9C0D950C)) {
+    for (const count of [10, 20]) {
+      const expected = STILL_BORROWS[focus]?.[count] || byCount[count];
+      let flipRaces = 0;
+      for (let seed = 0; seed < 60; seed += 1) {
+        const plan = planSolverRace({ roundCount: count, focus, difficulty: 'ramp', seed: `ramp-${seed}` });
+        assert.equal(letters(plan), expected, `${focus}, ${count} rounds, seed ${seed}`);
+        const flips = plan.filter((question) => question.familyId === 'solverRace_linearInequality_distributed_flip');
+        flips.forEach((question) => assert.equal(question.difficultyBand, 'challenge'));
+        if (flips.length) flipRaces += 1;
+      }
+      // The new structure takes its turn in Challenge rounds; it adds none.
+      if (focus === 'linearInequality') assert.ok(flipRaces >= 20, `${count} rounds: the new inequality dealt in ${flipRaces}/60 ramps`);
+    }
+  }
+});

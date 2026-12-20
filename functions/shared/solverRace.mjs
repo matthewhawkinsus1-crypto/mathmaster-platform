@@ -508,6 +508,29 @@ const bandRotation = (pool, count, seed) => {
   return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
 };
 
+/*
+ * A STRUCTURE THAT JOINS ITS BAND'S RAMP ROUNDS (SOLVER-RACE-DEPTH, the
+ * lanes lead's ruling on the audit). A focused ramp walks the family's
+ * catalogue in order, so every structure added to a family would also add
+ * ramp rounds at its band and reshape the default race. A structure listed
+ * here adds no rounds: the ramp walks the catalogue without it (the band
+ * sequence stays as it was before the structure existed), and the rounds of
+ * its band are then dealt in turn, from a seeded start, from all of that
+ * band's structures, so it appears only inside its own band's rounds.
+ */
+const RAMP_JOINS_BAND_ROUNDS = new Set(['solverRace_linearInequality_distributed_flip']);
+const rampSequence = (familyCatalog, count, seed) => {
+  const spine = familyCatalog.filter((entry) => !RAMP_JOINS_BAND_ROUNDS.has(entry.id));
+  const walk = count === spine.length ? spine : compressedSequence(spine, count);
+  const seen = new Map();
+  return walk.map((planned) => {
+    const band = familyCatalog.filter((entry) => entry.difficultyBand === planned.difficultyBand);
+    if (!band.some((entry) => RAMP_JOINS_BAND_ROUNDS.has(entry.id))) return planned;
+    const occurrence = seen.get(planned.difficultyBand) || 0;
+    seen.set(planned.difficultyBand, occurrence + 1);
+    return band[(hash(`${seed}|ramp|${planned.difficultyBand}`) + occurrence) % band.length];
+  });
+};
 
 export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 'ramp', seed = '' } = {}) => {
   const families = solverRaceFamilyPlan(roundCount, focus);
@@ -522,7 +545,7 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 
       ? familyCatalog
       : familyCatalog.filter((entry) => entry.difficultyBand === selectedDifficulty);
     const sequence = selectedDifficulty === 'ramp'
-      ? (families.length === ordered.length ? ordered : compressedSequence(ordered, families.length))
+      ? rampSequence(familyCatalog, families.length, seed)
       : bandRotation(ordered, families.length, seed);
     const usedKeys = new Set();
     let previous = null;
