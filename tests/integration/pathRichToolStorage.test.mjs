@@ -23,6 +23,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -104,7 +106,10 @@ test('a Data Modeling Lab item: a wrong answer with a try left is written back, 
   const family = bank.find((entry) => entry.id === BANK_FAMILY_BY_TOOL.dataModelingLab);
   const item = await issuedItem(family, { questionInstanceId, attemptsAllowed: 2 });
   assert.ok(storage.holdsNestedArray(item), 'the lab item nests arrays');
-  await db.collection('grades').doc(studentId).set({ studentId, classId: `${PREFIX}class`, classPeriod: '3' });
+  // The student's class, stamped with the district as the backfill stamps every class, and the row naming its teacher,
+  // as the server writes it: with R2 on, a student's district is their class's (districtRequest.js studentRecordFromClass).
+  await db.collection('classes').doc(`${PREFIX}class`).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: `${PREFIX}teacher@example.test`, period: '3', status: 'active' });
+  await db.collection('grades').doc(studentId).set({ studentId, classId: `${PREFIX}class`, classPeriod: '3', assignedTeacherEmail: `${PREFIX}teacher@example.test` });
   await db.collection('pathSessions').doc(sessionId).set({
     sessionId, studentId, status: 'active', sessionKind: 'practice', courseId: 'algebra1',
     classId: `${PREFIX}class`, classPeriod: '3', requiredQuestions: 5,

@@ -11,6 +11,8 @@ import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -38,6 +40,7 @@ const TEACHER = 'option-b-teacher@example.com';
 const ROOM = 'option-b-experience-room';
 const STUDENT = 'option-b-student';
 const PLAYER_KEY = 'option-b-public-player';
+const CLASS_ID = 'option-b-class';
 
 const teacherRequest = (data) => ({
   auth: { uid: 'option-b-teacher-uid', token: { role: 'teacher', email: TEACHER, email_verified: true } },
@@ -133,10 +136,15 @@ const seed = async () => {
     status: 'running',
     teacherEmail: TEACHER,
   });
+  // The student's class, stamped with the district as the backfill stamps every class, and the row naming its teacher,
+  // as the server writes it: with R2 on, a student's district is their class's (districtRequest.js studentRecordFromClass).
+  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', name: 'Option B class' });
   await db.collection('grades').doc(STUDENT).set({
     studentId: STUDENT,
     firstName: 'Ada',
     lastName: 'Lovelace',
+    classId: CLASS_ID,
+    assignedTeacherEmail: TEACHER,
   });
 };
 

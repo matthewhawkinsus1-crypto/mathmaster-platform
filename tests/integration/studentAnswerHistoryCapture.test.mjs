@@ -21,6 +21,8 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { db, fns, repo, studentRequest, teacherRequest, refusal } = await import('./canonicalPersistenceHarness.mjs');
 const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
@@ -49,6 +51,8 @@ const seed = async () => {
     await Promise.all(found.docs.map((entry) => entry.ref.delete()));
   }
   await db.collection('classes').doc(CLASS_ID).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Answer history — Period 1', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });

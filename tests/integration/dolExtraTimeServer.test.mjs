@@ -42,6 +42,8 @@ import {
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
   studentAssignmentOverrideId,
 } from '../../functions/shared/studentAssignmentOverrides.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
@@ -199,7 +201,7 @@ before(async () => {
   await db.collection('settings').doc('classSchedule').set({ modifiedSchedules: { [TODAY]: { periods: schedulePeriods() } } }, { merge: true });
   for (const klass of CLASSES) {
     // eslint-disable-next-line no-await-in-loop
-    await db.collection('classes').doc(klass.classId).set({ name: klass.period, period: klass.period, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+    await db.collection('classes').doc(klass.classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: klass.period, period: klass.period, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
   }
   for (const student of Object.values(STUDENTS)) {
     // eslint-disable-next-line no-await-in-loop

@@ -26,6 +26,8 @@ import assert from 'node:assert/strict';
 
 import { CERT_TARGETS, certAssessmentPolicy, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
 import { db, fns, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const PREFIX = 'wrbs_';
 const CLASS_ID = 'wrbs-class-1';
@@ -46,6 +48,8 @@ const familyIdsFor = (targetId) => families()
 before(async () => {
   await Promise.all(families().map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
   await db.collection('classes').doc(CLASS_ID).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Waive Review Period 1', course: 'algebra1', courseLevel: 'standard',
     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
   });

@@ -29,6 +29,8 @@ import path from 'node:path';
 import {
   certAssignment, db, fns, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync, studentRequest,
 } from './canonicalPersistenceHarness.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
@@ -45,6 +47,8 @@ const REPORTS = 'studentDevicePersistenceReports';
 before(async () => {
   assert.ok(MAX_DEVICE_REPORTS_PER_STUDENT > 0 && DEVICE_REPORT_STALE_MS > 0, 'the bounds are exported constants');
   await db.collection('classes').doc(CLASS_ID).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: 'Device bounds', course: 'algebra1', courseLevel: 'standard', period: 'Period 7', teacherOfRecord: TEACHER, status: 'active',
   });
   await db.collection('assignments').doc(ASSIGNMENT_ID).set({ ...certAssignment(), title: 'Device bounds', assignedClassIds: [CLASS_ID] });
@@ -117,7 +121,8 @@ test('a student keeps at most the capped number of device rows; the row holding 
 
 test('every stored queue count is clamped', async () => {
   const studentId = `${P}clamp`;
-  await db.collection('grades').doc(studentId).set({ classId: CLASS_ID, gradesByAssignment: {} });
+  // The row names its class's teacher, as the server writes it (classModel membershipFieldsFor).
+  await db.collection('grades').doc(studentId).set({ classId: CLASS_ID, assignedTeacherEmail: TEACHER, gradesByAssignment: {} });
   await report(studentId, 'clamp-device', { [ASSIGNMENT_ID]: 1e12 }, { queued: 1e12, needsReview: 1e12, retired: -5, queuedByKind: { ordinary: 1e15 } });
   const [row] = await rowsOf(studentId);
   const data = row.data();

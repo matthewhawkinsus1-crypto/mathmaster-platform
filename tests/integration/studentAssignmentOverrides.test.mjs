@@ -75,6 +75,8 @@ import {
   planStudentDolGrant,
   runStudentControlsCalls,
 } from '../../src/platform/assessment/dolAttemptGrantClient.js';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
@@ -216,8 +218,9 @@ const teardown = async () => {
 
 before(async () => {
   await teardown();
-  await db.collection('classes').doc(CLASS_A).set({ name: 'SAO Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
-  await db.collection('classes').doc(CLASS_B).set({ name: 'SAO Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
   for (const [id, classId, teacher] of [[S1, CLASS_A, TEACHER_A], [S2, CLASS_A, TEACHER_A], [S3, CLASS_B, TEACHER_B]]) {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(id).set({
@@ -229,8 +232,9 @@ before(async () => {
   await db.collection('assignments').doc(CLOSED).set(closedAssignment());
   await db.collection('assignments').doc(OPEN).set(openAssignment());
   const roster = db.batch();
-  roster.set(db.collection('classes').doc(CLASS_DOL), { name: 'SAO DOL', period: 'Period 3', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
-  roster.set(db.collection('classes').doc(CLASS_DOL_2), { name: 'SAO DOL 2', period: 'Period 4', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  roster.set(db.collection('classes').doc(CLASS_DOL), { [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO DOL', period: 'Period 3', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+  roster.set(db.collection('classes').doc(CLASS_DOL_2), { [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO DOL 2', period: 'Period 4', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
   [...DOL_ROSTER, ...DOL_ROSTER_2].forEach(({ id, classId }) => roster.set(db.collection('grades').doc(id), {
     displayName: id, classId, classPeriod: classId === CLASS_DOL ? 'Period 3' : 'Period 4',
     assignedTeacherEmail: TEACHER_A, status: 'active', gradesByAssignment: {},

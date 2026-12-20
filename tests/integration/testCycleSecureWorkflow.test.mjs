@@ -47,6 +47,8 @@ import { withClassTestDay, withFollowUpClose } from '../../functions/shared/test
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
 import { withinOneSchoolDay } from './support/schoolDay.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const PREFIX = 'stcw_';
 const PERIOD_A = 'STCW Period A';
@@ -210,6 +212,8 @@ before(async () => {
     [CLASS_W, PERIOD_W, TEACHER_EMAIL],
   ];
   await Promise.all(classes.map(([classId, period, teacherOfRecord]) => db.collection('classes').doc(classId).set({
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+    [DISTRICT_FIELD]: resolveDistrictProfile().id,
     name: `Secure Workflow ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord, status: 'active',
   })));
   await Promise.all(Object.values(ROSTER).map(([studentId, classId]) => db.collection('grades').doc(studentId).set({

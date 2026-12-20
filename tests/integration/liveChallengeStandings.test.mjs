@@ -33,6 +33,8 @@ import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -87,7 +89,8 @@ const seedClass = async (size) => {
     classId: `standings-suite-${key}`,
     students: Array.from({ length: size }, (_, index) => `standings-suite-${key}-s${index + 1}`),
   };
-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: key, name: `Standings ${key}` });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  await db.collection('classes').doc(entry.classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: key, name: `Standings ${key}` });
   const batch = db.batch();
   entry.students.forEach((studentId, index) => batch.set(db.collection('grades').doc(studentId), {
     assignedTeacherEmail: entry.teacher, classId: entry.classId, classPeriod: key, firstName: `Kid${index + 1}`, lastName: 'Standings',
