@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 06:10 UTC on 2026-12-20: SOLVER-NO-SHAKE passed my checks; Q57 (open it) asked; my other suite runs restarted
+
+- **`SOLVER-NO-SHAKE`, ready, not pushed.** Commit `eaa98027d24d` (the lane's, by `git am` of `slice-patches/SOLVER-NO-SHAKE.patch`, sha256 `f727a26a…5f40`, on `0d9823305`), tree `b0652ab4b5e0`. My run: build, first-load budget within baseline; whole platform suite 21,571 tests, 21,569 passed, 0 failed, 2 skipped; my mutation red. Trial merge on `main` `e281c2f33`: clean, tree `76ac29b98340`, ledger 0, its tests with the ledger and guard tests 37/37. **On the owner's yes to Q57:** push `eaa98027d24d` as `claude/pr-solver-no-shake`, open against `main`.
+- **My background run was stopped at its two-hour limit** after the no-shake suite; `SOLVER-RACE-LATEX` had reached test 12,468 with none failed and is restarted from the beginning, then `WORKED-EXAMPLE-LAZY` (both in `/home/user/mm-pro`; logs `srlatex-` and `welazy-` in the scratchpad). Both merge cleanly on `e281c2f33` (trees `9775b88d67f6` and `f7e43b53ac46`). The roster pair's run in `/home/user/mm-verify` was at test 20,135 with none failed.
+- Still owed my suite after those: `CHECKER-FIXES` third cut, `LATEX-EXPONENT`, `TYPED-SUBSTITUTION-ENGINE`, the test-isolation final cut, `GOALS-0` final cut.
+
 ### State, 06:00 UTC on 2026-12-20: the release pages are refreshed for `main` `e281c2f33`; the release now deploys every function; a publish step for the owner
 
 - Both release pages are written for a release of exactly `e281c2f33` (a helper's edits, read by me; I checked the plan output and the tool's rule myself). **`main`'s own checks on `e281c2f33` were still running at 05:55 UTC (51 passed, 40 running, 9 queued, none failed): the pages say NOT YET READ. Whoever reads them green (BOTH pages of check runs) fills that line in.**

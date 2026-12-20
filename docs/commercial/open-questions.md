@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 05:35 UTC on 2026-12-20. Builder board read at `83448e61b`.
+Last refreshed: 06:10 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 ## Waiting on you now
 
@@ -26,6 +26,7 @@ Last refreshed: 05:35 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q57 | **ACTION.** Open a pull request for the solver's no-shake slice (your Q32 to Q39 design, slice 1): the Step Algebra solver no longer shakes for an entry that is empty or cannot be read; a real mistake still shakes; every refusal still counts toward "Answer without this step" exactly as today. No grading code, not behind a switch (it is the visible change you asked for). Audited TAKE; rebuilt by me; whole suite 21,569 passed, 0 failed; first load within baseline; merges cleanly on `main` `e281c2f33`. | **Yes, open it.** |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
