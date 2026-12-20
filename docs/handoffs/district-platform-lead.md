@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 10:05 UTC on 2026-12-20: GOALS-0 FINAL is audited TAKE and passes my checks; Q70 asks the owner to open it
+
+- **GOALS-0 FINAL** (`claude/lane-goal-setting-build` at `a4ae4a7e`, `slice-patches/GOALS-0.patch`, sha256 `1e27409a…5e88`): audit TAKE at 09:07 UTC, nothing owed (one stale word in runbook Block 8, "two" indexes where there are three, to be fixed in the S1 cut). Rebuilt by me on `e281c2f33`, tree `ced929180c6c` (local commit `044feef6f`, not pushed). My checks: ledger 0; `test:rules` 258 of 258 and 414 of 414; first-load within baseline; platform suite 21,568 passed, 0 failed, 2 skipped. To push as `claude/pr-goal-setting-foundation` only on the owner's yes to Q70. It changes `firestore.rules`, `firestore.rules.district-draft`, `firestore.indexes.json` (three composite indexes, the first time-to-live policy); merging it deploys nothing.
+- **LATEX-EXPONENT pair** (`tmp-lx`, tree `a6d1ef9e2c30`): my run: ledger 0, first-load within baseline, platform suite 21,568 passed, 0 failed. The five-commit stack with the special-solutions cuts is still to be run whole before the owner is asked.
+- **Solver Race B1 recut**: audit TAKE WITH ONE CHANGE at 09:02 UTC (the whole-number divide deals `x/d = ±1` in 60% of Foundation rounds). Ruled: draw divisor and quotient, right side never ±1, pinned by a test. Lane recutting; back to the audit for that delta.
+- **Goal setting S1b rulings** (09:15 UTC): the combine-accounts answer lists the goal collections only when the switch is on for the caller's district; the root-only pre-production reset preview lists them always (to be named to the owner with the pull request); goals stay with the retired account, typed words deleted at the merge, not re-keyed.
+- **FORM-RULES recut + PATH-SHAPE-GUARD**: built, lane's gates running; first-load measured by the lane at zero code bytes. Not yet delivered.
+
 ### State, 09:35 UTC on 2026-12-20: three more cuts rebuilt and checked by me; nothing opened, nothing merged
 
 `main` is still `e281c2f33`; nothing is deployed; #850 to #853 are open, green and `clean`, none approved to merge (Q61, after the release).
