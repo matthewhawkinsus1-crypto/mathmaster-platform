@@ -142,7 +142,6 @@ const asMath = (text) => latexToExpression(String(text))
 // A letter before a bracket is a product too (k(x + d)): literal formulas here have no functions.
 const asLiteralMath = (text) => asMath(text).replace(/[A-Za-z]{2,}/g, (run) => run.split('').join('*')).replace(/([A-Za-z0-9)])\s*\(/g, '$1*(');
 const RELATION = /(<=|>=|<|>|=)/;
-};
 const holds = (text, scope, read = asMath) => {
   const pieces = read(text).split(RELATION).map((piece) => piece.trim());
   const expressions = pieces.filter((_, index) => index % 2 === 0);
