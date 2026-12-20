@@ -1596,6 +1596,44 @@ index cefd135f..dfabb2c3 100644
  /**
   * Every function a proof ran, and those whose run (in some case) wrote: changed
   * the database or a sign-in account. A function that only ever refuses could
+diff --git a/tests/platform/inAnotherDistrict.test.mjs b/tests/platform/inAnotherDistrict.test.mjs
+index 9f92e2ab..5ed411e3 100644
+--- a/tests/platform/inAnotherDistrict.test.mjs
++++ b/tests/platform/inAnotherDistrict.test.mjs
+@@ -63,18 +63,29 @@ test('switch off (stood in; off as shipped before release R2): never another dis
+   assert.deepEqual(await withSwitches(OFF, () => answersFor(signedIn('no-such-district'))), never);
+ });
+ 
+-test('as shipped (release R2, the switch on), one district: a record of the request\'s own district, or of none, is not another\'s', async () => {
++test('as shipped (releases R2 and R5), one district: a record of the request\'s own district, or of none, is not another\'s', async () => {
+   // A teacher with no label: the wrapper reads their staff record (here, from this reader; it names no district yet).
++  // (claimRequired, on as shipped since release R5, is stood in as off for that teacher: R5's undo. As shipped
++  // since R5 is the second half of this test.)
+   const reads = [];
++  const expected = { active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
+   const restore = standInAccountRecordReaderForTest(async (place) => { reads.push(place); return { email: 'teacher@example.org' }; });
+   try {
+-    const expected = { active: true, 'of A': [false, false], 'of B': [true, true], 'of none': [false, false], 'null district': [false, false], missing: [false, false] };
+     assert.deepEqual(await answersFor(signedIn(A)), expected, 'labelled A');
+-    assert.deepEqual(await answersFor(signedIn(undefined)), expected, 'no label: the current district, from the staff record');
++    assert.deepEqual(await withSwitches({ claimRequired: false }, () => answersFor(signedIn(undefined))), expected, 'no label: the current district, from the staff record');
++    assert.deepEqual(reads, ['teacherDirectory/teacher@example.org']);
++    // As shipped since R5: a staff record that names no district decides nothing, and the check is refused.
++    await assert.rejects(answersFor(signedIn(undefined)), (error) => error.code === 'permission-denied' && error.message === 'This account is not assigned to a district.');
+   } finally {
+     restore();
+   }
+-  assert.deepEqual(reads, ['teacherDirectory/teacher@example.org']);
++  // As shipped since R5, a staff record that names its district: the same answers as a label.
++  const restoreStamped = standInAccountRecordReaderForTest(async () => ({ email: 'teacher@example.org', [DISTRICT_FIELD]: A }));
++  try {
++    assert.deepEqual(await answersFor(signedIn(undefined)), expected, 'no label: the district of the staff record');
++  } finally {
++    restoreStamped();
++  }
+   // What changes from off: `active` is true, and a record naming a district other than A is another's.
+ });
+ 
 diff --git a/tests/platform/jobWalkScope.test.mjs b/tests/platform/jobWalkScope.test.mjs
 index cf822c0f..b57b797c 100644
 --- a/tests/platform/jobWalkScope.test.mjs
@@ -1791,6 +1829,53 @@ index 4f1ab817..44ad3f6f 100644
  
  const require = createRequire(import.meta.url);
  const reviewMyWork = require('../../functions/lib/reviewMyWork.js');
+diff --git a/tests/platform/listClassesInCallerDistrict.test.mjs b/tests/platform/listClassesInCallerDistrict.test.mjs
+index b20a4334..937412f6 100644
+--- a/tests/platform/listClassesInCallerDistrict.test.mjs
++++ b/tests/platform/listClassesInCallerDistrict.test.mjs
+@@ -67,20 +67,40 @@ test('4a, off (as shipped before release R2, stood in): every teacher is listed
+   }
+ });
+ 
+-test('4a, as shipped (release R2, no stand-in), one district: a teacher is listed the district\'s classes, by a where on the district', async () => {
++test('4a, as shipped (releases R2 and R5, no stand-in), one district: a teacher is listed the district\'s classes, by a where on the district', async () => {
+   const oneDistrict = () => {
+     const db = twoDistricts();
+     db.docsOf('teacherDirectory').delete(B_TEACHER);
+     db.docsOf('classes').delete('b-alg1-p1');
+     return db;
+   };
+-  for (const request of [as(A_TEACHER), as(A_TEACHER, A), as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true })]) {
++  // The administrator here has no staff record and carries no label. As shipped since release R5 (claimRequired
++  // on) such a caller is refused; with a staff record that names the district they are listed like the teacher.
++  const administrator = as(ROOT_ADMIN_EMAIL, undefined, { rootAdmin: true });
++  const withStaffRecord = () => {
+     const db = oneDistrict();
++    db.docsOf('teacherDirectory').set(ROOT_ADMIN_EMAIL, { email: ROOT_ADMIN_EMAIL, active: true, accessLevel: 'rootAdmin', [DISTRICT_FIELD]: A });
++    return db;
++  };
++  for (const [request, makeDb] of [[as(A_TEACHER), oneDistrict], [as(A_TEACHER, A), oneDistrict], [administrator, withStaffRecord], [as(ROOT_ADMIN_EMAIL, A, { rootAdmin: true }), oneDistrict]]) {
++    const db = makeDb();
+     // What R2 changes: the read is of the district's classes only, and a class with no district is not listed. By
+     // the time R2 ships the backfill has stamped every class (readiness line 3), and saveClass stamps new ones.
+     assert.deepEqual((await listed(db, request)).sort(), ['a-alg1-p2', 'a-geo-p4'], request.auth.token.email);
+     assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [{ field: DISTRICT_FIELD, op: '==', value: A }] }]);
+   }
++  const bare = oneDistrict();
++  await assert.rejects(listed(bare, administrator), (error) => error.code === 'permission-denied' && error.message === 'This account is not assigned to a district.');
++  assert.deepEqual(classReads(bare), [], 'refused before the classes are read');
++  // With R5 off (what shipped from R2 until R5): that administrator is the current district's, and is listed.
++  const restore = standInDistrictTenancyForTest({ claimRequired: false });
++  try {
++    const db = oneDistrict();
++    assert.deepEqual((await listed(db, administrator)).sort(), ['a-alg1-p2', 'a-geo-p4']);
++    assert.deepEqual(classReads(db), [{ via: 'query.get', filters: [{ field: DISTRICT_FIELD, op: '==', value: A }] }]);
++  } finally {
++    restore();
++  }
+ });
+ 
+ test('4a: with one district per request, a teacher is listed only their own district\'s classes, by a where on the district', async () => {
 diff --git a/tests/platform/liveChallengeDeletedStudentEffects.test.mjs b/tests/platform/liveChallengeDeletedStudentEffects.test.mjs
 index 845a9b15..4f238697 100644
 --- a/tests/platform/liveChallengeDeletedStudentEffects.test.mjs
@@ -1940,6 +2025,23 @@ index db269c51..8f4d96b1 100644
  
  const outreachLib = createRequire(import.meta.url)('../../functions/lib/familyOutreach.js');
  
+diff --git a/tests/platform/sharedSettingsDocs.test.mjs b/tests/platform/sharedSettingsDocs.test.mjs
+index a7c87761..5f3d70b6 100644
+--- a/tests/platform/sharedSettingsDocs.test.mjs
++++ b/tests/platform/sharedSettingsDocs.test.mjs
+@@ -148,7 +148,11 @@ test('the CommonJS wrapper reaches the same documents the same way', async () =>
+   }
+ });
+ 
+-test('the CommonJS wrapper, as shipped (dual write on): a write sets the district\'s own copy and the shared document in one batch, with the very value and options', async () => {
++test('the CommonJS wrapper, as shipped (dual write on): a write sets the district\'s own copy and the shared document in one batch, with the very value and options', async (t) => {
++  // (This test calls the store outside any request, where as shipped since release R5 there is no district: a write
++  // there is refused, which tests/platform/sharedSettingsStep3.test.mjs holds. claimRequired is stood in as off,
++  // so this case stays the dual write alone.)
++  t.after(standInDistrictTenancyForTest({ claimRequired: false }));
+   const db = recordingDb();
+   const own = `districts/${requestDistrict()}/status/familyMessaging`;
+   // Reads are today's: readDistrictSettings is off as shipped.
 diff --git a/tests/platform/sharedSettingsStep3.test.mjs b/tests/platform/sharedSettingsStep3.test.mjs
 index 09a3c964..830fa443 100644
 --- a/tests/platform/sharedSettingsStep3.test.mjs

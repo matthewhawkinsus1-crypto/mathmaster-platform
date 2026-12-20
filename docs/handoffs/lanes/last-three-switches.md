@@ -1,4 +1,4 @@
-STATE: R5 STOPPED on a fault in code on main that claimRequired shows (a student ID not on the roster gets a different sign-in answer; failing test in `slice-patches/r5-fault/`); the lead has been told and R5 is not cut. R5's tests are otherwise adapted on a local base. R6 and R7 not started. 2026-12-20.
+STATE: R5 STOPPED on a fault in code on main that claimRequired shows (a student ID not on the roster gets a different sign-in answer; failing test in `slice-patches/r5-fault/`); the lead has been told (two questions open, no answer yet) and R5 is not cut. R5's tests are otherwise adapted on a local base; its emulator suites are running. R6 (`scopeJobWalks`) is re-pinned on top of R5's work and its full test run is going; not cut. R7 not started. 2026-12-20.
 
 # Lane: the last three switches (R5, R6, R7)
 
@@ -32,6 +32,34 @@ Nothing here is merged, deployed or run against any Firebase project. Emulators 
 **What a fix would be (not made here; it is not this lane's to widen):** take the stamp after the two not-on-the-roster refusals, or only where something is written. Either is a change to `functions/accountsFunctions.js` that needs its own patch, its own ledger record and its own "nothing changes with the switches off" proof.
 
 **Also measured while here, and to be said to the operator:** with `claimRequired` on, a student whose roster record names no district cannot sign in with their PIN (refused before anything is written). So the roster backfill (readiness line 3) must be complete for `grades` before R5, as the staff records must be.
+
+### What `claimRequired` changes, swept across every wrapped server function (2026-12-20)
+
+Every case of the wrapped modules' proofs (12 files; each callable for nine kinds of caller, plus the triggers and jobs) was run once more with `claimRequired` on and compared with the same case with it off. The databases those proofs start from are as before any backfill: no record names a district. The rule the sweep holds, and its exceptions, are in `tests/platform/helpers/wrappedFunctionsProof.mjs` in R5's work so far.
+
+**What does not change:**
+
+- **A caller whose sign-in carries this district's label: nothing differs** in any callable, except three sign-in doors over a record that names no district (below).
+- **Triggers and scheduled jobs: nothing differs.** A trigger on a record that names no district still runs as the current district's. A job's pass is its district's. `claimRequired` is about callers only.
+
+**What does change, all of it a record or an account that names no district:**
+
+1. A teacher signs in over a staff record that names no district: refused, nothing written. (The first measurement, below.)
+2. A student signs in by PIN over a roster record that names no district: refused before anything is written.
+3. The root administrator with no staff record, or one that names no district: refused.
+4. A signed-in caller with no district label whose own record names none either: refused wherever the function asks for its district.
+5. The claims tool (`scripts/backfill-district-claims.mjs`), run from a checkout that has R5, labels an account only from a record that names its district. Over records that name none it labels nobody and counts each as "could not be claimed".
+
+**So before R5, every staff record and roster record must name its district, and every account must carry its label.** That is readiness line 3 (per collection), line 6 (accounts) and line 13 (classes and class codes).
+
+**Observations for the lead and the audit. None is a visible change for the current district when those lines read READY. None is changed here.**
+
+- **(O1) The refusal is at the district read, not at the door.** A caller with no label and no stamped record still gets an answer from a callable that never asks for its district, and some of those write. The wrapper marks the request "unknown district" and lets the handler run.
+- **(O2) Three administrator callables write part of their work, then refuse.** `setStudentAccountStatus`, `resetPreproductionTestData` and `permanentlyDeleteStudent`, called by an administrator with no label and no stamped staff record, write before they first ask for their district. They are then refused, and the part is left written.
+- **(O3) The Google link writes, then refuses, over a roster row the backfill missed.** A caller who already carries the label links a roster row that names no district: the link is written (stamped with the caller's district), then the claim, read from the row, is refused.
+- **(O4) A Classroom connection whose state names no district** (begun before R1 stamped states; a state lives for minutes) is no longer completed.
+- **(O5) With `refuseInactiveDistrict` also on**, a sign-in over a record that names no district is asked about the current district first, and gets that switch's refusal if the district is not active; the claim's refusal comes after.
+- **(O6) The way back has an order.** With R5 on, turning R2's switches off without turning `claimRequired` off first refuses every caller with no label, and every job and trigger that asks for its district. R5 off comes before R2 off.
 
 ### R5's open question, settled by measurement (2026-12-20)
 

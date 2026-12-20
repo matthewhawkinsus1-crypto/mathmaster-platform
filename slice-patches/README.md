@@ -18,6 +18,7 @@ The lane file `docs/handoffs/lanes/last-three-switches.md` says what was measure
 | `r5-fault/` | The failing test for the fault, and its red run on main. It stands the switches in by name, so it fails on main as main is today. |
 | `local-test-base/` | The base R5's work is tested on. See below. |
 | `r5-wip/` | R5's work so far, as one diff against the local test base. |
+| `r6-wip/` | R6's work so far, as one diff on top of R5's work so far. Not a release patch either: no ledger record, no full gate yet. |
 | `SHA256SUMS` | sha256 of every patch file here. |
 
 ## The local test base, and why there is one
@@ -44,6 +45,9 @@ To rebuild the base and apply R5's work so far:
 git checkout -b local-test-base e281c2f33
 git am --committer-date-is-author-date slice-patches/local-test-base/*.patch
 git apply --index slice-patches/r5-wip/r5-on-local-test-base.patch
+git apply slice-patches/r6-wip/r6-on-r5-wip.patch    # only to look at R6's work so far
 ```
+
+Trees, so a rebuild can be checked (`git write-tree` after each step; commit ids will differ, trees must not): the base is `5b318742b1ad2c518b2bfe82627f74da00db5650`; the base with R5's work so far is `b1f98f0b712a6aa5bc3fcd8b55d64198c04f569f`.
 
 When the re-cut R1 to R4 exist, each patch here is to be restacked on them and gated again, in full.
