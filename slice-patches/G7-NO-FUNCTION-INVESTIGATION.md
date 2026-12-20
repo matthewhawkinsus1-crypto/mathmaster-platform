@@ -40,7 +40,7 @@ A new Path release id results: `course-path-v2-9b384eb9b572eec5` to `course-path
 - `npm ci` (root, and `functions/` for the ledger script), then `npm run lint`: 0 errors (warnings are in existing files).
 - `npm run ledger:switches` against the base: every hunk boxed.
 - `npm run release:path:verify`: matches.
-- The 203 platform tests that read the bank, the release manifests, the ledger or the two tools: all pass (after the 7.4A rewording; the first run found the recap-withheld test red, which is why the prompt changed).
+- The 203 platform test files (2,317 tests) that read the bank, the release manifests, the ledger or the two tools: all pass (after the 7.4A rewording; the first run found the recap-withheld test red, which is why the prompt changed).
 - `npm run test:platform` once on the head: 21,566 tests, 21,563 pass, 0 fail, 3 skipped.
 - Through the real server code: both questions are issuable (12 samples each) and a correct line passes and a one-step-off line fails on the 7.7 samples.
 
