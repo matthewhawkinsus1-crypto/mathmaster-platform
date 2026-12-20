@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 17:10 UTC)
+## Where it stands (20 December, 17:45 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -36,8 +36,13 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - `studentFrameSlot.js` hands the chrome the `frame`; the shell hands the class period over (the chrome is not on `singleClassGuard.test.mjs`'s list, and the list is unchanged).
   - Tests: `newStudentViewFold.test.mjs` rewritten to the new return and App's statement (7 mutations, each red); `newStudentViewFrameRoutes.test.mjs` (4: each render's shell and routes are its own, run with App's own statement; the chrome goes by the newest routes after `studentDashboardMode` or the result's origin moves; no routes draws no navigation; nothing during a secure exam; 3 mutations, each red); `studentFrameSlot.test.mjs` loads the chrome through Vite.
   - **The off build is `main` `48dc73cc1`'s by `diff -r` of two exact builds** (781 files each, no difference).
-- **Still to do for 1b:** merge `main` `e281c2f33` and re-prove the off build against it; the whole run; the on-build bytes; the switch-on pictures at 1366×768, 360×740 and 430×932, with an inclusion student's frame; the delivery; tell the audit App.jsx changed and ask it to attack what survives off.
-- **Not decided:** whether the frame hides today's identity bar and global nav, and when. Today's identity bar publishes the pinned-stack offset other sticky surfaces read (`StudentIdentityBar.jsx:72-95`). In 1b both stay; on a phone, Rewards, Tests and Log Out move to More in slice 1c.
+- **Still to do for 1b:** the answer below, then the whole run; the delivery; tell the audit App.jsx changed and ask it to attack what survives off.
+- **Done since:** `main` `e281c2f33` merged in (`35b3e599`); the off build is `e281c2f33`'s by `diff -r` too (781 files). Switch on (scratch copy only): `budget:exact` within baseline; exact gzip against `main` `e281c2f33`: `signIn` 136,889 → 137,095 (+206), `studentHome` 707,116 → 708,662 (+1,546), `teacherHome` 820,793 → 822,351 (+1,558). Both student paths gain two files, `appUrl` and `logoutGuard`, which the build splits out because the chrome shares them; no new module is on the first load. The rail split "Assignmen|ts" in the pictures: fixed (a 96px rail). Pictures: `slice-patches/pictures/SV-1b/`.
+- **Stopped on a decision (asked the integrator lead, 17:4x UTC): today's identity bar under the frame.** Scrolled, today's identity bar (sticky, `top: 0`, z-index 21000, `StudentIdentityBar.jsx:115`) covers the frame's top bar (sticky, z-index 20): Up, save status, points and account all go under it (`slice-patches/pictures/SV-1b/scrolled-laptop.png`). At the top of a phone page, a toast placed at the published offset (39px) sits under the identity bar, which the frame has pushed 53px down (`inclusion-phone360.png`). The design check says slice 1 reuses `StudentIdentityBar` (line 82). Options sent:
+  - A (recommended): today's identity bar stays the one pinned bar; the frame's top bar is not sticky in 1b and draws only what the identity bar lacks (Up, breadcrumb, save status), dropping its own points and account. Scrolled, the page is today's.
+  - B: the frame hides the identity bar and publishes the stack offset itself; the pack-up line moves to the pinned slot. Larger, and it touches today's offset publishing.
+  - C: leave it to 1c, with the overlap listed in 1b's delivery.
+
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
