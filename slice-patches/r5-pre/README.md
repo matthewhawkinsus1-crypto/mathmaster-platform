@@ -1,6 +1,6 @@
 # R5-PRE: a student ID that is not on the roster is told what it is told today
 
-**Status: NOT YET GATED. The full gate is running on this exact tree; the table below says RUNNING where a number is not in yet. Not delivered to audit four.**
+**Status: GATED GREEN on this exact tree (2026-12-20, 22:53 to 23:45 UTC), with one suite that failed under load and passed alone, set out under "The gate". Delivered to audit four for an adversarial read.**
 
 One commit on bare `main` `e281c2f33`. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes before R5, and stands alone: it needs none of R1 to R4.
 
@@ -88,9 +88,9 @@ python3 slice-patches/r5-pre/compare.py /tmp/runs-main.json /tmp/runs-r5pre.json
 
 (The script is on this lane's branch, not in the patch; copy it somewhere outside the checkout first.)
 
-**The builds.** RUNNING.
+**The builds.** `npm run build` exit 0, on `main` and on this patch with the same build stamp: 781 files in `dist/` each, and every file's sha256 the same. The off build is byte-identical; the patch touches nothing the browser loads. First load (`npm run check:first-load`) exit 0, "within baseline", the same on both: sign-in 133.7 KB gzip in 19 files, student home 690.5 KB in 193, teacher home 801.6 KB in 232. `npm run build:firebase` exit 0.
 
-**The functions manifest.** RUNNING.
+**The functions manifest.** `node scripts/functions-manifest.mjs --compare e281c2f33` exit 0: "272 function(s) at e281c2f33, 272 in this checkout. Every function's definition is identical."
 
 **The switch ledger** (`npm run ledger:switches`, the patch against `main`): exit 0. 15 hunks in 3 files: (b) behind a switch that is off, 12; (c) no behaviour change, 3; none unexplained, none without a box. The record and the note are in the patch (`docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md`).
 
@@ -123,11 +123,71 @@ Each was made in the final tree, the named tests run, and the file restored. Ful
 
 ## The gate
 
-RUNNING (lint, `npm run build`, `npm run build:firebase`, the functions manifest, platform and tools tests, `test:rules` and the other 34 emulator suites). Done so far: the switch ledger (exit 0, above) and the mutations.
+All on tree `dea0160e2d636d2121b34d654033525c05e51b33`; the checkout was clean at the start and at the end of the run.
+
+| Check | Result |
+|---|---|
+| `npm run lint` | exit 0; 0 errors, 696 warnings. Bare `main`: exit 0, 0 errors, 696 warnings. |
+| `npm run build` | exit 0; 781 files, byte-identical to `main`'s |
+| `npm run check:first-load` | exit 0, within baseline, same bytes as `main` |
+| `npm run build:firebase` | exit 0 |
+| functions manifest against `e281c2f33` | exit 0; 272 of 272 identical |
+| `npm run ledger:switches` | exit 0; 15 hunks, none unboxed |
+| platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`: the files `npm run test:platform` runs, plus `tests/tools/`, run directly and not through that script's failure explainer) | exit 0; 23,621 tests, 23,617 pass, 0 fail, 4 skipped |
+| the 35 emulator suites, first run | 34 exit 0; 1,488 tests, 1,485 pass, 3 fail, all 3 in one suite |
+| `test:live-challenge-launch:emulator`, run again alone | exit 0; 10 of 10 |
+
+The four skipped platform tests skip themselves on `main` too: two need git history this clone does not have (they say so), and two run only when an emulator is up (`tests/platform/retroactiveAccommodationEmulator.test.mjs:20`).
+
+**The one suite that failed, and why it is called green.** In the first run `test:live-challenge-launch:emulator` failed 3 of 10: two with "Finish or cancel your current Live Challenge before creating another one." and the certification report that counts them. That run had the 23,621 platform tests running beside it on the same machine; the suite is a timed one (64 students, an endurance run with jitter). Run again alone on this same tree it passed 10 of 10 (240 seconds); bare `main` alone, 10 of 10 (237 seconds). Every branch the patch adds runs only with `claimRequired` on, and it is off in that suite. It was not run under the same load on `main`, so that the failure is load and not this patch is an inference from the clean reruns, not a measurement.
+
+The emulator suites, first run:
+
+| Suite | Exit | Tests | Pass | Fail |
+|---|---|---|---|---|
+| `test:live-challenge-launch:emulator` (under load; see below) | 1 | 10 | 7 | 3 |
+| `test:challenge-finish` | 0 | 664 | 664 | 0 |
+| `test:demo-people-writer:emulator` | 0 | 18 | 18 | 0 |
+| `test:rules` | 0 | 411 | 411 | 0 |
+| `test:path-release:emulator` | 0 | 4 | 4 | 0 |
+| `test:identity-repair:emulator` | 0 | 4 | 4 | 0 |
+| `test:account-merge:emulator` | 0 | 7 | 7 | 0 |
+| `test:district-export-purge:emulator` | 0 | 6 | 6 | 0 |
+| `test:district-messaging-switches:emulator` | 0 | 14 | 14 | 0 |
+| `test:district-backfill:emulator` | 0 | 11 | 11 | 0 |
+| `test:district-settings-copy:emulator` | 0 | 9 | 9 | 0 |
+| `test:district-backfill-undo:emulator` | 0 | 3 | 3 | 0 |
+| `test:district-settings-read:emulator` | 0 | 8 | 8 | 0 |
+| `test:district-readiness:emulator` | 0 | 8 | 8 | 0 |
+| `test:unverified-teacher-sign-ins:emulator` | 0 | 4 | 4 | 0 |
+| `test:callable-isolation:emulator` | 0 | 5 | 5 | 0 |
+| `test:student-purge:emulator` | 0 | 29 | 29 | 0 |
+| `test:two-district-rehearsal:emulator` | 0 | 28 | 28 | 0 |
+| `test:district-jobs:emulator` | 0 | 15 | 15 | 0 |
+| `test:record-district:emulator` | 0 | 13 | 13 | 0 |
+| `test:district-records:emulator` | 0 | 6 | 6 | 0 |
+| `test:outside-ids:emulator` | 0 | 11 | 11 | 0 |
+| `test:schools:emulator` | 0 | 6 | 6 | 0 |
+| `test:teacher-tokens:emulator` | 0 | 4 | 4 | 0 |
+| `test:district-end-mark:emulator` | 0 | 7 | 7 | 0 |
+| `test:my-path-journey:emulator` | 0 | 12 | 12 | 0 |
+| `test:district-guard:emulator` | 0 | 11 | 11 | 0 |
+| `test:student-deletion:emulator` | 0 | 46 | 46 | 0 |
+| `test:classroom-push-drain:emulator` | 0 | 6 | 6 | 0 |
+| `test:path-choice-report:emulator` | 0 | 5 | 5 | 0 |
+| `test:classroom-regrade-report:emulator` | 0 | 7 | 7 | 0 |
+| `test:line-graph-launch:emulator` | 0 | 4 | 4 | 0 |
+| `test:warmup-reopen:emulator` | 0 | 1 | 1 | 0 |
+| `test:secure-exam-auto-finalize` | 0 | 11 | 11 | 0 |
+| `test:callable-boundaries:emulator` | 0 | 80 | 80 | 0 |
 
 ### NOT RUN
 
-To be written when the gate has finished.
+- The browser journeys (`npm run test:browser` and the other Playwright suites): not run. The patch changes nothing under `src/` and the built site is byte-identical.
+- The CI workflow itself, and its tools job as CI runs it: not run here; the commands above are the same ones, run by hand.
+- `test:live-challenge-launch:emulator` on bare `main` under the same load as the failing run: not run.
+- Anything against a real Firebase project: nothing was, by rule. Emulators only.
+- The patch on top of the readiness lane's newest re-cut (R4 ending `82d074fd68`, not yet gated by that lane): not run. On the re-cut of 19:10 the code applied cleanly under and over it (see below).
 
 ## Order with the re-cut R1 to R4
 

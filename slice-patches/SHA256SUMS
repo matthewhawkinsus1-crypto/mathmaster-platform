@@ -8,7 +8,7 @@ b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/res
 870c59e29b3e073342adb4a25d9653d9070e18aac5ca2e6ee737145943479ec3  ./r5-measurement/claimRequiredStaffRecord.test.mjs
 1e52d6c3cc3fdbc860f8ad995dda8e052fb736757c28076391b122d83fc5596c  ./r5-measurement/result.txt
 b567fa9847b4fc3e336e00cfd4ca1678efec15c6af2cb1d588826892ecc83f28  ./r5-pre/R5-PRE.patch
-6758d7b0bdede218183f0364d5df66aaa712b889a9caf1fe8779fe6ca58bf2be  ./r5-pre/README.md
+2bfb9ac97e1110b5de9ad989ef5c719a42f77bc36ee1bee00a1cb4c129ad827f  ./r5-pre/README.md
 92b9d37cbad498a7d3f9752475807c7de523538ba914b74803057faed832d28f  ./r5-pre/as-shipped-on-stack.txt
 6695cddf4a81679b177498dd91831f9efac173591a961886b2f93d67f594265a  ./r5-pre/compare.py
 5af0d88c558fc79af6e2bf110342240b5ab4489302d3cd150ff19932ee8ad36d  ./r5-pre/compare.txt
