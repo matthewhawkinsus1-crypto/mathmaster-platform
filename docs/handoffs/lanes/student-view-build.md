@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 04:55 UTC)
+## Where it stands (20 December, 05:15 UTC)
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
@@ -95,6 +95,21 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
   - Not this lane's to fix (see "Found").
 
 **SV-0's second pass (from 02:52 UTC):** the first five browser jobs exit 0, taking 760 to 1170 s each. The task limit stopped it at 04:51 and it was restarted. 32 CI jobs and the 16 direct steps remain. At this pace that is several hours more; the journeys' times are not yet known.
+
+**The builder lead's ruling of 04:54 UTC: not every browser job runs here.** Locally, run:
+- (a) what has been done already;
+- (b) the 16 direct steps;
+- (c) the browser jobs that `scripts/lib/ciAreas.mjs` selects for each patch's files, plus every job that drives the student shell, the student runtime or Grades;
+- (d) for 1a, the exact builds already done.
+
+Every other job is listed in the delivery as NOT RUN LOCALLY ("runs on GitHub when the integrator opens the pull request"), never as passed. Each browser result notes Playwright 1.63 here against 1.55 in CI.
+
+- **(c) as written cuts nothing.** `ciAreas.mjs:72-88` selects every browser workflow for any `src/**` or `tests/browser/**` file. `run-ci-plan-locally.mjs --changed-files <the patch's files> --list` plans 47 jobs for SV-0 and 60 for SV-1a. I have asked the builder lead to choose the cut (05:10 UTC). Until then, no browser job runs, and the 16 direct steps run for both worktrees (`DIRECT_ONLY=1 wholerun.sh wt-SV-0 wt-SV-1a`).
+- **The runner now names its base, `--base fb879ab89`, not `origin/main`.** The worktrees share the checkout's refs, and `origin/main` has moved on to `48dc73cc1`.
+
+**On `main` `48dc73cc1`:**
+- **SV-0 applies unchanged**, to the tree `fccfd00d96747a290f3afb9a57f7e8277f7a8390`.
+- **SV-1a does not.** Its first commit, the code, applies. Its second, the ledger, fails on `docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json`, a file #847 removed (`f0e80f2f`: every live record moved to `on-main/`). Cut on `48dc73cc1`, that record would be a new file holding only slice 1a's three entries. Not re-cut without the builder lead's word.
 
 **Counts at 04:58 UTC.** SV-0: 4 commands and 13 CI jobs exit 0. The 2 guard-refused jobs are being run as direct steps. 32 CI jobs and 16 direct steps remain. SV-1a: 4 commands and 1 CI job exit 0, none failed, and 59 CI jobs and 16 direct steps remain.
 
