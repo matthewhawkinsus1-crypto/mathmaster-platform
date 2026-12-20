@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 15:58 UTC)
+## Where it stands (20 December, 17:10 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -27,12 +27,18 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
     - `newStudentViewFrameStyles.test.mjs` (4).
   - Each was broken once and went red: Log Out without its question; a z-index of 1000; an unscoped selector.
   - The ledger is clean: 12 hunks in 10 files, all (b).
-- **Not built yet, all waiting on the ruling:** the chrome putting these together; the wiring to App; what happens to today's identity bar and nav under the frame; and the switch-on pictures at the three sizes, including an inclusion student's frame.
-- **Waiting on the integrator lead (asked at 16:12 UTC): how the frame reaches App's navigation.** The rail, the Up place and the top bar need `navigateStudent`, `openStudentOriginLevel`, the nav level and its origin (`src/app/student/studentNavigation.js:376-391`). The shell factory does not receive them, and the audited fold passes only `{today}`. `App.jsx` is not on the design check's territory list. The options sent:
-  - A (recommended): a folded context, proven by `diff -r`;
-  - B: no navigation of the chrome's own;
-  - C: an off build that is not byte-identical.
-- **Not yet decided, and for the same answer:** whether the frame hides today's identity bar and global nav, and when. Today's identity bar publishes the pinned-stack offset other sticky surfaces read (`StudentIdentityBar.jsx:72-95`). On a phone, Rewards, Tests and Log Out move to More, which is slice 1c. SV-0 was delivered earlier and is pull request #855.
+- **The ruling (16:04 UTC, then 16:27 UTC): A, built as V2.** `App.jsx` joins 1b's territory for one folded statement and nothing else:
+  `if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };`, straight after `createStudentShellViews` (App has eleven student returns, so one wrapping expression was not possible). The shell's fold gains one prop, `frame={{…}}`, built inside the folded branch.
+  - **V1 is not to be retried:** a folded trailing argument to `createStudentShellViews` leaves `,void 0)` in App's chunk and moves every hash after it.
+- **Built since (16:30 to 17:10 UTC), committed:**
+  - `studentFrameLevel.js`: App's screen state as a navigation level and its origin.
+  - `StudentFrameChrome.js`: the rail (laptop, tablet) or the bottom bar (phone), the top bar (Up place, breadcrumb, save status, points, account) and an empty pinned slot. It draws nothing during a secure exam or without routes.
+  - `studentFrameSlot.js` hands the chrome the `frame`; the shell hands the class period over (the chrome is not on `singleClassGuard.test.mjs`'s list, and the list is unchanged).
+  - Tests: `newStudentViewFold.test.mjs` rewritten to the new return and App's statement (7 mutations, each red); `newStudentViewFrameRoutes.test.mjs` (4: each render's shell and routes are its own, run with App's own statement; the chrome goes by the newest routes after `studentDashboardMode` or the result's origin moves; no routes draws no navigation; nothing during a secure exam; 3 mutations, each red); `studentFrameSlot.test.mjs` loads the chrome through Vite.
+  - **The off build is `main` `48dc73cc1`'s by `diff -r` of two exact builds** (781 files each, no difference).
+- **Still to do for 1b:** merge `main` `e281c2f33` and re-prove the off build against it; the whole run; the on-build bytes; the switch-on pictures at 1366×768, 360×740 and 430×932, with an inclusion student's frame; the delivery; tell the audit App.jsx changed and ask it to attack what survives off.
+- **Not decided:** whether the frame hides today's identity bar and global nav, and when. Today's identity bar publishes the pinned-stack offset other sticky surfaces read (`StudentIdentityBar.jsx:72-95`). In 1b both stay; on a phone, Rewards, Tests and Log Out move to More in slice 1c.
+- **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
