@@ -2,7 +2,7 @@
 
 **Branch** `claude/lane-solver-race-fixes`, cut from main `0d98233056b03db7fdeea55a601d1b518bde6fb8`. Build lane for the integrator (`session_01L3q7PSFDwqr47go616HEWT`). Source of the work: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-design.md` on `claude/lane-challenge-step-algebra-design` at `f26e45ffe`. Slices in order, one at a time: **A1 SOLVER-RACE-LATEX**, then C1 SOLVER-RACE-DONE-AT-ISOLATION, then B1 SOLVER-RACE-VARIETY. No pull request, merge or deploy; nothing touches production data.
 
-## State at 12:15 UTC on 2026-12-20: idle; everything delivered
+## State at 18:45 UTC on 2026-12-20: idle; everything delivered, DEPTH audited TAKE
 
 **Who leads this lane, from 12:28 UTC on 2026-12-20** ("The hand-over of 20 December 2026" in `docs/handoffs/two-leads.md`, branch `claude/district-platform-phase2`):
 - **`session_01L3q7PSFDwqr47go616HEWT`, the lanes lead.** It rules on this lane's day-to-day questions, by message, and looks after #857 until it is merged. B1 recut 2 is a ready row on its board (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`), waiting for the owner's answer to Q74.
@@ -29,6 +29,9 @@
 - A1, C1 and B1 (recut 2) are delivered as above. What ran, with counts: `slice-patches/README.md`. Why each box: `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
 
 ## Next
+- **SOLVER-RACE-DEPTH: audit TAKE, nothing owed** (the lanes lead, 18:44 UTC 2026-12-20, on sha256 `36e750f4…9ca2`, tree `119a4b922e38` on #857's head). Do not touch the patch. The lead is running its own checks on the tree; then it becomes a ready row, and goes onto #857 only on the owner's yes through the integrator. Two rulings, no code:
+  1. The literal 20-round ramp now deals the sequence it asks for (`FFFFFFFFDDDDAAAAAACC`), not the borrowed one the base dealt. That is what the ruling meant: it is Q63's fix.
+  2. Every literal 20-round ramp ends with `fraction_group` at rounds 19 and 20, the only Challenge literal structure, with a different equation each time. That is within the B1 rule as written ("while the band has another") and matches what the base already does for absolute-value inequality and mixed at 20 rounds, so no change.
 - **SOLVER-RACE-DEPTH audit delta: delivered** to the lanes lead's audit. The audit's ruling was TAKE WITH ONE CHANGE: a focused ramp keeps the level order it had on 9c0d950c.
   - **New commits:** `0b8fc835` (`rampSequence`, with the pin test) and `624eb2df` (ledger and notes).
   - **Patch:** 6 commits, sha256 `36e750f4370b3504ef1f2061ab67617b50fba22868e7da264321ed9007d09ca2`.
