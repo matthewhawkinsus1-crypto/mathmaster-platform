@@ -7,7 +7,7 @@ Each patch is cut alone on `main`. Applied to its base with `git apply --binary`
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
 | `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e) | `870565b4e` (main) | `d18f17100` | `a98540002` | `42a9144f328a2293a40a0880f188196a525003f7bdce28ead92ceb2c741c82d1` |
-| `QUESTION-FIXES.patch` (Q30c, Q30d) | not cut yet | | | |
+| `QUESTION-FIXES.patch` (Q30c and part of Q30d) | `0d9823305` (main) | `8c9bb09a7` | `83d197b23` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 
 ## CHECKER-FIXES.patch
 
@@ -99,3 +99,75 @@ All were run on `d18f17100`, with nothing but the patch in the tree. All green.
   - `test:grade-authority` 14/14
   - `test:callable-boundaries:emulator` 80/80
   - `test:challenge-finish` 664/664
+
+## QUESTION-FIXES.patch
+
+25 files: 124 lines added, 71 removed. It is content only: question sources, the seeds and lessons built from them, the Path release identity, and the switch-ledger records and notes. No grader and no other code changes.
+
+### What it changes
+
+**Q30c: the five questions where another letter was refused.** Each prompt now names its letter. The change is made in each question's source (`drafts/`, `drafts/fidelity-v2/`) and in both seed copies.
+
+| Question | Before | After |
+| --- | --- | --- |
+| grade 7 `mm_gen_7_7_10A_at-least-inequality` | "… Write the inequality." | "… Write the inequality for items $x$." |
+| grade 8 `mm_gen_8_8_8A_two-plans-equation` | "… Write an equation for equal cost." | "… Let $x$ be the number of uses. Write an equation for equal cost." |
+| grade 8 `mm_gen_8_8_8A_table-model` | "… write an equation whose solution is …" | "… write an equation in $x$ whose solution is …" |
+| Algebra I `mm_A_6C_v2_leading-coefficient-from-zeros` (variant 2) | "A quadratic has zeros …" | "A quadratic in $x$ has zeros …" |
+| Algebra I `mm_A_7B_v2_factor-from-zeros` (variant 2) | "A monic quadratic has zeros …" | "A monic quadratic in $x$ has zeros …" |
+
+Naming the letter spoils none of them, so no `accepted[]` with another letter was needed.
+
+**Q30d: the eight expression and function questions.** Five are fixed; three are left as on `main` for a decision.
+
+| Question | Before | After |
+| --- | --- | --- |
+| Algebra I `mm_A_11B_v2_product-integral-powers` | "Simplify $x^a\cdot x^b$ completely": an expression box that took the prompt itself | "… and write it as $x^n$. What is $n$?": a number box. `familyVersion` 3 → 4. |
+| lesson `m4t1l1-cw-3` and Honors `m4t1l1h-cw-3`, box (a) "as a power of 9" | an expression box that took `729`, `9^5/9^2` and `3^6` | a choice: 9^3, 9^7, 9^10 or 1^3. Built by `l1Exponents.mjs`. |
+| lesson `a2r2-wu-2` "8x − 4x + 7x =" | an expression box that took the prompt itself and the half-done `4x+7x` | a number box for the coefficient. Built by `l2RadicalOperations.mjs`. |
+| lesson `rfh-cw-11` "f(x) =" | the box took only the fully factored form | `acceptedAnswers` takes the three partly factored forms, `(2x+4)(x-1)(x-4)`, `(x+2)(2x-2)(x-4)` and `(x+2)(x-1)(2x-8)`, with or without "f(x) =" |
+| Algebra II `mm_A2_7A_v2_add-components-standard-form` and `subtract-pure-imaginary-edge` | **not changed** | see "Left for a decision" |
+| lesson `m4t1l1-pr-7` "as a fraction" | **not changed** | see "Left for a decision" |
+
+Each changed question keeps its standard, DOK, difficulty and intent.
+
+### Left for a decision: content alone cannot fix these without loosening a test or losing a behaviour
+
+1. **A2.7A, two families.** `tests/platform/algebra2FidelityV2Staged.test.mjs` ("A2.7A securely adds subtracts and multiplies complex numbers…") requires every A2.7A family to ask for the final complex number in a typed box, and to accept its terms in either order.
+   - Removing the box, or making it a choice, breaks that, and I did not change the test.
+   - The prompt's own sum is still accepted there.
+   - The fix belongs in the checker: a "simplified" or standard-form rule for complex numbers.
+2. **`m4t1l1-pr-7`.** A number box for the denominator removes the Honors twin's only evidence of multiple representations: a table plus a symbolic box (`src/platform/rigor/courseRigor.js` `representationKinds`). Its Honors contract test then fails.
+   - `0.04` is still accepted.
+   - There is no fraction form rule; adding one would be a checker change.
+3. **`rfh-cw-11`, the expanded cubic.** It is still refused.
+   - Pre-Flight refuses an accepted answer that is not a product in a `factoredForm` box.
+   - Without `factoredForm`, "f(x) = …" is no longer read in that box (`graderNamedExpressionPrefix.test.mjs`).
+   - This is a checker finding: the named-expression prefix is read only by the `factoredForm` comparison.
+
+### Proofs
+
+- **Survey rows after the patch** (`scripts/survey-answer-checker.mjs`, run on the patch).
+  - The five Q30c questions and the five fixed Q30d questions have no B1 or B5 finding.
+  - A.11B now has no typed math box.
+  - Three Q30f rows remain on three of them: 7.10A's solved inequality (B4), and two rearranged equations (B6). Q30f is left as decided.
+  - A2.7A ×2, pr-7 and the expanded cubic still show their B5 finding, as described above.
+- **`rfh-cw-11` on screen and on the server.**
+  - Right: `2(x+2)(x-1)(x-4)` in any factor order, and the three partly factored forms (also after "f(x) =").
+  - Still wrong: `(x+2)(x-1)(x-4)`, `2x^3-6x^2-12x+17` and `(2x+4)(2x-2)(x-4)`.
+
+### Gates
+
+All were run on `8c9bb09a7`. All green.
+
+- `npm run test:platform`, four shards two at a time: 5,319/5,321, 5,435/5,435, 5,467/5,467 and 5,339/5,339 passed, 0 failed.
+- The CI jobs this diff runs that need no browser, run locally:
+  - "Tool tests, audits, builds and lint". This includes `release:path:verify`, the Algebra seed parity check, the release-authority and Challenge audits, `validate:authoring-v5`, the authoring-boundary and legacy-source audits, answer acceptance, both builds, the first-load budget and lint.
+  - The switch ledger, the Algebra I Fidelity V2 certification, and the answer-acceptance audit.
+- `node scripts/check-family-version-bumps.mjs --base origin/main`: A.11B moved to version 4.
+- The Path release (`npm run release:path:build`) and the lesson builders were re-run, and their outputs are committed.
+
+### Not run
+
+- The browser workflows this diff would trigger: 84 CI jobs in all, including every-question renders, accessibility and journeys.
+- `scripts/build-path-bank.mjs` for grades 6 to 8. It refuses to write on `main` too (candidate standards 7.3A and 8.8C), so those seeds were edited as their drafts are. The draft and seed documents differ for the same 12 documents per course as they do on `main`.

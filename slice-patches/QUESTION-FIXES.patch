@@ -1,0 +1,616 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..396e6ed04
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+@@ -0,0 +1,7 @@
++[
++{"key":"12b5c3bd19e0e4ba","at":"+26397","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
++{"key":"24a956221fcd08a0","at":"+26410,3","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
++{"key":"31e2a1d7159fba43","at":"+15524","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
++{"key":"cb27b7381129d211","at":"+16939","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
++{"key":"ec07798443f2ec69","at":"+26406","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."}
++]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..fe9bf9828
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9d1f26cf63e573e5","at":"+9837","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 7.10A at-least-inequality names its letter x, as drafts/grade7.json does. A fix: no switch, no code."}
++]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+new file mode 100644
+index 000000000..d148fd71a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+@@ -0,0 +1,4 @@
++[
++{"key":"46b538089daa3905","at":"+9610","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."},
++{"key":"bc2184dccce61f3d","at":"+9761","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."}
++]
+diff --git a/docs/plans/switch-ledger/notes/answer-checker-survey-questions.md b/docs/plans/switch-ledger/notes/answer-checker-survey-questions.md
+new file mode 100644
+index 000000000..40a1505cc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-checker-survey-questions.md
+@@ -0,0 +1,14 @@
++# Answer-checker survey: the boxes of QUESTION-FIXES
++
++Every hunk this patch adds under `functions/` and `src/` is box **(d), a fix**. These are the owner's decisions Q30c and Q30d, accepted on 2026-12-19 from `docs/plans/2026-12-19-answer-checker-survey.md` (branch `claude/lane-answer-checker-survey`).
++
++They are content only: no grader or other code changes.
++
++- **Under `functions/seeds/pathQuestionBank/`.** The question text and response fields.
++  - The Algebra I seed is rebuilt from `drafts/fidelity-v2` by `scripts/build-algebra-fidelity-v2-production-seeds.mjs`.
++  - The grade 7 and 8 seeds are edited as their drafts are. `scripts/build-path-bank.mjs` refuses to write any grade 6–8 bank on `main` too, because of candidate-quality standards (7.3A, 8.8C) that this patch does not touch.
++  - A.11B changes the kind of a field, so it moves to `familyVersion` 4.
++  - A2.7A is left as it is on `main`: a test requires its typed final complex-number box.
++- **`src/platform/path/pathReleaseManifest.generated.js`.** The Path release identity, written by `npm run release:path:build` because the bank changed. It holds the release id and content hash only.
++
++Proof: after the patch, the survey's rows for the 13 questions have no B1 and no B5 finding. Their Q30f rows are left as they are.
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+new file mode 100644
+index 000000000..8d1cd7865
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2ef0bce0ebf65084","at":"+13,2","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
++{"key":"4cd12cd6794f85f3","at":"+20","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."}
++]
+diff --git a/drafts/algebra1.json b/drafts/algebra1.json
+index 9e2a3d370..e313bcd1f 100644
+--- a/drafts/algebra1.json
++++ b/drafts/algebra1.json
+@@ -15517,7 +15517,7 @@
+           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
++          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+           "responseFields": [
+             {
+               "id": "factor1",
+@@ -16932,7 +16932,7 @@
+           "coverageKey": "adaptive-d2b2-simple-zero-factor-constant",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
++          "prompt": "A monic quadratic in $x$ has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
+           "responseFields": [
+             {
+               "id": "factor1",
+@@ -26390,7 +26390,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26399,13 +26399,13 @@
+       "assessedConstruct": "A.11B",
+       "taskType": "procedural",
+       "representation": "symbolic",
+-      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely.",
++      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely and write it as $x^n$. What is $n$?",
+       "responseFields": [
+         {
+           "id": "answer",
+-          "label": "Simplified expression",
+-          "inputProfile": "expression",
+-          "expected": "x^{{e}}"
++          "label": "Exponent n in x^n",
++          "inputProfile": "number",
++          "expected": "{{e}}"
+         }
+       ],
+       "solutionReview": {
+diff --git a/drafts/fidelity-v2/algebra1/A.11B.json b/drafts/fidelity-v2/algebra1/A.11B.json
+index 632f2516f..84d2a566e 100644
+--- a/drafts/fidelity-v2/algebra1/A.11B.json
++++ b/drafts/fidelity-v2/algebra1/A.11B.json
+@@ -11,7 +11,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -20,13 +20,13 @@
+       "assessedConstruct": "A.11B",
+       "taskType": "procedural",
+       "representation": "symbolic",
+-      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely.",
++      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely and write it as $x^n$. What is $n$?",
+       "responseFields": [
+         {
+           "id": "answer",
+-          "label": "Simplified expression",
+-          "inputProfile": "expression",
+-          "expected": "x^{{e}}"
++          "label": "Exponent n in x^n",
++          "inputProfile": "number",
++          "expected": "{{e}}"
+         }
+       ],
+       "solutionReview": {
+diff --git a/drafts/fidelity-v2/algebra1/A.6C.json b/drafts/fidelity-v2/algebra1/A.6C.json
+index 935f0ab31..e88e8907d 100644
+--- a/drafts/fidelity-v2/algebra1/A.6C.json
++++ b/drafts/fidelity-v2/algebra1/A.6C.json
+@@ -144,7 +144,7 @@
+           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
++          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+           "responseFields": [
+             {
+               "id": "factor1",
+diff --git a/drafts/fidelity-v2/algebra1/A.7B.json b/drafts/fidelity-v2/algebra1/A.7B.json
+index dba1cc67f..1dccdd68b 100644
+--- a/drafts/fidelity-v2/algebra1/A.7B.json
++++ b/drafts/fidelity-v2/algebra1/A.7B.json
+@@ -128,7 +128,7 @@
+           "coverageKey": "adaptive-d2b2-simple-zero-factor-constant",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
++          "prompt": "A monic quadratic in $x$ has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
+           "responseFields": [
+             {
+               "id": "factor1",
+diff --git a/drafts/grade7.json b/drafts/grade7.json
+index 8c6758ed8..c6854e1bf 100644
+--- a/drafts/grade7.json
++++ b/drafts/grade7.json
+@@ -9834,7 +9834,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality.",
++      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality for items $x$.",
+       "responseFields": [
+         {
+           "id": "answer",
+diff --git a/drafts/grade8.json b/drafts/grade8.json
+index abb02a030..b13afb80c 100644
+--- a/drafts/grade8.json
++++ b/drafts/grade8.json
+@@ -9603,7 +9603,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Write an equation for equal cost.",
++      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Let $x$ be the number of uses. Write an equation for equal cost.",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -9754,7 +9754,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation whose solution is when the quantities are equal.",
++      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation in $x$ whose solution is when the quantities are equal.",
+       "stimulus": {
+         "table": {
+           "headers": [
+diff --git a/functions-path-admin/release/coursePathReleaseV2.manifest.json b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+index 37d186ea3..6372877a7 100644
+--- a/functions-path-admin/release/coursePathReleaseV2.manifest.json
++++ b/functions-path-admin/release/coursePathReleaseV2.manifest.json
+@@ -2,8 +2,8 @@
+   "schemaVersion": 1,
+   "compilerSchemaVersion": 2,
+   "releaseLine": "course",
+-  "releaseId": "course-path-v2-b38a3afd85b50fc7",
+-  "contentHash": "b38a3afd85b50fc7a90687fc5fe1361cb1f7aa9bce6f76aed431b8433fcfbaec",
++  "releaseId": "course-path-v2-9b384eb9b572eec5",
++  "contentHash": "9b384eb9b572eec55da01cc0344e30ddb13377a884bb0f104568af239f40cc68",
+   "questionCount": 1161,
+   "courses": [
+     "grade6",
+@@ -30,20 +30,20 @@
+     {
+       "courseId": "grade7",
+       "file": "grade7_pathQuestionBank_seed.json",
+-      "sha256": "04e55c951ac232538720465b1ec51397a6370c4a041e38e916abd40cc759d1f2",
+-      "bytes": 429957
++      "sha256": "58e5678b10064fbc011cea8e776302da94dc3a4aa0906e0c6a542ad8be4f1b6e",
++      "bytes": 429971
+     },
+     {
+       "courseId": "grade8",
+       "file": "grade8_pathQuestionBank_seed.json",
+-      "sha256": "eec2780bd45b1e22ac9ba29146ee54c80a0194876106e3a5f67e9e15a69dacf4",
+-      "bytes": 479586
++      "sha256": "2eaab8b096f1f1a907b3aef5654aca7f5f33c334c39ea46f23376c9b9546aa04",
++      "bytes": 479624
+     },
+     {
+       "courseId": "algebra1",
+       "file": "algebra1_pathQuestionBank_seed.json",
+-      "sha256": "94e24a1e42eba77a7e4ba76c187e5d54e483164b19342d85377c6756dc56d883",
+-      "bytes": 941342
++      "sha256": "cb6368e5d03a8821dd842f5cbc147b8c4df35b3cc224a15948ffe868979f21a4",
++      "bytes": 941381
+     },
+     {
+       "courseId": "algebra2",
+@@ -2003,7 +2003,7 @@
+       "id": "mm_A_11B_v2_product-integral-powers",
+       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
+       "courseId": "algebra1",
+-      "contentHash": "2d8de042b3c59ad654a65fb790db5ea3a8359fc441963debc5e5033a0139f74b",
++      "contentHash": "c978de95edd1fc76689d2eccb8b9a6663818e94d2f11ca413d57a62192e7f4a1",
+       "samples": 12
+     },
+     {
+@@ -3081,7 +3081,7 @@
+       "id": "mm_A_6C_v2_leading-coefficient-from-zeros",
+       "familyId": "mathmaster:A.6C:v2-leading-coefficient-from-zeros",
+       "courseId": "algebra1",
+-      "contentHash": "41762c932c90ec5e8b2f8cb4a0b7b809823d058b41b06089655494b21aaa7f3d",
++      "contentHash": "8fd45b396890a49a324eb70ef3889046035c0f2831cc5e1e6740bf9c10f849e4",
+       "samples": 12
+     },
+     {
+@@ -3151,7 +3151,7 @@
+       "id": "mm_A_7B_v2_factor-from-zeros",
+       "familyId": "mathmaster:A.7B:v2-factor-from-zeros",
+       "courseId": "algebra1",
+-      "contentHash": "cb4d6f7d0ff4fdc4571e09b95b6f5d041f77413ac04d48f1f257e9f9cdfc8877",
++      "contentHash": "79d7f2d2723887843b5069e323248ba6401a76961358eb7af397c3381e0a9305",
+       "samples": 12
+     },
+     {
+@@ -5111,7 +5111,7 @@
+       "id": "mm_gen_7_7_10A_at-least-inequality",
+       "familyId": "mathmaster:7.10A:gen-at-least-inequality",
+       "courseId": "grade7",
+-      "contentHash": "77675d28a92364aea31becb6152bfba1a913f376cabfa766e2dd60e0768a4c63",
++      "contentHash": "aaf4d06dd492ea888e3274903d9d5855e91534a6ac8a8ba6b825c215cdff77a8",
+       "samples": 12
+     },
+     {
+@@ -8009,14 +8009,14 @@
+       "id": "mm_gen_8_8_8A_table-model",
+       "familyId": "mathmaster:8.8A:gen-table-model",
+       "courseId": "grade8",
+-      "contentHash": "39287cae4fc50c549eae53a5ef4dbbf0d2855e527c1420f7e403b3ad88fa2ee7",
++      "contentHash": "1da5f915997a5e323ee44c423b8be4ee76d451074222839e6a99ec56ad35bb0d",
+       "samples": 12
+     },
+     {
+       "id": "mm_gen_8_8_8A_two-plans-equation",
+       "familyId": "mathmaster:8.8A:gen-two-plans-equation",
+       "courseId": "grade8",
+-      "contentHash": "0be3221ee9cc1ea65933d2c455a83e2f261a2f66d86d1d0da6fc43bb6b49ac23",
++      "contentHash": "148edda349ab3b84074d4cb9a18f44cb5dc71965b0606e056ae76e410a258556",
+       "samples": 12
+     },
+     {
+@@ -8182,10 +8182,10 @@
+     }
+   ],
+   "build": {
+-    "builtAt": "2026-10-25T12:17:54.964Z",
++    "builtAt": "2026-12-20T01:57:57.089Z",
+     "builtBy": "scripts/build-course-path-release-v2.mjs",
+-    "gitCommit": "54b11b9a65da6461a0fda3964feedcdfd707f119",
+-    "nodeVersion": "v22.22.0",
+-    "certificationMs": 7621
++    "gitCommit": "dc295921a9a4bf16c93ea56c2aa6ee0db7761c01",
++    "nodeVersion": "v22.23.5",
++    "certificationMs": 1328
+   }
+ }
+diff --git a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index f0a413150..94cc25f0f 100644
+--- a/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -15521,7 +15521,7 @@
+           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
++          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+           "responseFields": [
+             {
+               "id": "factor1",
+@@ -16936,7 +16936,7 @@
+           "coverageKey": "adaptive-d2b2-simple-zero-factor-constant",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
++          "prompt": "A monic quadratic in $x$ has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
+           "responseFields": [
+             {
+               "id": "factor1",
+@@ -26394,7 +26394,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26403,13 +26403,13 @@
+       "assessedConstruct": "A.11B",
+       "taskType": "procedural",
+       "representation": "symbolic",
+-      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely.",
++      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely and write it as $x^n$. What is $n$?",
+       "responseFields": [
+         {
+           "id": "answer",
+-          "label": "Simplified expression",
+-          "inputProfile": "expression",
+-          "expected": "x^{{e}}"
++          "label": "Exponent n in x^n",
++          "inputProfile": "number",
++          "expected": "{{e}}"
+         }
+       ],
+       "solutionReview": {
+diff --git a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index fed33c341..ffe1e2820 100644
+--- a/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9834,7 +9834,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality.",
++      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality for items $x$.",
+       "responseFields": [
+         {
+           "id": "answer",
+diff --git a/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
+index 42a593b76..b574d1a60 100644
+--- a/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json
+@@ -9607,7 +9607,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Write an equation for equal cost.",
++      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Let $x$ be the number of uses. Write an equation for equal cost.",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -9758,7 +9758,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation whose solution is when the quantities are equal.",
++      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation in $x$ whose solution is when the quantities are equal.",
+       "stimulus": {
+         "table": {
+           "headers": [
+diff --git a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs b/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
+index 890a25733..2a63d2743 100644
+--- a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
++++ b/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
+@@ -310,7 +310,11 @@ const classwork = (P) => [
+     prompt: tex`Quotient of Powers. Simplify (a) $\dfrac{9^5}{9^2}$ as a power of 9, (b) $\dfrac{x^8}{x^6}$, (c) $\dfrac{30h^8}{15h^2}$ and (d) $\dfrac{35i^7j^3}{7i^2j^3}$.`,
+     steps: ['Simplify (a).', 'Simplify (b).', 'Simplify (c): divide the numbers, subtract the exponents.', 'Simplify (d): see what happens to j.'],
+     responses: [
+-      expression('a', '(a) as a power of 9', '9^3'),
++      // A choice (Q30d; the owner, 2026-12-19): typed as an expression, the
++      // box took 729, 9^5/9^2 and 3^6 as right, since no form rule says "a
++      // power of 9". A number box for the exponent would be 3, which the
++      // back-up step below offers.
++      choice('a', '(a) as a power of 9', ['9^3', '9^7', '9^10', '1^3'], '9^3'),
+       simplest('b', '(b)', 'x^2'),
+       simplest('c', '(c)', '2h^6'),
+       simplest('d', '(d)', '5i^5'),
+diff --git a/scripts/content/algebra2HonorsRadicals/l2RadicalOperations.mjs b/scripts/content/algebra2HonorsRadicals/l2RadicalOperations.mjs
+index dbdc4e61c..4693fd8d7 100644
+--- a/scripts/content/algebra2HonorsRadicals/l2RadicalOperations.mjs
++++ b/scripts/content/algebra2HonorsRadicals/l2RadicalOperations.mjs
+@@ -76,9 +76,10 @@ const warmup = [
+     prompt: tex`Like terms become like radicals. Combine like terms in $ {{a}}x - {{b}}x + {{c}}x $. Then combine $ {{d}}\sqrt{ {{k}} } + {{e}}\sqrt{ {{k}} } $ the same way.`,
+     directionSteps: ['Combine the like terms in the first expression.', 'Combine the radicals in the second expression the same way.'],
+     responses: [
+-      // A math box, as its neighbour is: the box chooser reads a key with no
+-      // sign it knows (8x) as words, and drew a plain text box.
+-      expression('terms', '{{a}}x − {{b}}x + {{c}}x =', '{{t}}x', { type: 'math' }),
++      // The coefficient, as a number (Q30d; the owner, 2026-12-19): typed as
++      // an expression, the box took the prompt's own `8x - 4x + 7x` and the
++      // half-done `4x + 7x` as right, since no form rule says "combined".
++      number('terms', '{{a}}x − {{b}}x + {{c}}x = ☐x: the coefficient', '{{t}}'),
+       simplest('radicals', '{{d}}√{{k}} + {{e}}√{{k}} =', '{{de}}√{{k}}'),
+     ],
+     hints: [
+diff --git a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+index f0a413150..94cc25f0f 100644
+--- a/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/algebra1_pathQuestionBank_seed.json
+@@ -15521,7 +15521,7 @@
+           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
++          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+           "responseFields": [
+             {
+               "id": "factor1",
+@@ -16936,7 +16936,7 @@
+           "coverageKey": "adaptive-d2b2-simple-zero-factor-constant",
+           "dok": 2,
+           "difficultyBand": 2,
+-          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
++          "prompt": "A monic quadratic in $x$ has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
+           "responseFields": [
+             {
+               "id": "factor1",
+@@ -26394,7 +26394,7 @@
+       ],
+       "courseId": "algebra1",
+       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
+-      "familyVersion": 3,
++      "familyVersion": 4,
+       "questionType": "response",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26403,13 +26403,13 @@
+       "assessedConstruct": "A.11B",
+       "taskType": "procedural",
+       "representation": "symbolic",
+-      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely.",
++      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely and write it as $x^n$. What is $n$?",
+       "responseFields": [
+         {
+           "id": "answer",
+-          "label": "Simplified expression",
+-          "inputProfile": "expression",
+-          "expected": "x^{{e}}"
++          "label": "Exponent n in x^n",
++          "inputProfile": "number",
++          "expected": "{{e}}"
+         }
+       ],
+       "solutionReview": {
+diff --git a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+index fed33c341..ffe1e2820 100644
+--- a/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade7_pathQuestionBank_seed.json
+@@ -9834,7 +9834,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 2
+       },
+-      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality.",
++      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality for items $x$.",
+       "responseFields": [
+         {
+           "id": "answer",
+diff --git a/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json b/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
+index 42a593b76..b574d1a60 100644
+--- a/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/grade8_pathQuestionBank_seed.json
+@@ -9607,7 +9607,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Write an equation for equal cost.",
++      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Let $x$ be the number of uses. Write an equation for equal cost.",
+       "responseFields": [
+         {
+           "id": "answer",
+@@ -9758,7 +9758,7 @@
+         "source": "MathMaster generative Path authoring",
+         "kit": 3
+       },
+-      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation whose solution is when the quantities are equal.",
++      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation in $x$ whose solution is when the quantities are equal.",
+       "stimulus": {
+         "table": {
+           "headers": [
+diff --git a/src/platform/path/pathReleaseManifest.generated.js b/src/platform/path/pathReleaseManifest.generated.js
+index 01e3396d2..b828781c0 100644
+--- a/src/platform/path/pathReleaseManifest.generated.js
++++ b/src/platform/path/pathReleaseManifest.generated.js
+@@ -10,14 +10,14 @@
+ // rather than silently publishing against stale assumptions.
+ 
+ export const DEPLOYED_COURSE_PATH_RELEASE = Object.freeze({
+-  releaseId: "course-path-v2-b38a3afd85b50fc7",
+-  contentHash: "b38a3afd85b50fc7a90687fc5fe1361cb1f7aa9bce6f76aed431b8433fcfbaec",
++  releaseId: "course-path-v2-9b384eb9b572eec5",
++  contentHash: "9b384eb9b572eec55da01cc0344e30ddb13377a884bb0f104568af239f40cc68",
+   schemaVersion: 1,
+   compilerSchemaVersion: 2,
+   questionCount: 1161,
+   courses: Object.freeze(["grade6","grade7","grade8","algebra1","algebra2"]),
+   courseCounts: Object.freeze({"grade6":237,"grade7":212,"grade8":227,"algebra1":245,"algebra2":240}),
+-  builtAt: "2026-10-25T12:17:54.964Z",
++  builtAt: "2026-12-20T01:57:57.089Z",
+ });
+ 
+ export default DEPLOYED_COURSE_PATH_RELEASE;
+diff --git a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json
+index 15f86be6e..e09e7c29c 100644
+--- a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json
++++ b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json
+@@ -821,8 +821,14 @@
+             {
+               "id": "a",
+               "label": "(a) as a power of 9",
+-              "answer": "9^3",
+-              "inputProfile": "expression"
++              "type": "choice",
++              "options": [
++                "9^3",
++                "9^7",
++                "9^10",
++                "1^3"
++              ],
++              "answer": "9^3"
+             },
+             {
+               "id": "b",
+diff --git a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json
+index 789951452..64bfd89d1 100644
+--- a/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json
++++ b/teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json
+@@ -821,8 +821,14 @@
+             {
+               "id": "a",
+               "label": "(a) as a power of 9",
+-              "answer": "9^3",
+-              "inputProfile": "expression"
++              "type": "choice",
++              "options": [
++                "9^3",
++                "9^7",
++                "9^10",
++                "1^3"
++              ],
++              "answer": "9^3"
+             },
+             {
+               "id": "b",
+diff --git a/teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json b/teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json
+index 8389301ca..63231bc96 100644
+--- a/teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json
++++ b/teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json
+@@ -154,10 +154,9 @@
+           "responses": [
+             {
+               "id": "terms",
+-              "label": "{{a}}x − {{b}}x + {{c}}x =",
+-              "answer": "{{t}}x",
+-              "inputProfile": "expression",
+-              "type": "math"
++              "label": "{{a}}x − {{b}}x + {{c}}x = ☐x: the coefficient",
++              "answer": "{{t}}",
++              "inputProfile": "number"
+             },
+             {
+               "id": "radicals",
+diff --git a/teacher-import-jsons/algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json b/teacher-import-jsons/algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json
+index e2d3e6259..fafa41a36 100644
+--- a/teacher-import-jsons/algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json
++++ b/teacher-import-jsons/algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json
+@@ -1074,7 +1074,12 @@
+               "label": "f(x) =",
+               "answer": "2(x+2)(x-1)(x-4)",
+               "inputProfile": "expression",
+-              "gradingMode": "factoredForm"
++              "gradingMode": "factoredForm",
++              "acceptedAnswers": [
++                "(2x+4)(x-1)(x-4)",
++                "(x+2)(2x-2)(x-4)",
++                "(x+2)(x-1)(2x-8)"
++              ]
+             },
+             {
+               "id": "f2",
