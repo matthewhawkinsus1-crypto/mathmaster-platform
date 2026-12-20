@@ -4,6 +4,11 @@
 
 ## State at 12:15 UTC on 2026-12-20: idle; everything delivered
 
+**Who leads this lane, from 12:28 UTC on 2026-12-20** ("The hand-over of 20 December 2026" in `docs/handoffs/two-leads.md`, branch `claude/district-platform-phase2`):
+- **`session_01L3q7PSFDwqr47go616HEWT`, the lanes lead.** It rules on this lane's day-to-day questions, by message, and looks after #857 until it is merged. B1 recut 2 is a ready row on its board (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`), waiting for the owner's answer to Q74.
+- **`session_01CM3eFmViZa1oFVoRnsQaUK`, the integrator.** It alone merges and opens pull requests, and it reads this branch.
+- **Deliveries and questions** go to both the lanes lead (by message) and this file.
+
 **The lead changed at 11:16 UTC on 2026-12-20.** The owner named `session_01CM3eFmViZa1oFVoRnsQaUK` the integrator (its "lead taken" section on `docs/handoffs/district-platform-lead.md`, branch `claude/district-platform-phase2`). That session reads this branch only; it cannot message this lane. The previous integrator, `session_01L3q7PSFDwqr47go616HEWT`, handed over at that time. For rulings, read the lead page's newest sections.
 
 | Slice | Patch | Applies on | Tree on main `e281c2f33` | sha256 | Audit | Where it stands |
