@@ -645,7 +645,11 @@ const isPolynomialIn = (node, variable) => {
     else if (child.isOperatorNode && POLYNOMIAL_OPERATORS.has(child.fn)) polynomial = true;
     else if (child.isOperatorNode && child.fn === 'divide') polynomial = freeSymbols(child.args[1]).length === 0;
     else if (child.isOperatorNode && child.fn === 'pow') {
-      const exponent = child.args[1]?.isConstantNode ? child.args[1].value : null;
+      // Read through brackets, as isNaturalExponent does: LaTeX x^{2}
+      // arrives as x ^ (2), the same power as x ^ 2.
+      let power = child.args[1];
+      while (power?.isParenthesisNode) power = power.content;
+      const exponent = power?.isConstantNode ? power.value : null;
       polynomial = Number.isInteger(exponent) && exponent >= 0 && exponent <= MAX_POLYNOMIAL_EXPONENT;
     } else polynomial = false;
   });
