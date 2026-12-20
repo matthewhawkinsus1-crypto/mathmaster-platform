@@ -63,6 +63,7 @@ const BEFORE = [
 // still here, once each; these are the ones that came after it.
 const ADDED_AFTER_THE_SPLIT = [
   ['test:lesson-import:emulator', 10],
+  ['test:storage-rules:emulator', 10],
 ];
 const EVERY_SUITE = [...BEFORE, ...ADDED_AFTER_THE_SPLIT];
 

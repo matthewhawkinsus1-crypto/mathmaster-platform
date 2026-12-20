@@ -305,6 +305,14 @@ jobs:
         timeout-minutes: 10
         run: npm run test:lesson-import:emulator
 
+      # The repository's storage.rules against the Storage emulator: no browser,
+      # signed in or not, reads, writes, lists or deletes anything in the bucket
+      # (a teacher's uploaded lesson included). Takes effect only when deployed.
+      - name: Certify the storage rules against the Storage emulator
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:storage-rules:emulator
+
   # About 7.5 minutes: Graph the Line 1.7, student deletion 1.8, grade boundaries 1.4, eleven more 2.6 (main's run of 2026-12-19).
   firestore-certifications-classes:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-classes,') }}
