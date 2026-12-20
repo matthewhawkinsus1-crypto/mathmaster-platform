@@ -1,0 +1,10 @@
+wrongly accepted -> refused | hole | x^(1/2) = sqrt(x)
+wrongly accepted -> refused | hole | x^(-1) = 1/x
+wrongly accepted -> refused | hole | x/x = 1
+wrongly accepted -> refused | hole | \frac{x+3}{x+3} = 1
+wrongly accepted -> refused | hole | \frac{2x}{x} = 2
+wrongly accepted -> refused | hole | \frac{1}{x}\cdot x = 1
+wrongly accepted -> refused | hole | \frac{x}{x} > 0
+wrongly accepted -> refused | hole | x^{-2} = \frac{1}{x^{2}}
+wrongly accepted -> refused | hole | (x-2)/(x-2) >= 1
+wrongly accepted -> refused | hole | log(x^2) = 2*log(abs(x))
