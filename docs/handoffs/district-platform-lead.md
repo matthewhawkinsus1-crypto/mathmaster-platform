@@ -326,6 +326,17 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 09:10 UTC on 2026-12-20: #850, #851, #852 and #853 are all green and clean; none merged
+
+| # | Head | Checks (both pages read) | State |
+| --- | --- | --- | --- |
+| #850 | `eaa98027d24d` | 87 passed, 8 skipped, none failed | `clean` |
+| #851 | `fcaa8301af91` | 99 passed, 3 skipped, none failed | `clean` |
+| #852 | `b7edad65cd14` | 87 passed, 7 skipped, none failed, after the ONE re-run of the callable-isolation job (the chance failure explained in a comment on the pull request) | `clean` |
+| #853 | `9cdef842ea19` | 14 passed, 14 skipped, none failed | `clean` |
+
+**No merge is approved, and the owner chose to release `e281c2f33` first.** After the release, each merge is asked by its number (Q61 a to d), #853 first; trial-merge each on `main` as it stands before its merge (the later ones after the earlier have landed: #851 and #852 both add ledger records; #850 touches `src/` only).
+
 ### State, 09:00 UTC on 2026-12-20: #852's failed job re-run once; the profile is in; SIMPLIFY-MEMO commissioned; Q68
 
 - **#852:** run 50596976369 completed with only the callable-isolation job and the gate failed; **failed jobs re-run ONCE at 08:31 UTC** (the one allowed). If it fails again it is to be investigated, not re-run.
