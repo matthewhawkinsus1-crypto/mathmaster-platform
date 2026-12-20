@@ -805,16 +805,54 @@ const withRealOddRootsState = (state) => ({
   })),
 });
 
-const pointKind = (code, scope) => {
-  let raw;
+/*
+ * OVERFLOW IS NOT A HOLE. 10^(x^2) - 10^(x^2) is 0 everywhere, but past |x| = 17.56 10^(x^2) is
+ * Infinity in floating point and Infinity - Infinity is not a number. Where an expression is not
+ * finite at a point, its parts are evaluated bottom-up and the point is a hole only when some
+ * part is not finite although every input to that part is finite:
+ *   - not a number from finite inputs (0/0, sqrt(-1), an even root of a negative, an error);
+ *   - infinite from finite inputs at a POLE: a division by 0, 0 to a negative power, and any
+ *     function but exp, sinh and cosh (log(0), ...).
+ * An infinite value born of + - * or a power of a nonzero base, or of exp, sinh, cosh, is
+ * overflow, and a value that is not finite only because an input to it was (Infinity - Infinity,
+ * 0 * Infinity) inherits it: neither is a hole.
+ */
+const OVERFLOWING_FUNCTIONS = new Set(['exp', 'sinh', 'cosh']);
+const partsOf = (node) => (node.isParenthesisNode ? [node.content] : (node.args || []));
+const numericValueAt = (code, scope) => {
+  if (!code) return Number.NaN;
   try {
-    raw = code.evaluate({ ...scope });
+    const raw = code.evaluate({ ...scope });
+    return typeof raw === 'number' ? raw : Number(raw);
   } catch {
-    return 'undefined';
+    return Number.NaN;
   }
-  const value = typeof raw === 'number' ? raw : Number(raw);
-  if (Number.isNaN(value)) return 'undefined';
-  return Number.isFinite(value) ? 'finite' : 'infinite';
+};
+
+/** An expression, ready to be asked "is this point a hole?". */
+const holeReader = (expression) => {
+  const node = parseNode(expression);
+  const code = compiled(node);
+  if (!node || !code) return null;
+  const codes = new Map();
+  node.traverse((part) => codes.set(part, compiled(part)));
+  return (scope) => {
+    if (Number.isFinite(numericValueAt(code, scope))) return false;
+    let hole = false;
+    const visit = (part) => {
+      const inputs = partsOf(part).map(visit);
+      const value = numericValueAt(codes.get(part), scope);
+      if (hole || Number.isFinite(value) || !inputs.every(Number.isFinite)) return value;
+      if (Number.isNaN(value)) hole = true;
+      else if (part.isOperatorNode && part.fn === 'divide') hole = inputs[1] === 0;
+      else if (part.isOperatorNode && part.fn === 'pow') hole = inputs[0] === 0;
+      else if (part.isOperatorNode) hole = false;
+      else hole = !(part.isFunctionNode && OVERFLOWING_FUNCTIONS.has(part.fn?.name));
+      return value;
+    };
+    visit(node);
+    return hole;
+  };
 };
 
 // One branch alone, judged at one point: true, false, or null where it is undefined.
@@ -825,25 +863,17 @@ const branchHoldsAt = (branch, variable, value) => verifyRelationCandidate(
 /*
  * A HOLE IS A POINT NO BRANCH COVERS. For an OR, x/x = 1 OR x = 0 holds at 0 through its second
  * branch, so the first branch's hole there is covered. A point is a hole when some branch is
- * undefined there (a value that is not a number, or an isolated infinite one) and no defined
- * branch is TRUE there; a single branch undefined anywhere is a hole, as before.
+ * undefined there (holeReader: not a number, or infinite at a pole; overflow is not) and no defined
+ * branch is TRUE there; a single branch undefined anywhere is a hole, as before. "Undefined" is
+ * holeReader's: overflow is not.
  */
 const originalHasHole = (original, variable) => {
   const branches = original?.branches || [];
-  const codes = branches.map((branch) => (branch?.expressions || []).map((expression) => compiled(parseNode(expression))));
-  if (!codes.length || codes.some((list) => !list.length || list.some((code) => !code))) return false;
+  const readers = branches.map((branch) => (branch?.expressions || []).map(holeReader));
+  if (!readers.length || readers.some((list) => !list.length || list.some((reader) => !reader))) return false;
   const { range, steps } = FINE_WINDOW;
   const points = Array.from({ length: steps + 1 }, (_, index) => -range + (2 * range * index) / steps);
-  const undefinedAt = codes.map((list) => {
-    const flags = points.map(() => false);
-    list.forEach((code) => {
-      const kinds = points.map((point) => pointKind(code, { [variable]: point }));
-      kinds.forEach((kind, index) => {
-        if (kind === 'undefined' || (kind === 'infinite' && kinds[index - 1] === 'finite' && kinds[index + 1] === 'finite')) flags[index] = true;
-      });
-    });
-    return flags;
-  });
+  const undefinedAt = readers.map((list) => points.map((point) => list.some((reader) => reader({ [variable]: point }))));
   return points.some((point, index) => undefinedAt.some((flags) => flags[index])
     && !branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true));
 };

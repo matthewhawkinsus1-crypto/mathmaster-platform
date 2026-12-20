@@ -44,3 +44,25 @@ test('2. a hole in one branch is covered when another branch is true there', () 
     assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
   }
 });
+
+/*
+ *   3. Overflow is not a hole: 10^(x^2) - 10^(x^2) = 0 holds everywhere, but for |x| > 17.56
+ *      10^(x^2) is Infinity in floating point and Infinity - Infinity is not a number. The rule:
+ *      a point is a hole when some part of the expression is undefined or infinite although
+ *      every input to that part is finite (0/0, sqrt(-1), 1/0, log(0), 0^(-1)); a value that is
+ *      not a number only because an input to it overflowed (Infinity - Infinity, 0 * Infinity)
+ *      is not. Where overflow starts for the shapes we author: 10^(x^2) at |x| > 17.557,
+ *      e^(x^2) at 26.642, 2^(x^2) at 32; 10^x, e^x and 2^x never inside ±50.
+ */
+test('3. a value that is not a number only because something overflowed is not a hole', () => {
+  for (const source of [
+    '10^(x^2) - 10^(x^2) = 0', '0 * 10^(x^2) = 0', '2^(x^2) - 2^(x^2) = 0', 'e^(x^2) - e^(x^2) = 0',
+    '10^{x^{2}} - 10^{x^{2}} = 0', '10^(x^2) = 10^(x^2)', '10^(x^2)/10^(x^2) = 1',
+  ]) assert.equal(allReals(source), true, `All real numbers refused for ${source}`);
+  // A real hole stays a hole, overflow or not around it.
+  // (Not caught, before or after, and not by this rule: sqrt(x)^2 = sqrt(x)^2, whose complex
+  // middle comes back real at the top, -4 + 0i; a known residual.)
+  for (const source of ['x/x = 1', '1/x * x = 1', 'x^(-1) = 1/x', 'log(x^2) = 2*log(abs(x))', '(10^(x^2)*x)/x = 10^(x^2)']) {
+    assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
+  }
+});
