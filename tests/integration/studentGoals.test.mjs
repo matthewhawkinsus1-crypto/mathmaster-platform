@@ -172,9 +172,9 @@ test('the reads are bounded: at most 200 evidence events, from the last six week
 test('70 ended goals and one running: the running goal is found, a second is refused, and it is settled when it ends', async () => {
   const studentId = await seedStudent();
   const batch = db.batch();
-  // Ids that sort BEFORE the running goal's, as many as a limit by id would have read first.
+  // Ids that sort BEFORE any generated id ('-' sorts before every letter and digit), as many as a limit by id reads first.
   for (let n = 0; n < 70; n += 1) {
-    batch.set(db.collection('studentGoals').doc(`aa-ended-${String(n).padStart(3, '0')}`), {
+    batch.set(db.collection('studentGoals').doc(`00-ended-${String(n).padStart(3, '0')}`), {
       studentId, classId: 'sg-class', standard: '8.5I', status: n % 2 ? 'reached' : 'notYet', startsAt: NOW - (200 - n) * DAY,
       endsAt: NOW - (180 - n) * DAY, start: { status: 'Developing' }, target: 'oneLevel', hasOwnWords: false, [tenancy.DISTRICT_FIELD]: DISTRICT,
     });
