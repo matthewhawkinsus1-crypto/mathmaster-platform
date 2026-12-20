@@ -626,8 +626,11 @@ const runFlow = async (browser, device, mode) => {
   // counts it: reported, with what Next to it asks of mathjs, not held.
   const nextQuestion = () => page.getByRole('button', { name: 'Next question', exact: true }).filter({ visible: true }).first();
   // The bell above moved the page's clock on 55 minutes, so the app asks
-  // whether the student is still working; they say they are, unmeasured.
+  // whether the student is still working (its idle check runs every second,
+  // useActiveTimeClock.js, so the question can come a moment after the bell);
+  // they say they are, unmeasured.
   const back = page.getByRole('button', { name: /Yes, I.m Back/ }).filter({ visible: true }).first();
+  await back.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
   if (await back.count()) {
     await pressAt(await pointAt(back));
     await quiet(600, 10_000);
