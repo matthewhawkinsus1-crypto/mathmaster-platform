@@ -172,4 +172,18 @@ The promotion page now names the new base and the 163-path matrix, and says what
 
 One weakening, from #844 and not from this patch: the enforced suite's "an update may not change a record's district" test only tries a roster row. #844's line now guards that row whatever the flag says, so that test alone no longer catches a broken `districtUnchanged()`. Another test still does (above).
 
+**The gate**, on commit `d6f7f7789` (tree `0145bb6bf`), in its own worktree built with `git am` from the patch. Every step exited 0, and the tree was clean after:
+
+| Step | Result |
+|---|---|
+| Lint, the switch ledger, the functions manifest | exit 0 each |
+| `test:rules` | 414/414 (the 258 rules tests are among them), 0 skipped |
+| Both builds (standard and Firebase production), first-load budget | exit 0; within baseline (sign-in 133.7 KB, student 690.6 KB, teacher 801.7 KB gzip) |
+| `test:platform` | 21,566 tests: 21,564 passed, 0 failed, 2 skipped |
+| The 2 skipped (`retroactiveAccommodationEmulator`, which skip without an emulator) | run under the emulator: 2/2 |
+| Emulator suites: two-district rehearsal, district readiness, callable boundaries, callable isolation | 28/28, 8/8, 80/80, 5/5 |
+| The 22 CI steps run locally (functions install to lint) | all exit 0 |
+
+**Not run:** `tests/browser/accommodationReviewQa.mjs` (CI runs it after the two emulator tests above) and any other browser journey; nothing against any real project.
+
 **ROSTERDISTRICT:** already on `main` (#844). RULESPROMO-2 carries it, so neither of its forms is to be applied again.

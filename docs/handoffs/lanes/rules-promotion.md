@@ -21,6 +21,8 @@ Audit two: TAKE, nothing owed, on 182a3b75. The lead has the head, tree, sha256 
 
 Restarted by the lead (the owner: "Start lanes on the rules promotion and last three switches"). The patch, the proofs and the gate are in `slice-patches/README.md`, section RULESPROMO-2.
 
+**State (2026-12-20): cut, proved and gated.** Every gate step exited 0 on `d6f7f7789` (tree `0145bb6bf`); the numbers are in the README. Sent to audit four for an adversarial read.
+
 ### How the pending rules work lands with the promotion
 
 - **ROSTERDISTRICT** (the update half) is on `main` already: #844, commit `d48648cfa`, with the same patch-id as this lane's `182a3b759`. RULESPROMO-2 carries it: `firestore.rules` after the patch has `rosterDistrictUnchanged()`, and `rosterDistrictServerOnly` runs the one file with the switch absent, off and on. Nothing is left to apply or re-cut. The one-file patch from 19 December is superseded.
