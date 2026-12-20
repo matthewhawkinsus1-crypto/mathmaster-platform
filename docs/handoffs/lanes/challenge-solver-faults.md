@@ -1,4 +1,4 @@
-STATE: half done — B and B2a fourth cut pushed and green; waiting on audit four verdict (its shapes d and e, far /Filter and short /F key, need a test each); B2b and the re-cut onto current main not started.
+STATE: half done — B and B2a fifth cut pushed and green (answers audit four's fourth-cut asks); waiting on its verdict; B2b and the re-cut onto current main not started.
 
 # Lane challenge-solver-faults: status
 
@@ -291,3 +291,17 @@ Chain A, A2, B, B2a applies with `git am --3way` on main 51c80e807 and gives tha
 - Audit four's last message (shapes d: `/Filter` more than 64 KB before "stream"; e: stream filter under the short key `/F`; likely f: encrypted file with empty password) was written against the third cut. The fourth cut answers it by containment (child process, memory ceiling), which does not depend on the guard seeing the filter. Still owed by me: one test per shape d and e with audit four's `atk.cjs farfilter|shortkey 700`; still owed by audit four: a verdict on the fourth cut.
 - Not started: B2b (server-built requests; awaiting decision), re-cut onto main `7001f5fb` (only when the owner wants a pull request).
 - To resume: `git checkout claude/lane-challenge-solver-faults`, read this file, apply `git am --3way` of A, A2, B, B2a onto the base in the tables, then `npm run lint`, `npm run ledger:switches` (read the exit code), `npm run test:platform`, `npm run build`, plus the emulator scripts named in each section.
+
+## Lesson import, fifth cut of B and B2a (audit four's three small asks on the fourth cut)
+
+Audit four reproduced the fourth cut (all five hostile files refused: three by the guard, two by the memory ceiling at about 390 MB with the parent at 66 MB) and asked for three small things; all are done.
+- **Production-path test.** `readLessonPdfText` with no stand-in library is driven with a file under the short `/F` key (the guard cannot see it) that expands to 220 MB; it must end in the memory refusal. Mutation "production read done in this process" is red. A second test sends a file the guard can see (two FlateDecodes under `/Filter`) through the same path and expects the guard's refusal, not the ceiling's. Honest note: dropping the parent's copy of the guard stays green, because the child runs the same guard first thing; that copy only saves starting a process, so it is not pinned.
+- **`concurrency: 1` on `draftAssignmentFromLesson`**, pinned (with the 1 GiB memory) in `lessonDraftFunction.test.mjs`; removing it is red. Ledger record text updated (box c).
+- **Child environment and heap flag pinned**: a scripted child reports its environment (only `PATH` and `LESSON_PDF_LIMITS`, with a secret set in the parent) and its `--max-old-space-size=192`; the full-environment and 4096 mutations are red.
+
+| Patch | commit | tree after | sha256 |
+| --- | --- | --- | --- |
+| `LESSON-IMPORT-B.patch` | 428c4608 (on A, A2) | 09a2165ffbc86d69ab120b8a10916fcf1caaf20c | 246f7662c2a9c5afd42f1028a3b7f848f31b65e3937db6294a53596439195928 |
+| `AI-AUTHORING-B2A.patch` | f38a21ed (on B) | 3ccd98fcedbc4921f454b9816f8c126d508ad6bf | b0e879c1ebbf84167c6e31029d72fb0db979d8ec38f24394d480a759ead28b4c |
+
+Chain A, A2, B, B2a applies with `git am --3way` on main 51c80e807 to that last tree. Gate: whole `test:platform` A+A2+B 21,569 / 21,566 pass / 0 fail / 3 skipped; with B2a 21,580 / 21,577 / 0 / 3; all 22 CI-job steps pass on both heads; `ledger:switches` exit 0 on both; isolation, boundaries and lesson-import emulator suites exit 0 on the full chain. (A first full run had one failure: my own test-title edit broke a quote in `lessonPdfText.test.mjs`; fixed, and the whole suite re-run on the final heads.) Not run: browser drivers (nothing in first load changed).

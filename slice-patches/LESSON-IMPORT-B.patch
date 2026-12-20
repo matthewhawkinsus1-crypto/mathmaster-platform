@@ -1,4 +1,4 @@
-From fb501332cf678e29c6ca9bb6cef7bf6bee29693f Mon Sep 17 00:00:00 2001
+From 428c4608b80ccd93f2f71e11302f3872b2a0a80e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:26:51 +0000
 Subject: [PATCH] Create from my lesson, patch B: draftAssignmentFromLesson
@@ -27,7 +27,7 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  .../functions/shared/lessonKeyChecks.mjs.json |   3 +
  .../functions/shared/lessonRedaction.mjs.json |   3 +
  .../switch-ledger/notes/lesson-import.md      |   7 +
- functions/lessonImportFunctions.js            |  27 +-
+ functions/lessonImportFunctions.js            |  30 +-
  functions/lib/assignmentAi.js                 |   1 +
  functions/lib/lessonDraftRun.js               | 166 +++++++++
  functions/lib/lessonImportFiles.js            |  18 +-
@@ -48,11 +48,11 @@ cost first and settles the real one. Behind aiLessonImport, off for every distri
  .../platform/districtRequestCoverage.test.mjs |   6 +-
  tests/platform/districtStamping.test.mjs      |   1 +
  tests/platform/helpers/makePdf.mjs            |  29 ++
- tests/platform/lessonDraftFunction.test.mjs   | 337 ++++++++++++++++++
+ tests/platform/lessonDraftFunction.test.mjs   | 342 ++++++++++++++++++
  tests/platform/lessonKeyChecks.test.mjs       |  72 ++++
- tests/platform/lessonPdfText.test.mjs         | 225 ++++++++++++
+ tests/platform/lessonPdfText.test.mjs         | 260 +++++++++++++
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 41 files changed, 2038 insertions(+), 17 deletions(-)
+ 41 files changed, 2081 insertions(+), 17 deletions(-)
  create mode 100644 docs/plans/2026-12-19-lesson-import-first-slice.md
  create mode 100644 docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/lessonDraftRun.js.json
@@ -123,13 +123,13 @@ index 00000000..89342229
 +
 +`pdfjs-dist` 4.10.38, Apache-2.0, pinned exactly in `functions/package.json`, no install scripts, optional native canvas omitted. Imported only inside `functions/lib/lessonPdfText.js`, only when a draft is made. 5.x needs a canvas or a `DOMMatrix` polyfill at import in Node; 4.10.38 loads without one (it prints three warnings about rendering, which this code never does).
 diff --git a/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json b/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
-index 34402c84..6a2a7ea1 100644
+index 34402c84..40300f86 100644
 --- a/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/lessonImportFunctions.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"e5b6d7017ed7261e","at":"+1,89 (added)","box":"c","what":"Create from my lesson, patch A: startLessonImport (behind aiLessonImport, off for every district), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"}
-+{"key":"fda7258ba51b7ba5","at":"+1,111 (added)","box":"c","what":"Create from my lesson, patches A and B: startLessonImport and draftAssignmentFromLesson (behind aiLessonImport, off for every district; the draft may run 540 s), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"}
++{"key":"4ae73ae747bd595a","at":"+1,114 (added)","box":"c","what":"Create from my lesson, patches A and B: startLessonImport and draftAssignmentFromLesson (behind aiLessonImport, off for every district; the draft may run 540 s, one request at a time per instance because its PDF read can use 384 MB), discardLessonImport and purgeExpiredLessonImports (deliberately not behind it: a district must be able to delete what it holds); off, nothing is read or written but one empty query a day per district"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
 new file mode 100644
@@ -267,7 +267,7 @@ index 00000000..73414a82
 +
 +Proof: `tests/platform/lessonImportFunctions.test.mjs`, `lessonDraftFunction.test.mjs`, `lessonPdfText.test.mjs`, `districtServerFeatures.test.mjs`, `tests/integration/lessonImport` (emulator).
 diff --git a/functions/lessonImportFunctions.js b/functions/lessonImportFunctions.js
-index ce32d547..5835b7e2 100644
+index ce32d547..eb90c4a1 100644
 --- a/functions/lessonImportFunctions.js
 +++ b/functions/lessonImportFunctions.js
 @@ -8,7 +8,11 @@
@@ -302,7 +302,7 @@ index ce32d547..5835b7e2 100644
      return new HttpsError(error.code, error.message);
    }
    return error;
-@@ -71,6 +78,22 @@ exports.startLessonImport = onCall(withCallerDistrict("startLessonImport", async
+@@ -71,6 +78,25 @@ exports.startLessonImport = onCall(withCallerDistrict("startLessonImport", async
    });
  }));
  
@@ -310,6 +310,9 @@ index ce32d547..5835b7e2 100644
 +  secrets: ASSIGNMENT_AI_SECRETS,
 +  timeoutSeconds: 540,
 +  memory: "1GiB",
++  // One request at a time per instance: the PDF is read in a child process that may reach 384 MB, and two of those
++  // beside the function itself would pass the 1 GiB the instance has.
++  concurrency: 1,
 +}, withCallerDistrict("draftAssignmentFromLesson", async (request) => {
 +  const uid = await requireTeacher(request);
 +  await requireDistrictFeature("aiLessonImport", request.auth);
@@ -1845,10 +1848,10 @@ index 00000000..94ecd6fb
 +};
 diff --git a/tests/platform/lessonDraftFunction.test.mjs b/tests/platform/lessonDraftFunction.test.mjs
 new file mode 100644
-index 00000000..4b52eeae
+index 00000000..ff02bd15
 --- /dev/null
 +++ b/tests/platform/lessonDraftFunction.test.mjs
-@@ -0,0 +1,337 @@
+@@ -0,0 +1,342 @@
 +// CREATE FROM MY LESSON, PATCH B: draftAssignmentFromLesson (functions/lessonImportFunctions.js, lib/lessonDraftRun.js,
 +// shared/lessonDraft.mjs). The model is a stand-in that answers from a script: nothing here calls a provider, needs a
 +// key or touches the network. The PDF reader is the real one (pdfjs-dist) on PDFs the test writes. The database is the
@@ -2186,6 +2189,11 @@ index 00000000..4b52eeae
 +test('the deployed function\'s own time limit is the one the draft\'s budget of time was worked out against', () => {
 +  assert.equal(backend.draftAssignmentFromLesson.__endpoint.timeoutSeconds, LESSON_DRAFT_LIMITS.functionTimeoutSeconds);
 +});
++
++test('the draft function serves one request at a time per instance, so two hostile PDF reads cannot share one 1 GiB instance', () => {
++  assert.equal(backend.draftAssignmentFromLesson.__endpoint.concurrency, 1);
++  assert.equal(backend.draftAssignmentFromLesson.__endpoint.availableMemoryMb, 1024);
++});
 diff --git a/tests/platform/lessonKeyChecks.test.mjs b/tests/platform/lessonKeyChecks.test.mjs
 new file mode 100644
 index 00000000..38933732
@@ -2266,10 +2274,10 @@ index 00000000..38933732
 +});
 diff --git a/tests/platform/lessonPdfText.test.mjs b/tests/platform/lessonPdfText.test.mjs
 new file mode 100644
-index 00000000..5b137b1b
+index 00000000..0bf6b30b
 --- /dev/null
 +++ b/tests/platform/lessonPdfText.test.mjs
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,260 @@
 +// A TEACHER'S PDF IS UNTRUSTED INPUT (functions/lib/lessonPdfText.js, pdfjs-dist 4.10.38): the limits are enforced
 +// BEFORE the library parses anything, and a hostile file is refused, not read. The library is the real one here.
 +import test from 'node:test';
@@ -2494,6 +2502,41 @@ index 00000000..5b137b1b
 +  const lock = JSON.parse(readFileSync(path.join(repoRoot, 'functions/package-lock.json'), 'utf8'));
 +  assert.equal(lock.packages['node_modules/pdfjs-dist'].version, '4.10.38');
 +  assert.equal(lock.packages['node_modules/pdfjs-dist'].license, 'Apache-2.0');
++});
++
++test('the production read (no stand-in library) contains a file the guard cannot see: a stream whose filters are named under the short key /F, expanding to hundreds of megabytes', async () => {
++  const text = Buffer.from('BT /F1 12 Tf 72 700 Td (Solve 2x + 3 = 11 for x, then check it.) Tj ET\n');
++  const twice = zlib.deflateSync(zlib.deflateSync(Buffer.concat([text, Buffer.alloc(220 * 1024 * 1024, 0x20)])));
++  const file = Buffer.concat([
++    Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Length ${twice.length} /F [/FlateDecode /FlateDecode] >>\nstream\n`, 'latin1'),
++    twice,
++    Buffer.from('\nendstream\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\ntrailer\n<< /Root 1 0 R /Size 6 >>\n%%EOF\n', 'latin1'),
++  ]);
++  await assert.rejects(readLessonPdfText(file, { limits: { ...LESSON_PDF_LIMITS, maxChildRssBytes: 160 * 1024 * 1024 } }), (error) => error instanceof LessonPdfError && error.code === 'unreadable' && /more memory/.test(error.message));
++});
++
++test('the child process gets no secrets and a capped heap: its environment is only PATH and its limits, and it is started with --max-old-space-size=192', async () => {
++  const scratch = fsSync.mkdtempSync(path.join(os.tmpdir(), 'worker-env-'));
++  const file = path.join(scratch, 'report.cjs');
++  fsSync.writeFileSync(file, 'process.stdout.write("\\n@@LESSON_PDF_RESULT@@" + JSON.stringify({ ok: false, code: "no-text-layer", message: JSON.stringify({ env: Object.keys(process.env).sort(), args: process.execArgv }) }));');
++  process.env.OPENAI_API_KEY_FOR_TEST = 'secret-value';
++  try {
++    await assert.rejects(readInChildProcess(makePdf([LINES]), LESSON_PDF_LIMITS, { workerPath: file }), (error) => {
++      const seen = JSON.parse(error.message);
++      assert.deepEqual(seen.env.filter((name) => !['PATH', 'LESSON_PDF_LIMITS'].includes(name)), []);
++      assert.ok(seen.args.includes('--max-old-space-size=192'));
++      return true;
++    });
++  } finally { delete process.env.OPENAI_API_KEY_FOR_TEST; }
++});
++
++test('the production read refuses a file the guard can see (two FlateDecodes under /Filter) by the guard itself, not by the memory ceiling', async () => {
++  const text = Buffer.from('BT /F1 12 Tf 72 700 Td (Solve 2x + 3 = 11 for x.) Tj ET\n');
++  const twice = zlib.deflateSync(zlib.deflateSync(Buffer.concat([text, Buffer.alloc(220 * 1024 * 1024, 0x20)])));
++  const file = withContent('/Filter [/FlateDecode /FlateDecode]', twice);
++  const started = Date.now();
++  await assert.rejects(readLessonPdfText(file, { limits: { ...LESSON_PDF_LIMITS, maxChildRssBytes: 160 * 1024 * 1024 } }), (error) => error instanceof LessonPdfError && error.code === 'unreadable' && !/more memory/.test(error.message));
++  assert.ok(Date.now() - started < 3000, 'refused quickly');
 +});
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
 index 75404edb..2e265ab9 100644
