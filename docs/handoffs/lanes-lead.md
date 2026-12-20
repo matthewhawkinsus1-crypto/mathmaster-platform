@@ -4,6 +4,14 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:57 UTC on 2026-12-20: goal setting S1c is ready
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Goal setting S1c** (a comment above `UNDO_STEPS`; an emulator test that runs the real reset on the three goal collections; "Q75" in the reset's ledger record). Goes with S1b | `claude/lane-goal-setting-build` (head `bb7ceff27`), `slice-patches/S1c.patch`, `git apply --index` | S1b: lane commit `fa634f61a214` | lane commit `0ec4014d1664`; tree on the lane's base `b7a2d9834d8cfb627e29104d49cc52ae2c433110` (reproduced); on `e281c2f33` + GOALS-0 + S1 + S1b it is `0d16dbac73a1b994106df014208c150942cbf497` | `3a34eb21cca466961e311e0e59611c123d8026721f67611c937bc9d8c6259af7` | TAKE on the first cut (13:46 UTC) and on the final delta (13:54 UTC): 47 of 47 in both file orders; each reset-list mutation red | ledger 0; lint 0; `test:student-deletion:emulator` 47 of 47; `tests/platform/switchLedger.test.mjs` 14 of 14. No product code beyond one comment, so the platform suite was not rerun by me (the lane's: 21,590 passed, 0 failed) | none new, none changed (a comment in `functions/shared/studentAccountMerge.mjs`; the stored `UNDO_STEPS` list is byte-unchanged) | not rebuilt; no `src/` change |
+
+The goal-setting stack is now four ready rows, in order: GOALS-0, S1, S1b, S1c. The lane holds; S2 is not started.
+
 ## 13:52 UTC on 2026-12-20: goal setting S1b is ready; S1c audited, its final cut with the audit
 
 ### Ready (added)
