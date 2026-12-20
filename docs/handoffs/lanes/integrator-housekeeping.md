@@ -17,6 +17,7 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 | Job | State | Deliverable |
 | --- | --- | --- |
 | 1 LEDGER-HISTORY | done, patch for main (re-issued with the spine's bytes) | `slice-patches/LEDGER-HISTORY.patch` (cut on main 870565b, after #846; the spine's bytes for 16 files) | `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` | `5b7d7c5b7a485f08b7847ec5934f66c26c117f4f` | `98455f2349fdaf3106c70a32c299f51695cabf7a` | `b271704afb04abe8a90c3fb458461efcc92c00d07c3a0e9a6c568ddad9d1c5c4` | ledger re-run on 870565b before moving: the same 578 entries ON THE BASE as at fb879ab (#846 added none); after: exit 0, 0 ON THE BASE; the 16 files pr786–pr814 are the spine's (`b2c80c319`) bytes and hashes, entry for entry the entries moved; the other 20 as first cut; `switchLedger.test.mjs` 14/14, red with one box changed in pr805 (spine bytes), pr789 and pr843; `test:platform` in four shards, two at a time: 5319 + 5435 + 5467 + 5339 pass, 0 fail; `git am` on 870565b gives the same tree. Replaces the cuts on fb879ab (`a0aa66af`, `aac98290`). |
+| `slice-patches/WORKED-EXAMPLE-LAZY.patch` (6 commits, PERF-DRIVER's first; cut on main 870565b) | `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` | `ef9e4b8cda661ef63d2811a873bda1d9e5a33e5e` | `515cdf2a750483a362b21009f40921e8c84a7bb1` | `705b44dc6ad7f3a61fdae2dec9dd6ac18f1697a21c212d994b6892741636d0d9` | lint exit 0 (no new warning in a changed file); `npm run build` + `check-first-load-budget` within baseline (signIn 133.7 KB, studentHome 690.5 KB, teacherHome 801.6 KB gzip); `build:firebase` exit 0; `test:platform` four shards, two at a time: 5493 + 5228 + 5712 + 5136 pass, 0 fail (at `a903f39cd`; the last commit changes the browser driver only, and the 8 platform tests that read it or the fix ran again green, 87/87); ledger exit 0: 19 hunks in 3 files, all (d), none without a box; `workedExamplePlayedWhenWanted.test.mjs` 4/4, red under each of 5 mutations (played eagerly, option dropped, rule always true, examplePlayer ignoring the option, kept-played flag not set on open); `stepAlgebraReplayOnce.test.mjs` 3/3 over 922 examples, red when the solved-answer key drops the right side; journeys `workedExamplePlayer`, `stepAlgebraReplay`, `feedbackTeaches`, `feedbackTeachesHintPlace` all pass; the driver in counts mode, both devices: the flow finishes; exit 1 only for the auto-open step's budget (agreed: stays red), numbers in Job WORKED-EXAMPLE-LAZY below; `git am` on 870565b gives the same tree. No grading file, `.github` or `ciAreas` touched. |
 | `slice-patches/PERF-DRIVER.patch` | `fb879ab893bfe871c5006405d9b5b05aeb579481` | `c10f6a9ff5e36c877ed44b642c13e31757d32662` | `c06cfe9dbabf7631274884ea69ddfcfcebe89917` | `6c4d21051d2579efa73c94ad4a9d0847013add602722baf30d6cb40a4dc83892` | driver on a production harness build of main, both devices, timing+counts: flow finishes (hint, hint-reveal, read-aloud, offline, online, clock-tick, clock-tick-class-ends all measured); mutant build with HintPanel's "Show a hint" a no-op: flow stops at hint-reveal (red); the 6 platform tests that read the driver 80/80; oxlint on the file exit 0; `git am` on origin/main gives the same tree |
 | 2 ROSTER-CREATE-TRACE | done, report only | `docs/plans/2026-12-19-roster-create-trace.md` |
 | 3 PERF-DRIVER | done, test-only patch for main + a CI proposal | `slice-patches/PERF-DRIVER.patch` |
@@ -249,3 +250,83 @@ What would let a fix pass without changing a budget number:
 - a different question in the driver, which changes what is measured.
 
 All three are the owner's or the integrator's choice, not mine. No patch is cut.
+
+## WORKED-EXAMPLE-LAZY: delivered (2026-12-20), as the integrator chose: (A) and (B)
+
+**(A): a Step Algebra example is played when it is wanted.** QuestionEngine renders the example
+unplayed (`examplePlayer.js` `playStepAlgebra: false`), which is there exactly where the played one is.
+It is played in the render that needs it:
+- **where it may open by itself:** on arrival, exactly as before, so the pop-up and the question still
+  arrive together;
+- **when the student opens it;**
+- **once the question is closed;**
+- **and from then on for that question.**
+
+**(B): the replay works each answer out once.** The moves themselves were already played once:
+`playedMoves`, a correction to my report of 2026-12-19, which said they were played twice. What
+repeated was `isSolvedEquation` on the same equations and reading the sibling's equation twice. Both
+are now kept, which takes one example from 210 parses to 190. The output is byte for byte the same over
+922 examples.
+
+**The driver.**
+- The dead simplify counter now also counts `simplifyFirstMatch.mjs`'s run.
+- A new step, `arrive-practice-tool`, comes after every existing step and is held to no budget. It is
+  Next to a Step Algebra question in the Practice section (`rt-practice-tool`, "Solve 4x + 7 = 23.").
+  On Practice the example is offered on request, as on every Step Algebra question a student meets
+  except the first two on a skill in Classwork.
+- Before it the student answers "Yes, I'm Back!" (the bell step had moved the clock on 55 minutes).
+- No budget number and no existing step changed.
+
+**Measured, main 870565b against the patch.** Counts are from counts runs, which slow the window, on
+both devices with the same numbers. The long-task ranges below are from timing runs, 2–4 each.
+
+| Step | main: parse / simplify on screen | fix: parse / simplify on screen | main: long task on Next (Chromebook / phone) | fix: long task on Next (Chromebook / phone) |
+| --- | --- | --- | --- | --- |
+| (i) arrive-practice-tool: example on request | 298 / 61 | **85 / 4** (within 100 / 5) | 227–227 ms / 200–275 ms | **107–153 ms / 95–157 ms** |
+| (ii) next-to-tool: auto-open, Classwork, first on its skill | 302 / 62 | **282 / 48** (over 100 / 5: stays red) | 432–539 ms / 432–512 ms | 461–491 ms / 379–444 ms |
+
+- What the long task on Next measures after the fix:
+  - On (i) it is the question's own first render and its board: the board's own ~84 parses and the
+    tool's setup.
+  - On (ii) it is that plus the example's replay, which is still needed on arrival because the example
+    opens over the question at once.
+  - (B) takes about 20 parses and 14 simplifies off (ii). The rest of the replay is the engine's own
+    moves (`applyBalancedOperation`, `getEquationAnalysis`), inside
+    `functions/shared/algebra/algebraAstEngine.mjs`, which I did not touch.
+- The one timing a student can feel go the other way: pressing "Try a similar one" on a question whose
+  example was not played yet plays it in that press.
+  - The pop-up with the example opens in **196–228 ms instead of 62–104 ms** (Chromebook and phone,
+    timing runs).
+  - Nothing else is shown meanwhile; there is no loading text.
+  - Its content is identical: the same "Solve $5 x+3 = -32$ …" example, 5 slides, in both builds.
+
+**CI job I propose (not wired; `.github` and `ciAreas` are yours).** A job in
+`work-view-browser-matrix.yml`, beside `certify:performance:load`, with `browser: "true"` setup:
+
+```
+OUT_DIR=dist-harness/runtime npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs
+node scripts/serve-static-spa.mjs dist-harness/runtime 5303 &
+for i in {1..60}; do curl -fsS http://127.0.0.1:5303/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
+PERF_ORIGIN=http://127.0.0.1:5303 PERF_DIST=dist-harness/runtime MODES=counts node tests/browser/teacherWorkflow/studentRuntimePerformance.mjs
+```
+
+It runs both devices, about 6 minutes here. Its deterministic budgets are QuestionEngine and component
+renders per key, Submit and Next, the clock ticks, App's own renders, and the mathjs counts on Next to
+Step Algebra. It is red today only on that last one, the auto-open step, until the owner decides what
+that step should hold. Until then it could run as a non-required job, or with that one finding
+reported, not failed. Either way, not by lowering the number.
+
+Area lines for that workflow in `scripts/lib/ciAreas.mjs`:
+- `tests/browser/teacherWorkflow/studentRuntimePerformance.mjs`
+- `tests/browser/teacherWorkflow/studentRuntimeLesson.js`
+- `tests/browser/teacherWorkflow/vite.production.config.mjs`
+- `tests/browser/support/functionCallCounts.mjs`, `appRenderMeasures.mjs`, `sharedCodeCalls.mjs`,
+  `cpuProfileNames.mjs`
+- `src/QuestionEngine.jsx`, `src/StepByStepAlgebraCore.jsx`, `src/platform/supports/workedExample/**`
+- `functions/shared/algebra/**`
+
+**When #847 (LEDGER-HISTORY) and this patch meet.**
+- If #847 lands first, this patch's change to `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`
+  conflicts: #847 deletes that file (its entries move to `on-main/`). The resolution is the file holding
+  this patch's 7 entries alone.
+- The other two record files are new.
