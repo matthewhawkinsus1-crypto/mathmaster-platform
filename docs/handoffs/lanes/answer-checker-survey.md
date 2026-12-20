@@ -7,6 +7,36 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-20T20:53Z: SERVER-KEY-FORM-CHECK taken; the audit's notes; a possible later cut (nothing built); idle
+
+- **`SERVER-KEY-FORM-CHECK.patch` (sha256 `c17d6d86…bf99`, tree `954eb6075`): TAKE, nothing owed** (the lanes lead, 20:09 UTC).
+  - The lead's own checks pass: lint, the ledger, both builds, the first load, the platform suite (21,622 passed, 0 failed), callable-boundaries 101 of 101 and callable-isolation 5 of 5.
+  - It is a ready row, and this lane does not touch it again.
+  - The integrator confirmed the lead's reading of condition (b): a new or changed setting checks every key of the box.
+- **The audit's four notes, none owed:**
+  1. **Dropping the setting** from a box that also gets a new key is accepted, and the setting is really removed. Nothing asks the teacher to confirm.
+  2. **`seedPathQuestionBank`** rejects the offending item by name. One correction to the note as written: this import is all-or-nothing (`processPathSeedImport`, "ALL OR NOTHING"). Any rejected item, this one or any other, means nothing in the package is written; the answer lists every rejection, and the clean items are counted in `wouldAccept`.
+  3. **A box carrying both `accepted` and a non-empty `acceptedAnswers`:** the check, like Pre-Flight, reads only `acceptedAnswers`, so the `accepted` list goes unread. The grader reads both. The screen holds back an out-of-form entry, so it never credits anyone.
+  4. **In the three repair callables, a Question Family is judged on its preview seat only,** as Pre-Flight judges it.
+- **A possible later cut for (3) and (4). Nothing is built.** Each would change the screen and the server together, so that condition (c), screen equal to server, still holds.
+  - **(3) Read both accepted lists.**
+    - The change: `answerFormKeySlotsOf` in `functions/shared/answerFormKeyCheck.mjs` would read the union of `accepted` and `acceptedAnswers` (slots named per list, so the stored-box comparison still pairs them).
+    - What it touches:
+      - that function;
+      - `answerFormKeyCheck.test.mjs` (a box with both lists, and an unchanged stored key in each);
+      - the screen's sentence, if it should name the second list's keys too.
+    - Pre-Flight's other key checks (`gradingContract.js` `acceptedValues`) read the same way today. Whether they should also read both is a separate question for the grading-contract owner.
+    - Today 0 of the 26 boxes with a form setting (lessons and Path bank) carry both lists. So the cut changes no survey row, and no current content is affected.
+  - **(4) Judge a Question Family on several seats.**
+    - The change: judge each new or changed key on the same 8 preview seats the pair's lesson test draws (`resolveFamilyPreviewInstance` with index 0 to 7), not seat 0 only.
+    - What it touches:
+      - on the server, `questionAnswerFormProblems` in `functions/lib/answerFormKeyGate.js`, where the `valuesOf` already takes a list;
+      - on the screen, the family branch of `validateQuestionSemantics` (`semanticValidation.js`), or a seat loop for the form check alone in `gradingContract.js`;
+      - tests: the screen-against-server comparison on 8 seats, and a family that is in form on seat 0 but not on another.
+    - Cost: 8 resolutions per family question with a form box, in Pre-Flight and in the three repair callables. All of it is in lazy code, so the first load is untouched.
+    - Today every lesson key is in form on all 8 seats (`answerFormRules.test.mjs`, "the lessons"). So the cut changes no current verdict.
+- **Idle** until the lanes lead or the integrator sends more.
+
 ### 2026-12-20T19:52Z: DELIVERED, SERVER-KEY-FORM-CHECK, for the lanes lead's audit (grading-adjacent code)
 
 **The row.** `slice-patches/SERVER-KEY-FORM-CHECK.patch`.
