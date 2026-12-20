@@ -2,6 +2,6 @@
 {"key":"66da6fc34a38e720","at":"+845,4","box":"d","what":"Step algebra grading: All real numbers judged with odd roots as real roots (C); relation-special-solutions notes"},
 {"key":"a32a7e3119dc9522","at":"+648,5","box":"d","what":"Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"},
 {"key":"aa5c5f94b4a3b9fe","at":"+41","box":"d","what":"Step algebra grading: exact rationals for the constant-difference check; relation-special-solutions notes, section A"},
-{"key":"e030350bf3d6e1f1","at":"+680,149","box":"d","what":"Step algebra grading: the exact constant-difference check (A), the hole check of the fine window (B) and real odd roots (C); relation-special-solutions notes"},
-{"key":"ea3901f1bcf33bba","at":"+850,9","box":"d","what":"Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"}
+{"key":"ea3901f1bcf33bba","at":"+850,9","box":"d","what":"Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"},
+{"key":"f67000331943df64","at":"+680,201","box":"d","what":"Step algebra grading: the exact constant-difference check (A), the hole check (B), real odd roots (C), and the review fixes: nested roots, OR coverage, overflow (D); relation-special-solutions notes"}
 ]

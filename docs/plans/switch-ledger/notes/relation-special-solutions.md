@@ -25,3 +25,12 @@ Proof: `tests/platform/relationRealOddRoots.test.mjs` (red at B; (x^3)^(1/3) = x
 - A hole off the fine window's 0.025 grid (1/(x - 0.3)*(x - 0.3) = 1) or beyond ±50 is not seen: "All real numbers" is still accepted for it.
 - The far scan's fixed tolerance (1e-8) against large values: "All real numbers" is still refused for (x^2+1)^6 > x^12, 2^x > 0, exp(x) > 0, and for two spellings of one root that round apart (x^{2/3} = \sqrt[3]{x^2}, cbrt(x)^2 = cbrt(x^2)). Pre-existing, the same family; pinned where tested.
 - A relation source taken from the PROMPT (extractPromptRelationSource) is not rewritten by explicitRelationGivenProducts, so x(x+2) written in a prompt stays a call of x (finding 5); the Pre-Flight advisory proposed in the lane status lists it.
+
+## D. The review findings on #856 (three commits on 8aaa2e6d9)
+
+Box d (the same go-ahead; fixes to B and C). Each was a right "All real numbers" that main accepted and the hole check refused; each test was red on 8aaa2e6d9.
+1. Nested odd roots: the real-root rewrite is bottom-up (`realOddRootNode`), so `(x^(1/3))^(1/3) = x^(1/9)` and `((x^3)^(1/3))^(1/3) = cbrt(x)` are right again.
+2. An OR whose other branch covers the hole: a point is a hole only when some branch is undefined there AND no defined branch holds there. `x/x = 1 OR x = 0` is right; `x/x = 1` and `x/x = 1 OR x = 1` stay refused (the looser "no branch defined" rule would have accepted the latter, wrongly, as main did).
+3. Overflow is not a hole: where an expression is not finite, its parts are read bottom-up (`holeReader`): not a number from finite inputs, or infinite at a pole (division by 0, 0 to a negative power, a function other than exp/sinh/cosh), is a hole; infinity from overflow, and what inherits it, is not. `10^(x^2) - 10^(x^2) = 0`, `0 * 10^(x^2) = 0` are right again.
+
+Proof: `tests/platform/relationHoleReview.test.mjs`; mutations red for each; every verdict of B's, the finite and the constant-difference sets unchanged from 8aaa2e6d9. Residual (not this rule, before and after): a complex middle that comes back real at the top (`sqrt(x)^2 = sqrt(x)^2`) is not seen.
