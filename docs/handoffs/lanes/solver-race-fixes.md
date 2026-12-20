@@ -36,7 +36,31 @@
   - challenge-finish 664/665 on the first run, the one failure being `studentAnswerHistoryReduction`, the known chance failure on main that #853 fixes; 665/665 on its one re-run.
 
   It still needs the owner's yes through the integrator before the lead pushes it to #857.
-- **Next: SOLVER-RACE-AV-LABEL** (the owner's Q82, 19:39 UTC): the absolute-value focuses are labelled Algebra II and stay available. The slice is a patch on DEPTH's head, not opened. The one-screen plan went to the lanes lead at about 20:10 UTC; no code before its go. In short: a TEKS code per family, with the course taken from texasStandards; an "Algebra II" suffix in the picker, projector, class memory card and dry run; a hint under the picker naming Mixed's absolute-value rounds (2 of 5, last); a "Mixed: Algebra I only" focus proposed, not built; no server or stored-field change; first load zero, to be confirmed.
+- **SOLVER-RACE-AV-LABEL: built, gates running** (the lanes lead's go of 20:01 UTC, on DEPTH's head `4e20a6f3`; patch, not opened). Commits `b3047f29` (code and tests) and `2b040307` (ledger and notes); patch `slice-patches/SOLVER-RACE-AV-LABEL.patch`. Full row in `slice-patches/README.md` once the gates finish.
+- **For the owner, from AV-LABEL: built neither, on the lanes lead's board.**
+  - **(a) The stored course of an absolute-value question.** Every Solver Race catalogue entry carries `courseId: 'algebra1'` (`solverRace.mjs`, `q()`), the absolute-value ones included. That value goes into the room's question documents and the dealt question's payload. Changing it for the two absolute-value families would touch:
+    - `solverRace.mjs` (`q()` takes the course from the family's TEKS, through `solverRaceCourse.mjs` or an equivalent server-side table, so the student shell would then reach the TEKS mapping);
+    - every stored room question created afterwards;
+    - any reader that filters or groups by a question's `courseId` (not surveyed);
+    - the tests that pin catalogue fields.
+
+    Rooms already created keep `algebra1`.
+  - **(b) Mixed gives an Algebra I class 40% Algebra II rounds.** `solverRaceFamilyPlan` gives the five families equal, contiguous shares, so the last 4 of 10 rounds (8 of 20) are absolute-value. The picker now says so. Two options:
+    1. **A new focus, "Mixed: Algebra I only"** (for example `mixedAlgebra1`): the three Algebra I families in the same contiguous order. It touches:
+       - `SOLVER_RACE_FOCUS` and `canonicalSolverRaceFocus` (a new allowed stored value of `solverRaceFocus`);
+       - `solverRaceFamilyPlan` and `planSolverRace` (the server's plan);
+       - the class memory's settings and label (`liveChallengeClassMemory.mjs`, `setupFromMemory`);
+       - the replay path (`challengeReplayModel.js`);
+       - the projector's focus label, the picker, and the dry run;
+       - the tests that list the focuses.
+
+       Old rooms and memories are unaffected; a browser older than the server would show the new value as "mixed" (`canonicalSolverRaceFocus`). This is the lane's recommendation: it asks nothing of a class that does not choose it.
+    2. **Make "Mixed" mean the Algebra I families when the class's course is Algebra I.** It touches:
+       - `planSolverRace` and the create path, which would need the room's `courseId`;
+       - the dry run;
+       - the hint.
+
+       It changes what an existing choice deals without the teacher asking, and the same memory or replay would deal differently by class, so the lane does not recommend it.
 - **SOLVER-RACE-DEPTH: audit TAKE, nothing owed** (the lanes lead, 18:44 UTC 2026-12-20, on sha256 `36e750f4…9ca2`, tree `119a4b922e38` on #857's head). Do not touch the patch. The lead is running its own checks on the tree; then it becomes a ready row, and goes onto #857 only on the owner's yes through the integrator. Two rulings, no code:
   1. The literal 20-round ramp now deals the sequence it asks for (`FFFFFFFFDDDDAAAAAACC`), not the borrowed one the base dealt. That is what the ruling meant: it is Q63's fix.
   2. Every literal 20-round ramp ends with `fraction_group` at rounds 19 and 20, the only Challenge literal structure, with a different equation each time. That is within the B1 rule as written ("while the band has another") and matches what the base already does for absolute-value inequality and mixed at 20 rounds, so no change.
