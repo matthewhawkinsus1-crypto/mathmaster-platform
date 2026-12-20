@@ -1,3 +1,6 @@
 [
-{"key":"a32a7e3119dc9522","at":"+648,5","box":"d","what":"Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"}
+{"key":"0b31d65ef11f3f5f","at":"+811,6","box":"d","what":"Step algebra grading: All real numbers / No solution decided exactly when the sides differ by a constant; relation-special-solutions notes, section A"},
+{"key":"0cbfdd43a564572a","at":"+680,67","box":"d","what":"Step algebra grading: the exact constant-difference check (degree bound, exact rationals at degree + 1 points); relation-special-solutions notes, section A"},
+{"key":"a32a7e3119dc9522","at":"+648,5","box":"d","what":"Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"},
+{"key":"aa5c5f94b4a3b9fe","at":"+41","box":"d","what":"Step algebra grading: exact rationals for the constant-difference check; relation-special-solutions notes, section A"}
 ]
