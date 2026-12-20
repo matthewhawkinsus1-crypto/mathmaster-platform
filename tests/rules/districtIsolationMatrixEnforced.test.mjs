@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
+import { deleteField, doc, getDoc, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
 
 import { TENANCY_COLLECTIONS, TENANCY_SCOPES } from '../platform/tenancy/tenancyInventory.mjs';
 import { draftManifest } from '../platform/helpers/districtCheckCoverage.mjs';
@@ -213,4 +213,28 @@ test('with the switch on, an update may not change a record\'s district: the kno
   // Another district's teacher cannot even read it.
   await assertFails(getDoc(doc(teacherIn('district-b'), 'grades/S_GAP')));
   await asServer(async (db) => assert.equal((await getDoc(doc(db, 'grades/S_GAP'))).data().district, 'district-a'));
+});
+
+// The roster row above is also guarded by its own line (rosterDistrictUnchanged, #844), whatever the
+// switch says, so that test alone no longer proves districtUnchanged(). These two records are not
+// roster rows: a teacher's own preferences (a top-level record, recordInCallerDistrict) and a
+// scratchpad under the roster row (rosterInCallerDistrict). Only districtUnchanged() refuses here.
+test('with the switch on, an update may not change or drop the district of a record that is not a roster row', async () => {
+  await seed({ enforced: true });
+  await asServer(async (db) => {
+    await setDoc(doc(db, 'teacherPreferences/uid-teacher'), { classroomTopicStyle: 'module', updatedAt: Timestamp.now(), district: 'district-a' });
+    await setDoc(doc(db, 'grades/S_GAP/scratchpads/pad-gap'), { assignmentId: 'assignment-gap', authorizedTeacherEmails: [TEACHER], strokes: [], district: 'district-a' });
+  });
+  const teacher = teacherIn('district-a');
+  const preferences = doc(teacher, 'teacherPreferences/uid-teacher');
+  await assertFails(updateDoc(preferences, { classroomTopicStyle: 'week', updatedAt: serverTimestamp(), district: deleteField() }));
+  await assertSucceeds(updateDoc(preferences, { classroomTopicStyle: 'week', updatedAt: serverTimestamp() }));
+  const pad = doc(teacher, 'grades/S_GAP/scratchpads/pad-gap');
+  await assertFails(updateDoc(pad, { district: 'district-b' }));
+  await assertFails(updateDoc(pad, { district: deleteField() }));
+  await assertSucceeds(updateDoc(pad, { strokes: [{ x: 1, y: 2 }] }));
+  await asServer(async (db) => {
+    assert.equal((await getDoc(doc(db, 'teacherPreferences/uid-teacher'))).data().district, 'district-a');
+    assert.equal((await getDoc(doc(db, 'grades/S_GAP/scratchpads/pad-gap'))).data().district, 'district-a');
+  });
 });
