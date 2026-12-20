@@ -49,3 +49,37 @@ See `slice-patches/RELATION-SQUARE-ROOT.md` (base, commit, tree, sha256).
 ## How to resume
 
 `git fetch origin claude/lane-relation-square-root && git checkout claude/lane-relation-square-root`; `npm ci --ignore-scripts` at the root and in `functions/`; `npx vite --host 127.0.0.1 --port 5231 --strictPort &` then `AUDIT_ORIGIN=http://127.0.0.1:5231 node tests/browser/relationSquareRoot.mjs`.
+
+---
+
+# Job 2 (integrator's go-ahead of 2026-12-20, second commit): "All real numbers" for a LaTeX-authored square
+
+## The finding (the integrator's audit), reproduced
+
+`relationMatchesOriginal` judges "All real numbers" on an equation between polynomials exactly (`polynomialIdentity`), but only when `isPolynomialIn` accepts both sides. `isPolynomialIn` (`functions/shared/serverGrading/stepAlgebraEquivalence.mjs`, GRADING) read an exponent only when it was a bare number, so `x^{2}` (LaTeX, read as `x ^ (2)`) made the side "not a polynomial" and the region scan judged it: `(x+1)^{2} = x^{2}+2x+1`, `\frac{5}{3}x^{2} - \frac{5}{4}x^{2} = \frac{5}{12}x^{2}` and `\frac{1}{3}(x+1)^{2} = \frac{1}{3}x^{2} + \frac{2}{3}x + \frac{1}{3}` were marked WRONG, their ASCII forms right (`scripts/lane-probes/latexExponentIdentityVerdicts.mjs`). None in the bank today; reachable by teacher- or AI-authored LaTeX.
+
+## The fix
+
+`isPolynomialIn` reads the exponent through every bracket (`while (power?.isParenthesisNode) power = power.content`), as `isNaturalExponent` in the same file already does. The whole-number-0-to-10 rule is unchanged.
+
+## Why the scan misjudges squares at all (third finding, NOT fixed)
+
+The scan's widest window is ±1e12 (`SCAN_WINDOWS`). There `(x+1)^2` and `x^2 + 2x + 1` are about 1e24 and differ by rounding: `(x+1)^2 - (x^2+2x+1)` takes values of ±134,217,728 at 193 of the window's 1,001 points (79 negative). The scan reads the sign changes as crossings and probes regions where the identity looks false, so "All real numbers" is refused. The ASCII path is shielded only for a polynomial EQUATION (`polynomialIdentity`); it is **one step away from the same error** whenever the identity is not one:
+- inequalities: `(x+1)^2 >= x^2+2x+1`, `(x+1)^2 <= x^2+2x+1`, `(x+3)^2 >= x^2+6x+9`, `(x+1)^2 + 1 > x^2+2x+1` (at 1e11 the +1 is lost entirely): all "All real numbers" answers marked WRONG, ASCII and LaTeX alike;
+- a non-polynomial equation that is an identity: `(x^2+1)/(x^2+1)*(x+1)^2 = x^2+2x+1`: marked WRONG.
+Pinned unchanged by the last test of `relationLatexExponentIdentity.test.mjs`.
+
+## Fourth finding (seen while testing, NOT fixed)
+
+The region scan skips points where the original is undefined, so "All real numbers" is ACCEPTED for `x^(1/2) = sqrt(x)` and `x^(-1) = 1/x` (ASCII and LaTeX, before and after the fix), although neither side exists for x < 0 (or at x = 0). Pinned unchanged by the third test.
+
+## The other readers (examined, no change)
+
+- `src/algebraLikeTermsModel.js:76-78` (`decomposeNode` reads a bare ConstantNode exponent): `monomialSignature('x ^ (2)')` is null, but **none found reachable**: every caller (`findLikeTermGroups`, `replacementIsSingleLikeTerm`, `simplifyEngine.js:553`) passes term text from `splitAdditiveTerms`, which reprints `x ^ (2)` as `x ^ 2` (checked: `8x^{2}` typed as LaTeX is accepted as an x^2 like term; `x ^ (2) + 5 x ^ (2)` groups).
+- `src/platform/policies/calculatorExpression.js:207`: evaluates the exponent recursively (brackets compile through): `2^(2)`, `2^((2))` give 4. None found.
+- `src/platform/assessment/graphingCalculatorModel.js:311` (power of a letter call) and `:473` (degree in y): compile or measure the exponent recursively, brackets included. None found. (Unrelated to brackets: `degreeInY` calls `y^1` not linear, bracketed or not.)
+
+## What ran for job 2
+
+- `tests/platform/relationLatexExponentIdentity.test.mjs`: main 2 pass / 2 fail; fixed 4 / 0. Differential: 240 generated items (119 identities; degrees 1-4; fractional coefficients; nested squares; generator's labels checked independently with exact fractions: 0 errors) in both forms, 480 verdicts: on main 93 wrong (all LaTeX identities), fixed 0 wrong; **93 verdicts change, every one wrong -> right, all LaTeX identities; no ASCII verdict and no non-identity verdict changes** (list: `docs/handoffs/lanes/relation-square-root/job2-changed-verdicts.txt`).
+- Mutations: no unwrap (main) red; unwrap one bracket only red (the doubly bracketed case); exponent bound lowered to 1 red. Two mutations are NOT detectable by any verdict today and are reported as such: "any finite exponent is a polynomial" and "any bracketed exponent reads as 2" only route non-polynomial powers to the exact comparer, which, like the scan, skips undefined sample points, so both roads give the same verdict (the fourth finding); they become detectable when that is fixed.
