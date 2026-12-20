@@ -326,6 +326,20 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 01:45 UTC on 2026-12-20: three design lanes started on the owner's word ("Start the design lanes tonight")
+
+All three are design only (no product code), cut from `main` `0d9823305`, on the next model down, each with a status file under `docs/handoffs/lanes/` on its own branch, each to be read by my audit session before anything is built.
+
+| Lane | Session | Branch | Page it will write |
+| --- | --- | --- | --- |
+| Student goal setting | `session_01L3q7PNWPALV1sYnTgD3gWU` | `claude/lane-goal-setting-design` | `docs/plans/2026-12-20-student-goal-setting-design.md` (questions G1…) |
+| The solver on any question | `session_01L3q7PRTjz8iYnwYJzSFWut` | `claude/lane-solver-anywhere-design` | `docs/plans/2026-12-20-solver-on-any-question-design.md` (questions S1…) |
+| Live Challenge Step Algebra: correct-but-not-optimal, repeated equations, auto-submit, and the systems "cannot be determined" items | `session_01L3q7PPpoTtau3YSHSQ8yLY` | `claude/lane-challenge-step-algebra-design` | `docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-design.md` (questions L1…) |
+
+**For the builder lead:** its board listed "the solver on any question" and "student goal setting" as not started, design lanes first. They are now started here, on the owner's word tonight; **start none on your side.** The third was on no board.
+
+**Also in hand:** `SOLVER-NO-SHAKE` (lane `claude/lane-solver-substitution-design` at `ec1bb7dc`, patch tree `80176e96d` on `870565b4e`, sha256 `0923e80c…add0`) is with my audit, behind the #841 fix. The lane's finding for the owner, not changed: a wrong factorisation does not shake today.
+
 ### State, 01:35 UTC on 2026-12-20: a red run on `main` I had missed (a chance failure in a #843 test); the #841 fix rebuilt on `main` and sent to my audit
 
 - **I missed a red run. `main`'s own run on `fb879ab89` (the #845 merge, 21:47 UTC on 19 December) FAILED**, in "Certify My Math Path end to end against Firestore": `tests/integration/myPathJourney/pathAnswerHistory.test.mjs`, the "as shipped (stamping off)" comparison, `sessionId: 'oPpeNTMkdgrbdilbJVSe'` against `'<id>'`. I had read the pull request's run and the next commit's run, not that one. The runs on `870565b4e` (and on #846 and #847) passed. **Cause, read in the test:** its pattern only masks a made-up id that contains a digit, and a Firestore id has none about 3% of the time. A fault in the test's comparison, not seen as a fault in the product. The failed log is not kept in the repository; the run is the push run on `fb879ab89`.
