@@ -1,16 +1,93 @@
 # Lane: student goal setting (BUILD, switched off)
 
 Branch `claude/lane-goal-setting-build`, cut from `main` 0d98233056b03db7fdeea55a601d1b518bde6fb8.
-Design: `docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design` (088e6cd), accepted by the owner (Q48).
-Reports to the integrator (session_01L3q7PSFDwqr47go616HEWT). No pull request, merge or deploy; emulators only.
+Design: `docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design` (head `b9d04778`), accepted by the owner (Q48).
+No pull request, merge or deploy; emulators only. Lane session: session_01L3q7PNWPALV1sYnTgD3gWU.
 
-## Status
-- GOALS-0 (the integrator's territory, a proposal): final cut, commit 5d06786e on `main` e281c2f3, row in `slice-patches/README.md`. Waiting for the integrator's delta audit and the owner's yes by number (rules).
+**Reporting.** The integrator is now session_01CM3eFmViZa1oFVoRnsQaUK ("lead taken" at 11:16 UTC on 2026-12-20,
+`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`). It cannot message this lane and this
+lane cannot message it, so it takes everything from THIS FILE, pushed: each delivery row in full and each question with
+a recommendation. Newest at the top; times are UTC, read from the clock. The lane reads the newest sections of the lead
+page for rulings; until one names this lane, the previous integrator's last ruling stands: **hold after S1b; S2 does
+not start.**
+
+## 2026-12-20 12:11 UTC: handover to the new integrator: every delivery, ruling and verdict so far
+
+### State
+- **GOALS-0 FINAL**: audit TAKE (09:07 UTC); the previous integrator's own checks passed; put to the owner as **Q70**. Not to be touched again.
+- **S1 recut**: audit TAKE (11:12 UTC); nothing owed (its two comment notes are in S1b). Not to be touched again.
+- **S1b recut**: with the audit (sha256 `e421e408…08cf`). Verdict owed.
+- **HOLD**: S2 does not start until the audit has spoken on S1b and a ruling names this lane.
+
+### Delivery rows (each patch: `git diff --binary <base> <commit> -- . ':(exclude)docs/handoffs/lanes' ':(exclude)slice-patches'`; tree = `git apply --index` on a clean checkout of the base, then `git write-tree`)
+
+| Slice | Patch | Base | Commit | Tree of base + patch | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| GOALS-0 FINAL (the integrator's territory: rules blocks, indexes, the time-to-live policy, readiness, runbook Block 8; no screen, no function) | `slice-patches/GOALS-0.patch` | `main` `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` | `5d06786ec76f6b86c1437e8db77f6489e1bf615a` | `ced929180c6cd11e95a0f0c5094db53fb7dadcc4` | `1e27409a844799f93ec69b35d15f469e43f6ddc997777d4f3528341704555e88` |
+| S1 recut (records and the student's three functions) | `slice-patches/S1.patch` | GOALS-0 FINAL `5d06786e…` | `911ca000a9d85797f75d5584c33e8ba59f510bc4` | `719617aecf210b653c9668a9ab690c3cae153672` | `cc6b784a0ca07dfad0cb934cf9127fa701e597fe2a8f5a6f9d7c81ac2b69ea0c` |
+| S1b recut (merges and resets handle goal records; goals may be set) | `slice-patches/S1b.patch` | S1 recut `911ca000…` | `fa634f61a214b14c72674a97fa2ea47bc58cac15` | `cd8ca9a3833ca88cafe98bdb8466557528da79c5` | `e421e408b58657440869d61637a262e271b02dfe99fc93284695986187c508cf` |
+
+**GOALS-0 FINAL.** Server functions: none. Changes `firestore.rules`, `firestore.rules.district-draft` (three deny-all
+blocks), `firestore.indexes.json` (three composite indexes and the first time-to-live policy, `studentGoalWords.expireAt`).
+Merging deploys nothing. What ran (lane, on `5d06786e`): lint 0; ledger 0; rules 258/258 and 414/414; readiness emulator
+9/9; platform 21,570 tests, 21,567 passed, 0 failed, 3 skipped. First load against `main` `48dc73cc`: +3, +15, +25 bytes
+(signIn, studentHome, teacherHome), and every first-load file is identical once content-hash names are normalised
+(accepted by the previous integrator). Previous integrator's checks on `e281c2f33`, tree `ced929180c6c`: rules 258/258
+and 414/414, platform 21,568 passed and 0 failed, first load within the baseline. Not run: the browser journeys.
+
+**S1 recut.** New server functions: `suggestMyGoals`, `setMyGoal`, `getMyGoal` (`functions/mathPathFunctions.js`), behind
+`studentGoals` (off for every district) and the known-district check; functions manifest 272 → 275, exactly these three.
+No file under `src/` changes, so the browser build and first load are GOALS-0's. What ran (lane, on `911ca000`):
+platform 21,591 tests, 21,588 passed, 0 failed, 3 skipped; student purge 29/29; lint 0; ledger every hunk boxed; on
+`589f2ca5` (the two later commits change one test list and one document): challenge-finish 672/672, student deletion 46/46,
+callable isolation 5/5. Previous integrator's checks on its GOALS-0 rebuild: platform 21,589 passed and 0 failed, rules
+414/414, challenge-finish 672/672, deletion 46/46. Every audit fix with its test and mutation: `slice-patches/README.md`,
+"S1 recut". Not run: the browser journeys.
+
+**S1b recut.** New server functions: none. Changed: `combineStudentAccounts` and `resetPreproductionTestData`
+(below). No file under `src/` changes. What ran (lane, on `8dfb58b8`; the recut adds only a comment and its ledger
+entry, re-checked with `studentGoals*.test.mjs` and `switchLedger.test.mjs` 41/41 and ledger every hunk boxed):
+platform 21,593 tests, 21,590 passed, 0 failed, 3 skipped; account merge emulator 10/10 (3 new,
+`tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs`); student deletion 46/46; challenge-finish 672/672;
+callable isolation 5/5; lint 0; functions manifest 275 (S1's three). Mutations: `slice-patches/README.md`, "S1b".
+Not run: student purge on S1b, and the browser journeys.
+
+**An existing function whose answer changes with the switch off (to name to the owner with the pull request):**
+`resetPreproductionTestData`. The root-only reset preview shows three more lines, each at zero (`studentGoals`,
+`studentGoalCheckIns`, `studentGoalWords`). Its switch-ledger box is (a) with "decision number to come"; the number is
+filled in, by a commit, before the pull request is opened. The previous integrator ruled: no recut for it.
+
+### The previous integrator's rulings on S1b (09:15 UTC)
+- `GOAL_WRITES_UNLOCKED` may be set to true, held by its pinned test. Done.
+- **Q1 (b), `combineStudentAccounts`:** the dry run lists the goal collections among what stays only when `studentGoals`
+  is on for the caller's district, so with the switch off the answer is byte for byte today's. Done
+  (`collectionsThatStayFor`, tested on the platform and in the emulator).
+- **Q1 (a), `resetPreproductionTestData`:** the three collections are listed unconditionally (a root-only tool with no
+  district), named to the owner as above. Done.
+- **Q2, the merge:** the goals stay with the retired account and are never re-keyed; the typed words are deleted and the
+  running goals settled as switched. Done, **inside the merge's own transaction** (read before its first write). Undo does
+  not restore the words, and they stay deleted (the merge's snapshot holds neither goals nor words). Test: after a merge
+  no `studentGoalWords` document of the retired id exists; leaving one undeleted turns it red.
+
+### Question for the owner (recommendation: yes, as built)
+With goals on, combining two accounts deletes the typed words on the retired account's goals, and undoing the merge does
+not bring them back. The goals themselves stay, ended as "switched". Recommendation: accept. The words are the student's
+own free text, kept only while a goal runs; deleting them at the merge is what the time-to-live policy would do at the
+goal's end anyway. Nothing reaches a district until `studentGoals` is turned on.
+
+### A note for the tenancy work (not changed by this lane)
+98 calls to `districtStampFor()` with no argument, in 25 files under `functions/` (`grep -rn "districtStampFor()" functions`).
+With `requestDistrictFromAccount` off, as shipped, they behave as today. With it on, each would stamp the CURRENT
+district rather than the caller's, unless its caller hands in a stamp: the same shape as the S1 audit's defect A. The goal
+store is not among them: it calls `districtStampFor(auth)`.
+
+## Status (older)
+- GOALS-0 (the integrator's territory, a proposal): final cut, commit 5d06786e on `main` e281c2f3, row in `slice-patches/README.md`. Audit TAKE; put to the owner as Q70.
 - S1: recut with every fix from the S1 audit (commit 911ca000, on GOALS-0 final). The integrator's audit says TAKE; the patch is not to be touched again.
-- S1b (merge and reset handle the three goal collections; `GOAL_WRITES_UNLOCKED` on): READY on the S1 recut (commit fa634f61, with the S1 audit's comment note), row in `slice-patches/README.md`. Sent to the integrator. If the S1 audit asks for changes, they come as new commits under S1b, and both are recut.
+- S1b (merge and reset handle the three goal collections; `GOAL_WRITES_UNLOCKED` on): READY on the S1 recut (commit fa634f61, with the S1 audit's comment note), row in `slice-patches/README.md`. With the audit. If the S1 audit asks for changes, they come as new commits under S1b, and both are recut.
 - The reset-preview change keeps ledger box (a) with "decision number to come": the integrator puts it to the owner with the pull request and fills the number in then (no recut for it).
 - HOLD: S2 does not start until the audit has spoken on S1b.
-- Reporting: to the integrator (session_01L3q7PSFDwqr47go616HEWT) until a "lead taken" section appears in `docs/handoffs/district-platform-lead.md`; then to the session that section names. S3 to S6 not started. Slices 8 and 9 of the design deferred.
+- S3 to S6 not started. Slices 8 and 9 of the design deferred.
 
 ## How to resume
 Check out this branch; read this file and `slice-patches/README.md`; the next slice is the first not marked done.
