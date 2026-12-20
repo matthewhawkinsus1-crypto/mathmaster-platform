@@ -2,12 +2,12 @@
 
 Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `e281c2f33`, each gives exactly the tree listed below.
 
-> **State: T5 and T3 re-cut on audit four's verdict, TAKE WITH CHANGES (2026-12-20). T5 is gated green; T3's gate is running.**
+> **State: finished for audit four's second look (2026-12-20). Every gate is green on all five heads on `main` `e281c2f33`.**
+> - This is the re-cut on audit four's verdict, TAKE WITH CHANGES. T5 and T3 are new; T1, T2 and T4 are unchanged.
 > - (1) The index test: an exact list of call sites, with the audit's probes as permanent tests. The integrator amended ruling (a) to this fix. Below, "The index test".
 > - (2) The callable, run: K6, K7 and K8, the audit's three mutations that stayed green, each now red. Below, "listClassTechniqueStages, run".
-> - T1, T2 and T4 are unchanged and green.
 >
-> Not audited yet.
+> Audit four's verdict on the previous cut: TAKE WITH CHANGES. This cut answers it, and is back with audit four.
 
 Everything sits behind one switch, `CALCULATOR_TECHNIQUES` in `functions/shared/learningDesignSwitches.mjs`, and the switch is **off as shipped**. While it is off:
 
@@ -183,7 +183,7 @@ Results on the final heads (`main` `e281c2f33`), one full gate each:
 | T2 `fe3d751c8` | all green | 21,626 pass, 0 fail, 2 skipped |
 | T4 `a497ae9b6` | all green (the run hit a 2-hour limit in its last step; `test:platform` was then run again alone, on the same head) | 21,631 pass, 0 fail, 2 skipped |
 | T5 `a2917eff9` | all green; the manifest step exits 1 by design: its one difference is `listClassTechniqueStages` added | 21,653 pass, 0 fail, 2 skipped |
-| T3 `21433cb7e` | the gate is running | (to come) |
+| T3 `21433cb7e` | all green; the manifest step as T5 | 21,663 pass, 0 fail, 2 skipped |
 
 `build-fixed`: all five builds are 780 files, identical to `main`'s list. The callable isolation emulator suite passed (5 of 5) on the earlier cut's T3 (`51c80e807`) and was not run again on this cut.
 
