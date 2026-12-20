@@ -6,13 +6,12 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 16:48 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `654420dad`.
+Last refreshed: 17:05 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `15c23ba52`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q77 | Lanes lead (the solver design; not yet put to you, it goes with the solver's later slices) | The solver design's slice 9 (the solver on any question) overlaps the "solver as a support" design (Q65). Which design is followed? | To come with the row that needs it | The solver's slice 9 |
 | Q76 | Lanes lead (goal setting S1b; not yet put to you, it goes with S1b) | With goals on, combining two student accounts deletes the retired account's typed goal words, and undoing the combine does not bring them back. Acceptable? | To come with S1b. It follows your 17 December decision on combined accounts; the no-undo part is new | Goal setting S1b |
 | Q75 | Lanes lead (goal setting S1b; not yet put to you, it goes with S1b) | With goals switched off, the root-only preview of the pre-production data reset lists three more lines, each with a count of zero. It is a visible change for the root administrator only. Acceptable? | To come with S1b | Goal setting S1b's ledger record |
 
