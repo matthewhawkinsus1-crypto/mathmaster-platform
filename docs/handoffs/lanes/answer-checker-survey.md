@@ -63,14 +63,15 @@ Each count is probable fault / teacher / intended.
 
 ## In flight
 
-Nothing. Waiting for the audit.
+Nothing. FORM-RULES and PATH-SHAPE-GUARD are being built.
 
 ## Fix patches (the owner's Q30a to Q30e)
 
 They are in `slice-patches/`; the rows are in `slice-patches/README.md`.
 
-- **`CHECKER-FIXES.patch`**, second cut on `0d9823305`, head `1187ef892`. It has the audit's three changes and goes back to the audit for those three only.
-- **`QUESTION-FIXES.patch`** on `0d9823305`, head `8c9bb09a7`. Three Q30d questions, and the expanded cubic of a fourth, wait for a decision.
+- **`CHECKER-FIXES.patch`**, third cut on `48dc73cc1` (after #848), head `4eb095344`, tree `5a958a5ae`. The code is the second cut's; the ledger is written again and four #848 cases are added. Full gates and the survey re-run are green.
+- **`QUESTION-FIXES.patch`** on `0d9823305`, head `8c9bb09a7`. It also applies cleanly on `48dc73cc1`, giving tree `15dedf5d5`. Three Q30d questions, and the expanded cubic of a fourth, are left as on `main` (the integrator's decision).
+- **Next:** FORM-RULES (Q51, Q52) and PATH-SHAPE-GUARD (Q53), on top of CHECKER-FIXES, for the audit and then the owner.
 
 **Regenerating the verdict file**, for the housekeeping lane's before/after:
 

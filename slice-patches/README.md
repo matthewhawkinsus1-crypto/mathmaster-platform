@@ -6,10 +6,33 @@ Each patch is cut alone on `main`. Applied to its base with `git apply --binary`
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **second cut** with the audit's three changes | `0d9823305` (main) | `1187ef892` | `ddd9b2c81` | `a3e1a433a692998ee541ced6237cbcdb3477677f7f1416d9e610d726ce6f80bc` |
-| `QUESTION-FIXES.patch` (Q30c and part of Q30d), already cut on the current main | `0d9823305` (main) | `8c9bb09a7` | `83d197b23` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
+| `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **third cut**, on `main` after #848 | `48dc73cc1` (main) | `4eb095344` | `5a958a5ae` | `06f41fd368110d7fcdc00c93ed969a0d121dedf5e4342b673bc5a98552a2cf3e` |
+| `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 
-## CHECKER-FIXES.patch, second cut (the audit: TAKE WITH CHANGES)
+## CHECKER-FIXES.patch, third cut (after #848)
+
+25 files: 570 lines added, 29 removed. Work branch `work/checker-fixes-3`. The second cut (`0d9823305`, `1187ef892`, tree `ddd9b2c81`, sha256 `a3e1a433…`) is replaced.
+
+- **The code is byte for byte the second cut's.** The five code commits are cherry-picked. The lines they add and remove under `functions/` and `src/` are identical. Every changed file is identical to the second cut's except `typedEntryGuard.mjs`, which differs only by #848's own line.
+- **The tests are the same, plus four cases.** `trailingFullStop.test.mjs` gains one test with four cases where #848 and this patch meet: `3.\`, `3\.`, `12+\.` and 241 characters ending `+0\.`. None is accepted. The other three test files are byte for byte the second cut's.
+- **The ledger.** The tool wrote the same 35 hunks again, with the same keys, all box (d). Both #848 and this patch keep records in `docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json`, so the tool adds this patch's two records to #848's file, and #848's record is left untouched. The tool also notes that #848's record "is the merge base's, to move to `on-main/`". The check passes; moving that record is not this patch's to do. The notes have a section on this cut.
+- **QUESTION-FIXES** applies cleanly on `48dc73cc1` with `git apply --binary`. It gives tree `15dedf5d5`, which is `83d197b23` plus #848's change. #848's four files do not overlap the patch's.
+
+### Proofs, third cut
+
+- **Survey before and after.** Run on `main` `48dc73cc1` and on `4eb095344`: the changed set is the same 5,525 answers, identical row for row to `CHECKER-FIXES-verdict-changes.jsonl`. No other verdict changed.
+- **Gates on `4eb095344`.** All green:
+  - lint;
+  - `build` and `build:firebase` (neither writes a tracked file);
+  - the first-load budget, within baseline;
+  - `npm run test:platform`, four shards two at a time: 5,201, 5,406, 5,630 and 5,342 passed, 0 failed;
+  - `audit:answer-acceptance`: 0 false negatives;
+  - `audit:grading-parity`: the summary is identical to `main` `48dc73cc1`'s;
+  - `test:grade-authority` 14/14, `test:callable-boundaries:emulator` 80/80 and `test:challenge-finish` 664/664, one at a time;
+  - `npm run ledger:switches` passes: 35 hunks, all box (d).
+- Applied to `48dc73cc1` with `git apply --binary` in a separate index, the patch gives tree `5a958a5ae`.
+
+## CHECKER-FIXES.patch, second cut (replaced; the audit: TAKE WITH CHANGES)
 
 25 files: 540 lines added, 29 removed. The first cut (`870565b4e`, `d18f17100`, sha256 `42a9144f…`) is replaced.
 
@@ -48,7 +71,7 @@ The patch is recut on `main` `0d9823305`. The four code commits are byte for byt
     - 241 characters ending `+0\.` are refused as over-long and marked wrong.
 
     Neither fix makes the other accept anything.
-  - Merge order: both this patch and #848 create `docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json`. Once #848 is on `main`, this patch is re-cut for the ledger only, with the code and tests byte for byte the same, plus four cases in `trailingFullStop.test.mjs`: `3.\`, `3\.`, `12+\.`, and 241 characters ending `+0\.`. It is not re-cut before then.
+  - Merge order: both this patch and #848 create `docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json`. #848 is now on `main`, and the third cut above is the ledger-only re-cut, with the four cases added.
 
 ### Proofs, second cut
 

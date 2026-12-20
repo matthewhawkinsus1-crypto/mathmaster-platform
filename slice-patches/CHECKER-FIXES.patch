@@ -82,21 +82,21 @@ index 000000000..3c5005e11
 +{"key":"f0133cdb9362cd68","at":"+1127,6","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
-new file mode 100644
-index 000000000..ff7bd0f6d
---- /dev/null
+index 0c1e35d43..67ce03848 100644
+--- a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"2309a0fd3780885b","at":"+157,2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."},
-+{"key":"eb0a6c7b57c4789f","at":"+165,32","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."}
-+]
+@@ -1,3 +1,5 @@
+ [
++{"key":"2309a0fd3780885b","at":"+160,2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."},
++{"key":"eb0a6c7b57c4789f","at":"+168,32","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."},
+ {"key":"fbdede6fca3b0aaa","at":"+70,4","box":"d","what":"#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-survey.md b/docs/plans/switch-ledger/notes/answer-checker-survey.md
 new file mode 100644
-index 000000000..081ca3fa2
+index 000000000..7a60526c6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-survey.md
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,40 @@
 +# Answer-checker survey: the boxes of CHECKER-FIXES
 +
 +Every hunk this lane adds under `functions/` is box **(d), a fix**. These are the owner's decisions Q30a, Q30b and Q30e, accepted on 2026-12-19 from `docs/plans/2026-12-19-answer-checker-survey.md` (branch `claude/lane-answer-checker-survey`).
@@ -128,6 +128,10 @@ index 000000000..081ca3fa2
 +  - `typedEntryNotice`;
 +  - `unfinishedAnswer.js` `unfinishedReviewNote`.
 +- **Path Graphing reachability uses the on-line precision.** `targetReachableOnGrid` is now asked at 1e-6, not 0.12.
++
++## Recut on `main` `48dc73cc1`, after #848
++
++#848 (#841: a trailing backslash is bookkeeping in the unfinished check only) is on `main`. The code and its tests are byte for byte the second cut's, and the same 35 hunks keep their keys and boxes. The `typedEntryGuard.mjs` records are appended to #848's file by the tool, and #848's record is left as it is. Four cases in `trailingFullStop.test.mjs` show that neither fix makes the other accept anything: `3.\` and `3\.` are sent and marked wrong; `12+\.` is unfinished on the screen and the server; 241 characters ending `+0\.` are over-long, never stripped, and refused.
 +
 +## For the owner
 +
@@ -457,10 +461,10 @@ index a5ecda25c..5294a8de3 100644
          });
        });
 diff --git a/functions/shared/typedEntryGuard.mjs b/functions/shared/typedEntryGuard.mjs
-index 0384b71bc..efb8103e6 100644
+index 23454a0e3..51bfadf66 100644
 --- a/functions/shared/typedEntryGuard.mjs
 +++ b/functions/shared/typedEntryGuard.mjs
-@@ -154,13 +154,46 @@ export const TYPED_ENTRY_MESSAGES = Object.freeze({
+@@ -157,13 +157,46 @@ export const TYPED_ENTRY_MESSAGES = Object.freeze({
   *   tries  false where the surface counts none (a secure test).
   */
  export const typedEntryNotice = (value, { words = false, keys = [], tries = true } = {}) => {
@@ -745,10 +749,10 @@ index 000000000..2ca7bc6cd
 +});
 diff --git a/tests/platform/trailingFullStop.test.mjs b/tests/platform/trailingFullStop.test.mjs
 new file mode 100644
-index 000000000..da180f77f
+index 000000000..6f547a196
 --- /dev/null
 +++ b/tests/platform/trailingFullStop.test.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,172 @@
 +// ONE TRAILING FULL STOP IS NOT PART OF THE ANSWER (Q30a; the owner,
 +// 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md, B2).
 +//
@@ -892,4 +896,32 @@ index 000000000..da180f77f
 +  assert.match(guard.typedEntryNotice('12+.'), /not finished/);
 +  assert.match(unfinishedReviewNote('12+.', { inputProfile: 'number' }), /not finished/);
 +  assert.equal(sameValue('12+.', '12'), false);
++});
++
++test('with #848 (a trailing backslash is bookkeeping in the unfinished check only): neither fix makes the other accept anything', async () => {
++  const grade = async (expected, value, inputProfile = 'number') => {
++    const plan = await mathPath.buildIssuePlan({ id: 'q', prompt: 'Give it.', questionType: 'response', responseFields: [{ id: 'f', label: 'Answer', inputProfile, expected }] });
++    return (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: value } })).isCorrect;
++  };
++  // `3.\`: the full stop is not last, so nothing is dropped; sent, and wrong.
++  assert.equal(guard.withoutTrailingFullStop('3.\\'), '3.\\');
++  assert.equal(await grade('3', '3.\\'), false);
++  assert.equal(sameValue('3.\\', '3'), false);
++  // `3\.`: the full stop is dropped and `3\` is left, which is not 3.
++  assert.equal(guard.withoutTrailingFullStop('3\\.'), '3\\');
++  assert.equal(await grade('3', '3\\.'), false);
++  assert.equal(sameValue('3\\.', '3'), false);
++  // `12+\.`: `12+\` with its backslash as bookkeeping is the unfinished `12+`,
++  // on the screen as on the server; never the number 12.
++  assert.match(guard.typedEntryNotice('12+\\.'), /not finished/);
++  assert.match(unfinishedReviewNote('12+\\.', { inputProfile: 'number' }), /not finished/);
++  assert.equal(await grade('12', '12+\\.'), false);
++  assert.equal(sameValue('12+\\.', '12'), false);
++  // 241 characters ending `+0\.`: over-long, so never stripped, and refused.
++  const wire = `${'+'.repeat(238)}0\\.`;
++  assert.equal(wire.length, guard.TYPED_ANSWER_WIRE_LENGTH);
++  assert.equal(guard.withoutTrailingFullStop(wire), wire);
++  const plan = await mathPath.buildIssuePlan({ id: 'q', prompt: 'Give the residual.', questionType: 'response', numericTolerance: 0.002, responseFields: [{ id: 'f', label: 'Residual', inputProfile: 'number', expected: 0.0009165902841452578, numericTolerance: 0.002 }] });
++  assert.equal((await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: wire } })).isCorrect, false);
++  assert.equal(sameValue(wire, '0', 0.002), false);
 +});
