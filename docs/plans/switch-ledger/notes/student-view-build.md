@@ -58,3 +58,8 @@ imports).
 - **`src/app/student/next/StudentFrameParts.jsx`**: a new later file, the
   frame's drawn parts. Only `StudentFrameChrome.js` imports it, and that is
   fetched by the slot's folded `lazy()`. Off, it is not emitted.
+- **`src/components/student/next/studentNext.css`**: the frame's stylesheet,
+  a new later file imported only by the chrome. Off, it is not emitted; on,
+  every rule is an `sv-` class or sits under `html[data-student-view='new']`,
+  so today's view is not touched by it
+  (`tests/platform/newStudentViewFrameStyles.test.mjs`).
