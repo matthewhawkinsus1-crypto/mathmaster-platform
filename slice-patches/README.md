@@ -7,7 +7,7 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | A1 SOLVER-RACE-LATEX | `SOLVER-RACE-LATEX.patch` | main `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `962615ddf0786ba767a844c032f79d4e498fb64f` | `ec3cc429b147e5dcc88c5927cc85de95d22524a2` | 3 | `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583` |
 | C1 SOLVER-RACE-DONE-AT-ISOLATION | `SOLVER-RACE-DONE-AT-ISOLATION.patch` | A1 (tree `ec3cc429b`) | branch commits `41f4ab03`, `33921b4b`, `0d414ee1` (`git am` writes new commit ids; the tree is the identity) | `190d12d3e43c503554d711e61b80620842599fd7` | 3 | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` |
 | B1 SOLVER-RACE-VARIETY (recut 2) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`; recut `f064ea30`, `62f179a7`; recut 2 `cec94067`, `5dfb2e43` | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` (on main `e281c2f33`) | 6 | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` |
-| DEPTH SOLVER-RACE-DEPTH | `SOLVER-RACE-DEPTH.patch` | #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934` (A1 + C1 + B1) | branch commits `de664417`, `743a501f`, `72f09fb7`, `47e1b514` (`git am` head `17e88b3320f6`) | `3fa2d4a4189a9fbbc0c2e44cde3ddb526fc6fef2` | 4 | `acb586af7911b3ab463ae1e8584117aed123a98824ea7c352d54165f38f49abd` |
+| DEPTH SOLVER-RACE-DEPTH (audit delta) | `SOLVER-RACE-DEPTH.patch` | #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934` (A1 + C1 + B1) | branch commits `de664417`, `743a501f` (leaves a test unparseable; do not bisect into it), `72f09fb7`, `47e1b514`, `0b8fc835`, `624eb2df` | `119a4b922e3830cdec962cc6916c3f09b82ddf95` | 6 | `36e750f4370b3504ef1f2061ab67617b50fba22868e7da264321ed9007d09ca2` |
 
 ## A1 SOLVER-RACE-LATEX
 
@@ -229,3 +229,52 @@ A mixed Challenge race still borrows, for its absolute-value rounds only.
 | `npm run test:live-challenge-launch:emulator` | 10/10 |
 
 **About the commits.** The second commit (`743a501f`) left `solverRaceDepth.test.mjs` unparseable, and the third (`72f09fb7`) repairs it. The patch is applied whole, and every gate above ran on the final tree.
+
+### SOLVER-RACE-DEPTH, audit delta: the default ramp keeps its shape
+
+**The lanes lead's ruling.** The first cut changed the linear-inequality ramp, the default race when a teacher picks no level: 10 rounds went from `FFFFDDAAAC` to `FFFDDDAACC`, and 20 rounds from `FFFFFFFDDDDDDAAAAACC` to `FFFFFFDDDDDAAAAACCCC`. The recut keeps every focused ramp's level order.
+
+**The two new commits.**
+- `0b8fc835`, code and test:
+  - `rampSequence` plans the ramp as if `distributed_flip` did not exist.
+  - The linear-inequality Challenge rounds then deal that level's two structures in turn, from a seeded start.
+  - No focus is built from per-level quotas, so no other focus moves.
+- `624eb2df`, ledger and notes: two hunks, box d.
+
+The patch is now 6 commits. Apply it with `git am` on `9c0d950c`; it gives tree `119a4b922e3830cdec962cc6916c3f09b82ddf95`.
+
+**Ramp rows** (400 seeds; the level asked for each round and dealt, and the share of races that borrow):
+
+| Focus | Rounds | On 9c0d950c | First cut | Recut |
+| --- | --- | --- | --- | --- |
+| Mixed | 10 | `FFFFDDDAAC` | same | same |
+| Mixed | 20 | `FFFFFFFFDDDDDDAAAAAC` | same | same |
+| Linear equation | 10 | `FFFDDAAACC`, 0% | same | same (400/400 races byte-identical) |
+| Linear equation | 20 | `FFFFFFDDDDAAAAAACCCC`, 0% | same | same (400/400 byte-identical) |
+| Literal | 10 | asks and deals `FFFFDDAAAC`, 0% | same | same; numbered forms only inside each structure's own rounds |
+| Literal | 20 | asks `FFFFFFFFDDDDAAAAAACC`, deals `FFFFDDAAACDDAAAAAACA`, 100% borrow (from round 5) | deals as asked, 0% | deals as asked, 0% |
+| Linear inequality | 10 | `FFFFDDAAAC`, 0% | `FFFDDDAACC` (moved) | `FFFFDDAAAC`, 0%; the new inequality in 200/400 ramps, only in Challenge rounds |
+| Linear inequality | 20 | `FFFFFFFDDDDDDAAAAACC`, 0% | `FFFFFFDDDDDAAAAACCCC` (moved) | `FFFFFFFDDDDDDAAAAACC`, 0%; the new inequality in 400/400 ramps, only in Challenge rounds |
+| Absolute-value equation | 10 / 20 | `FFDDDDAAAC` 0% / asks `…ACC`, deals `FFFFFDDDDDDDDAAAAACA` 100% | same | same (400/400 byte-identical) |
+| Absolute-value inequality | 10 / 20 | `FFDDDDAAAC` 0% / asks `…ACC`, deals `FFFFFDDDDDDDDAAAAACA` 100% | same | same (400/400 byte-identical) |
+
+In the linear-inequality ramps, all 400 races at each length differ from 9c0d950c only in their Challenge rounds.
+
+**The pin test** (in `solverRaceDepth.test.mjs`) lists every focus's level order at 10 and 20 rounds, taken from 9c0d950c. It checks it over 60 seeds and requires the new inequality only in Challenge rounds. It went red under two mutations:
+- the ramp walking the whole catalogue again: `linearInequality, 10 rounds` dealt `FFFDDDAACC` where `FFFFDDAAAC` was expected;
+- the new structure never taking its turn: `dealt in 0/60 ramps`.
+
+**What ran on tree `119a4b92`** (a worktree of `9c0d950c` with the patch applied by `git am`, and its own `npm ci` at the root and in `functions/`):
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| First-load budget | within baseline |
+| `npm run ledger:switches` | exit 0 |
+| `npm run test:platform` | 21,609 tests: 21,606 passed, 0 failed, 3 skipped (pre-existing) |
+| `npm run build:firebase` | exit 0 |
+| `npm run test:challenge-finish` | 665/665 |
+| `npm run test:live-challenge-launch:emulator` | 10/10 |
+
+**The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
