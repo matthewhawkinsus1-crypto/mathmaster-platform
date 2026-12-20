@@ -6,12 +6,13 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 00:34 UTC on 2026-12-20. Builder board read at `4ff94e962`.
+Last refreshed: 01:10 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q41 | Integrator | The Step Algebra slowdown (opening that question parses 302 times against a budget of 100, and simplifies 62 times against 5). The lane built the fix that touches no grading file and measured it: no version holds every budget with nothing visible changing. **A:** make the solver remember what it has already parsed (only 24 of the 302 are different text); this is inside the grading code. **B:** let the worked example's pop-up arrive about a quarter of a second after the question. **C:** change nothing for students and only add a second measurement. | **A**, with proof that every one of the roughly 22,900 surveyed answers grades the same before and after, audited, and shown to you before it is opened. The "about 24" is the lane's count, not yet a measured result. | The housekeeping lane, which is stopped on it; the solver's last slice (the worked example in the solver). |
 
 ## ACTION
 

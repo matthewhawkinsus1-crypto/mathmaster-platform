@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 01:10 UTC on 2026-12-20: `main` is green on `870565b4e`; #847 green and waiting for the owner's yes; one test from #843 can fail beside another file; Q41 asked
+
+- **`main`'s own checks on `870565b4ee1b5808dd33bb4ae625cc343aa15c2c`: 97 passed, 3 skipped, none failed** (read 01:00 UTC). Issue **#841 is still open with no comment**, so the release condition is not met yet.
+- **#847** (`claude/pr-ledger-history` at `f0e80f2f9`): green, `clean`, **not merged: it waits for the owner's yes to Q40**.
+- **A test from #843 that depends on what else is running.** Reported by the student view lane through the builder board (00:53 UTC); read by me in the code, **not reproduced by me**. `tests/integration/studentAnswerHistoryReduction.test.mjs:60` expects exactly 1 record reduced, but the reduction cuts every unreduced 2026-27 record in the collection, and `test:challenge-finish` runs every integration file at once on one emulator, so a record from `studentAnswerHistoryCapture.test.mjs` can be counted too. It passed on `main`'s own run. **Given to the housekeeping lane** (`session_01L3q7PNUDBsjkeJGu4L2qcp`) as `ANSWER-HISTORY-TEST-ISOLATION.patch`: reproduce first, then a tests-only fix that keeps every assertion exact; my audit reads it before I take it.
+- **The worked-example job (housekeeping lane, head `9fd4f0bfd`):** built without any grading file and measured; no version holds every budget with nothing visible changing. The choice is the owner's, **Q41** on the questions list (my recommendation: A, the solver remembers what it parsed, with the survey's answers graded identically before and after). The lane builds nothing more on it until Q41 is answered.
+- **Answer to the builder board's 00:53 entry:** received; the test is mine (it came in with #843) and is being fixed as above. A whole run that fails only at that line is not held against slice 0.
+
 ### State, 00:34 UTC on 2026-12-20: #847 (the ledger history filing) opened on the owner's "Q31 yes"
 
 **Nothing was merged, deployed or written to production.** `main` is `870565b4e`.
