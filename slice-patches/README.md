@@ -22,6 +22,7 @@ The candidates are in `candidates/` so the work can be read and rebuilt. When th
 | `r5-measurement/` | The emulator measurement that settled R5's open question. |
 | `r5-fault/` | The failing test for the fault, and its red runs on `main` and on the re-cut base. |
 | `r5-pre/` | R5-PRE: the fix for the fault, one commit on bare `main`, with its record, proofs and the sweep. |
+| `r5-pre2/` | R5-PRE2: three more callables refuse a caller with no district before they write. One commit on R5-PRE, with its record and proofs. |
 | `SHA256SUMS` | sha256 of every file here. |
 
 The earlier folders (`local-test-base/`, `r5-wip/`, `r6-wip/`, `r7-wip/`) are removed. They were built on a base this lane made for itself before the re-cut R1 to R4 existed; the branch history keeps them.

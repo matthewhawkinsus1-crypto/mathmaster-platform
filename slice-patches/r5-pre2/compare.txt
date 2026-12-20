@@ -1,0 +1,58 @@
+321 runs; 303 identical in everything; 18 differ
+every switch off: 107 runs, 0 differ
+R1 and R2 on: 107 runs, 0 differ
+claimRequired on: 107 runs, 18 differ
+- claimRequired on | ingestStudentSubmissions, time and an answer, by the student, no label
+    R5-PRE : answered | reads 3 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | ingestStudentSubmissions, time and an answer, by the student, a label naming an unknown district
+    R5-PRE : answered | reads 3 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | ingestStudentSubmissions, time only, by the student, no label
+    R5-PRE : answered | reads 3 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | ingestStudentSubmissions, time only, by the student, a label naming an unknown district
+    R5-PRE : answered | reads 3 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | ingestStudentSubmissions, an answer only, by the student, no label
+    R5-PRE : answered | reads 1 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | ingestStudentSubmissions, an answer only, by the student, a label naming an unknown district
+    R5-PRE : answered | reads 1 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | ingestStudentSubmissions, an answer that cannot be read, by the student, no label
+    R5-PRE : answered | reads 1 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | ingestStudentSubmissions, an answer that cannot be read, by the student, a label naming an unknown district
+    R5-PRE : answered | reads 1 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 0 writes 0
+- claimRequired on | updateTestCycleAudience, a class and a student, by the teacher, no label
+    R5-PRE : answered | reads 6 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 6 writes 0
+- claimRequired on | updateTestCycleAudience, a class and a student, by the teacher, a label naming an unknown district
+    R5-PRE : answered | reads 6 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 6 writes 0
+- claimRequired on | updateTestCycleAudience, a class, by the teacher, no label
+    R5-PRE : answered | reads 5 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 5 writes 0
+- claimRequired on | updateTestCycleAudience, a class, by the teacher, a label naming an unknown district
+    R5-PRE : answered | reads 5 writes 1
+    R5-PRE2: This account is not assigned to a district. | reads 5 writes 0
+- claimRequired on | updateTestCycleAudience, a student, by the teacher, no label
+    R5-PRE : answered | reads 5 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 5 writes 0
+- claimRequired on | updateTestCycleAudience, a student, by the teacher, a label naming an unknown district
+    R5-PRE : answered | reads 5 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 5 writes 0
+- claimRequired on | updateTestCycleAudience, a class that already has it, by the teacher, no label
+    R5-PRE : answered | reads 5 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 5 writes 0
+- claimRequired on | updateTestCycleAudience, a class that already has it, by the teacher, a label naming an unknown district
+    R5-PRE : answered | reads 5 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 5 writes 0
+- claimRequired on | combineStudentAccounts, finishing a merge already committed, by the root administrator, no label
+    R5-PRE : This account is not assigned to a district. | reads 4 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 1 writes 0
+- claimRequired on | combineStudentAccounts, finishing a merge already committed, by the root administrator, a label naming an unknown district
+    R5-PRE : This account is not assigned to a district. | reads 4 writes 0
+    R5-PRE2: This account is not assigned to a district. | reads 1 writes 0

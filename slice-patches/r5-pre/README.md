@@ -147,15 +147,25 @@ When R5-PRE is under this lane's R5, R5's own list of cases that are refused par
    - `oauthCallback` (`functions/classroomFunctions.js:483` spends the single-use state; a refusal at `:496` is answered 403, one at `:513` as `classroomError=token_exchange_failed`). This is finding O4 of the lane file.
 6. **The wider sweep.** [`sweep-static.md`](sweep-static.md) lists every handler under `functions/` that reaches a district call, with what comes before and after it. It was made by reading and by script. Its sections 0, B, C and D were read by hand; its per-file tables are script output and say UNVERIFIED where a row was not read. In that file "R1" and "R2" name two sets of switches (`requestDistrictFromAccount` on, and off), not releases. For a signed-in caller with no district under `claimRequired`, a stamp or a feature gate that sits above a callable's own validation refusals answers first. That is what R5 is for: such a caller is refused everywhere. It is listed, not changed.
 
-## A question for the owner or the integrator (Question 4)
+## Question 4, ruled: the wrong guess is counted in a record with no district
 
-Once `claimRequired` is on, a wrong guess against a student ID that is not on the roster is counted in a record with no district (`authThrottle/student_<ID>`), because nothing says which district a mistyped ID belongs to. The record holds a typed ID and a counter. It will show in the readiness report's count of records without a district for `authThrottle`.
+Once `claimRequired` is on, a wrong guess against a student ID that is not on the roster is counted in a record with no district (`authThrottle/student_<ID>`), because nothing says which district a mistyped ID belongs to. The integrator ruled on 2026-12-20: count it unstamped, as written here. It is the integrator's ruling, not the owner's: nothing a person sees changes, and the lockout is kept. Three conditions came with it.
 
-- (a) Count it unstamped, as written here. **Recommended:** a first sign-in awaiting its district is already counted this way, and it keeps the lockout.
-- (b) Do not count it, and answer "This account is not assigned to a district." Every mistyped ID then loses today's answer, which is the fault.
-- (c) Stamp it with the program's current district. Wrong as soon as there are two.
+**(i) The record holds what it holds today, and expires and resets as a stamped one does.** It is written by one function whether stamped or not (`recordFailedAttempt`, `functions/lib/auth.js:174`), and holds four fields: `failures`, `windowStart`, `lockedUntil`, `updatedAt` (`:185` to `:190`). The typed ID is the document's name and nothing else of the request is kept. The stamp adds the district field to a stamped record and nothing to this one. All of the following read or remove the record by its name and never look at its district:
 
-If (a): the readiness report should say that unstamped `authThrottle` records are expected. That is a change to another lane's tool, so it is not made here.
+- the count starts again when the last window began 15 minutes ago or more (`ATTEMPT_WINDOW_MS`, `functions/lib/auth.js:36`, used at `:181`);
+- eight wrong guesses lock the ID for 10 minutes (`MAX_FAILED_ATTEMPTS` `:34`, `LOCKOUT_MS` `:35`, written at `:188`, read by `checkThrottle` at `:164`);
+- a sign-in that succeeds removes it (`functions/accountsFunctions.js:549`);
+- a teacher's PIN reset removes it (`functions/accountsFunctions.js:650`);
+- deleting the student removes it (`functions/accountsFunctions.js:3046`).
+
+Nothing removes an old counter on a timer, stamped or not: it stays until one of the last three, and an expired one counts for nothing.
+
+**(ii) A counted unstamped guess never becomes a district refusal for a real student of that ID.** Shown by test, in R5-PRE2 (`tests/platform/studentSignInIdNotOnRoster.test.mjs`, "a student added to the roster after guesses were counted against their ID is never refused for the unstamped counter"). Guesses are counted against an ID with `claimRequired` on; the student is then added to the roster in a class of the district; their sign-in is answered, counted, locked out and let in exactly as with every switch off. The next counted guess puts the district's stamp on the same record; a sign-in that succeeds removes it. Three mutations turn it red (R5-PRE2's M12, M13, M14). The test is in R5-PRE2 and not here because it was asked for after this patch's gate had started; it changes no code of this patch.
+
+**(iii) A finding for the two-district stage, not fixed now.** The counter's name is the typed student ID alone (`student_<ID>`, `functions/accountsFunctions.js:470`). With two districts, guesses typed in one district against an ID could lock a student who has that ID in the other for 10 minutes. This is so today for stamped records as well; it is how the counter is keyed, and the unstamped record neither adds to it nor removes it. Student IDs would have to be told apart by district before the sign-in reads the counter.
+
+The readiness report will count these records as `authThrottle` records without a district on its line 3. The integrator is telling the readiness lane to mark them as expected; that tool is not touched here.
 
 ## The operator's steps
 

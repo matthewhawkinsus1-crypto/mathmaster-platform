@@ -1,0 +1,103 @@
+# R5-PRE2: three more callables refuse a caller with no district before they write
+
+**Status: NOT YET GATED. Written, tested, mutated and compared; its full gate has not started (it runs after R5-PRE's, one emulator run at a time). Not delivered to audit four.**
+
+One commit on R5-PRE. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes after R5-PRE and before R5. It must not be merged without R5-PRE: it calls the option R5-PRE adds (`onlyWhenClaimRequired`).
+
+Made on the integrator's ruling of 2026-12-20 on R5-PRE's finding 5: the callables that R5-PRE's sweep listed by reading as possibly writing before they refuse a caller with no district were each to get a test with `claimRequired` on, and any lasting or visible write was to be fixed the same way as in R5-PRE, as its own commit.
+
+## What it is
+
+| | |
+|---|---|
+| Base | `main` `e281c2f33` + R5-PRE (tree `dea0160e2d636d2121b34d654033525c05e51b33`) |
+| Patch | [`R5-PRE2.patch`](R5-PRE2.patch), 10 files |
+| sha256 of the patch | `2c4a3e7bdf8942ef812449fbb45ed292e19685aa3889115e6786fef2a2681373` |
+| Tree after it | `aeb7666365ebaa209070d1123854760f9ceb0ddc` |
+| Commit, as this lane built it | `90c2cdaf4f1b8298e32c60e07592cb21be58e547` (the id depends on who applies it; the tree is the check) |
+
+To rebuild:
+
+```bash
+git checkout --detach e281c2f33
+git am --committer-date-is-author-date slice-patches/r5-pre/R5-PRE.patch
+git rev-parse HEAD^{tree}    # dea0160e2d636d2121b34d654033525c05e51b33
+git am --committer-date-is-author-date slice-patches/r5-pre2/R5-PRE2.patch
+git rev-parse HEAD^{tree}    # aeb7666365ebaa209070d1123854760f9ceb0ddc
+```
+
+Outside tests and documents it touches three files, eight lines in all: `functions/gradingFunctions.js`, `functions/testCycleFunctions.js` (in each, the helper's name added to an import, and a comment and one call) and `functions/accountsFunctions.js` (a comment and one call). Nothing under `src/`, no rule, no index.
+
+## What was measured
+
+Seven callables were on the list. Three (`setClassStatus`, `setTeacherAccess`, `setAssignmentRepairerAccess`) were already fixed and tested in R5-PRE. The other four were each run with `claimRequired` on, by a caller whose sign-in carries no district label and whose own record names none. Line numbers are of this patch's tree.
+
+| Callable | What landed before the refusal, before this patch | Lasting or visible? | Now |
+|---|---|---|---|
+| `ingestStudentSubmissions` (`functions/gradingFunctions.js`) | The time the student spent on a question was written to their record (`:1119`). The answer they submitted was not written, and was not refused either: the refusal is caught per answer and answered "retryable" (`:1149`), so the device keeps the answer and sends it again without end. | Yes: a write, and a student whose work never arrives and is never told why. | Refused at `:1092`, after the callable's own two refusals and before anything is read or written. |
+| `updateTestCycleAudience` (`functions/testCycleFunctions.js`) | The classes were added to the Test (`:5047`). Each student added on their own was reported "A server error stopped this student being added. Nothing was changed for them; try again." (the refusal caught per student, from `:5058`). | Yes: the Test's classes changed, and the teacher was told of a server error that trying again would not cure. | Refused at `:5044`, after every check and before the first write. |
+| `combineStudentAccounts`, finishing a merge already committed (`functions/accountsFunctions.js`) | The retired account's sessions were ended again, its records re-authorised and its answer history copied to the kept account; then the stamp of the line that records all that refused, so no line was written. | Yes, where the first finish had stopped part-way: the copy and the re-authorisation are then new work, done with no record of it. | Refused at `:3895`, after the callable's own refusals and after the dry run's answer, before anything is done again. |
+| `oauthCallback` (`functions/classroomFunctions.js`) | The single-use OAuth state was used up (`:483`); the callback was then answered 403 "This account is not assigned to a district." (`:496`, `:499`) before Google was called. No token was exchanged and nothing else was written. | No. A state is used up by any callback that reads it, expired or refused, by design ("a state is used once"); `main` already answers a state naming an unknown district this way and pins it (`tests/platform/districtWrappedOAuthCallback.test.mjs`). The teacher starts the connection again. | Left as it is, and pinned for `claimRequired` by this patch's test. R5-PRE's note that a refusal could come out as `classroomError=token_exchange_failed` did not happen in any run: the refusal comes at `:496`, before the exchange. |
+
+A first merge (not one already committed) by an administrator with no district was also run: it is refused at its stamp before its transaction, with nothing written, as before. So was its dry run: answered as before.
+
+## What a person in the current single district sees change
+
+Nothing. Each of the three calls decides nothing unless `claimRequired` is on (`functions/lib/districtStamp.js`, `refuseUnissuedDistrict`), and it is off in this patch and on `main`.
+
+With R5 on, a person of the current district still sees nothing change, provided what R5's own steps require is true: every sign-in carries the district's label or its record names the district. A caller for whom neither is true is refused by R5 in any case; this patch only makes these three refuse before writing and in the refusal's own words.
+
+## Proof that nothing changes with the switches as shipped
+
+[`runs.mjs`](runs.mjs) runs the three callables in a checkout and prints everything each run does: the answer, the whole database after, reads and writes counted, the log, the district of every database touch, every call to the sign-in service. It was run on R5-PRE and on this patch, and the two outputs compared by [`compare.py`](compare.py). Result, [`compare.txt`](compare.txt):
+
+- 321 runs: 107 calls (six inputs by five callers, seven by six, seven by five), each with every switch off, with R1 and R2 on, and with `claimRequired` on.
+- Every switch off: 107 runs, 0 differ in anything.
+- R1 and R2 on: 107 runs, 0 differ in anything.
+- `claimRequired` on: 18 of 107 differ, all of them a caller with no district, or with a label naming a district the platform does not have, now refused first: eight of `ingestStudentSubmissions`, eight of `updateTestCycleAudience`, two of `combineStudentAccounts` (same refusal as before, three fewer reads, the sessions not ended again).
+
+Two of the eighteen change what the caller is told and wrote nothing before: a student with no district who sends only an answer the server cannot read, and a teacher with no district who adds only a class that already has the Test. Both were answered before; both are now refused with the district's words. That is R5's own rule for such a caller, reached a few lines earlier.
+
+**The switch ledger** (`npm run ledger:switches`): exit 0 against `main` with R5-PRE beneath ([`ledger-on-main.txt`](ledger-on-main.txt): 20 hunks in 5 files, (b) 15, (c) 5) and exit 0 against R5-PRE alone ([`ledger-on-r5-pre.txt`](ledger-on-r5-pre.txt): 5 hunks in 3 files, (b) 3, (c) 2); none unexplained, none without a box. The records and the note are in the patch (`docs/plans/switch-ledger/notes/r5-pre2-three-more-refuse-first.md`). The merge's call has its own comment line so that its ledger key is the same whichever of the two bases it is counted against.
+
+## Tests
+
+`tests/platform/callerWithoutDistrictWritesNothing.test.mjs`, new, 14 tests. For each of the three: refused with `claimRequired` on, nothing written, no write attempted and nothing done to a sign-in account; the work done by a caller of this district with it on or off, and by a caller with no label with it off; the callable's own refusals first, in their own words, under all three sets of switches; and the case left as it is. For `oauthCallback`: the refusal, Google not called, nothing left but the used-up state; and the connection made for a state of this district.
+
+`tests/platform/unissuedDistrictRefusedFirst.test.mjs`: the list of who may call the helper, now twelve callers, nine of them only once `claimRequired` is on.
+
+`tests/platform/studentSignInIdNotOnRoster.test.mjs`, one test added (five in all): the integrator's condition (ii) on Question 4. See [`../r5-pre/README.md`](../r5-pre/README.md), "Question 4, ruled".
+
+## Mutations
+
+Each was applied to this patch's tree, the named tests run, and the tree restored. All fourteen are red. [`mutations.txt`](mutations.txt).
+
+| | Mutation | Red in |
+|---|---|---|
+| M1 to M3 | Each of the three does not ask first | `callerWithoutDistrictWritesNothing` (2 each), `unissuedDistrictRefusedFirst` (1 each) |
+| M4 to M6 | Each asks with `claimRequired` off too | `callerWithoutDistrictWritesNothing` (1 each: the case left as it is) |
+| M7, M8 | `ingestStudentSubmissions`, `updateTestCycleAudience` ask before their own refusals | `callerWithoutDistrictWritesNothing` (1 each) |
+| M9 | The merge's dry run is refused too | `callerWithoutDistrictWritesNothing` (1) |
+| M10 | The merge asks before it requires the reviewed plan | `callerWithoutDistrictWritesNothing` (1) |
+| M11 | `oauthCallback` goes on after the district refusal | `callerWithoutDistrictWritesNothing` (1) |
+| M12 | A sign-in that succeeds leaves the guess counter | `studentSignInIdNotOnRoster` (1) |
+| M13 | A stamped guess refuses when it meets an unstamped counter | `studentSignInIdNotOnRoster` (1) |
+| M14 | The unstamped counter is stamped the current district's | `studentSignInIdNotOnRoster` (3) |
+
+## The gate
+
+NOT YET RUN on this tree: lint, `npm run build`, `npm run build:firebase`, the functions manifest, the whole of `test:platform`, `test:rules` and the other 34 emulator suites. Run so far: the switch ledger (exit 0, above), the mutations, and 524 platform tests in the files nearest the change (the `districtWrapped*` proofs, the request coverage and guard tests, the merge and Test Cycle tests), all passing.
+
+### NOT RUN
+
+Everything in the paragraph above.
+
+## What is left as it is
+
+1. **With `claimRequired` off, a caller whose label names a district the platform does not have** is still answered part-way by these three: the time written and the answer "retryable"; the class added and the student "a server error"; the merge's sessions ended again and then the refusal. No sign-in the platform issues carries such a label. It is so on `main` with R2 on, and it is pinned as it is in the new test. Refusing first there would change R2's behaviour, which is the readiness lane's patch.
+2. **`oauthCallback`**, as the table says.
+3. **`ingestStudentSubmissions` is refused before it reads anything.** A student with no district gets "This account is not assigned to a district." for the whole call, and their device keeps every answer it sent. Nothing of theirs is lost on the server or on the device; it arrives once their account has a district.
+
+## The operator's steps
+
+None of its own: it turns nothing on, and with the switches as shipped it does nothing. It reaches production inside whichever release next carries `functions/`, by the ordinary commands (`AGENTS.md:246-247`). It must be on `main`, with R5-PRE, before R5 is released; R5's steps say so.

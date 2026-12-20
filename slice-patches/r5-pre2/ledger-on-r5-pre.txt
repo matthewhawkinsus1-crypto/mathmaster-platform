@@ -1,0 +1,33 @@
+Off-means-off ledger: ed008b51 against the merge base 26c50934 (26c50934), stamp call and request wrapper taken out.
+3 files, 5 hunks.
+  (a) owner-approved visible change: 0
+  (b) behind a switch that is off, or loaded by nothing: 3
+  (c) no behaviour change for today's district: 2
+  (d) a fix: 0
+  (e) unexplained: 0
+  without a box: 0
+
+### The answer: `ed008b51` against the merge base `26c50934` (26c50934)
+
+**5 hunks in 3 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 0 |
+| (b) behind a switch that is off, or loaded by nothing | 3 |
+| (c) no behaviour change for today's district | 2 |
+| (d) a fix | 0 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 5 |
+
+### Per file
+
+| File | (a) | (b) | (c) | (d) | (e) |
+| --- | --- | --- | --- | --- | --- |
+| `functions/accountsFunctions.js` |  | 1 |  |  |  |
+| `functions/gradingFunctions.js` |  | 1 | 1 |  |  |
+| `functions/testCycleFunctions.js` |  | 1 | 1 |  |  |
+
+26 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
+
+Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone.

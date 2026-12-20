@@ -1,0 +1,35 @@
+Off-means-off ledger: ed008b51 against the merge base e281c2f3 (e281c2f33), stamp call and request wrapper taken out.
+5 files, 20 hunks.
+  (a) owner-approved visible change: 0
+  (b) behind a switch that is off, or loaded by nothing: 15
+  (c) no behaviour change for today's district: 5
+  (d) a fix: 0
+  (e) unexplained: 0
+  without a box: 0
+
+### The answer: `ed008b51` against the merge base `e281c2f3` (e281c2f33)
+
+**20 hunks in 5 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 0 |
+| (b) behind a switch that is off, or loaded by nothing | 15 |
+| (c) no behaviour change for today's district | 5 |
+| (d) a fix | 0 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 20 |
+
+### Per file
+
+| File | (a) | (b) | (c) | (d) | (e) |
+| --- | --- | --- | --- | --- | --- |
+| `functions/accountsFunctions.js` |  | 7 |  |  |  |
+| `functions/gradingFunctions.js` |  | 1 | 1 |  |  |
+| `functions/lib/districtStamp.js` |  | 5 | 3 |  |  |
+| `functions/shared/districtTenancy.mjs` |  | 1 |  |  |  |
+| `functions/testCycleFunctions.js` |  | 1 | 1 |  |  |
+
+11 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
+
+Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone.
