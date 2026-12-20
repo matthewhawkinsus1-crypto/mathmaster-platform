@@ -2923,13 +2923,24 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
   // A teacher/root identity is never deleted even if bad legacy data linked it
   // to a student record.
   stage("signInAccounts");
+  // READ AGAIN, AFTER THE MARK. The first snapshot was taken before it: a
+  // first Google sign-in (linkGoogleAccount) that committed in between is not
+  // in it. Its transaction reads the row, so it lands before the mark or sees
+  // the mark and writes nothing; read now, every link that landed is here.
+  // Two guards: the directory entries (their uids) and the row's linkedEmail
+  // (its account, by email); either one alone finds the account.
+  const [directoryNow, rosterNow] = await Promise.all([
+    db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).get(),
+    rosterRef.get(),
+  ]);
+  const directoryEntries = [...directorySnapshot.docs, ...directoryNow.docs];
   const authUids = new Set([`student:${studentKey}`]);
   const linkedEmails = new Set(
-    [rosterSnapshot.data()?.linkedEmail, ...directorySnapshot.docs.map((entry) => entry.id)]
+    [rosterSnapshot.data()?.linkedEmail, rosterNow.data()?.linkedEmail, ...directoryEntries.map((entry) => entry.id)]
       .filter(Boolean)
       .map((email) => String(email).trim().toLowerCase()),
   );
-  directorySnapshot.docs.forEach((entry) => {
+  directoryEntries.forEach((entry) => {
     if (entry.data()?.uid) authUids.add(entry.data().uid);
   });
 
@@ -2940,7 +2951,7 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
       || authLib.isRootAdminEmail(email)
       || authLib.bootstrapTeacherEmails().includes(email);
     if (protectedTeacher) {
-      directorySnapshot.docs
+      directoryEntries
         .filter((entry) => entry.id === email && entry.data()?.uid)
         .forEach((entry) => authUids.delete(entry.data().uid));
       continue;

@@ -386,31 +386,85 @@ test('sibling linkGoogleAccount for a living student is unchanged; an account al
   assert.equal((await rosterRecord(OTHER)).linkedEmail, undefined);
 });
 
-// THE OTHER DIRECTION (asked by the integrator; described, NOT fixed here). permanentlyDeleteStudent
-// deletes the student's sign-in accounts from the directory and the row it read at its very start
-// (findStudentForDeletion), before its mark. A first Google sign-in that commits between that read and
-// the mark is swept from Firestore later (aliases, directory and row are queried at their own stages),
-// but its Google account in Auth survives, holding a claim that names the deleted id. This pins today's
-// leftover; the deletion's re-read that closes it is in docs/handoffs/lanes/roster-link-deleted-students.md.
-test('the other direction, pinned: a Google sign-in committed just before the deletion\'s mark leaves that Auth account, claiming the deleted id', async () => {
-  const classId = await buildWorld();
-  const { code } = await asTeacher('issueClassJoinCode', { classId });
-  const google = await studentGoogle();
-  // Hold the deletion's first write (the mark) and complete the sign-in meanwhile.
+// THE OTHER DIRECTION (slice-patches/SIGNIN-AFTER-MARK.patch). permanentlyDeleteStudent took the
+// sign-in accounts it deletes from the directory and the row it read at its very start, before its mark.
+// A first Google sign-in that committed between that read and the mark kept its Auth account, with a
+// claim naming the deleted id (red at LINK-GOOGLE-DELETED). The deletion now reads them again after the
+// mark, and revokes then deletes those accounts like the others.
+const authPrototype = () => Object.getPrototypeOf(admin.auth());
+const recordAuthCalls = () => {
+  const proto = authPrototype();
+  const calls = [];
+  const originals = { revokeRefreshTokens: proto.revokeRefreshTokens, deleteUser: proto.deleteUser };
+  proto.revokeRefreshTokens = function recorded(uid, ...rest) { calls.push(`revoke ${uid}`); return originals.revokeRefreshTokens.call(this, uid, ...rest); };
+  proto.deleteUser = function recorded(uid, ...rest) { calls.push(`delete ${uid}`); return originals.deleteUser.call(this, uid, ...rest); };
+  return { calls, restore: () => Object.assign(proto, originals) };
+};
+const holdTheMark = (meanwhile) => {
   const { DocumentReference } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/reference/document-reference.js'));
   const original = DocumentReference.prototype.update;
-  let signedIn = null;
+  let ran = false;
   DocumentReference.prototype.update = async function heldMark(...args) {
     if (this.path !== `grades/${DOOMED}`) return original.apply(this, args);
     DocumentReference.prototype.update = original;
-    signedIn = await signInAs(google, code);
+    ran = true;
+    await meanwhile();
     return original.apply(this, args);
   };
-  try { await deleteStudent(DOOMED); } finally { DocumentReference.prototype.update = original; }
-  assert.equal(signedIn?.studentId, DOOMED, 'the sign-in completed between the deletion\'s first read and its mark');
+  return { restore: () => { DocumentReference.prototype.update = original; }, ran: () => ran };
+};
+const userOrNull = (uid) => admin.auth().getUser(uid).catch((error) => { if (error.code === 'auth/user-not-found') return null; throw error; });
+
+test('the other direction: a Google sign-in committed between the deletion\'s first read and its mark: its Auth account is revoked, then deleted', async () => {
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  let signedIn = null;
+  const hold = holdTheMark(async () => { signedIn = await signInAs(google, code); });
+  const recorded = recordAuthCalls();
+  try { await deleteStudent(DOOMED); } finally { hold.restore(); recorded.restore(); }
+  assert.ok(hold.ran());
+  assert.equal(signedIn?.studentId, DOOMED, 'the sign-in completed, claim and all, between the deletion\'s first read and its mark');
   assert.equal(await rosterRecord(DOOMED), null, 'the row is deleted');
-  assert.deepEqual(await aliasesNaming(DOOMED), [], 'the alias is swept (queried at its own stage)');
+  assert.deepEqual(await aliasesNaming(DOOMED), [], 'the alias is swept');
   assert.deepEqual(await directoryNaming(DOOMED), [], 'the directory entry is swept');
-  const user = await admin.auth().getUser(google.uid).catch(() => null);
-  assert.equal(user?.customClaims?.studentId, DOOMED, 'TODAY: the Google account survives, claiming the deleted id');
+  assert.equal(await userOrNull(google.uid), null, `no Auth account survives: ${JSON.stringify((await userOrNull(google.uid))?.customClaims)}`);
+  const revoked = recorded.calls.indexOf(`revoke ${google.uid}`);
+  assert.ok(revoked >= 0 && revoked < recorded.calls.indexOf(`delete ${google.uid}`), `revoked, then deleted: ${recorded.calls.join(', ')}`);
+});
+
+test('the other direction: the deletion runs between a sign-in\'s commit and its claim: the claim meets no account, and no Auth account holds the deleted id', async () => {
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  // The sign-in's claim (assignClaims, after its commit) waits until the deletion has finished.
+  const proto = authPrototype();
+  const setClaims = proto.setCustomUserClaims;
+  let reachedClaims;
+  const atClaims = new Promise((resolve) => { reachedClaims = resolve; });
+  let deletionDone;
+  const afterDeletion = new Promise((resolve) => { deletionDone = resolve; });
+  proto.setCustomUserClaims = async function heldClaims(uid, claims) {
+    if (uid !== google.uid) return setClaims.call(this, uid, claims);
+    reachedClaims();
+    await afterDeletion;
+    return setClaims.call(this, uid, claims);
+  };
+  let signIn = null;
+  // The sign-in starts once the deletion has read the student, and commits before the mark lands.
+  const hold = holdTheMark(async () => {
+    signIn = signInAs(google, code).then((value) => ({ value }), (error) => ({ error }));
+    await atClaims;
+  });
+  try {
+    await deleteStudent(DOOMED);
+    deletionDone();
+    const outcome = await signIn;
+    assert.ok(outcome.error, `the late claim fails: ${JSON.stringify(outcome.value)}`);
+  } finally { hold.restore(); proto.setCustomUserClaims = setClaims; deletionDone(); }
+  assert.ok(hold.ran());
+  assert.equal(await rosterRecord(DOOMED), null);
+  assert.deepEqual(await directoryNaming(DOOMED), []);
+  const user = await userOrNull(google.uid);
+  assert.equal(user, null, `no Auth account holds the deleted id: ${JSON.stringify(user?.customClaims)}`);
 });
