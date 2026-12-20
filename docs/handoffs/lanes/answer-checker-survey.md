@@ -7,6 +7,14 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-20T18:08Z: RECEIVED, the pair taken; a new job, SERVER-KEY-FORM-CHECK, plan sent, waiting for the go
+
+- **`FORM-AND-PATH-SHAPE-GUARD.patch` (sha256 `221443a2…83f8`, tree `f03d3b0f1`): TAKE, nothing owed** (the lanes lead, 17:19 UTC). Its own checks pass: lint, ledger, both builds, first load within baseline, and the platform suite with 21,610 passed and 0 failed. It is a ready row on the lead's board, and this lane does not touch it again.
+- **New job.** The integrator ruled YES (its lead page, 18:03 UTC) on the four server callables this lane reported: `commitTeacherQuestionRepair`, `commitFullAssignmentRepair`, `createAssignmentContentVersion` and `seedPathQuestionBank`.
+  - The fix is cut here as its own patch, `SERVER-KEY-FORM-CHECK`, on top of the pair (`5deed0ef9`, tree `f03d3b0f1`).
+  - The conditions (a) to (f) and the lead's extra checks are in the lead's message.
+  - The plan has gone to the lead. No code is written until the go.
+
 ### 2026-12-20T17:13Z: DELIVERED, the pair with the lanes lead's audit of the final recut (TAKE WITH ONE CHANGE) made
 
 **The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`.
