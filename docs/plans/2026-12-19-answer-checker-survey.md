@@ -233,6 +233,10 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 **Recommendation: yes.** This one also marks right answers wrong today, in 10 lesson boxes and on the Path route.
 
+### Not a student grade, but worth knowing
+
+The audit found that the Pre-Flight preview grader has no length guard. It reports a difference, `typedFields/graders-agree/path=false,preflight=true/paddedKey`, and this is on `main` too: an over-long entry that the Path grader refuses is right in the teacher's preview. No student grade comes from Pre-Flight.
+
 ## Each behaviour: what was found, and the smallest fix
 
 None of these fixes has been made. "Content" means a change to the question, "checker" a change to the grader.

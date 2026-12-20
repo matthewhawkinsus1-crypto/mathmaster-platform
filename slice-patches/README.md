@@ -41,11 +41,13 @@ The patch is recut on `main` `0d9823305`. The four code commits are byte for byt
   - A question for the owner: should the lesson grader keep points on the line exactly?
 - **A future −2/3 typed key.** A typed Function Investigation answer is now compared at 1e-6, so `-0.67` would be refused for −2/3. No bank question has such a key; every typed analysis key is a whole number or a half.
 - **The fuzz finding on `\frac72+\`.** This is issue #841. Its fix (in `typedEntryGuard.mjs`, a trailing backslash dropped as bookkeeping) touches the same file.
-  - How the two interact: the full-stop strip runs first, then the length and unfinished guards, then normalization, where #841 drops the backslash.
-    - `3.\`: the strip does nothing, because the entry ends in `\`. #841 then reads `3.`, which is the number 3. That is #841's own effect.
-    - `3\.`: the strip gives `3\`, and #841 then gives `3`. Only the two together accept this entry. Each removes one character it is meant to remove.
-    - An over-long entry is never stripped, so the length guard sees it under both fixes.
-    - Whether `12+\.` is unfinished depends on #841's dangling-operator reading, which I cannot see.
+  - How the two interact. This is the audit's reading of #848, which corrects my first note in the safe direction. #848 drops a trailing backslash only in the unfinished check's marks, never in the value compared.
+    - `3.\\` is sent and marked wrong.
+    - `3\\.` is sent and marked wrong: the strip gives `3\\`, which is not 3.
+    - `12+\\.` is refused as unfinished and marked wrong.
+    - 241 characters ending `+0\\.` are refused as over-long and marked wrong.
+
+    Neither fix makes the other accept anything.
   - When #841 is on `main`, I re-cut on top and add these four cases to `trailingFullStop.test.mjs`: `3.\`, `3\.`, `12+\.`, and 241 characters ending `\.`.
 
 ### Proofs, second cut
