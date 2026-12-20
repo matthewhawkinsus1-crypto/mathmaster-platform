@@ -7,6 +7,24 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 2 RE-CUT FOR THE AUDIT DELTA: SOLVER-SUPPORT-2-SETUP-CHECK (2026-12-20 20:15 UTC)
+
+Audit: TAKE WITH ONE CHANGE, plus one ruled in, on sha256 `de05d99e…ea77`. Made as new commits on `a6cc098d7336` and the notes commit `f83ef485` (no rebase).
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-2-SETUP-CHECK.patch`, 8 commits, sha256 **`51f0e0b29f8bd05ab43b02be9bd4c0c9e24eba4ec57ac08dc2682f7b8608a231`** |
+| Head / tree | `531447a921264fd08bf725e75381e793b44a9217` / **`a59ef265ee4f292088859b8f4f6f4c14bb1d55fc`** (reproduced by `git am` on a fresh `e281c2f33`) |
+| 1. Functions without brackets (owed) | A function name standing as a function is read **before** the letters are split, and refused as `inFunction`. That covers the command (`\sin`, `\log`…) and the bare name before a space, a letter, a digit, a brace, a bracket or a backslash. Cases refused with no letters offered: `\sin x = 1`, `\log x = 2`, `\ln x = 1`, `\cos x + 2x = 1`, `2\sin x = 1`, `\tan x = x`, `sin x = 1`, `\sin(x) = 1`, `\log(x) = 2`, `lnx = 2`. **Letters plainly meant as letters stay letters:** `s·i·n·x = 1` written with signs, and `s i n x = 1` with spaces, are READY. **The price, stated:** `cost = 5n` (c·o·s·t typed as one run) is refused. Its sentence names no letter ("…an equation with a function such as sin or log in it yet"), because the word is found before any letter is read |
+| 2. Function notation (ruled in) | A single letter applied directly to a bracket that holds one letter or one number is refused as `functionNotation`, naming it: "Write the expression that f(x) stands for in place of f(x): the solver can't read function notation." Refused: `f(x) = 11`, `h(x) = 3x`, `g(t) = 5`, `f(2) = 2x`, `f\left(x\right) = 11`. Still products: `2(x)`, `a(x+1)`, `(x)(3)`, `2a(b+1)`, `\pi(5)^{2}h` |
+| 3. Sentences | `\leqslant`, `\geqslant`, `⩽`, `⩾`, `≦` and `≧` are now refused as `inequality`. `x^{1/2}` and `x^{\frac{1}{2}}` are refused as `underRoot`: any power strictly between 0 and 1, read by evaluating a letter-free exponent. `x^{-1}` is refused as `inDenominator` (any negative power). `x^{2-1}` stays READY |
+| Tests | 20 (was 17): 3 new tests hold every case above, both ways |
+| Mutations | All 6 new rules red when removed: the function word, function notation, a negative power, a fractional power, `\leqslant`-type commands, and the slanted signs |
+| lint | exit 0, no finding in the slice's files (one unneeded `\[` escape in the function-word class was removed in the last code commit; same pattern) |
+| ledger | exit 0, 1 hunk, (b) |
+| test:platform | on `94065981` (this head minus the escape fix and its re-box): exit 0, **21,583 tests, 21,580 pass, 0 fail, 3 skipped**. On this head: `solverSupportSetupCheck` and `switchLedger`, 34/34 |
+| build / first load | `vite build` exit 0; byte-exact against `e281c2f33`: all three pages identical, 0 files differ (on `94065981`; the escape fix is in a file nothing imports) |
+
 ## SLICE 1 RE-CUT FOR THE AUDIT DELTA: SOLVER-SUPPORT-1-RESOLVER (2026-12-20 19:33 UTC)
 
 Audit: TAKE WITH ONE CHANGE, on sha256 `be61998c…448c`. Made as new commits on `46fbe2d7593349fb25c738456c87df147a9e851b` (no rebase).
@@ -211,6 +229,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 20:15 UTC: slice 2 re-cut for the audit delta (row above). Slice 3a built: builder golden and emulator suite green, full gates running (the row follows). Waiting for the ruling on 3b (the caller in gradingFunctions.js).
 - 2026-12-20 19:33 UTC: slice 1 re-cut for the audit delta (row above), suite green. Slice 2 re-cut with the warning in its notes only. Waiting: the audit of 1 (delta), 2 and 0, and your go on the slice 3 plan.
 - 2026-12-20 18:53 UTC: slice 0 (SOLVER-SUPPORT-0-DISTRICT-SWITCH) ready for audit, and the slice 3 plan (fields and proof) sent before code; rows above. Slice 1's audit delta is built, and its full suite is re-running alone (the first re-run ran beside slice 0's suite and hit my 50-minute limit with 0 failures).
 - 2026-12-20 17:46 UTC: slice 2 (SOLVER-SUPPORT-2-SETUP-CHECK) ready for audit, row above. Waiting for the audit of 1 and 2.

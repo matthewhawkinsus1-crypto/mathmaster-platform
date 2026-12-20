@@ -1,7 +1,7 @@
 From 052171a55c7ccc24c66cc57fd50d7098175f262b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:32 +0000
-Subject: [PATCH 1/4] Solver as a support, slice 2: the set-up check (pure,
+Subject: [PATCH 1/8] Solver as a support, slice 2: the set-up check (pure,
  imported by nothing)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -470,7 +470,7 @@ index 00000000..3c87d019
 From cc2bbb254baf236c58349f56bde6f5e9d2e9a689 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:39 +0000
-Subject: [PATCH 2/4] Solver as a support, slice 2: ledger box and notes
+Subject: [PATCH 2/8] Solver as a support, slice 2: ledger box and notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -509,7 +509,7 @@ index 00000000..35940bf5
 From a6cc098d7336ed91f731c708b3af96ebb8c36aaf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:46 +0000
-Subject: [PATCH 3/4] Solver as a support, slice 2: its own ledger notes file,
+Subject: [PATCH 3/8] Solver as a support, slice 2: its own ledger notes file,
  so slice 1's does not collide
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -529,7 +529,7 @@ rename to docs/plans/switch-ledger/notes/solver-support-slice2.md
 From f83ef4853535c36b8c293db4472be280fa290e88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:47:53 +0000
-Subject: [PATCH 4/4] Solver as a support, slice 2: the audit's Test Cycle
+Subject: [PATCH 4/8] Solver as a support, slice 2: the audit's Test Cycle
  warning in the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -549,6 +549,265 @@ index a30c8217..569d3461 100644
 +## The audit's warning, carried into every slice (lanes lead, 2026-12-20)
 +
 +A Test Cycle has no input of its own in the resolver: it is refused only through its secure runtime mode and its role (and the activity policy the calculator is asked with). So every caller must pass those honestly, and the wiring slice (the panel and button) must have a test that a Test Cycle and a secure exam get no solver, end to end.
+-- 
+2.43.0
+
+
+From 0ad7e3f8a730cb27346d0f98fe358a3229f04cbb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 19:35:10 +0000
+Subject: [PATCH 5/8] Solver as a support, slice 2 (audit): functions without
+ brackets and function notation refused by name; three more sentences
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../algebra/solverSupport/setupCheck.js       | 52 +++++++++++++++----
+ .../platform/solverSupportSetupCheck.test.mjs | 40 +++++++++++++-
+ 2 files changed, 80 insertions(+), 12 deletions(-)
+
+diff --git a/src/platform/algebra/solverSupport/setupCheck.js b/src/platform/algebra/solverSupport/setupCheck.js
+index 0476d375..3bd4d9df 100644
+--- a/src/platform/algebra/solverSupport/setupCheck.js
++++ b/src/platform/algebra/solverSupport/setupCheck.js
+@@ -50,6 +50,7 @@ export const SETUP_REASONS = Object.freeze({
+   UNDER_ROOT: 'underRoot',
+   IN_EXPONENT: 'inExponent',
+   IN_FUNCTION: 'inFunction',
++  FUNCTION_NOTATION: 'functionNotation',
+   IN_DENOMINATOR: 'inDenominator',
+   TIMES_ITSELF: 'timesItself',
+   NOT_LINEAR: 'notLinear',
+@@ -76,7 +77,10 @@ export const setupMessage = (reason, v = '', sides = []) => {
+     case R.HIGHER_POWER: return `The solver can't undo a power of ${v}, such as a cube.`;
+     case R.UNDER_ROOT: return `The solver can't solve when ${v} is under a root.`;
+     case R.IN_EXPONENT: return `The solver can't solve when ${v} is in an exponent.`;
+-    case R.IN_FUNCTION: return `The solver can't solve when ${v} is inside a function such as sin, log or an absolute value.`;
++    case R.IN_FUNCTION: return v
++      ? `The solver can't solve when ${v} is inside a function such as sin, log or an absolute value.`
++      : "The solver can't solve an equation with a function such as sin or log in it yet.";
++    case R.FUNCTION_NOTATION: return `Write the expression that ${v} stands for in place of ${v}: the solver can't read function notation.`;
+     case R.IN_DENOMINATOR: return `The solver can't solve when ${v} is in a denominator yet.`;
+     case R.TIMES_ITSELF: return `The solver can't solve when ${v} is multiplied by itself.`;
+     case R.NOT_LINEAR: return `The solver can't solve this equation for ${v} yet.`;
+@@ -96,11 +100,26 @@ const result = (status, reason, extra = {}) => Object.freeze({
+ });
+ 
+ // `\le`, `\geq`, `<`, `≥` and their like: an inequality, refused by name.
+-const INEQUALITY = /\\(?:le|ge|leq|geq|lt|gt|neq|ne)(?![A-Za-z])|[<>≤≥≠]/;
++const INEQUALITY = /\\(?:le|ge|leq|geq|lt|gt|neq|ne|leqslant|geqslant|nless|ngtr)(?![A-Za-z])|[<>≤≥≠⩽⩾≦≧]/;
+ // Bars, `\lvert`, `\left|`: an absolute value, refused by name.
+ const ABSOLUTE = /\||\\[lr]vert|\\mid/;
+ // A function name MathLive writes as a command (`\sin`, `\log`): read as the name.
+ const COMMAND_FUNCTIONS = /\\(sin|cos|tan|sec|csc|cot|log|ln|exp)(?![A-Za-z])/g;
++/*
++ * A function written as a function, with or without brackets: the command
++ * (`\sin x`, `\log(x)`, MathLive's way) or the bare name standing before a
++ * space, a letter, a digit, a brace or a bracket (`sin x`, `ln2`). Read
++ * BEFORE the letters are split, so `\sin x` is never s·i·n·x. A product
++ * written with signs (`s·i·n·x`) is letters, not a function.
++ */
++const FUNCTION_WORD = /(?:\\|(?<![A-Za-z]))(?:sin|cos|tan|sec|csc|cot|log|ln|exp)(?=[\sA-Za-z0-9{(\[\\]|$)/;
++/*
++ * Function notation: one letter applied directly to a bracket that holds only
++ * one letter or one number (`f(x)`, `g(2)`). Refused by name: read as a
++ * product it would open the board on f times x. `2(x)`, `a(x + 1)` and
++ * `(x)(3)` stay products.
++ */
++const FUNCTION_NOTATION = /(?<![A-Za-z0-9_.\\)])([A-Za-z])\s*\(\s*([A-Za-z]|\d+(?:\.\d+)?)\s*\)/;
+ 
+ /*
+  * The student's own letters, each a single letter: in written algebra `bh`
+@@ -121,15 +140,15 @@ const asSingleLetters = (text) => String(text)
+ const symbolNames = (node) => node.filter((child, path) => child.isSymbolNode && path !== 'fn').map((child) => child.name);
+ const isConstantName = (name) => CONSTANTS.has(name);
+ 
++// A subtree with no letter in it, as a number (`2`, `-1`, `1/2`); null otherwise.
+ const numericConstant = (node) => {
+-  let current = node;
+-  while (current?.type === 'ParenthesisNode') current = current.content;
+-  if (current?.type === 'ConstantNode') return Number(current.value);
+-  if (current?.type === 'OperatorNode' && current.fn === 'unaryMinus') {
+-    const inner = numericConstant(current.args[0]);
+-    return inner === null ? null : -inner;
++  if (!node || node.filter((child) => child.isSymbolNode).length) return null;
++  try {
++    const value = Number(node.compile().evaluate());
++    return Number.isFinite(value) ? value : null;
++  } catch {
++    return null;
+   }
+-  return null;
+ };
+ 
+ const contains = (node, v) => node.filter((child) => child.isSymbolNode && child.name === v).length > 0;
+@@ -154,7 +173,8 @@ const structuralReason = (node, v) => {
+       const power = numericConstant(exponent);
+       if (power === 2) return R.SQUARED;
+       if (power !== null && Number.isInteger(power) && power >= 3) return R.HIGHER_POWER;
+-      if (power === 0.5) return R.UNDER_ROOT;
++      if (power !== null && power < 0) return R.IN_DENOMINATOR;
++      if (power !== null && power > 0 && power < 1) return R.UNDER_ROOT;
+       // Any other power (1, 2 − 1, a letter, 1.5): the base is looked at, and
+       // the linear test below decides.
+       return structuralReason(base, v);
+@@ -208,6 +228,8 @@ export const checkSolverSetup = (typed, chosenLetter = null) => {
+   if (!raw) return result(SETUP_STATUS.UNREADABLE, R.EMPTY);
+   if (INEQUALITY.test(raw)) return result(SETUP_STATUS.REFUSED, R.INEQUALITY);
+   if (ABSOLUTE.test(raw)) return result(SETUP_STATUS.REFUSED, R.ABSOLUTE_VALUE);
++  // Found before any letter is read, so the sentence names no letter.
++  if (FUNCTION_WORD.test(raw)) return result(SETUP_STATUS.REFUSED, R.IN_FUNCTION);
+ 
+   const pieces = raw.split('=');
+   if (pieces.length !== 2) {
+@@ -237,6 +259,16 @@ export const checkSolverSetup = (typed, chosenLetter = null) => {
+   });
+   const unparsed = SIDES.filter((side, index) => !trees[index]);
+   if (unparsed.length) return unreadableSides(unparsed);
++  for (const piece of pieces) {
++    let converted = '';
++    try {
++      converted = latexToExpression(piece);
++    } catch {
++      converted = '';
++    }
++    const notation = converted.match(FUNCTION_NOTATION);
++    if (notation) return result(SETUP_STATUS.REFUSED, R.FUNCTION_NOTATION, { letter: `${notation[1]}(${notation[2]})` });
++  }
+   const [leftText, rightText] = texts;
+   const [left, right] = trees;
+ 
+diff --git a/tests/platform/solverSupportSetupCheck.test.mjs b/tests/platform/solverSupportSetupCheck.test.mjs
+index 3c87d019..7b640212 100644
+--- a/tests/platform/solverSupportSetupCheck.test.mjs
++++ b/tests/platform/solverSupportSetupCheck.test.mjs
+@@ -92,8 +92,6 @@ test('refused before the board opens, each with its own reason (never a dead end
+     ['\\sqrt{x}=4', 'x', R.UNDER_ROOT],
+     ['x^{0.5}=4', 'x', R.UNDER_ROOT],
+     ['2^{x}=8', 'x', R.IN_EXPONENT],
+-    ['\\sin(x)=1', 'x', R.IN_FUNCTION],
+-    ['\\log(x)=2', 'x', R.IN_FUNCTION],
+     ['12/h=4', 'h', R.IN_DENOMINATOR],
+     ['\\frac{12}{h}=4', 'h', R.IN_DENOMINATOR],
+     ['x\\cdot x=9', 'x', R.TIMES_ITSELF],
+@@ -107,6 +105,44 @@ test('refused before the board opens, each with its own reason (never a dead end
+   }
+ });
+ 
++test('a function, with or without brackets, is refused by name and never read as a product of letters (audit)', () => {
++  for (const [typed, letter] of [
++    ['\\sin x=1', null], ['\\log x=2', 'x'], ['\\ln x=1', null], ['\\cos x+2x=1', 'x'], ['2\\sin x=1', 'x'],
++    ['\\tan x=x', 'x'], ['sin x=1', null], ['\\sin(x)=1', 'x'], ['\\log(x)=2', 'x'], ['lnx=2', 'x'],
++  ]) {
++    const got = expectStatus(typed, letter, S.REFUSED, R.IN_FUNCTION);
++    assert.equal(got.equation, null, typed);
++    assert.deepEqual([...got.letters], [], `${typed}: no letters like s, i, n are offered`);
++  }
++  // Letters the student plainly meant as letters stay letters.
++  assert.equal(check('s\\cdot i\\cdot n\\cdot x=1', 'x').status, S.READY);
++  assert.equal(check('s i n x=1', 'x').status, S.READY);
++  // The price of reading a bare name before a letter as a function: `cost` (c·o·s·t) is refused, with the general sentence.
++  assert.equal(check('cost=5n', 'n').reason, R.IN_FUNCTION);
++  assert.doesNotMatch(check('cost=5n', 'n').message, /\bn\b/);
++});
++
++test('function notation, a letter applied to a lone letter or number, is refused by name; products in brackets stay products (audit)', () => {
++  for (const [typed, letter, named] of [
++    ['f(x)=11', 'x', 'f(x)'], ['h(x)=3x', 'x', 'h(x)'], ['g(t)=5', null, 'g(t)'], ['f(2)=2x', 'x', 'f(2)'], ['f\\left(x\\right)=11', 'x', 'f(x)'],
++  ]) {
++    const got = expectStatus(typed, letter, S.REFUSED, R.FUNCTION_NOTATION);
++    assert.ok(got.message.includes(named), typed);
++    assert.equal(got.equation, null, typed);
++  }
++  for (const typed of ['2(x)=6', 'a(x+1)=6', '(x)(3)=6', '2a(b+1)=10', '\\pi(5)^{2}h=150\\pi']) {
++    assert.equal(check(typed, typed.includes('b') ? 'b' : typed.includes('h') ? 'h' : 'x').status, S.READY, typed);
++  }
++});
++
++test('the right sentence for three more spellings (audit): slanted inequality signs, a half power, a negative power', () => {
++  for (const typed of ['x\\leqslant 3', 'x\\geqslant 3', 'x⩽3', 'x⩾3', 'x≦3', 'x≧3']) expectStatus(typed, 'x', S.REFUSED, R.INEQUALITY);
++  expectStatus('x^{1/2}=4', 'x', S.REFUSED, R.UNDER_ROOT);
++  expectStatus('x^{\\frac{1}{2}}=4', 'x', S.REFUSED, R.UNDER_ROOT);
++  expectStatus('x^{-1}=2', 'x', S.REFUSED, R.IN_DENOMINATOR);
++  expectStatus('x^{2-1}=4', 'x', S.READY, R.READY);
++});
++
+ test('the squared letter is refused only for the letter that is squared', () => {
+   expectStatus('V=\\pi r^{2}h', 'h', S.READY, R.READY);
+   expectStatus('A=s^{2}+3t', 't', S.READY, R.READY);
+-- 
+2.43.0
+
+
+From 94065981455ee8331f935b93534df319a508bfc4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 19:35:11 +0000
+Subject: [PATCH 6/8] Solver as a support, slice 2 (audit): re-box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../src/platform/algebra/solverSupport/setupCheck.js.json       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+index 35940bf5..337776e7 100644
+--- a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
++++ b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d589b0335a8fc812","at":"+1,267 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
++{"key":"df5ddbf63a808421","at":"+1,299 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
+ ]
+-- 
+2.43.0
+
+
+From b0d92b02a2ae7b8a0f1e0229a577899e09cca338 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:15:17 +0000
+Subject: [PATCH 7/8] Solver as a support, slice 2: drop an unneeded escape
+ (lint), same pattern
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ src/platform/algebra/solverSupport/setupCheck.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/platform/algebra/solverSupport/setupCheck.js b/src/platform/algebra/solverSupport/setupCheck.js
+index 3bd4d9df..1b678cbc 100644
+--- a/src/platform/algebra/solverSupport/setupCheck.js
++++ b/src/platform/algebra/solverSupport/setupCheck.js
+@@ -112,7 +112,7 @@ const COMMAND_FUNCTIONS = /\\(sin|cos|tan|sec|csc|cot|log|ln|exp)(?![A-Za-z])/g;
+  * BEFORE the letters are split, so `\sin x` is never s·i·n·x. A product
+  * written with signs (`s·i·n·x`) is letters, not a function.
+  */
+-const FUNCTION_WORD = /(?:\\|(?<![A-Za-z]))(?:sin|cos|tan|sec|csc|cot|log|ln|exp)(?=[\sA-Za-z0-9{(\[\\]|$)/;
++const FUNCTION_WORD = /(?:\\|(?<![A-Za-z]))(?:sin|cos|tan|sec|csc|cot|log|ln|exp)(?=[\sA-Za-z0-9{([\\]|$)/;
+ /*
+  * Function notation: one letter applied directly to a bracket that holds only
+  * one letter or one number (`f(x)`, `g(2)`). Refused by name: read as a
+-- 
+2.43.0
+
+
+From 531447a921264fd08bf725e75381e793b44a9217 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:15:26 +0000
+Subject: [PATCH 8/8] Solver as a support, slice 2: re-box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../src/platform/algebra/solverSupport/setupCheck.js.json       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+index 337776e7..a2291c97 100644
+--- a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
++++ b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"df5ddbf63a808421","at":"+1,299 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
++{"key":"efa08073ca33d3f8","at":"+1,299 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
+ ]
 -- 
 2.43.0
 
