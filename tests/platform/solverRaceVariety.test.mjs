@@ -137,6 +137,8 @@ test('part 3: no right side gives the answer away; each is one number in lowest 
       // Foundation: a whole number, no giveaway and no new fraction step (the integrator's ruling of 20 Dec).
       const value = lowest(right);
       if (!value || value.denominator !== 1) problems.push(`${question.equation}: the Foundation right side is not a whole number`);
+      // Never ±1 either: x/7 = 1 prints the answer on the left (the integrator's ruling of 20 Dec).
+      if (value && Math.abs(value.numerator) === 1) problems.push(`${question.equation}: the right side is ±1, x is the divisor`);
       if (Number(left.match(/^x\/(\d+)$/)[1]) * (value?.numerator ?? NaN) !== Number(question.expectedFinalRelation.split('=')[1])) problems.push(`${question.equation}: does not solve to ${question.expectedFinalRelation}`);
     }
     if (question.challengeFamily === 'linearEquation' && key === 'fraction') {
