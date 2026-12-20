@@ -4,7 +4,7 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
-## 12:40 UTC on 2026-12-20: first entries
+## 12:34 UTC on 2026-12-20: first entries
 
 Integrator's page read at `b101b1dcc` (its 12:15 and 12:28 sections). `main` is `e281c2f33`.
 
@@ -70,7 +70,7 @@ The fix: `claude/lane-relation-special-solutions` at `ee7c1247f`, `slice-patches
 
 Lane sessions and branches: audit `session_01L3q7PT9tVw96eUKX8vMXfd` (`claude/lane-integrator-audit`, not yet pushed; verdicts were by message until 12:15 UTC); goal setting `session_01L3q7PNWPALV1sYnTgD3gWU` (`claude/lane-goal-setting-build`); answer-checker survey `session_01L3q7PQnqR4hmJ3yyHDLQYC` (`claude/lane-answer-checker-survey`); housekeeping `session_01L3q7PNUDBsjkeJGu4L2qcp` (`claude/lane-integrator-housekeeping`); relation special solutions `session_01L3q7PPpoTtau3YSHSQ8yLY`; Solver Race `session_01L3q7PQ1PByMsmKfqDBkAop`; solver design `session_01L3q7PPVe2zC7HoRq8wGCJU`; solver as a support `session_01L3q7PRTjz8iYnwYJzSFWut`; deleted student `session_01L3q7PQLLiF2aWFqpuJZnZm`.
 
-- **12:15 UTC, all lanes:** every delivery, verdict and question goes into the lane's status file on its own branch, in full, as well as to me by message. Repeated at 12:40 with this board named.
+- **12:15 UTC, all lanes:** every delivery, verdict and question goes into the lane's status file on its own branch, in full, as well as to me by message. Repeated at 12:36 with this board named.
 - **Goal setting:** S1b may set `GOAL_WRITES_UNLOCKED` true. `combineStudentAccounts` lists the goal collections only when `studentGoals` is on for the caller's district; `resetPreproductionTestData` lists them always. At a merge the retired account's running goals are settled "switched" and its typed words deleted inside the merge transaction; nothing is re-keyed; undo leaves the words deleted. Hold after S1b; S2 does not start.
 - **Solver Race B1:** Foundation divide draws the divisor and the quotient (`x = d·k`, d in 2 to 9, k in ±2 to ±9), so the right side is never ±1; |x| up to 81 accepted.
 - **Answer-checker recut:** the Path number-box branch comes out (expression branch only); Pre-Flight's key-in-form check goes back by a teacher-side dynamic import; no "cannot be marked right" suffix on the loading sentence in a secure test; `isCorrect` not reported true while loading; the README names both changed tests; the lesson key test uses real draws.
