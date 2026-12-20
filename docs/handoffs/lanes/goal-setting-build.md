@@ -11,6 +11,19 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-20 17:10 UTC: GOALS-0 is open as pull request #858
+
+- **GOALS-0 is OPEN as pull request #858**: branch `claude/pr-goal-setting-foundation` into `main`, tree `ced929180c6c` on
+  `main` `e281c2f33`. The integrator opened it on the owner's yes to Q70. This lane checked its state with the GitHub
+  API: open, not merged.
+- The pull request is the integrator's to look after. This lane never pushes to that branch; a fix for it comes from
+  here as a ready row.
+- It is not approved to merge, and there is no merge before the release.
+- S1, S1b and S1c are ready rows stacked behind it, and the integrator is rebuilding them.
+- **Expect overlap:** the solver-as-a-support lane will cut a district switch in the same `district*` files, on top of
+  GOALS-0's tree.
+- Holding: S2 does not start.
+
 ## 2026-12-20 14:07 UTC: S1c audit TAKE; the lanes lead's last S1c change was already in recut 2, and re-checked as ruled
 
 - **Verdict:** S1c audit TAKE, read on the first cut (`e8653783`). The lanes lead ruled in one last change: the new test
