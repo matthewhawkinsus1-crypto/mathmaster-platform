@@ -7,6 +7,17 @@
  * - Up to and including the year's last day, nothing is reduced.
  * - The day after, each of that year's records keeps its first attempt only;
  *   a later year's record and an already-reduced one are left alone.
+ *
+ * ITS OWN RECORDS ONLY. `npm run test:challenge-finish` runs every file in
+ * tests/integration at once on one emulator, and the reduction reaches every
+ * record of a year in the collection: another file's record of this school
+ * year (studentAnswerHistoryCapture.test.mjs writes them) was counted here, and
+ * cut to its first attempt under that file. Every record this file writes
+ * carries a district no other file uses, and each reduction it runs walks that
+ * district only (`walkDistrict`, the scoped job walk's own filter), so every
+ * count stays exact and no other file's record is touched. The scheduled job
+ * (the first test) runs as shipped, unscoped: before 2027-05-22 it reads
+ * nothing, so it touches nothing.
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,13 +30,16 @@ const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.j
 const history = await import('../../functions/shared/studentAnswerHistory.mjs');
 
 const HISTORY = db.collection('studentAnswerHistory');
+// A district no other file writes: this file's records, and its reductions' walk.
+const DISTRICT = 'answer-history-reduction-test';
+const own = { walkDistrict: DISTRICT };
 const IDS = ['ahreduce-ended', 'ahreduce-later', 'ahreduce-done'];
 const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
   let next = history.newHistoryRecord({ kind: 'assignment', studentId, assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear });
   for (let n = 1; n <= attempts; n += 1) {
     next = history.appendHistoryAttempt(next, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, response: { value: String(n) } }));
   }
-  return { ...next, reducedAt };
+  return { ...next, reducedAt, district: DISTRICT };
 };
 const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
 
@@ -53,10 +67,10 @@ test('the scheduled job, run on the real clock, reduces only a year that has end
 
 test('with a clock: nothing before the year has ended; the day after, that year keeps its first attempt only', async () => {
   const before = await snapshot();
-  assert.deepEqual(await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-21T23:59:00Z') }), { reduced: 0, years: [] });
+  assert.deepEqual(await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2027-05-21T23:59:00Z') }), { reduced: 0, years: [] });
   assert.deepEqual(await snapshot(), before);
 
-  const reduced = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-22T09:23:00Z') });
+  const reduced = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2027-05-22T09:23:00Z') });
   assert.equal(reduced.reduced, 1);
   const after = await snapshot();
   assert.deepEqual(after['ahreduce-ended'].attempts.map((entry) => entry.attemptNumber), [1]);
@@ -64,7 +78,7 @@ test('with a clock: nothing before the year has ended; the day after, that year 
   assert.ok(after['ahreduce-ended'].reducedAt);
   assert.deepEqual(after['ahreduce-later'], before['ahreduce-later'], 'a year that has not ended');
   assert.deepEqual(after['ahreduce-done'], before['ahreduce-done'], 'already reduced');
-  assert.equal((await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-23T09:23:00Z') })).reduced, 0, 'a second night changes nothing');
+  assert.equal((await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2027-05-23T09:23:00Z') })).reduced, 0, 'a second night changes nothing');
 });
 
 test('a record made after the last known year end: left whole while no year covers it, then dated and reduced once its year is added and has ended', async () => {
@@ -73,14 +87,14 @@ test('a record made after the last known year end: left whole while no year cove
   for (const [n, at] of [[1, '2027-06-10T15:00:00Z'], [2, '2027-09-01T15:00:00Z']]) {
     late = history.appendHistoryAttempt(late, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, occurredAt: at, response: { value: String(n) } }));
   }
-  await HISTORY.doc(id).set(late);
+  await HISTORY.doc(id).set({ ...late, district: DISTRICT });
   try {
-    const kept = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
+    const kept = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2030-01-10T09:23:00Z') });
     assert.equal(kept.unknown, 1);
     assert.equal((await HISTORY.doc(id).get()).data().attempts.length, 2);
     const restore = history.standInSchoolYearEndsForTest({ '2026-27': '2027-05-21', '2027-28': '2028-05-26' });
     try {
-      const reduced = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
+      const reduced = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2030-01-10T09:23:00Z') });
       assert.ok(reduced.reduced >= 1);
       const after = (await HISTORY.doc(id).get()).data();
       assert.equal(after.schoolYear, '2027-28');
@@ -97,14 +111,14 @@ test('more than one page of records with no school year: a record behind a full 
   const at = (when) => {
     let next = history.newHistoryRecord({ kind: 'assignment', studentId: 'ahpage', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear: null, now: new Date(when) });
     for (const n of [1, 2]) next = history.appendHistoryAttempt(next, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, occurredAt: when, response: { value: String(n) } }));
-    return next;
+    return { ...next, district: DISTRICT };
   };
   // Ordered by id: two that no year covers (2031), then one whose year (2027-28) has ended.
   const docs = { 'ahpage-0': at('2031-02-01T15:00:00Z'), 'ahpage-1': at('2031-02-02T15:00:00Z'), 'ahpage-2': at('2027-06-10T15:00:00Z') };
   await Promise.all(Object.entries(docs).map(([id, data]) => HISTORY.doc(id).set(data)));
   const restore = history.standInSchoolYearEndsForTest({ '2026-27': '2027-05-21', '2027-28': '2028-05-26' });
   try {
-    const result = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z'), pageSize: 2, maxRounds: 3 });
+    const result = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2030-01-10T09:23:00Z'), pageSize: 2, maxRounds: 3 });
     assert.equal(result.unknown, 2);
     const third = (await HISTORY.doc('ahpage-2').get()).data();
     assert.equal(third.schoolYear, '2027-28', 'the record on the second page was reached');
