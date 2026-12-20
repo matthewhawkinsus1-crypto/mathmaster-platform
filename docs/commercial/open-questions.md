@@ -6,12 +6,14 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 08:00 UTC on 2026-12-20. Builder board read at `83448e61b`.
+Last refreshed: 08:15 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q63 | Integrator (Solver Race, found while fixing variety; measured by the audit) | **Live Challenge already leaves the difficulty level a teacher chose, today, in some races.** When a level runs out of different equations, the race quietly takes rounds from a neighbouring level instead of repeating one. Share of rounds from outside the chosen level in a 10-round race: literal equations 60 to 90% at every level; absolute-value equations and inequalities at Challenge 90 to 95%; mixed Challenge 30%; every other type and level 0%. You answered "no borrowing" (Q47) for the new variety rule, and it does not borrow; this older behaviour is separate and is not changed. | **Leave it as it is for now, and fix the cause: give those thin levels more equations** (numeric literal equations, which you already accepted, and more structures at Challenge), as the next Solver Race slice. Stopping it today would bring back the exact repeats you complained about. | The next Solver Race slice. |
+| Q64 | Integrator (Solver Race variety, my ruling, yours to overturn) | **Removing the giveaway `x/6 = 9/6` at Foundation.** The fix first wrote it as `x/6 = 3/2`, which adds a fraction step that Foundation did not have. I ruled: at Foundation the right side is a whole number (`x/6 = 3`), so there is no giveaway and no new step; at Advanced the fraction in lowest terms stays, where a real step is fair. | **Keep my ruling** unless you want Foundation students multiplying by fractions. | Nothing; it is being built this way. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
