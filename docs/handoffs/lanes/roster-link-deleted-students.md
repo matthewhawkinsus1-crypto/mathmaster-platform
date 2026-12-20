@@ -155,33 +155,101 @@ Four mutations, each red:
 The platform harness supplies `studentDeletionMark`, and KG14 counts the plain read and the
 transaction read separately (mutation-checked: an extra plain read turns it red).
 
-### The other direction: what the deletion can leave behind (described, not built)
+### Row 3: `slice-patches/SIGNIN-AFTER-MARK.patch` (on top of row 2)
 
-**Question:** can a link that commits just before the deletion's own sweeps leave something behind?
-**Answer:** with both patches, it can leave exactly one thing, the student's Google account in Auth.
-Test 16 pins it as today's behaviour.
+| Base | Lane commit | Tree (base + all three) | sha256 | Size |
+| --- | --- | --- | --- | --- |
+| row 2's tree | `1d192c3` (the patched files are identical) | `b4a678404625d83092c332d17ae12d5d49ddfca9` | `bcbb36e22e2f61a337b63af82ea3806100b7c69868e34c69520de2b28d57fb84` | 4 files, +113 −21 |
 
-**What is swept, and why.**
-- Stored links, aliases, directory entries and the row are each read *at their own stage*, after the
-  mark:
-  - stored links by a query at `perStudentQueries`;
-  - aliases and directory entries at `identityRecords`;
-  - the row at `rosterRow`.
-- The mark serializes against the linking transactions. So any link those transactions commit lands
-  before the mark, and those later reads sweep it.
+**Function changed:** `permanentlyDeleteStudent`, at its `signInAccounts` stage
+(`functions/accountsFunctions.js`). No new function.
+- **The change:** after the mark, the stage reads `studentDirectory where studentId == id` and the
+  row's `linkedEmail` again. It adds those uids and emails to the first snapshot's.
+- **The audit's condition 1:** every account found this way gets the same revoke-then-delete as the
+  others. It is the same loop, and test 16 checks that the revoke comes before the delete.
+- **For an administrator:** nothing changes, unless a student's first Google sign-in lands while
+  that student is being deleted. Then that Google account is deleted too, instead of surviving.
+- **For a teacher or a student:** nothing changes.
 
-**What is missed, and why.**
-- The `signInAccounts` stage deletes Auth users from the directory snapshot and the row's
-  `linkedEmail` that `findStudentForDeletion` read at the very start, *before* the mark.
-- A first Google sign-in that commits between that read and the mark keeps its Auth user. That user
-  carries the claim `{role: "student", studentId: <deleted id>}`.
-- That account can no longer reach a record: the sign-in screen finds no row. But the rules let a
-  student create their own row (`ownsStudent`), so a hand-built client holding that token could
-  create `grades/{deleted id}`.
+**What the window allows today, without this patch.**
+- The Auth account keeps the claim `{role: "student", studentId: <deleted id>}`.
+- Under the deployed `firestore.rules` (main `0d98233`):
+  - `ownsStudent` (`:143-147`) is true for that token.
+  - The roster row's create rule (`:1006-1014`, the student's branch at `:1007`) lets it create
+    `grades/{deletedId}`.
+  - That row then opens the writes gated by `studentRowExists` (`:161-163`): `engagementMinutes`
+    (`:1106`, `:1107`), `attemptSignals` (`:1125`), `scratchpads` (`:1148`), and also presence
+    (`:1423`) and `pathHistory` (`:1924`).
+- **The district draft does not close it.** `firestore.rules.district-draft` `:1141-1149` keeps the
+  same student branch (`:1142`). It adds only `recordInCallerDistrict()` (`:144-151`), which a token
+  in the right district passes. `rosterCreateNamesOnlyItsCreator` (`:674`) applies to the teacher
+  branch only.
+- **The ordinary app writes nothing with such a token.**
+  - Sign-in calls `resolveSignedInRole`. For a student claim whose row is missing, it refuses with
+    `failed-precondition` `STUDENT_NOT_ON_ROSTER_MESSAGE` (`functions/accountsFunctions.js:342-344`)
+    and writes nothing.
+  - The app's own read (`src/App.jsx:2305-2307`) throws "Your student record is not available" before
+    any write.
+  - Presence and the subcollections need the row (`studentRowExists`).
+  - So only a hand-built client holding the token could create the row.
 
-**The re-check (not built).** At the `signInAccounts` stage, which runs after the mark, re-read
-`studentDirectory where studentId == id` and the row's `linkedEmail`, and add those uids and emails
-to the ones taken from the first snapshot. Nothing else in the deletion needs it.
+**The audit's condition 2: a claim issued after the stage.** `linkGoogleAccount` calls `assignClaims`
+after its commit. Test 17 runs the whole deletion between that commit and `assignClaims`.
+`setCustomUserClaims` then meets a deleted user, the sign-in fails, and at the end no Auth account
+holds the deleted id.
+
+**Tests.**
+- Tests 16 and 17 are red at row 2 and green here.
+- Mutations:
+  - without the revoke: test 16 is red;
+  - without both re-reads: tests 16 and 17 are red;
+  - without either re-read alone: green. The directory's uids and the row's `linkedEmail` each find
+    the account, and a comment in the code says so.
+- The deletion suites pass whole: student-deletion 46 and student-purge 29. The 31 platform test
+  files that read the deletion pass (313 tests).
+
+**Gates at `1d192c3` (all three patches). Everything passed.**
+- Lint, `build`, `build:firebase`, and the first-load budget.
+- The four shards, two at a time: 5319, 5435, 5467 and 5338.
+- Emulator suites, one at a time:
+  - `test:roster-link-deleted-student:emulator` 17;
+  - `test:student-deletion:emulator` 46;
+  - `test:student-purge:emulator` 29;
+  - `test:record-district:emulator` 13;
+  - `test:callable-isolation:emulator` 5;
+  - `test:callable-boundaries:emulator` 80;
+  - **`test:two-district-rehearsal:emulator` 28**;
+  - `test:classroom-push-drain:emulator` 6;
+  - `test:classroom-regrade-report:emulator` 7;
+  - `test:challenge-finish` 664.
+- `npm run ledger:switches`: 17 hunks, all (d).
+- **Not run:** the break rehearsal (not on main), `test:rules` (no rules change), and the browser
+  workflows.
+
+### For the owner: `src/ClassroomSync.jsx` and `linkStudentToClassroom` (a question; nothing removed)
+
+**Finding.**
+- `src/ClassroomSync.jsx` is imported by nothing in `src/`. `grep -rn "ClassroomSync'" src` finds no
+  import; the only references are two tests that read its source as text.
+- It is the only client caller of the callable `linkStudentToClassroom` (`src/classroomApi.js:42`
+  exports it; `src/ClassroomSync.jsx:158` calls it). So no screen of today's app can reach the
+  callable.
+- The callable is still deployed, and row 2 fixes it anyway.
+
+**Question for the owner.** May `linkStudentToClassroom` and `src/ClassroomSync.jsx` be retired, if
+production shows no calls?
+
+**The check an operator would run.** It is read-only and needs the production project's id; I did
+not run it. Firebase functions v2 run as Cloud Run services, named after the function in lower case:
+
+```
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="linkstudenttoclassroom" AND httpRequest.requestMethod="POST"' --project=<production project id> --freshness=30d --limit=20 --format='value(timestamp,httpRequest.status)'
+```
+
+- No lines means no calls in the request logs it holds. The `_Default` log bucket keeps 30 days
+  unless the project sets more.
+- For a longer window, Cloud Monitoring keeps request counts for six weeks: Metrics Explorer, metric
+  `run.googleapis.com/request_count`, filtered to `service_name = linkstudenttoclassroom`.
 
 ### Gates (the cut on `0d98233`)
 
@@ -255,7 +323,7 @@ serialized against the link.
 
 **Tests.**
 - **Red → green:** routes 4a, 4b and 4c are red at `fb879ab` (4a: stub `{"classroomCourseIds":[]}`;
-  4b: stub with the Google id, name and email) and green with the fix. 4d is new with the fix.
+  4b: stub with the Google id, name and email) and green with the fix. [Corrected later: 4d is red on main too; it was written after this run.]
 - **Mutations, each run and seen red, then restored:**
   - the old-owner check removed: 4c red;
   - the target check put back to `.exists`: 4d red;
@@ -315,5 +383,6 @@ that carries a deleted id into this function is a `classroomRosterLinks` doc, an
 
 ## Status
 
-- Both patches are re-cut on `0d98233`, with the audit's five changes, their rows and the gates
-  above. Nothing is merged; no pull request.
+- Three patches, cut on `0d98233` in order: ROSTER-LINK-EXISTS, LINK-GOOGLE-DELETED and
+  SIGNIN-AFTER-MARK. Their rows and gates are above, with one question for the owner (retiring
+  `linkStudentToClassroom`). Nothing is merged; no pull request.
