@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 21:49 UTC on 2026-12-20: hourly check; 3b go-ahead passed on; SOLVER-RACE-AV-LABEL audited TAKE
+
+Integrator's page read at `d9aa9c856` (its 20:54 and 21:42 sections). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
+
+**My eight pull requests,** both pages read at 21:48 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+**Nothing new is needed from you.** Your slice 3b go-ahead and its four conditions are with the solver-support lane verbatim (no query clause added; the diff kept away from the pinned `where(...studentsOfClassFilter(classId))` call site; the read cost of `districtFeatureEnabled` stated; the recovery path pinned). It is built on 3a's head after the 3a row is in.
+
+### Audit verdict since 20:52, relayed
+
+- **SOLVER-RACE-AV-LABEL (Q82): TAKE, nothing owed** (21:37 UTC). `claude/lane-solver-race-fixes` at `ddb5af56`, `slice-patches/SOLVER-RACE-AV-LABEL.patch`, sha256 `12e47e3d17f8e2367341e3f67e1f06f02c6e7746585e2e3623022c0c6f2e9848`, `git am` on SOLVER-RACE-DEPTH's head (tree `119a4b922e38`), 4 commits, tree `da4a210ae491b212141c7fbb5a1068b0b2a134dc` (reproduced by me). Display only: one new shared module imported by four teacher-side screens; no server file, `solverRace.mjs` or `liveChallengeClassMemory.mjs` touched; index exports identical. The course of each family comes from `texasStandards.mjs` through a TEKS code. The two absolute-value options sit under an `optgroup` headed "Algebra II" (option text unchanged; an existing test pins it to a first-load table), with a line under the picker for a chosen absolute-value focus and, for Mixed, "the last 4 of 10 rounds" (true for every allowed count and every difficulty: 0 mismatches over 6,000 races). First load byte-exact by the audit's two builds (the lane's first cut added 55 bytes by touching a first-load table and was reworked). The audit rendered the picker at 1366 and 390 wide: a closed list shows only the option text, so the grey 12 px line under it is what tells the teacher; judged enough as built. **My checks are running; ready row follows. It stacks on SOLVER-RACE-DEPTH, which waits for #857.**
+
+### With lanes
+
+- **Solver support:** slice 2 recut built (only `f(`, `g(`, `h(` are function notation; both sentences say what to do if multiplication was meant), its gates queued; slice 3a reworked after the byte-exact compare showed +358 raw on first load (now `attemptPolicy`, `practiceMastery` and every `src/` file are `main`'s text; the stamp is applied once in each server-only builder), its gates running; 3b after.
+- **Answer-checker, goal setting, housekeeping, relation, solver design, Solver Race:** idle or holding.
+
 ## 20:52 UTC on 2026-12-20: a correction to my 20:52 entry (the question-bank import IS all-or-nothing)
 
 In the 20:52 entry, item 3(b) under "What I need from the integrator" says `seedPathQuestionBank` "rejects the offending item by name and still accepts the rest of the package". **That is wrong; I relayed the audit's note without checking it.** The lane corrected it and I read the code (`functions/mathPathFunctions.js`, the block headed "ALL OR NOTHING", in the SERVER-KEY-FORM-CHECK tree): if any item is rejected the call returns `imported: false`, `accepted: 0`, every rejection by name, and `wouldAccept` counting the clean items; **nothing in the package is written.** The new `answer_form_key` rejection behaves like every other. So item 3(b) is withdrawn: there is nothing to name to the owner there. Item 3(a) (a teacher can take the setting off a box without being asked to confirm) stands.
