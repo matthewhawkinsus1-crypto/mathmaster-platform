@@ -24,9 +24,9 @@ const TEACHER_B = 'teacher.b@example.test';
 const ROOT = 'root.admin@example.test';
 
 const RECORDS = Object.freeze({
-  studentGoals: { id: 'goal-1', data: { studentId: 'S_A', classId: 'class-a', standard: '8.5I', status: 'active', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
-  studentGoalCheckIns: { id: 'goal-1__2027-01-11', data: { goalId: 'goal-1', studentId: 'S_A', classId: 'class-a', weekKey: '2027-01-11', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
-  studentGoalWords: { id: 'goal-1', data: { goalId: 'goal-1', studentId: 'S_A', classId: 'class-a', text: 'I want to stop guessing b.', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
+  'studentGoals': { id: 'goal-1', data: { studentId: 'S_A', classId: 'class-a', standard: '8.5I', status: 'active', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
+  'studentGoalCheckIns': { id: 'goal-1__2027-01-11', data: { goalId: 'goal-1', studentId: 'S_A', classId: 'class-a', weekKey: '2027-01-11', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
+  'studentGoalWords': { id: 'goal-1', data: { goalId: 'goal-1', studentId: 'S_A', classId: 'class-a', text: 'I want to stop guessing b.', authorizedTeacherEmails: [TEACHER_A], district: HERE } },
 });
 
 const PEOPLE = Object.freeze({
