@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **163 collections** in all: **149 belong to a district** and **14 belong to the platform**.
+- **167 collections** in all: **153 belong to a district** and **14 belong to the platform**.
 - **106 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 103; student work or activity in 32; grades, scores or points in 52; messages or free-text notes in 17.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
@@ -18,12 +18,16 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (149)
+## A district's collections (153)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
 | `activePathLocks` | A lock that marks one student as having an open My Math Path practice session for one skill and one week slot or retention check, pointing at that session. Record id: hash of student id + target skill + framework + week slot. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `adminAuditLog` | One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details. Record id: random id. | name, ID | admin/teacher uid and email; target is often a student id; details may include student names | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `aiLessonImports` | One teacher's lesson import, made with Create from my lesson: the uploaded PDF's record, its status, the course and kind chosen, a short note, and where the file is kept; later the draft. Kept 30 days, then the file and the record are deleted. Record id: generated import id. | none | teacher uid; the teacher's note (up to 500 characters); the file itself is in Cloud Storage under lessonImports/{district}/{import id}/. A teacher may upload a file with student information in it; the screen says not to. | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `aiUsageBudgets` | One district's monthly AI budget, in millionths of a dollar. Written by an operator; absent means the fixed default. Record id: district id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `aiUsageLedger` | One line per AI request: the district, the part (the import), the model tier, tokens in and out, the cost, the outcome and the teacher's account id. No request text and no email. Record id: generated id (made when the spend is reserved). | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `aiUsageMonths` | What one district has reserved and spent on AI in one month, kept by the spend helper so many requests at once cannot pass the budget. Record id: district id + month. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `askTeacherQuestions` | One question a student typed to their teacher about one question of an assignment, plus the teacher answer and any follow-up. Record id: derived from student id + assignment id + question index. | ID, messages | teacher email; assignment title | Old questions are deleted automatically by a scheduled job (expireAskTeacherQuestions). |
 | `assignmentAiAudit` | A log line for one AI assignment-authoring call by a teacher: outcome, model, token usage and prompt size. Record id: random id. | none | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `assignmentAiUsage` | A per-teacher counter of AI authoring calls made today, used to rate-limit the feature. Record id: teacher Firebase uid. | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
@@ -172,7 +176,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `weeklyPathClassroomSyncs` | The record of one week's My Math Path points published to Google Classroom for a class, per student. Record id: sync id (class + week). | ID, grades | Google coursework id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `weeklyPathGoalSnapshots` | One student's frozen My Math Path goal for one week. Record id: studentId__weekKey. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 
-The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `serverGrading` is the platform's and is in no district's export or deletion.
+The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `aiKillSwitch`, `serverGrading` is the platform's and is in no district's export or deletion.
 
 ## The platform's collections (14)
 

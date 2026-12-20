@@ -621,6 +621,8 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
 const NOT_WIRED = Object.freeze({
   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
+  'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',
+  'functions/lib/lessonImportStore.js': 'Takes the stamp as an argument, as aiSpend.js does: its one create is `ref.create(stamp(ref, record))` with the record naming its district. Its discard writes a tombstone for a record that already has one, and its purge deletes.',
   'functions/shared/pathBankRelease.mjs': 'Writes only the platform\'s shared question bank and its releases.',
   'functions/shared/sharedSettingsDocs.mjs': 'Writes only the value its caller hands it, stamped by the caller (lib/disciplineFormBatch.js, lib/familyMessageOutbox.js, lib/teamsNoticeOutbox.js, each WIRED); the module is import-free. Proven by running: tests/integration/districtSettingsRead/stampedCallers.test.mjs.',
 });

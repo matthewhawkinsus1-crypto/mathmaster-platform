@@ -28,6 +28,7 @@
 
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from './districtProfileData.mjs';
 import { DISTRICT_FEATURES, DISTRICT_FEATURE_IDS } from './districtFeatures.mjs';
+import { SERVER_ONLY_FEATURES, SERVER_ONLY_FEATURE_IDS } from './districtServerFeatures.mjs';
 
 export const DISTRICT_PROFILE_VERSION = 1;
 
@@ -116,7 +117,8 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
     // (decision log 2026-12-09, D5). Its shape: disciplineFormProblems.
     disciplineForm: null,
   }),
-  features: Object.freeze(Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, false]))),
+  // Every switch off. A stored record that names none of the server-only ones reads them as off and stays valid.
+  features: Object.freeze(Object.fromEntries([...DISTRICT_FEATURE_IDS, ...SERVER_ONLY_FEATURE_IDS].map((id) => [id, false]))),
 });
 
 export class DistrictProfileError extends Error {
@@ -289,7 +291,10 @@ export const districtProfileProblems = (profile) => {
   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
 
-  Object.keys(features).filter((key) => !DISTRICT_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
+  Object.keys(features).filter((key) => !DISTRICT_FEATURES[key] && !SERVER_ONLY_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
+  SERVER_ONLY_FEATURE_IDS.forEach((id) => {
+    if (typeof features[id] !== 'boolean') say(`features.${id} must be true or false.`);
+  });
   DISTRICT_FEATURE_IDS.forEach((id) => {
     if (typeof features[id] !== 'boolean') { say(`features.${id} must be true or false.`); return; }
     const slot = DISTRICT_FEATURES[id].requires;
@@ -357,7 +362,7 @@ export const districtConnectorId = (slot, profile = resolveDistrictProfile()) =>
  * quietly stay.
  */
 export const districtFeatureOn = (feature, profile = resolveDistrictProfile()) => {
-  if (!DISTRICT_FEATURES[feature]) throw new DistrictProfileError(`Unknown feature switch "${feature}".`);
+  if (!DISTRICT_FEATURES[feature] && !SERVER_ONLY_FEATURES[feature]) throw new DistrictProfileError(`Unknown feature switch "${feature}".`);
   return profile.features[feature] === true;
 };
 

@@ -2685,6 +2685,13 @@ service cloud.firestore {
     // Messages to families, queued for the MathMaster extension to send
     // through the teacher's SchoolStatus (lib/familyMessageOutbox.js).
     match /familyMessages/{messageId} { allow read, write: if false; }
+    // Create from my lesson (functions/lessonImportFunctions.js, lib/aiSpend.js): a teacher's lesson imports and
+    // what AI costs each district. Only the backend reads or writes them: a teacher's own import is read through
+    // the functions, never from the browser.
+    match /aiLessonImports/{importId} { allow read, write: if false; }
+    match /aiUsageBudgets/{districtId} { allow read, write: if false; }
+    match /aiUsageMonths/{monthId} { allow read, write: if false; }
+    match /aiUsageLedger/{lineId} { allow read, write: if false; }
     // "Message a family": the name a teacher signs with and their tutoring
     // times (lib/familyOutreach.js). Only the backend reads or writes them.
     match /familyOutreachSettings/{teacherEmail} { allow read, write: if false; }

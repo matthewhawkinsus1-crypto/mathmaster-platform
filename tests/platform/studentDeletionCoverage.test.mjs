@@ -22,6 +22,10 @@ const SEED = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tests/integration/s
 /** District collections that hold nothing about one student, each with why (read from its writer). */
 export const HOLDS_NO_ONE_STUDENT = Object.freeze({
   "assignmentAiAudit": "teacher authoring audit; teacher ids only",
+  "aiLessonImports": "a teacher's lesson import: the teacher's account id, course, kind and note; no student record (a teacher is told not to upload a file with student information, and the file is deleted in 30 days)",
+  "aiUsageBudgets": "a district's monthly AI budget",
+  "aiUsageLedger": "one line per AI request: district, part, tokens, cost and the teacher's account id; no student and no text",
+  "aiUsageMonths": "what a district reserved and spent on AI in a month; counts only",
   "assignmentAiUsage": "a teacher's rate-limit counters",
   "assignmentAuthoringDrafts": "a teacher's draft assignment",
   "assignmentCcmrHydrationAudit": "a teacher's audit; counts only",

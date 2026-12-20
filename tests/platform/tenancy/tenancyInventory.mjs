@@ -55,6 +55,10 @@ export const TENANCY_SCOPES = Object.freeze({
 export const TENANCY_COLLECTIONS = Object.freeze({
   // district (143)
   activePathLocks: 'district',
+  aiLessonImports: 'district',
+  aiUsageBudgets: 'district',
+  aiUsageLedger: 'district',
+  aiUsageMonths: 'district',
   adminAuditLog: 'district',
   askTeacherQuestions: 'district',
   assignmentAiAudit: 'district',
@@ -256,7 +260,7 @@ export const UNDECIDED_COLLECTION_QUESTIONS = Object.freeze({
 export const DISTRICT_SETTINGS_DOCS = Object.freeze([
   'assignmentFolders', 'classPacing', 'classSchedule', 'courseProfiles', 'gradingPeriods', 'skillOverrides', 'weeklyPathGoals',
 ]);
-export const PLATFORM_SETTINGS_DOCS = Object.freeze(['serverGrading']);
+export const PLATFORM_SETTINGS_DOCS = Object.freeze(['aiKillSwitch', 'serverGrading']);
 
 /**
  * Every deployed Cloud Function of the main codebase (`functions/`), by whose
@@ -300,7 +304,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     commitAssignmentContentUpgrade commitFullAssignmentRepair commitRecoveryContentUpgrade
     commitTeacherQuestionRepair configureLiveChallengeExperience confirmGradeTransferUploaded
     createAssignmentContentVersion createChallengeDryRun createLiveChallenge createSecureExamSession
-    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun
+    createStudentAccount deleteExpiredStudentSpotlightFrames diagnosePathSkill discardChallengeDryRun discardLessonImport
     drainClassroomPushQueue ensureClassroomTopics ensureLiveChallengeFinalStandings
     expediteCheckpointsOnSectionClose expireAskTeacherQuestions expireStaleStudentPresence
     familyMessageOutbox familyOutreach finalizeAbandonedSecureExams finalizeSecureExam
@@ -330,7 +334,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     previewRecoveryContentUpgrade previewSystemsRush previewTeacherQuestionRepair
     previewTestCycleSecureItems proctorExamAction promoteQuestionToPathBank publishAssignmentToClassroom
     publishAssignmentToClassrooms publishClassroomMaterial publishLiveChallengeStandings
-    publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades
+    publishTeamsSyncTargets publishTeamsSyncTargetsOnSchedule publishWeeklyPathGrades purgeExpiredLessonImports
     queueClassroomGradeCheckpoints queueClassroomSectionGradeCheckpoints queueFamilyMessages
     queueReleasedAssessmentGrades queueTeamsNotices reconcileAssignmentActivityProjection
     reconcileClassroomSectionGrades recordClosedPractice recordDisciplineIncident recordPrincipalReportSent
@@ -351,7 +355,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
     setTeamsSyncRemoval setTeamsSyncRoute setTeamsSyncSections setTeamsSyncSelection
     setTestCycleReducedItems setWeeklyPathClassroomSync shadowAssignmentKeys
-    stampCreatedAskTeacherQuestion startLiveChallenge
+    stampCreatedAskTeacherQuestion startLessonImport startLiveChallenge
     startMyMathPathSession startSecureExamSession storeLessonNotesPdf submitDisciplineFormsNow
     submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse

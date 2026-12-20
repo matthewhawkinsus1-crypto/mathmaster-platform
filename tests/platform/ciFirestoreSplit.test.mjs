@@ -59,6 +59,13 @@ const BEFORE = [
   ['test:callable-isolation:emulator', 15],
 ];
 
+// Suites added to these jobs after the split, each with its timeout-minutes. The split's own check stays: the 32 above are all
+// still here, once each; these are the ones that came after it.
+const ADDED_AFTER_THE_SPLIT = [
+  ['test:lesson-import:emulator', 10],
+];
+const EVERY_SUITE = [...BEFORE, ...ADDED_AFTER_THE_SPLIT];
+
 const FIRESTORE_JOBS = [
   'firestore-certifications-rules',
   'firestore-certifications-isolation',
@@ -71,21 +78,21 @@ const npmStepsOf = (job) => stepsOf(job)
   .map((step) => ({ step, script: (step.match(/^ {6}(?:- )? {0,2}run: npm run ([\w:.-]+)\s*$/m) || [])[1] }))
   .filter(({ script }) => script);
 
-test('the four jobs run the old job\'s 32 suites, every one exactly once, and nothing else', () => {
+test('the four jobs run the old job\'s 32 suites, and the ones added since, every one exactly once, and nothing else', () => {
   assert.equal(BEFORE.length, 32);
   assert.ok(!('firestore-certifications' in suite), 'the one long job is gone');
   for (const job of FIRESTORE_JOBS) assert.ok(suite[job], `${SUITE}.yml has a job ${job}`);
   const ran = FIRESTORE_JOBS.flatMap((job) => npmStepsOf(suite[job]).map(({ script }) => script));
-  assert.deepEqual([...ran].sort(), BEFORE.map(([script]) => script).sort(), 'every suite of the old job, once each, and no other');
+  assert.deepEqual([...ran].sort(), EVERY_SUITE.map(([script]) => script).sort(), 'every suite of the old job and every one added since, once each, and no other');
   // Nor run a second time by any other job of the suite.
   const elsewhere = Object.entries(suite).filter(([job]) => !FIRESTORE_JOBS.includes(job))
     .flatMap(([job, text]) => npmStepsOf(text).map(({ script }) => `${job}: ${script}`))
-    .filter((entry) => BEFORE.some(([script]) => entry.endsWith(`: ${script}`)));
+    .filter((entry) => EVERY_SUITE.some(([script]) => entry.endsWith(`: ${script}`)));
   assert.deepEqual(elsewhere, []);
 });
 
 test('each suite keeps its limit; each step after a job\'s first runs after a failure; each starts and stops its own emulator', () => {
-  const limits = Object.fromEntries(BEFORE);
+  const limits = Object.fromEntries(EVERY_SUITE);
   for (const job of FIRESTORE_JOBS) {
     const steps = npmStepsOf(suite[job]);
     assert.ok(steps.length >= 1, job);

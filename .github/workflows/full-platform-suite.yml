@@ -294,6 +294,17 @@ jobs:
         timeout-minutes: 10
         run: npm run test:district-records:emulator
 
+      # Create from my lesson, first slice (functions/lessonImportFunctions.js,
+      # lib/lessonImportStore.js, lib/aiSpend.js) against Firestore: the AI
+      # budget under concurrency (reserve, then settle: many requests that each
+      # fit cannot together pass it), and one district never reading,
+      # discarding or purging another's import. Storage is stood in for; no
+      # model is called.
+      - name: Certify lesson imports and the AI budget against Firestore
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:lesson-import:emulator
+
   # About 7.5 minutes: Graph the Line 1.7, student deletion 1.8, grade boundaries 1.4, eleven more 2.6 (main's run of 2026-12-19).
   firestore-certifications-classes:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-classes,') }}
