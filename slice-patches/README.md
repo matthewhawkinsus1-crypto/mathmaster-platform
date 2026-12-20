@@ -8,9 +8,9 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | --- | --- | --- | --- | --- |
 | `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **third cut**, on `main` after #848; open as pull request #852 (head `b7edad65c`, this tree) | `48dc73cc1` (main) | `4eb095344` | `5a958a5ae` | `06f41fd368110d7fcdc00c93ed969a0d121dedf5e4342b673bc5a98552a2cf3e` |
 | `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged; merged as #849 (`main` `e281c2f33`) | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
-| `FORM-RULES.patch` (Q51, Q52), **recut**: nothing added to the first load | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
+| `FORM-RULES.patch` (Q51, Q52) alone, as of the 08:08 rulings; **without the audit's items (b) to (f), which are only in the pair below** | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
 | `PATH-SHAPE-GUARD.patch` (Q53), with the audit's change: the expression box only | #852's head `b7edad65c`; built on `4eb095344`, the same tree | `f146307ca` | `1f2cd38f8` | `c5a97b9dbfd8cd85f24ed1e2dde668b50f69e3803f8f475210f650a85693bd5c` |
-| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `e0724794f` | `d90f1f27e` | `f1fbbe6aefc19534dcd0dcb2853fca70565e6545dc4518a48ac821939cfcb5d6` |
+| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `c871abdc0` | `289dd267d` | `7777c93106d59398b36654e6d5d99a90ab9b15df12f1439c722b2249599acbee` |
 
 ## FORM-RULES.patch, PATH-SHAPE-GUARD.patch and the pair (the owner's Q51 to Q53)
 
@@ -121,12 +121,15 @@ The owner accepted Q51, Q52 and Q53 on 2026-12-20. The integrator gave a written
 - The A2.7A (3 → 4) and Grade 6 (1 → 2) bumps pass the check against `b7edad65c`.
 
 **Tests.**
-- `tests/platform/answerFormRules.test.mjs` (11 tests; 12 in the pair; i-first spellings and both sentences added) and `tests/platform/answerFormLoading.test.mjs` (3 tests: every screen before the rule is in, a failed load, and the wiring). `responseInspectorReasons.test.mjs` gains 2 cases.
+- New: `tests/platform/answerFormRules.test.mjs` (11 tests; 12 in the pair; i-first spellings and both sentences) and `tests/platform/answerFormLoading.test.mjs` (4 tests: every screen before the rule is in, nothing reported right while loading, a failed load, Pre-Flight before and after the rule is in, and the wiring).
 - Every insertion point is mutation-checked:
   - 10 mutations of the rule module and `mathPath.js`;
   - 23 of the loader, the marking step and their wiring;
   - all red.
-- **One existing test changed (d).** In `tests/platform/typedEntryScreens.test.mjs`, two Live Challenge source assertions name the new calls and are just as strict. Before:
+- **Three existing test files change** (the audit's item e; an earlier row said one).
+  - `responseInspectorReasons.test.mjs`: two cases are added to the list in "each box setting that refuses an equal answer is the rule named…" (`answerForm: 'fraction'` with `0.04`, and `'complexStandardForm'` with `5+1-9i`). No existing case changes.
+  - `familyVersionBumpCheck.test.mjs`: one test is added (ruling 5). No existing test changes.
+  - `typedEntryScreens.test.mjs`: two Live Challenge source assertions name the new calls and are just as strict. Before:
   - `liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field) })), responses)`;
   - for each box, `` `<TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('${kind}', value)}` `` with kind `math` and `text`.
 
@@ -134,7 +137,7 @@ The owner accepted Q51, Q52 and Q53 on 2026-12-20. The integrator gave a written
   - `liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field), answerForm: field.answerForm })), responses)`;
   - the math box `liveChallengeEntryProblem('math', value, field)`, and the text box `liveChallengeEntryProblem('text', value)` unchanged.
 
-  No other existing test was changed. `followThroughParts.test.mjs` and `multiAnswerKeystrokeWork.test.mjs` pin the lesson screen's grading call and its count of question copies, and the patch keeps both exactly.
+  No other existing test file was changed. `followThroughParts.test.mjs` and `multiAnswerKeystrokeWork.test.mjs` pin the lesson screen's grading call and its count of question copies, and the patch keeps both exactly.
 
 **The grading-parity audit (c).** `scripts/lib/gradingParityAudit/audit.mjs` has two changes.
 
@@ -240,8 +243,8 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
 
 ### FORM-AND-PATH-SHAPE-GUARD.patch (Q51 to Q53 together), the one to take
 
-64 files: 1,342 lines added, 129 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 19 commits `0e30307ac`..`e0724794f`:
-- FORM-RULES's 13 commits, picked;
+66 files: 1,480 lines added, 131 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 24 commits `0e30307ac`..`c871abdc0`. It replaces `e0724794f` (sha256 `f1fbbe6a…`), which lacked the audit's items (b) to (f).
+- FORM-RULES's 18 commits, picked;
 - PATH-SHAPE-GUARD's three code commits, picked (its ledger commits are replaced by the recuts);
 - one test of the two together;
 - two ledger recuts.
@@ -256,17 +259,36 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
   - FORM-RULES's records are kept;
   - the check passes.
 - **The survey and the probe** give the same results as FORM-RULES alone: the same 12 verdict changes row for row, and the same 847 probe rows with 0 problems.
-- **First load.** Against `b7edad65c`, built the same way:
-  - gzip with names normalised is the same on every page (135,690; 703,041; 814,391);
-  - raw bytes are the same except `graphing`'s −1 (the same import reorder): 432,256, 2,183,523 and 2,532,179.
-- **Gates on `e0724794f`.** All green:
+- **The audit's items on the combined cut at `c3db58b24`, all in** (commit names are the pair's):
+  - **(a)** The Path number branch is removed: `ff00d57f6`. Test `pathShapeGuard.test.mjs` "a Path number box is not held for an equals sign…".
+  - **(b)** Pre-Flight reads keys against the form again: `5073300e2` and `01e53ae1b`.
+    - It loads the rule teacher-side by the same dynamic import (`gradingContract.js` `loadPreflightAnswerForms`).
+    - Once it is in, `{ answer: '0.5', answerForm: 'fraction' }` is an error again, and so is an accepted answer not in the form.
+    - The Pre-Flight screen loads it when it opens. When it comes in, it builds the reviewed assignment again, and with it the model; the model's own memo, pinned by `newAssignmentRulesPreflight.test.mjs`, is unchanged.
+    - Before the rule is in, nothing is said of the keys. A "not read yet" warning broke `algebra1Dol5Review.test.mjs`, which requires no warning on those imports. A top-level `await` in the screen made the bundler split the first load (13 more files, +2,051 raw bytes for a student). Neither is used.
+    - Tests: `answerFormRules.test.mjs` "Pre-Flight, with the form rule loaded teacher-side…", and `answerFormLoading.test.mjs` "Pre-Flight reads a box's keys against its form once the rule is in…" plus the screen's wiring.
+    - Mutations, all red: the key check, the loaded flag, the cache, the screen's load, and the rebuild.
+  - **(c)** A secure Test (navigationMode) does not add "As it stands it cannot be marked right." to the loading sentence: `5073300e2`. Test `answerFormLoading.test.mjs` (the wiring); the mutation is red.
+  - **(d)** While the rule loads, `withAnswerFormsApplied` reports a part in a box that asks for a form, and the question, as not right, so `onStateChange` gives `isCorrect: false` beside `isComplete: false`. A question with no such box comes back as the same object, so the no-answerForm path is untouched: `5073300e2`.
+    - Test `answerFormLoading.test.mjs` "before the rule is in…".
+    - Four mutations, all red.
+  - **(e)** Three existing test files change (above), not one: README only.
+  - **(f)** The lesson key test reads every key on eight real preview seats (`questionFamilyInstance.mjs`), with a negative key and computed fraction keys among them, not a template filled with 7: `5073300e2`. Test `answerFormRules.test.mjs` "…: the lessons".
+- **First load.** Against `b7edad65c`, built the same way, at `c871abdc0`:
+  - gzip with names normalised is the same on every page: signIn 135,690, studentHome 703,041, teacherHome 814,391. **teacherHome does not grow.**
+  - Raw bytes are the same except `graphing`'s −1 (the same import reorder).
+  - **Teacher-side, lazy:** the Pre-Flight model chunk (`assignmentV5PreflightModel`) grows by 797 raw bytes (372 gzip) over `b7edad65c`, for the two settings, the sentences and the loader. `LessonPreflightModal` grows by 150 raw (43 gzip). The rule itself stays in its own chunk, loaded on demand.
+- **The probe** at `7d53611e8`: the same 847 rows as at `e0724794f`, identical, 0 problems. The survey is unchanged: no grading changed. (`c871abdc0` changes only the Pre-Flight screen and the warning.)
+- **Gates on `c871abdc0`.** All green:
   - lint, `build` and `build:firebase` (neither writes a tracked file), and the budget, within baseline;
-  - four shards: 5,352, 5,649, 5,156 and 5,443 passed, 0 failed;
+  - four shards: 5,352, 5,650, 5,156 and 5,443 passed, 0 failed;
   - acceptance: 0 false negatives;
   - parity: identical to CHECKER-FIXES's;
   - the family-version check (base `b7edad65c`, reading `answerForm`) and the ledger pass;
   - 14/14, 80/80 and 664/664.
-- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `d90f1f27e`.
+
+  An earlier run of these gates, at `7d53611e8`, failed 2 tests: `algebra1Dol5Review.test.mjs` (the "not read yet" warning) and `newAssignmentRulesPreflight.test.mjs` (the model's pinned memo). `01e53ae1b` fixes both, and neither test is changed.
+- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `289dd267d`.
 
 
 ## CHECKER-FIXES.patch, third cut (after #848)

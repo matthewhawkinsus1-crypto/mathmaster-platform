@@ -48,12 +48,12 @@ index 000000000..de93bff42
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json
 new file mode 100644
-index 000000000..a1f476e34
+index 000000000..4adb84669
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"44e8b443f029e248","at":"+1,53 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the marking step (withAnswerForms, refusedByAnswerForm), out of answerUtils and ordinaryResponseGrading, which are on every first load. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++{"key":"a37fcb20aa3a7acb","at":"+1,53 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): the marking step (withAnswerForms, refusedByAnswerForm), out of the first-load graders; it also hands Pre-Flight the rule by the same dynamic import. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
 new file mode 100644
@@ -89,10 +89,10 @@ index 000000000..22bef8126
 +]
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-form-rules.md b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
 new file mode 100644
-index 000000000..bd1ed961e
+index 000000000..607e06892
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,72 @@
 +# FORM-RULES (the owner's Q51 and Q52): why each hunk is in its box
 +
 +Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`); its 34 box (d) records are kept as they are.
@@ -155,6 +155,16 @@ index 000000000..bd1ed961e
 +  - 0 entries held on the screen but right on a grader;
 +  - 0 disagreements between screen and server;
 +  - 0 changes to an entry not held back.
++
++## The audit's items on the combined cut at `c3db58b24` (2026-12-20)
++
++- **(b) Pre-Flight checks keys again.** `gradingContract.js` loads the rule by the same dynamic import as the screens (`loadPreflightAnswerForms`). Once it is in, a key not written in its box's form is an error again (`{ answer: '0.5', answerForm: 'fraction' }`).
++  - The Pre-Flight screen (`LessonPreflightModal.jsx`) loads the rule when it opens. When it comes in, it builds the reviewed assignment again, and with it the model; the model's own memo, pinned by `newAssignmentRulesPreflight.test.mjs`, is unchanged.
++  - Before the rule is in, Pre-Flight says nothing of the keys. A warning was tried, and it broke `algebra1Dol5Review.test.mjs`, which requires no warning on those imports. A top-level `await` in the screen was tried too: it made the bundler split the first load (13 more files, +2,051 raw bytes for a student), so it is not used.
++  - No first-load page grows, student or teacher; the Pre-Flight chunks are lazy.
++- **(c) The loading sentence carries no verdict.** In a secure Test (navigationMode), "As it stands it cannot be marked right." is not added to it.
++- **(d) Nothing is reported right while loading.** Until the rule is in, `withAnswerFormsApplied` reports a part in a box that asks for a form, and the question, as not right. A question with no such box comes back as it came, the same object.
++- **(f) Lesson keys on real seats.** The content test reads every lesson key on eight preview seats drawn by `questionFamilyInstance.mjs` (negatives and computed values), not a template filled in.
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md b/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md
 new file mode 100644
 index 000000000..14cac798b
@@ -226,14 +236,14 @@ index 000000000..3cb8095b9
 +]
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 new file mode 100644
-index 000000000..01ad8bcbd
+index 000000000..b81b35b65
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"261c234f878b5ed7","at":"+12,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules) and holds the entry until it is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-+{"key":"35cbbad3c5bf91d7","at":"+265,7","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules) and holds the entry until it is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-+{"key":"893cb41a040ab993","at":"+245,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules) and holds the entry until it is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++{"key":"358d3de15a383952","at":"+12,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): the Test Cycle runtime loads the form rule when such a box is on screen and holds the entry until it is in; a secure Test adds no verdict to the loading sentence (item c). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"893cb41a040ab993","at":"+245,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules) and holds the entry until it is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"9f80013affb9b169","at":"+265,9","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): the Test Cycle runtime loads the form rule when such a box is on screen and holds the entry until it is in; a secure Test adds no verdict to the loading sentence (item c). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
 new file mode 100644
@@ -255,15 +265,26 @@ index 000000000..1b154a431
 +{"key":"cb6823eef5bf25a3","at":"+9","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when the item has a box that asks for one, so Check waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"cc00566f3e202b6d","at":"+354,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when the item has a box that asks for one, so Check waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+new file mode 100644
+index 000000000..71dabc5f1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2cd306defa18a8fd","at":"+330,10","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight loads the form rule when it opens; when it is in, the reviewed assignment and so the Pre-Flight model are built again (item b). The model's own memo is unchanged. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"973f03ce4fbc25ac","at":"+342,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight loads the form rule when it opens; when it is in, the reviewed assignment and so the Pre-Flight model are built again (item b). The model's own memo is unchanged. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"d86f09b81007284a","at":"+11","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight loads the form rule when it opens and runs again once it is in (item b). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
 new file mode 100644
-index 000000000..66848684f
+index 000000000..dffc91719
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"8ba82fbcf776b74c","at":"+13,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-+{"key":"9440a1bfd59881ab","at":"+209,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"0a073850c108f321","at":"+219,14","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight accepts the two settings and, once the form rule is loaded teacher-side by a dynamic import, names a key not in its box's form again (item b). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"46260ac547639ade","at":"+13,16","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight accepts the two settings and, once the form rule is loaded teacher-side by a dynamic import, names a key not in its box's form again (item b). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"ef46dde2a9a7263b","at":"+216","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
@@ -285,12 +306,12 @@ index c3409c4dd..864fcd89f 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
 new file mode 100644
-index 000000000..6d712a176
+index 000000000..197a30608
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"076756a73544cef9","at":"+1,56 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the loader: the rule arrives by one dynamic import when a box that asks for a form is on screen; until then such a box holds its entry with a sentence, and a failed load is tried again. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++{"key":"d29347ad25a7597f","at":"+1,71 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): the loader: the rule arrives by one dynamic import when a box that asks for a form is on screen; until then such a box holds its entry, and no part of it, nor the question, is reported right (item d); a failed load is tried again. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json
 new file mode 100644
@@ -921,7 +942,7 @@ index bce04a2a9..2b2cfff14 100644
        ],
 diff --git a/functions/shared/answerFormGrading.mjs b/functions/shared/answerFormGrading.mjs
 new file mode 100644
-index 000000000..ab27ada65
+index 000000000..084435a75
 --- /dev/null
 +++ b/functions/shared/answerFormGrading.mjs
 @@ -0,0 +1,53 @@
@@ -954,7 +975,7 @@ index 000000000..ab27ada65
 +import { answerFormProblem } from './answerFormRules.mjs';
 +
 +// The screen's sentence, loaded with the rule (src/platform/interaction/useAnswerFormRules.js).
-+export { answerFormMessage } from './answerFormRules.mjs';
++export { ANSWER_FORM_RULES, COMPLEX_STANDARD_FORM, answerFormMessage, answerFormProblem } from './answerFormRules.mjs';
 +import { answerCandidatesForField } from './answerUtils.mjs';
 +import { withoutTrailingFullStop } from './typedEntryGuard.mjs';
 +
@@ -1643,7 +1664,7 @@ index c0bf1bd7b..4e157cca1 100644
    const submit = async () => {
      if (!complete || disabled || busy) return;
 diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
-index f317fce35..21111f1b8 100644
+index f317fce35..5c0d21f1c 100644
 --- a/src/components/question/RichQuestionRuntime.jsx
 +++ b/src/components/question/RichQuestionRuntime.jsx
 @@ -9,7 +9,8 @@ import LinearRegressionPanel from '../assessment/LinearRegressionPanel.jsx';
@@ -1652,7 +1673,7 @@ index f317fce35..21111f1b8 100644
  import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
 -import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
 +import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
-+import { answerFormHold, useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
++import { ANSWER_FORM_LOADING, answerFormHold, useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
  import { secureFieldTakesWords } from '../../platform/assessment/unfinishedAnswer.js';
  import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
  import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
@@ -1666,11 +1687,12 @@ index f317fce35..21111f1b8 100644
    const fields = useMemo(
      () => withFollowThroughLabels(authoredFields, responses, { value: followThrough.rules?.followThroughValue }),
      [authoredFields, responses, followThrough.rules],
-@@ -258,7 +262,13 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+@@ -258,8 +262,15 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
      // format holds mathematics, so there it is unfinished and its part is
      // not answered (unfinishedAnswer.js).
      const words = secureFieldTakesWords(field);
 -    const message = typed ? typedEntryNotice(responses[field.id], { words, tries: !navigationMode }) : '';
+-    return [field.id, message && navigationMode ? `${message} As it stands it cannot be marked right.` : message];
 +    // A box that asks for a form on top of the value (answerForm, public on the
 +    // field; answerFormRules.mjs) says so too: the grader refuses an entry
 +    // not in it.
@@ -1678,9 +1700,11 @@ index f317fce35..21111f1b8 100644
 +      ? (typedEntryNotice(responses[field.id], { words, tries: !navigationMode })
 +        || (words ? '' : answerFormHold(field, withoutTrailingFullStop(responses[field.id] ?? ''))))
 +      : '';
-     return [field.id, message && navigationMode ? `${message} As it stands it cannot be marked right.` : message];
++    // The loading sentence is not a verdict on the entry: nothing is appended to it.
++    return [field.id, message && navigationMode && message !== ANSWER_FORM_LOADING ? `${message} As it stands it cannot be marked right.` : message];
    }));
    const locked = busy || closed;
+   // SHOW THE STEP (SP-4b; docs/platform/SHOWING_THE_PROCESS.md section 5). A
 diff --git a/src/components/student/PathResponseFields.jsx b/src/components/student/PathResponseFields.jsx
 index 8860a73bf..a56cd7e0b 100644
 --- a/src/components/student/PathResponseFields.jsx
@@ -1725,11 +1749,45 @@ index efdb7c408..b6b59bb1a 100644
    const activityRole = questionInstance?.activityRole || 'practice';
    const activityPolicy = getEffectiveActivityPolicy(activityRole);
    // The engine runs the role's policy without replacement. My Math Path never
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 5c22084a6..7650563a4 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -8,6 +8,7 @@ import {
+ } from '../../platform/authoring/lessonPublishingIntent.js';
+ import { defaultAssignmentDateInputs } from '../../platform/assignments/assignmentDateDefaults.js';
+ import { advisoryCountsText, advisoryTotalText, buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
++import { loadPreflightAnswerForms, preflightAnswerFormsLoaded } from '../../platform/grading/gradingContract.js';
+ import { preflightClassSizeFor } from '../../platform/preflight/questionPreflightFindings.js';
+ import { findAssignmentKeyConflict } from '../../assignmentDestinations.js';
+ import { applySafeToolContractRepairs } from '../../platform/contract/questionToolContract.js';
+@@ -326,9 +327,20 @@ export const LessonPreflightModal = ({
+   // Teacher review controls edit canonical Assignment V5 directly. The exact
+   // reviewed V5 object is revalidated before it
+   // powers preview, Classroom planning, and final publishing.
++  // The form rule (answerForm, Q51/Q52), loaded when Pre-Flight opens so a
++  // box's keys are read against its form (gradingContract.js). When it comes
++  // in, the reviewed assignment is built again, and with it the model below.
++  const [answerFormsReady, setAnswerFormsReady] = useState(preflightAnswerFormsLoaded);
++  useEffect(() => {
++    if (answerFormsReady) return undefined;
++    let live = true;
++    loadPreflightAnswerForms().then(() => { if (live) setAnswerFormsReady(true); }, () => {});
++    return () => { live = false; };
++  }, [answerFormsReady]);
+   const reviewedAssignmentV5 = useMemo(
+     () => buildPreflightReviewedAssignmentV5(workingAssignmentV5, draft),
+-    [workingAssignmentV5, draft],
++    // answerFormsReady: a new reviewed assignment once the form rule is in.
++    [workingAssignmentV5, draft, answerFormsReady],
+   );
+   // The largest class this assignment will be given to: uniqueness is per
+   // class. The Question Editor counts against the same class
 diff --git a/src/platform/grading/gradingContract.js b/src/platform/grading/gradingContract.js
-index 22261992f..97124572a 100644
+index 22261992f..ab839a454 100644
 --- a/src/platform/grading/gradingContract.js
 +++ b/src/platform/grading/gradingContract.js
-@@ -10,6 +10,12 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
+@@ -10,6 +10,22 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
  import { SIMPLIFIED_POLYNOMIAL_FORM, simplifiedPolynomialProblem } from '../../../functions/shared/simplifiedPolynomialForm.mjs';
  
  const clean = (value) => String(value ?? '').trim();
@@ -1739,19 +1797,37 @@ index 22261992f..97124572a 100644
 +// same). Pre-Flight does not load the rule itself (it is on no first-load
 +// path; src/platform/interaction/useAnswerFormRules.js).
 +const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction']);
++// The form rule itself, loaded teacher-side by the same dynamic import as the
++// screens (src/platform/interaction/useAnswerFormRules.js), so it is on no
++// first-load path. Once it is in, a key not written in its box's form is an
++// error. The Pre-Flight screen has it in before it draws
++// (LessonPreflightModal.jsx); a run before it is in reads the setting only.
++let answerFormRules = null;
++export const preflightAnswerFormsLoaded = () => answerFormRules !== null;
++export const loadPreflightAnswerForms = () => (answerFormRules
++  ? Promise.resolve(answerFormRules)
++  : import('../../../functions/shared/answerFormGrading.mjs').then((module) => { answerFormRules = module; return module; }));
  const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
  const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
  
-@@ -200,9 +206,14 @@ const validateField = (field, {
+@@ -200,9 +216,22 @@ const validateField = (field, {
    // (functions/shared/simplifiedPolynomialForm.mjs); its keys must be written
    // that way themselves, or no student could match them.
    if (isPresent(field.answerForm)) {
 -    if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
 +    if (ANSWER_FORM_SETTINGS.includes(field.answerForm)) {
 +      // A complex number in standard form or a fraction (the owner's Q51 and
-+      // Q52). Its rule loads only on a screen with such a box, not with
-+      // Pre-Flight, so the keys of every such box in the bank and the lessons
-+      // are read against it by tests/platform/answerFormRules.test.mjs.
++      // Q52): the screen holds back, with no key to read on the Path, an entry
++      // not in the form, so every key must be in it.
++      const form = field.answerForm === 'complexStandardForm' ? 'a complex number in standard form, a + bi' : 'a fraction';
++      if (answerFormRules) {
++        const notInForm = [primary, ...accepted].filter(isPresent).filter((value) => answerFormRules.answerFormProblem(field, String(value), []) !== null);
++        if (notInForm.length) {
++          errors.push(
++            `${display} asks for ${form} (answerForm "${field.answerForm}"), but its key ${notInForm.map((value) => `"${clean(value)}"`).join(', ')} is not written that way.`,
++          );
++        }
++      }
 +    } else if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
        errors.push(
 -        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The only supported answerForm is "${SIMPLIFIED_POLYNOMIAL_FORM}".`,
@@ -1854,10 +1930,10 @@ index f60e83264..de9be6df4 100644
  /*
 diff --git a/src/platform/interaction/useAnswerFormRules.js b/src/platform/interaction/useAnswerFormRules.js
 new file mode 100644
-index 000000000..4104d8de1
+index 000000000..89890d382
 --- /dev/null
 +++ b/src/platform/interaction/useAnswerFormRules.js
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,71 @@
 +/*
 + * THE FORM A BOX ASKS FOR, LOADED WHEN SUCH A BOX IS ON A SCREEN (answerForm
 + * 'complexStandardForm' or 'fraction'; the owner's Q51 and Q52).
@@ -1893,8 +1969,23 @@ index 000000000..4104d8de1
 +  return loaded ? loaded.answerFormMessage(field, value, keys) : ANSWER_FORM_LOADING;
 +};
 +
-+/** A marked response with the form applied (answerFormGrading.mjs withAnswerForms); as it came until the rule is in, while its entries are held. */
-+export const withAnswerFormsApplied = (question, outcome) => (loaded ? loaded.withAnswerForms(question, outcome) : outcome);
++/**
++ * A marked response with the form applied (answerFormGrading.mjs
++ * withAnswerForms). Until the rule is in, a part in a box that asks for a form
++ * is not reported right, nor is the question (its entry is held, so nothing
++ * is sent); a question with no such box comes back as it came.
++ */
++export const withAnswerFormsApplied = (question, outcome) => {
++  if (loaded) return loaded.withAnswerForms(question, outcome);
++  const fields = Array.isArray(question?.answerFields) ? question.answerFields : [];
++  const waiting = new Set(fields.filter(asksForAnswerForm).map((field) => field.id));
++  if (!waiting.size || !Array.isArray(outcome?.parts)) return outcome;
++  return {
++    ...outcome,
++    isCorrect: false,
++    parts: outcome.parts.map((part) => (waiting.has(part?.id) ? { ...part, isCorrect: false, credit: 0 } : part)),
++  };
++};
 +
 +/** React: loads the rule when a box that asks for a form is on screen, and renders again when it is in. */
 +export const useAnswerFormRules = (fields) => {
@@ -2197,10 +2288,10 @@ index fe3b61afc..a5562ae9a 100644
                "id": "why",
 diff --git a/tests/platform/answerFormLoading.test.mjs b/tests/platform/answerFormLoading.test.mjs
 new file mode 100644
-index 000000000..ccab0c10a
+index 000000000..cdb5e76a4
 --- /dev/null
 +++ b/tests/platform/answerFormLoading.test.mjs
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,129 @@
 +/*
 + * THE FORM RULE BEFORE IT IS IN (answerForm, the owner's Q51 and Q52;
 + * src/platform/interaction/useAnswerFormRules.js).
@@ -2228,6 +2319,7 @@ index 000000000..ccab0c10a
 +import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
 +import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
 +import * as answerFormGrading from '../../functions/shared/answerFormGrading.mjs';
++import { loadPreflightAnswerForms, preflightAnswerFormsLoaded, validateQuestionGradingContracts } from '../../src/platform/grading/gradingContract.js';
 +
 +const fraction = { id: 'f', label: 'As a fraction', answer: '1/4', inputProfile: 'number', answerForm: 'fraction' };
 +const complex = { id: 'c', label: 'Simplified complex number', answer: '2i', inputProfile: 'expression', answerForm: 'complexStandardForm' };
@@ -2260,10 +2352,29 @@ index 000000000..ccab0c10a
 +  assert.equal(pathEntryProblem(plain, '0.25'), '');
 +  assert.equal(pathResponseComplete([plain], { p: '0.25' }), true);
 +  assert.equal(liveChallengeEntryProblem('math', '0.25', plain), '');
-+  // The screen's marking step passes a marked response through until the
-+  // rule is in; its entries are held, so it is not checked or sent.
-+  const marked = { isCorrect: true, parts: [{ id: 'f', isCorrect: true, credit: 1, response: '0.25' }] };
-+  assert.equal(withAnswerFormsApplied({ answerFields: [fraction] }, marked), marked);
++  // Until the rule is in, the screen's marking step reports no part in a box
++  // that asks for a form as right, nor the question (the audit's item d); a
++  // question with no such box comes back as it came.
++  const marked = { isComplete: false, isCorrect: true, parts: [{ id: 'f', isCorrect: true, credit: 1, response: '1/4' }, { id: 'p', isCorrect: true, credit: 1, response: '0.25' }] };
++  const waiting = withAnswerFormsApplied({ answerFields: [fraction, plain] }, marked);
++  assert.equal(waiting.isCorrect, false);
++  assert.deepEqual(waiting.parts.map((part) => [part.id, part.isCorrect, part.credit]), [['f', false, 0], ['p', true, 1]]);
++  assert.equal(waiting.isComplete, false);
++  const unformed = { isComplete: true, isCorrect: true, parts: [{ id: 'p', isCorrect: true, credit: 1, response: '0.25' }] };
++  assert.equal(withAnswerFormsApplied({ answerFields: [plain, polynomial] }, unformed), unformed);
++  assert.equal(withAnswerFormsApplied({}, unformed), unformed);
++});
++
++test('Pre-Flight reads a box\'s keys against its form once the rule is in, which its screen has before it draws', async () => {
++  const question = (field) => ({ type: 'multiAnswer', prompt: 'Give it.', answerFields: [{ id: 'f', label: 'Answer', ...field }] });
++  assert.equal(preflightAnswerFormsLoaded(), false);
++  // Before: the setting is accepted, and nothing is said of the keys.
++  const before = validateQuestionGradingContracts(question({ answer: '0.5', answerForm: 'fraction' }));
++  assert.deepEqual(before.errors.filter((e) => /answerForm/.test(e)), []);
++  await loadPreflightAnswerForms();
++  const after = validateQuestionGradingContracts(question({ answer: '0.5', answerForm: 'fraction' }));
++  assert.ok(after.errors.some((e) => /but its key "0\.5" is not written that way/.test(e)));
++  assert.deepEqual(validateQuestionGradingContracts(question({ answer: '1/2', answerForm: 'fraction' })).errors.filter((e) => /answerForm/.test(e)), []);
 +});
 +
 +test('the rule loads once; a failed load is tried again, and the boxes wait until it is in', async () => {
@@ -2300,13 +2411,22 @@ index 000000000..ccab0c10a
 +  // Tried again after a failed load; never marks without the rule.
 +  assert.match(hook, /setTimeout\(\(\) => \{ if \(live\) setAttempt\(\(count\) => count \+ 1\); \}, 3000\)/);
 +  assert.match(hook, /\[needed, rules, attempt\]\);/);
++  // A secure Test (navigationMode) does not add "As it stands it cannot be
++  // marked right." to the loading sentence: it is no verdict on the entry.
++  const runtime = read('components/question/RichQuestionRuntime.jsx');
++  assert.match(runtime, /message && navigationMode && message !== ANSWER_FORM_LOADING \? `\$\{message\} As it stands it cannot be marked right\.` : message/);
++  // The Pre-Flight screen loads the rule when it opens; when it is in, the
++  // reviewed assignment, and so the Pre-Flight model, is built again.
++  const preflight = read('components/teacher/LessonPreflightModal.jsx');
++  assert.match(preflight, /loadPreflightAnswerForms\(\)\.then\(\(\) => \{ if \(live\) setAnswerFormsReady\(true\); \}/);
++  assert.match(preflight, /buildPreflightReviewedAssignmentV5\(workingAssignmentV5, draft\),[\s\S]{0,200}\[workingAssignmentV5, draft, answerFormsReady\]/);
 +});
 diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
 new file mode 100644
-index 000000000..554aaa6fc
+index 000000000..28f949ea6
 --- /dev/null
 +++ b/tests/platform/answerFormRules.test.mjs
-@@ -0,0 +1,352 @@
+@@ -0,0 +1,398 @@
 +// A BOX MAY ASK FOR A FORM ON TOP OF THE VALUE (the owner, Q51 and Q52,
 +// 2026-12-20; functions/shared/answerFormRules.mjs).
 +//
@@ -2335,7 +2455,9 @@ index 000000000..554aaa6fc
 +import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
 +import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
 +import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
-+import { validateQuestionGradingContracts } from '../../src/platform/grading/gradingContract.js';
++import { loadPreflightAnswerForms, preflightAnswerFormsLoaded, validateQuestionGradingContracts } from '../../src/platform/grading/gradingContract.js';
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
 +
 +const require = createRequire(import.meta.url);
 +const mathPath = require('../../functions/lib/mathPath.js');
@@ -2526,12 +2648,14 @@ index 000000000..554aaa6fc
 +  for (const file of ['../../functions/shared/answerUtils.mjs', '../../functions/shared/ordinaryResponseGrading.mjs']) {
 +    assert.doesNotMatch(fs.readFileSync(new URL(file, import.meta.url), 'utf8'), /answerForm(Rules|Grading)/, file);
 +  }
-+  // No screen imports the rule statically: it arrives by the one dynamic
-+  // import in useAnswerFormRules.js, so it is on no first-load path.
++  // Nothing under src/ imports the rule statically: it arrives by a dynamic
++  // import, on the screens (useAnswerFormRules.js) and in Pre-Flight
++  // (gradingContract.js), so it is on no first-load path.
 +  const root = new URL('../../src/', import.meta.url);
-+  const importers = fs.readdirSync(root, { recursive: true }).map(String).filter((file) => /\.(js|jsx|mjs)$/.test(file))
-+    .filter((file) => /(from|import\()\s*'[^']*answerForm(Rules|Grading)\.mjs'/.test(fs.readFileSync(new URL(file, root), 'utf8')));
-+  assert.deepEqual(importers, ['platform/interaction/useAnswerFormRules.js']);
++  const sources = fs.readdirSync(root, { recursive: true }).map(String).filter((file) => /\.(js|jsx|mjs)$/.test(file));
++  const read = (file) => fs.readFileSync(new URL(file, root), 'utf8');
++  assert.deepEqual(sources.filter((file) => /from\s*'[^']*answerForm(Rules|Grading)\.mjs'/.test(read(file))), []);
++  assert.deepEqual(sources.filter((file) => /import\(\s*'[^']*answerForm(Rules|Grading)\.mjs'/.test(read(file))).sort(), ['platform/grading/gradingContract.js', 'platform/interaction/useAnswerFormRules.js']);
 +  assert.match(fs.readFileSync(new URL('platform/interaction/useAnswerFormRules.js', root), 'utf8'), /import\('\.\.\/\.\.\/\.\.\/functions\/shared\/answerFormGrading\.mjs'\)/);
 +  const question = {
 +    type: 'multiAnswer',
@@ -2587,8 +2711,15 @@ index 000000000..554aaa6fc
 +  assert.match(liveChallenge, /useAnswerFormRules\(authoredFields\);/);
 +});
 +
-+test('Pre-Flight: the two forms are supported settings, and another is refused naming them', () => {
++test('Pre-Flight, with the form rule loaded teacher-side: a key not in its box\'s form is named; the two forms are supported, another is refused', async () => {
 +  const question = (field) => ({ type: 'multiAnswer', prompt: 'Give it.', answerFields: [{ id: 'f', label: 'Answer', ...field }] });
++  // What it says before the rule is in: answerFormLoading.test.mjs.
++  await loadPreflightAnswerForms();
++  assert.equal(preflightAnswerFormsLoaded(), true);
++  const decimalKey = validateQuestionGradingContracts(question({ answer: '0.5', answerForm: 'fraction' }));
++  assert.ok(decimalKey.errors.some((e) => /asks for a fraction \(answerForm "fraction"\), but its key "0\.5" is not written that way/.test(e)), decimalKey.errors.join(' | '));
++  assert.ok(validateQuestionGradingContracts(question({ answer: '3+3-9i', type: 'math', answerForm: 'complexStandardForm' })).errors.some((e) => /a complex number in standard form, a \+ bi/.test(e)));
++  assert.ok(validateQuestionGradingContracts(question({ answer: '1/2', acceptedAnswers: ['0.5'], answerForm: 'fraction' })).errors.some((e) => /"0\.5"/.test(e)), 'an accepted answer too');
 +  assert.deepEqual(validateQuestionGradingContracts(question({ answer: '6+(-9)*i', type: 'math', answerForm: 'complexStandardForm' })).errors.filter((e) => /answerForm/.test(e)), []);
 +  assert.deepEqual(validateQuestionGradingContracts(question({ answer: '1/25', inputProfile: 'number', answerForm: 'fraction' })).errors.filter((e) => /answerForm/.test(e)), []);
 +  const refused = validateQuestionGradingContracts(question({ answer: '1/25', answerForm: 'decimal' })).errors.find((e) => /unsupported answerForm/.test(e));
@@ -2597,10 +2728,36 @@ index 000000000..554aaa6fc
 +});
 +
 +// Every box in the repository that carries the setting, with its keys: the
-+// Path bank's (instantiated, three draws a family) and the lessons'. Pre-Flight
-+// does not load the rule, so this is where a key not in its box's form is named.
++// Path bank's (instantiated, three draws a family) and the lessons' (eight
++// seats). Pre-Flight names such a key once the rule is in; this reads them all.
 +const keysOf = (field) => [field.answer, field.expected, ...(Array.isArray(field.accepted) ? field.accepted : []), ...(Array.isArray(field.acceptedAnswers) ? field.acceptedAnswers : [])]
 +  .filter((key) => typeof key === 'string' || typeof key === 'number').map(String);
++// Each lesson question that has such a box, as a student is given it: a
++// Question Family drawn on real preview seats (questionFamilyInstance.mjs),
++// so the keys are the computed values (negatives, reduced or not), not a
++// template.
++const LESSON_SEATS = 8;
++const lessonDraws = () => {
++  const draws = [];
++  const root = new URL('../../teacher-import-jsons/', import.meta.url);
++  for (const entry of fs.readdirSync(root, { recursive: true }).map(String).filter((name) => name.endsWith('.json'))) {
++    const { questions } = parseAssignmentBlueprintText(fs.readFileSync(new URL(entry, root), 'utf8'));
++    for (const authored of questions) {
++      if (!JSON.stringify(authored).match(/"answerForm":"(complexStandardForm|fraction)"/)) continue;
++      const seats = authored.questionFamily
++        ? Array.from({ length: LESSON_SEATS }, (_, seat) => resolveFamilyPreviewInstance(authored, { index: seat }))
++        : [{ question: authored }];
++      seats.forEach((resolved, seat) => {
++        assert.ok(resolved?.question, `${entry} ${authored.questionId} seat ${seat}: drawn`);
++        for (const field of resolved.question.answerFields || []) {
++          if (rules.answerFormRuleOf(field)) draws.push({ entry, id: `${authored.questionId}@${seat}/${field.id}`, field });
++        }
++      });
++    }
++  }
++  return draws;
++};
++
 +const lessonBoxes = () => {
 +  const found = [];
 +  const walk = (value, file) => {
@@ -2624,9 +2781,18 @@ index 000000000..554aaa6fc
 +  assert.deepEqual(counts, { complexStandardForm: 6, fraction: 11 });
 +  for (const { file, field } of boxes) {
 +    assert.ok(keysOf(field).length, `${file} ${field.id}: has a key`);
-+    // A Question Family key is a template ({{xn}}/{{xd}}): read with a number in each place.
-+    for (const key of keysOf(field)) assert.equal(rules.answerFormProblem(field, key.replace(/\{\{\w+\}\}/g, '7')), null, `${file} ${field.id}: "${key}"`);
 +  }
++  // Every key as drawn on real seats: no template is left, and each is in its box's form.
++  const draws = lessonDraws();
++  const keys = draws.flatMap(({ entry, id, field }) => keysOf(field).map((key) => ({ entry, id, field, key })));
++  assert.ok(draws.length >= 17 * 2, `${draws.length} drawn boxes`);
++  for (const { entry, id, field, key } of keys) {
++    assert.doesNotMatch(key, /\{\{|\}\}/, `${entry} ${id}: "${key}" is drawn`);
++    assert.equal(rules.answerFormProblem(field, key), null, `${entry} ${id}: "${key}"`);
++  }
++  // The draws reach the shapes a template hides: a negative key, and a fraction key as computed.
++  assert.ok(keys.some(({ key }) => /^-|\+-|\(-/.test(key)), 'a negative key is drawn');
++  assert.ok(keys.some(({ field, key }) => field.answerForm === 'fraction' && /^-?\d+\/\d+$/.test(key)), 'a fraction key is drawn');
 +});
 +
 +test('every key of every box that asks for a form is written in it: the Path bank', async () => {

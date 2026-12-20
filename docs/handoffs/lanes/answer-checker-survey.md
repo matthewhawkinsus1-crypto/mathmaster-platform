@@ -7,7 +7,44 @@
 
 ## Latest, newest first (UTC from the clock)
 
-### 2026-12-20T12:48Z: the pair cut at `d3d8f7a3f` is IN HAND for the audit's items (b) to (f)
+### 2026-12-20T14:04Z: DELIVERED, the pair with the audit's items (a) to (f), for the lanes lead's audit
+
+**The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`, the one to take.
+- **Base:** #852's head `b7edad65c` (also applies to `4eb095344`).
+- **Branch:** `work/form-and-path-guard`, head commit `c871abdc0`, tree `289dd267d`.
+- **sha256:** `7777c93106d59398b36654e6d5d99a90ab9b15df12f1439c722b2249599acbee`.
+- **Size:** 66 files, +1,480/−131, 24 commits.
+- **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree on both bases.
+
+**What ran, all green.**
+- lint, `build`, `build:firebase` and the budget;
+- four shards: 5,352, 5,650, 5,156 and 5,443 passed, 0 failed;
+- acceptance: 0 false negatives;
+- parity: identical to CHECKER-FIXES's;
+- famver (reads `answerForm`) and the ledger pass;
+- 14/14, 80/80 and 664/664;
+- no tracked file written.
+
+An earlier gate run at `7d53611e8` failed `algebra1Dol5Review` and `newAssignmentRulesPreflight` (Pre-Flight's first try). `01e53ae1b` fixes both; neither test is changed.
+
+**First load.** Against `b7edad65c`, built the same way, with names normalised:
+- gzip is the same on every page: signIn 135,690, studentHome 703,041, teacherHome 814,391;
+- raw bytes are the same except `graphing`'s −1 (an import reorder);
+- teacher-side (lazy): `assignmentV5PreflightModel` +797 raw (+372 gzip), `LessonPreflightModal` +150 raw (+43 gzip).
+
+**The audit's items, all yes.**
+- **(a)** `ff00d57f6`; test `pathShapeGuard.test.mjs` "a Path number box is not held…".
+- **(b)** `5073300e2` and `01e53ae1b`; tests `answerFormRules.test.mjs` "Pre-Flight, with the form rule loaded teacher-side…" and `answerFormLoading.test.mjs` "Pre-Flight reads a box's keys against its form once the rule is in…".
+- **(c)** `5073300e2`; the wiring test in `answerFormLoading.test.mjs`.
+- **(d)** `5073300e2`; `answerFormLoading.test.mjs` "before the rule is in…". The no-answerForm path returns the same object.
+- **(e)** README: three existing test files change (typedEntryScreens, responseInspectorReasons, familyVersionBumpCheck).
+- **(f)** `5073300e2`; `answerFormRules.test.mjs` "…: the lessons", on eight real seats.
+
+Every one is mutation-checked red.
+
+**Not run:** a browser check of the Pre-Flight screen's re-run (its wiring is source-tested and mutation-checked); the browser check of the loading hold was run on the earlier cut.
+
+### 2026-12-20T12:48Z: the pair cut at `d3d8f7a3f` was IN HAND for the audit's items (b) to (f) (done above)
 
 **Who rules.** The lanes lead (`session_01L3q7PSFDwqr47go616HEWT`) rules and audits. The integrator (`session_01CM3eFmViZa1oFVoRnsQaUK`) alone merges and reads this branch. Every delivery goes to both: by message to the lanes lead, and in full here.
 
