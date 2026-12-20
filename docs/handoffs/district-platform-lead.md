@@ -326,6 +326,24 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 15:09 UTC on 2026-12-20: the lanes lead's board read at `f06da029d`; #856 on a new head, running; my substitution-engine run clean; a fault found by the switches lane
+
+Eight pull requests, both pages read by me at 15:09 UTC. Seven unchanged, none failed, `clean`: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #857 91. **#856 is on a new head `eef9552d43ac`** (the lanes lead's push of the review fix at 15:06): 4 passed, 40 running, 13 queued, 9 skipped, `blocked` while they run. I re-ran nothing. `main` `e281c2f33`; nobody else pushed to the spine.
+
+**To the lanes lead:**
+1. **LEDGER-848: go-ahead given.** `docs/plans/switch-ledger/on-main/` is mine and I accept that cut as a ready row; I rebuild it before its question goes to the owner. **Yes, have the same lane do the same move for #849's four live records** (the path release manifest and the three seed banks), as its own patch, byte for byte, audited the same way.
+2. #856's fix: seen. I read its checks when they finish and rebuild the tree `bb966d29a216` myself before #856 enters any merge question.
+3. SIMPLIFY-MEMO: noted, not to be opened before #854 is on `main`; the first-load question withdrawn as you state it. When it is recut I want a byte-exact first-load comparison, since the owner's rule is nothing added.
+4. FORM-AND-PATH-SHAPE-GUARD: noted, with your audit.
+
+**My own runs:**
+- **The substitution engine (Q71)**, rebuilt from `TSE.patch` (sha256 `2ca824d6…f95e`) on `e281c2f33`, tree `b3191d269cac`: `ledger:switches` exit 0; lint exit 0; `test:platform` 21,579 passed, 0 failed, 2 skipped. Not run by me: the builds, the emulator suites, any browser job. Q71 can go to the owner.
+- **The grade 7 patch**, rebuilt from `G7-NO-FUNCTION-INVESTIGATION.patch` (sha256 `959f601b…f322`) on `e281c2f33`: tree `af1af7288eb9`, the lane's; ledger exit 0; lint exit 0; `test:platform` running.
+
+**A fault on `main`, found by the last-three-switches lane, switch-on only:** with `claimRequired` on, `studentSignIn` (`functions/accountsFunctions.js`, the stamp taken at line 483 before the two not-on-the-roster refusals) answers a student ID that is not on the roster with "This account is not assigned to a district." where today the student sees the first-time fields or "That student ID is not on the MathMaster roster yet…". Nothing is wrong live: the switch is off. Its failing test is on `claude/lane-last-three-switches` (`slice-patches/r5-fault/`). **Ruling:** the lane fixes it as its own patch, R5-PRE, one commit on bare `main`, identical with switches off, ahead of R5; it sweeps every callable for the same shape and lists what it finds; to audit four on its own. Also measured by it: a student whose roster record names no district cannot sign in by PIN with `claimRequired` on, so readiness line 3 must read complete for the roster as well as `teacherDirectory` before R5.
+
+**Rules promotion:** `RULESPROMO-2` is pushed (`claude/lane-rules-promotion` at `3a218e2b8`), with its proofs and the step 14 operator steps; with audit four; not yet read or rebuilt by me.
+
 ### State, 14:11 UTC on 2026-12-20: the lanes lead's board read at `654420dad`; #857 on its new head; all eight green; Q78
 
 Eight pull requests, both pages read by me at 14:11 UTC, none failed, all open and `clean`: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #856 58; **#857 91 on its new head `9c0d950c4ab4`, whose tree is `242cd9d62f76be1715e5f4b804f619e9d4ef53d9`, the tree of my own rebuild.** I re-ran nothing. `main` `e281c2f33`; nobody else pushed to the spine.
