@@ -1,0 +1,1109 @@
+From ec9502d79a92438c9f2aa6fe3593c340c6d05f31 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 02:20:00 +0000
+Subject: [PATCH 1/3] Solver Race: read the LaTeX the workspace sends before
+ folding it
+
+A correct finished board with arithmetic left on the answer side
+(x = \frac{20-5}{3}, x = \frac{20}{3}-\frac{5}{3}, x = 3\left(4\right),
+x = -\left(-5\right)) was marked wrong: the equation workspace sends its
+board as LaTeX and the server's fold read plain text only, while the
+student's screen called the board solved and correct and auto-submit
+sent it. gradeSolverRaceRelation now reads the submission with the
+platform's one LaTeX boundary (latexToExpression) before the fold, for
+every family but literal equations, which are graded as before.
+
+The relation workspace sends plain text (relationStateToText), which
+passes through unchanged; pinned. Over 13,248 generated boards of every
+round kind, 1,658 verdicts change, each wrong -> right on a right board
+the screen calls correct; the server and the screen agree on every
+board after (scripts/solver-race-grade-differential.mjs).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/solverRaceEquivalence.mjs    |  19 +-
+ scripts/solver-race-grade-differential.mjs    | 115 +++++
+ tests/platform/helpers/solverRaceBoards.mjs   | 401 ++++++++++++++++++
+ tests/platform/solverRace.test.mjs            |   6 +-
+ .../solverRaceLatexArithmeticCounts.test.mjs  | 208 +++++++++
+ 5 files changed, 746 insertions(+), 3 deletions(-)
+ create mode 100644 scripts/solver-race-grade-differential.mjs
+ create mode 100644 tests/platform/helpers/solverRaceBoards.mjs
+ create mode 100644 tests/platform/solverRaceLatexArithmeticCounts.test.mjs
+
+diff --git a/functions/shared/solverRaceEquivalence.mjs b/functions/shared/solverRaceEquivalence.mjs
+index 0f8f0a90..126bedbe 100644
+--- a/functions/shared/solverRaceEquivalence.mjs
++++ b/functions/shared/solverRaceEquivalence.mjs
+@@ -1,6 +1,7 @@
+ import { normalizeAlgebraicText, parsePolynomial, splitEquationSides } from './algebraicForm.mjs';
+ import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
+ import { sameSimpleInequality, asNumber } from './answerEquivalence.mjs';
++import { latexToExpression } from './algebra/latexToExpression.mjs';
+ 
+ const clean = (value) => String(value ?? '').trim()
+   .replace(/\s+(?:or|OR)\s+/g, ' OR ')
+@@ -372,8 +373,24 @@ const foldNumericArithmetic = (relation) => String(relation ?? '').split(/(\s+(?
+   .join('')
+   .replace(/\s+/g, ' ').trim();
+ 
++/*
++ * READ WHAT THE WORKSPACE REALLY SENDS BEFORE FOLDING IT. The equation
++ * workspace (linear equations) reports its board as LaTeX from mathjs's toTex
++ * (StepByStepAlgebraCore `equationLatex`): " x = \frac{20-5}{3}",
++ * " x = 3\left(4\right)", " x = -\left(-5\right)". The fold above reads plain
++ * text only, so those correct answers, which the student's own screen calls
++ * solved and correct (and auto-submit sends), were marked wrong. The platform's
++ * one LaTeX boundary (latexToExpression) turns them into the plain text the
++ * fold reads; text that is already plain, which is all the relation workspace
++ * ever sends (relationStateToText: ASCII relations and " OR "), passes through
++ * it unchanged. Only a reading: a wrong value is still wrong, a division by
++ * zero is still no value, and an unisolated board is still not an answer.
++ * Literal equations are not read or folded here, as before.
++ */
++const readSentRelation = (value) => latexToExpression(value);
++
+ export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actual: submitted }) => {
+-  const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(submitted);
++  const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(readSentRelation(submitted));
+   if (family === 'linearEquation') {
+     return sameNumericSet(equationSolutions(actual, variable), equationSolutions(expected, variable));
+   }
+diff --git a/scripts/solver-race-grade-differential.mjs b/scripts/solver-race-grade-differential.mjs
+new file mode 100644
+index 00000000..16698e1b
+--- /dev/null
++++ b/scripts/solver-race-grade-differential.mjs
+@@ -0,0 +1,115 @@
++#!/usr/bin/env node
++import './lib/operatorLoadGuard.mjs';
++/**
++ * SOLVER RACE GRADE, BEFORE AND AFTER A CHANGE, ON THE SAME BOARDS.
++ *
++ *   node scripts/solver-race-grade-differential.mjs [--before <git ref>] [--seeds 12] [--out report.json]
++ *
++ * Generates the Solver Race board set (tests/platform/helpers/solverRaceBoards.mjs:
++ * every structure of the catalogue from `--seeds` room seeds; right, wrong,
++ * unfinished and not-an-answer boards per round kind, each with the exact text
++ * its workspace sends and its screen verdict), and grades every board twice:
++ * with functions/shared/solverRaceEquivalence.mjs as it is at `--before`
++ * (default: main 0d9823305, the cut of slice SOLVER-RACE-LATEX) and as it is in
++ * this checkout. Only that one file is taken from the ref; every helper it
++ * imports is this checkout's, and the run says whether those helpers differ
++ * from the ref (if they do, the comparison is not of that file alone).
++ *
++ * Exit 1 when any verdict changes other than wrong -> right on a board built
++ * as right that the screen calls solved and correct, or when the server and
++ * the screen disagree after. Read only: writes only --out and one temporary
++ * module under the system temp directory.
++ */
++import { execFileSync } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++import { generateSolverRaceBoards, serverGrade } from '../tests/platform/helpers/solverRaceBoards.mjs';
++import * as after from '../functions/shared/solverRaceEquivalence.mjs';
++
++const argOf = (name, fallback = null) => {
++  const index = process.argv.indexOf(name);
++  return index >= 0 ? process.argv[index + 1] : fallback;
++};
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const FILE = 'functions/shared/solverRaceEquivalence.mjs';
++const before = argOf('--before', '0d98233056b03db7fdeea55a601d1b518bde6fb8');
++const seeds = Math.max(1, Number(argOf('--seeds', '12')) || 12);
++const out = argOf('--out', null);
++
++const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
++const beforeSource = git('show', `${before}:${FILE}`);
++const sharedDir = path.join(repoRoot, path.dirname(FILE));
++const helpers = [...beforeSource.matchAll(/from\s+'(\.[^']+)'/g)].map((match) => match[1]);
++const rewritten = beforeSource.replace(/from\s+'(\.[^']+)'/g, (_, relative) => `from '${pathToFileURL(path.join(sharedDir, relative)).href}'`);
++const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'solver-race-before-'));
++const tempFile = path.join(tempDir, 'solverRaceEquivalence.before.mjs');
++fs.writeFileSync(tempFile, rewritten);
++const beforeModule = await import(pathToFileURL(tempFile).href);
++fs.rmSync(tempDir, { recursive: true, force: true });
++
++const helperFiles = helpers.map((relative) => path.relative(repoRoot, path.join(sharedDir, relative)));
++const helpersChanged = helperFiles.filter((file) => {
++  try {
++    git('diff', '--quiet', before, '--', file);
++    return false;
++  } catch {
++    return true;
++  }
++});
++
++const verdict = (module, question, raw) => {
++  const actual = raw.finalRelation || raw.finalEquation || '';
++  const initial = question.equation ?? question.equationLatex ?? null;
++  // A boolean, as the contract makes it: the grader can return null for "no value".
++  return Boolean(module.solverRaceRelationChanged(actual, initial) && module.gradeSolverRaceRelation({
++    family: question.solverGrader,
++    expected: question.expectedFinalRelation,
++    variable: String(question.variable || question.objective?.variable || 'x'),
++    actual,
++  }));
++};
++
++const boards = generateSolverRaceBoards({ seeds, prefix: 'differential' });
++const table = new Map();
++const changes = [];
++const problems = [];
++for (const board of boards) {
++  const was = verdict(beforeModule, board.question, board.raw);
++  const now = verdict(after, board.question, board.raw);
++  const contract = serverGrade(board.question, board.raw).isCorrect === true;
++  if (contract !== now) problems.push({ problem: 'the contract and the grader disagree', board });
++  if (now !== board.screen) problems.push({ problem: 'the server and the screen disagree after', board });
++  const key = `${board.family}\t${board.cls}`;
++  const row = table.get(key) || { family: board.family, cls: board.cls, boards: 0, creditedBefore: 0, creditedAfter: 0, screenCorrect: 0, changed: 0 };
++  row.boards += 1;
++  row.creditedBefore += was ? 1 : 0;
++  row.creditedAfter += now ? 1 : 0;
++  row.screenCorrect += board.screen ? 1 : 0;
++  if (was !== now) {
++    row.changed += 1;
++    const change = { family: board.family, cls: board.cls, label: board.label, equation: board.equation, sent: board.sent, before: was, after: now, screen: board.screen };
++    changes.push(change);
++    if (!(was === false && now === true && board.cls === 'right' && board.screen === true)) {
++      problems.push({ problem: 'a verdict changed other than wrong -> right on a right, screen-correct board', board: change });
++    }
++  }
++  table.set(key, row);
++}
++
++const rows = [...table.values()].sort((a, b) => `${a.family}${a.cls}`.localeCompare(`${b.family}${b.cls}`));
++console.log(`Solver Race grade differential: ${FILE} at ${before.slice(0, 12)} -> this checkout`);
++console.log(`helpers it imports (${helperFiles.join(', ')}): ${helpersChanged.length ? `CHANGED since the ref: ${helpersChanged.join(', ')}` : 'unchanged since the ref'}`);
++console.log(`${boards.length} boards (${seeds} seeds x ${new Set(boards.map((b) => b.structure)).size} structures)\n`);
++console.table(rows);
++const byLabel = new Map();
++for (const change of changes) byLabel.set(`${change.family} / ${change.label}`, (byLabel.get(`${change.family} / ${change.label}`) || 0) + 1);
++console.log(`\n${changes.length} verdicts changed, every one wrong -> right: ${changes.every((c) => !c.before && c.after)}`);
++for (const [label, count] of [...byLabel].sort()) console.log(`  ${String(count).padStart(5)}  ${label}`);
++for (const change of changes.slice(0, 12)) console.log(`  e.g. ${change.equation}  sent ${JSON.stringify(change.sent)}`);
++console.log(`\nproblems: ${problems.length}`);
++for (const { problem, board } of problems.slice(0, 20)) console.log(`  ${problem}: ${board.family} ${board.cls} [${board.label}] ${board.equation} sent ${JSON.stringify(board.sent)}`);
++if (out) fs.writeFileSync(out, `${JSON.stringify({ before, seeds, boards: boards.length, helpersChanged, rows, changes, problems: problems.map(({ problem, board }) => ({ problem, family: board.family, cls: board.cls, label: board.label, equation: board.equation, sent: board.sent })) }, null, 2)}\n`);
++process.exitCode = problems.length || helpersChanged.length ? 1 : 0;
+diff --git a/tests/platform/helpers/solverRaceBoards.mjs b/tests/platform/helpers/solverRaceBoards.mjs
+new file mode 100644
+index 00000000..43028e28
+--- /dev/null
++++ b/tests/platform/helpers/solverRaceBoards.mjs
+@@ -0,0 +1,401 @@
++/*
++ * SOLVER RACE FINAL BOARDS, AS THE SCREEN HOLDS THEM AND AS THE WIRE CARRIES THEM.
++ *
++ * A generated set of finished-or-not boards for every Solver Race round kind,
++ * each with the exact text its workspace sends and the verdict the student's
++ * own screen gives it. Used by the grading tests (screen and server agree) and
++ * by scripts/solver-race-grade-differential.mjs (before and after a change).
++ *
++ * What each workspace really sends (pinned in solverRaceLatexBoards.test.mjs
++ * against the components themselves):
++ *
++ *   - Linear and literal equations open the EQUATION workspace
++ *     (StepByStepAlgebraCore). Its `algebra-objective` part reports
++ *     `equationLatexOrText(equation)`: LaTeX from mathjs's toTex, e.g.
++ *     " x = \frac{20-5}{3}", " x = 3\left(4\right)", " x = -\left(-5\right)".
++ *     pathToolResponses sends it as `finalEquation`.
++ *   - Linear inequalities and both absolute-value families open the RELATION
++ *     workspace (MultiRelationAlgebraCore). Its `relation-work` part reports
++ *     `relationStateToText(relationState)`: PLAIN mathjs text joined by the
++ *     ASCII relations `<`, `<=`, `>`, `>=`, `=` and " OR " (never `\gt`, `\ge`
++ *     or `\text{ or }`; those are only in relationStateToLatex, which is for
++ *     display). pathToolResponses sends it as `finalRelation`.
++ *
++ * The screen's verdict is the shared workspace grader on the question as the
++ * browser rebuilds it from the issued public payload
++ * (questionFromToolPayload(buildPublicToolPayload(question))): for the
++ * equation workspace the `algebra-objective` part, complete and correct; for
++ * the relation workspace the `relation-work` part, complete and correct (the
++ * isolated, right relation; the graph and candidate stages that follow it are
++ * not what the round grades).
++ *
++ * Every board carries the class it was built as:
++ *   right       the variable alone, the right value(s), however written
++ *   wrong       the variable alone, a wrong value, sign, direction or letter
++ *   unfinished  the variable not yet alone (2x = 8, -x = -5, the opening board)
++ *   notAnswer   a division by zero, a letter left over, an empty board
++ */
++import { getPathToolContract, buildPublicToolPayload } from '../../../functions/shared/pathToolContracts.mjs';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../../functions/shared/solverRace.mjs';
++import {
++  gradeEquationWorkspace,
++  equationWorkspaceWork,
++  gradeRelationWorkspace,
++  relationWorkspaceWork,
++} from '../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { equationLatexOrText } from '../../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
++import { relationStateToText } from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { applyBalancedOperation, getLinearForm } from '../../../functions/shared/algebra/algebraAstEngine.mjs';
++import { resolveEquationAfterKeepingMove } from '../../../functions/shared/algebra/algebraSupportLevels.mjs';
++import { questionFromToolPayload } from '../../../src/platform/path/pathToolResponses.js';
++
++export const stepAlgebraContract = getPathToolContract('stepAlgebra');
++
++export const EQUATION_FAMILIES = Object.freeze(['linearEquation', 'literalEquation']);
++export const RELATION_FAMILIES = Object.freeze(['linearInequality', 'absoluteValueEquation', 'absoluteValueInequality']);
++
++/** The question the round screen renders: rebuilt from the issued public payload. */
++export const issuedScreenQuestion = (question) => questionFromToolPayload(buildPublicToolPayload(question));
++
++/** The server's verdict on exactly what the browser sent. */
++export const serverGrade = (question, raw) => stepAlgebraContract.gradeStudentResponse(
++  stepAlgebraContract.buildPrivateGradingDefinition(question), raw,
++);
++
++const neg = (value) => (value < 0 ? `${-value}` : `-${value}`);
++
++// ---- Equation workspace ---------------------------------------------------------
++
++const equationBoard = (question, screenQuestion, cls, label, left, right) => {
++  const result = gradeEquationWorkspace(screenQuestion, equationWorkspaceWork({ equation: { left, right } }));
++  const part = result?.parts?.find((entry) => entry.id === 'algebra-objective');
++  const sent = equationLatexOrText({ left, right });
++  return {
++    family: question.challengeFamily,
++    structure: question.id,
++    equation: question.equation,
++    expected: question.expectedFinalRelation,
++    cls,
++    label,
++    board: `${left} = ${right}`,
++    raw: { finalEquation: sent },
++    sent,
++    screen: Boolean(part?.isComplete && part?.isCorrect === true),
++  };
++};
++
++/*
++ * Real engine roads on a one-variable linear equation: the boards the balance
++ * itself commits. Each move is applied by the engine (applyBalancedOperation),
++ * the student crosses out what the workspace requires crossed out, and keeps
++ * the rest as written ("Keep as written": resolveEquationAfterKeepingMove),
++ * which is exactly the long road that leaves arithmetic on the answer side.
++ */
++const engineRoads = (question) => {
++  const [left, right] = question.equation.split('=').map((side) => side.trim());
++  const variable = question.variable || 'x';
++  const opened = { left, right, variable, objective: question.objective };
++  const step = (equationState, operation, operand) => {
++    try {
++      const move = applyBalancedOperation({ equationState, operation, operand: String(operand) });
++      const kept = resolveEquationAfterKeepingMove(move, move.requiredCancellationSides || []);
++      return { left: kept.left, right: kept.right, variable, objective: question.objective };
++    } catch {
++      return null;
++    }
++  };
++  let l;
++  let r;
++  try {
++    l = getLinearForm(left, variable);
++    r = getLinearForm(right, variable);
++  } catch {
++    return [];
++  }
++  if (!l || !r) return [];
++  const a = l.coefficient - r.coefficient;
++  const c = l.constant;
++  // Whole-number moves only: a fraction's road (x/4 = 3) is multiply, which
++  // the boards below already cover with "product kept".
++  if (![a, c, r.coefficient].every(Number.isInteger) || a === 0) return [];
++  // Clear the x-term right of the equals sign first, when there is one.
++  const start = r.coefficient !== 0
++    ? step(opened, r.coefficient > 0 ? 'subtract' : 'add', `${Math.abs(r.coefficient)}*${variable}`)
++    : opened;
++  if (!start) return [];
++  // Only a board with the variable in a single term (ax + c) is walked.
++  try {
++    const startForm = getLinearForm(start.left, variable);
++    if (!startForm || startForm.coefficient !== a || startForm.constant !== c || start.left.includes('(')) return [];
++  } catch {
++    return [];
++  }
++  const roads = [];
++  const constantFirst = c === 0 ? start : step(start, c > 0 ? 'subtract' : 'add', Math.abs(c));
++  if (constantFirst) {
++    const done = a === 1 ? constantFirst : step(constantFirst, 'divide', a);
++    if (done) roads.push(['engine: the constant, then divide, kept as written', done]);
++  }
++  if (a !== 1 && c !== 0) {
++    const divided = step(start, 'divide', a);
++    // The student tidies (ax + c)/a to x + c/a with Simplify, keeping the other side as written.
++    if (divided) {
++      const tidied = { ...divided, left: `${variable} + ${c} / ${a}` };
++      const done = step(tidied, 'subtract', `${c} / ${a}`);
++      if (done) roads.push(['engine: divide first, then the constant, kept as written', done]);
++    }
++  }
++  return roads.map(([label, board]) => [label, board.left, board.right]);
++};
++
++const linearEquationBoards = (question, screenQuestion) => {
++  const v = Number(String(question.expectedFinalRelation).split('=')[1]);
++  const x = question.variable || 'x';
++  const boards = [];
++  const add = (cls, label, left, right) => boards.push(equationBoard(question, screenQuestion, cls, label, left, right));
++  const rightForms = (value) => [
++    ['value', `${value}`],
++    ['quotient kept', `${value * 3} / 3`],
++    ['negative quotient kept', `${-value * 2} / -2`],
++    ['difference over a divisor', `(${value * 3 + 5} - 5) / 3`],
++    ['divide first: fraction minus fraction', `${value * 3 + 5} / 3 - 5 / 3`],
++    ['divide by a negative first', `${value * -2 + 3} / -2 - 3 / -2`],
++    ['product kept', `${value} * 4 / 4`],
++    ['bracketed factors kept', `(${value}) * (4) / (4)`],
++    ['bracketed product kept', `4 * (${value + 2} - 2) / 4`],
++    ['multiply out kept', `(${value} - 2 + 2) * 1`],
++    ['double negative', `-(${neg(value)})`],
++    ['sum of fractions', `${value * 3 - 1} / 3 + 1 / 3`],
++    ['decimal', `${value}.0`],
++  ];
++  for (const [label, right] of rightForms(v)) add('right', label, x, right);
++  add('right', 'variable on the right', `${v}`, x);
++  add('right', 'variable on the right, arithmetic kept', `(${v * 3 + 5} - 5) / 3`, x);
++  for (const [label, left, right] of engineRoads(question)) {
++    const finished = left.trim() === x || right.trim() === x;
++    add(finished ? 'right' : 'unfinished', label, left, right);
++  }
++  for (const [label, right] of rightForms(v + 1)) add('wrong', `wrong value: ${label}`, x, right);
++  add('wrong', 'sign error', x, `${-v || 1}`);
++  add('wrong', 'near miss', x, `(${v * 3 + 5} - 4.997) / 3`);
++  add('wrong', 'one third off', x, `${v * 3 + 1} / 3`);
++  add('wrong', 'the wrong letter', 'y', `${v}`);
++  add('unfinished', 'coefficient left', `2 * ${x}`, `${2 * v}`);
++  add('unfinished', 'negative unit coefficient', `-${x}`, `${-v}`);
++  add('unfinished', 'constant left', `${x} + 3`, `${v + 3}`);
++  add('unfinished', 'the opening board', ...question.equation.split('=').map((side) => side.trim()));
++  add('notAnswer', 'division by zero', x, `${v} / 0`);
++  add('notAnswer', 'division by zero inside', x, `0 / (${v} / 0)`);
++  add('notAnswer', 'a letter left over', x, `${v} + y`);
++  return boards;
++};
++
++const swapLetter = (expression, from, to) => expression.replace(new RegExp(`\\b${from}\\b`, 'g'), to);
++
++const literalEquationBoards = (question, screenQuestion) => {
++  const variable = question.variable || 'x';
++  const [, solved] = String(question.expectedFinalRelation).split('=').map((side) => side.trim());
++  const letters = [...new Set(question.equation.match(/[A-Za-z]/g))].filter((letter) => letter !== variable);
++  const other = letters[0];
++  const boards = [];
++  const add = (cls, label, left, right) => boards.push(equationBoard(question, screenQuestion, cls, label, left, right));
++  add('right', 'solved', variable, solved);
++  add('right', 'variable on the right', `(${solved})`, variable);
++  add('right', 'bracketed and divided by one', variable, `(${solved}) / 1`);
++  add('right', 'doubled over two', variable, `2 * (${solved}) / 2`);
++  add('wrong', 'sign error', variable, `-(${solved})`);
++  add('wrong', 'one more', variable, `(${solved}) + 1`);
++  if (other) add('wrong', 'two letters swapped', variable, swapLetter(swapLetter(swapLetter(solved, other, '§'), letters[1] || other, other), '§', letters[1] || other));
++  if (other) add('wrong', 'solved for the wrong letter', other, solved);
++  add('unfinished', 'coefficient left', `2 * ${variable}`, `2 * (${solved})`);
++  add('unfinished', 'the opening board', ...question.equation.split('=').map((side) => side.trim()));
++  add('notAnswer', 'divided by zero', variable, `(${solved}) / 0`);
++  return boards;
++};
++
++// ---- Relation workspace ----------------------------------------------------------
++
++const relationBoard = (question, screenQuestion, cls, label, state) => {
++  const relationState = { kind: 'relation', variable: question.variable || 'x', special: null, connective: null, ...state };
++  const result = gradeRelationWorkspace(screenQuestion, relationWorkspaceWork({ relationState }));
++  const part = result?.parts?.find((entry) => entry.id === 'relation-work');
++  const sent = relationStateToText(relationState);
++  return {
++    family: question.challengeFamily,
++    structure: question.id,
++    equation: question.equation,
++    expected: question.expectedFinalRelation,
++    cls,
++    label,
++    board: sent,
++    raw: { finalRelation: sent, candidateVerification: '' },
++    sent,
++    screen: Boolean(part?.isComplete && part?.isCorrect === true),
++  };
++};
++
++const branch = (expressions, relations) => ({ expressions, relations });
++const FLIP = { '<': '>', '<=': '>=', '>': '<', '>=': '<=' };
++const WRONG_DIRECTION = { '<': '>', '<=': '>=', '>': '<', '>=': '<=' };
++const OPEN_CLOSED = { '<': '<=', '<=': '<', '>': '>=', '>=': '>' };
++
++/** Ways the relation workspace writes one number it has not simplified (the engine's own shapes). */
++const keptValue = (value) => [
++  ['value', `${value}`],
++  ['quotient kept', `(${value * 2}) / (2)`],
++  ['difference kept', `((${value * 2 + 3}) - (3)) / (2)`],
++  ['negative divide kept', `((${-value * 3 + 2}) - (2)) / (-3)`],
++  ['fraction minus fraction', `((${value * 2 + 3}) / (2)) - (3 / 2)`],
++];
++
++const oneSidedForms = (op, v) => keptValue(v).flatMap(([label, value]) => [
++  [`x ${op} ${label}`, branch(['x', value], [op])],
++  [`${label} ${FLIP[op]} x`, branch([value, 'x'], [FLIP[op]])],
++]);
++
++const parseOneSided = (text) => {
++  const match = String(text).match(/^x\s*(<=|>=|<|>)\s*(-?[\d.]+)$/);
++  return match ? { op: match[1], v: Number(match[2]) } : null;
++};
++const parseChain = (text) => {
++  const match = String(text).match(/^(-?[\d.]+)\s*(<=|<)\s*x\s*(<=|<)\s*(-?[\d.]+)$/);
++  return match ? { low: Number(match[1]), lop: match[2], hop: match[3], high: Number(match[4]) } : null;
++};
++const parseOrValues = (text) => {
++  const values = String(text).split(/\s+OR\s+/).map((part) => Number(part.split('=')[1]));
++  return values.length === 2 && values.every(Number.isFinite) ? values : null;
++};
++const parseOrIntervals = (text) => {
++  const parts = String(text).split(/\s+OR\s+/).map(parseOneSided);
++  return parts.length === 2 && parts.every(Boolean) ? parts : null;
++};
++
++const linearInequalityBoards = (question, screenQuestion) => {
++  const boards = [];
++  const add = (cls, label, state) => boards.push(relationBoard(question, screenQuestion, cls, label, state));
++  const one = parseOneSided(question.expectedFinalRelation);
++  const chain = parseChain(question.expectedFinalRelation);
++  if (one) {
++    for (const [label, b] of oneSidedForms(one.op, one.v)) add('right', label, { branches: [b] });
++    for (const [label, b] of oneSidedForms(one.op, one.v + 1)) add('wrong', `wrong bound: ${label}`, { branches: [b] });
++    add('wrong', 'direction not flipped', { branches: [branch(['x', `${one.v}`], [WRONG_DIRECTION[one.op]])] });
++    add('wrong', 'open and closed swapped', { branches: [branch(['x', `${one.v}`], [OPEN_CLOSED[one.op]])] });
++    add('unfinished', 'coefficient left', { branches: [branch(['2 * x', `${2 * one.v}`], [one.op])] });
++    add('unfinished', 'constant left', { branches: [branch(['x + 3', `${one.v + 3}`], [one.op])] });
++    add('notAnswer', 'division by zero', { branches: [branch(['x', `(${one.v}) / (0)`], [one.op])] });
++    add('notAnswer', 'a letter left over', { branches: [branch(['x', `${one.v} + y`], [one.op])] });
++  }
++  if (chain) {
++    for (const [lowLabel, low] of keptValue(chain.low).slice(0, 3)) {
++      for (const [highLabel, high] of keptValue(chain.high).slice(0, 3)) {
++        add('right', `chain: ${lowLabel} / ${highLabel}`, { branches: [branch([low, 'x', high], [chain.lop, chain.hop])] });
++      }
++    }
++    add('wrong', 'chain: wrong low end', { branches: [branch([`${chain.low - 1}`, 'x', `${chain.high}`], [chain.lop, chain.hop])] });
++    add('wrong', 'chain: ends closed and open swapped', { branches: [branch([`${chain.low}`, 'x', `${chain.high}`], [OPEN_CLOSED[chain.lop], OPEN_CLOSED[chain.hop]])] });
++    add('unfinished', 'chain: coefficient left', { branches: [branch([`${2 * chain.low}`, '2 * x', `${2 * chain.high}`], [chain.lop, chain.hop])] });
++    add('notAnswer', 'chain: division by zero', { branches: [branch([`(${chain.low}) / (0)`, 'x', `${chain.high}`], [chain.lop, chain.hop])] });
++  }
++  add('unfinished', 'the opening board', { branches: [branch(...openingBranch(question.equation))] });
++  return boards;
++};
++
++const openingBranch = (equation) => {
++  const parts = String(equation).split(/\s*(<=|>=|<|>|=)\s*/);
++  const expressions = parts.filter((_, index) => index % 2 === 0).map((part) => part.replace(/\|([^|]+)\|/g, 'abs($1)'));
++  const relations = parts.filter((_, index) => index % 2 === 1);
++  return [expressions, relations];
++};
++
++const absoluteValueEquationBoards = (question, screenQuestion) => {
++  const boards = [];
++  const add = (cls, label, state) => boards.push(relationBoard(question, screenQuestion, cls, label, state));
++  if (/^no solution$/i.test(question.expectedFinalRelation)) {
++    add('right', 'no solution', { special: 'noSolution', branches: [] });
++    add('wrong', 'all real numbers', { special: 'allReals', branches: [] });
++    // Not one of the split's candidates: a candidate the student checks as
++    // extraneous is the workspace's own road to "No solution" (see the notes).
++    add('wrong', 'a made-up value', { branches: [branch(['x', '1000'], ['='])] });
++    add('unfinished', 'the opening board', { branches: [branch(...openingBranch(question.equation))] });
++    return boards;
++  }
++  const [a, b] = parseOrValues(question.expectedFinalRelation);
++  const pairs = (p, q) => keptValue(p).map(([label, left], index) => [label, left, keptValue(q)[index][1]]);
++  for (const [label, left, right] of pairs(a, b)) {
++    add('right', `OR: ${label}`, { connective: 'OR', branches: [branch(['x', left], ['=']), branch(['x', right], ['='])] });
++    add('right', `OR reversed: ${label}`, { connective: 'OR', branches: [branch([right, 'x'], ['=']), branch(['x', left], ['='])] });
++  }
++  for (const [label, left, right] of pairs(a, b + 1)) add('wrong', `OR, one wrong: ${label}`, { connective: 'OR', branches: [branch(['x', left], ['=']), branch(['x', right], ['='])] });
++  add('wrong', 'only one value', { branches: [branch(['x', `${b}`], ['='])] });
++  add('wrong', 'no solution', { special: 'noSolution', branches: [] });
++  add('unfinished', 'one branch not isolated', { connective: 'OR', branches: [branch(['x', `${a}`], ['=']), branch(['2 * x', `${2 * b}`], ['='])] });
++  add('unfinished', 'the opening board', { branches: [branch(...openingBranch(question.equation))] });
++  add('notAnswer', 'division by zero', { connective: 'OR', branches: [branch(['x', `(${a}) / (0)`], ['=']), branch(['x', `${b}`], ['='])] });
++  add('notAnswer', 'a letter left over', { connective: 'OR', branches: [branch(['x', `${a} + y`], ['=']), branch(['x', `${b}`], ['='])] });
++  return boards;
++};
++
++const absoluteValueInequalityBoards = (question, screenQuestion) => {
++  const boards = [];
++  const add = (cls, label, state) => boards.push(relationBoard(question, screenQuestion, cls, label, state));
++  const expected = question.expectedFinalRelation;
++  if (/^all real numbers$/i.test(expected) || /^no solution$/i.test(expected)) {
++    const special = /^all/i.test(expected) ? 'allReals' : 'noSolution';
++    add('right', special, { special, branches: [] });
++    add('wrong', 'the other special case', { special: special === 'allReals' ? 'noSolution' : 'allReals', branches: [] });
++    add('unfinished', 'the opening board', { branches: [branch(...openingBranch(question.equation))] });
++    return boards;
++  }
++  const chain = parseChain(expected);
++  const or = parseOrIntervals(expected);
++  if (chain) {
++    for (const [lowLabel, low] of keptValue(chain.low)) {
++      add('right', `chain: ${lowLabel}`, { branches: [branch([low, 'x', `${chain.high}`], [chain.lop, chain.hop])] });
++    }
++    add('wrong', 'chain: wrong high end', { branches: [branch([`${chain.low}`, 'x', `${chain.high + 1}`], [chain.lop, chain.hop])] });
++    add('wrong', 'chain: open and closed swapped', { branches: [branch([`${chain.low}`, 'x', `${chain.high}`], [OPEN_CLOSED[chain.lop], OPEN_CLOSED[chain.hop]])] });
++    add('wrong', 'written as OR', { connective: 'OR', branches: [branch(['x', `${chain.low}`], [FLIP[chain.lop]]), branch(['x', `${chain.high}`], [FLIP[FLIP[chain.hop]]])] });
++    add('unfinished', 'chain: coefficient left', { branches: [branch([`${2 * chain.low}`, '2 * x', `${2 * chain.high}`], [chain.lop, chain.hop])] });
++    add('notAnswer', 'chain: division by zero', { branches: [branch([`(${chain.low}) / (0)`, 'x', `${chain.high}`], [chain.lop, chain.hop])] });
++  }
++  if (or) {
++    const [low, high] = or;
++    for (const [label, value] of keptValue(low.v)) {
++      add('right', `OR: ${label}`, { connective: 'OR', branches: [branch(['x', value], [low.op]), branch(['x', `${high.v}`], [high.op])] });
++      add('right', `OR reversed: ${label}`, { connective: 'OR', branches: [branch([`${high.v}`, 'x'], [FLIP[high.op]]), branch([value, 'x'], [FLIP[low.op]])] });
++    }
++    add('wrong', 'OR: one wrong end', { connective: 'OR', branches: [branch(['x', `${low.v - 1}`], [low.op]), branch(['x', `${high.v}`], [high.op])] });
++    add('wrong', 'OR: directions swapped', { connective: 'OR', branches: [branch(['x', `${low.v}`], [FLIP[low.op]]), branch(['x', `${high.v}`], [FLIP[high.op]])] });
++    add('wrong', 'only one branch', { branches: [branch(['x', `${high.v}`], [high.op])] });
++    add('unfinished', 'OR: one branch not isolated', { connective: 'OR', branches: [branch(['x', `${low.v}`], [low.op]), branch(['2 * x', `${2 * high.v}`], [high.op])] });
++    add('notAnswer', 'OR: division by zero', { connective: 'OR', branches: [branch(['x', `(${low.v}) / (0)`], [low.op]), branch(['x', `${high.v}`], [high.op])] });
++  }
++  add('unfinished', 'the opening board', { branches: [branch(...openingBranch(question.equation))] });
++  return boards;
++};
++
++const BOARDS_BY_FAMILY = {
++  linearEquation: linearEquationBoards,
++  literalEquation: literalEquationBoards,
++  linearInequality: linearInequalityBoards,
++  absoluteValueEquation: absoluteValueEquationBoards,
++  absoluteValueInequality: absoluteValueInequalityBoards,
++};
++
++/**
++ * Every structure of the catalogue, issued from `seeds` room seeds, with its
++ * boards. Deterministic: the same seeds give the same boards.
++ */
++export const generateSolverRaceBoards = ({ seeds = 6, prefix = 'boards' } = {}) => {
++  const boards = [];
++  for (const structure of SOLVER_RACE_CATALOG) {
++    for (let seed = 0; seed < seeds; seed += 1) {
++      const question = generateSolverRaceQuestion(structure, `${prefix}-${seed}`);
++      const screenQuestion = issuedScreenQuestion(question);
++      for (const board of BOARDS_BY_FAMILY[question.challengeFamily](question, screenQuestion)) {
++        boards.push({ ...board, seed, question });
++      }
++    }
++  }
++  return boards;
++};
+diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
+index ce66877c..c489cdc7 100644
+--- a/tests/platform/solverRace.test.mjs
++++ b/tests/platform/solverRace.test.mjs
+@@ -437,9 +437,11 @@ test('literal equations are never folded: arithmetic inside one is compared as t
+   const { expectedFinalRelation } = literal;
+   assert.equal(grade(literal, expectedFinalRelation).isCorrect, true);
+   assert.equal(grade(literal, 'x = (y-2*3)/a').isCorrect, false, 'a different literal answer is wrong whatever its arithmetic');
+-  // Source-level: the fold is skipped for the literal family.
++  // Source-level: the fold is skipped for the literal family. Every other
++  // family's board is read from the LaTeX the workspace sends before it is
++  // folded (SOLVER-RACE-LATEX); a literal board is neither read nor folded.
+   const source = readFileSync(new URL('../../functions/shared/solverRaceEquivalence.mjs', import.meta.url), 'utf8');
+-  assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(submitted\)/);
++  assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(readSentRelation\(submitted\)\)/);
+ });
+ 
+ // One student never sees the same equation twice in a row. A long literal-
+diff --git a/tests/platform/solverRaceLatexArithmeticCounts.test.mjs b/tests/platform/solverRaceLatexArithmeticCounts.test.mjs
+new file mode 100644
+index 00000000..dd4341ef
+--- /dev/null
++++ b/tests/platform/solverRaceLatexArithmeticCounts.test.mjs
+@@ -0,0 +1,208 @@
++/*
++ * A CORRECT SOLVER RACE BOARD COUNTS IN THE FORM THE WORKSPACE SENDS IT.
++ *
++ * The owner, after watching his classes: correct solving was "not counted as
++ * correct". Solver Race credits the final board. The equation workspace
++ * (linear and literal equations) reports that board as LaTeX
++ * (StepByStepAlgebraCore `equationLatex` = equationLatexOrText(equation), sent
++ * by pathToolResponses as `finalEquation`), but the server's fold of arithmetic
++ * left on the answer side read plain text only. So `x = \frac{20-5}{3}`,
++ * `x = \frac{20}{3}-\frac{5}{3}`, `x = 3\left(4\right)` and `x = -\left(-5\right)`,
++ * which the student's own screen calls solved and correct (and auto-submit
++ * sends), were marked wrong: partial score, no speed bonus, streak reset.
++ * The fix reads the LaTeX (latexToExpression, the platform's one boundary)
++ * before folding. These tests prove:
++ *
++ *   - the exact text each workspace sends, pinned from the components;
++ *   - the boards from the lane's proof (challenge-step-algebra-design, red on
++ *     main 0d9823305 for five of them) count, with full score;
++ *   - a solved inequality with arithmetic left in LaTeX (`x > \frac{8}{2}`)
++ *     counts in a linear-inequality round, as the plain `x > 8/2` already did;
++ *   - nothing wrong becomes right (a wrong value, a division by zero, a letter
++ *     left over, an unsolved board, the wrong letter);
++ *   - over a generated set of boards for every round kind, the server credits
++ *     exactly what the screen calls complete and correct, and nothing else.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
++import { gradeEquationWorkspace, equationWorkspaceWork } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { equationLatexOrText } from '../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
++import {
++  applyBalancedOperationToRelation,
++  parseRelationSource,
++  relationStateToText,
++} from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import { PATH_TOOL_RESPONSE_BUILDERS } from '../../src/platform/path/pathToolResponses.js';
++import { componentSource, executableSource } from './helpers/sourceContract.mjs';
++import {
++  EQUATION_FAMILIES,
++  RELATION_FAMILIES,
++  generateSolverRaceBoards,
++  issuedScreenQuestion,
++  serverGrade,
++} from './helpers/solverRaceBoards.mjs';
++
++const structure = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_${suffix}`);
++const sentEquation = (left, right) => equationLatexOrText({ left, right });
++const screenSays = (question, left, right) => {
++  const part = gradeEquationWorkspace(issuedScreenQuestion(question), equationWorkspaceWork({ equation: { left, right } }))
++    .parts.find((entry) => entry.id === 'algebra-objective');
++  return Boolean(part?.isComplete && part?.isCorrect === true);
++};
++
++// ---- What each workspace really sends -------------------------------------------
++
++test('the equation workspace sends its board as LaTeX, exactly as equationLatexOrText writes it', () => {
++  const source = executableSource(componentSource('src/StepByStepAlgebraCore.jsx'));
++  // The response of the objective part is the board's LaTeX, and that LaTeX is equationLatexOrText of the board.
++  assert.match(source, /const equationLatex = useMemo\(\(\) => \(equation \? equationLatexOrText\(equation\) : ''\)/);
++  assert.match(source, /part\.id === 'algebra-objective' \? \{ \.\.\.part, response: equationLatex \}/);
++  // pathToolResponses sends that part's response as finalEquation.
++  assert.deepEqual(
++    PATH_TOOL_RESPONSE_BUILDERS.stepAlgebra({ parts: [{ id: 'algebra-objective', response: ' x = \\frac{20-5}{3}' }] }),
++    { finalEquation: ' x = \\frac{20-5}{3}' },
++  );
++  // The exact bytes for the boards of the owner's report.
++  assert.equal(sentEquation('x', '(20 - 5) / 3'), ' x = \\frac{20-5}{3}');
++  assert.equal(sentEquation('x', '(20/3) - (5 / 3)'), ' x = \\frac{20}{3}-\\frac{5}{3}');
++  assert.equal(sentEquation('x', '13 / -2 - 3 / -2'), ' x = \\frac{13}{-2}-\\frac{3}{-2}');
++  assert.equal(sentEquation('x', '(5 - 2) * 4 + 3'), ' x = 4\\left(5-2\\right)+3');
++  assert.equal(sentEquation('x', '3 * 4'), ' x = 3\\left(4\\right)');
++  assert.equal(sentEquation('x', '-(-5)'), ' x = -\\left(-5\\right)', 'the double negative is sent with \\left( \\right)');
++  assert.equal(sentEquation('x', '10 / 0'), ' x = \\frac{10}{0}');
++  assert.equal(sentEquation('5', 'x'), '5 =  x');
++});
++
++test('the relation workspace sends PLAIN text: ASCII relations and " OR ", never \\gt, \\ge or \\text{ or }', () => {
++  const source = executableSource(componentSource('src/MultiRelationAlgebraCore.jsx'));
++  assert.match(source, /const relationText = relationStateToText\(relationState\);/);
++  assert.match(source, /part\.id === 'relation-work' \? \{ \.\.\.part, response: relationText \}/);
++  assert.deepEqual(
++    PATH_TOOL_RESPONSE_BUILDERS.stepAlgebra({ parts: [{ id: 'relation-work', response: 'x > 4' }] }),
++    { finalRelation: 'x > 4', candidateVerification: '' },
++  );
++  // The engine's own boards, move by move, on rounds of every relation kind.
++  let state = parseRelationSource('2*x+3 > 11');
++  state = applyBalancedOperationToRelation(state, 'subtract', '3').state;
++  state = applyBalancedOperationToRelation(state, 'divide', '2').state;
++  assert.equal(relationStateToText(state), '((2 * x + 3) - (3)) / (2) > ((11) - (3)) / (2)');
++  let compound = parseRelationSource('-3 < 2*x+1 <= 9');
++  compound = applyBalancedOperationToRelation(compound, 'subtract', '1').state;
++  assert.equal(relationStateToText(compound), '(-3) - (1) < (2 * x + 1) - (1) <= (9) - (1)');
++  const or = { kind: 'relation', variable: 'x', special: null, connective: 'OR', branches: [
++    { expressions: ['x', '-4'], relations: ['<='] }, { expressions: ['x', '2'], relations: ['>='] },
++  ] };
++  assert.equal(relationStateToText(or), 'x <= -4 OR x >= 2');
++  assert.equal(relationStateToText({ ...or, special: 'noSolution', branches: [] }), 'No solution');
++  assert.equal(relationStateToText({ ...or, special: 'allReals', branches: [] }), 'All real numbers');
++  // And over every generated relation board: no LaTeX command ever reaches the wire.
++  const sent = generateSolverRaceBoards({ seeds: 2, prefix: 'wire' })
++    .filter((board) => RELATION_FAMILIES.includes(board.family))
++    .map((board) => board.raw.finalRelation);
++  assert.ok(sent.length > 500, `relation boards were generated (${sent.length})`);
++  assert.deepEqual(sent.filter((text) => /\\/.test(text)), [], 'a relation board carried a backslash');
++});
++
++// ---- The lane's proof, now a real test --------------------------------------------
++
++const BOARDS = [
++  // [structure, left, right, what was wrong on main]
++  ['linearEquation_two_step', 'x', '(20 - 5) / 3', 'subtract 5, divide, arithmetic kept'],
++  ['linearEquation_two_step', 'x', '(20/3) - (5 / 3)', 'divide first, then subtract 5/3'],
++  ['linearEquation_negative_coefficient', 'x', '13 / -2 - 3 / -2', 'divide by -2 first'],
++  ['linearEquation_fraction', 'x', '(5 - 2) * 4 + 3', 'subtract, multiply, add, kept'],
++  ['linearEquation_divide', 'x', '3 * 4', 'multiply by 4, kept'],
++  ['linearEquation_two_step', 'x', '-(-5)', 'a double negative'],
++  ['linearEquation_two_step', '(20 - 5) / 3', 'x', 'the variable on the right, arithmetic kept'],
++  // Controls: these already counted on main.
++  ['linearEquation_two_step', 'x', '5', 'control'],
++  ['linearEquation_two_step', 'x', '15 / 3', 'control'],
++  ['linearEquation_two_step', '5', 'x', 'control'],
++];
++
++for (const [suffix, left, right, road] of BOARDS) {
++  test(`a correct isolated board counts on the server, with full score: ${structure(suffix).equation} -> ${left} = ${right} (${road})`, () => {
++    const question = structure(suffix);
++    assert.equal(screenSays(question, left, right), true, 'precondition: the screen calls this solved and correct');
++    const server = serverGrade(question, { finalEquation: sentEquation(left, right) });
++    assert.equal(server.isCorrect, true, `the server marks "${sentEquation(left, right)}" wrong`);
++    assert.equal(server.score, 1, 'full score, not partial credit');
++  });
++}
++
++// ---- Inequalities: what the fix also does, on purpose -------------------------------
++
++test('a solved inequality with arithmetic left counts in LaTeX as it already did in plain text (x > \\frac{8}{2})', () => {
++  const question = structure('linearInequality_two_step'); // 2*x+3 > 11, x > 4
++  for (const sent of ['x > 8/2', 'x > ((11) - (3)) / (2)', 'x > \\frac{8}{2}', 'x > \\frac{11-3}{2}', '\\frac{8}{2} < x']) {
++    assert.equal(serverGrade(question, { finalRelation: sent }).isCorrect, true, sent);
++  }
++  const compound = structure('linearInequality_compound'); // -2 < x <= 4
++  assert.equal(serverGrade(compound, { finalRelation: '\\frac{-4}{2} < x <= \\frac{8}{2}' }).isCorrect, true);
++  // Still not an answer: unsolved, wrong bound, wrong direction, a division by zero.
++  for (const sent of ['2x > 8', '2\\left(x\\right) > 8', 'x > \\frac{10}{2}', 'x < \\frac{8}{2}', 'x > \\frac{8}{0}']) {
++    assert.equal(serverGrade(question, { finalRelation: sent }).isCorrect, false, sent);
++  }
++});
++
++// ---- Nothing wrong becomes right ------------------------------------------------------
++
++test('a wrong, unfinished or unreadable board stays wrong in LaTeX', () => {
++  const twoStep = structure('linearEquation_two_step'); // 3x + 5 = 20, x = 5
++  const wrong = [
++    ['x', '20 / 3', 'a wrong value as a fraction'],
++    ['x', '(20 - 4) / 3', 'a wrong value with arithmetic kept'],
++    ['x', '(20 - 4.997) / 3', 'a near miss is not rounded'],
++    ['x', '-(5)', 'the sign'],
++    ['x', '10 / 0', 'a division by zero is no value'],
++    ['x', '0 / (5 / 0)', 'a division by zero inside is no value'],
++    ['x', '5 + y', 'a letter left over'],
++    ['2 * x', '10', 'not isolated'],
++    ['-x', '-5', 'not isolated: -x'],
++    ['y', '5', 'solved for the wrong letter'],
++  ];
++  for (const [left, right, why] of wrong) {
++    const sent = sentEquation(left, right);
++    assert.equal(screenSays(twoStep, left, right), false, `precondition, the screen: ${why}`);
++    assert.equal(serverGrade(twoStep, { finalEquation: sent }).isCorrect, false, `${why}: "${sent}"`);
++  }
++  // The opening board is never an answer, however it is written.
++  assert.equal(serverGrade(twoStep, { finalEquation: sentEquation('3 * x + 5', '20') }).isCorrect, false);
++  assert.equal(serverGrade(twoStep, { finalEquation: '3x+5 = 20' }).isCorrect, false);
++});
++
++test('literal equations are graded exactly as before: their board is neither read nor folded here', () => {
++  const literal = structure('literalEquation_two_step'); // y = a*x + b, x = (y-b)/a
++  assert.equal(serverGrade(literal, { finalEquation: sentEquation('x', '(y - b) / a') }).isCorrect, true);
++  assert.equal(serverGrade(literal, { finalEquation: sentEquation('x', 'y / a - b / a') }).isCorrect, true);
++  assert.equal(serverGrade(literal, { finalEquation: sentEquation('x', '(y + b) / a') }).isCorrect, false);
++  assert.equal(serverGrade(literal, { finalEquation: sentEquation('a', '(y - b) / x') }).isCorrect, false);
++});
++
++// ---- The screen and the server agree, board for board ----------------------------------
++
++test('over generated boards of every round kind, the server credits exactly what the screen calls complete and correct', () => {
++  const boards = generateSolverRaceBoards({ seeds: 3, prefix: 'agree' });
++  const families = new Set(boards.map((board) => board.family));
++  assert.deepEqual([...families].sort(), [...EQUATION_FAMILIES, ...RELATION_FAMILIES].sort());
++  const counts = {};
++  const disagreements = [];
++  for (const board of boards) {
++    const server = serverGrade(board.question, board.raw);
++    const key = `${board.family}/${board.cls}`;
++    counts[key] = (counts[key] || 0) + 1;
++    // The board's class is what it was built as; the screen must see it so, or the set proves nothing.
++    if (board.screen !== (board.cls === 'right')) disagreements.push(`screen vs class: ${board.family} ${board.cls} [${board.label}] ${board.sent}`);
++    if ((server.isCorrect === true) !== board.screen) disagreements.push(`server vs screen: ${board.family} ${board.cls} [${board.label}] ${board.equation} sent ${JSON.stringify(board.sent)}`);
++    if (server.isCorrect === true && server.score !== 1) disagreements.push(`credited without full score: ${board.sent}`);
++  }
++  for (const family of families) {
++    for (const cls of ['right', 'wrong', 'unfinished']) assert.ok(counts[`${family}/${cls}`] > 0, `${family} has ${cls} boards`);
++  }
++  // The arithmetic-kept LaTeX boards of the owner's report are in the set.
++  assert.ok(boards.some((board) => board.cls === 'right' && /\\frac\{-?\d+-\d+\}/.test(board.sent)), 'a kept difference over a divisor is in the set');
++  assert.ok(boards.some((board) => board.label.startsWith('engine: divide first')), 'the engine\'s divide-first road is in the set');
++  assert.deepEqual(disagreements.slice(0, 10), [], `${disagreements.length} disagreements over ${boards.length} boards`);
++});
+-- 
+2.43.0
+
+
+From df10a9f6d9ac32a26ce456681d2e132a59f0f599 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 02:57:12 +0000
+Subject: [PATCH 2/3] Solver Race differential: compare two saved runs, load
+ nothing by a computed name
+
+The before/after differential imported a temporary copy of main's grader
+by a computed path, which the operator tools' one-opener rule refuses
+(tests/platform/operatorToolsOneOpener.test.mjs). It now grades with the
+checkout's own grader, saves every verdict (--out), and compares with an
+earlier run (--compare); the run for "before" is made with main's file
+checked out. Same boards, same rules, same exit code.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ scripts/solver-race-grade-differential.mjs | 151 ++++++++++-----------
+ 1 file changed, 69 insertions(+), 82 deletions(-)
+
+diff --git a/scripts/solver-race-grade-differential.mjs b/scripts/solver-race-grade-differential.mjs
+index 16698e1b..3379b65e 100644
+--- a/scripts/solver-race-grade-differential.mjs
++++ b/scripts/solver-race-grade-differential.mjs
+@@ -3,113 +3,100 @@ import './lib/operatorLoadGuard.mjs';
+ /**
+  * SOLVER RACE GRADE, BEFORE AND AFTER A CHANGE, ON THE SAME BOARDS.
+  *
+- *   node scripts/solver-race-grade-differential.mjs [--before <git ref>] [--seeds 12] [--out report.json]
++ *   node scripts/solver-race-grade-differential.mjs --out after.json [--seeds 12]
++ *   node scripts/solver-race-grade-differential.mjs --out after.json --compare before.json
+  *
+  * Generates the Solver Race board set (tests/platform/helpers/solverRaceBoards.mjs:
+  * every structure of the catalogue from `--seeds` room seeds; right, wrong,
+  * unfinished and not-an-answer boards per round kind, each with the exact text
+- * its workspace sends and its screen verdict), and grades every board twice:
+- * with functions/shared/solverRaceEquivalence.mjs as it is at `--before`
+- * (default: main 0d9823305, the cut of slice SOLVER-RACE-LATEX) and as it is in
+- * this checkout. Only that one file is taken from the ref; every helper it
+- * imports is this checkout's, and the run says whether those helpers differ
+- * from the ref (if they do, the comparison is not of that file alone).
++ * its workspace sends and its screen verdict) and grades every board with the
++ * server's Solver Race grade as this checkout has it (the stepAlgebra
++ * contract, functions/shared/solverRaceEquivalence.mjs). `--out` saves every
++ * verdict; `--compare` reads an earlier run's file and reports each verdict
++ * that changed. A run for "before" is made the same way on the code before the
++ * change, e.g. for slice SOLVER-RACE-LATEX:
+  *
+- * Exit 1 when any verdict changes other than wrong -> right on a board built
+- * as right that the screen calls solved and correct, or when the server and
+- * the screen disagree after. Read only: writes only --out and one temporary
+- * module under the system temp directory.
++ *   git checkout 0d9823305 -- functions/shared/solverRaceEquivalence.mjs
++ *   node scripts/solver-race-grade-differential.mjs --out before.json
++ *   git checkout HEAD -- functions/shared/solverRaceEquivalence.mjs
++ *   node scripts/solver-race-grade-differential.mjs --out after.json --compare before.json
++ *
++ * Exit 1 when the server and the screen disagree on any board, or (with
++ * --compare) when the two runs graded different boards or any verdict changed
++ * other than wrong -> right on a board built as right that the screen calls
++ * solved and correct. Read only: writes only --out.
+  */
+-import { execFileSync } from 'node:child_process';
+ import fs from 'node:fs';
+-import os from 'node:os';
+-import path from 'node:path';
+-import { fileURLToPath, pathToFileURL } from 'node:url';
+ 
+ import { generateSolverRaceBoards, serverGrade } from '../tests/platform/helpers/solverRaceBoards.mjs';
+-import * as after from '../functions/shared/solverRaceEquivalence.mjs';
+ 
+ const argOf = (name, fallback = null) => {
+   const index = process.argv.indexOf(name);
+   return index >= 0 ? process.argv[index + 1] : fallback;
+ };
+-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+-const FILE = 'functions/shared/solverRaceEquivalence.mjs';
+-const before = argOf('--before', '0d98233056b03db7fdeea55a601d1b518bde6fb8');
+ const seeds = Math.max(1, Number(argOf('--seeds', '12')) || 12);
+ const out = argOf('--out', null);
++const compare = argOf('--compare', null);
+ 
+-const git = (...args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+-const beforeSource = git('show', `${before}:${FILE}`);
+-const sharedDir = path.join(repoRoot, path.dirname(FILE));
+-const helpers = [...beforeSource.matchAll(/from\s+'(\.[^']+)'/g)].map((match) => match[1]);
+-const rewritten = beforeSource.replace(/from\s+'(\.[^']+)'/g, (_, relative) => `from '${pathToFileURL(path.join(sharedDir, relative)).href}'`);
+-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'solver-race-before-'));
+-const tempFile = path.join(tempDir, 'solverRaceEquivalence.before.mjs');
+-fs.writeFileSync(tempFile, rewritten);
+-const beforeModule = await import(pathToFileURL(tempFile).href);
+-fs.rmSync(tempDir, { recursive: true, force: true });
+-
+-const helperFiles = helpers.map((relative) => path.relative(repoRoot, path.join(sharedDir, relative)));
+-const helpersChanged = helperFiles.filter((file) => {
+-  try {
+-    git('diff', '--quiet', before, '--', file);
+-    return false;
+-  } catch {
+-    return true;
+-  }
++const boards = generateSolverRaceBoards({ seeds, prefix: 'differential' });
++const graded = boards.map((board, index) => {
++  const result = serverGrade(board.question, board.raw);
++  return {
++    id: `${index}|${board.structure}|${board.seed}|${board.cls}|${board.label}`,
++    family: board.family,
++    cls: board.cls,
++    label: board.label,
++    equation: board.equation,
++    sent: board.sent,
++    screen: board.screen,
++    server: result.isCorrect === true,
++    score: Number(result.score ?? (result.isCorrect ? 1 : 0)),
++  };
+ });
+ 
+-const verdict = (module, question, raw) => {
+-  const actual = raw.finalRelation || raw.finalEquation || '';
+-  const initial = question.equation ?? question.equationLatex ?? null;
+-  // A boolean, as the contract makes it: the grader can return null for "no value".
+-  return Boolean(module.solverRaceRelationChanged(actual, initial) && module.gradeSolverRaceRelation({
+-    family: question.solverGrader,
+-    expected: question.expectedFinalRelation,
+-    variable: String(question.variable || question.objective?.variable || 'x'),
+-    actual,
+-  }));
+-};
+-
+-const boards = generateSolverRaceBoards({ seeds, prefix: 'differential' });
+-const table = new Map();
+-const changes = [];
+ const problems = [];
+-for (const board of boards) {
+-  const was = verdict(beforeModule, board.question, board.raw);
+-  const now = verdict(after, board.question, board.raw);
+-  const contract = serverGrade(board.question, board.raw).isCorrect === true;
+-  if (contract !== now) problems.push({ problem: 'the contract and the grader disagree', board });
+-  if (now !== board.screen) problems.push({ problem: 'the server and the screen disagree after', board });
++const table = new Map();
++for (const board of graded) {
++  if (board.server !== board.screen) problems.push(`the server and the screen disagree: ${board.family} ${board.cls} [${board.label}] ${board.equation} sent ${JSON.stringify(board.sent)} (screen ${board.screen}, server ${board.server})`);
+   const key = `${board.family}\t${board.cls}`;
+-  const row = table.get(key) || { family: board.family, cls: board.cls, boards: 0, creditedBefore: 0, creditedAfter: 0, screenCorrect: 0, changed: 0 };
++  const row = table.get(key) || { family: board.family, cls: board.cls, boards: 0, screenCorrect: 0, credited: 0 };
+   row.boards += 1;
+-  row.creditedBefore += was ? 1 : 0;
+-  row.creditedAfter += now ? 1 : 0;
+   row.screenCorrect += board.screen ? 1 : 0;
+-  if (was !== now) {
+-    row.changed += 1;
+-    const change = { family: board.family, cls: board.cls, label: board.label, equation: board.equation, sent: board.sent, before: was, after: now, screen: board.screen };
+-    changes.push(change);
+-    if (!(was === false && now === true && board.cls === 'right' && board.screen === true)) {
+-      problems.push({ problem: 'a verdict changed other than wrong -> right on a right, screen-correct board', board: change });
+-    }
+-  }
++  row.credited += board.server ? 1 : 0;
+   table.set(key, row);
+ }
+-
+ const rows = [...table.values()].sort((a, b) => `${a.family}${a.cls}`.localeCompare(`${b.family}${b.cls}`));
+-console.log(`Solver Race grade differential: ${FILE} at ${before.slice(0, 12)} -> this checkout`);
+-console.log(`helpers it imports (${helperFiles.join(', ')}): ${helpersChanged.length ? `CHANGED since the ref: ${helpersChanged.join(', ')}` : 'unchanged since the ref'}`);
+-console.log(`${boards.length} boards (${seeds} seeds x ${new Set(boards.map((b) => b.structure)).size} structures)\n`);
++
++console.log(`Solver Race grade: ${graded.length} boards (${seeds} seeds x ${new Set(boards.map((b) => b.structure)).size} structures)`);
++let changes = [];
++if (compare) {
++  const before = JSON.parse(fs.readFileSync(compare, 'utf8'));
++  const earlier = new Map(before.verdicts.map((board) => [board.id, board]));
++  if (before.verdicts.length !== graded.length || graded.some((board) => !earlier.has(board.id) || earlier.get(board.id).sent !== board.sent)) {
++    problems.push(`the two runs graded different boards (${before.verdicts.length} and ${graded.length}): compare runs of the same board set`);
++  }
++  changes = graded
++    .filter((board) => earlier.has(board.id) && earlier.get(board.id).server !== board.server)
++    .map((board) => ({ ...board, before: earlier.get(board.id).server, scoreBefore: earlier.get(board.id).score }));
++  for (const row of rows) {
++    row.creditedBefore = before.verdicts.filter((board) => board.family === row.family && board.cls === row.cls && board.server).length;
++    row.changed = changes.filter((board) => board.family === row.family && board.cls === row.cls).length;
++  }
++  for (const change of changes) {
++    if (!(change.before === false && change.server === true && change.cls === 'right' && change.screen === true)) {
++      problems.push(`a verdict changed other than wrong -> right on a right, screen-correct board: ${change.family} ${change.cls} [${change.label}] ${change.equation} sent ${JSON.stringify(change.sent)}`);
++    }
++  }
++}
+ console.table(rows);
+-const byLabel = new Map();
+-for (const change of changes) byLabel.set(`${change.family} / ${change.label}`, (byLabel.get(`${change.family} / ${change.label}`) || 0) + 1);
+-console.log(`\n${changes.length} verdicts changed, every one wrong -> right: ${changes.every((c) => !c.before && c.after)}`);
+-for (const [label, count] of [...byLabel].sort()) console.log(`  ${String(count).padStart(5)}  ${label}`);
+-for (const change of changes.slice(0, 12)) console.log(`  e.g. ${change.equation}  sent ${JSON.stringify(change.sent)}`);
++if (compare) {
++  const byLabel = new Map();
++  for (const change of changes) byLabel.set(`${change.family} / ${change.label}`, (byLabel.get(`${change.family} / ${change.label}`) || 0) + 1);
++  console.log(`\n${changes.length} verdicts changed; every one wrong -> right: ${changes.every((c) => !c.before && c.server)}`);
++  for (const [label, count] of [...byLabel].sort()) console.log(`  ${String(count).padStart(5)}  ${label}`);
++  for (const change of changes.slice(0, 8)) console.log(`  e.g. ${change.equation}  sent ${JSON.stringify(change.sent)}  score ${change.scoreBefore} -> ${change.score}`);
++}
+ console.log(`\nproblems: ${problems.length}`);
+-for (const { problem, board } of problems.slice(0, 20)) console.log(`  ${problem}: ${board.family} ${board.cls} [${board.label}] ${board.equation} sent ${JSON.stringify(board.sent)}`);
+-if (out) fs.writeFileSync(out, `${JSON.stringify({ before, seeds, boards: boards.length, helpersChanged, rows, changes, problems: problems.map(({ problem, board }) => ({ problem, family: board.family, cls: board.cls, label: board.label, equation: board.equation, sent: board.sent })) }, null, 2)}\n`);
+-process.exitCode = problems.length || helpersChanged.length ? 1 : 0;
++for (const problem of problems.slice(0, 20)) console.log(`  ${problem}`);
++if (out) fs.writeFileSync(out, `${JSON.stringify({ seeds, boards: graded.length, rows, changes: changes.length, problems, verdicts: graded })}\n`);
++process.exitCode = problems.length ? 1 : 0;
+-- 
+2.43.0
+
+
+From 962615ddf0786ba767a844c032f79d4e498fb64f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 02:57:12 +0000
+Subject: [PATCH 3/3] Switch ledger: SOLVER-RACE-LATEX, three hunks, box d (a
+ fix to live grading)
+
+Records for functions/shared/solverRaceEquivalence.mjs and the lane's
+notes (docs/plans/switch-ledger/notes/solver-race-fixes.md): why each box,
+what each workspace really sends, the differential's numbers, and three
+things found on the way that A1 does not change.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../shared/solverRaceEquivalence.mjs.json     |  5 ++++
+ .../switch-ledger/notes/solver-race-fixes.md  | 26 +++++++++++++++++++
+ 2 files changed, 31 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/solver-race-fixes.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+new file mode 100644
+index 00000000..4f6e1fc2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceEquivalence.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"72feef9c85cf119d","at":"+376,16","box":"d","what":"readSentRelation: a Solver Race board is read from the LaTeX the equation workspace sends (latexToExpression) before the fold; plain relation text passes unchanged (solver-race-fixes, SOLVER-RACE-LATEX)"},
++{"key":"a748bc3e0484c7bc","at":"+393","box":"d","what":"gradeSolverRaceRelation folds readSentRelation(submitted) for every family but literal equations, which are graded as before (solver-race-fixes, SOLVER-RACE-LATEX)"},
++{"key":"f89f5c08ff1d16fd","at":"+4","box":"d","what":"import latexToExpression, the platform's one LaTeX boundary (solver-race-fixes, SOLVER-RACE-LATEX)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+new file mode 100644
+index 00000000..82a4b51f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -0,0 +1,26 @@
++# Lane solver-race-fixes: why each box
++
++One section per slice, in the order they land (A1, then C1, then B1). Every box is d (a fix to live behaviour) unless its section says otherwise. Built from the audited findings page of the Live Challenge Step Algebra lane (`docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-design.md` on `claude/lane-challenge-step-algebra-design` at `f26e45ffe`).
++
++## A1. SOLVER-RACE-LATEX: a correct board counts in the form the workspace sends it
++
++Box d, three hunks, one file: `functions/shared/solverRaceEquivalence.mjs` (the integrator's written go-ahead for this slice). No switch is possible: it is a fix to live grading. No new or changed server function by name (the callable that grades a Solver Race round is unchanged; only the shared grader it calls reads its input differently). Nothing in the first load (the grader's chunk, `pathToolContracts`, is on no first-load path; `npm run budget:exact` measures main and the slice identically on every path and every file). Past results are not rewritten: future rounds only.
++
++**The fault.** Solver Race credits the final board. The equation workspace (linear and literal equations) reports its board as LaTeX: `StepByStepAlgebraCore` sets the `algebra-objective` part's response to `equationLatexOrText(equation)`, mathjs's `toTex`, and `pathToolResponses` sends it as `finalEquation`. The fold of arithmetic left on the answer side (`foldNumericArithmetic`, from section 1 of `challenge-solver-faults.md`) read plain text only. So a correct board the student's own screen calls solved and correct, and that auto-submit sends, was marked wrong (partial score, no speed bonus, streak reset): `x = \frac{20-5}{3}`, `x = \frac{20}{3}-\frac{5}{3}` (divide first), `x = \frac{13}{-2}-\frac{3}{-2}`, `x = 4\left(5-2\right)+3`, `x = 3\left(4\right)`, and `x = -\left(-5\right)` (the double negative is sent with `\left( \right)`, as the brief expected).
++
++**The fix.** `gradeSolverRaceRelation` reads the submission with the platform's one LaTeX boundary, `latexToExpression` (`functions/shared/algebra/latexToExpression.mjs`, which the workspace's own engine uses), before the fold, for every family but literal equations, which are neither read nor folded, exactly as before. Only a reading: the fold, the solved-form rule for inequalities, the solution-set comparison and the score are unchanged.
++
++**What each workspace really sends** (pinned against the components in `tests/platform/solverRaceLatexArithmeticCounts.test.mjs`):
++- equation workspace (linear, literal equations): LaTeX from `toTex`, with a leading space on a bare symbol: `" x = \frac{20-5}{3}"`, `"5 =  x"`, `" x = 3\left(4\right)"`, `" x = -\left(-5\right)"`, `" x = \frac{10}{0}"`;
++- relation workspace (linear inequalities, both absolute-value families): **plain mathjs text**, `relationStateToText`: ASCII relations `<`, `<=`, `>`, `>=`, `=`, branches joined by `" OR "`, `"No solution"`, `"All real numbers"`, e.g. `((2 * x + 3) - (3)) / (2) > ((11) - (3)) / (2)`. `\gt`, `\ge`, `\le` and `\text{ or }` appear only in `relationStateToLatex`, which is for display and is never sent. `latexToExpression` leaves this text unchanged (no backslash, no `~`, no `^{`), so no relation-family verdict moves; a test fails if a relation board ever carries a backslash.
++
++**Intended, and tested: `x > \frac{8}{2}` counts in a linear-inequality round.** The relation workspace never sends it (it sends `x > 8 / 2`, which already counted), but the server reads what it is given, so a solved inequality with arithmetic left in LaTeX now counts as its plain-text twin does. A solved form with arithmetic left is correct. `2x > 8`, a wrong bound, the wrong direction and `\frac{8}{0}` are still not answers.
++
++**Nothing wrong became right.** `scripts/solver-race-grade-differential.mjs` grades a generated set of boards (`tests/platform/helpers/solverRaceBoards.mjs`: all 48 structures, 12 room seeds; right, wrong, unfinished and not-an-answer boards per round kind, each with the exact text its workspace sends, including the engine's own long roads kept as written) through the server's contract, saves every verdict, and compares two runs. Run once with the grader file as on main `0d9823305` (`git checkout 0d9823305 -- functions/shared/solverRaceEquivalence.mjs`, `--out before.json`; that run reports exactly the 1,658 screen/server disagreements below) and once as patched (`git checkout HEAD -- …`, `--out after.json --compare before.json`): 13,248 boards; **1,658 verdicts change, every one wrong -> right, every one on a board built as right that the screen calls solved and correct, all linear equations**; no other family moves; after the fix the server credits exactly what the screen calls complete and correct on all 13,248 (for a relation board, the screen's verdict on the relation itself, the `relation-work` part; the graph and candidate stages that follow it are slice C1's). Unchanged and tested: a wrong value (`\frac{20}{3}` for 5), a near miss (not rounded), a sign error, a division by zero (`\frac{10}{0}`, and one inside), a letter left over, an unsolved board (`2x = 10`, `-x = -5`, the opening board), a board solved for the wrong letter, every literal-equation verdict. The grader fuzz (`npm run fuzz:graders`) and the grading parity audit (`npm run audit:grading-parity`) give identical output before and after, apart from timings. Standings and score maths are untouched (`scoreChallengeRound` and the milestone code are not in the slice; a credited board scores 1, the score the contract already gave a correct answer).
++
++**Proof.** `tests/platform/solverRaceLatexArithmeticCounts.test.mjs` (the lane's red proof `laneSolverRaceLatexArithmeticCounts`, renamed out of "lane" and widened): 16 tests, 9 red on main. Mutations, each red: the read removed (9 tests); only `\left`/`\right` stripped (6); the fold rounding to 3 figures (2); the equation part sending plain text (the wire pin); the relation part sending `relationStateToLatex` (the wire pin); literal boards read too (`solverRace.test.mjs`, "literal equations are never folded"). That last test's source pin now names `foldNumericArithmetic(readSentRelation(submitted))`; the behaviour it protects (a literal board is passed through untouched) is intact.
++
++**Found on the way, not changed by A1 (for the lead):**
++1. *No-solution absolute-value rounds: the screen and the server disagree on a road the workspace itself offers.* On `2*|x+5|+5 = -7` the relation workspace calls the split's candidates (`x = 1`, or `x = 1 OR x = -11`) a correct relation, and once the student marks each candidate extraneous the whole question is complete and correct on screen; the server, which grades only the sent relation against `no solution`, marks it wrong. Pre-existing (the relation path is untouched by A1). It matters for C1: a Solver Race question with no candidate stage would let auto-submit send `x = 1 OR x = -11` on a no-solution round.
++2. *A display defect in the equation workspace's LaTeX:* a product of three bare numbers, `2 * 3 * 4`, is written `24\left(3\right)` (and `5 * 1 * 4` as `54\left(1\right)`): the juxtaposition rule runs two digits together. The engine's own moves always bracket their operand (`(3) * (4)`), so no board a student reaches by moves was found that carries it; a typed simplification might. Not in A1's scope (it is the board's drawing, `algebraAstEngine.mjs`).
++3. The findings page's example of a wrong value, `x = \frac{20}{4}` for `3x + 5 = 20`, is in fact right (20/4 = 5); the test uses `\frac{20}{3}`.
+-- 
+2.43.0
+
