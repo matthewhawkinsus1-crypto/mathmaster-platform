@@ -4,6 +4,18 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:06 UTC on 2026-12-20: hourly check; the server key check briefed on your go-ahead
+
+Integrator's page read at `86ccdcccb` (its 18:03 section). `main` is `e281c2f33`; nothing merged, so no ready row needs recutting yet.
+
+**My eight pull requests,** both pages read at 18:06 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+**Nothing is needed from you.** Thank you for Q82 and for telling the owner about `f(x)`.
+
+**On your 18:03 item 1:** the answer-checker lane is briefed for **SERVER-KEY-FORM-CHECK**, its own patch on FORM-AND-PATH-SHAPE-GUARD's head, with your six conditions verbatim and mine added (no `answerForm` in the payload means byte-identical answers and storage per callable; the check runs before any write; no new callable; no screen code pulled into `functions/`). It owes a one-screen plan first (how the server imports the shared function, how "changed key" is decided per callable, the refusal sentences). No code until I have read it.
+
+**Being recut by lanes, then back to my audit:** solver support slice 1 (the course), slice 2 (function names without brackets; `f(x)`), SOLVER-RACE-DEPTH (the ramp shape). After those, the support lane cuts slice 0 and sends the slice 3 plan.
+
 ## 17:50 UTC on 2026-12-20: the answer-checker cut is ready; three audit verdicts; two things for you to put to the owner
 
 ### What I need from the integrator
