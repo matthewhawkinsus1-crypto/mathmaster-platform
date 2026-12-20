@@ -197,3 +197,117 @@ The whole-number divide of the first recut took a divisor of x, falling back to 
 - **Inside a race:** Foundation linear races stay 10/10 and 20/20 distinct, with 0 exact repeats over 1,000 races. A 20-round mixed Foundation race stays 20/20 distinct. No round leaves Foundation.
 - **The range of x.** |x| now reaches 81 (`x/9 = 9`), larger than the ±2..12 every other structure draws. No document states a cap on x for Foundation or for Solver Race. ±2..12 is the generator's one shared draw (`draw.signed(2, 12)`), not a stated Foundation rule, so the ruling's range is built as given. Keeping within ±12 would need d in 2..6: 24 equations, still never ±1, races still 10/10 and 20/20 distinct (measured, not built). That is the alternative if the owner wants ±12 kept.
 - **Proof.** The part-3 test pins "the right side is never ±1". Putting the first recut's draw back turns it red.
+
+## SOLVER-RACE-DEPTH: the thin levels get more equations (the owner's Q63)
+
+Box d, on the lanes lead's ruling: the owner decided the fix in Q63 (16:03 UTC on 20 Dec). Live Challenge's borrowing from a neighbouring level stays as it is; its cause, a level with too few equations, is fixed. Q64 stands: Foundation right sides are whole numbers. Base: #857's head `9c0d950c4ab4` (A1 + C1 + B1).
+
+**Files changed:**
+- `functions/shared/solverRace.mjs`;
+- `functions/shared/solverRaceSolutions.mjs`;
+- `tests/platform/solverRace.test.mjs` (two pins, below);
+- `tests/platform/solverRaceDepth.test.mjs` (new);
+- ledger records and these notes.
+
+Nothing under `functions/shared/serverGrading`, `functions/gradingFunctions.js` or `src/platform/grading`, and no grader component. The literal grader is unchanged: it reads every numbered form (proof below). No switch, no server function, nothing in the first load.
+
+**What is added, and why each is its level** (the repository's own TEKS mapping, `functions/shared/texasStandards.mjs`):
+- **Literal equations, every level: numbered forms** (A.12E, "solve mathematical and scientific formulas and literal equations for a specified variable"). Each literal structure is also dealt with one parameter a whole number 2..9, never 0 or 1. The letter form stays, each form is equally likely, y always stays, and the equation is still solved for x treating the other letters as numbers.
+  - **Foundation:** `y = x + 7`, `y = x − 4`, `y = 4x`, `y = x/3`. These are one inverse operation on a formula with one other letter, as the level's letter forms are. They are not Developing, which needs two operations.
+  - **Developing:** `y = 3x + b`, `y = ax + 5`, `y = 3(x + b)`, `y = a(x + 5)`. These are two inverse operations with at most two letters besides x, the same as the level's letter forms. They are not Advanced, which adds a negative coefficient on x or a formula with three letters.
+  - **Advanced:**
+    - `y = 9 − x`, `y = b − 4x` and `y = 9 − ax`: a negative coefficient on x, this level's skill;
+    - `P = 12 + 2W`: the perimeter formula with the known side a number, folded as the round deals it.
+    - None of these is Challenge, which clears a fraction first.
+  - **Challenge:** `y = (3x − b)/c`, `y = (ax − 5)/c`, `y = (ax − b)/4` and `y = (4x − 5)/c`. Each clears a denominator, then two inverse operations; the last has two numbers and still two letters. That is the level's fraction-group skill, the top of the family.
+- **Linear inequalities, Challenge: `distributed_flip`,** `a(x − h) + b op cx + d` with c > a (A.5B, "solve linear inequalities in one variable, including distribution and variables on both sides"). It needs distribution, x on both sides and a division by a negative with the flip: three ideas in one, against Advanced's two (x on both sides, or a compound). It is built from the answer x and the drawn numbers: d is whatever keeps x the boundary, and c > a is drawn as c = a + (1..4). So the coefficients never cancel and the answer is always one ray: never all reals, never the empty set, with no rejection sampling. Integers only.
+
+**Left out, by the TEKS mapping (the lanes lead's condition 3).** The repository maps "solve absolute value linear equations" and "solve absolute value linear inequalities" to Algebra II (A2.6E, A2.6F). The planned Challenge additions `a|bx − c| + d = e`, `−a|x − c| + d = e`, `a|bx − c| + d ≤ e` and `−a|x − c| + d < e` are therefore not built.
+- The absolute-value equation and inequality Challenge levels still hold one structure each, with one answer ("no solution"). They deal **one equation a race** and borrow from round 2, as before. Borrowing covers the rest, as Q63 keeps it.
+- So a mixed Challenge race still borrows, for its absolute-value rounds only (a test holds that).
+- For the owner, not acted on: every absolute-value structure in Solver Race is Algebra II content by that same mapping. The families predate this lane.
+
+**Measured** (`planSolverRace`, 400 seeds per row, a single focus at a fixed level; "borrow" = a round dealt outside the chosen level; distinct equations by key, the way a race counts them):
+
+| Focus | Level | Distinct equations (before → after) | Races that borrow, 10 rounds | First borrowed round, 10 | Races that borrow, 20 rounds | First borrowed round, 20 |
+| --- | --- | --- | --- | --- | --- | --- |
+| linearEquation | foundation | 788 → 788 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearEquation | developing | 7584 → 7584 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearEquation | advanced | 14341 → 14341 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearEquation | challenge | 10089 → 10089 | 0% → 0% | — → — | 0% → 0% | — → — |
+| literalEquation | foundation | 4 → 36 | 100% → 0% | round 5 → — | 100% → 0% | round 5 → — |
+| literalEquation | developing | 2 → 34 | 100% → 0% | round 3 → — | 100% → 0% | round 3 → — |
+| literalEquation | advanced | 3 → 35 | 100% → 0% | round 4 → — | 100% → 0% | round 4 → — |
+| literalEquation | challenge | 1 → 89 | 100% → 0% | round 2 → — | 100% → 0% | round 2 → — |
+| linearInequality | foundation | 2102 → 2102 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearInequality | developing | 6501 → 6501 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearInequality | advanced | 7108 → 7108 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearInequality | challenge | 1423 → 5393 | 0% → 0% | — → — | 3.8% → 0% | round 19 → — |
+| absoluteValueEquation | foundation | 152 → 152 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueEquation | developing | 4204 → 4204 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueEquation | advanced | 1148 → 1148 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueEquation | challenge | 2145 → 2145 | 100% → 100% | round 2 → round 2 | 100% → 100% | round 2 → round 2 |
+| absoluteValueInequality | foundation | 152 → 152 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueInequality | developing | 3772 → 3772 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueInequality | advanced | 3198 → 3198 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueInequality | challenge | 576 → 576 | 100% → 100% | round 2 → round 2 | 100% → 100% | round 2 → round 2 |
+| mixed | foundation | — | 0% → 0% | — | 0% → 0% | — |
+| mixed | developing | — | 0% → 0% | — | 100% → 0% | — |
+| mixed | advanced | — | 0% → 0% | — | 100% → 0% | — |
+| mixed | challenge | — | 100% → 100% | — | 100% → 100% | — |
+
+An absolute-value Challenge level's "distinct equations" (2,145 and 576) are equations, but each has the one answer "no solution", and a race deals one answer once. So these levels give one round a race.
+
+**Literal numbered forms read by the unchanged grader** (the lanes lead's condition 1), in `solverRaceDepth.test.mjs`. Each answer was sent as the equation workspace sends it (LaTeX). Every equivalent spelling below is credited by the server, and the round screen calls the board solved and correct:
+
+| Form | Credited | Refused (sign or order flipped) |
+| --- | --- | --- |
+| `y = 3x + b` | `x = (y − b)/3`, `x = (y-b)/3`, `x = y/3 − b/3`, `x = (1/3)(y − b)` | `x = (b − y)/3`, `x = (y + b)/3` |
+| `y = ax + 5` | `(y − 5)/a`, `y/a − 5/a` | `(5 − y)/a` |
+| `y = 3(x + b)` | `y/3 − b`, `(y − 3b)/3` | `b − y/3` |
+| `y = 9 − x` | `x = 9 − y`, `x = −y + 9` | `x = y − 9` |
+| `y = b − 4x` | `(b − y)/4`, `b/4 − y/4` | `(y − b)/4` |
+| `P = 12 + 2W` | `W = (P − 12)/2`, `W = (P − 2·6)/2`, `W = P/2 − 6` | `(12 − P)/2` |
+| `y = x + 7` | `y − 7`, `−7 + y` | `7 − y` |
+| `y = x − 4` | `y + 4`, `4 + y` | `y − 4` |
+| `y = 4x` | `y/4`, `(1/4)y` | `4/y` |
+| `y = x/3` | `3y`, `y·3` | `y/3` |
+| `y = (3x − b)/c` | `(cy + b)/3`, `(yc + b)/3`, `cy/3 + b/3` | `(cy − b)/3` |
+| `y = (4x − 5)/c` | `(cy + 5)/4`, `cy/4 + 5/4` | `(cy − 5)/4` |
+
+No equivalent spelling tried was refused.
+
+**The verification run** (the lanes lead's condition 5; `solverRaceDepth.test.mjs`, "every dealt question", run at `SOLVER_RACE_VERIFY_SEEDS=300`): 49 structures × 300 seeds = **14,700 questions, 0 problems**. The suite runs it at 40 seeds. For each dealt question it checks:
+- issuable (`buildPublicToolPayload`);
+- its own answer, sent as its workspace sends it, credited by the server;
+- the answer satisfies the dealt relation (numeric: the same truth set on a grid of 361 points; literal: the dealt equation holds at the answer for sampled letters and fails beside it);
+- every fraction in the equation and in the worked steps in lowest terms;
+- the worked solution starts from the equation as dealt, every step holds at the answer (numeric: the same truth set; literal: each step holds at the answer for sampled letters), and the last line is the answer.
+
+**Tests and mutations.** `tests/platform/solverRaceDepth.test.mjs` has 5 tests:
+- every focus and level fills 10- and 20-round races from its own level, except the two absolute-value Challenge levels;
+- mixed Foundation, Developing and Advanced races fill from their level, and a mixed Challenge race borrows only for its absolute-value rounds;
+- each literal level and linear inequalities at Challenge deal at least 20 distinct equations;
+- the spelling table above;
+- the verification run;
+- the new Challenge inequality always flips to one ray.
+
+Each mutation below is red:
+
+| Mutation | Red |
+| --- | --- |
+| a wrong worked step | the verification |
+| a wrong numbered answer | the verification |
+| the flip forgotten | the verification |
+| no numbered forms | the borrowing and count tests |
+| a solution start that is not the dealt equation | the verification |
+
+**Two pins in `solverRace.test.mjs`, behaviour kept:**
+- The catalogue counts now hold `linearInequality: 9` (a field the slice adds, with a comment).
+- The swap test's "every literal equation of this match is taken" now takes every draw over 2,000 seeds per structure, not one: the numbered forms mean one draw per structure no longer exhausts the literal pool. The test still reaches the last resort it exists for.
+
+**B1's rules kept and re-run** (`solverRaceVariety.test.mjs`, 10 of 10):
+- no fixed-answer opener while the band has another structure;
+- never the same structure twice in a row while the band has another usable;
+- steps in lowest terms;
+- whole-number Foundation right sides.
