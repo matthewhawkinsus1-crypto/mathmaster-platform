@@ -5,7 +5,12 @@ It began as a design-only lane. Since the owner accepted the design (decisions Q
 
 ## Status
 
-**Written 2026-12-20T12:12Z (UTC, from the clock), for the integrator now leading.** The lead changed at 11:16 UTC on 2026-12-20: the owner named `session_01CM3eFmViZa1oFVoRnsQaUK` the integrator ("lead taken" on `docs/handoffs/district-platform-lead.md`, branch `claude/district-platform-phase2`). That session cannot message this lane and this lane cannot message it. **This file is the lane's only channel.** Rulings for this lane are read from the lead page. Deliveries are written here and in `slice-patches/README.md`, and nothing waits on a message.
+**Updated 2026-12-20T12:36Z (UTC, from the clock). Who leads this lane, per "The hand-over of 20 December 2026" in `docs/handoffs/two-leads.md` on `claude/district-platform-phase2` (in force from 12:28 UTC):**
+- **The integrator** is `session_01CM3eFmViZa1oFVoRnsQaUK`, named by the owner at 11:16 UTC. It alone merges and opens pull requests, asks the owner, and reads this branch. It cannot message this lane.
+- **The lanes lead** is `session_01L3q7PSFDwqr47go616HEWT`, the session that started this lane. It rules on this lane's day-to-day questions **by message** and looks after #850 until it is merged. Its board is `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`.
+- **Deliveries and questions go to both:** a message to the lanes lead, and this file and `slice-patches/README.md` on this branch, which the integrator reads.
+
+(This corrects the 12:12Z note, which said rulings would be read from the lead page.)
 
 ### Where every slice stands
 
@@ -14,7 +19,7 @@ It began as a design-only lane. Since the owner accepted the design (decisions Q
 | Design | `docs/plans/2026-12-20-solver-typed-substitution-design.md` and 24 mock-ups | Audited twice: TAKE AS A DESIGN on `6cfe3e2c`, six items made in `77a16fa2`. The owner accepted every recommendation (decisions Q32 to Q39). | this branch |
 | 1 SOLVER-NO-SHAKE | No shake for a step that is not a mistake; every refusal is still noted for Show the Step | Final cut `6dbde0a90`, tree `b0652ab4b`, on `0d9823305`, sha256 `f727a26a…5f40`. Audit TAKE. **Pull request #850** (`claude/pr-solver-no-shake` at `eaa98027d24d`, on `e281c2f33`): green, **not merged**. Merge is asked of the owner in Q61, after the release (Q12). | `slice-patches/SOLVER-NO-SHAKE.patch`, row 1 |
 | 2 TYPED-SUBSTITUTION-ENGINE | The pure engine, imported by nothing (grading-side code) | Recut `9ccb2c783`, tree `da2008052`, on `0d9823305`, sha256 `2ca824d6…f95e`. Audit TAKE. The previous integrator rebuilt it on `e281c2f33` (tree `b3191d269cac`): ledger 0, first-load within baseline, suite 21,579 passed, 0 failed. **Opening it is asked of the owner as Q71, not answered.** | `slice-patches/TYPED-SUBSTITUTION-ENGINE.patch`, row 2 |
-| 3 The server (integrator's side) | Step-work field, verifier rule, `gradeEquationWorkspace` with `givens`, the intercept first-state rule, `finalWithoutSubstitution` | **Not started. It waits for the integrator's word on the lead page** (it changes what the server accepts). | design, section 3.2 and slice 3 |
+| 3 The server (integrator's side) | Step-work field, verifier rule, `gradeEquationWorkspace` with `givens`, the intercept first-state rule, `finalWithoutSubstitution` | **Not started. It waits for the word to start** (it changes what the server accepts). | design, section 3.2 and slice 3 |
 | 4 to 9 | The solver step, teacher setting, systems, intercepts, replays, the solver on any question | Not started; each in build order after slice 3 | design, section 8 |
 
 ### Open points, in full
@@ -22,12 +27,12 @@ It began as a design-only lane. Since the owner accepted the design (decisions Q
 1. **Slice 4: a `givens` question with a square goes to the other workspace.** The router `needsMultiRelationWorkspace` (`functions/shared/serverGrading/stepAlgebraRouting.mjs:72-77`) sends any `^2`, `<`, `>`, `|` or `abs(` to `MultiRelationAlgebraCore`. The design's own example `f(x) = x² + 3x − 4`, x = −2, is one of these, and the design puts Substitute only in `StepByStepAlgebraCore`. **Recommended:** in slice 4, such a question keeps today's path, with no Substitute and no boxes, pinned by a test. A later integrator-side slice would route a `givens` question by its substituted original; that changes `stepAlgebraRouting.mjs`, which is grading-side. Do not touch `algebraRelationFoundation.mjs`: another lane is fixing its reading of LaTeX `^{2}`. Written in the design page, section 8, slice 4.
 2. **A wrong factorisation does not shake**, today or after slice 1. The Factor tool refuses it in its own check (`StepAlgebraStructureTools.jsx`, `check`, at "Check factoring") through `notify={setMessage}`, and never reaches `commitStructureToolStep`. Making it shake would be a new visible change. It is the owner's to ask for; the previous integrator said it goes to him as a question.
 3. **The Factor tool folds non-mistakes into `quotients`.** `commitFactoring` (`src/algebraFactoringModel.js`) treats an empty or unreadable quotient box, and the phase before the quotients, as the one reason `quotients`. Those therefore still shake when they reach `commitStructureToolStep`. A later slice could read `check.results`. Not changed; for the owner.
-4. **Overlap to settle: the solver on any question.** This design's slice 9 is "the solver on any question". The lead page lists a separate lane, "Solver as a support" (`session_01L3q7PRTjz8iYnwYJzSFWut`, `claude/lane-solver-anywhere-design`, design done, Q65 and Q66). This lane will not build slice 9 until the integrator says which design it follows.
+4. **Overlap to settle: the solver on any question.** This design's slice 9 is "the solver on any question". The lead page lists a separate lane, "Solver as a support" (`session_01L3q7PRTjz8iYnwYJzSFWut`, `claude/lane-solver-anywhere-design`, design done, Q65 and Q66). Slice 9 waits for the owner: which design is followed is on the lanes lead's board, for the integrator to ask him.
 5. **Not verified in a browser:** whether the solver grows with the large-text accommodation (design, section 7). To check in slice 4.
 
 ### What this lane will do next
 
-Nothing until the lead page says slice 3 may start. The worktrees used for the cuts (`/home/user/s1c`, `/home/user/s2c`) are in this container only; the patches and rows on this branch are the record.
+Nothing until the word comes that slice 3 may start. The worktrees used for the cuts (`/home/user/s1c`, `/home/user/s2c`) are in this container only; the patches and rows on this branch are the record.
 
 ### History (newest first)
 
