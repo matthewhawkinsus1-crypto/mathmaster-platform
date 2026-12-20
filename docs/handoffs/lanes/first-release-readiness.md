@@ -1,4 +1,4 @@
-STATE: half done
+STATE: restarted on the lead's ruling of 2026-12-20 (R2 option (b), the draft-rules option (a), on main e281c2f33); working
 
 ## Status for whoever picks this up (2026-12-19, late UTC)
 
