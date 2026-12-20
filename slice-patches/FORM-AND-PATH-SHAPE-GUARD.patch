@@ -89,10 +89,10 @@ index 000000000..22bef8126
 +]
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-form-rules.md b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
 new file mode 100644
-index 000000000..607e06892
+index 000000000..dbbfdf6c0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,82 @@
 +# FORM-RULES (the owner's Q51 and Q52): why each hunk is in its box
 +
 +Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`); its 34 box (d) records are kept as they are.
@@ -165,6 +165,16 @@ index 000000000..607e06892
 +- **(c) The loading sentence carries no verdict.** In a secure Test (navigationMode), "As it stands it cannot be marked right." is not added to it.
 +- **(d) Nothing is reported right while loading.** Until the rule is in, `withAnswerFormsApplied` reports a part in a box that asks for a form, and the question, as not right. A question with no such box comes back as it came, the same object.
 +- **(f) Lesson keys on real seats.** The content test reads every lesson key on eight preview seats drawn by `questionFamilyInstance.mjs` (negatives and computed values), not a template filled in.
++
++## The audit of the pair (2026-12-20): Create waits for the form rule
++
++The audit found the hole in (b). Pre-Flight's screen started loading the rule and swallowed a failure, and Create had no term for it. So while the rule loaded, and for good if its chunk failed (a stale hash after a deploy, a dropped network), a key outside its box's form passed Pre-Flight with no message. Now:
++
++- **Create waits.** Where any box in the assignment asks for a form (`asksForAnswerForms`), Create waits until the rule is in (`preflightAnswerFormGate`). Until then the footer says "Still checking the answer keys…".
++- **A failed load is shown.** The footer shows "The answer keys could not be checked: the check did not load. Try again." with a Retry, and Create stays blocked.
++- **Once the rule is in,** a key outside its form is an error by name, and Create stays blocked by Pre-Flight itself.
++- **An assignment with no such box** loads nothing, waits for nothing, and shows no new text.
++- **Other callers.** `validateQuestionGradingContracts` callers other than the Pre-Flight screen (`semanticValidation.js` and those that use it) get the key-in-form check only if Pre-Flight has already loaded the rule in that tab. Pre-Flight is the gate.
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md b/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md
 new file mode 100644
 index 000000000..14cac798b
@@ -267,24 +277,26 @@ index 000000000..1b154a431
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 new file mode 100644
-index 000000000..71dabc5f1
+index 000000000..730051334
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,7 @@
 +[
-+{"key":"2cd306defa18a8fd","at":"+330,10","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight loads the form rule when it opens; when it is in, the reviewed assignment and so the Pre-Flight model are built again (item b). The model's own memo is unchanged. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-+{"key":"973f03ce4fbc25ac","at":"+342,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight loads the form rule when it opens; when it is in, the reviewed assignment and so the Pre-Flight model are built again (item b). The model's own memo is unchanged. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-+{"key":"d86f09b81007284a","at":"+11","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight loads the form rule when it opens and runs again once it is in (item b). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++{"key":"034b740dcdaf60ef","at":"+1158,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, the audit of the pair): Create waits on the form gate where a box asks for a form: the rule is loaded only then, a failed load is shown with Retry and keeps Create blocked, and the reviewed assignment is built again when it is in. An assignment with no such box loads nothing and is unchanged. Tests: tests/platform/answerFormLoading.test.mjs (Create waits…; the Pre-Flight screen…)."},
++{"key":"6f9d8e6deda080a3","at":"+330,21","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, the audit of the pair): Create waits on the form gate where a box asks for a form: the rule is loaded only then, a failed load is shown with Retry and keeps Create blocked, and the reviewed assignment is built again when it is in. An assignment with no such box loads nothing and is unchanged. Tests: tests/platform/answerFormLoading.test.mjs (Create waits…; the Pre-Flight screen…)."},
++{"key":"71c1135c6817384a","at":"+11","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, the audit of the pair): Create waits on the form gate where a box asks for a form: the rule is loaded only then, a failed load is shown with Retry and keeps Create blocked, and the reviewed assignment is built again when it is in. An assignment with no such box loads nothing and is unchanged. Tests: tests/platform/answerFormLoading.test.mjs (Create waits…; the Pre-Flight screen…)."},
++{"key":"95516d9a667d03b2","at":"+2805,11","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, the audit of the pair): Create waits on the form gate where a box asks for a form: the rule is loaded only then, a failed load is shown with Retry and keeps Create blocked, and the reviewed assignment is built again when it is in. An assignment with no such box loads nothing and is unchanged. Tests: tests/platform/answerFormLoading.test.mjs (Create waits…; the Pre-Flight screen…)."},
++{"key":"973f03ce4fbc25ac","at":"+342,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight loads the form rule when it opens; when it is in, the reviewed assignment and so the Pre-Flight model are built again (item b). The model's own memo is unchanged. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
 new file mode 100644
-index 000000000..dffc91719
+index 000000000..3b2b9a9cb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
 @@ -0,0 +1,5 @@
 +[
 +{"key":"0a073850c108f321","at":"+219,14","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight accepts the two settings and, once the form rule is loaded teacher-side by a dynamic import, names a key not in its box's form again (item b). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-+{"key":"46260ac547639ade","at":"+13,16","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, with the audit's items on the combined cut): Pre-Flight accepts the two settings and, once the form rule is loaded teacher-side by a dynamic import, names a key not in its box's form again (item b). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"c531a3e867de8fec","at":"+13,37","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, the audit of the pair): Pre-Flight's form gate: asksForAnswerForms and preflightAnswerFormGate say whether Create waits for the form rule (loading: 'Still checking the answer keys…'; failed: an error with Retry); an assignment with no box that asks for a form never waits. Tests: tests/platform/answerFormLoading.test.mjs (Create waits…; the Pre-Flight screen…)."},
 +{"key":"ef46dde2a9a7263b","at":"+216","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
@@ -1750,31 +1762,42 @@ index efdb7c408..b6b59bb1a 100644
    const activityPolicy = getEffectiveActivityPolicy(activityRole);
    // The engine runs the role's policy without replacement. My Math Path never
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5c22084a6..7650563a4 100644
+index 5c22084a6..8b399e1da 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -8,6 +8,7 @@ import {
  } from '../../platform/authoring/lessonPublishingIntent.js';
  import { defaultAssignmentDateInputs } from '../../platform/assignments/assignmentDateDefaults.js';
  import { advisoryCountsText, advisoryTotalText, buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
-+import { loadPreflightAnswerForms, preflightAnswerFormsLoaded } from '../../platform/grading/gradingContract.js';
++import { asksForAnswerForms, loadPreflightAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded } from '../../platform/grading/gradingContract.js';
  import { preflightClassSizeFor } from '../../platform/preflight/questionPreflightFindings.js';
  import { findAssignmentKeyConflict } from '../../assignmentDestinations.js';
  import { applySafeToolContractRepairs } from '../../platform/contract/questionToolContract.js';
-@@ -326,9 +327,20 @@ export const LessonPreflightModal = ({
+@@ -326,9 +327,31 @@ export const LessonPreflightModal = ({
    // Teacher review controls edit canonical Assignment V5 directly. The exact
    // reviewed V5 object is revalidated before it
    // powers preview, Classroom planning, and final publishing.
-+  // The form rule (answerForm, Q51/Q52), loaded when Pre-Flight opens so a
-+  // box's keys are read against its form (gradingContract.js). When it comes
-+  // in, the reviewed assignment is built again, and with it the model below.
-+  const [answerFormsReady, setAnswerFormsReady] = useState(preflightAnswerFormsLoaded);
++  // The form rule (answerForm, Q51/Q52), loaded when Pre-Flight opens on an
++  // assignment with a box that asks for a form, so every key is read against
++  // its form (gradingContract.js). When it comes in, the reviewed assignment
++  // is built again, and with it the model below. Until then Create waits; if
++  // it fails to load, Create stays blocked and the teacher may try again. An
++  // assignment with no such box loads nothing and never waits.
++  const asksForForms = useMemo(() => asksForAnswerForms(workingAssignmentV5), [workingAssignmentV5]);
++  const [answerFormsStatus, setAnswerFormsStatus] = useState(() => (preflightAnswerFormsLoaded() ? 'ready' : 'loading'));
++  const [answerFormsAttempt, setAnswerFormsAttempt] = useState(0);
 +  useEffect(() => {
-+    if (answerFormsReady) return undefined;
++    if (!asksForForms || answerFormsStatus === 'ready') return undefined;
 +    let live = true;
-+    loadPreflightAnswerForms().then(() => { if (live) setAnswerFormsReady(true); }, () => {});
++    loadPreflightAnswerForms().then(
++      () => { if (live) setAnswerFormsStatus('ready'); },
++      () => { if (live) setAnswerFormsStatus('failed'); },
++    );
 +    return () => { live = false; };
-+  }, [answerFormsReady]);
++  }, [asksForForms, answerFormsAttempt]);
++  const retryAnswerForms = () => { setAnswerFormsStatus('loading'); setAnswerFormsAttempt((count) => count + 1); };
++  const answerFormGate = preflightAnswerFormGate({ asks: asksForForms, status: answerFormsStatus });
++  const answerFormsReady = answerFormsStatus === 'ready';
    const reviewedAssignmentV5 = useMemo(
      () => buildPreflightReviewedAssignmentV5(workingAssignmentV5, draft),
 -    [workingAssignmentV5, draft],
@@ -1783,11 +1806,40 @@ index 5c22084a6..7650563a4 100644
    );
    // The largest class this assignment will be given to: uniqueness is per
    // class. The Question Editor counts against the same class
+@@ -1132,7 +1155,9 @@ export const LessonPreflightModal = ({
+ 
+   const canCreate = readiness.canCreate
+     && !busy
+-    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true));
++    && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
++    // A box that asks for a form: its keys are read once the rule is in.
++    && !answerFormGate.blocked;
+   // The button says which of the two actions it performs. A teacher who has
+   // selected no class is saving to the library, and the label should not
+   // promise them an assignment their students will receive.
+@@ -2777,6 +2802,17 @@ export const LessonPreflightModal = ({
+             )}
+           </div>
+ 
++          {/* The answer keys of a box that asks for a form are still being
++              read, or could not be: Create waits (preflightAnswerFormGate). */}
++          {answerFormGate.message && (
++            <p role={answerFormGate.retry ? 'alert' : 'status'} style={{ margin: '8px 0 0', color: answerFormGate.retry ? 'var(--mm-error-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, textAlign: isNarrow ? 'center' : 'right' }}>
++              {answerFormGate.message}
++              {answerFormGate.retry && (
++                <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
++              )}
++            </p>
++          )}
++
+           {/* Why the button says what it says. Without this a teacher who
+               forgot to tick a class reads "Save to Library" as a bug. */}
+           <div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, textAlign: isNarrow ? 'center' : 'right' }}>
 diff --git a/src/platform/grading/gradingContract.js b/src/platform/grading/gradingContract.js
-index 22261992f..ab839a454 100644
+index 22261992f..a4698616f 100644
 --- a/src/platform/grading/gradingContract.js
 +++ b/src/platform/grading/gradingContract.js
-@@ -10,6 +10,22 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
+@@ -10,6 +10,43 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
  import { SIMPLIFIED_POLYNOMIAL_FORM, simplifiedPolynomialProblem } from '../../../functions/shared/simplifiedPolynomialForm.mjs';
  
  const clean = (value) => String(value ?? '').trim();
@@ -1804,13 +1856,34 @@ index 22261992f..ab839a454 100644
 +// (LessonPreflightModal.jsx); a run before it is in reads the setting only.
 +let answerFormRules = null;
 +export const preflightAnswerFormsLoaded = () => answerFormRules !== null;
++
++/** Does anything in this value (an assignment, a question, a box) ask for a form? */
++export const asksForAnswerForms = (value) => {
++  if (!value || typeof value !== 'object') return false;
++  if (ANSWER_FORM_SETTINGS.includes(value.answerForm)) return true;
++  return Object.values(value).some(asksForAnswerForms);
++};
++
++export const PREFLIGHT_ANSWER_FORMS_CHECKING = 'Still checking the answer keys…';
++export const PREFLIGHT_ANSWER_FORMS_FAILED = 'The answer keys could not be checked: the check did not load. Try again.';
++/**
++ * Whether Create waits for the form rule (the audit of the combined cut): an
++ * assignment with a box that asks for a form is created only once the rule is
++ * in and has read every key. `status` is 'ready', 'loading' or 'failed'. An
++ * assignment with no such box never waits and says nothing.
++ */
++export const preflightAnswerFormGate = ({ asks = false, status = 'loading' } = {}) => {
++  if (!asks || status === 'ready') return { blocked: false, message: '', retry: false };
++  if (status === 'failed') return { blocked: true, message: PREFLIGHT_ANSWER_FORMS_FAILED, retry: true };
++  return { blocked: true, message: PREFLIGHT_ANSWER_FORMS_CHECKING, retry: false };
++};
 +export const loadPreflightAnswerForms = () => (answerFormRules
 +  ? Promise.resolve(answerFormRules)
 +  : import('../../../functions/shared/answerFormGrading.mjs').then((module) => { answerFormRules = module; return module; }));
  const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
  const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
  
-@@ -200,9 +216,22 @@ const validateField = (field, {
+@@ -200,9 +237,22 @@ const validateField = (field, {
    // (functions/shared/simplifiedPolynomialForm.mjs); its keys must be written
    // that way themselves, or no student could match them.
    if (isPresent(field.answerForm)) {
@@ -2288,10 +2361,10 @@ index fe3b61afc..a5562ae9a 100644
                "id": "why",
 diff --git a/tests/platform/answerFormLoading.test.mjs b/tests/platform/answerFormLoading.test.mjs
 new file mode 100644
-index 000000000..cdb5e76a4
+index 000000000..2b59eb6ea
 --- /dev/null
 +++ b/tests/platform/answerFormLoading.test.mjs
-@@ -0,0 +1,129 @@
+@@ -0,0 +1,185 @@
 +/*
 + * THE FORM RULE BEFORE IT IS IN (answerForm, the owner's Q51 and Q52;
 + * src/platform/interaction/useAnswerFormRules.js).
@@ -2319,7 +2392,12 @@ index 000000000..cdb5e76a4
 +import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
 +import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
 +import * as answerFormGrading from '../../functions/shared/answerFormGrading.mjs';
-+import { loadPreflightAnswerForms, preflightAnswerFormsLoaded, validateQuestionGradingContracts } from '../../src/platform/grading/gradingContract.js';
++import {
++  PREFLIGHT_ANSWER_FORMS_CHECKING, PREFLIGHT_ANSWER_FORMS_FAILED, asksForAnswerForms, loadPreflightAnswerForms,
++  preflightAnswerFormGate, preflightAnswerFormsLoaded, validateQuestionGradingContracts,
++} from '../../src/platform/grading/gradingContract.js';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++import { summarizePreflightReadiness } from '../../src/components/teacher/preflightSteps.js';
 +
 +const fraction = { id: 'f', label: 'As a fraction', answer: '1/4', inputProfile: 'number', answerForm: 'fraction' };
 +const complex = { id: 'c', label: 'Simplified complex number', answer: '2i', inputProfile: 'expression', answerForm: 'complexStandardForm' };
@@ -2365,12 +2443,63 @@ index 000000000..cdb5e76a4
 +  assert.equal(withAnswerFormsApplied({}, unformed), unformed);
 +});
 +
++// Create, as the Pre-Flight screen decides it: the review's readiness, and
++// the form gate (LessonPreflightModal.jsx canCreate; pinned below).
++const lessonText = (name) => fs.readFileSync(new URL(`../../teacher-import-jsons/algebra2-honors-radicals/${name}.json`, import.meta.url), 'utf8');
++const canCreate = (text, status) => {
++  const { parsed, model } = compileTeacherImport(text);
++  const readiness = summarizePreflightReadiness({ blockers: [], validationErrors: model.errors, bundleIsValid: model.isValid });
++  return readiness.canCreate && !preflightAnswerFormGate({ asks: asksForAnswerForms(parsed.assignmentV5), status }).blocked;
++};
++const FORMED = lessonText('L1_nth_Roots');
++// One key outside its box's form: `5+1-9i` where `2i` was (complexStandardForm).
++const OUT_OF_FORM = FORMED.replace('"answer": "2i",', '"answer": "5+1-9i",');
++const UNFORMED = lessonText('L2_Operations_with_Radical_Expressions');
++
++test('Create waits for the form rule where a box asks for one: blocked while it loads and if it fails, and once it is in only for a key outside its form (the audit of the pair)', async () => {
++  assert.notEqual(OUT_OF_FORM, FORMED);
++  assert.equal(asksForAnswerForms(compileTeacherImport(FORMED).parsed.assignmentV5), true);
++  assert.equal(asksForAnswerForms(compileTeacherImport(UNFORMED).parsed.assignmentV5), false);
++  assert.equal(preflightAnswerFormsLoaded(), false);
++  // Before it is in: blocked, saying so, even for the key outside its form,
++  // which Pre-Flight cannot read yet.
++  assert.deepEqual(preflightAnswerFormGate({ asks: true, status: 'loading' }), { blocked: true, message: PREFLIGHT_ANSWER_FORMS_CHECKING, retry: false });
++  assert.equal(PREFLIGHT_ANSWER_FORMS_CHECKING, 'Still checking the answer keys…');
++  assert.equal(canCreate(FORMED, 'loading'), false);
++  assert.equal(canCreate(OUT_OF_FORM, 'loading'), false);
++  assert.deepEqual(compileTeacherImport(OUT_OF_FORM).model.errors, [], 'the key is not read before the rule is in');
++  // A failed load: blocked, with a Retry.
++  assert.deepEqual(preflightAnswerFormGate({ asks: true, status: 'failed' }), { blocked: true, message: PREFLIGHT_ANSWER_FORMS_FAILED, retry: true });
++  assert.equal(canCreate(FORMED, 'failed'), false);
++  // No box asks for a form: as before, whatever the rule is doing.
++  for (const status of ['loading', 'failed', 'ready']) {
++    assert.deepEqual(preflightAnswerFormGate({ asks: false, status }), { blocked: false, message: '', retry: false });
++    assert.equal(canCreate(UNFORMED, status), true, status);
++  }
++  // Once it is in: the good keys pass, the key outside its form blocks Create by name.
++  await loadPreflightAnswerForms();
++  assert.equal(canCreate(FORMED, 'ready'), true);
++  assert.equal(canCreate(OUT_OF_FORM, 'ready'), false);
++  assert.ok(compileTeacherImport(OUT_OF_FORM).model.errors.some((e) => /but its key "5\+1-9i" is not written that way/.test(e)));
++  assert.equal(canCreate(UNFORMED, 'ready'), true);
++});
++
++test('the Pre-Flight screen: Create waits on the gate, a failed load is shown with a Retry, and nothing is loaded for an assignment with no such box', () => {
++  const modal = fs.readFileSync(new URL('../../src/components/teacher/LessonPreflightModal.jsx', import.meta.url), 'utf8');
++  assert.match(modal, /&& \(!testCyclePreview \|\| \(serverCyclePreflight\?\.loading === false && serverCyclePreflight\.blocked !== true\)\)\n {4}\/\/ [^\n]*\n {4}&& !answerFormGate\.blocked;/);
++  assert.match(modal, /const answerFormGate = preflightAnswerFormGate\(\{ asks: asksForForms, status: answerFormsStatus \}\);/);
++  assert.match(modal, /const asksForForms = useMemo\(\(\) => asksForAnswerForms\(workingAssignmentV5\), \[workingAssignmentV5\]\);/);
++  assert.match(modal, /if \(!asksForForms \|\| answerFormsStatus === 'ready'\) return undefined;/);
++  assert.match(modal, /\(\) => \{ if \(live\) setAnswerFormsStatus\('failed'\); \},/);
++  assert.match(modal, /\}, \[asksForForms, answerFormsAttempt\]\);/);
++  assert.match(modal, /<button type="button" onClick=\{retryAnswerForms\}[^>]*>Retry<\/button>/);
++  assert.match(modal, /const retryAnswerForms = \(\) => \{ setAnswerFormsStatus\('loading'\); setAnswerFormsAttempt\(\(count\) => count \+ 1\); \};/);
++  assert.match(modal, /\{answerFormGate\.message && \(/);
++});
++
 +test('Pre-Flight reads a box\'s keys against its form once the rule is in, which its screen has before it draws', async () => {
 +  const question = (field) => ({ type: 'multiAnswer', prompt: 'Give it.', answerFields: [{ id: 'f', label: 'Answer', ...field }] });
-+  assert.equal(preflightAnswerFormsLoaded(), false);
-+  // Before: the setting is accepted, and nothing is said of the keys.
-+  const before = validateQuestionGradingContracts(question({ answer: '0.5', answerForm: 'fraction' }));
-+  assert.deepEqual(before.errors.filter((e) => /answerForm/.test(e)), []);
++  // Before the rule is in, the key is not read (the test above).
 +  await loadPreflightAnswerForms();
 +  const after = validateQuestionGradingContracts(question({ answer: '0.5', answerForm: 'fraction' }));
 +  assert.ok(after.errors.some((e) => /but its key "0\.5" is not written that way/.test(e)));
@@ -2418,7 +2547,7 @@ index 000000000..cdb5e76a4
 +  // The Pre-Flight screen loads the rule when it opens; when it is in, the
 +  // reviewed assignment, and so the Pre-Flight model, is built again.
 +  const preflight = read('components/teacher/LessonPreflightModal.jsx');
-+  assert.match(preflight, /loadPreflightAnswerForms\(\)\.then\(\(\) => \{ if \(live\) setAnswerFormsReady\(true\); \}/);
++  assert.match(preflight, /\(\) => \{ if \(live\) setAnswerFormsStatus\('ready'\); \},/);
 +  assert.match(preflight, /buildPreflightReviewedAssignmentV5\(workingAssignmentV5, draft\),[\s\S]{0,200}\[workingAssignmentV5, draft, answerFormsReady\]/);
 +});
 diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs

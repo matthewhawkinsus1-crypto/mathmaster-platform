@@ -10,7 +10,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged; merged as #849 (`main` `e281c2f33`) | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 | `FORM-RULES.patch` (Q51, Q52) alone, as of the 08:08 rulings; **without the audit's items (b) to (f), which are only in the pair below** | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
 | `PATH-SHAPE-GUARD.patch` (Q53), with the audit's change: the expression box only | #852's head `b7edad65c`; built on `4eb095344`, the same tree | `f146307ca` | `1f2cd38f8` | `c5a97b9dbfd8cd85f24ed1e2dde668b50f69e3803f8f475210f650a85693bd5c` |
-| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `c871abdc0` | `289dd267d` | `7777c93106d59398b36654e6d5d99a90ab9b15df12f1439c722b2249599acbee` |
+| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `bd08b5fcc` | `2bd2d5a26` | `1a2bf361dba0b645d816b6e91c8e8d8d0a9e40954fd7e9a04a597540707d0c45` |
 
 ## FORM-RULES.patch, PATH-SHAPE-GUARD.patch and the pair (the owner's Q51 to Q53)
 
@@ -243,8 +243,13 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
 
 ### FORM-AND-PATH-SHAPE-GUARD.patch (Q51 to Q53 together), the one to take
 
-66 files: 1,480 lines added, 131 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 24 commits `0e30307ac`..`c871abdc0`. It replaces `e0724794f` (sha256 `f1fbbe6a…`), which lacked the audit's items (b) to (f).
+66 files: 1,594 lines added, 132 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 27 commits `0e30307ac`..`bd08b5fcc`. It replaces:
+- `c871abdc0` (sha256 `7777c931…`), which the audit took with one change: Create did not wait for the form rule (below);
+- `e0724794f` (sha256 `f1fbbe6a…`), which lacked the audit's items (b) to (f).
+
+Its commits:
 - FORM-RULES's 18 commits, picked;
+- three commits for the audit of the pair (Create waits);
 - PATH-SHAPE-GUARD's three code commits, picked (its ledger commits are replaced by the recuts);
 - one test of the two together;
 - two ledger recuts.
@@ -259,6 +264,30 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
   - FORM-RULES's records are kept;
   - the check passes.
 - **The survey and the probe** give the same results as FORM-RULES alone: the same 12 verdict changes row for row, and the same 847 probe rows with 0 problems.
+- **The audit of the pair at `c871abdc0`: TAKE WITH ONE CHANGE, now made** (`f96f8c2c8`, `8929d288b`, `bd08b5fcc`).
+  - **The hole.** Pre-Flight's screen loaded the form rule, swallowed a failure, and Create had no term for it. So while the rule loaded, and for good if it failed, a key outside its box's form (`5+1-9i`, `0.75`) passed Pre-Flight with no message.
+  1. **Create waits.** `canCreate` now also requires the form gate (`gradingContract.js` `preflightAnswerFormGate`) whenever any box in the assignment asks for a form (`asksForAnswerForms`). An assignment with no such box loads nothing, waits for nothing, shows no new text, and keeps every pinned identity, as on `b7edad65c`.
+  2. **While it loads,** the footer says "Still checking the answer keys…" (`role="status"`).
+  3. **On a failed import,** the footer says "The answer keys could not be checked: the check did not load. Try again." (`role="alert"`) with a Retry button, and Create stays blocked. The failure is no longer swallowed.
+  4. **Tests**, all in `tests/platform/answerFormLoading.test.mjs`, "Create waits for the form rule where a box asks for one…", on the real lesson `L1_nth_Roots.json` through `compileTeacherImport`:
+     - Create is false while the rule loads, even with a key outside its form;
+     - Create is false on a failed load;
+     - Create is true once the rule is in, with its good keys;
+     - Create is false once the rule is in, with one key changed to `5+1-9i`, which Pre-Flight then names;
+     - an assignment with no form box (`L2_Operations_with_Radical_Expressions.json`) is unchanged in every state.
+
+     "The Pre-Flight screen: Create waits on the gate…" pins the wiring. Twelve mutations were tried; all are red except one, a redundant array branch, which was removed.
+  5. **Three browser runs on the fixed cut** (`f96f8c2c8`; the head adds only the ledger and notes). The real teacher harness was built for production and served by `vite preview`; the browser held or failed the chunk Pre-Flight's dynamic import fetches. The driver's output and six screenshots are in `slice-patches/form-gate-browser-runs/` (`driver-output.txt`, `driver.mjs.txt`).
+     - **Rule held 6 s:** at 1.5 s, "Still checking the answer keys…" with Create disabled. At 7.1 s the line is gone and Create is enabled.
+     - **Rule failing, then allowed:** the error line with Retry, and Create disabled. After Retry the chunk is requested again, the line goes, and Create is enabled.
+     - **Rule arriving after the dialog is open, with a key outside its form:** at 2.5 s, still checking, Create disabled. When the rule arrives, the key-in-form error is shown and Create stays disabled.
+     - Seen in the screenshots: the footer's own readiness line still says "Ready to create" beside a Create held back by the form gate. That line is the existing readiness summary, left unchanged so that no assignment without a form box changes.
+  6. **Other callers.** `validateQuestionGradingContracts`'s other callers (`semanticValidation.js` and those that use it) get the key-in-form check only if Pre-Flight has already loaded the rule in that tab. Pre-Flight is the gate.
+  7. **Re-run at `8929d288b`:**
+     - the 12 intended verdict changes are still exactly those 12, row for row;
+     - the student first load is zero bytes (gzip with names normalised 703,041, as `b7edad65c`);
+     - the teacherHome first load is unchanged (814,391);
+     - the lazy chunks over `b7edad65c`: `assignmentV5PreflightModel` +1,185 raw (+521 gzip), `LessonPreflightModal` +756 raw (+211 gzip), and the rule's own chunk `answerFormGrading`, new, 2,585 raw (1,294 gzip).
 - **The audit's items on the combined cut at `c3db58b24`, all in** (commit names are the pair's):
   - **(a)** The Path number branch is removed: `ff00d57f6`. Test `pathShapeGuard.test.mjs` "a Path number box is not held for an equals sign…".
   - **(b)** Pre-Flight reads keys against the form again: `5073300e2` and `01e53ae1b`.
@@ -279,7 +308,14 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
   - Raw bytes are the same except `graphing`'s −1 (the same import reorder).
   - **Teacher-side, lazy:** the Pre-Flight model chunk (`assignmentV5PreflightModel`) grows by 797 raw bytes (372 gzip) over `b7edad65c`, for the two settings, the sentences and the loader. `LessonPreflightModal` grows by 150 raw (43 gzip). The rule itself stays in its own chunk, loaded on demand.
 - **The probe** at `7d53611e8`: the same 847 rows as at `e0724794f`, identical, 0 problems. The survey is unchanged: no grading changed. (`c871abdc0` changes only the Pre-Flight screen and the warning.)
-- **Gates on `c871abdc0`.** All green:
+- **Gates on `8929d288b`** (`bd08b5fcc` removes one blank line at the end of the notes). All green:
+  - lint, `build`, `build:firebase` (neither writes a tracked file) and the budget;
+  - four shards: 5,352, 5,652, 5,156 and 5,443 passed, 0 failed;
+  - acceptance: 0 false negatives;
+  - parity: identical to CHECKER-FIXES's;
+  - famver (reading `answerForm`) and the ledger pass;
+  - 14/14, 80/80 and 664/664.
+- **Gates on `c871abdc0`, before the audit's change.** All green:
   - lint, `build` and `build:firebase` (neither writes a tracked file), and the budget, within baseline;
   - four shards: 5,352, 5,650, 5,156 and 5,443 passed, 0 failed;
   - acceptance: 0 false negatives;
@@ -288,7 +324,7 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
   - 14/14, 80/80 and 664/664.
 
   An earlier run of these gates, at `7d53611e8`, failed 2 tests: `algebra1Dol5Review.test.mjs` (the "not read yet" warning) and `newAssignmentRulesPreflight.test.mjs` (the model's pinned memo). `01e53ae1b` fixes both, and neither test is changed.
-- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `289dd267d`.
+- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `2bd2d5a26`.
 
 
 ## CHECKER-FIXES.patch, third cut (after #848)

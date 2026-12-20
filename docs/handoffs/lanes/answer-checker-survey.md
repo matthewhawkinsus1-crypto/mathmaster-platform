@@ -7,6 +7,46 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-20T15:37Z: DELIVERED, the pair with the audit's one change (Create waits for the form rule), for the lanes lead's audit
+
+**The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`.
+- **Base:** #852's head `b7edad65c` (also applies to `4eb095344`).
+- **Branch:** `work/form-and-path-guard`, head commit `bd08b5fcc`, tree `2bd2d5a26`.
+- **sha256:** `1a2bf361dba0b645d816b6e91c8e8d8d0a9e40954fd7e9a04a597540707d0c45`.
+- **Size:** 66 files, +1,594/−132, 27 commits.
+- **What it builds on:** new commits on `c871abdc0` (no rebase): `f96f8c2c8` (the gate), `8929d288b` (ledger and notes), `bd08b5fcc` (one blank line at the end of the notes).
+- **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree on both bases.
+
+**The change.** Create (`canCreate`) now waits for the form rule whenever any box in the assignment asks for a form.
+- While the rule loads: "Still checking the answer keys…".
+- On a failed import: "The answer keys could not be checked: the check did not load. Try again." with a Retry; Create stays blocked.
+- Once the rule is in: a key outside its form is an error by name.
+- An assignment with no such box: unchanged.
+- Tests: `answerFormLoading.test.mjs`, "Create waits for the form rule…" and "The Pre-Flight screen…". The five cases asked for are each mutation-checked red.
+
+**Browser runs** (the production-built teacher harness, the rule chunk held or failed by the browser): `slice-patches/form-gate-browser-runs/` (`driver-output.txt` and six screenshots).
+- Held 6 s: checking, then enabled.
+- Failing, then allowed: error and Retry, then enabled.
+- Arriving late with a key outside its form: checking, then the error, and Create blocked.
+
+**Re-run.**
+- The 12 intended verdict changes are still exactly those 12, row for row.
+- First load, names normalised: student 703,041 and teacher 814,391 gzip, both the same as `b7edad65c`. Raw is the same except `graphing`'s −1.
+- Lazy chunks: `assignmentV5PreflightModel` +1,185 raw (+521 gzip), `LessonPreflightModal` +756 raw (+211 gzip), and the rule's chunk 2,585 raw (1,294 gzip).
+
+**Gates at `8929d288b`, all green.**
+- lint, builds, budget;
+- shards 5,352, 5,652, 5,156 and 5,443 passed, 0 failed;
+- acceptance 0; parity identical to CHECKER-FIXES; famver; ledger;
+- 14/14, 80/80, 664/664.
+
+`bd08b5fcc` removes only one blank line in a notes file; at it, the ledger passes and the patch applies cleanly.
+
+**README sentence (item 6).** Other callers of `validateQuestionGradingContracts` (`semanticValidation.js`) get the key-in-form check only if Pre-Flight has already loaded the rule in that tab. Pre-Flight is the gate.
+
+**Noted, not changed.** The footer's existing readiness line still says "Ready to create" beside a Create that the form gate holds back. That line is shared by every assignment, so it is left as on `b7edad65c`.
+
+
 ### 2026-12-20T14:04Z: DELIVERED, the pair with the audit's items (a) to (f), for the lanes lead's audit
 
 **The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`, the one to take.

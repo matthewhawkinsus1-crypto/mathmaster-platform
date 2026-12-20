@@ -1,0 +1,104 @@
+// Scratch driver (not in the repository): Pre-Flight's form gate in the real
+// teacher harness, built for production and served by `vite preview`, with the
+// form rule's chunk held back or failed by the browser.
+import { readFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const OUT = '/tmp/claude-0/s/017269073172/scratchpad/pfbrowser';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const { newSchoolContext } = await import('/home/user/mm-both/tests/browser/teacherWorkflow/schoolClock.mjs');
+const bank = require('/home/user/mm-both/functions/lib/ccmrAssignmentBank.js');
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const serveCcmr = async (data = {}) => clone(bank.replaceDirectCcmrQuestionsWithAuditedBank(clone(data.assignment), {
+  ensurePracticeTarget: data.ensurePracticeTarget === true, includeCandidates: data.includeCandidates === true, excludeDocumentIds: [],
+}));
+const PAGE = 'http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html?reset=1';
+const GOOD = readFileSync('/home/user/mm-both/teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json', 'utf8');
+const OUT_OF_FORM = GOOD.replace('"answer": "2i",', '"answer": "5+1-9i",');
+// The chunk Pre-Flight's dynamic import fetches: in this harness build the rule's
+// code is also in the page's startup graph (the harness's fake server imports
+// the graders), and the dynamic import target is a small chunk that re-exports it.
+import { readdirSync } from 'node:fs';
+const FACADE = readdirSync(`${OUT}/dist/assets`).find((name) => /^answerFormGrading-.*\.js$/.test(name) && readFileSync(`${OUT}/dist/assets/${name}`, 'utf8').startsWith('import{'));
+const RULE = new RegExp(FACADE.replace(/[.]/g, '\\.'));
+console.log('rule chunk held:', FACADE);
+mkdirSync(OUT, { recursive: true });
+const note = (line) => console.log(line);
+
+const run = async (name, { lesson, route }) => {
+  const browser = await chromium.launch();
+  const context = await newSchoolContext(browser, { viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.exposeFunction('__honorsCcmrServer', serveCcmr);
+  const state = { requests: [], opened: 0 };
+  await page.route(RULE, (r) => { state.requests.push(((Date.now() - (state.opened || Date.now())) / 1000).toFixed(1)); return route(r, state); });
+  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.body.innerText.includes('Instructor Dashboard'), null, { timeout: 180000 });
+  await page.waitForTimeout(600);
+  await page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().click();
+  const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
+  await creator.waitFor({ timeout: 60000 });
+  if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.click();
+  note(`${name} | rule chunk requests before the import: ${state.requests.length}`);
+  await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'L1_nth_Roots.json', mimeType: 'application/json', buffer: Buffer.from(lesson) });
+  const dialog = page.locator('[aria-label="Lesson pre-flight review"]');
+  await dialog.waitFor({ timeout: 300000 });
+  state.opened = Date.now();
+  state.onOpen?.();
+  const footer = dialog.locator('footer');
+  const create = footer.getByRole('button', { name: /^(Create & Assign|Save to Library|Assign|Save|Saving…)$/ }).last();
+  const snap = async (label) => {
+    const text = (await footer.innerText()).replace(/\s+/g, ' ').trim();
+    const disabled = await create.isDisabled().catch(() => 'no button');
+    const keyError = (await dialog.innerText()).includes('is not written that way');
+    const line = /Still checking the answer keys…|The answer keys could not be checked[^.]*\.[^.]*\.( Retry)?/.exec(text)?.[0] || '(no form line)';
+    note(`${name} | ${label} | t+${((Date.now() - state.opened) / 1000).toFixed(1)}s after the dialog | Create (${await create.innerText().catch(() => '?')}) disabled=${disabled} | ${line} | key-in-form error shown=${keyError} | rule requests at t=${state.requests.join(',')}`);
+    await page.screenshot({ path: path.join(OUT, `${name}-${label}.png`) });
+  };
+  return { browser, page, dialog, snap, state };
+};
+
+// 1. The rule held 6 s from the moment Pre-Flight opens; good keys.
+{
+  let release; const held = new Promise((ok) => { release = ok; });
+  const s = await run('delayed', { lesson: GOOD, route: async (r) => { await held; await r.continue(); } });
+  setTimeout(release, 6000);
+  await s.page.waitForTimeout(1500);
+  await s.snap('while-held');
+  await s.page.waitForFunction(() => !document.body.innerText.includes('Still checking the answer keys'), null, { timeout: 60000 });
+  await s.page.waitForTimeout(1000);
+  await s.snap('after-arrival');
+  await s.browser.close();
+}
+
+// 2. The rule failing, then allowed; Retry.
+{
+  let fail = true;
+  const s = await run('failing', { lesson: GOOD, route: async (r) => { if (fail) await r.abort('failed'); else await r.continue(); } });
+  await s.page.waitForFunction(() => document.body.innerText.includes('could not be checked'), null, { timeout: 60000 });
+  await s.page.waitForTimeout(500);
+  await s.snap('failed');
+  fail = false;
+  await s.dialog.getByRole('button', { name: 'Retry' }).click();
+  const cleared = await s.page.waitForFunction(() => !document.body.innerText.includes('could not be checked') && !document.body.innerText.includes('Still checking the answer keys'), null, { timeout: 60000 }).then(() => true, () => false);
+  if (!cleared) note('failing | Retry did not clear the line within 60 s');
+  await s.page.waitForTimeout(1000);
+  await s.snap('after-retry');
+  await s.browser.close();
+}
+
+// 3. The rule arriving while Pre-Flight is open, with a key outside its form.
+{
+  let release; const held = new Promise((ok) => { release = ok; });
+  const s = await run('late', { lesson: OUT_OF_FORM, route: async (r) => { await held; await r.continue(); } });
+  await s.page.waitForTimeout(2500);
+  await s.snap('open-before-rule');
+  release();
+  await s.page.waitForFunction(() => !document.body.innerText.includes('Still checking the answer keys'), null, { timeout: 60000 });
+  await s.page.waitForTimeout(1500);
+  await s.snap('rule-arrived');
+  await s.browser.close();
+}
+console.log('DONE');

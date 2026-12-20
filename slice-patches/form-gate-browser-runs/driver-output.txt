@@ -1,0 +1,18 @@
+Pre-Flight's form gate, at pair commit f96f8c2c8 (same source as 8929d288b),
+the teacher harness built for production and served by `vite preview`
+(tests/browser/teacherWorkflow, page index.html as the build input), Chromium
+1440x900. Lesson: teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json
+("late": one key changed to "5+1-9i"). The browser holds or fails the chunk
+Pre-Flight's dynamic import fetches. Driver: driver.mjs.txt (scratch, not in the repository).
+
+rule chunk held: answerFormGrading-Cm0y6mJE.js
+delayed | rule chunk requests before the import: 0
+delayed | while-held | t+1.5s after the dialog | Create (Save to Library) disabled=true | Still checking the answer keys… | key-in-form error shown=false | rule requests at t=0.0
+delayed | after-arrival | t+7.1s after the dialog | Create (Save to Library) disabled=false | (no form line) | key-in-form error shown=false | rule requests at t=0.0
+failing | rule chunk requests before the import: 0
+failing | failed | t+0.5s after the dialog | Create (Save to Library) disabled=true | The answer keys could not be checked: the check did not load. Try again. | key-in-form error shown=false | rule requests at t=0.0
+failing | after-retry | t+1.7s after the dialog | Create (Save to Library) disabled=false | (no form line) | key-in-form error shown=false | rule requests at t=0.0,0.6
+late | rule chunk requests before the import: 0
+late | open-before-rule | t+2.5s after the dialog | Create (Save to Library) disabled=true | Still checking the answer keys… | key-in-form error shown=false | rule requests at t=0.0
+late | rule-arrived | t+4.2s after the dialog | Create (Save to Library) disabled=true | (no form line) | key-in-form error shown=true | rule requests at t=0.0
+DONE
