@@ -1,0 +1,39 @@
+TAP version 13
+# Subtest: a student ID that is not on the roster is answered the same with claimRequired on as with it off
+not ok 1 - a student ID that is not on the roster is answered the same with claimRequired on as with it off
+  ---
+  location: '/home/user/mathmaster-platform/tests/platform/studentIdNotOnRosterUnderClaimRequired.test.mjs:64:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    and with claimRequired on
+    + actual - expected
+    
+      {
+    +   'no class code': 'permission-denied: This account is not assigned to a district.',
+    +   'with the class code': 'permission-denied: This account is not assigned to a district.'
+    -   'no class code': 'failed-precondition: First time here? Enter your class code and choose a PIN.',
+    -   'with the class code': 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in.'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    no class code: 'failed-precondition: First time here? Enter your class code and choose a PIN.'
+    with the class code: 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in.'
+  actual:
+    no class code: 'permission-denied: This account is not assigned to a district.'
+    with the class code: 'permission-denied: This account is not assigned to a district.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/mathmaster-platform/tests/platform/studentIdNotOnRosterUnderClaimRequired.test.mjs:81:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0

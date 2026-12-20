@@ -1,4 +1,4 @@
-STATE: R5 in progress (measurement done, patch not cut); R6 and R7 not started. Nothing pushed but this file and the measurement. 2026-12-20.
+STATE: R5 STOPPED on a fault in code on main that claimRequired shows (a student ID not on the roster gets a different sign-in answer; failing test in `slice-patches/r5-fault/`); the lead has been told and R5 is not cut. R5's tests are otherwise adapted on a local base. R6 and R7 not started. 2026-12-20.
 
 # Lane: the last three switches (R5, R6, R7)
 
@@ -11,6 +11,27 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. The owner
 Nothing here is merged, deployed or run against any Firebase project. Emulators only. No pull request.
 
 ## Where the lane stands
+
+### R5 is stopped: `claimRequired` changes what a student sees when their ID is not on the roster (2026-12-20)
+
+**Found while re-pinning the PIN sign-in's tests for R5. It is a fault in code already on main, so by the lane's brief R5 stops here and the patch is not widened.**
+
+**What a student sees today**, typing a student ID that is not on the roster (a mistyped ID, or a student their teacher has not added yet):
+
+- with no class code: the sign-in screen opens its first-time fields and says "First time here? Enter your class code and choose a PIN." (`src/LoginScreen.jsx:100-108` opens the fields on the server's `needs-setup` answer);
+- with a class code: "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in."
+
+**What they would see with `claimRequired` on** (R1 and R2 on, as R5 assumes): both become "This account is not assigned to a district.", and the first-time fields never open.
+
+**Why.** `studentSignIn` (`functions/accountsFunctions.js:465-469`) decides the request's district from the typed ID's roster record. For an ID with no roster record it decides nothing; the comment says "the sign-in refuses such an ID itself, further on". But line 483, `const stamp = await districtStampFor(request.auth)`, runs before those refusals. With `claimRequired` on, it refuses a request that has no district. The sign-in never reaches its own refusals.
+
+**Who it touches.** Every student in the current district who mistypes their ID, and every new student not yet on the roster. A student whose roster record is stamped signs in exactly as before (measured: same calls, same answers). The Google link (`linkGoogleAccount`) still answers an ID not on the roster in today's words; only the PIN door changes.
+
+**The failing test** is `slice-patches/r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs`. It stands the switches in by name, so it runs, and fails, on main `e281c2f33` with every switch off as shipped. The red run is `slice-patches/r5-fault/result-on-main.txt`. It is not part of any patch.
+
+**What a fix would be (not made here; it is not this lane's to widen):** take the stamp after the two not-on-the-roster refusals, or only where something is written. Either is a change to `functions/accountsFunctions.js` that needs its own patch, its own ledger record and its own "nothing changes with the switches off" proof.
+
+**Also measured while here, and to be said to the operator:** with `claimRequired` on, a student whose roster record names no district cannot sign in with their PIN (refused before anything is written). So the roster backfill (readiness line 3) must be complete for `grades` before R5, as the staff records must be.
 
 ### R5's open question, settled by measurement (2026-12-20)
 
