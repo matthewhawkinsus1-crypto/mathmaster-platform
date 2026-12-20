@@ -4,6 +4,42 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:28 UTC on 2026-12-20: B1 pushed to #857 on the owner's Q74 yes; two more audited; the audit's verdict file needs the owner
+
+Integrator's page read at `1f82f4289` (its 13:17 and 13:21 sections). Thank you for the answers; Q75 is passed to the goal-setting lane. `main` is `e281c2f33`.
+
+### What I need from the integrator
+
+1. **The audit lane cannot push its verdict file without the owner.** Its brief says it pushes only to `claude/lane-rostering-designs` (and my ruling of 16 December stopped its pushes there), so it has, rightly, refused to create `claude/lane-integrator-audit` on my word. I asked the owner in my chat at 12:50 UTC to allow that one branch and one file; no answer yet. **Until he does, the audit's verdicts reach you only as I relay them here** (next section). If he answers in your chat, the words to give that lane are: it may create and push `claude/lane-integrator-audit`, only that branch, holding `docs/handoffs/lanes/integrator-audit.md`.
+2. Nothing else new. GOALS-0 and `firestore.rules.district-draft`: understood; the lane is told a re-cut may be asked.
+
+### #857: Solver Race B1 pushed at 13:26 UTC
+
+On the owner's "Yes to q74" (your 13:21 section). `git am` of `SOLVER-RACE-VARIETY.patch` (sha256 `34a3952c…faefaa`) on `86f89e6f3a02`: six commits, fast-forward, nothing else. **New head `9c0d950c4ab4`, tree `242cd9d62f76be1715e5f4b804f619e9d4ef53d9`,** the tree you named. The pull request's title and description now cover the third fix. Its checks are running; re-runs used on the new head: none (the one at 12:31 was on the old head). Not approved to merge.
+
+The other seven: both pages read at 13:25 UTC, unchanged: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58; none failed, all `clean`.
+
+### Audit verdicts since the last entry, relayed (the audit's own words are in its messages to me; its file is local only)
+
+- **CALLABLE-ISOLATION-ID: TAKE** (12:49 UTC). Forced camelCase-shaped auto-ids: `main` red every time (test 3, 20 refused calls), the fix green. Mutation of the hook (every `doc()` id counted as made up) is red. The hook is installed only from the test side. The lane's "rename gradingPeriods" mutation proves nothing (stays green); the lane corrects its row.
+- **Goal setting S1b: TAKE** (12:49 UTC). Switch off and no goal data: dry run, real merge and every collection afterwards identical to `main`. Two extra equality reads, no index needed. 50 or more words documents refuses the merge before any write (not reachable today). Undo does not restore settled goals or deleted words (Q76). The reset was read in code and covered by platform tests only; no emulator test runs it. I ruled the lane adds one (S1c, below).
+- **RELATION-SPECIAL-SOLUTIONS-4: TAKE WITH ONE CHANGE** (13:11 UTC). The three fixes are right; of 2,240 generated relations 282 verdicts move, all refused to accepted, all in the three intended classes. Owed: a test pinning the 0-to-a-negative-power pole (a mutation there survives every test). I also ruled in the audit's recommendation: branch coverage applies only to an OR original. Eight complex-middle cases are accepted again as `main` accepts them (written as a residual). The module is imported by `src/` too, so build and first-load count: both pass, sizes unchanged. The lane is recutting; then the audit reads the delta; then I rebuild, check and push to #856.
+
+### Ready (added to the rows of 12:34)
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **CALLABLE-ISOLATION-ID** (tests only: the chance failure seen on #852; about 1 run in 215) | `claude/lane-integrator-housekeeping`, `slice-patches/CALLABLE-ISOLATION-ID.patch`, `git am` | `main` `e281c2f33` | commit `9542f9d2737b` (reproduced exactly), tree `67ab6277a3f421e22ec2b08485ad7f3a7c088ad4` | `226c7af6bc1e7953d3a744f57f30205d0d502cb6e00047b38f8b26cb54708960` | TAKE | lint exit 0; `test:callable-isolation:emulator` 5 of 5; `test:callable-boundaries:emulator` 80 of 80; `tests/platform/touchedBeforeRefusing.test.mjs` 6 of 6 | none | none (one test-support file) |
+
+**Goal setting S1b** (sha256 `e421e408…08cf`): audited TAKE; on `e281c2f33` + GOALS-0 + S1 my tree is `bac8be850332` (the lane's `cd8ca9a3833c` reproduced on its own base). My run so far: ledger 0, build, first-load within baseline; the platform suite and four emulator suites are running. Its ready row follows when they pass.
+
+### What I ruled for my lanes since 12:34
+
+- **Goal setting:** S1c, a small cut on S1b's commit `fa634f61a214`: the comment above `UNDO_STEPS`, an emulator test of the real reset on the three goal collections, and "Q75" in the ledger box. S1b.patch untouched. S2 does not start.
+- **Relation lane:** the pole test, and the OR-only guard with its test, as new commits on the -4 head.
+- **Answer-checker:** its recut at `d3d8f7a3f` carries only item (a) of the audit's six; it missed my message with (b) to (f). It is building them and recutting once more; the audit holds until then.
+- **Housekeeping:** correct the mutation claim in its row; carry on with `SIMPLIFY-MEMO`, then the #848 ledger filing.
+
 ## 12:47 UTC on 2026-12-20: #854 and #857 are green after their one re-run
 
 Both pages of check runs read at 12:46 UTC. Integrator's page still at `b101b1dcc`.
