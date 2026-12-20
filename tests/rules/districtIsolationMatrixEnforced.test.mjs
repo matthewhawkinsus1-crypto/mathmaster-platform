@@ -147,6 +147,10 @@ const DISTRICT_A_MOVES = Object.freeze({
   'gradeTransferSnapshots list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
   'grades create administrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator',
   'grades create districtAdministrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator (slice R keeps rosterCreateNamesOnlyItsCreator for the root administrator alone)',
+  // The lead, 2026-12-20 (option (a), on audit four's finding): a teacher's browser create of a roster row that names
+  // a class names one they teach, in their district (rosterCreateClassIsCallersOwn), the root administrator's sign-in
+  // included. The matrix's row names class-a, whose teacher of record is teacher.a.
+  'grades create rootAdministrator districtA: allowed -> refused': 'a roster row created in the browser names only a class its creator teaches, in their district',
   'helpAcknowledgements list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
   'latePassClassPolicies list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
   'liveChallengeTeacherActive list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',

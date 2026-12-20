@@ -79,6 +79,9 @@ const withRules = async (rulesCase, run) => {
     };
     if (rulesCase.flag !== undefined) await seed('platformFlags/districtTenancy', { enforced: rulesCase.flag });
     await seed('classes/class-a', { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', [DISTRICT_FIELD]: HERE });
+    // The root administrator's own class: in the draft with the switch on, a teacher's new row names only a class
+    // they teach, in their district (rosterCreateClassIsCallersOwn), the root administrator's sign-in included.
+    await seed('classes/class-root', { name: 'Geometry', teacherOfRecord: ROOT, status: 'active', [DISTRICT_FIELD]: HERE });
     await seed('grades/STUDENT_A', stampedRow());
     // With the switch on, a sign-in reaches its district by its claim; today none carries one.
     const claim = rulesCase.flag === true ? { [DISTRICT_FIELD]: HERE } : {};
@@ -165,8 +168,9 @@ for (const rulesCase of CASES) {
         for (const district of [HERE, ELSEWHERE]) {
           const path = `grades/NEW_BY_${who}_${district}`;
           const expect = rulesCase.flag === true && district !== HERE ? assertFails : assertSucceeds;
+          const ownClass = who === 'rootAdministrator' ? { classId: 'class-root', assignedTeacherEmail: ROOT } : {};
           // eslint-disable-next-line no-await-in-loop
-          await expect(setDoc(doc(as[who](), path), { ...rosterCreate(), [DISTRICT_FIELD]: district }), `${who} creates with ${district}`);
+          await expect(setDoc(doc(as[who](), path), { ...rosterCreate(), ...ownClass, [DISTRICT_FIELD]: district }), `${who} creates with ${district}`);
           // eslint-disable-next-line no-await-in-loop
           if (expect === assertSucceeds) assert.equal((await stored(path))[DISTRICT_FIELD], district);
         }

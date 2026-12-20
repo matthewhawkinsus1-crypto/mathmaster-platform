@@ -678,6 +678,47 @@ service cloud.firestore {
         || request.resource.data.assignedTeacherEmail == verifiedEmail();
     }
 
+    // THE CLASS A BROWSER'S NEW ROSTER ROW NAMES (the lead's ruling, option
+    // (a), on audit four's finding, 2026-12-20; this draft only). With the
+    // district switch on, a teacher's new row that carries a `classId` must
+    // name a class that exists, that the caller teaches, and that is in the
+    // caller's district. Without this, a district-A teacher could create a
+    // row placing a student in district B's class, whatever district the row
+    // itself says.
+    //
+    //   - "The caller teaches it": the class's `teacherOfRecord` is the
+    //     caller's verified address, as classRewardClassTeacher and
+    //     spotlightClassTeacher decide it. A class has no other teacher field.
+    //   - "In the caller's district": the class's own `district` is the
+    //     caller's district claim (isCallerDistrict, so no claim refuses).
+    //
+    // Every teacher's sign-in is bound by it, the root administrator's too:
+    // the app never creates a roster row in the browser (the server does,
+    // through the Admin SDK), so this refuses nothing the app does. With the
+    // switch absent or off, nothing is read and the decision is today's.
+    //
+    // NOT DECIDED HERE: a new row with no `classId` (absent, or null) is
+    // decided exactly as before this change. Whether a browser may create a
+    // row with no class at all needs the owner's ruling.
+    //
+    // READ COST: one get() of classes/{classId} per teacher create that
+    // carries a classId, with the switch on (exists() and get() of the same
+    // document are one read). With platformFlags/districtTenancy, that is
+    // two documents on this path, within the rules' limit of ten.
+    function rosterCreateClassIsCallersOwn() {
+      return !districtEnforced()
+        || request.resource.data.get('classId', null) == null
+        || (request.resource.data.classId is string
+          && callerTeachesClassInTheirDistrict(request.resource.data.classId));
+    }
+
+    function callerTeachesClassInTheirDistrict(classId) {
+      let classPath = /databases/$(database)/documents/classes/$(classId);
+      return exists(classPath)
+        && get(classPath).data.get('teacherOfRecord', null) == verifiedEmail()
+        && isCallerDistrict(get(classPath).data.get('district', ''));
+    }
+
     function rosterAuthorizationUnchanged() {
       return request.resource.data.get('classId', null) == resource.data.get('classId', null)
         && request.resource.data.get('classPeriod', null) == resource.data.get('classPeriod', null)
@@ -1138,7 +1179,10 @@ service cloud.firestore {
       // "No work yet" is enforced, not assumed, for the one field that is
       // server-derived — otherwise the update rule's guarantee lasts only until
       // someone deletes and recreates the row, or creates it for the first time.
-      allow create: if (((teacher() && rosterCreateNamesOnlyItsCreator())
+      // With the switch on, a teacher's row that names a class names their own,
+      // in their district (rosterCreateClassIsCallersOwn); a row with no class
+      // is not decided by that change and waits for the owner's ruling.
+      allow create: if (((teacher() && rosterCreateNamesOnlyItsCreator() && rosterCreateClassIsCallersOwn())
           || (ownsStudent(studentId) && supportProfileAbsentOnStudentCreate() && serverOwnedGradeStateAbsentOnStudentCreate()))
         && sisIdentityAbsentOnClientCreate()
         && studentIdentityAbsentOnClientCreate()
