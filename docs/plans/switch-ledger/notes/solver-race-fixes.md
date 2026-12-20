@@ -311,3 +311,33 @@ Each mutation below is red:
 - never the same structure twice in a row while the band has another usable;
 - steps in lowest terms;
 - whole-number Foundation right sides.
+
+### SOLVER-RACE-DEPTH, audit delta: the default ramp keeps its shape
+
+The lanes lead's audit ruled on one side effect. A focused ramp walks the family's catalogue in order (`planSolverRace` → `compressedSequence`). Adding `distributed_flip` therefore also added a Challenge ramp round and reshaped the default linear-inequality race:
+- 10 rounds: `FFFFDDAAAC` became `FFFDDDAACC`;
+- 20 rounds: `FFFFFFFDDDDDDAAAAACC` became `FFFFFFDDDDDAAAAACCCC`.
+
+The owner did not ask for that.
+
+**Box d, two hunks in `solverRace.mjs`:**
+- `rampSequence` and `RAMP_JOINS_BAND_ROUNDS`, which the ledger merges with B1's `bandRotation` hunk;
+- the ramp call in `planSolverRace`.
+
+**Why this fix, the smallest one.** The ramp walks the catalogue without the structures in `RAMP_JOINS_BAND_ROUNDS` (only `distributed_flip`), so every band sequence is the one 9c0d950c dealt. The rounds of a band holding such a structure (linear inequality Challenge) are then dealt in turn, from a seeded start, from all of that band's structures:
+- the new inequality appears only in Challenge rounds, about half the 10-round ramps and every 20-round ramp;
+- every other band's rounds are unchanged byte for byte (400 seeds; the linear-inequality differences are only in Challenge rounds);
+- every other focus deals exactly what it dealt (400 of 400 races byte-identical for linear equations and both absolute-value families);
+- no focus is built from band quotas, so no other focus could move.
+
+**The literal ramp.** The numbered forms are drawn inside each structure, not added to the catalogue, so the walk is the same and so is the band asked for each round:
+- 10 rounds: `FFFFDDAAAC`;
+- 20 rounds: `FFFFFFFFDDDDAAAAAACC`.
+
+On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing `FFFFDDAAACDDAAAAAACA` in 100% of races. It now deals the sequence it asks for, with 0% borrowing, which is Q63's fix. The new forms appear only inside their own structure's rounds.
+
+**Test (`solverRaceDepth.test.mjs`).** For every focus at 10 and 20 rounds, over 60 seeds, it pins the band sequence from 9c0d950c, dealt as asked. The two absolute-value 20-round ramps are the exceptions: they still borrow Advanced on the last round, exactly as on 9c0d950c. The test also requires the new inequality only in Challenge rounds, in at least 20 of 60 ramps. Mutations, each red:
+- the ramp walking the whole catalogue again (`linearInequality, 10 rounds`: `FFFDDDAACC` dealt, `FFFFDDAAAC` expected);
+- the new structure never taking its turn (`dealt in 0/60 ramps`).
+
+**The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
