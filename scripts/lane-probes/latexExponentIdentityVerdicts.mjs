@@ -1,5 +1,6 @@
 // READ-ONLY PROBE (lane relation-square-root, job 2). "All real numbers" judged by the server's
 // relationMatchesOriginal for an original authored in ASCII and in LaTeX (x^{2} -> x ^ (2)).
+import '../lib/operatorLoadGuard.mjs';
 import { relationMatchesOriginal } from '../../functions/shared/serverGrading/stepAlgebraEquivalence.mjs';
 import { parseRelationSource } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
 const allReals = { kind: 'special', special: 'allReals', solved: true };
