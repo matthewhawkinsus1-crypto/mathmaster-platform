@@ -45,3 +45,13 @@ module with side effects of its own (`clientDiagnostics.js`: App gained an
 `import "./clientDiagnostics-…js"`); and an unfolded `import()` of it (the
 JavaScript was identical, but the manifest listed it among App's dynamic
 imports).
+
+## Slice 1b: every hunk is (b)
+
+- **`src/platform/student/nextView/studentFramePlaces.js`**,
+  **`studentFrameLayout.js`**, **`studentFrameSupport.js`**: new files read
+  only by the new view's later files (the chrome behind the slot's folded
+  `lazy()`). Nothing today's first load imports them
+  (`tests/platform/newStudentViewFrameModels.test.mjs`, its last test, holds
+  that the shell, the slot and App never name them). Off, they are not
+  emitted.
