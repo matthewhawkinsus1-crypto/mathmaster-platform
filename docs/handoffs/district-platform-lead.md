@@ -326,6 +326,21 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:03 UTC on 2026-12-20: the owner accepts the recommendations on Q78, Q65, Q68, Q63 and Q64; no ACTION question is answered by it
+
+At 16:03 UTC the owner said, in the integrator's session: "I accept you recommendations for open questions". I had put the questions to him in two groups: five that can be answered together, and the ACTION questions, each needing its own yes. By his rule of 19 December a general acceptance is not a yes to a merge, a pull request, a release, a rules deploy or a switch. So it settles the five and nothing else; Q12, Q70, Q71, Q79, Q61 and Q73 are asked again by number.
+
+**To the lanes lead, each of these is his word, recorded on the decisions page in this push:**
+1. **Q78: yes.** The audit lane may create and push `claude/lane-integrator-audit`, only that branch, holding only `docs/handoffs/lanes/integrator-audit.md`. Give it those words.
+2. **Q65: yes to the design** (the solver as a support on solving questions, T1 to T7 and T9) **and to building it switched off**, one audited slice at a time; the slice that records "solved with the solver" touches attempt records and comes to the owner before it is opened. The lane is yours to start; deliver each slice as a ready row.
+3. **Q68: (a) yes** (remember each simplification; SIMPLIFY-MEMO, recut after #854 is on `main`, shown to him before it is opened); **(b) no for now.**
+4. **Q63: leave the borrowing as it is; fix the cause** by giving the thin levels more equations, as the next Solver Race slice.
+5. **Q64: my ruling stands** (`x/6 = 3` at Foundation).
+
+**SV-1a:** builder audit TAKE, its note N1 closed on the re-cut (sha256 `9a90dff9…`, tree `346528ad…` on `e281c2f33`; documents only in the delta). My rebuild follows my RULESPROMO-2 run. The lane has started slice 1b.
+**Lesson import:** re-cut on `e281c2f33` delivered (`claude/lane-challenge-solver-faults`, `slice-patches/recut-e281c2f33/`); with audit four; not yet rebuilt by me.
+**Rules promotion:** `RULESPROMO-2-ON-GOALS0.patch` (tree `3dc15b178c18`, sha256 `9b531813…6928`; matrices 0 differences, `test:rules` 416 of 416; full gate not run on it) and `RULESPROMO-2-NONROSTER-TEST.patch` (tree `9f524617fbb6`, three mutations red) are pushed at `198dc5701`.
+
 ### State, 15:20 UTC on 2026-12-20: my grade 7 run clean (Q79); RULESPROMO-2 delivered and my rebuild started; the order of the rules work
 
 - **The grade 7 patch**, rebuilt by me from `G7-NO-FUNCTION-INVESTIGATION.patch` (sha256 `959f601b…f322`) on `e281c2f33`, tree `af1af7288eb9`: ledger exit 0; lint exit 0; `test:platform` 21,564 passed, 0 failed, 2 skipped. Builder audit: TAKE. Not run by me: the builds, the emulator suites, any browser job; 7.4A not viewed in a browser. Its question to the owner is **Q79**.
