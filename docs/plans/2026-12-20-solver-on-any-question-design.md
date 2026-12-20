@@ -4,6 +4,13 @@
 
 Mock-ups (static HTML, laptop and phone side by side): `docs/plans/2026-12-20-solver-on-any-question-design/index.html`.
 
+| | |
+| --- | --- |
+| 01 The closed tool | 05 Readable, but the solver can't carry it |
+| 02 Set-up, empty | 06 Solving (the relation workspace, because of the square) |
+| 03 Set-up, ready | 07 Carrying the result back to the answer box |
+| 04 Can't read it yet (not a mistake) | 08 What a teacher sets and sees |
+
 ---
 
 ## For the teacher: the first screen

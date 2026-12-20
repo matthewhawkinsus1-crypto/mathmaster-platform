@@ -9,6 +9,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 ## Status
 
+- 2026-12-20: **design page and mock-ups pushed** (head: see the commit that carries this line; the integrator is told the sha). Page `docs/plans/2026-12-20-solver-on-any-question-design.md`; 8 static HTML mock-ups plus `index.html` and `mock.css` in `docs/plans/2026-12-20-solver-on-any-question-design/`, checked in a browser at 1600 and 390 wide (no sideways scroll on the phone). Findings: no free solver exists today; squared set-ups (the accepted mock-up's own `150π = π(5)²h`) route to the relation workspace, so the panel must open what the router picks; `V = πr²h` for r is refused by the engine's square root; level 1 auto-simplifies and the strategic hint names the next move, so both are off in scratch. Questions S1 to S7 with recommendations, S8 put apart. Engine claims checked in node against main with the engine's own functions; nothing run in a browser against the real solver. Checks: `ciPlan` + `switchLedger` tests give the same 30 pass / 7 fail with and without this lane's files (the 7 are this container's shallow history and build flags, not the lane). Next: wait for the audit session's read; answer its findings on the page.
 - 2026-12-20: started. Read AGENTS.md, two-leads.md, the lead page's latest State sections, the substitution design. Next: read the code (solver, mounts, tool policy, engine families), write the page and mock-ups.
 
 ## How to resume
