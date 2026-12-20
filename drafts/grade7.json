@@ -9834,7 +9834,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality.",
+      "prompt": "A fundraiser starts with ${{b}}$ dollars and earns ${{m}}$ dollars per item. It needs at least ${{goal}}$ dollars. Write the inequality for items $x$.",
       "responseFields": [
         {
           "id": "answer",

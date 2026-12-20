@@ -128,7 +128,7 @@
           "coverageKey": "adaptive-d2b2-simple-zero-factor-constant",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A monic quadratic has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
+          "prompt": "A monic quadratic in $x$ has zeros {{r1}} and {{r2}}. Write the two linear factors, then determine the constant term of the expanded quadratic.",
           "responseFields": [
             {
               "id": "factor1",
