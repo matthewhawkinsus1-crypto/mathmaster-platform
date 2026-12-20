@@ -3512,6 +3512,59 @@
       },
       "class": "onlyAdministrator"
     },
+    "listClassTechniqueStages": {
+      "module": "gradingFunctions.js",
+      "takes": [
+        "assignmentId",
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: failed-precondition",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: failed-precondition",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: failed-precondition",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "refused: failed-precondition",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: failed-precondition",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "listDisciplineIncidents": {
       "module": "disciplineFunctions.js",
       "takes": [

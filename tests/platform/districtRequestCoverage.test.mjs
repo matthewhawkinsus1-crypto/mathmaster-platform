@@ -88,11 +88,11 @@ export const WRAPPED = Object.freeze([
   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
   'updateAssignmentClassroomPublications',
-  // functions/gradingFunctions.js: forty-one callables, the section-close trigger and two scheduled jobs.
+  // functions/gradingFunctions.js: forty-two callables, the section-close trigger and two scheduled jobs.
   'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'expediteCheckpointsOnSectionClose',
   'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
   'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState', 'ingestStudentSubmissions', 'inspectStudentResponse',
-  'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
+  'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
   'overrideStudentResponseGrade', 'persistGradeTransferSnapshot', 'postTeamsReportCards', 'publishTeamsSyncTargets', 'publishTeamsSyncTargetsOnSchedule',
   'reconcileAssignmentActivityProjection', 'recordClosedPractice', 'reportStudentDeviceQueue', 'requestMyTeamsSend', 'resolveHeldSectionRecovery',
   'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 245, wrapped: 245 },
+    callable: { functions: 246, wrapped: 246 },
     event: { functions: 9, wrapped: 8 },
     schedule: { functions: 15, wrapped: 15 },
     https: { functions: 3, wrapped: 1 },
