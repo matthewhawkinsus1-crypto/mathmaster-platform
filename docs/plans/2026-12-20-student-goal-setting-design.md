@@ -197,7 +197,7 @@ The teacher meets each student for two minutes at the start of a unit; together 
 
 Design A, with five changes:
 
-1. **A plan with a "when"** (an implementation intention, section 1): "When I *get one wrong*, I will *open the worked example*", from two short lists. The "I will" list is only things MathMaster has and can see the student do (worked example, Corrections, Ask my teacher, a Path session on the skill, check my work), so the look-back can say "you used it twice".
+1. **A plan with a "when"** (an implementation intention, section 1): "When I *get one wrong*, I will *open the worked example*", from two short lists. The "I will" list is only things MathMaster has and can see the student do (the worked example, recorded as `workedExampleUsed` on each evidence event, `functions/shared/attemptEvidenceEvent.mjs` 59; Corrections; Ask my teacher; a Path session on the skill), so the look-back can say "you used it twice". "Check my work before I submit" was dropped from the list: nothing records it, so the platform could not truthfully say whether it happened.
 2. **The look-back names an obstacle and can ask for help.** "What got in the way?" includes **"I want help from my teacher"**. That answer is the one thing the teacher's weekly card leads with.
 3. **The teacher's one-tap acknowledgement**, shown to the student on the goal card. Feedback from a person is what makes monitoring matter (section 1), but praise of the person ("Great job!") helps least. So the tap offers **sentences about the skill and the plan, built from the student's data** ("You moved up on 8.5I." "Your plan worked: you used the worked example 3 times."), with a free line only if the teacher wants one.
 4. **The evidence page** (3.5) and **the district counts** (3.7), designed now so the records carry what they need.
@@ -253,7 +253,7 @@ Design A, with five changes:
 - **A ladder of the five words the platform already uses** (Not enough yet, Needs work, Developing, Secure, Mastered), with ◀ "you" and ◎ "goal". Words and shapes, never colour alone; "not yet" is never red (pictures 01, 02).
 - **This week's facts:** "7 tries, 5 right on this skill (Classwork, 2 Path sessions)". Facts the student can check, not a prediction. The design never says "2 more tries will move you up": the estimate is not a count, and a promise the platform cannot keep is worse than none.
 - **Did the plan happen?** "You opened the worked example twice." Only for "I will…" items MathMaster can see.
-- **One button:** "Practice this skill now", which starts a My Path session on the skill (`startMyMathPathSession` already takes a target skill).
+- **One button:** "Practice this skill now", which starts a My Path session on the skill (`startMyMathPathSession` already takes a `targetAlignmentKey` for practice outside the week's assigned sessions, `functions/mathPathFunctions.js` 2064; it does not change the graded weekly Path).
 - **At the end:** **Reached**, **Moved up** (went up but not to the target: counted as progress, not failure), or **Not yet** (with "you had 1 try on this skill in 3 weeks" when that is why). Then: keep the skill, aim higher, or pick a new one.
 - **Past goals** stay listed on My Path › My Progress for the school year.
 
@@ -449,6 +449,7 @@ Being adversarial with this design:
 | The risk | How it would happen | What the design does |
 | --- | --- | --- |
 | **"% of students with a goal" becomes the product** | A district sets a target; teachers make students click through; goals become a compliance ritual | No target anywhere; the district view leads with "moved up", not "set"; no per-teacher column; the card never blocks anything |
+| **The plan works against the verdict** | A student whose plan is "open the worked example" uses it on every try; a worked example counts as *not independent* (`attemptEvidenceEvent.mjs` 59), and Mastered needs two independent successes | The look-back shows "right on your own" beside "right with help"; the plan sentence says "before I try again", so the next try is their own; the Mastered target explains it needs tries on their own |
 | **Students pick the easiest skill** | Reaching the goal is what is praised | Every suggestion is a skill they are *close on*, not mastered; "moved up" counts; no points or badges for reaching; the teacher's acknowledgement goes as easily to a student who moved up as to one who reached |
 | **Mastery rises with practice, not learning** | The status moves because a student did many easy items | Mastered needs independent successes and a DOK-3 item; the district view says plainly that "moved up" is practice that showed up in the work, not a test result; the honest growth measure remains the pilot report's start/end check |
 | **The look-back becomes noise** | Students tap the first answer each week to dismiss it | Three taps, once a week, skippable; the only answer that creates teacher work is "I want help", which a student has no reason to tap falsely; if look-backs are ignored, the design says so in the counts rather than hiding it |
