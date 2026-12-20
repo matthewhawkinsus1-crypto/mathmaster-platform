@@ -443,3 +443,24 @@ Checked by me (patch applied in a scratch worktree of `origin/main` `e281c2f33`,
 Not repeated by me: lint, the ledger, the 203 bank/manifest files, `test:platform` (21,566 tests), and the through-the-server grading samples. These are the lane's runs and the note lists what it did not run (browser, emulator, deploy, first-load check).
 
 N1. The 7.4A window runs y from -10 to 100 and x from -1 to 10, and the lane did not look at it in a browser. At the Graphing tolerance (0.12 slope, 0.24 intercept) a point one step off on a steep line can pass; the note says so. Both are the lane's own flagged risks; the integrator or a reviewer should look at 7.4A on a phone before the release is published.
+
+---
+
+# Audit of SV-1a (student view slice 1a: the switch, the fold, the device opt-in)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `slice-patches/SV-1a-on-48dc73cc1.patch` and `SV-1a-delivery.md` on `claude/lane-student-view-build` | `dcec5c94` (patch commit `bc255559`) | **TAKE WITH ONE NOTE** | Note N1 (a wording fix in the switch row and delivery text, not code). The 38 browser jobs not run locally need a run on GitHub. |
+
+Reproduced by me (scratch worktree of `origin/main` `e281c2f33`, patch applied with `git am`, `npm ci`, then deleted):
+- The patch file's sha256 is `20dbc653...aebae`, as stated. It applies unchanged on `e281c2f33`, and the tree is `c7c742a24f3b5d70e1feb46ce1e43b5cfa966f4b`, the tree the delivery gives.
+- **Switch off: identical.** I built main and then main plus the patch with `VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`. `diff -rq` of the two `dist` folders reports no difference at all (same files, same hashes). This is the claim the earlier design check (C1 to C7, N1) turned on, and it holds.
+- **Switch on** (the constant set to true in the scratch copy only): the chrome's chunk is emitted (`StudentFrameChrome`, 303 bytes, 261 gzip). The app file grows from 298,243 to 300,251 bytes (gzip 95,125 to 95,955, +830). The lane's figure for `studentHome` is +970 over the whole first load, which is consistent with that file plus the shifted hashes. I did not run `budget:exact`.
+- The patch is 16 files: the switch (`false`, `newStudentViewSwitch.js:18`), one `define` line and its import in `vite.config.js`, the fold in `studentShellViews.jsx` (today's shell kept as `today`, one folded return), the slot, boundary and chrome, the device opt-in, three tests, the ledger records. Nothing under `functions/`, no rules file, no grader, no integrator territory.
+- Read in code, as described: today's screen is outside the chrome's Suspense and boundary, so it does not remount when the chrome arrives or fails (answers my earlier remount and lazy-failure findings); a failed download keeps the opt-in, a render error clears it; teacher preview is excluded (`!preview`); classic wins over `?studentView=new`; the saved choice is per student on this device in `localStorage`, read in try/catch.
+
+Not repeated by me: lint, ledger, `test:platform`, `test:rules`, `budget:exact`, the 25 browser jobs, the two failures the lane says main has too (`secureExamNavigation backtrackJourney`, `graphFeatureRush` on phone360), and the 20 mutations. These are the lane's runs on Playwright 1.63; CI uses 1.55.
+
+N1. The ledger row and the delivery text say the new view has "no server function, no Firestore record". That is true of what it adds, but the boundary's `componentDidCatch` calls `recordClientDiagnostic` (`studentFrameSlot.js`), and on main that function, for any kind except `chunk-load` and when online, hands the crash to `crashReporter`, which calls the existing `reportClientCrashes` callable (`crashReporter.js:47-50`). So while the switch is on, a chrome render error is sent to the server through that existing path (and written to `mm:client-diagnostics` on the device). I raised this on the design page; it should be said plainly in the switch row so the owner knows before turning the switch on. It does not change the off build.
+
+The lane's stop-until-audit can end for 1a. A pull request is the integrator's.
