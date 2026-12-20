@@ -20,7 +20,7 @@
  */
 
 /* ------------------------------------------------------------ The frame around today's screen */
-html[data-student-view='new'] { --sv-rail: calc(84 * var(--mm-px)); --sv-top: 56px; --sv-bar: 64px; scroll-padding-top: calc(var(--sv-top) + 16px); }
+html[data-student-view='new'] { --sv-rail: calc(96 * var(--mm-px)); --sv-top: 56px; --sv-bar: 64px; scroll-padding-top: calc(var(--sv-top) + 16px); }
 html[data-student-view='new'] #root { width: auto; max-width: none; border-inline: 0; }
 /* Laid out as a frame only where the chrome drew its top bar: with no frame (a secure exam) the page is today's. */
 html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
@@ -56,10 +56,11 @@ html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
   background: var(--mm-primary); color: var(--mm-on-primary); font-weight: 900; font-size: calc(16 * var(--mm-px));
 }
 .sv-place {
-  position: relative; box-sizing: border-box; width: calc(72 * var(--mm-px)); min-height: 56px; padding: 6px 2px; border-radius: 10px;
+  position: relative; box-sizing: border-box; width: calc(88 * var(--mm-px)); min-height: 56px; padding: 6px 2px; border-radius: 10px;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   color: var(--mm-text-muted); font-size: calc(11.5 * var(--mm-px)); font-weight: 800; text-align: center; text-decoration: none;
-  overflow-wrap: anywhere;
+  /* A word breaks only if it cannot fit at all (very large browser text): never "Assignmen|ts" at 100%. */
+  overflow-wrap: break-word;
 }
 .sv-place:hover { background: var(--mm-surface-hover); color: var(--mm-text-strong); }
 .sv-place[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
