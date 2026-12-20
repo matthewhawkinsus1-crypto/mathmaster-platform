@@ -9,10 +9,10 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 | | |
 | --- | --- |
 | File | `slice-patches/SV-1b-on-SV-1a-e281c2f33.patch` (`git format-patch --base=07e81fff`) |
-| sha256 | `0d95e49c5edf1faacd3e1867b18a775bbbae85d67a1d81da9c69714d878ab4ed` |
+| sha256 | `1b14da47de64a6d25121988eeb0b929e15f6e51162fba834c877a0feef483d18` |
 | Applies on | `main` `e281c2f33` (#849) with SV-1a applied (`git am slice-patches/SV-1a-on-48dc73cc1.patch`): commit `07e81fff`, tree `346528ad01d5aef702965842cfd334e0a65cf9c2`, the tree 1a's delivery names |
-| Tree after `git am` | `5e0b27cd16a372e0de0247bc436d6b01e8e3dd46` (commit `beb7529a` in the cut's worktree) |
-| Files | 28. Each is byte-identical to this branch at `9e8bb31c`. They are listed below |
+| Tree after `git am` | `ad938ac71b4912a837e67301788b13563d99f2a0` (commit `fb117be6` in the cut's worktree; checked by `git am` on `07e81fff` in a fresh worktree) |
+| Files | 29. Each is byte-identical to this branch at `2904a622` (every `src/` file, `vite.config.js`, `package.json`, `functions/` and `scripts/` match the branch). They are listed below |
 | Cut on | `main` `e281c2f33`, merged into this branch with `-m` (merge `35b3e599`) |
 | New server functions | none. No `functions/` file is touched. No new read: the frame reads only what App and the shell already hold |
 | `NEW_STUDENT_VIEW` | `false` (`src/platform/student/newStudentViewSwitch.js:18`), pinned by `tests/platform/newStudentViewFold.test.mjs` test 1 |
@@ -27,7 +27,7 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 - `src/app/student/next/StudentFrameParts.jsx`: the drawn parts (the places, the Up place, the breadcrumb, and the account part, which 1b does not draw; it is kept for 1c's More).
 - `src/platform/student/nextView/studentFramePlaces.js`, `studentFrameLayout.js`, `studentFrameSupport.js`, `studentFrameLevel.js`: the places and the Up place (from `resolveBack`), the layout by width in em, the accommodation rows, and App's screen state as a navigation level.
 - `src/components/student/next/studentNext.css`: the frame's stylesheet. Every rule is an `sv-` class or sits under `html[data-student-view='new']`; the grid applies only where the top bar is drawn.
-- Tests: `newStudentViewFold.test.mjs` (rewritten), `studentFrameSlot.test.mjs` (loads the chrome through Vite), `newStudentViewFrameModels.test.mjs`, `newStudentViewFrameParts.test.mjs`, `newStudentViewFrameStyles.test.mjs`, `newStudentViewFrameRoutes.test.mjs`.
+- Tests: `newStudentViewFold.test.mjs` (rewritten), `studentFrameSlot.test.mjs` (loads the chrome through Vite), `newStudentViewFrameModels.test.mjs`, `newStudentViewFrameParts.test.mjs`, `newStudentViewFrameStyles.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; and one entry in `forcedColorsStylesheet.test.mjs`'s list of icons (below, "Found by the whole run").
 - `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: the switch's row; `docs/plans/switch-ledger/notes/student-view-build.md` and the ledger records under `docs/plans/switch-ledger/src/…`.
 
 ## The rulings this slice was built on
@@ -54,6 +54,7 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
    - `tests/platform/newStudentViewFold.test.mjs`: the folded return's new exact shape (with its one prop), and a new test for App.jsx's one statement.
    - `tests/platform/studentFrameSlot.test.mjs`: the chrome now imports its parts (`.jsx`) and its stylesheet, so the test loads it through Vite's SSR loader. Its assertions are unchanged.
    - No other test that reads the shell or App.jsx was changed. All 280 such files pass (below).
+   - Not a shell test, but changed: `tests/platform/forcedColorsStylesheet.test.mjs` gains one line in `NOT_A_DRAWING`, its list of the `<svg>`s that are icons drawn in `currentColor`, for the frame's place icons (below).
 
 ## The off build, and the first load with the switch on
 
@@ -63,15 +64,15 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 
 **Nothing is added to the first load while the switch is off.**
 
-**First-load bytes with the switch on** (flipped in a scratch copy only), exact gzip per path, against `main` `e281c2f33` (`slice-patches/runner/exactbytes.mjs`):
+**First-load bytes with the switch on** (flipped in a scratch copy of the patch's own tree `ad938ac7` only, and restored), exact gzip per path, against `main` `e281c2f33` (`slice-patches/runner/exactbytes.mjs`):
 
 | Path | `main` `e281c2f33` | SV-1b, switch on | Change | Files |
 | --- | --- | --- | --- | --- |
-| `signIn` | 136,889 | 137,080 | +191 | 19 → 19 |
+| `signIn` | 136,889 | 137,078 | +189 | 19 → 19 |
 | `studentHome` | 707,116 | 708,462 | **+1,346** | 193 → 194 |
-| `teacherHome` | 820,793 | 822,168 | **+1,375** | 232 → 233 |
+| `teacherHome` | 820,793 | 822,156 | **+1,363** | 232 → 233 |
 
-The one added file on each path is `appUrl`: an existing module, which the build splits into its own chunk because the chrome shares it. No new module is on the first load; the chrome, its parts and its stylesheet are later files. `npm run budget:exact` is within baseline with the switch off and on.
+The one added file on each path is `appUrl`: an existing module, which the build splits into its own chunk because the chrome shares it. No new module is on the first load; the chrome, its parts and its stylesheet are later files. `npm run budget:exact` is within baseline with the switch off and on. Re-measured after the whole run's fix (below): `signIn` and `teacherHome` moved by 2 and 12 bytes from the figures sent at 16:47 UTC (+191, +1,375), because the stylesheet's new hash renames the later files the first load lists; `studentHome` is unchanged.
 
 ## The pictures, with the switch on
 

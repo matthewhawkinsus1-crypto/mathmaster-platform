@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 18:05 UTC)
+## Where it stands (20 December, 19:05 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -41,7 +41,13 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
 - **Ruling A (the integrator lead, 16:47 UTC), built:** today's identity bar stays the one pinned bar; the frame's top bar is not sticky and draws only the Up place, the breadcrumb and the save status, with no second points chip or account. The fold's prop dropped what the chrome no longer reads. Before A, the identity bar covered the frame's top bar when scrolled (`slice-patches/pictures/SV-1b/before-ruling-A-scrolled-laptop.png`). After A, a scrolled page with the switch on matches today's: the identity bar is pinned at 0 with the same 39px offset (`scrolled-on-*.png` beside `scrolled-today-*.png`). Tests: the top bar is not pinned, and it draws no points chip or account; each was broken once and went red. The off build is still `e281c2f33`'s by `diff -r`.
   - **Known switch-on fault, 1c's first item:** at the top of a phone page, a toast placed at the identity bar's published offset sits under the bar (`inclusion-phone360.png`). The switch row says the switch is **not to be turned on for any student before 1c**.
   - **Switch-on first load after A** (exact gzip against `e281c2f33`): `studentHome` 707,116 → 708,462 (**+1,346**, 194 files, +1: `appUrl`, split out because the chrome shares it); `teacherHome` 820,793 → 822,168 (**+1,375**, 233 files); `signIn` +191. `budget:exact` is within baseline.
-- **Now:** the whole run on head `f2a7625b` plus pictures and status, base `e281c2f33`.
+- **The whole run** (scratch worktree `wt-SV-1b-849`, base `e281c2f33`, from 16:52 UTC): it hit the 2-hour limit after `pass3-student-screens-2`. Its `test:platform` had found **two faults in 1b's own files**, both now fixed in `2e7ae748`:
+  - `pxFontSizeRatchet.test.mjs`: the badge's line height was in px. Rewritten by the codemod, and the badge's fixed height made a minimum so it grows with its text.
+  - `forcedColorsStylesheet.test.mjs`: the frame's icons (`<svg className="sv-icon">`, in `currentColor`, `aria-hidden`) were not accounted for. They are now one entry in its `NOT_A_DRAWING` list of icons, beside the others.
+  - The stylesheet's ledger record got box (b) again (`2904a622`). After the fix the off build is still `e281c2f33`'s by `diff -r` (781 files), so the browser jobs that had finished still stand.
+  - The run resumed at 18:54 UTC on the fixed head (`e66d9a1e` in the worktree, the same `src/` as the branch), re-running `test:platform`.
+- **The patch, re-cut** with the fix: 29 files, sha256 `1b14da47…`, tree after `git am` on `07e81fff` `ad938ac7…`. Switch-on first load on that tree: `signIn` +189, `studentHome` +1,346, `teacherHome` +1,363; `budget:exact` within baseline.
+- **Now:** wait for the run, fill the delivery's run results and NOT RUN LOCALLY list (`slice-patches/SV-1b-delivery.md`), push, and send it.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 

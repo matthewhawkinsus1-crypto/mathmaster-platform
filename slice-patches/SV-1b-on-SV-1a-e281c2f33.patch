@@ -1,6 +1,6 @@
-From beb7529a0bd4b9f1ef4b0c6478affb6e1280aa3d Mon Sep 17 00:00:00 2001
+From fb117be65aedaf031a20f460a2fb6114e7b966bf Mon Sep 17 00:00:00 2001
 From: MathMaster student view lane <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 16:53:40 +0000
+Date: Sun, 20 Dec 2026 18:54:30 +0000
 Subject: [PATCH] Student view slice 1b: the frame's first part, behind
  NEW_STUDENT_VIEW (off)
 
@@ -36,13 +36,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
  .../student/nextView/studentFrameLevel.js     |  49 ++++
  .../student/nextView/studentFramePlaces.js    |  93 ++++++
  .../student/nextView/studentFrameSupport.js   |  54 ++++
+ .../platform/forcedColorsStylesheet.test.mjs  |   1 +
  tests/platform/newStudentViewFold.test.mjs    |  55 +++-
  .../newStudentViewFrameModels.test.mjs        | 193 +++++++++++++
  .../newStudentViewFrameParts.test.mjs         | 147 ++++++++++
  .../newStudentViewFrameRoutes.test.mjs        | 267 ++++++++++++++++++
  .../newStudentViewFrameStyles.test.mjs        |  69 +++++
  tests/platform/studentFrameSlot.test.mjs      |  14 +-
- 28 files changed, 1555 insertions(+), 25 deletions(-)
+ 29 files changed, 1556 insertions(+), 25 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
@@ -167,12 +168,12 @@ index 894a82da..39ca9c40 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 new file mode 100644
-index 00000000..b2b09116
+index 00000000..ba7a9a0e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"eb93e3fce81c44d3","at":"+1,156 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn. tests/platform/newStudentViewFrameStyles.test.mjs"}
++{"key":"c59f71586e0d1dd8","at":"+1,156 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn. tests/platform/newStudentViewFrameStyles.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json
 new file mode 100644
@@ -613,7 +614,7 @@ index 91ef8642..133799ab 100644
    // A student screen with no main landmark of its own (NAV-15).
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
 new file mode 100644
-index 00000000..894001bc
+index 00000000..f5569cf4
 --- /dev/null
 +++ b/src/components/student/next/studentNext.css
 @@ -0,0 +1,156 @@
@@ -685,9 +686,9 @@ index 00000000..894001bc
 +.sv-place[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
 +.sv-place:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
 +.sv-badge {
-+  position: absolute; top: 5px; right: 10px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
++  position: absolute; top: 5px; right: 10px; min-width: 18px; min-height: calc(18 * var(--mm-px)); padding: 0 5px; box-sizing: border-box;
 +  border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
-+  font-size: calc(10.5 * var(--mm-px)); font-weight: 900; line-height: 18px; text-align: center;
++  font-size: calc(10.5 * var(--mm-px)); font-weight: 900; line-height: calc(18 * var(--mm-px)); text-align: center;
 +}
 +@media (forced-colors: active) { .sv-place[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } .sv-badge { border: 1px solid CanvasText; } }
 +
@@ -1069,6 +1070,18 @@ index 00000000..2302935f
 +    idleOverlay: false,
 +  });
 +};
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 82a84016..4ac9bbb6 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -509,6 +509,7 @@ const NOT_A_DRAWING = [
+   ['src/components/staar/staarIcons.jsx', 'data-staar-icon', 'the STAAR screen\'s toolbar glyphs, in currentColor, and its flag and ▲ marks, decoration beside their words'],
+   ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
+   ['src/components/calculator/graphing/calcIcons.jsx', 'data-gc-icon', 'the graphing calculator\'s button icons, in currentColor; each button has its name'],
++  ['src/app/student/next/StudentFrameParts.jsx', 'className="sv-icon"', 'the new student view\'s place icons, in currentColor, aria-hidden beside each place\'s name'],
+ ];
+ 
+ test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {
 diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
 index 2489eb5f..502427a4 100644
 --- a/tests/platform/newStudentViewFold.test.mjs
@@ -1893,8 +1906,6 @@ index 0847db34..30c61291 100644
    const { act, createElement, lazy, useEffect, useState } = React;
    const settle = async () => {
      for (let round = 0; round < 6; round += 1) await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); });
-
-base-commit: 07e81ffff1eaee3480b95b12f12e66d173b8749f
 -- 
 2.43.0
 
