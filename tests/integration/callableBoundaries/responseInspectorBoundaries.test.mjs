@@ -156,6 +156,9 @@ before(async () => {
     // eslint-disable-next-line no-await-in-loop
     await db.collection('grades').doc(student.id).set({
       displayName: student.id, classId: student.classId, classPeriod: 'Period 1', status: 'active',
+      // The class's teacher of record, as the server copies it onto the row (classModel membershipFieldsFor): with R2
+      // on, a row's class gives its district only when the row names that class's teacher (rowTeacherTeachesItsClasses).
+      assignedTeacherEmail: Object.values(TEACHER).find((teacher) => teacher.classId === student.classId).email,
       gradesByAssignment: {}, assignmentActivity: { [SHARED]: { totalTimeSeconds: 1800 } },
     });
     // eslint-disable-next-line no-await-in-loop

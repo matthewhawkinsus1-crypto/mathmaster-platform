@@ -99,6 +99,9 @@ before(async () => {
   });
   await db.collection('grades').doc(STUDENT_ID).set({
     displayName: STUDENT_ID, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active',
+    // The class's teacher of record, as the server copies it onto the row (classModel membershipFieldsFor): with R2
+    // on, a row's class gives its district only when the row names that class's teacher (rowTeacherTeachesItsClasses).
+    assignedTeacherEmail: 'verdict.teacher@district-one.test',
     gradesByAssignment: {}, assignmentActivity: { [ASSIGNMENT_ID]: { totalTimeSeconds: 1800 } },
   });
   await db.collection('studentDirectory').doc('verdict.student@district-one.test').set({ studentId: STUDENT_ID });

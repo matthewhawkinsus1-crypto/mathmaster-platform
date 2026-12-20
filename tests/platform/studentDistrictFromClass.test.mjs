@@ -402,6 +402,78 @@ test('audit four\'s cross-district row, as shipped: a teacher here naming distri
   });
 });
 
+// THE WINDOW: R2's server half ships on, while the RULES' district switch (platformFlags/districtTenancy `enforced`,
+// firestore.rules.district-draft districtEnforced()) may still be absent or false. In that window the browser rules
+// let a teacher create a grades row naming another teacher's class (tests/rules/rosterCreateClassDistrictRules.test.mjs
+// proves that side). So the server alone must refuse the row, and must not depend on the rules' switch to do it:
+// whatever that document says (absent, false, or true), the same refusal, nothing written, and it is never read.
+const RULES_SWITCH = Object.freeze({ collection: 'platformFlags', id: 'districtTenancy' });
+/** `db` with every read of the platformFlags collection recorded: a document asked for by id, or the whole listed. */
+const watchingRulesSwitch = (db) => {
+  const touched = [];
+  const flags = db.docsOf(RULES_SWITCH.collection);
+  for (const method of ['get', 'has']) {
+    const original = flags[method].bind(flags);
+    flags[method] = (id) => { touched.push(`${method}:${id}`); return original(id); };
+  }
+  for (const method of ['entries', 'keys', 'values', 'forEach', Symbol.iterator]) {
+    const original = flags[method].bind(flags);
+    flags[method] = (...args) => { touched.push(`${String(method)}:*`); return original(...args); };
+  }
+  const rulesSwitchRead = () => [
+    ...touched.filter((entry) => entry.endsWith(`:${RULES_SWITCH.id}`) || entry.endsWith(':*')),
+    ...db.reads.filter((entry) => entry.collection === RULES_SWITCH.collection && (entry.id === RULES_SWITCH.id || entry.id === null))
+      .map((entry) => `${entry.via}:${entry.id}`),
+  ];
+  return { db, rulesSwitchRead };
+};
+const RULES_SWITCH_CASES = Object.freeze([
+  ['the rules switch absent', undefined],
+  ['the rules switch off (enforced: false)', { enforced: false }],
+  ['the rules switch on (enforced: true)', { enforced: true }],
+]);
+const withRulesSwitch = (db, flag) => {
+  if (flag !== undefined) db.docsOf(RULES_SWITCH.collection).set(RULES_SWITCH.id, structuredClone(flag));
+  return watchingRulesSwitch(db);
+};
+
+test('the window: R2 on, the rules switch off (absent, false) or on: a grades row a teacher created naming another teacher\'s class (district B\'s, taught by B\'s teacher) is refused by the server, \'unavailable\', nothing written; the server never reads the rules switch', async () => {
+  // The probe sees a read of the switch: without this, "never read" could be a watcher that sees nothing.
+  const probe = withRulesSwitch(school(), { enforced: false });
+  probe.db.docsOf(RULES_SWITCH.collection).get(RULES_SWITCH.id);
+  assert.deepEqual(probe.rulesSwitchRead(), [`get:${RULES_SWITCH.id}`], 'the watcher records a read of the rules switch');
+  await asShipped(async () => {
+    for (const [why, flag] of RULES_SWITCH_CASES) {
+      const pin = withRulesSwitch(school(CROSS_DISTRICT), flag);
+      const pinAuth = fakeAdminAuth();
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await refusal(pinSignIn(pin.db, pinAuth)), TAUGHT_BY_ANOTHER, `PIN sign-in, ${why}`);
+      assert.deepEqual(pin.db.writes, [], `PIN sign-in, ${why}: nothing is written, not even a count of wrong PINs`);
+      assert.equal(pinAuth.claims.size, 0, `PIN sign-in, ${why}: no claims`);
+      assert.equal(pinAuth.users.size, 0, `PIN sign-in, ${why}: no sign-in account made`);
+      assert.deepEqual(pin.rulesSwitchRead(), [], `PIN sign-in, ${why}: the rules switch is never read`);
+
+      const google = withRulesSwitch(linkedSchool(CROSS_DISTRICT), flag);
+      const googleAuth = fakeAdminAuth();
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await refusal(resolveGoogle(google.db, googleAuth)), TAUGHT_BY_ANOTHER, `linked Google sign-in, ${why}`);
+      assert.deepEqual(google.db.writes, [], `linked Google sign-in, ${why}: nothing written`);
+      assert.equal(googleAuth.claims.size, 0, `linked Google sign-in, ${why}: no claims`);
+      assert.equal(googleAuth.users.size, 0, `linked Google sign-in, ${why}: no sign-in account made`);
+      assert.deepEqual(google.rulesSwitchRead(), [], `linked Google sign-in, ${why}: the rules switch is never read`);
+
+      const linking = withRulesSwitch(school(CROSS_DISTRICT), flag);
+      const linkAuth = fakeAdminAuth();
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await refusal(link(linking.db, linkAuth)), TAUGHT_BY_ANOTHER, `Google link, ${why}`);
+      assert.equal(linkAuth.claims.size, 0, `Google link, ${why}: no claims`);
+      assert.equal(linkAuth.users.size, 0, `Google link, ${why}: no sign-in account made`);
+      assert.deepEqual(writesBut(linking.db, 'authThrottle'), [], `Google link, ${why}: no alias, no link: nothing but the guess throttle is written`);
+      assert.deepEqual(linking.rulesSwitchRead(), [], `Google link, ${why}: the rules switch is never read`);
+    }
+  });
+});
+
 test('a row\'s class is trusted only when its teacher is the row\'s: a rightful row reads its class\'s district (the emails compared trimmed and lower-cased); a row naming no teacher, or a class with none, is "unavailable"; the class is read once', async () => {
   const classes = {
     'classes/c-b': { teacherOfRecord: B_TEACHER, [DISTRICT_FIELD]: B },

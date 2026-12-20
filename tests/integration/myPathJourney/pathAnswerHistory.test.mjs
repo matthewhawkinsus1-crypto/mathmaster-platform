@@ -10,7 +10,7 @@
  *    own transaction). Every document in the project and every answer the
  *    callables gave must be identical, apart from clock values and the ids the
  *    server makes up. The capture's switch is ON in the database throughout:
- *    with district stamping off (as shipped), nothing is captured anyway.
+ *    with district stamping off (as shipped before R1), nothing is captured anyway.
  * 2. Stamping on and the switch on: each attempt is kept, the first one first,
  *    with its district; a resent submission adds nothing.
  */
@@ -143,15 +143,23 @@ const run = async () => {
 const REAL = store.recordPathAttempt;
 after(() => { store.recordPathAttempt = REAL; });
 
-test('as shipped (stamping off), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
-  store.resetCaptureSwitchCache();
-  const shipped = await run();
-  store.recordPathAttempt = async () => 'stubbed';
+// Stamping has shipped on since release R1, so "stamping off" is named here, as tests/platform/studentAnswerHistory.test.mjs does.
+test('stamping off (as shipped before R1), the switch on in the database: every document and every answer is exactly what the code before the capture gives', async () => {
+  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
+  let shipped;
   let before;
   try {
-    before = await run();
+    store.resetCaptureSwitchCache();
+    shipped = await run();
+    store.recordPathAttempt = async () => 'stubbed';
+    try {
+      before = await run();
+    } finally {
+      store.recordPathAttempt = REAL;
+    }
   } finally {
-    store.recordPathAttempt = REAL;
+    restore();
+    store.resetCaptureSwitchCache();
   }
   assert.ok(shipped.worked.results.length >= 2, 'the session was worked');
   assert.equal(shipped.worked.results[0].submitted.grading?.isCorrect, false, 'the first answer was wrong');
