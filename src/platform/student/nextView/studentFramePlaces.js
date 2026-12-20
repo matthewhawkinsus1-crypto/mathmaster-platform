@@ -76,3 +76,18 @@ export const studentUpPlace = (level, { origin = null, parentTitle = '' } = {}) 
   const words = PLACE_BY_ID.get(back.level)?.label || title || LEVEL_LABEL[back.level] || back.shortLabel;
   return { kind: 'up', level: back.level, label: sentenceStart(words), name: `Up to ${words}` };
 };
+
+/**
+ * The breadcrumb's trail (laptop only; none for a student who declutters):
+ * Home down to the level, each a place's name or the level's own words, the
+ * screen with more than one parent under the place it was opened from.
+ * `titles` names a level by its own title ({ assignment: 'Lesson 4' }).
+ */
+export const studentFrameCrumbs = (level, { origin = null, titles = {} } = {}) => {
+  const from = origin ? normalizeOrigin(level, origin) : null;
+  const path = from && from !== level ? [...breadcrumb(from), level] : breadcrumb(level);
+  return path.map((step) => ({
+    level: step,
+    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(LEVEL_LABEL[step] || step),
+  }));
+};

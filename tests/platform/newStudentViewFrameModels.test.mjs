@@ -156,3 +156,16 @@ test('the frame\'s pure parts are later files: nothing today\'s first load impor
     }
   }
 });
+
+test('the breadcrumb runs from Home to the level, by place names, under the place a result was opened from', async () => {
+  const { studentFrameCrumbs } = await import('../../src/platform/student/nextView/studentFramePlaces.js');
+  assert.deepEqual(studentFrameCrumbs(LEVEL.HOME), [{ level: LEVEL.HOME, label: 'Home' }]);
+  assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_QUESTION, { titles: { [LEVEL.ASSIGNMENT]: 'Lesson 4' } }).map((crumb) => crumb.label), ['Home', 'Assignments', 'Lesson 4', 'This question']);
+  assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }).map((crumb) => crumb.level), [LEVEL.HOME, LEVEL.GRADES, LEVEL.ASSIGNMENT_RESULT]);
+  assert.deepEqual(studentFrameCrumbs(LEVEL.PATH_QUESTION).map((crumb) => crumb.label), ['Home', 'My Path', 'This session', 'This question']);
+  // Its last crumb but one is where the Up place goes.
+  for (const [level, origin] of [[LEVEL.ASSIGNMENT_RESULT, LEVEL.GRADES], [LEVEL.ASSIGNMENT_QUESTION, null], [LEVEL.TEST_CYCLE, LEVEL.SECURE_EXAMS]]) {
+    const crumbs = studentFrameCrumbs(level, { origin });
+    assert.equal(crumbs.at(-2).level, studentUpPlace(level, { origin }).level, level);
+  }
+});
