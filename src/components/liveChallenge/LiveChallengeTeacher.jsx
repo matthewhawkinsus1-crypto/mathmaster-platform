@@ -20,7 +20,7 @@ import { rushConfigProblem } from '../../../functions/shared/graphFeatureRushCon
 import { INEQUALITY_RUSH_MODE_ID, RUSH_MODE_ID, SYSTEMS_RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mjs';
 import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { CLASSIC_SETUP_CHOICES, getChallengeMode } from '../../../functions/shared/liveChallengeModes.mjs';
-import { solverRaceMixedCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
+import { solverRaceFocusCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
 import { LINE_GRAPH_MODE_IDS } from '../../../functions/shared/lineGraphRules.mjs';
 import { LiveChallengeAudioDirector } from '../../platform/liveChallenge/liveChallengeAudio.js';
 import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
@@ -1279,11 +1279,13 @@ export default function LiveChallengeTeacher({
                   <option value="linearEquation">Linear Equations</option>
                   <option value="literalEquation">Literal Equations</option>
                   <option value="linearInequality">Linear Inequalities</option>
-                  <option value="absoluteValueEquation">Absolute Value Equations · Algebra II</option>
-                  <option value="absoluteValueInequality">Absolute Value Inequalities · Algebra II</option>
+                  <optgroup label="Algebra II">
+                    <option value="absoluteValueEquation">Absolute Value Equations</option>
+                    <option value="absoluteValueInequality">Absolute Value Inequalities</option>
+                  </optgroup>
                 </select>
                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Linear Equations → Literal Equations → Linear Inequalities → Absolute Value Equations → Absolute Value Inequalities.</span>
-                {solverRaceFocus === 'mixed' && solverRaceMixedCourseHint(roundCount) && <span data-testid="solver-race-mixed-course-hint" style={{ display: 'block', marginTop: 4, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{solverRaceMixedCourseHint(roundCount)}</span>}
+                {solverRaceFocusCourseHint(solverRaceFocus, roundCount) && <span data-testid="solver-race-course-hint" style={{ display: 'block', marginTop: 4, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{solverRaceFocusCourseHint(solverRaceFocus, roundCount)}</span>}
               </label>}
               {challengeMode === 'solverRace' && <label style={{ fontWeight: 800 }}>Difficulty
                 <select value={solverRaceDifficulty} onChange={(event) => setSolverRaceDifficulty(event.target.value)} style={field}>

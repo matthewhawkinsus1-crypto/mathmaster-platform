@@ -7,8 +7,10 @@
  * (texasStandards.mjs), never from a second list of courses.
  *
  * Display only: nothing here is stored, sent to the server or compared with a
- * stored value. It lives apart from solverRace.mjs, which the student shell
- * reaches, so the TEKS mapping is loaded only where a label is drawn.
+ * stored value. It lives apart from solverRace.mjs and liveChallengeClassMemory.mjs,
+ * which the student shell and the first load reach, so the TEKS mapping is
+ * loaded only where a label is drawn: the teacher's launch screen, projector,
+ * dry run and class memory card.
  */
 import { getTexasCourse, getTexasStandard } from './texasStandards.mjs';
 import { solverRaceFamilyPlan } from './solverRace.mjs';
@@ -80,3 +82,29 @@ export const solverRaceRoundCourseSuffix = (room = {}) => solverRaceCourseSuffix
     || room?.currentQuestion?.tool?.challengeFamily
     || (room?.challengeMode === 'solverRace' ? room?.solverRaceFocus : ''),
 );
+
+/**
+ * The line under the launch screen's focus picker: for Mixed, the rounds that
+ * come from another course (solverRaceMixedCourseHint); for a focus of another
+ * course, its course and TEKS (the picker's group heading is out of sight once
+ * the list closes); '' otherwise.
+ */
+export const solverRaceFocusCourseHint = (focus, roundCount) => {
+  if (focus === 'mixed') return solverRaceMixedCourseHint(roundCount);
+  const course = solverRaceCourseSuffix(focus) ? solverRaceFocusCourse(focus) : null;
+  return course ? `${FAMILY_NAME[focus]}: ${course.label} (TEKS ${course.teks}).` : '';
+};
+
+/**
+ * The class memory card's second line (`detail`, from classMemoryDetail), with
+ * a Solver Race focus of another course named with it. The card's text only:
+ * the memory's stored settings and liveChallengeClassMemory.mjs are untouched
+ * (that module is on the first load, and importing it here would split it into
+ * a chunk of its own).
+ */
+export const solverRaceMemoryDetail = (memory, detail = '') => {
+  const focus = memory?.game === 'solverRace' ? String(memory?.settings?.focus || '') : '';
+  const label = Object.hasOwn(FAMILY_NAME, focus) ? FAMILY_NAME[focus] : null;
+  const suffix = label ? solverRaceCourseSuffix(focus) : '';
+  return suffix && String(detail).startsWith(label) ? `${label}${suffix}${String(detail).slice(label.length)}` : detail;
+};

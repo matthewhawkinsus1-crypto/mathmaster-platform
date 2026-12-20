@@ -15,6 +15,8 @@ import {
   SOLVER_RACE_FAMILY_TEKS,
   solverRaceFamilyLabel,
   solverRaceFocusCourse,
+  solverRaceFocusCourseHint,
+  solverRaceMemoryDetail,
   solverRaceMixedCourseHint,
   solverRaceRoundCourseSuffix,
 } from '../../functions/shared/solverRaceCourse.mjs';
@@ -46,18 +48,26 @@ test('each Solver Race family names a known TEKS expectation, and its course is 
   assert.equal(solverRaceFocusCourse('toString'), null, 'no inherited name is a family');
 });
 
-test('the launch screen\'s focus picker names Algebra II beside exactly the absolute-value focuses; nothing hidden or disabled', () => {
+test('the launch screen\'s focus picker groups exactly the absolute-value focuses under Algebra II, and says so once chosen; nothing hidden or disabled', () => {
   const teacher = read('src/components/liveChallenge/LiveChallengeTeacher.jsx');
   const start = teacher.indexOf('Race focus');
   const picker = teacher.slice(start, teacher.indexOf('</select>', start));
-  const options = [...picker.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)].map(([, value, attributes, text]) => ({ value, attributes, text }));
+  const options = [...picker.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)].map(({ 1: value, 2: attributes, 3: text, index }) => ({ value, attributes, text, index }));
   assert.deepEqual(options.map(({ value }) => value), [...SOLVER_RACE_FOCUS], 'every focus offered, in order');
-  for (const { value, attributes, text } of options) {
+  const groups = [...picker.matchAll(/<optgroup label="([^"]+)">[\s\S]*?<\/optgroup>/g)].map(({ 0: whole, 1: label, index }) => ({ label, start: index, end: index + whole.length }));
+  for (const { value, attributes, text, index } of options) {
     assert.equal(attributes.trim(), '', `${value}: no disabled or hidden option`);
-    assert.equal(/Algebra II/.test(text), ALGEBRA_II_FAMILIES.includes(value), `${value}: "${text}"`);
     assert.equal(text, SOLVER_RACE_FOCUS_LABEL[value], `${value}: named the way the class memory card names it`);
-    if (value !== 'mixed') assert.equal(text, solverRaceFamilyLabel(value), `${value}: the label the TEKS mapping gives`);
+    const group = groups.find(({ start: from, end }) => index > from && index < end);
+    const course = solverRaceFocusCourse(value);
+    assert.equal(group?.label ?? null, ALGEBRA_II_FAMILIES.includes(value) ? course.label : null, `${value}: under ${group?.label ?? 'no heading'}`);
   }
+  assert.deepEqual(groups.map(({ label }) => label), ['Algebra II'], 'one heading');
+  // The heading is out of sight once the list closes: the line under it says it.
+  assert.equal(solverRaceFocusCourseHint('absoluteValueEquation', 10), 'Absolute Value Equations: Algebra II (TEKS A2.6E).');
+  assert.equal(solverRaceFocusCourseHint('absoluteValueInequality', 20), 'Absolute Value Inequalities: Algebra II (TEKS A2.6F).');
+  for (const focus of ['linearEquation', 'literalEquation', 'linearInequality']) assert.equal(solverRaceFocusCourseHint(focus, 10), '', focus);
+  assert.match(teacher, /\{solverRaceFocusCourseHint\(solverRaceFocus, roundCount\) && <span data-testid="solver-race-course-hint"[^>]*>\{solverRaceFocusCourseHint\(solverRaceFocus, roundCount\)\}<\/span>\}/);
 });
 
 test('the projector adds Algebra II to an absolute-value round only, the round\'s own family first; the dry run names the family', () => {
@@ -89,14 +99,22 @@ test('the mixed hint names the Algebra II rounds a mixed race of every allowed l
   }
   assert.equal(solverRaceMixedCourseHint(10), 'Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds.');
   assert.equal(solverRaceMixedCourseHint(20), 'Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 8 of 20 rounds.');
-  // Shown under the picker for Mixed only, from the race's round count.
-  assert.match(read('src/components/liveChallenge/LiveChallengeTeacher.jsx'), /\{solverRaceFocus === 'mixed' && solverRaceMixedCourseHint\(roundCount\) && <span data-testid="solver-race-mixed-course-hint"[^>]*>\{solverRaceMixedCourseHint\(roundCount\)\}<\/span>\}/);
+  // The line under the picker, for Mixed, from the race's round count.
+  for (const count of counts) assert.equal(solverRaceFocusCourseHint('mixed', count), solverRaceMixedCourseHint(count), `${count} rounds`);
 });
 
-test('the class memory card names an absolute-value race with Algebra II, and an Algebra I race as before', () => {
+test('the class memory card names an absolute-value race with Algebra II, and every other card as before', () => {
   const memory = (focus) => ({ version: 1, game: 'solverRace', settings: { focus, difficulty: 'developing', timingMode: 'timed', roundCount: 10, roundSeconds: 45 }, results: { completedPerStudent: 7, weakest: null } });
-  assert.equal(classMemoryDetail(memory('absoluteValueEquation')), 'Absolute Value Equations · Algebra II · 7 rounds solved per student');
-  assert.equal(classMemoryDetail(memory('absoluteValueInequality')), 'Absolute Value Inequalities · Algebra II · 7 rounds solved per student');
-  assert.equal(classMemoryDetail(memory('linearInequality')), 'Linear Inequalities · 7 rounds solved per student');
-  assert.equal(classMemoryDetail(memory('mixed')), 'Mixed Solver Race · 7 rounds solved per student');
+  assert.equal(solverRaceMemoryDetail(memory('absoluteValueEquation'), classMemoryDetail(memory('absoluteValueEquation'))), 'Absolute Value Equations · Algebra II · 7 rounds solved per student');
+  assert.equal(solverRaceMemoryDetail(memory('absoluteValueInequality'), classMemoryDetail(memory('absoluteValueInequality'))), 'Absolute Value Inequalities · Algebra II · 7 rounds solved per student');
+  for (const focus of ['mixed', 'linearEquation', 'literalEquation', 'linearInequality']) assert.equal(solverRaceMemoryDetail(memory(focus), classMemoryDetail(memory(focus))), classMemoryDetail(memory(focus)), focus);
+  const rush = { version: 1, game: 'inequalityRush', settings: { focus: 'absoluteValueEquation' }, results: { completedPerStudent: 5, weakest: null } };
+  assert.equal(solverRaceMemoryDetail(rush, classMemoryDetail(rush)), classMemoryDetail(rush), 'another game\'s card untouched');
+  assert.equal(solverRaceMemoryDetail(null, ''), '');
+  assert.equal(solverRaceMemoryDetail(rush, 'Absolute Value Equations · 5 per student'), 'Absolute Value Equations · 5 per student', 'only a Solver Race card');
+  // The card's name for a family is the class memory's own.
+  for (const family of SOLVER_RACE_FAMILIES) assert.equal(solverRaceFamilyLabel(family).replace(' · Algebra II', ''), SOLVER_RACE_FOCUS_LABEL[family], family);
+  const card = read('src/components/liveChallenge/ClassMemoryCard.jsx');
+  assert.match(card, /const detail = solverRaceMemoryDetail\(memory, classMemoryDetail\(memory\)\);/);
+  assert.equal(card.match(/classMemoryDetail\(/g).length, 1, 'the card reads its line once, through the label');
 });
