@@ -1,0 +1,101 @@
+// Scratch driver (not in the repository): the Question Editor's Save in the
+// real teacher harness, built for production and served by `vite preview`.
+// The assignment is stored before the tab loads, so Pre-Flight never runs in
+// that tab and the form rule is not loaded when the editor opens; the browser
+// watches, holds or fails the chunk the rule's dynamic import fetches.
+import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+const ROOT = process.env.ROOT;
+const OUT = process.env.OUT;
+const DIST = process.env.HARNESS_OUT;
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const { newSchoolContext } = await import(`${ROOT}/tests/browser/teacherWorkflow/schoolClock.mjs`);
+const { compileTeacherImport } = await import(`${ROOT}/scripts/check-teacher-import.mjs`);
+const { canonicalV5PersistencePatch } = await import(`${ROOT}/src/platform/contract/storedAssignmentV5.js`);
+mkdirSync(OUT, { recursive: true });
+const BASE = 'http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html';
+const GOOD = readFileSync(`${ROOT}/teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json`, 'utf8');
+const OUT_OF_FORM = GOOD.replace('"answer": "2i",', '"answer": "5+1-9i",');
+const FACADE = readdirSync(`${DIST}/assets`).find((name) => /^answerFormGrading-.*\.js$/.test(name) && readFileSync(`${DIST}/assets/${name}`, 'utf8').startsWith('import{'));
+const RULE = new RegExp(FACADE.replace(/[.]/g, '\\.'));
+const note = (line) => console.log(line);
+note(`rule chunk watched: ${FACADE}`);
+
+const stored = (text, id, title) => {
+  const compiled = compileTeacherImport(text);
+  if (!compiled.model.isValid) throw new Error(compiled.model.errors.join('\n'));
+  const patch = canonicalV5PersistencePatch(compiled.model.assignmentV5);
+  const now = Date.now();
+  return { ...patch, id, title, assignedClassIds: ['c-alg2-p3'], assignedClassPeriods: [], dueAt: new Date(now + 3 * 864e5).toISOString(), lateDueAt: new Date(now + 6 * 864e5).toISOString(), createdAt: new Date(now - 864e5).toISOString(), folder: 'Algebra II' };
+};
+
+const run = async (name, { text, route }) => {
+  const title = `Form check ${name}`;
+  const assignment = stored(text, `a-form-${name}`, title);
+  const { id, ...data } = assignment;
+  const browser = await chromium.launch();
+  const context = await newSchoolContext(browser, { viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const state = { requests: 0 };
+  await page.route(RULE, (r) => { state.requests += 1; return route(r); });
+  // Seed: reset the harness, store the assignment, then load a fresh tab on it.
+  await page.goto(`${BASE}?reset=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.body.innerText.includes('Instructor Dashboard'), null, { timeout: 180000 });
+  await page.evaluate(([path_, doc]) => window.__mmHarnessStore.set(path_, doc), [`assignments/${id}`, data]);
+  await page.waitForTimeout(800);
+  state.requests = 0;
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.body.innerText.includes('Instructor Dashboard'), null, { timeout: 180000 });
+  await page.waitForTimeout(600);
+  await page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().click();
+  await page.getByRole('button', { name: `More actions for ${title}` }).first().click();
+  await page.getByRole('menuitem', { name: 'Edit Questions' }).or(page.getByRole('button', { name: 'Edit Questions' })).first().click();
+  const editor = page.locator('[aria-label="Edit assignment questions"]');
+  await editor.waitFor({ timeout: 120000 });
+  await page.waitForTimeout(1500);
+  note(`${name} | editor open | rule chunk requests so far: ${state.requests}`);
+  await page.screenshot({ path: path.join(OUT, `${name}-editor-open.png`) });
+  const before = await page.evaluate((p) => JSON.stringify(window.__mmHarnessStore.get(p)), `assignments/${id}`);
+  await editor.getByRole('button', { name: 'Save Assignment Questions' }).click();
+  return { browser, page, editor, state, id, before };
+};
+
+const outcome = async (s, name, label) => {
+  const after = await s.page.evaluate((p) => JSON.stringify(window.__mmHarnessStore.get(p)), `assignments/${s.id}`);
+  const open = await s.editor.isVisible().catch(() => false);
+  const text = open ? (await s.editor.innerText()).replace(/\s+/g, ' ') : '';
+  const message = /Nothing was saved: [^.]*\. Try saving again\.|These question edits cannot be saved[^]*?is not written that way\./.exec(text)?.[0] || '(no refusal shown)';
+  note(`${name} | ${label} | editor still open=${open} | stored assignment changed=${after !== s.before} | rule chunk requests=${s.state.requests} | ${message}`);
+  if (open && message !== '(no refusal shown)') {
+    await s.editor.getByText(/Nothing was saved|These question edits cannot be saved/).first().scrollIntoViewIfNeeded().catch(() => {});
+  }
+  await s.page.screenshot({ path: path.join(OUT, `${name}-${label}.png`) });
+};
+
+// 1. Rule not loaded, a key outside its form: Save loads the rule and refuses, naming the key.
+{
+  const s = await run('bad-key', { text: OUT_OF_FORM, route: (r) => r.continue() });
+  await s.page.waitForFunction(() => /is not written that way|Nothing was saved/.test(document.body.innerText), null, { timeout: 60000 });
+  await s.page.waitForTimeout(500);
+  await outcome(s, 'bad-key', 'after-save');
+  await s.browser.close();
+}
+// 2. Rule cannot load: Save refuses with the plain message.
+{
+  const s = await run('rule-fails', { text: GOOD, route: (r) => r.abort('failed') });
+  await s.page.waitForFunction(() => /Nothing was saved|is not written that way/.test(document.body.innerText), null, { timeout: 60000 });
+  await s.page.waitForTimeout(500);
+  await outcome(s, 'rule-fails', 'after-save');
+  await s.browser.close();
+}
+// 3. Control: rule not loaded, every key in its form: Save goes through.
+{
+  const s = await run('good-keys', { text: GOOD, route: (r) => r.continue() });
+  await s.editor.waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
+  await s.page.waitForTimeout(800);
+  await outcome(s, 'good-keys', 'after-save');
+  await s.browser.close();
+}

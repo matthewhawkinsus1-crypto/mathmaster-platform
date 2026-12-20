@@ -243,7 +243,8 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
 
 ### FORM-AND-PATH-SHAPE-GUARD.patch (Q51 to Q53 together), the one to take
 
-66 files: 1,635 lines added, 134 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 28 commits `0e30307ac`..`224109447`. It replaces:
+80 files: 1,953 lines added, 141 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 31 commits `0e30307ac`..`5deed0ef9`; sha256 `221443a2a8315fea8f9132d2797cb59e391af038ffbc43c3117589224a6d83f8`, tree `f03d3b0f1`. It replaces:
+- `224109447` (sha256 `2bd3f0ab…`, tree `bd986abb6`), whose Question Editor Save, Create's final check, setup update and two repair paths judged keys without loading the form rule, and whose screen could say 'ready' with the rule not in (the lanes lead's audit, below);
 - `bd08b5fcc` (sha256 `1a2bf361…`), whose footer still said "Ready to create" beside a Create the form gate held back;
 - `c871abdc0` (sha256 `7777c931…`), which the audit took with one change: Create did not wait for the form rule (below);
 - `e0724794f` (sha256 `f1fbbe6a…`), which lacked the audit's items (b) to (f).
@@ -251,6 +252,7 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
 Its commits:
 - FORM-RULES's 18 commits, picked;
 - three commits for the audit of the pair (Create waits), and one for the lanes lead's ruling on the footer;
+- three commits for the lanes lead's audit of the final recut (every write of teacher keys loads the rule first; the repair screen's loader; the ledger boxes);
 - PATH-SHAPE-GUARD's three code commits, picked (its ledger commits are replaced by the recuts);
 - one test of the two together;
 - two ledger recuts.
@@ -265,6 +267,52 @@ Its commits:
   - FORM-RULES's records are kept;
   - the check passes.
 - **The survey and the probe** give the same results as FORM-RULES alone: the same 12 verdict changes row for row, and the same 847 probe rows with 0 problems.
+- **The lanes lead's audit of the final recut (`bd986abb6`): TAKE WITH ONE CHANGE, now made** (`a68a0557d`, `43ff099d0`, `5deed0ef9`).
+  1. **The Question Editor's Save loads the rule first.**
+     - Before the model is built, `saveQuestionEditor` calls `await ensurePreflightAnswerForms(candidateV5)` (`gradingContract.js`, exported through the authoring kit). For an assignment where a box asks for a form, that loads the rule, and Pre-Flight then names any key outside its form.
+     - If the import fails, the save is refused and the editor shows: "Nothing was saved: MathMaster could not load the check for answer keys written in a set form. Try saving again."
+     - An assignment with no form box loads nothing and saves as on `b7edad65c`.
+     - Tests, in `tests/platform/answerFormKeyWrites.test.mjs`. The real `saveQuestionEditor` is loaded through Vite with Firebase replaced by a recorder. Each Vite server is a fresh module state, and one server's rule never loads.
+       - With the rule not loaded before the call, a key outside its form is refused by name, and nothing is written.
+       - With good keys, the save goes through.
+       - With the import failing, the save is refused with that exact message, and nothing is written.
+       - A form-free assignment saves, and no import is requested (the failing rule counts its loads: 0).
+  2. **Every path that writes or accepts answer keys.** The table below lists each one.
+     - Four client paths took new keys without the check and now have the guard: Create's final check, the setup update, a Teacher Question Review repair and a Full Assignment Audit repair.
+     - Four server callables take keys without the check. They are not changed: they need the integrator's go-ahead, and they are reported to the lanes lead.
+  3. **The surviving mutation is now red.** The Pre-Flight screen's gate gets its status from `settlePreflightAnswerForms()`, which says 'ready' only when `preflightAnswerFormsLoaded()` is true. The screen never sets 'ready' itself.
+     - `answerFormLoading.test.mjs`: from a fresh state, a loader that resolves without loading the rule gives 'failed', and so does one that rejects or throws. Only the real load gives 'ready'.
+     - The mutation replacing the loader with `Promise.resolve()`, in the screen or as the default loader, is red. So is a `settle` that always says 'ready'.
+  4. **Mutations: 12 tried, all red.** They removed the Save guard, the Create guard, the update guard, the review-panel guard and each audit guard; swallowed the failure; loaded the rule always; made `answerFormKeyErrors` empty; set the default loader to `Promise.resolve()`; made `settle` always say 'ready'; and put `Promise.resolve('ready')` in the screen.
+  5. **The first load stays identical.**
+     - A static import of `gradingContract.js` in `TeacherQuestionReviewPanel.jsx` moved one index in the preload map: +3 bytes gzip, names normalised, on the student and teacher pages.
+     - A dynamic import split chunks, which was worse.
+     - The panel now calls `loadRepairAnswerForms`, a plain function in `questionRepairImport.js`, whose chunk already depends on Pre-Flight's.
+  6. **The browser run of the Question Editor path** (`5deed0ef9`; `slice-patches/form-gate-browser-runs/question-editor-*`). The real teacher harness was built for production and served by `vite preview`. The assignment was stored before the tab loaded, so Pre-Flight never ran in that tab, and the rule's chunk had not been requested when the editor opened (0 requests).
+     - **A key outside its form (`5+1-9i`):** Save requests the rule and refuses: "These question edits cannot be saved … Question 10 · answerFields[1] · √(−4) = asks for a complex number in standard form, a + bi (answerForm "complexStandardForm"), but its key "5+1-9i" is not written that way." The stored assignment is unchanged.
+     - **The rule's chunk failing:** "Nothing was saved: MathMaster could not load the check for answer keys written in a set form. Try saving again." The stored assignment is unchanged.
+     - **Control, good keys:** Save goes through, the editor closes, and the stored assignment is updated.
+
+  | Path | Where | Key-in-form check | How |
+  |---|---|---|---|
+  | Teacher import / compile (paste, upload, drop, incl. AI-authored JSON) | `src/app/teacher/workspaceAssignmentActions.js:171` `handleAssignmentJsonReady` | Yes | Opens Pre-Flight; Create waits on the form gate (`LessonPreflightModal.jsx:1158`), and the keys are judged once the rule is in. |
+  | Create | `workspaceAssignmentActions.js:283` `handleCreateAssignment` | Yes (new) | `ensurePreflightAnswerForms(reviewedCandidate)` before the final model. |
+  | Update an assignment from Review (setup) | `workspaceAssignmentActions.js:719` `updateExistingAssignmentFromReview` | Yes (new) | `ensurePreflightAnswerForms(assignmentV5)` before the model. |
+  | Question Editor Save, including an AI replacement, a Safe Live Repair Pack, an Honors swap and metadata edits (all saved through `onSave`, `src/AssignmentQuestionEditorBase.jsx:646`) | `workspaceAssignmentActions.js:965` `saveQuestionEditor` | Yes (new) | `ensurePreflightAnswerForms(candidateV5)` before the model. The editor's own previews run the model too; Save is the gate. |
+  | Duplicate | `workspaceAssignmentActions.js:1203` `handleDuplicateAssignment` | No, by design | Copies already-accepted keys; no new keys (the audit asked no change). |
+  | Library: assign or edit setup from a stored assignment | `workspaceAssignmentActions.js:1281` `openStoredAssignmentForPreflight` | Yes | Already-accepted keys; it opens Pre-Flight, and Create and update are guarded. |
+  | Library content repair | `workspaceAssignmentActions.js:1304` `handleRepairAssignmentFromLibrary` | No, by design | Restores question content from an intact saved source: already-accepted keys, no new ones. |
+  | Teacher Question Review repair (AI repair JSON) | `src/components/teacher/TeacherQuestionReviewPanel.jsx:480` | Yes (new) | `loadRepairAnswerForms` before staging. Pre-Flight then names the key, and Apply is disabled. |
+  | Full Assignment Audit repair and corrected content release (AI audit JSON) | `src/components/teacher/FullAssignmentAudit.jsx:46` | Yes (new) | It runs no Pre-Flight, so it loads the rule and refuses on `answerFormKeyErrors` before either callable is called. |
+  | Incomplete-assignment draft | `src/platform/preflight/incompleteAssignmentDraftStore.js` | No | It saves an unpublished draft, not an assignment. It reaches students only through Pre-Flight's Create, which is gated. |
+  | Runtime self-repair write-back | `src/platform/assignments/assignmentRuntimeRepairPersistenceStore.js:73` | No | A platform repair, proven to change only known workflow defects; no teacher keys. |
+  | Recovery content, Honors recipes, CCMR bank hydration (`functions/mathPathFunctions.js:3641`) | Create, Duplicate, Pre-Flight | No | Platform-generated or audited bank content, not teacher keys. Hydration returns content into Pre-Flight and writes nothing. |
+  | `authorAssignmentWithAI`, `repairAssignmentQuestionWithAI` | `functions/authoringFunctions.js:324`, `:339` | n/a | They return content to the browser and write only usage and audit records. The content comes back through the import or repair paths above. |
+  | **Server:** `commitTeacherQuestionRepair` | `functions/authoringFunctions.js:1304` (check: `functions/lib/teacherQuestionRepair.js:117`) | **No** | The type catalog only. Reported; not changed. The browser now checks before staging. |
+  | **Server:** `commitFullAssignmentRepair` | `functions/authoringFunctions.js:354` (`functions/lib/fullAssignmentRepair.js:46`) | **No** | Takes the reviewed replacements as sent. Reported; not changed. The browser now checks before calling. |
+  | **Server:** `createAssignmentContentVersion` | `functions/authoringFunctions.js:1553` | **No** | The same `prepareCommit`, into a new Library release. Reported; not changed. The browser now checks before calling. |
+  | **Server:** `seedPathQuestionBank` (root admin) | `functions/mathPathFunctions.js:377` | **No** | Validates each item's issue plan, not key-in-form. Reported; not changed. |
+  | `commitAssignmentContentUpgrade`, `commitRecoveryContentUpgrade` | `functions/authoringFunctions.js:677`, `:1071` | n/a | They move a live copy to a stored release, or add the platform's Recovery: no new teacher keys. |
 - **The audit of the pair at `c871abdc0`: TAKE WITH ONE CHANGE, now made** (`f96f8c2c8`, `8929d288b`, `bd08b5fcc`).
   - **The hole.** Pre-Flight's screen loaded the form rule, swallowed a failure, and Create had no term for it. So while the rule loaded, and for good if it failed, a key outside its box's form (`5+1-9i`, `0.75`) passed Pre-Flight with no message.
   1. **Create waits.** `canCreate` now also requires the form gate (`gradingContract.js` `preflightAnswerFormGate`) whenever any box in the assignment asks for a form (`asksForAnswerForms`). An assignment with no such box loads nothing, waits for nothing, shows no new text, and keeps every pinned identity, as on `b7edad65c`.
@@ -311,6 +359,12 @@ Its commits:
   - Raw bytes are the same except `graphing`'s −1 (the same import reorder).
   - **Teacher-side, lazy:** the Pre-Flight model chunk (`assignmentV5PreflightModel`) grows by 797 raw bytes (372 gzip) over `b7edad65c`, for the two settings, the sentences and the loader. `LessonPreflightModal` grows by 150 raw (43 gzip). The rule itself stays in its own chunk, loaded on demand.
 - **The probe** at `7d53611e8`: the same 847 rows as at `e0724794f`, identical, 0 problems. The survey is unchanged: no grading changed. (`c871abdc0` changes only the Pre-Flight screen and the warning.)
+- **Gates at `5deed0ef9`** (the change touches `gradingContract.js` and `questionRepairImport.js`, both shared, so the full shards were run):
+  - lint and the ledger pass; `build` and `build:firebase` (neither writes a tracked file); the budget within baseline;
+  - four shards: 5,291, 5,486, 5,612 and 5,221 passed, 0 failed (21,610 in all: the 21,604 of `224109447` plus the 6 new tests; the new file moves tests between shards);
+  - run on their own first: `answerFormKeyWrites` 6 of 6; `answerFormLoading`, `answerFormRules`, `firstLoadTeacherWorkspace`, `firstLoadTeacherHeadroom`, `assignmentV5AuthoringBoundary` and `duplicateAssignmentDistrict` 77 of 77.
+
+  First load against `b7edad65c`, names normalised: identical on every page (signIn 135,690, studentHome 703,041, teacherHome 814,391); raw the same except `graphing`'s −1. Lazy chunks over `b7edad65c` (gzip −9): `assignmentV5PreflightModel` +1,995 raw (+852), `LessonPreflightModal` +843 (+195), `AssignmentQuestionEditor` +213 (+73), `workspaceAssignmentActions` +141 (+46), `TeacherQuestionReviewPanel` +48 (+2), `teacherAuthoringKit` +39 (+10), `questionRepairImport` +26 (+18); the rule's chunk 2,585 (1,325). Acceptance, parity, famver and the emulator suites were not rerun: no grading or content changed, and they passed at `8929d288b`.
 - **Gates at `224109447`** (the footer change touches `gradingContract.js`, shared with other Pre-Flight users, so the full shards were run):
   - lint and the ledger pass;
   - `build` and `build:firebase`, and the budget within baseline;
@@ -333,7 +387,7 @@ Its commits:
   - 14/14, 80/80 and 664/664.
 
   An earlier run of these gates, at `7d53611e8`, failed 2 tests: `algebra1Dol5Review.test.mjs` (the "not read yet" warning) and `newAssignmentRulesPreflight.test.mjs` (the model's pinned memo). `01e53ae1b` fixes both, and neither test is changed.
-- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `bd986abb6`.
+- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `f03d3b0f1`, the tree of `5deed0ef9`.
 
 
 ## CHECKER-FIXES.patch, third cut (after #848)

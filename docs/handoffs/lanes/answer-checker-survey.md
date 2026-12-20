@@ -7,6 +7,49 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-20T17:13Z: DELIVERED, the pair with the lanes lead's audit of the final recut (TAKE WITH ONE CHANGE) made
+
+**The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`.
+- **Base:** #852's head `b7edad65c` (also applies to `4eb095344`).
+- **Branch:** head commit `5deed0ef9` (three new commits on `224109447`, no rebase), tree `f03d3b0f1`.
+- **sha256:** `221443a2a8315fea8f9132d2797cb59e391af038ffbc43c3117589224a6d83f8`.
+- **Size:** 80 files, +1,953/−141, 31 commits.
+- **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree on both bases.
+
+**1. The Question Editor's Save.** `saveQuestionEditor` calls `await ensurePreflightAnswerForms(candidateV5)` before it builds the model.
+- Where a box asks for a form, the rule is loaded and a key outside its form is refused by name.
+- If the import fails, the save is refused, and the editor shows: "Nothing was saved: MathMaster could not load the check for answer keys written in a set form. Try saving again."
+- With no form box, nothing is imported and the save is as on `b7edad65c`.
+- Tests: `tests/platform/answerFormKeyWrites.test.mjs` runs the real Save through Vite, in fresh module states.
+  - The rule is not loaded before the call, and a bad key is refused with nothing written.
+  - Good keys save.
+  - A failed import gives the exact message, and nothing is written.
+  - A form-free assignment saves, with 0 imports requested.
+
+**2. Every path that writes or accepts answer keys.** A table in `slice-patches/README.md` gives path, file:line, whether the check runs, and how.
+- **Guarded now, with tests:** Create's final check, the setup update, a Teacher Question Review repair and a Full Assignment Audit repair.
+- **Duplicate** copies already-accepted keys and is not changed, as the audit asked.
+- **For the lanes lead, not changed: four server callables take teacher keys with no key-in-form check.** They need the integrator's go-ahead.
+  - `commitTeacherQuestionRepair` (`functions/authoringFunctions.js:1304`, type catalog only);
+  - `commitFullAssignmentRepair` (`:354`);
+  - `createAssignmentContentVersion` (`:1553`);
+  - the root-admin `seedPathQuestionBank` (`functions/mathPathFunctions.js:377`).
+
+**3. The surviving mutation is red.** The screen's gate takes its status from `settlePreflightAnswerForms()`: 'ready' only when `preflightAnswerFormsLoaded()` is true. A `Promise.resolve()` loader gives 'failed'. 12 mutations were tried, all red.
+
+**What ran, all green.**
+- lint and the ledger; `build` and `build:firebase`; the budget.
+- The four shards: 5,291, 5,486, 5,612 and 5,221 passed, 0 failed. That is 21,610, the earlier 21,604 plus the 6 new tests.
+- First load, names normalised: identical on every page (135,690; 703,041; 814,391).
+  - A static import in the repair screen had cost +3 gzip. It is replaced by `loadRepairAnswerForms` in `questionRepairImport.js`.
+
+**Browser run of the Question Editor path** at `5deed0ef9` (`slice-patches/form-gate-browser-runs/question-editor-*`). The rule's chunk was not requested before Save.
+- With the bad key `5+1-9i`, Save was refused, the key was named, and the stored assignment was unchanged.
+- With the rule's chunk failing, the plain message was shown, and the stored assignment was unchanged.
+- With good keys, the save went through.
+
+**Not rerun:** acceptance, parity, famver and the emulator suites. No grading or content changed, and they passed at `8929d288b`.
+
 ### 2026-12-20T16:16Z: DELIVERED, the pair with the lanes lead's footer ruling, for the audit of the whole delta since `7777c931`
 
 **The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`.

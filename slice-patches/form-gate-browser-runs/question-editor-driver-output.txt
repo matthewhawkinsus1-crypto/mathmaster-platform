@@ -1,0 +1,7 @@
+rule chunk watched: answerFormGrading-Cm0y6mJE.js
+bad-key | editor open | rule chunk requests so far: 0
+bad-key | after-save | editor still open=true | stored assignment changed=false | rule chunk requests=1 | These question edits cannot be saved until MathMaster’s assignment checks are clean: Question 10 · answerFields[1] · √(−4) = asks for a complex number in standard form, a + bi (answerForm "complexStandardForm"), but its key "5+1-9i" is not written that way.
+rule-fails | editor open | rule chunk requests so far: 0
+rule-fails | after-save | editor still open=true | stored assignment changed=false | rule chunk requests=1 | Nothing was saved: MathMaster could not load the check for answer keys written in a set form. Try saving again.
+good-keys | editor open | rule chunk requests so far: 0
+good-keys | after-save | editor still open=false | stored assignment changed=true | rule chunk requests=1 | (no refusal shown)
