@@ -2,19 +2,29 @@
 
 **Branch** `claude/lane-solver-race-fixes`, cut from main `0d98233056b03db7fdeea55a601d1b518bde6fb8`. Build lane for the integrator (`session_01L3q7PSFDwqr47go616HEWT`). Source of the work: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-design.md` on `claude/lane-challenge-step-algebra-design` at `f26e45ffe`. Slices in order, one at a time: **A1 SOLVER-RACE-LATEX**, then C1 SOLVER-RACE-DONE-AT-ISOLATION, then B1 SOLVER-RACE-VARIETY. No pull request, merge or deploy; nothing touches production data.
 
+## State at 12:15 UTC on 2026-12-20: idle; everything delivered
+
+**The lead changed at 11:16 UTC on 2026-12-20.** The owner named `session_01CM3eFmViZa1oFVoRnsQaUK` the integrator (its "lead taken" section on `docs/handoffs/district-platform-lead.md`, branch `claude/district-platform-phase2`). That session reads this branch only; it cannot message this lane. The previous integrator, `session_01L3q7PSFDwqr47go616HEWT`, handed over at that time. For rulings, read the lead page's newest sections.
+
+| Slice | Patch | Applies on | Tree on main `e281c2f33` | sha256 | Audit | Where it stands |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 SOLVER-RACE-LATEX | `slice-patches/SOLVER-RACE-LATEX.patch` (3 commits; branch `ec9502d7`, `df10a9f6`, `962615dd`) | main `0d9823305` or `e281c2f33` | `9775b88d67f69a2909af43796cc2117e78a03bd8` (on `0d9823305`: `ec3cc429b147e5dcc88c5927cc85de95d22524a2`) | `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583` | TAKE | In pull request #857 with C1 |
+| C1 SOLVER-RACE-DONE-AT-ISOLATION | `slice-patches/SOLVER-RACE-DONE-AT-ISOLATION.patch` (3 commits; branch `41f4ab03`, `33921b4b`, `0d414ee1`) | A1 | `ad8b9fb8be7470adfe66675cea5bd05e3af7821b` (on `0d9823305` + A1: `190d12d3e43c503554d711e61b80620842599fd7`) | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` | TAKE | In pull request #857 with A1 |
+| B1 SOLVER-RACE-VARIETY, recut 2 | `slice-patches/SOLVER-RACE-VARIETY.patch` (6 commits; branch `41fc02a7`, `ee1543ef`, recut `f064ea30`, `62f179a7`, recut 2 `cec94067`, `5dfb2e43`) | C1 | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` | TAKE (recut 2) | Not in #857: adding it is asked of the owner as Q74, not answered |
+
+- **Pull request #857:** A1 + C1, opened on the owner's yes. Branch `claude/pr-solver-race-fixes` at `86f89e6f3a021050155688610de6d3dde05cf744`, tree `ad8b9fb8be7470adfe66675cea5bd05e3af7821b` (the same as A1 + C1 on `e281c2f33` above). The state is "open".
+- **B1 recut 2 checks.** The previous integrator's own checks passed: suite 21,601 tests with 0 failed, `test:challenge-finish` 665/665, `test:live-challenge-launch:emulator` 10/10. This lane's run on the same tree: suite 21,603 with 0 failed and 3 skipped; challenge-finish 665/665; launch 10/10; lint, both builds, first load and ledger all pass (`slice-patches/README.md`).
+- **The audit's wording to carry with B1:** no other structure's generator changes, but a race's later rounds can change through the distinct-answer draw.
+- **For the owner, from B1.**
+  - **L7: thin bands.** The band-leaving fallback on main, with three options (notes, B1 section).
+  - **Range of x.** Foundation divide's x now reaches ±81. The ±12 alternative, d in 2..6 with 24 equations, was measured but not built.
+  - **A teaching message.** The split-refusal message (C1 notes, condition e) says what to reconsider but not why, and at 1366 × 768 the floating tool bar covers its start.
+
 ## Done
-- **A1 SOLVER-RACE-LATEX: delivered** as `slice-patches/SOLVER-RACE-LATEX.patch`, base main `0d98233056b03db7fdeea55a601d1b518bde6fb8`, head `962615ddf0786ba767a844c032f79d4e498fb64f` (3 commits: `ec9502d7` code and tests, `df10a9f6` differential without a computed load, `962615dd` ledger and notes), tree `ec3cc429b147e5dcc88c5927cc85de95d22524a2` (checked by `git am` on a clean main worktree), sha256 `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583`. What ran, with counts: `slice-patches/README.md`. Sent to the integrator; waits for its audit, then the owner.
-
-- **C1 SOLVER-RACE-DONE-AT-ISOLATION: delivered** as `slice-patches/SOLVER-RACE-DONE-AT-ISOLATION.patch`. It holds 3 commits on the branch: `41f4ab03` (code and tests), `33921b4b` (ledger and notes) and `0d414ee1` (differential without a computed loader). `git am` on A1 gives tree `190d12d3e43c503554d711e61b80620842599fd7` (checked on a clean worktree of main plus A1). sha256 `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352`. What ran, with counts: `slice-patches/README.md`. Sent to the integrator.
-
-- **B1 SOLVER-RACE-VARIETY: delivered** as `slice-patches/SOLVER-RACE-VARIETY.patch`, 2 commits on the branch (`41fc02a7` code and tests, `ee1543ef` ledger and notes). `git am` of A1, C1 and B1 on a clean main gives trees `ec3cc429b`, `190d12d3e` and `4c07a3f0eafdffd027e64bd625808871e1a144e8`. sha256 `b3601ff8062cb9d097692cdba7c778e9d89ceb0b95b522dda0a43f529ffe2454`. What ran: `slice-patches/README.md`. Sent to the integrator.
-
-- **Audit: A1 TAKE, C1 TAKE, B1 TAKE** (the integrator, 20 Dec). **B1 recut** on its rulings: no race opens on a fixed-answer item; Foundation divide with a whole-number right side; lowest terms throughout the solutions. The band-leaving fallback is written down for the owner. Two commits, `f064ea30` and `62f179a7`. The stack applies on main `e281c2f33`: trees A1 `9775b88d6`, C1 `ad8b9fb8b`, B1 `cd5a2a23d`. All gates pass there (see `slice-patches/README.md`). B1's patch sha256 is `c54b8363…633a`.
-
-- **B1 recut 2** (the audit's one change, 20 Dec): Foundation divide is drawn as x = d·k with d in 2..9 and k in ±2..9, never ±1. Commits `cec94067` and `5dfb2e43`. Stack on main `e281c2f33`: trees A1 `9775b88d6`, C1 `ad8b9fb8b`, B1 `242cd9d62`. All gates pass there. Patch sha256 `34a3952c…faefaa`.
+- A1, C1 and B1 (recut 2) are delivered as above. What ran, with counts: `slice-patches/README.md`. Why each box: `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
 
 ## Next
-- Nothing owed. The slices wait for the owner through the integrator. The literal pool and per-class memory are a later slice, not started. The owner's L7 (leaving a thin band) is written down with three options.
+- Nothing owed; the lane is idle. The literal pool and per-class memory are a later slice, not started.
 
 ## Out of scope, recorded (the integrator's ruling of 20 Dec)
 - **toTex runs digits together.** The equation workspace's LaTeX writes a product of three bare numbers by juxtaposition, so `2 * 3 * 4` is drawn `24\left(3\right)` and `5 * 1 * 4` as `54\left(1\right)` (`algebraAstEngine.mjs`, the traditional-multiplication rewrite). No board reached by moves carries it: every balanced move brackets its operand (`(3) * (4)` is drawn `\left(3\right)\left(4\right)`), and the 13,248-board differential, the engine's own roads included, met none. A typed simplification might. Not in scope.
