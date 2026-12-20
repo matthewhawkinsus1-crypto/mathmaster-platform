@@ -55,3 +55,13 @@ today: `COLLECTIONS_THAT_STAY` (`combineStudentAccounts` returns it) and
 lists every one, at zero too). A merge already leaves goals with the retired
 account, since it never touches them. Naming them in both lists is for the
 slice that turns the switch on.
+
+### S1 recut (the integrator's audit: TAKE WITH CHANGES)
+
+The three hunks were re-boxed after the fixes (new keys; the same boxes). What
+changed, and why "off" still changes nothing: the callables' gates only grew
+(a deactivated roster row refused; setMyGoal refused while
+`GOAL_WRITES_UNLOCKED` is false, which `studentGoalsMergeReset.test.mjs` holds
+equal to whether merges and resets handle the goal collections); the store
+now stamps with the caller's own sign-in, reads running goals by status and
+past goals by the new index, and reads only what a call needs.
