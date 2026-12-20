@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 19:05 UTC)
+## Where it stands (20 December, 19:30 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -47,7 +47,11 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - The stylesheet's ledger record got box (b) again (`2904a622`). After the fix the off build is still `e281c2f33`'s by `diff -r` (781 files), so the browser jobs that had finished still stand.
   - The run resumed at 18:54 UTC on the fixed head (`e66d9a1e` in the worktree, the same `src/` as the branch), re-running `test:platform`.
 - **The patch, re-cut** with the fix: 29 files, sha256 `1b14da47…`, tree after `git am` on `07e81fff` `ad938ac7…`. Switch-on first load on that tree: `signIn` +189, `studentHome` +1,346, `teacherHome` +1,363; `budget:exact` within baseline.
-- **Now:** wait for the run, fill the delivery's run results and NOT RUN LOCALLY list (`slice-patches/SV-1b-delivery.md`), push, and send it.
+- **The lead's two questions (19:00 UTC), answered** (delivery section "Found by the whole run, and by the lead's two questions"):
+  - The `NOT_A_DRAWING` entry exempts only `StudentFrameParts.jsx`'s `<svg className="sv-icon">`. A forced-colours check in Chromium found the current place's icon at 1.1:1 to 1.53:1, caused by the frame's `.sv-icon { color: CanvasText }`. The rule was removed (`545d8dda`); every icon is now 13.8:1 to 21:1. Pictures are in `slice-patches/pictures/SV-1b/forced-colours/`. A new styles test 6 holds it.
+  - Sign-in +189 with the switch on had two causes. (b) The parts imported `appUrl`; now the fold hands over `studentPathFor` as `frame.pathFor`, models test 14 holds it, and no path gains a file. (a) 173 bytes are the `clientDiagnostics` namespace from 1a's `import()`. Zero is possible via a two-line wrapper module, at the cost of the device record of a chrome that fails to download. **Waiting on the lead's call on (a).**
+  - Switch on now: signIn +174, studentHome +1,190, teacherHome +1,212; budget within baseline; off build identical by `diff -r`.
+- **Now:** the lead's ruling on (a); then re-cut the patch, run `test:platform` on the final head (the resumed run's worktree is at `e66d9a1e`, before these fixes; its browser jobs stand because the off build is identical), fill the delivery's run results and NOT RUN LOCALLY list, push, send.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
