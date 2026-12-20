@@ -1,4 +1,0 @@
-[
-{"key":"4efddc3d976d6a4e","at":"+39,3","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): per-student deletion also deletes studentAnswerHistory by studentId: no record exists while the captures are off (stamping off), so it is one empty query; student-deletion emulator suite"},
-{"key":"a55ada4d2c128934","at":"+122,2","box":"c","what":"answer history, patch A (capture C1/C2 groundwork; docs/plans/switch-ledger/notes/answer-history.md): the pre-production reset also clears studentAnswerHistory: empty while the captures are off"}
-]

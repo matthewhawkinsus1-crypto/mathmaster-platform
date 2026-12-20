@@ -1,0 +1,16 @@
+{
+ "about": "ON MAIN SINCE 2026-12-17. The box of every hunk pull request #814 changed (merged as f27e5a596, its head 4cfb2daae), against the main it was merged into (9b9c31c97), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "4cfb2daae",
+ "base": "9b9c31c97",
+ "files": {
+  "functions/shared/submissionIngestion.mjs": [
+   {
+    "key": "205a5880745e5695",
+    "at": "+914,11",
+    "box": "d",
+    "what": "a fix (third audit, C13): only an answer (ordinarySubmission) builds an evidence event; a step or an authorized replacement took an attempt's key, the create-only mastery trigger applied it as that attempt and the real answer never counted; tests/platform/stepEvidenceIngestion.test.mjs and the emulator suite tests/integration/stepEvidenceMastery.test.mjs; here: `-  const evidenceEvent = question?.type === 'modelingLab' ? null : buildAttemptEvidenceEvent({`"
+   }
+  ]
+ }
+}

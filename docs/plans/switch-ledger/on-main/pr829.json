@@ -1,0 +1,110 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #829 changed (merged as 952f20209, its head 608d2fb74), against the main it was merged into (0e2ed7cd5): its 15 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "608d2fb74",
+ "base": "0e2ed7cd5",
+ "files": {
+  "functions/lib/classroom.js": [
+   {
+    "key": "3503d2c8ab5f6a91",
+    "at": "+663",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-  const existing = topics.find(`"
+   },
+   {
+    "key": "62d777808e020b53",
+    "at": "+649,10",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+let classroomWeekTopicModule = null;`"
+   }
+  ],
+  "functions/shared/classroomWeekTopic.mjs": [
+   {
+    "key": "d15a04619b4b4549",
+    "at": "+1,88 (added)",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+import { zonedParts } from './instructionalCalendar.mjs';`"
+   }
+  ],
+  "src/app/teacher/classroomTopicNamingKit.js": [
+   {
+    "key": "d23a25ddbb7819d9",
+    "at": "+1,8 (added)",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+export { automaticClassroomTopicName } from '../../platform/classroom/classroom`"
+   }
+  ],
+  "src/app/teacher/controls/classroomPublishingControls.js": [
+   {
+    "key": "5ebd710d7cac4f63",
+    "at": "+22",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-    const { automaticClassroomTopicName, classroomPostingMode, mappedCourseIdsF`"
+   },
+   {
+    "key": "8964d6c319460f4d",
+    "at": "+44",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+    const { automaticClassroomTopicName, teacherClassroomTopicStyle } = await l`"
+   }
+  ],
+  "src/app/teacher/teacherKit.js": [
+   {
+    "key": "443de2f933a7032a",
+    "at": "+44,3",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-export { automaticClassroomTopicName } from '../../platform/classroom/classroom`"
+   }
+  ],
+  "src/platform/classroom/classroomTopicNaming.js": [
+   {
+    "key": "28483375382f57a3",
+    "at": "+55,2",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-  Object.freeze({ id: 'week', label: 'By week — “Week of Oct 12”' }),`"
+   },
+   {
+    "key": "3f584dfdb4176398",
+    "at": "+46,3",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `+import { schoolWeekDays, schoolWeekTopicName } from '../../../functions/shared/`"
+   },
+   {
+    "key": "5d8b0527cbf0003e",
+    "at": "+58,0",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', `"
+   },
+   {
+    "key": "97e0c4b424fe1108",
+    "at": "+81,4",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-export const weekOfTopicLabel = (date, options = {}) => {`"
+   },
+   {
+    "key": "b13d6d4f777e9419",
+    "at": "+75,2",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-export const classroomWeekStart = (date, { weekStartsOn = 1 } = {}) => {`"
+   },
+   {
+    "key": "e499ea185fc6cec1",
+    "at": "+11,2",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `- *   week        Week of Oct 12`"
+   },
+   {
+    "key": "eea28e00217bf3d3",
+    "at": "+21,15",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `- * Weeks start on Monday, as the weekly Math Path week does`"
+   },
+   {
+    "key": "fb66b373a05ffadd",
+    "at": "+78",
+    "box": "a",
+    "what": "CF3 (classroom faults; owner 2026-12-18, accepted): for a teacher who chose a week topic style, the week's Classroom topic is \"Week of Nov 16 – 20\" (Monday to Friday, en dash, no year, both months when the week crosses one), read in the district's time zone, keyed on the release or publish moment; ensureTopic finds the same week under its old name (\"Week of Nov 16\") so no second topic is made, every other name matching exactly as before; old Module topics and posts untouched; classroomTopicNaming.test.mjs, classroomWeekTopic.test.mjs; here: `-  if (!day) return null;`"
+   }
+  ]
+ }
+}

@@ -1,0 +1,518 @@
+{
+ "about": "ON MAIN SINCE 2026-12-16. The box of every hunk pull request #789 changed (merged as 71838b7e1, its head e87f2b3f4), against the main it was merged into (0bc715219), as recorded when it merged. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "e87f2b3f4",
+ "base": "0bc715219",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "0069e86b4b67f561",
+    "at": "+2847,17",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"audit\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"
+   },
+   {
+    "key": "0c20d83da10023e3",
+    "at": "+2808,0",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  const receipt = crypto.randomBytes(8).toString(\"hex\");`"
+   },
+   {
+    "key": "0ddff8ea0e135566",
+    "at": "+3036,4",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `-    deletedAuthUsers,`"
+   },
+   {
+    "key": "2c57e6e0db54c7ec",
+    "at": "+2911,3",
+    "box": "d",
+    "what": "each student found before anything is written"
+   },
+   {
+    "key": "330b58b279e3e711",
+    "at": "+2733",
+    "box": "d",
+    "what": "stage mark: Live Challenge achievements"
+   },
+   {
+    "key": "33582366ecf4d482",
+    "at": "+2988,29",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await writeAdminAudit(db, actor, \"student_permanently_deleted\", `deleted-student:${rece`"
+   },
+   {
+    "key": "359843d5aa6712c8",
+    "at": "+2794,9",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-      await getAuth().revokeRefreshTokens(uid).catch(() => {});`"
+   },
+   {
+    "key": "387d21a0aee8a09f",
+    "at": "+2683,7",
+    "box": "d",
+    "what": "the callable's comment moves with the deletion into its runner"
+   },
+   {
+    "key": "3ad16964b3b93a80",
+    "at": "+3041",
+    "box": "d",
+    "what": "the callable carries the runner under a shared symbol, for the batch (nothing new loaded at the top of the file)"
+   },
+   {
+    "key": "4844577133612ab1",
+    "at": "+2702,6",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+}` (slice I: the pilot hook left out, so these lines differ from the lane branch)"
+   },
+   {
+    "key": "521585b6324a058e",
+    "at": "+2539,2",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const PERMANENT_DELETION_RECEIPT = \"permanentDeletionReceipt\";`"
+   },
+   {
+    "key": "56320f1215ba8973",
+    "at": "+2818,2",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentSharedRecordScrub().scrubStudentFromSharedRecords({`"
+   },
+   {
+    "key": "5fe26bff700d4ab7",
+    "at": "+2690,0",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-exports.permanentlyDeleteStudent = onCall(async (request) => {`"
+   },
+   {
+    "key": "623fcdcd59c084a3",
+    "at": "+2973,14",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  let keptRecords = {};`"
+   },
+   {
+    "key": "6a10e7679427f795",
+    "at": "+2881,2",
+    "box": "d",
+    "what": "the roster row deleted last"
+   },
+   {
+    "key": "6dd2143fe80c847f",
+    "at": "+2814",
+    "box": "d",
+    "what": "stage mark: assignments"
+   },
+   {
+    "key": "6e9721448bf579b2",
+    "at": "+2781",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-      const authUser = await getAuth().getUserByEmail(email);`"
+   },
+   {
+    "key": "707ecea399dcfd64",
+    "at": "+2744",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeTargets\");`"
+   },
+   {
+    "key": "7b584eaecb7c43cf",
+    "at": "+2712,7",
+    "box": "d",
+    "what": "the receipt is made once and kept on the roster row; a second run reads it back"
+   },
+   {
+    "key": "7c3119657bc27730",
+    "at": "+2970,2",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  return { results, notFound, failed };` (slice I: the pilot hook left out, so these lines differ from the lane branch)"
+   },
+   {
+    "key": "816b6f364e7057cd",
+    "at": "+2884,26",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  for (const collectionName of adminPolicy.STUDENT_DIRECT_COLLECTIONS) {`"
+   },
+   {
+    "key": "893909766447d801",
+    "at": "+2692,2",
+    "box": "d",
+    "what": "findStudentForDeletion: the gate's reads, nothing written"
+   },
+   {
+    "key": "8a6b32627fc83e4b",
+    "at": "+2756",
+    "box": "d",
+    "what": "stage mark: sign-in accounts"
+   },
+   {
+    "key": "924a7c88c215c46f",
+    "at": "+2750",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+  stage(\"liveChallengeFootprint\");`"
+   },
+   {
+    "key": "9b8b09cc0acc6239",
+    "at": "+22,4",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `+const studentDeletionStages = () => require(\"./lib/studentDeletionStages\");`"
+   },
+   {
+    "key": "9d8de0469a6886a8",
+    "at": "+2868,0",
+    "box": "d",
+    "what": "the old order's blank line"
+   },
+   {
+    "key": "9fedacb88e3c20d9",
+    "at": "+2816,0",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await studentOwnWorkErasure().eraseStudentOwnWork({`"
+   },
+   {
+    "key": "adb92455a0a47261",
+    "at": "+2721",
+    "box": "d",
+    "what": "the receipt is written with the deletion mark"
+   },
+   {
+    "key": "c5523e7cfd856cf0",
+    "at": "+3034",
+    "box": "d",
+    "what": "a dry run answers what it would delete and rewrite, by collection, and what it would keep"
+   },
+   {
+    "key": "ce0a664c93a2c5ee",
+    "at": "+2731",
+    "box": "d",
+    "what": "stage mark: class points"
+   },
+   {
+    "key": "de59401fd79e7634",
+    "at": "+2700",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  if (!rosterSnapshot.exists && directorySnapshot.empty && aliasSnapshot.empty) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"
+   },
+   {
+    "key": "e5f415fbdaf0f02f",
+    "at": "+2821,25",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  await recursiveDeleteDocument(db, rosterRef, deleted, \"gradesWithSubcollections\");` (slice I: the pilot hook left out, so these lines differ from the lane branch)"
+   },
+   {
+    "key": "ffa135910ef2a2a2",
+    "at": "+2915,54",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); here: `-  for (const collectionName of adminPolicy.STUDENT_QUERY_COLLECTIONS) {` (slice I: the pilot hook left out, so these lines differ from the lane branch)"
+   },
+   {
+    "key": "ffe54985577c962d",
+    "at": "+3018,14",
+    "box": "d",
+    "what": "the deletion regrouped into one runner (a stopped run finished by running it again, one receipt, a dry run, the batch's contract); and a real run counts by collection as its dry run does (byCollection, the lead's request of 2026-12-13); here: `+  const run = async () => {`"
+   }
+  ],
+  "functions/lib/dryRunWrites.js": [
+   {
+    "key": "bdb112ff35f392a2",
+    "at": "+1,241 (added)",
+    "box": "d",
+    "what": "new: a dry run, every database write recorded instead of made, only while a dry run is running; and a count, for a real deletion only; a collection two levels down is named by its whole path (districts/pilots/members; today's district has none, so no name changes)"
+   }
+  ],
+  "functions/lib/studentDeletionBatch.js": [
+   {
+    "key": "08918c0887022ecf",
+    "at": "+1,260 (added)",
+    "box": "d",
+    "what": "new: the batch deletion and its contract for the fresh-start tool (inputs, per-student results, onStudentDone, failures, resuming, dry run, the actor as given, byCollection beside totals, an expected scope refusing a student outside it); loaded by nothing; expectedScope.rowCreateTimes refuses a roster row re-created since the plan (P1c)"
+   }
+  ],
+  "functions/lib/studentDeletionStages.js": [
+   {
+    "key": "97d56228900f7c68",
+    "at": "+1,61 (added)",
+    "box": "d",
+    "what": "the deletion's stage list, for a run that stops part-way (slice I: cut without the pilot report's pilotMembers stage)"
+   }
+  ],
+  "functions/lib/studentOwnWorkErasure.js": [
+   {
+    "key": "05576dc34ca2e4a2",
+    "at": "+180",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  let ledgerEntries = 0;`"
+   },
+   {
+    "key": "07bba2dafbd5a137",
+    "at": "+178,0",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  count(deleted, `${TEAMS_SYNC_TARGETS}Entries`, targetEntries);`"
+   },
+   {
+    "key": "09322ba72f0abf8f",
+    "at": "+177",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-    if (changed) targetEntries += 1;`"
+   },
+   {
+    "key": "136f0d8f15c24e37",
+    "at": "+162,2",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  let targetEntries = 0;`"
+   },
+   {
+    "key": "27313361dcd22563",
+    "at": "+133,9",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-    await document.ref.update(\"targetStudentIds\", FieldValue.arrayRemove(id), new FieldPa`"
+   },
+   {
+    "key": "4ad1a4717e59a852",
+    "at": "+106,21",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  for (const collectionName of CHECKPOINT_COLLECTIONS) {`"
+   },
+   {
+    "key": "4afd710f4591396b",
+    "at": "+143,13",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-    const changed = await rewrite(db, db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(assig`"
+   },
+   {
+    "key": "6580f28b73f74482",
+    "at": "+172",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-        const kept = entries.filter((entry) => !namesStudent(entry, ids));`"
+   },
+   {
+    "key": "6c0bb37bab479825",
+    "at": "+102,3",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  const id = String(studentId);`"
+   },
+   {
+    "key": "87c2b7390dfa852d",
+    "at": "+190,0",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  count(deleted, `${TEAMS_SYNC_LEDGER}Entries`, ledgerEntries);`"
+   },
+   {
+    "key": "a5cbd9327cb914a3",
+    "at": "+128,2",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  }`"
+   },
+   {
+    "key": "db1fb8d692b4453d",
+    "at": "+193",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-module.exports = { eraseStudentOwnWork, eachDocument, rewrite, namesStudent };`"
+   },
+   {
+    "key": "df6c91b6e287174e",
+    "at": "+165,2",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-    const target = document.data()?.target;`"
+   },
+   {
+    "key": "e04d43b55e72a4e9",
+    "at": "+184,3",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-    const keys = Object.keys(cells).filter((key) => ids.has(key));`"
+   },
+   {
+    "key": "e33597f7bf2814b1",
+    "at": "+189",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-    ledgerEntries += 1;`"
+   },
+   {
+    "key": "f102568f0ad0bc89",
+    "at": "+160,0",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  count(deleted, `${TEST_CYCLE_ANSWER_RELEASES}Entries`, releaseEntries);`"
+   },
+   {
+    "key": "f24059afb18068c3",
+    "at": "+157,3",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-      return Object.keys(patch).length ? patch : null;`"
+   },
+   {
+    "key": "feafc548c535430a",
+    "at": "+131",
+    "box": "d",
+    "what": "group 1 for several students at once (the batch): each student's own queries, the TEAMS sync collections read once; here: `-  const operations = await db.collection(TEST_CYCLE_OPERATIONS).where(\"targetStudentIds\",`"
+   }
+  ],
+  "functions/lib/studentSharedRecordScrub.js": [
+   {
+    "key": "02f722cadbfa882d",
+    "at": "+30,2",
+    "box": "d",
+    "what": "a fix: the status copies (testDistrictIds) scrubbed in each student's own district only, read by path (districts/{district}/status, so a district with no record document is found too, KG3), and the shared disciplineStatus/* copies for the default district's students; replaces the collection group of 5c00c1ecc (the audit's review K1, K2, 2026-12-13); here: `- *   districts/{id}/status/*  testDistrictIds.`"
+   },
+   {
+    "key": "034017295cb7acb3",
+    "at": "+281,2",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-        if (outcome === \"rewritten\") count(deleted, `teamsSync${copyName[0].toUpperCase()`"
+   },
+   {
+    "key": "1134c1ecb3ba30e0",
+    "at": "+171,29",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-  await eachDocument(db, \"teamsNoticeJobs\", async (document) => {`"
+   },
+   {
+    "key": "198ef476c3b556ea",
+    "at": "+33,5",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `- * The placeholder id is random, made once per deletion: unlike the deletion`"
+   },
+   {
+    "key": "20024deee28948fb",
+    "at": "+236,5",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-      if (Array.isArray(data.sendRequests) && data.sendRequests.some((entry) => namesStudent(entry, ids))) {`"
+   },
+   {
+    "key": "201e27ed74582c8c",
+    "at": "+246",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-    if (changed) count(deleted, \"teamsSyncClassesScrubbed\");`"
+   },
+   {
+    "key": "347ff84fb133b185",
+    "at": "+202,13",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-async function anonymisePrincipalReports({ db, ids, placeholderId, deleted }) {`"
+   },
+   {
+    "key": "3578e65ff87cee83",
+    "at": "+223",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `+      const named = new Set();`"
+   },
+   {
+    "key": "3715359c01147c28",
+    "at": "+298,42",
+    "box": "d",
+    "what": "a fix: the status copies (testDistrictIds) scrubbed in each student's own district only, read by path (districts/{district}/status, so a district with no record document is found too, KG3), and the shared disciplineStatus singletons (form, familyMessaging, teamsNotices, read by name through the shared-settings accessor) for the default district's students; replaces the collection group of 5c00c1ecc (the audit's review K1, K2, 2026-12-13); here: `-    const statuses = await district.ref.collection(\"status\").get();`"
+   },
+   {
+    "key": "40afd620ec3293e5",
+    "at": "+226,7",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-          for (const key of keys) {`"
+   },
+   {
+    "key": "56afa6bcb36b896e",
+    "at": "+358,36",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-module.exports = { scrubStudentFromSharedRecords, DELETED_STUDENT_LABEL, anonymousLiveChallengeRow, studentTraces };`"
+   },
+   {
+    "key": "6a6f0ccfc81f8249",
+    "at": "+354,0",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-  await anonymiseGradeTransferSnapshots({ db, ids, placeholderId, deleted });`"
+   },
+   {
+    "key": "877c88ea947f13ae",
+    "at": "+217",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-async function removeFromTeamsSyncClasses({ db, ids, FieldPath, FieldValue, deleted }) {`"
+   },
+   {
+    "key": "89346bf8c1639192",
+    "at": "+242",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-      if (!fields.length) return false;`"
+   },
+   {
+    "key": "92e75209239733c5",
+    "at": "+244",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-      return true;`"
+   },
+   {
+    "key": "ab117e6d2d6bec9d",
+    "at": "+63,2",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-const newPlaceholderId = () => `deleted-student-${crypto.randomBytes(8).toString(\"hex\")}``"
+   },
+   {
+    "key": "ae4d9579b4067fc8",
+    "at": "+352,2",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-  const id = String(studentId);`"
+   },
+   {
+    "key": "bb53855ff50ec652",
+    "at": "+145,24",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-        if (outcome === \"rewritten\") count(deleted, `teamsSync${copyName[0].toUpperCase()`"
+   },
+   {
+    "key": "bc670c7b21bc71ad",
+    "at": "+274",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-          if (keys.some((key) => next.includes(JSON.stringify(key)))) {`"
+   },
+   {
+    "key": "de57b1ba95fd9498",
+    "at": "+253,4",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-        if (typeof text !== \"string\" || !keys.some((key) => text.includes(key))) continue`"
+   },
+   {
+    "key": "e8f0f81dae0cc49a",
+    "at": "+350",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-  projectionDigest = null, FieldPath, FieldValue, deleted = {}, nowMs = Date.now(),`"
+   },
+   {
+    "key": "f3be73608a6c3cf1",
+    "at": "+288,9",
+    "box": "d",
+    "what": "a fix: the status copies (testDistrictIds) scrubbed in each student's own district only, read by path (districts/{district}/status, so a district with no record document is found too, KG3), and the shared disciplineStatus/* copies for the default district's students; replaces the collection group of 5c00c1ecc (the audit's review K1, K2, 2026-12-13); here: `-async function removeFromDistrictStatus({ db, ids, FieldValue, deleted }) {`"
+   },
+   {
+    "key": "f908961a5ad5c80e",
+    "at": "+121,21",
+    "box": "d",
+    "what": "group 2 for several students at once (the batch): each collection read once, each document rewritten once for every listed student, each student's own placeholder (the deletion's receipt); here: `-        if (outcome === \"rewritten\") count(deleted, `teamsSync${copyName[0].toUpperCase()`"
+   }
+  ],
+  "functions/lib/studentTraces.js": [
+   {
+    "key": "3f6a25dd82273696",
+    "at": "+1,74 (added)",
+    "box": "b",
+    "what": "new: findStudentTraces, a read-only search of where students are still named, for the purge's --verify step; loaded by nothing"
+   }
+  ],
+  "functions/platformFunctions.js": [
+   {
+    "key": "0291234b2a050748",
+    "at": "+99,4",
+    "box": "d",
+    "what": "the presence archive writes nothing for a roster row marked for deletion"
+   },
+   {
+    "key": "c981204cd82fa2fe",
+    "at": "+20",
+    "box": "d",
+    "what": "the presence archive loads the deletion mark"
+   }
+  ],
+  "functions/shared/connectionProbe.js": [
+   {
+    "key": "90dc4488c025bd3d",
+    "at": "+1,18 (added)",
+    "box": "b",
+    "what": "new module, loaded by no deployed function and no browser file: the one place that names grades/test_connection, asked only by operator scripts (the student purge, readiness, the completeness count, the backfill); KG20. Test: tests/platform/districtBackfill.test.mjs (KG20), districtCompleteness, districtReadiness."
+   }
+  ]
+ }
+}

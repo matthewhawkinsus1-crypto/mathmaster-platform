@@ -1,3 +1,0 @@
-[
-{"key":"e5111585c375749f","at":"+1,54 (added)","box":"a","what":"The no-calculator rule for grades 6 and 7, switched ON as shipped (owner, 2026-12-17; readings decided 2026-12-18): a student in a Grade 6 or Grade 7 class, or with no class and grade6 or grade7 as the one legacy course on record, gets no calculator unless accommodated (a computation item also needs calculator-override-computation); the rule only takes a calculator away and never gives one; a teacher's calculator setting no longer applies there. One switch (courseCalculatorSwitch.js), both states tested; no server function; surfaces listed in the lane notes (challenge-solver-faults-nocalc.md); tests/platform/courseCalculatorRule.test.mjs"}
-]

@@ -1,0 +1,114 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #835 changed (merged as 4b8366a01, its head a62c761e2), against the main it was merged into (0b74d2ebe): its 16 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "a62c761e2",
+ "base": "0b74d2ebe",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "11c5a09d52420b8d",
+    "at": "+11",
+    "box": "d",
+    "what": "DEACT 4(b): currentDistrictRequest taken through lib/districtSignIn (the district of the request, for an account found by address)"
+   },
+   {
+    "key": "138de643dcb6c173",
+    "at": "+2118,39",
+    "box": "d",
+    "what": "DEACT 1 and 4(b): setStudentAccountStatus counts only the revokes that succeeded and names each account not changed (accountsNotChanged); a directory row whose account is gone is looked up by its address, changed only when exactly one verified account has it and it is certainly this student's; studentDeactivationTruth.test.mjs, studentAccountMerge/studentDeactivation.test.mjs (emulator, test:account-merge:emulator)"
+   },
+   {
+    "key": "3296e4f1a58fa08c",
+    "at": "+340,2",
+    "box": "d",
+    "what": "DEACT 2: resolveSignedInRole's student-labelled branch refuses a deactivated roster row with studentSignIn's own code and words; studentDeactivationTruth.test.mjs 2b, 2d"
+   },
+   {
+    "key": "718e2b0adb0450c6",
+    "at": "+2167",
+    "box": "d",
+    "what": "DEACT 1: the audit entry carries the true sessionsRevoked and accountsNotChanged; studentDeactivationTruth.test.mjs 1a"
+   },
+   {
+    "key": "79f840178dd4b2e8",
+    "at": "+279,5",
+    "box": "d",
+    "what": "DEACT 2: readStudentRosterPresence also returns the row's status, for the sign-in refusal; studentDeactivationTruth.test.mjs 2a to 2d"
+   },
+   {
+    "key": "a99cf1eae3229287",
+    "at": "+2060,57",
+    "box": "d",
+    "what": "DEACT 1, 4(a) and 4(b): setStudentAccountStatus: a failed disable is named, not swallowed; the ID-and-PIN account's sessions end (revoked, never disabled); an account found by address only when certainly the student's; studentDeactivationTruth.test.mjs, studentAccountMerge/studentDeactivation.test.mjs (emulator)"
+   },
+   {
+    "key": "c2db884f82feb136",
+    "at": "+414,3",
+    "box": "d",
+    "what": "DEACT 2: resolveSignedInRole's Google branch refuses a deactivated roster row before any claim, with studentSignIn's own code and words; studentDeactivationTruth.test.mjs 2a, 2d"
+   },
+   {
+    "key": "d5fcfc598533d5d0",
+    "at": "+2169",
+    "box": "d",
+    "what": "DEACT 1: the reply carries the true sessionsRevoked and accountsNotChanged; studentDeactivationTruth.test.mjs 1a to 1d"
+   }
+  ],
+  "functions/classroomFunctions.js": [
+   {
+    "key": "58dfe7894b98de31",
+    "at": "+398,5",
+    "box": "d",
+    "what": "DEACT 2: linkGoogleAccount refuses a deactivated roster row after the class code, with studentSignIn's own code and words, and links nothing; studentDeactivationTruth.test.mjs 2c, 2e"
+   }
+  ],
+  "functions/lib/districtSignIn.js": [
+   {
+    "key": "553ad28dbc791d4f",
+    "at": "+21,3",
+    "box": "c",
+    "what": "DEACT 4(b): a comment only, naming currentDistrictRequest"
+   },
+   {
+    "key": "d9d1f6290daed846",
+    "at": "+27",
+    "box": "d",
+    "what": "DEACT 4(b): currentDistrictRequest passed on from the request wrapper, as the other helpers are; districtRequestTextContracts.test.mjs"
+   },
+   {
+    "key": "d9d1f6290daed846#2",
+    "at": "+32",
+    "box": "d",
+    "what": "DEACT 4(b): currentDistrictRequest passed on from the request wrapper, as the other helpers are; districtRequestTextContracts.test.mjs"
+   }
+  ],
+  "src/components/admin/ClassesAdmin.jsx": [
+   {
+    "key": "99bec491171a2046",
+    "at": "+9",
+    "box": "d",
+    "what": "DEACT 1: the class screen says what deactivation did, from the reply (accountStatusMessage); lazily loaded, not on the first load; studentDeactivationTruth.test.mjs 3"
+   },
+   {
+    "key": "b587af2ad765963b",
+    "at": "+447",
+    "box": "d",
+    "what": "DEACT 1: the class screen says what deactivation did, from the reply (accountStatusMessage); lazily loaded, not on the first load; studentDeactivationTruth.test.mjs 3"
+   },
+   {
+    "key": "f89b0a2aafd451bf",
+    "at": "+479",
+    "box": "d",
+    "what": "DEACT 1: the class screen says what deactivation did, from the reply (accountStatusMessage); lazily loaded, not on the first load; studentDeactivationTruth.test.mjs 3"
+   }
+  ],
+  "src/components/admin/accountStatusMessage.js": [
+   {
+    "key": "ccdc660fa2e35a5d",
+    "at": "+1,15 (added)",
+    "box": "d",
+    "what": "DEACT 1: the sentence the class screen shows: the change, and only real failures counted and named; studentDeactivationTruth.test.mjs 3"
+   }
+  ]
+ }
+}

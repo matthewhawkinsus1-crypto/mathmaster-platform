@@ -1,3 +1,0 @@
-[
-{"key":"c49d7319d9b42c39","at":"+93,3","box":"b","what":"LP2, \"I'm done\" (finishLatePass; owner 2026-12-18, \"Build finishLatePass\"): behind LATE_PASS_FINISH in functions/shared/latePass.mjs, false as shipped; off, the callable and the store refuse before any read, My Rewards draws no button and nothing is written (tests/platform/latePassFinish.test.mjs, the switch tests). +const finishLatePassCallable = call('finishLatePass');"}
-]

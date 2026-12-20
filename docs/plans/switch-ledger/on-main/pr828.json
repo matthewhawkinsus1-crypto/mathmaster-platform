@@ -1,0 +1,98 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #828 changed (merged as 1a5ef9f30, its head 025d03cf9), against the main it was merged into (fe53d8aa0): its 14 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "025d03cf9",
+ "base": "fe53d8aa0",
+ "files": {
+  "functions/shared/systemsGenerator.mjs": [
+   {
+    "key": "119a1ba3099114e7",
+    "at": "+258,0",
+    "box": "a",
+    "what": "Systems Rush: removes the between-grid-lines crossing helpers now nothing generates (part of 'Can't Be Determined' only off the graph; same decision, box a); reads nothing, loaded by nothing; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs"
+   },
+   {
+    "key": "26f7cc0cb90b436f",
+    "at": "+67,2",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "2e87289003da7a8a",
+    "at": "+410",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "401b7e6c731f1df4",
+    "at": "+696,2",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "8d0b7d7ba2e620b3",
+    "at": "+252,5",
+    "box": "a",
+    "what": "Systems Rush: removes the between-grid-lines crossing helpers now nothing generates (part of 'Can't Be Determined' only off the graph; same decision, box a); reads nothing, loaded by nothing; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs"
+   },
+   {
+    "key": "951612615562292d",
+    "at": "+405,3",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "d2b376d4f0df5ce8",
+    "at": "+653,2",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   }
+  ],
+  "functions/shared/systemsReading.mjs": [
+   {
+    "key": "057e3a245cc96f91",
+    "at": "+30,2",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   }
+  ],
+  "functions/shared/systemsRush.mjs": [
+   {
+    "key": "2221723696f325bb",
+    "at": "+287,8",
+    "box": "a",
+    "what": "Systems Rush: Can't Be Determined is only for lines that meet off the graph (the owner's rule; section 6 of the notes): the between-grid-lines variant is no longer generated, pastEdge runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, the settings check refuses a question none of the chosen kinds can ask, the unused between helpers are removed, and SYSTEMS_GENERATOR_VERSION is 2 (a room live at a release refuses to issue or grade). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "3fde8d06df0c9960",
+    "at": "+127",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "502e3cfecac000a0",
+    "at": "+26,3",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "8e370e835cb64df6",
+    "at": "+116,8",
+    "box": "a",
+    "what": "Systems Rush: Can't Be Determined is only for lines that meet off the graph (the owner's rule; section 6 of the notes): the between-grid-lines variant is no longer generated, pastEdge runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, the settings check refuses a question none of the chosen kinds can ask, the unused between helpers are removed, and SYSTEMS_GENERATOR_VERSION is 2 (a room live at a release refuses to issue or grade). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "ae5267a04da8e463",
+    "at": "+216",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   },
+   {
+    "key": "fa2a796d61c7c4ab",
+    "at": "+109",
+    "box": "a",
+    "what": "Systems Rush: \"Can't Be Determined\" is only for lines that meet off the graph (the owner's rule, in the lane brief): the between-grid-lines variant is no longer generated, the pastEdge variant now runs from Easy up for solution questions, the fallback system, setup-screen words, button hint, preset text and reading guide say off the graph, and SYSTEMS_GENERATOR_VERSION is 2 (a room made under 1 refuses to continue). Visible to teachers and students; no switch, no new function; tests/platform/systemsCannotDetermineOnlyOffGraph.test.mjs fails on main"
+   }
+  ]
+ }
+}

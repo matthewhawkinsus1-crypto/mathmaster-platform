@@ -1,0 +1,16 @@
+{
+ "about": "ON MAIN SINCE 2026-12-18. The box of every hunk pull request #818 changed (merged as 2f4f8d0ee, its head de5b79f5d), against the main it was merged into (ed98579bd): its 1 entry still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "de5b79f5d",
+ "base": "ed98579bd",
+ "files": {
+  "functions/functionsCommon.js": [
+   {
+    "key": "edfe7d0d9544d7ad",
+    "at": "+855,0",
+    "box": "c",
+    "what": "Removes the dead first declaration of requireClassTeacher in functionsCommon.js (a second declaration at the later line wins, and every caller is written for it); reads nothing, runs nothing: the first was never the one that ran. Manifest identical (268 functions, every definition identical); tests/platform/functionsNoRedeclaredFunctions.test.mjs holds the behaviour and wording of the live one and catches any redeclared top-level function in functions/*.js"
+   }
+  ]
+ }
+}

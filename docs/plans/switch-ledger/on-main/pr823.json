@@ -1,0 +1,126 @@
+{
+ "about": "ON MAIN SINCE 2026-12-18. The box of every hunk pull request #823 changed (merged as a53a3ab0d, its head efb155e26), against the main it was merged into (3a99478de): its 18 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "efb155e26",
+ "base": "3a99478de",
+ "files": {
+  "src/App.jsx": [
+   {
+    "key": "0b7231027a06b895",
+    "at": "+2250,3",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('load');`"
+   },
+   {
+    "key": "1ff50d4495a19cc9",
+    "at": "+2271",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('classes');`"
+   },
+   {
+    "key": "5b509bcab1a5a2b3",
+    "at": "+359",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"
+   },
+   {
+    "key": "67c10eb2712e4786",
+    "at": "+2265",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('assignments');`"
+   },
+   {
+    "key": "7d2dbf842741b492",
+    "at": "+2466,4",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `-        if (!cancelled) setSessionHydrating(false);`"
+   },
+   {
+    "key": "851385c7437d4dbb",
+    "at": "+2303",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('record');`"
+   },
+   {
+    "key": "9d9dea71c7c6492b",
+    "at": "+2461",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('load-failed', error?.code);`"
+   }
+  ],
+  "src/auth/AuthProvider.jsx": [
+   {
+    "key": "25755b50d0692b68",
+    "at": "+158",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('session', claims.role);`"
+   },
+   {
+    "key": "6052655b0c40ef17",
+    "at": "+120",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('claims');`"
+   },
+   {
+    "key": "9536323362b40efd",
+    "at": "+129",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+          markStartupStage('role', 'needs-link');`"
+   },
+   {
+    "key": "ae928db612a6cd3c",
+    "at": "+163",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+      markStartupStage('session-failed', caught?.code);`"
+   },
+   {
+    "key": "aed0c91d12dd2212",
+    "at": "+76,3",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+    markStartupStage('auth', firebaseUser ? 'signed-in' : 'signed-out');`"
+   },
+   {
+    "key": "de0e74acb75ff344",
+    "at": "+23",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from '../platform/runtime/startupStages.js';`"
+   },
+   {
+    "key": "f7d8ab9a6029e862",
+    "at": "+137",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+        markStartupStage('role');`"
+   }
+  ],
+  "src/main.jsx": [
+   {
+    "key": "9c784447c6a375ba",
+    "at": "+41,2",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+  markStartupStage('page');`"
+   },
+   {
+    "key": "dc1f20290773d785",
+    "at": "+12",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+import { markStartupStage } from './platform/runtime/startupStages.js';`"
+   }
+  ],
+  "src/platform/runtime/clientDiagnostics.js": [
+   {
+    "key": "49cbb5e61519eee4",
+    "at": "+129,6",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+  try {`"
+   }
+  ],
+  "src/platform/runtime/startupStages.js": [
+   {
+    "key": "9c67e39a30e89815",
+    "at": "+1,70 (added)",
+    "box": "a",
+    "what": "CF2 (classroom faults; owner 2026-12-18, accepted, up to 0.1 KB on the first load): each start writes the stage it reached to this device's localStorage `mm:startup-stages` (this start and the one before, stage words and a role or error-code word only; nothing sent anywhere); startupStages.test.mjs; here: `+export const STARTUP_STAGES_STORAGE_KEY = 'mm:startup-stages';`"
+   }
+  ]
+ }
+}

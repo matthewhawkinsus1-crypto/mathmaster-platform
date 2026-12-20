@@ -1,0 +1,28 @@
+{
+ "about": "ON MAIN SINCE 2026-12-19. The box of every hunk pull request #833 changed (merged as c8ea21e04, its head 0e9c946f5), against the main it was merged into (1a5ef9f30): its 3 entries still in the live record on main at fb879ab89, moved here byte for byte on 2026-12-19. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "0e9c946f5",
+ "base": "1a5ef9f30",
+ "files": {
+  "functions/shared/districtTenancy.mjs": [
+   {
+    "key": "17e2480246391205",
+    "at": "+175,8",
+    "box": "b",
+    "what": "with scopeJobWalks on (off as shipped), jobWalksReadiness refuses while BROWSER_CARRIES_DISTRICT or issueDistrictClaim is off (the saved-whole collections keep their district only from a browser that carries it); called by the readiness script only; districtJobWalksSwitch.test.mjs"
+   },
+   {
+    "key": "1d0549f42911ec96",
+    "at": "+144,2",
+    "box": "c",
+    "what": "a comment only: jobWalksReadiness's switches include the browser's BROWSER_CARRIES_DISTRICT, which the readiness script hands in"
+   },
+   {
+    "key": "4f4a54811e0e7f96",
+    "at": "+117,10",
+    "box": "c",
+    "what": "a comment only: scopeJobWalks must not go on yet; one creation stamp exists (ask-teacher questions, whose later writes are updates and keep it); presence, studentResponseCheckpoints and liveSpotlightFrames are saved whole and keep their district only when the browser carries it (BROWSER_CARRIES_DISTRICT, with issueDistrictClaim); the switch stays false; districtJobWalksSwitch.test.mjs (\"as shipped the switch is off\")"
+   }
+  ]
+ }
+}

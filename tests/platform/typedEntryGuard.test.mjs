@@ -142,6 +142,22 @@ test('what counts as unfinished: a sign with nothing after it, a product sign wi
   for (const value of [null, undefined, 5, -5, {}, [], ['12+']]) assert.equal(hasDanglingOperator(value), false);
 });
 
+test('#841: spaces round an entry change nothing, and a backslash left at the end is nothing there', () => {
+  const { hasDanglingOperator, typedEntryNotice } = guard;
+  // The nightly's case: "\\frac72+\\" was finished bare and unfinished padded ("\\ " is a space).
+  for (const typed of ['\\frac72+\\', '12+\\', '\\frac{7}{2}+\\', 'x=5-\\', '4\\cdot\\']) {
+    assert.equal(hasDanglingOperator(typed), true, typed);
+    assert.ok(typedEntryNotice(typed, { keys: [-4] }), typed);
+  }
+  for (const typed of ['3\\', '\\frac72\\', 'x\\']) assert.equal(hasDanglingOperator(typed), false, typed);
+  const pads = [(s) => ` ${s} `, (s) => `${s} `, (s) => ` ${s}`, (s) => `\t${s}\t`];
+  const every = [...UNFINISHED.flat(), '\\frac72+\\', '12+\\', '3\\', '\\frac72\\', '12+\\,', '12+\\ ', '\\cdot\\'];
+  for (const typed of every) for (const pad of pads) {
+    assert.equal(hasDanglingOperator(pad(typed)), hasDanglingOperator(typed), JSON.stringify(pad(typed)));
+    assert.equal(Boolean(typedEntryNotice(pad(typed), { keys: [-4] })), Boolean(typedEntryNotice(typed, { keys: [-4] })), JSON.stringify(pad(typed)));
+  }
+});
+
 test('a key that is itself written with a dangling sign is the author\'s: the comparison decides', () => {
   const { refusesTypedEntry } = guard;
   assert.equal(refusesTypedEntry('2^+ +', '4'), true);
