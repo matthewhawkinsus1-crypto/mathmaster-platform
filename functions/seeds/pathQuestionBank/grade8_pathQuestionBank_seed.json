@@ -9607,7 +9607,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Write an equation for equal cost.",
+      "prompt": "Plan A costs {{a0}} plus {{ar}} per use. Plan B costs {{b0}} plus {{br}} per use. Let $x$ be the number of uses. Write an equation for equal cost.",
       "responseFields": [
         {
           "id": "answer",
@@ -9758,7 +9758,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation whose solution is when the quantities are equal.",
+      "prompt": "Two quantities grow linearly. Rule A has starting value {{b1}}. Use the table to write an equation in $x$ whose solution is when the quantities are equal.",
       "stimulus": {
         "table": {
           "headers": [
