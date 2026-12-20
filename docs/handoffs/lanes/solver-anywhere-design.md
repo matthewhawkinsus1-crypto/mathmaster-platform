@@ -7,7 +7,39 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 3b PLAN (the caller, `functions/gradingFunctions.js`: the integrator's file; NOT written until its go-ahead) (2026-12-20 20:17 UTC)
+
+3a is built and stores nothing new, whatever a device sends: the input `solverSupportDistrictOn` defaults to false, and no caller passes it (a test in 3a holds that no backend file names it). 3b is the few lines that pass it, plus the log line. **With `solverSupport` off for every district (today), 3a + 3b store exactly what `main` stores**: the switch is read as false, and the goldens prove it.
+
+The paths that store through the two builders, read on `main` `e281c2f33`:
+
+| Function | Path | 3b's change, exactly |
+| --- | --- | --- |
+| `ingestStudentSubmissions` (:1081) | `ingestOneSubmission` (:592) → `ingestion.buildIngestedAttempt` (:846) | Read once per request, at :1081: `const solverSupportDistrictOn = districtFeatureEnabled("solverSupport", request.auth);` (`districtFeatureEnabled` is already imported, :92). Pass it in the call at :1147. `ingestOneSubmission` gains the argument `solverSupportDistrictOn = false` and passes it to `buildIngestedAttempt`. After the build, and only when present: `if (built.solverSupportIgnored) logger.info("solver-support-flag-ignored", built.solverSupportIgnored);` |
+| `applyWorkspaceDraftRecovery` (:3572) | `ingestOneSubmission` (:3727) | **Passes nothing, so false.** Recovered drafts never admit a flag, and the work is stored as today. Recovery is not one of the two roles, and the draft is the device's own copy |
+| `finalizeStudentResponseCheckpoints` (:422, scheduled) | `finalizeOneResponseCheckpoint` (:178) → `buildCheckpointFinalization` (:310) | `finalizeOneResponseCheckpoint` gains `solverSupportDistrictOn = false`, passes it to the builder, and logs the descriptor as above. The caller at :472 passes `districtFeatureEnabled("solverSupport")`: no caller here, so the district is read as the stamp reads it |
+| `sweepStudentResponseCheckpoints` (:3089) | `finalizeOneResponseCheckpoint` (:3149) | Passes `districtFeatureEnabled("solverSupport", request.auth)`: the teacher's district |
+| `expediteCheckpointsOnSectionClose` (:519) | only sets `candidateFinalizeAt`; the scheduled finalize stores | none |
+| `advanceSectionRecovery` (:1240) | reads stored practice evidence (`attemptWasIndependent`) | none (3a already counts the key) |
+
+**Two districts with request-district off (one sentence, not a fix):** every no-argument read, which includes the scheduled finalize, reads the CURRENT district's switch. A second district's checkpoint would be admitted or refused by the current district's switch, until requests carry their district. That is the known issue of the 98 no-argument stamp calls.
+
+**Emulator S4 in 3b:** the same suite with the switch set through `districtFeatureGate`'s test switches (`switchesForTest`) and the assignment's setting on. A Classwork or Practice attempt with a plain flag stores exactly the listed fields beyond its control: `supportUsage.solverSupportUsed: true`, `isMathematicallyIndependent: false`, and on the evidence event the telemetry row. Dol, test and secure assignments still store the control's documents and log the reason.
+
+**S5 / S6 as built in 3a.**
+- **S5:** a malformed flag (`"true"`, `1`, an object, `false`, `null`) is treated as ABSENT: removed, with reason `malformed`. A flag on an attempt the server grades wrong is the plain flag: admitted only under the four conditions, and with 3a never. Sent twice is the same as once. Never a crash, never a partial write: the emulator suite sends each variant through the real ingest twice and through the sweep, and compares every document.
+- **A flag "on the wrong question id":** the flag rides on its own envelope, so it applies only to the question that envelope names. An envelope whose question id does not match the server's question is refused by the existing ingestion check before any record is built (`submissionIngestion.mjs:179-180`), with or without a flag.
+- **S6** (a flag on an assignment in another district's class): moot while request-district is off. The caller's district is the one district, and there is no second district's class to send from.
+
+## NOTE FOR SLICE 5 (the wiring), from the slice 1 audit (2026-12-20 20:17 UTC)
+
+The resolver's course gate wants the exact course id. The caller must pass the class's course the way the calculator path already does (`ruleCourseFor`, `functions/shared/courseCalculatorRule.mjs`). A class whose stored course is an old spelling then fails closed: no solver. Slice 5 has one test for it. Also carried: the Test Cycle warning (refused only through its secure mode and role; an end-to-end test that a Test Cycle and a secure exam get no solver).
+
+**Times:** the times in this file's rows come from `date -u` and are right. The times I typed by hand into my messages at 19:40, 20:28 and 21:00 were wrong, about an hour ahead. From now on every message time comes from `date -u`.
+
 ## SLICE 2 RE-CUT FOR THE AUDIT DELTA: SOLVER-SUPPORT-2-SETUP-CHECK (2026-12-20 20:15 UTC)
+
+**Re-cut at 2026-12-20 20:17 UTC for one notes line** (what a student reads for `cost`; documents only): sha256 **`7148df88795c562300d7dd16ef3e1c69cb12cc6e69effeadfa9249785e6ff736`**, head `b9845795e9d0`, tree **`3dd79a908f8d21287592f327b8539c42a38c657b`**, ledger 0. This supersedes `51f0e0b2…a231` below.
 
 Audit: TAKE WITH ONE CHANGE, plus one ruled in, on sha256 `de05d99e…ea77`. Made as new commits on `a6cc098d7336` and the notes commit `f83ef485` (no rebase).
 
@@ -229,6 +261,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 20:17 UTC: rulings recorded (slice 0 TAKE; slice 1 TAKE; the 3a/3b split agreed). The 3b plan and the slice 5 note are above. Slice 2 re-cut for the `cost` notes line. Slice 3a's full gates are running.
 - 2026-12-20 20:15 UTC: slice 2 re-cut for the audit delta (row above). Slice 3a built: builder golden and emulator suite green, full gates running (the row follows). Waiting for the ruling on 3b (the caller in gradingFunctions.js).
 - 2026-12-20 19:33 UTC: slice 1 re-cut for the audit delta (row above), suite green. Slice 2 re-cut with the warning in its notes only. Waiting: the audit of 1 (delta), 2 and 0, and your go on the slice 3 plan.
 - 2026-12-20 18:53 UTC: slice 0 (SOLVER-SUPPORT-0-DISTRICT-SWITCH) ready for audit, and the slice 3 plan (fields and proof) sent before code; rows above. Slice 1's audit delta is built, and its full suite is re-running alone (the first re-run ran beside slice 0's suite and hit my 50-minute limit with 0 failures).

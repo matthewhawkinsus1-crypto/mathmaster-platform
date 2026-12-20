@@ -1,7 +1,7 @@
 From 052171a55c7ccc24c66cc57fd50d7098175f262b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:32 +0000
-Subject: [PATCH 1/8] Solver as a support, slice 2: the set-up check (pure,
+Subject: [PATCH 1/9] Solver as a support, slice 2: the set-up check (pure,
  imported by nothing)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -470,7 +470,7 @@ index 00000000..3c87d019
 From cc2bbb254baf236c58349f56bde6f5e9d2e9a689 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:39 +0000
-Subject: [PATCH 2/8] Solver as a support, slice 2: ledger box and notes
+Subject: [PATCH 2/9] Solver as a support, slice 2: ledger box and notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -509,7 +509,7 @@ index 00000000..35940bf5
 From a6cc098d7336ed91f731c708b3af96ebb8c36aaf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:46 +0000
-Subject: [PATCH 3/8] Solver as a support, slice 2: its own ledger notes file,
+Subject: [PATCH 3/9] Solver as a support, slice 2: its own ledger notes file,
  so slice 1's does not collide
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -529,7 +529,7 @@ rename to docs/plans/switch-ledger/notes/solver-support-slice2.md
 From f83ef4853535c36b8c293db4472be280fa290e88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:47:53 +0000
-Subject: [PATCH 4/8] Solver as a support, slice 2: the audit's Test Cycle
+Subject: [PATCH 4/9] Solver as a support, slice 2: the audit's Test Cycle
  warning in the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -556,7 +556,7 @@ index a30c8217..569d3461 100644
 From 0ad7e3f8a730cb27346d0f98fe358a3229f04cbb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:35:10 +0000
-Subject: [PATCH 5/8] Solver as a support, slice 2 (audit): functions without
+Subject: [PATCH 5/9] Solver as a support, slice 2 (audit): functions without
  brackets and function notation refused by name; three more sentences
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -741,7 +741,7 @@ index 3c87d019..7b640212 100644
 From 94065981455ee8331f935b93534df319a508bfc4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:35:11 +0000
-Subject: [PATCH 6/8] Solver as a support, slice 2 (audit): re-box
+Subject: [PATCH 6/9] Solver as a support, slice 2 (audit): re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -764,7 +764,7 @@ index 35940bf5..337776e7 100644
 From b0d92b02a2ae7b8a0f1e0229a577899e09cca338 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:15:17 +0000
-Subject: [PATCH 7/8] Solver as a support, slice 2: drop an unneeded escape
+Subject: [PATCH 7/9] Solver as a support, slice 2: drop an unneeded escape
  (lint), same pattern
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -792,7 +792,7 @@ index 3bd4d9df..1b678cbc 100644
 From 531447a921264fd08bf725e75381e793b44a9217 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:15:26 +0000
-Subject: [PATCH 8/8] Solver as a support, slice 2: re-box
+Subject: [PATCH 8/9] Solver as a support, slice 2: re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -808,6 +808,33 @@ index 337776e7..a2291c97 100644
 -{"key":"df5ddbf63a808421","at":"+1,299 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
 +{"key":"efa08073ca33d3f8","at":"+1,299 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
  ]
+-- 
+2.43.0
+
+
+From b9845795e9d05864069f61f44433f34b99d890cf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:17:07 +0000
+Subject: [PATCH 9/9] Solver as a support, slice 2: the notes say what a
+ student reads for cost
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ docs/plans/switch-ledger/notes/solver-support-slice2.md | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice2.md b/docs/plans/switch-ledger/notes/solver-support-slice2.md
+index 569d3461..1ad76d0f 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice2.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice2.md
+@@ -9,3 +9,7 @@ Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on t
+ ## The audit's warning, carried into every slice (lanes lead, 2026-12-20)
+ 
+ A Test Cycle has no input of its own in the resolver: it is refused only through its secure runtime mode and its role (and the activity policy the calculator is asked with). So every caller must pass those honestly, and the wiring slice (the panel and button) must have a test that a Test Cycle and a secure exam get no solver, end to end.
++
++## The audit delta (functions without brackets, function notation)
++
++A function name standing as a function (`\sin x`, `sin x`, `lnx`) is read before the letters are split and refused. The price, accepted by the lanes lead: a run of letters that begins with a function name, such as `cost` typed as one run for c·o·s·t, is refused too, and the student reads the general sentence, which names no letter: "The solver can't solve an equation with a function such as sin or log in it yet." Single-letter variables are the design; `c·o·s·t` written with signs, or with spaces, stays letters.
 -- 
 2.43.0
 
