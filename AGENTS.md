@@ -72,7 +72,8 @@ npm run build:firebase
 
 `node scripts/run-ci-plan-locally.mjs --base origin/main --list` shows every job CI would run for your
 diff, and without `--list` runs their steps here (docs/ci.md, "Run the plan on your machine"): run it
-before you push, so no job is found red only in CI.
+before you push, so no job is found red only in CI. A step it prints as NOT RUN HERE (the operator load guard
+follows it into its children) is yours to run directly, as the line says; until you do, it exits 1.
 
 CI globs `tests/platform/*.test.mjs` and `tests/tools/*.test.mjs` only. A test
 written anywhere else never runs — check your new file is inside one of them.

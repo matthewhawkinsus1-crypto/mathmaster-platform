@@ -431,6 +431,22 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5199"
         run: node tests/browser/draftEditTime.mjs
+
+  # The student-runtime gates, continued: student-runtime-3 ran these eighteen drivers in a row, 19.6 minutes on
+  # main's run of 2026-12-19 (e27bcdda3). The first nine (about 8.6 minutes) stay there and the other nine (about 9.9)
+  # run here, side by side, each step as it was, on its own harness server.
+  student-runtime-4:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the harness server
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/student-runtime-vite.log 2>&1 &
+          for i in {1..60}; do curl -fsS http://127.0.0.1:5199/tests/browser/renderStability.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/student-runtime-vite.log; exit 1
       - name: A fraction key drawn from a template is graded by one rule
         if: ${{ !cancelled() }}
         env:
