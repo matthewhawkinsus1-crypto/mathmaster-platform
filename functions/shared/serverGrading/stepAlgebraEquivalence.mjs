@@ -776,19 +776,25 @@ const oddRootPower = (node) => {
   return { base: node.args[0], numerator: rational.n, index: rational.d };
 };
 
+// Bottom-up: a power's base and exponent are rewritten before the power itself, so a power
+// inside a power ((x^(1/3))^(1/3)) is read as a real root too (mathjs's transform does not walk
+// into the node it returns).
+const realOddRootNode = (node) => {
+  const inner = node.map((child) => realOddRootNode(child));
+  const power = oddRootPower(inner);
+  if (!power) return inner;
+  return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
+};
+
 const withRealOddRoots = (expression) => {
   const node = parseNode(expression);
   if (!node) return expression;
-  let changed = false;
-  const rewritten = node.transform((child) => {
-    const power = oddRootPower(child);
-    if (!power) return child;
-    const base = parseNode(power.base.toString());
-    if (!base) return child;
-    changed = true;
-    return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
-  });
-  return changed ? rewritten.toString() : expression;
+  try {
+    const rewritten = realOddRootNode(node).toString();
+    return rewritten === node.toString() ? expression : rewritten;
+  } catch {
+    return expression;
+  }
 };
 
 const withRealOddRootsState = (state) => ({
