@@ -64,8 +64,11 @@ async function assertAiAllowed(db) {
   throw unavailable();
 }
 
-/** The district's monthly budget in micro-dollars: its document, else the fixed default; unreadable or malformed refuses. */
-async function readMonthlyBudgetMicros(db, district) {
+/**
+ * The district's budget as it stands: { micros, set }. `set` is true when the district has a budget document. Absent: the
+ * fixed default, and set false. Unreadable, or a document that is not a whole number of micro-dollars, refuses (fail closed).
+ */
+async function readBudget(db, district) {
   const { DEFAULT_MONTHLY_BUDGET_MICROS, isWholeMicros } = await policy();
   let snapshot;
   try {
@@ -73,20 +76,28 @@ async function readMonthlyBudgetMicros(db, district) {
   } catch {
     throw unavailable();
   }
-  if (!snapshot.exists) return DEFAULT_MONTHLY_BUDGET_MICROS;
+  if (!snapshot.exists) return { micros: DEFAULT_MONTHLY_BUDGET_MICROS, set: false };
   const value = snapshot.data()?.monthlyBudgetMicros;
   if (!isWholeMicros(value)) throw unavailable();
-  return value;
+  return { micros: value, set: true };
+}
+
+/** The district's monthly budget in micro-dollars: its document, else the fixed default; unreadable or malformed refuses. */
+async function readMonthlyBudgetMicros(db, district) {
+  return (await readBudget(db, district)).micros;
 }
 
 /**
  * Reserves `maxMicros` against the district's month, or refuses with
- * resource-exhausted. Returns the reservation to settle.
+ * resource-exhausted (see `enforce` below). Returns the reservation to settle.
  */
-async function reserveAiSpend({ db, stamp, district, uid, part, maxMicros, nowMs = Date.now() }) {
+async function reserveAiSpend({ db, stamp, district, uid, part, maxMicros, nowMs = Date.now(), enforce = "always" }) {
   const { monthDocId, isWholeMicros } = await policy();
   if (!isWholeMicros(maxMicros)) throw new Error("reserveAiSpend needs a whole number of micro-dollars.");
-  const budget = await readMonthlyBudgetMicros(db, district);
+  const { micros: budget, set } = await readBudget(db, district);
+  // enforce "always": the fixed default applies to a district with no budget document (Create from my lesson, new). "whenSet":
+  // a district with no budget document is metered, not refused, so a district that already uses AI is not throttled by a default.
+  const enforced = enforce === "always" || set;
   const monthId = monthDocId(district, nowMs);
   const monthRef = db.collection(MONTHS).doc(monthId);
   const ledgerRef = db.collection(LEDGER).doc();
@@ -95,7 +106,7 @@ async function reserveAiSpend({ db, stamp, district, uid, part, maxMicros, nowMs
     const month = snapshot.exists ? snapshot.data() || {} : {};
     const reserved = Number(month.reservedMicros) || 0;
     const settled = Number(month.settledMicros) || 0;
-    if (reserved + settled + maxMicros > budget) {
+    if (enforced && reserved + settled + maxMicros > budget) {
       throw new AiSpendError("resource-exhausted", "This district's AI budget for the month is used up. Nothing was sent.");
     }
     transaction.set(monthRef, stamp(monthRef, { district, reservedMicros: reserved + maxMicros, settledMicros: settled }, { stored: snapshot }), { merge: true });
