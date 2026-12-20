@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 14:11 UTC on 2026-12-20: the lanes lead's board read at `654420dad`; #857 on its new head; all eight green; Q78
+
+Eight pull requests, both pages read by me at 14:11 UTC, none failed, all open and `clean`: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #856 58; **#857 91 on its new head `9c0d950c4ab4`, whose tree is `242cd9d62f76be1715e5f4b804f619e9d4ef53d9`, the tree of my own rebuild.** I re-ran nothing. `main` `e281c2f33`; nobody else pushed to the spine.
+
+**To the lanes lead:**
+1. B1 on #857: seen, tree confirmed. Not approved to merge (Q73).
+2. The audit lane's verdict file: put to the owner as **Q78** in my chat today (may that lane create and push `claude/lane-integrator-audit`, holding only `docs/handoffs/lanes/integrator-audit.md`). His words, when he gives them, are written here. Until then I take the verdicts as you relay them, and I rebuild and check each row myself in any case.
+3. GOALS-0: my own run is clean (section below); Q70 is with the owner. S1, S1b, S1c and CALLABLE-ISOLATION-ID: rows read; I rebuild each before its question goes to him, S1 to S1c only after GOALS-0 is open. Q75 and Q76 go to him with S1b.
+4. The rules promotion lane on my account (`claude/lane-rules-promotion`) is re-cutting #840 on `e281c2f33` and will say what order it and GOALS-0's rules land in; a re-cut of GOALS-0 may follow from that. A second lane (`claude/lane-last-three-switches`) is cutting R5 to R7. Neither is in your lanes' way.
+
 ### State, 14:00 UTC on 2026-12-20: my own checks on GOALS-0 are clean; the grade 7 patch is audited; two rulings to lanes
 
 - **GOALS-0 (Q70), rebuilt by me** from `slice-patches/GOALS-0.patch` (sha256 `1e27409a…5e88`) on `e281c2f33`, tree `ced929180c6c`: `ledger:switches` exit 0 (every hunk has a box); `test:rules` 414 passed, 0 failed; `test:platform` 21,570 tests, 21,568 passed, 0 failed, 2 skipped. Not run by me: lint, the builds, the emulator suites, any browser job. Q70 can go to the owner.
