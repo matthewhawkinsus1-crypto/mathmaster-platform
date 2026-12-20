@@ -9,7 +9,29 @@ Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/
 | GOALS-0, re-issued with the audit's additions (the integrator's territory, a proposal) | (replaced) | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `5eae937dcd93358ddfe049c37f42fed0f00d2102` | `332ef73a3c9faf14deb6a3cbe3ba4f2f194d693f62eee28cbd330561257e961c` | superseded by the final cut |
 | GOALS-0, recut (the integrator's territory, a proposal) | (replaced) | `48dc73cc1079e6330abcd9dae1039b3589a83511` | `afde32c47ffc35d4f486ce084e3ee8352f76130e` | `dea3c2d986c61901378ff18d0820542239ca0b5b` | `8f22b7d201bd2df4be319279179824d0cbc2b1939261a1bded34038a3d22bebd` | superseded by the re-issue |
 | GOALS-0, first cut (replaced by the recut) | (the patch above replaces it) | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `1848b4447eabe36cf8facfb539900b1853f14ac6` | `ecf13f9d8c647905610206202d548ac991c7bde4` | `ff3c4ace4a644de86c6df0542111b5ef5e771c276d5867ad9015b96dab2b4f8a` | superseded |
-| S1 (records and the student's three functions), on the re-issued GOALS-0 | `S1.patch` | GOALS-0 re-issued, commit `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `af548cf69806a2507ba6272a1a89f296a1979402` | `e804cc9bec842431a5a26b92b4cdeb8dd351dfd1` | `bd8ea63da920787ace256c830ec98f6cf62ecf4e36dd28be4884b945e4b84a83` | ready for the integrator (after GOALS-0) |
+| S1, recut on the GOALS-0 final cut, with every fix the S1 audit asked for | `S1.patch` | GOALS-0 final, commit `5d06786ec76f6b86c1437e8db77f6489e1bf615a` (on `main` e281c2f3) | `911ca000a9d85797f75d5584c33e8ba59f510bc4` | `719617aecf210b653c9668a9ab690c3cae153672` | `cc6b784a0ca07dfad0cb934cf9127fa701e597fe2a8f5a6f9d7c81ac2b69ea0c` | ready for the integrator (after GOALS-0) |
+| S1 (records and the student's three functions), on the re-issued GOALS-0 | (replaced) | GOALS-0 re-issued, commit `f19a35e2f00b5d39d6277092a1b602201d4f2509` | `af548cf69806a2507ba6272a1a89f296a1979402` | `e804cc9bec842431a5a26b92b4cdeb8dd351dfd1` | `bd8ea63da920787ace256c830ec98f6cf62ecf4e36dd28be4884b945e4b84a83` | superseded by the recut |
+
+## S1 recut, on `911ca000` (GOALS-0 final `5d06786e` merged in, never rebased; fixes by new commits)
+
+The audit's fixes are commit `33c50582`; `c6f10bb3` and `911ca000` keep two existing lists true (below). New functions unchanged:
+`suggestMyGoals`, `setMyGoal`, `getMyGoal`. `node scripts/functions-manifest.mjs --compare origin/main`: 272 → 275, exactly these three added.
+
+- `npm run test:platform`: 21,591 tests, 21,588 passed, 0 failed, 3 skipped (existing).
+- `npm run test:challenge-finish` (holds `tests/integration/studentGoals.test.mjs`): 672 of 672 (run on `589f2ca5`; the two later commits change one test list and one document).
+- `npm run test:student-deletion:emulator` 46 of 46; `npm run test:callable-isolation:emulator` 5 of 5 (both on `589f2ca5`); `npm run test:student-purge:emulator` 29 of 29 (on `911ca000`).
+- `npm run lint` 0; `npm run ledger:switches`: every hunk boxed, none unexplained.
+- First run on `589f2ca5` had 2 platform failures, both existing tests doing their job: `districtStamping.test.mjs` (the store now calls `districtStampFor(auth)` itself, so it moves from the not-wired list to the wired list: `c6f10bb3`), and `switchLedger.test.mjs` (the new `GOAL_WRITES_UNLOCKED` needs its row in the switch-off ledger: `911ca000`).
+
+The audit's points, each with its test and the mutation that turned it red (then restored):
+- A, the stamp had no sign-in: `setGoal` takes `auth` and refuses without it; `districtStampFor(auth)`. Mutation `districtStampFor()` with no argument: `tests/integration/studentGoals.test.mjs` 1 red (the goal stamped with the current district, not the caller's).
+- B, the verdict from the week holding the end: a goal now ends at the first week start on or after 21 days (`goalEndsAt`), and is judged on its last whole week (`goalLastWeek`). Mutations: the verdict from the week containing the end, 1 red; an end not on a week boundary, 2 red (`studentGoals.test.mjs`).
+- C, running goals read by id with a limit: running goals by `status == active` (limit 10), past goals by `startsAt` descending (the GOALS-0 index). Mutation back to `limit(60)` by id: the 70-goal emulator test 1 red, twice (ids `00-ended-NNN` sort before any generated id, so the result does not depend on chance).
+- Reads: a transaction only when a running goal has ended; evidence only for a running goal in the class. Mutations: a transaction on every call, 2 red; six weeks of evidence on every call, 3 red (`studentGoalsReads.test.mjs`).
+- Format characters (`\p{Cf}`) stripped from typed words. Mutation keeping them: 1 red (`studentGoals.test.mjs`).
+- A deactivated student refused by all three. Mutation removing the check: 1 red (`studentGoalsCallables.test.mjs`).
+- No goal written until merges and resets handle the collections (`GOAL_WRITES_UNLOCKED`, off; S1b turns it on). Mutations: the lock not checked, 1 red (`studentGoalsCallables.test.mjs`); unlocked without merge and reset handling, 1 red (`studentGoalsMergeReset.test.mjs`).
+- Kept from the first cut and re-run: settling keeps the words 2 red; a second running goal 1 red; the evidence read unbounded 1 red; the goal unstamped 1 red; the switch check removed 4 red; the known-district check removed 1 red; typed words allowed whatever the district 1 red.
 
 ## GOALS-0 final, on `5d06786e` (`main` e281c2f3 merged in; one more commit, `952d02d3`)
 

@@ -5,10 +5,10 @@ Design: `docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-g
 Reports to the integrator (session_01L3q7PSFDwqr47go616HEWT). No pull request, merge or deploy; emulators only.
 
 ## Status
-- GOALS-0 (the integrator's territory, a proposal): READY, re-issued with the audit's additions (commit f19a35e2 on `main` 48dc73cc), row in `slice-patches/README.md`. Waiting for the integrator's audit and the owner's yes by number (rules).
-- S1: READY on the re-issued GOALS-0 (commit af548cf6), row in `slice-patches/README.md`. Waits on GOALS-0's audit; a GOALS-0 correction comes in by merge.
-- Next: S2 (checkInMyGoal and the look-back), only after the integrator's word on S1.
-- S1 to S6: not started. Slices 8 and 9 of the design deferred.
+- GOALS-0 (the integrator's territory, a proposal): final cut, commit 5d06786e on `main` e281c2f3, row in `slice-patches/README.md`. Waiting for the integrator's delta audit and the owner's yes by number (rules).
+- S1: recut with every fix from the S1 audit (commit 911ca000, on GOALS-0 final), row in `slice-patches/README.md`. Sent to the integrator.
+- S1b (merge and reset handle the three goal collections; then `GOAL_WRITES_UNLOCKED` on): waiting for the integrator's answers on its two questions.
+- S2: not started, and not to start until the integrator says. S3 to S6 not started. Slices 8 and 9 of the design deferred.
 
 ## How to resume
 Check out this branch; read this file and `slice-patches/README.md`; the next slice is the first not marked done.
