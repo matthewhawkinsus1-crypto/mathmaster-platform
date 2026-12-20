@@ -1,7 +1,7 @@
 From 052171a55c7ccc24c66cc57fd50d7098175f262b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:32 +0000
-Subject: [PATCH 1/9] Solver as a support, slice 2: the set-up check (pure,
+Subject: [PATCH 01/11] Solver as a support, slice 2: the set-up check (pure,
  imported by nothing)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -470,7 +470,7 @@ index 00000000..3c87d019
 From cc2bbb254baf236c58349f56bde6f5e9d2e9a689 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:39 +0000
-Subject: [PATCH 2/9] Solver as a support, slice 2: ledger box and notes
+Subject: [PATCH 02/11] Solver as a support, slice 2: ledger box and notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -509,8 +509,8 @@ index 00000000..35940bf5
 From a6cc098d7336ed91f731c708b3af96ebb8c36aaf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:23:46 +0000
-Subject: [PATCH 3/9] Solver as a support, slice 2: its own ledger notes file,
- so slice 1's does not collide
+Subject: [PATCH 03/11] Solver as a support, slice 2: its own ledger notes
+ file, so slice 1's does not collide
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -529,7 +529,7 @@ rename to docs/plans/switch-ledger/notes/solver-support-slice2.md
 From f83ef4853535c36b8c293db4472be280fa290e88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:47:53 +0000
-Subject: [PATCH 4/9] Solver as a support, slice 2: the audit's Test Cycle
+Subject: [PATCH 04/11] Solver as a support, slice 2: the audit's Test Cycle
  warning in the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -556,7 +556,7 @@ index a30c8217..569d3461 100644
 From 0ad7e3f8a730cb27346d0f98fe358a3229f04cbb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:35:10 +0000
-Subject: [PATCH 5/9] Solver as a support, slice 2 (audit): functions without
+Subject: [PATCH 05/11] Solver as a support, slice 2 (audit): functions without
  brackets and function notation refused by name; three more sentences
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -741,7 +741,7 @@ index 3c87d019..7b640212 100644
 From 94065981455ee8331f935b93534df319a508bfc4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:35:11 +0000
-Subject: [PATCH 6/9] Solver as a support, slice 2 (audit): re-box
+Subject: [PATCH 06/11] Solver as a support, slice 2 (audit): re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -764,7 +764,7 @@ index 35940bf5..337776e7 100644
 From b0d92b02a2ae7b8a0f1e0229a577899e09cca338 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:15:17 +0000
-Subject: [PATCH 7/9] Solver as a support, slice 2: drop an unneeded escape
+Subject: [PATCH 07/11] Solver as a support, slice 2: drop an unneeded escape
  (lint), same pattern
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -792,7 +792,7 @@ index 3bd4d9df..1b678cbc 100644
 From 531447a921264fd08bf725e75381e793b44a9217 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:15:26 +0000
-Subject: [PATCH 8/9] Solver as a support, slice 2: re-box
+Subject: [PATCH 08/11] Solver as a support, slice 2: re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -815,7 +815,7 @@ index 337776e7..a2291c97 100644
 From b9845795e9d05864069f61f44433f34b99d890cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:17:07 +0000
-Subject: [PATCH 9/9] Solver as a support, slice 2: the notes say what a
+Subject: [PATCH 09/11] Solver as a support, slice 2: the notes say what a
  student reads for cost
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -835,6 +835,281 @@ index 569d3461..1ad76d0f 100644
 +## The audit delta (functions without brackets, function notation)
 +
 +A function name standing as a function (`\sin x`, `sin x`, `lnx`) is read before the letters are split and refused. The price, accepted by the lanes lead: a run of letters that begins with a function name, such as `cost` typed as one run for c·o·s·t, is refused too, and the student reads the general sentence, which names no letter: "The solver can't solve an equation with a function such as sin or log in it yet." Single-letter variables are the design; `c·o·s·t` written with signs, or with spaces, stays letters.
+-- 
+2.43.0
+
+
+From 72ad8ef6203b9389d00067b1cfdc89674390eb33 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 21:34:56 +0000
+Subject: [PATCH 10/11] Solver as a support, slice 2: function notation is f, g
+ or h only; bare sqrt, cbrt, abs refused; both sentences say how to write a
+ product; each side converted once; a middle dot is times
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice2.md            |  6 +-
+ .../algebra/solverSupport/setupCheck.js       | 80 +++++++++++++------
+ .../platform/solverSupportSetupCheck.test.mjs | 66 +++++++++++++++
+ 3 files changed, 126 insertions(+), 26 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice2.md b/docs/plans/switch-ledger/notes/solver-support-slice2.md
+index 1ad76d0f..0a2c059e 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice2.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice2.md
+@@ -12,4 +12,8 @@ A Test Cycle has no input of its own in the resolver: it is refused only through
+ 
+ ## The audit delta (functions without brackets, function notation)
+ 
+-A function name standing as a function (`\sin x`, `sin x`, `lnx`) is read before the letters are split and refused. The price, accepted by the lanes lead: a run of letters that begins with a function name, such as `cost` typed as one run for c·o·s·t, is refused too, and the student reads the general sentence, which names no letter: "The solver can't solve an equation with a function such as sin or log in it yet." Single-letter variables are the design; `c·o·s·t` written with signs, or with spaces, stays letters.
++A function name standing as a function (`\sin x`, `sin x`, `lnx`) is read before the letters are split and refused. The price, accepted by the lanes lead: a run of letters that begins with a function name, such as `cost` typed as one run for c·o·s·t, is refused too, and the student reads the general sentence, which names no letter, and then, because the run was bare, how to write the product: "The solver can't solve an equation with a function such as sin or log in it yet. If cost means letters multiplied, put * between them: c*o*s*t." Single-letter variables are the design; `c·o·s·t` written with signs, or with spaces, stays letters.
++
++## The second audit delta (function notation narrowed, bare root names)
++
++Function notation is now only `f`, `g` or `h` applied to a lone letter or number, not run on from a letter, digit, point, bracket or backslash. Every other letter before a bracket is a product, as students write it (`A = l(w)`, `d = r(t)`, `y = m(x) + b`). The function-notation sentence says both readings: "If you mean f times x, write f*x. If f(x) is function notation, write the expression it stands for in place of f(x)". `sqrt`, `cbrt` and `abs` run into a letter or number (`sqrtx`, `abs x`) are refused by name, never read as letters; `\sqrt{x}` and `sqrt(x)` are a root as before. Each side is converted once, and the notation check reads those texts. In this reader only, a middle dot (U+00B7) is read as times. Still **(b) loaded by nothing**.
+diff --git a/src/platform/algebra/solverSupport/setupCheck.js b/src/platform/algebra/solverSupport/setupCheck.js
+index 1b678cbc..80694ace 100644
+--- a/src/platform/algebra/solverSupport/setupCheck.js
++++ b/src/platform/algebra/solverSupport/setupCheck.js
+@@ -63,7 +63,7 @@ const ROOT_FUNCTIONS = new Set(['sqrt', 'cbrt', 'nthRoot', 'nthroot']);
+ const SAMPLE_VALUES = [1.7, 2.3, 3.1, 4.9, 5.3, 6.7, 7.1, 8.3, 9.7, 1.1, 2.9, 3.7];
+ 
+ /** The sentence a student reads for each reason. `v` is the letter. */
+-export const setupMessage = (reason, v = '', sides = []) => {
++export const setupMessage = (reason, v = '', sides = [], run = '') => {
+   switch (reason) {
+     case R.EMPTY: return 'Type an equation with one = sign. Then choose the letter to solve for.';
+     case R.UNREADABLE: return unreadableSidesMessage(sides);
+@@ -77,10 +77,18 @@ export const setupMessage = (reason, v = '', sides = []) => {
+     case R.HIGHER_POWER: return `The solver can't undo a power of ${v}, such as a cube.`;
+     case R.UNDER_ROOT: return `The solver can't solve when ${v} is under a root.`;
+     case R.IN_EXPONENT: return `The solver can't solve when ${v} is in an exponent.`;
+-    case R.IN_FUNCTION: return v
+-      ? `The solver can't solve when ${v} is inside a function such as sin, log or an absolute value.`
+-      : "The solver can't solve an equation with a function such as sin or log in it yet.";
+-    case R.FUNCTION_NOTATION: return `Write the expression that ${v} stands for in place of ${v}: the solver can't read function notation.`;
++    case R.IN_FUNCTION: {
++      if (v) return `The solver can't solve when ${v} is inside a function such as sin, log or an absolute value.`;
++      const sentence = "The solver can't solve an equation with a function such as sin or log in it yet.";
++      // A bare run of letters (no backslash, no bracket) may be a product.
++      return run ? `${sentence} If ${run} means letters multiplied, put * between them: ${[...run].join('*')}.` : sentence;
++    }
++    case R.FUNCTION_NOTATION: {
++      // v is `f(x)`: the applied letter, then what the bracket holds.
++      const name = v.slice(0, 1);
++      const inside = v.slice(2, -1);
++      return `If you mean ${name} times ${inside}, write ${name}*${inside}. If ${v} is function notation, write the expression it stands for in place of ${v}: the solver can't read function notation.`;
++    }
+     case R.IN_DENOMINATOR: return `The solver can't solve when ${v} is in a denominator yet.`;
+     case R.TIMES_ITSELF: return `The solver can't solve when ${v} is multiplied by itself.`;
+     case R.NOT_LINEAR: return `The solver can't solve this equation for ${v} yet.`;
+@@ -92,7 +100,7 @@ export const setupMessage = (reason, v = '', sides = []) => {
+ const result = (status, reason, extra = {}) => Object.freeze({
+   status,
+   reason,
+-  message: setupMessage(reason, extra.letter || '', extra.sides || []),
++  message: setupMessage(reason, extra.letter || '', extra.sides || [], extra.run || ''),
+   letters: Object.freeze([...(extra.letters || [])]),
+   letter: extra.letter || null,
+   equation: extra.equation ? Object.freeze({ ...extra.equation }) : null,
+@@ -114,12 +122,37 @@ const COMMAND_FUNCTIONS = /\\(sin|cos|tan|sec|csc|cot|log|ln|exp)(?![A-Za-z])/g;
+  */
+ const FUNCTION_WORD = /(?:\\|(?<![A-Za-z]))(?:sin|cos|tan|sec|csc|cot|log|ln|exp)(?=[\sA-Za-z0-9{([\\]|$)/;
+ /*
+- * Function notation: one letter applied directly to a bracket that holds only
+- * one letter or one number (`f(x)`, `g(2)`). Refused by name: read as a
+- * product it would open the board on f times x. `2(x)`, `a(x + 1)` and
+- * `(x)(3)` stay products.
++ * A root or an absolute value written as a bare name run into what follows
++ * (`sqrtx`, `abs x`, `cbrt2`): refused, never read as s·q·r·t·x. The command
++ * (`\sqrt{x}`) and the call (`sqrt(x)`) are read as a root, as before.
++ */
++const BARE_ROOT_WORD = /(?<![A-Za-z\\])(?:sqrt|cbrt|abs)(?=[\sA-Za-z0-9]|$)/;
++/*
++ * The function's name when it stands bare: no backslash before it and no
++ * bracket after it (`sinx`, `ln 2`, `sqrtx`). Then the letters may have been
++ * meant multiplied, and the sentence says how to write that, with the whole
++ * run of letters typed.
++ */
++const bareFunctionRun = (text) => {
++  const match = text.match(FUNCTION_WORD) || text.match(BARE_ROOT_WORD);
++  if (!match) return null;
++  if (match[0].startsWith('\\')) return '';
++  const next = text[match.index + match[0].length] || '';
++  if (/[{([\\]/.test(next)) return '';
++  // The whole run of letters the student typed, `sinx` and not `sin`.
++  return text.slice(match.index).match(/^[A-Za-z]+/)[0];
++};
++/*
++ * Function notation: f, g or h applied directly to a bracket that holds only
++ * one letter or one number (`f(x)`, `g(2)`), and not run on from a letter, a
++ * digit, a point, a bracket or a backslash. Refused by name: read as a
++ * product it would open the board on f times x. Every other letter before a
++ * bracket is a product, as middle-school students write it: `l(w)`, `r(t)`,
++ * `m(x)`, `a(2)`, `2(x)`, `a(x + 1)`, `(x)(3)`.
+  */
+-const FUNCTION_NOTATION = /(?<![A-Za-z0-9_.\\)])([A-Za-z])\s*\(\s*([A-Za-z]|\d+(?:\.\d+)?)\s*\)/;
++const FUNCTION_NOTATION = /(?<![A-Za-z0-9.\\)])([fgh])\s*\(\s*([A-Za-z]|\d+(?:\.\d+)?)\s*\)/;
++// The middle dot a student may type for times, read as * in this reader only.
++const MIDDLE_DOT = /\u00B7/g;
+ 
+ /*
+  * The student's own letters, each a single letter: in written algebra `bh`
+@@ -224,12 +257,13 @@ const linearIn = (left, right, v, others) => {
+  * letter they chose (or none yet).
+  */
+ export const checkSolverSetup = (typed, chosenLetter = null) => {
+-  const raw = String(typed ?? '').trim();
++  const raw = String(typed ?? '').trim().replace(MIDDLE_DOT, '*');
+   if (!raw) return result(SETUP_STATUS.UNREADABLE, R.EMPTY);
+   if (INEQUALITY.test(raw)) return result(SETUP_STATUS.REFUSED, R.INEQUALITY);
+   if (ABSOLUTE.test(raw)) return result(SETUP_STATUS.REFUSED, R.ABSOLUTE_VALUE);
+   // Found before any letter is read, so the sentence names no letter.
+-  if (FUNCTION_WORD.test(raw)) return result(SETUP_STATUS.REFUSED, R.IN_FUNCTION);
++  const run = bareFunctionRun(raw);
++  if (run !== null) return result(SETUP_STATUS.REFUSED, R.IN_FUNCTION, { run });
+ 
+   const pieces = raw.split('=');
+   if (pieces.length !== 2) {
+@@ -240,15 +274,17 @@ export const checkSolverSetup = (typed, chosenLetter = null) => {
+   const blank = SIDES.filter((side, index) => !pieces[index].trim());
+   if (blank.length) return unreadableSides(blank);
+ 
+-  // Read each side as the board will hold it: LaTeX converted, single
+-  // letters, a product written out before a bracket.
+-  const texts = pieces.map((piece) => {
++  // Read each side as the board will hold it: LaTeX converted (once per
++  // side: the notation check below reads the same text), single letters, a
++  // product written out before a bracket.
++  const converted = pieces.map((piece) => {
+     try {
+-      return asSingleLetters(latexToExpression(piece.replace(COMMAND_FUNCTIONS, '$1')));
++      return latexToExpression(piece.replace(COMMAND_FUNCTIONS, '$1'));
+     } catch {
+       return null;
+     }
+   });
++  const texts = converted.map((text) => (text === null ? null : asSingleLetters(text)));
+   const trees = texts.map((text) => {
+     if (text === null) return null;
+     try {
+@@ -259,14 +295,8 @@ export const checkSolverSetup = (typed, chosenLetter = null) => {
+   });
+   const unparsed = SIDES.filter((side, index) => !trees[index]);
+   if (unparsed.length) return unreadableSides(unparsed);
+-  for (const piece of pieces) {
+-    let converted = '';
+-    try {
+-      converted = latexToExpression(piece);
+-    } catch {
+-      converted = '';
+-    }
+-    const notation = converted.match(FUNCTION_NOTATION);
++  for (const text of converted) {
++    const notation = text.match(FUNCTION_NOTATION);
+     if (notation) return result(SETUP_STATUS.REFUSED, R.FUNCTION_NOTATION, { letter: `${notation[1]}(${notation[2]})` });
+   }
+   const [leftText, rightText] = texts;
+diff --git a/tests/platform/solverSupportSetupCheck.test.mjs b/tests/platform/solverSupportSetupCheck.test.mjs
+index 7b640212..e589616c 100644
+--- a/tests/platform/solverSupportSetupCheck.test.mjs
++++ b/tests/platform/solverSupportSetupCheck.test.mjs
+@@ -179,6 +179,72 @@ test('the #841 case: a backslash left at the end is not an equation (no = sign),
+   expectStatus('x=5\\', 'x', S.UNREADABLE, R.UNREADABLE);
+ });
+ 
++test('function notation is f, g or h only: every other letter before a lone letter or number is a product, as students write it (audit, narrowed)', () => {
++  for (const [typed, letter] of [
++    ['A = l(w)', 'A'], ['d = r(t)', 'd'], ['y = m(x) + b', 'y'], ['y=a(2)', 'y'], ['y = x(3)', 'x'], ['y=a(b)', 'y'],
++    ['y = m (x)', 'y'], ['y = m\\left(x\\right)', 'y'], ['A = l(w)', null], ['d = r(t)', 't'],
++  ]) {
++    const got = check(typed, letter);
++    assert.ok([S.READY, S.CHOOSE].includes(got.status), `${typed}: ${got.reason}`);
++  }
++  assert.deepEqual(check('A = l(w)', 'A').equation, { left: 'A', right: 'l*(w)' });
++  // f, g or h run on from a letter, a digit, a point, a bracket or a backslash is a product too.
++  for (const typed of ['y=af(x)', 'y=2f(x)', 'y=2.f(x)', 'y=(2)f(x)', 'y=(a)g(t)']) {
++    assert.notEqual(check(typed, 'y').reason, R.FUNCTION_NOTATION, typed);
++  }
++  for (const typed of ['y=f(x)', 'y = g (2)', 'y=3+h(t)', 'y=f\\left(x\\right)']) {
++    assert.equal(check(typed, 'y').reason, R.FUNCTION_NOTATION, typed);
++  }
++});
++
++test('the function-notation sentence says both things, with the letters typed and no value (audit)', () => {
++  const f = check('f(x)=2x+1', 'x').message;
++  assert.match(f, /If you mean f times x, write f\*x\./);
++  assert.match(f, /If f\(x\) is function notation, write the expression it stands for/);
++  assert.match(check('g(2)=5', null).message, /If you mean g times 2, write g\*2\. If g\(2\) is function notation/);
++  assert.doesNotMatch(f, /·|\d/);
++});
++
++test('a bare run of letters read as a function says how to write a product, with *; a command or a bracket keeps the plain sentence (audit)', () => {
++  for (const [typed, product] of [['sinx=2', 's*i*n*x'], ['lnx=2', 'l*n*x'], ['sin x=1', 's*i*n'], ['cost=5n', 'c*o*s*t'], ['sqrtx=3', 's*q*r*t*x']]) {
++    const got = check(typed, null);
++    assert.equal(got.reason, R.IN_FUNCTION, typed);
++    assert.ok(got.message.endsWith(`If ${product.replaceAll('*', '')} means letters multiplied, put * between them: ${product}.`), `${typed}: ${got.message}`);
++    assert.doesNotMatch(got.message, /·/);
++  }
++  for (const typed of ['\\sin x=1', 'sin(x)=1', '\\log(x)=2', 'sin{x}=1', '\\ln x=1']) {
++    const got = check(typed, 'x');
++    assert.equal(got.reason, R.IN_FUNCTION, typed);
++    assert.equal(got.message, "The solver can't solve an equation with a function such as sin or log in it yet.", typed);
++  }
++});
++
++test('sqrt, cbrt and abs run into a letter or a number are refused by name, never read as letters (audit)', () => {
++  for (const typed of ['sqrtx=3', 'absx=2', 'cbrtx=2', 'sqrt x=3', 'abs x=2', 'y=3sqrt2x', 'x=cbrt8']) {
++    const got = check(typed, 'x');
++    assert.equal(got.reason, R.IN_FUNCTION, typed);
++    assert.deepEqual([...got.letters], [], typed);
++  }
++  // The command and the call are a root, as before.
++  assert.equal(check('\\sqrt{x}=4', 'x').reason, R.UNDER_ROOT);
++  assert.equal(check('sqrt(x)=2', 'x').reason, R.UNDER_ROOT);
++  // A command is never a bare name: `\sqrt x` is read as before (the reader cannot hold it), not refused as letters.
++  assert.equal(check('\\sqrt x=4', 'x').status, S.UNREADABLE);
++  assert.equal(check('\\sqrt{2}x=4', 'x').status, S.READY);
++});
++
++test('each side is converted once: the notation check reads the converted texts (audit: a run of spaces is not read twice)', () => {
++  const source = readFileSync(new URL('src/platform/algebra/solverSupport/setupCheck.js', ROOT), 'utf8');
++  assert.equal(source.match(/latexToExpression\(/g).length, 1);
++  assert.equal(check(`f${' '.repeat(2000)}(x) = 1`, 'x').reason, R.FUNCTION_NOTATION);
++});
++
++test('a middle dot is read as times in this reader only', () => {
++  assert.deepEqual(check('2·x = 6', 'x').equation, { left: '2*x', right: '6' });
++  assert.equal(check('s·i·n·x=1', 'x').status, S.READY);
++  assert.equal(check('a·b=6', null).status, S.CHOOSE);
++});
++
+ test('no sentence ever judges the set-up right or wrong for a question', () => {
+   for (const reason of Object.values(R)) {
+     assert.doesNotMatch(setupMessage(reason, 'x', ['left side']), /\b(wrong|incorrect|correct|right answer|mistake)\b/i, reason);
+-- 
+2.43.0
+
+
+From 35cfde7e7781bde9c0675e3135b79e95f1d73f79 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 21:35:03 +0000
+Subject: [PATCH 11/11] Solver as a support, slice 2: re-box the new file
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../src/platform/algebra/solverSupport/setupCheck.js.json       | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+index a2291c97..5ada44c4 100644
+--- a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
++++ b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"efa08073ca33d3f8","at":"+1,299 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
++{"key":"87173fdcfe57edc1","at":"+1,329 (added)","box":"b","what":"new file, loaded by nothing: the set-up check (pure; reads the engine, changes none of it). No file under src/ or functions/ imports it (solverSupportSetupCheck.test.mjs, \"slice 2 ships nothing\")"}
+ ]
 -- 
 2.43.0
 

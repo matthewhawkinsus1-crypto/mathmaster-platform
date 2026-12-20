@@ -7,6 +7,44 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 3b: GO-AHEAD RECEIVED (integrator, its lead page 20:54 UTC; relayed by the lanes lead 21:49 UTC)
+
+YES: I cut it, in `functions/gradingFunctions.js`, as its own small patch on top of 3a, audited by the lanes lead. The integrator's conditions, each to be proved in the row:
+- (a) with `solverSupport` off for the district, every path stores and answers exactly what `main` does (a golden per function; the functions manifest stays at 272);
+- (b) it adds NO query clause. The calculator-techniques lane pins that file's one `where(...studentsOfClassFilter(classId))` call site, so expect one recut on whichever merges second. 3b's diff is the argument pass-through and the log call only;
+- (c) the delivery states the cost of the `districtFeatureEnabled` read per request, counted in the emulator test;
+- (d) `applyWorkspaceDraftRecovery` passes nothing, pinned by a test.
+
+The lanes lead adds:
+- emulator S4 (admitted) lands with 3b;
+- the ignored-flag log line carries assignment, student, question, attempt index and the failed condition, and no answer text;
+- the scheduled paths read the district as the stamp does, with the one sentence on two districts.
+
+Order: the slice 2 row, then the 3a row, then 3b on 3a's head.
+
+**Built** on the new 3a head (branch `build/solver-support-caller-2`, `524149b0`): 21 lines added and 5 removed in `gradingFunctions.js`; `tests/platform/solverSupportCaller.test.mjs` (5 tests); emulator S4, the log line and the read count added to `tests/integration/solverSupportRecord.test.mjs`. All 8 mutations red; ledger 18 hunks, (b). Gates follow 3a's; the row follows.
+
+## SLICE 2 RE-CUT FOR THE SECOND AUDIT DELTA: SOLVER-SUPPORT-2-SETUP-CHECK (2026-12-20 23:29 UTC)
+
+Audit on `51f0e0b2`: TAKE WITH ONE CHANGE. The lanes lead narrowed its own function-notation ruling (20:18 UTC). Made as new commits on `b9845795e9d0` (no rebase). **Supersedes `7148df88…e6ff736`.**
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-2-SETUP-CHECK.patch`, 11 commits, sha256 **`6ce3fd2f627051a0378ab3bc9e4164049cad7a066d4968474f4fa5d1ccf2b44f`** |
+| Head / tree | `35cfde7e7781bde9c0675e3135b79e95f1d73f79` / **`33895445e30dbf41d4c88459d3cd438f32afe616`** (reproduced by `git am` on a fresh `e281c2f33`) |
+| 1. Function notation narrowed | Only `f`, `g` or `h` applied to a bracket holding one letter or one number, and not preceded by a letter, a digit, `.`, `)` or `\`. Every other letter(letter) or letter(number) is a product. Ready or choose: `A = l(w)` (equation `A = l*(w)`), `d = r(t)`, `y = m(x) + b`, `y = a(2)`, `y = x(3)`, `y = a(b)`, `y = m (x)`, `y = m\left(x\right)`. Products: `af(x)`, `2f(x)`, `2.f(x)`, `(2)f(x)`, `(a)g(t)`. Still notation: `f(x)`, `g (2)`, `3+h(t)`, `f\left(x\right)` |
+| 2. Its sentence | "If you mean f times x, write f*x. If f(x) is function notation, write the expression it stands for in place of f(x): the solver can't read function notation." It uses the letters typed, and no value |
+| 3. Bare runs | When the match is a bare run (no backslash, no bracket), the sentence adds: "If sinx means letters multiplied, put * between them: s*i*n*x." It names the whole run typed and uses `*`. `\sin x`, `sin(x)`, `\log(x)`, `sin{x}` and `\ln x` keep the plain sentence |
+| 4. sqrt, cbrt, abs | Bare only: `sqrtx`, `absx`, `cbrtx`, `sqrt x`, `abs x`, `3sqrt2x`, `cbrt8` are refused as `inFunction` with no letters offered. `\sqrt{x}` and `sqrt(x)` stay `underRoot`, `\sqrt{2}x = 4` stays READY, and `\sqrt x` stays unreadable as before |
+| 5. Converted once | The notation check reads the same converted texts as the tree. The test pins one `latexToExpression(` call site (a timing test flakes under load), and putting back the second conversion turns it red. On `"f" + 50,000 spaces + "(x) = 1"`, the check now costs about one conversion (1.16 s against 1.03 s for the bare conversion, measured under load). `latexToExpression` is unchanged |
+| 6. Middle dot | U+00B7 is read as `*` in this reader only: `2·x = 6` gives the equation `2*x = 6` |
+| Tests | 27 (was 20), all pass |
+| Mutations | All 18 on new lines red (notation letter set, the three lookbehind classes, both sentence halves, the hint, `*` vs `·`, the bracket and command exclusions, the whole run, each of sqrt/cbrt/abs, the backslash lookbehind, the bracket lookahead, the bare-root use, the middle dot, the second conversion). One control on a pre-existing line survives (the `COMMAND_FUNCTIONS` replace) |
+| lint | `npm run lint` exit 0 |
+| ledger | exit 0, 1 hunk, (b) loaded by nothing |
+| test:platform | on this head: exit 0, **21,586 pass, 0 fail, 3 skipped** |
+| build / first load | `build:firebase` exit 0. Byte-exact against `e281c2f33`: signIn, studentHome and teacherHome raw +0, gzip +0, 0 files differ |
+
 ## SLICE 3b PLAN (the caller, `functions/gradingFunctions.js`: the integrator's file; NOT written until its go-ahead) (2026-12-20 20:17 UTC)
 
 3a is built and stores nothing new, whatever a device sends: the input `solverSupportDistrictOn` defaults to false, and no caller passes it (a test in 3a holds that no backend file names it). 3b is the few lines that pass it, plus the log line. **With `solverSupport` off for every district (today), 3a + 3b store exactly what `main` stores**: the switch is read as false, and the goldens prove it.
@@ -261,6 +299,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 23:29 UTC: slice 2 re-cut for the second audit delta (row above, final head, all gates green). 3b go-ahead recorded and 3b built on the new 3a head. Slice 3a: its full gates on `15dfaf47` were green apart from two things. The byte-exact first load showed +287 raw in the App chunk, from `attemptEvidenceEvent.mjs`, which the device loads; that file is `main`'s again and the builders stamp the evidence event (`withSolverSupportEvidence`; 639 scenarios identical to the previous cut, switch on and off). And one answer-history emulator test failed in the full run but passed alone (a shared-emulator flake, to be confirmed). Gates re-running on `062475a9`; the 3a row follows, then 3b's.
 - 2026-12-20 20:17 UTC: rulings recorded (slice 0 TAKE; slice 1 TAKE; the 3a/3b split agreed). The 3b plan and the slice 5 note are above. Slice 2 re-cut for the `cost` notes line. Slice 3a's full gates are running.
 - 2026-12-20 20:15 UTC: slice 2 re-cut for the audit delta (row above). Slice 3a built: builder golden and emulator suite green, full gates running (the row follows). Waiting for the ruling on 3b (the caller in gradingFunctions.js).
 - 2026-12-20 19:33 UTC: slice 1 re-cut for the audit delta (row above), suite green. Slice 2 re-cut with the warning in its notes only. Waiting: the audit of 1 (delta), 2 and 0, and your go on the slice 3 plan.
