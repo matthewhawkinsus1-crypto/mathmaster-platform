@@ -4,6 +4,7 @@
 // (one plan per room, from the room's seed), so "per student" = "per room".
 // A class session is simulated as back-to-back races (new room, new seed).
 // Usage: node scripts/lane-probes/solverRaceVariety.mjs [path-to-solverRace.mjs]
+import '../lib/operatorLoadGuard.mjs';
 import { pathToFileURL } from 'node:url';
 const modulePath = process.argv[2] ? pathToFileURL(process.argv[2]).href : '../../functions/shared/solverRace.mjs';
 const { planSolverRace, SOLVER_RACE_FOCUS, SOLVER_RACE_DIFFICULTIES } = await import(modulePath);

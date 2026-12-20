@@ -11,6 +11,8 @@ Deliverable: `docs/plans/2026-12-20-live-challenge-step-algebra-findings-and-des
 - Mock-ups: `mockup-auto-submit.html`, `mockup-efficiency-recognition.html`.
 - Messages to the integrator after A, B, C, D and the final one with L-questions.
 
+- 2026-12-20 later: every probe in scripts/lane-probes/ now loads scripts/lib/operatorLoadGuard.mjs first (tests/platform/operatorLoadGuard.test.mjs requires it of every script; it was red for these probes).
+
 ## Next
 - Nothing owed. Waits on the owner's answers L1-L7 and an audit read. The two lane tests are red on purpose and are not for main as they stand (they move into the fix slices).
 

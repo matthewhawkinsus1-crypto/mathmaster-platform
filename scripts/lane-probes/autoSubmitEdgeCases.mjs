@@ -1,6 +1,7 @@
 // READ-ONLY PROBE: for finished boards in Live Challenge step algebra, does the
 // workspace call it solved+correct (the auto-submit trigger, autoSubmitWhenSolved.js)
 // and does the server's Solver Race grade agree?
+import '../lib/operatorLoadGuard.mjs';
 import { getPathToolContract } from '../../functions/shared/pathToolContracts.mjs';
 import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
 import { gradeEquationWorkspace, equationWorkspaceWork, gradeRelationWorkspace, relationWorkspaceWork } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';

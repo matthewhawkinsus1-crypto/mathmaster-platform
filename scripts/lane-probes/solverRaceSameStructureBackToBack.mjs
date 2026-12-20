@@ -1,5 +1,6 @@
 // READ-ONLY PROBE: in one Solver Race, how often is a round the same STRUCTURE as the
 // round before (same kind of equation, new numbers: "3x+5=20" then "4x-2=18")?
+import '../lib/operatorLoadGuard.mjs';
 import { planSolverRace, SOLVER_RACE_FOCUS, SOLVER_RACE_DIFFICULTIES } from '../../functions/shared/solverRace.mjs';
 const structureOf = (q) => q.familyId;
 const rows = [];

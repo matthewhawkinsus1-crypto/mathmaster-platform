@@ -2,6 +2,7 @@
 // have on the board before the workspace calls it complete (= before auto-submit and
 // before the Submit button unlocks), for the question AS ISSUED to the browser
 // (the public payload: pathToolContracts stepAlgebra.sanitizePublicQuestion).
+import '../lib/operatorLoadGuard.mjs';
 import { getPathToolContract } from '../../functions/shared/pathToolContracts.mjs';
 import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
 import { gradeRelationWorkspace, relationWorkspaceWork } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';

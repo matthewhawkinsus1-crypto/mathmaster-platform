@@ -5,6 +5,7 @@
 //   (1) the workspace's own check (what the student's screen and auto-submit use),
 //   (2) the server's Solver Race grade (what scores the round).
 // Usage: node scripts/lane-probes/solverRaceCorrectButRejected.mjs
+import '../lib/operatorLoadGuard.mjs';
 import { getPathToolContract } from '../../functions/shared/pathToolContracts.mjs';
 import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
 import { gradeEquationWorkspace, equationWorkspaceWork } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';

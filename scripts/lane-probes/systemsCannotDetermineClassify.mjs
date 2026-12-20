@@ -5,6 +5,7 @@
 //   other           anything else (inside on a grid point, exactly on the edge, no crossing)
 // and writes an HTML gallery of drawn examples of each.
 // Usage: node scripts/lane-probes/systemsCannotDetermineClassify.mjs [generator.mjs] [out.html] [label]
+import '../lib/operatorLoadGuard.mjs';
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const genPath = process.argv[2] ? pathToFileURL(process.argv[2]).href : '../../functions/shared/systemsGenerator.mjs';

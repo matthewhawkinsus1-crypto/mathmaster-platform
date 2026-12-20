@@ -1,4 +1,5 @@
 // READ-ONLY PROBE: how many different equations each Solver Race structure can ever produce.
+import '../lib/operatorLoadGuard.mjs';
 import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
 const rows = SOLVER_RACE_CATALOG.map((s) => {
   const seen = new Set(); let example;
