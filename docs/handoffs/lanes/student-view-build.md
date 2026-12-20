@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 17:45 UTC)
+## Where it stands (20 December, 18:05 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -36,12 +36,12 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - `studentFrameSlot.js` hands the chrome the `frame`; the shell hands the class period over (the chrome is not on `singleClassGuard.test.mjs`'s list, and the list is unchanged).
   - Tests: `newStudentViewFold.test.mjs` rewritten to the new return and App's statement (7 mutations, each red); `newStudentViewFrameRoutes.test.mjs` (4: each render's shell and routes are its own, run with App's own statement; the chrome goes by the newest routes after `studentDashboardMode` or the result's origin moves; no routes draws no navigation; nothing during a secure exam; 3 mutations, each red); `studentFrameSlot.test.mjs` loads the chrome through Vite.
   - **The off build is `main` `48dc73cc1`'s by `diff -r` of two exact builds** (781 files each, no difference).
-- **Still to do for 1b:** the answer below, then the whole run; the delivery; tell the audit App.jsx changed and ask it to attack what survives off.
+- **Still to do for 1b:** the whole run; the delivery; tell the audit App.jsx changed and ask it to attack what survives off.
 - **Done since:** `main` `e281c2f33` merged in (`35b3e599`); the off build is `e281c2f33`'s by `diff -r` too (781 files). Switch on (scratch copy only): `budget:exact` within baseline; exact gzip against `main` `e281c2f33`: `signIn` 136,889 → 137,095 (+206), `studentHome` 707,116 → 708,662 (+1,546), `teacherHome` 820,793 → 822,351 (+1,558). Both student paths gain two files, `appUrl` and `logoutGuard`, which the build splits out because the chrome shares them; no new module is on the first load. The rail split "Assignmen|ts" in the pictures: fixed (a 96px rail). Pictures: `slice-patches/pictures/SV-1b/`.
-- **Stopped on a decision (asked the integrator lead, 17:4x UTC): today's identity bar under the frame.** Scrolled, today's identity bar (sticky, `top: 0`, z-index 21000, `StudentIdentityBar.jsx:115`) covers the frame's top bar (sticky, z-index 20): Up, save status, points and account all go under it (`slice-patches/pictures/SV-1b/scrolled-laptop.png`). At the top of a phone page, a toast placed at the published offset (39px) sits under the identity bar, which the frame has pushed 53px down (`inclusion-phone360.png`). The design check says slice 1 reuses `StudentIdentityBar` (line 82). Options sent:
-  - A (recommended): today's identity bar stays the one pinned bar; the frame's top bar is not sticky in 1b and draws only what the identity bar lacks (Up, breadcrumb, save status), dropping its own points and account. Scrolled, the page is today's.
-  - B: the frame hides the identity bar and publishes the stack offset itself; the pack-up line moves to the pinned slot. Larger, and it touches today's offset publishing.
-  - C: leave it to 1c, with the overlap listed in 1b's delivery.
+- **Ruling A (the integrator lead, 16:47 UTC), built:** today's identity bar stays the one pinned bar; the frame's top bar is not sticky and draws only the Up place, the breadcrumb and the save status, with no second points chip or account. The fold's prop dropped what the chrome no longer reads. Before A, the identity bar covered the frame's top bar when scrolled (`slice-patches/pictures/SV-1b/before-ruling-A-scrolled-laptop.png`). After A, a scrolled page with the switch on matches today's: the identity bar is pinned at 0 with the same 39px offset (`scrolled-on-*.png` beside `scrolled-today-*.png`). Tests: the top bar is not pinned, and it draws no points chip or account; each was broken once and went red. The off build is still `e281c2f33`'s by `diff -r`.
+  - **Known switch-on fault, 1c's first item:** at the top of a phone page, a toast placed at the identity bar's published offset sits under the bar (`inclusion-phone360.png`). The switch row says the switch is **not to be turned on for any student before 1c**.
+  - **Switch-on first load after A** (exact gzip against `e281c2f33`): `studentHome` 707,116 → 708,462 (**+1,346**, 194 files, +1: `appUrl`, split out because the chrome shares it); `teacherHome` 820,793 → 822,168 (**+1,375**, 233 files); `signIn` +191. `budget:exact` is within baseline.
+- **Now:** the whole run on head `f2a7625b` plus pictures and status, base `e281c2f33`.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
