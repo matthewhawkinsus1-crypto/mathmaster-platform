@@ -116,3 +116,60 @@ Today a browser create of a roster row may carry `district`, so a teacher can cr
 | **2. In today's `firestore.rules` only** | the same 11 cells | none | The draft keeps today's design, so promotion (#840) would drop the create half unless it is carried into the draft |
 
 **For the owner** (the two sentences): Nothing a teacher can do in the app changes. The rules now refuse only a browser changing or removing a student's district on their roster record, which the app never does: only the server sets it.
+
+## RULESPROMO-2: the promotion re-cut on main `e281c2f33` (2026-12-20)
+
+| Patch | Base | Commit (`git am --committer-date-is-author-date`) | Tree | sha256 |
+|---|---|---|---|---|
+| `RULESPROMO-2.patch` (one commit) | main `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` | `d6f7f7789756a8e5f3e8b00576cb0511dc57eff3` | `0145bb6bf7b08e3d01ca503cfc58c2ba36a98f46` | `ec3eea800a094601450d1a4a924e9a88584aa0ca6b6a6ba89cba4dd079aacbf4` |
+
+The commit was made in a local worktree as `959e82e9e`, with the same tree and a different committer date. `git am` reproduces `d6f7f7789`. It supersedes `RULESPROMO.patch`, which is kept as the record of the first cut.
+
+**Every commit since `a53a3ab0d` that touched the rules, the rules tests or the matrix** (91 commits on main; three touch them):
+- `7fe77c39c` (#843, answer history): a server-only `match /studentAnswerHistory/{recordId} { allow read, write: if false; }`, identical in both files. It adds its rows to both tables, refused for everyone, so no flag-on cell. `serverOnlyCollectionsRules` read both files for it; re-pointed (below).
+- `d48648cfa` (#844, ROSTERDISTRICT, this lane's update half; same patch-id as `182a3b759`): `rosterDistrictUnchanged()`, identical in both files. `rosterDistrictServerOnly` read both files; re-pointed (below).
+- `7758b0c67`: the merge of #844 into the answer-history branch. It adds nothing of its own to the rules.
+
+**The re-cut**, the first cut's commit cherry-picked onto `e281c2f33`, with four conflicts resolved:
+- `firestore.rules` = `e281c2f33`'s draft minus its lines 116–118 (byte for byte, checked with `diff`);
+- the draft file deleted;
+- `districtStampRulesDraft` as in #840 plus the roster change;
+- the permissions page's generated section regenerated.
+
+Two more tests read the draft and were re-pointed:
+- `tests/rules/rosterDistrictServerOnly.test.mjs` runs `firestore.rules` with the switch absent, off and on;
+- `tests/rules/serverOnlyCollectionsRules.test.mjs`'s answer-history case runs `firestore.rules` with the switch absent and on. It ran both files with no flag before, so this covers at least as much.
+
+The promotion page now names the new base and the 163-path matrix, and says what #843 and #844 add to the first release.
+
+**Merging `main` into #840's head** (`a47a29ba6`) stops on the same four conflicts. Resolved as above, the tree is `c7b39856`, **not** RULESPROMO-2's. It differs in exactly the three files above (the two re-pointed tests and the page). Without them, `test:rules` would fail, because both tests read the deleted draft. With those three files in the merge, the tree is `0145bb6bf`, RULESPROMO-2's exactly.
+
+**Proved again on the re-cut tree:**
+
+| Check | Result |
+|---|---|
+| Matrix, the promoted `firestore.rules`, flag absent, against today's table | **0 differences** (163 paths, 13,040 requests) |
+| The same, flag `enforced: false` | **0 differences** |
+| The same, flag `enforced: true`, against the enforced table | **0 differences** |
+| `main`'s own `firestore.rules` (`e281c2f33`), against today's table | 0 differences |
+| The live build's rules (`33782fbd1`), against today's table | 96 differences, all district administrator (95 allowed → refused, 1 allowed without the record → refused), as before |
+| Flag-on cells (today's table against the enforced one) | **451**, cell for cell and outcome for outcome the same as `RULESPROMO-flag-on-cells.txt` |
+| The read count, flag absent and off alike | student: 13 requests, 13 accepted, 12 read the flag; teacher: 12 requests, 11 accepted, 9 read it (as before) |
+| `npm run test:rules` | 258/258 and 414/414 |
+| The rules-reading platform tests | 1,164/1,164 |
+
+**Mutations, each red on the re-cut:**
+
+| Mutation | Red |
+|---|---|
+| The switch reads on when absent | the flag-absent matrix ×2 and the roster suite |
+| The switch truthy | `districtSwitchOnlyTrue`: `"true"`, `1` and `null` |
+| The roster line removed | the switch-off twin and the roster suite ×2 |
+| `districtUnchanged()` always true | "no write the rules allow can name another district" |
+| A draft mention added to `src/App.jsx` | the one-file guard |
+| An enforced-table cell changed | `attemptSignalsNeverGrade` |
+| The tests-affected map broken | `testsAffected` |
+
+One weakening, from #844 and not from this patch: the enforced suite's "an update may not change a record's district" test only tries a roster row. #844's line now guards that row whatever the flag says, so that test alone no longer catches a broken `districtUnchanged()`. Another test still does (above).
+
+**ROSTERDISTRICT:** already on `main` (#844). RULESPROMO-2 carries it, so neither of its forms is to be applied again.

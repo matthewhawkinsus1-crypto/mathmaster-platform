@@ -16,3 +16,45 @@ Still to do:
 - the one-file form, as a delta for audit two, once #840 merges.
 
 Audit two: TAKE, nothing owed, on 182a3b75. The lead has the head, tree, sha256 and the two sentences.
+
+## 2026-12-20: RULESPROMO-2, on main e281c2f33
+
+Restarted by the lead (the owner: "Start lanes on the rules promotion and last three switches"). The patch, the proofs and the gate are in `slice-patches/README.md`, section RULESPROMO-2.
+
+### How the pending rules work lands with the promotion
+
+- **ROSTERDISTRICT** (the update half) is on `main` already: #844, commit `d48648cfa`, with the same patch-id as this lane's `182a3b759`. RULESPROMO-2 carries it: `firestore.rules` after the patch has `rosterDistrictUnchanged()`, and `rosterDistrictServerOnly` runs the one file with the switch absent, off and on. Nothing is left to apply or re-cut. The one-file patch from 19 December is superseded.
+- **GOALS-0** (`claude/lane-goal-setting-build`, `slice-patches/GOALS-0.patch`, a plain diff on `e281c2f33`):
+  - It applies with `git apply` and gives its recorded tree, `ced929180`. It adds three deny-all blocks to both rules files identically. The draft-versus-rules difference is unchanged (582 lines either way), and the blocks decide nothing the catch-all doesn't already refuse.
+  - It does not apply on top of RULESPROMO-2: the draft file is gone, and the permissions page's generated section differs.
+  - **Order: GOALS-0 first, then RULESPROMO re-cut on it.** The goals lane marks GOALS-0 FINAL, "not to be touched again". The re-cut is mechanical:
+    - `firestore.rules` = the new draft minus lines 116–118;
+    - two more tests re-pointed: `tests/platform/studentGoalsRulesBlocks.test.mjs` (FILES, one file) and `tests/rules/studentGoalsRules.test.mjs` (the draft case becomes `firestore.rules` with the switch off and on);
+    - the permissions page regenerated.
+  - If the promotion lands first instead, GOALS-0 must drop its draft hunk and re-point the same two tests.
+- **The readiness lane's grades-create rule** (`claude/lane-first-release-readiness`, "the draft-rules option (a)"): **not pushed yet**, so this is from its lane file only. The rule: a browser-created roster row's `classId` is absent, or a class the caller teaches in their own district.
+  - **Before the promotion:** it changes the draft only. RULESPROMO is re-cut on it, mechanically, and any enforced-table cells it moves join the flag-on list.
+  - **After the promotion:** the draft file no longer exists, so the rule goes into `firestore.rules`. To stay a switch-on-only change it must sit behind `districtEnforced()`. Written plainly, it would change today's decisions with the flag off, so today's table would move, and the flag-off proof would no longer hold.
+  - Either way, "a class the caller teaches" needs a `get()` of the class: one more billed read on a browser roster create, which the app never makes (audit three).
+  - **Recommended order:** before the promotion, in the draft, so the promotion carries it with its own proof.
+
+### Step 14, for the operator (from `docs/plans/2026-12-19-critical-path-to-the-demo-district.md` on the spine). Nobody runs any of it yet.
+
+Step 14 needs the owner's yes, then this order. Every command below is quoted from `main` `e281c2f33`. `<project-id>` is the project; the owner types it out.
+
+1. **What must be true first:** step 12 is live, and readiness lines 1, 3 and 6 read READY for each district with a record. Line 1 is the district's record, line 3 is backfill completeness and line 6 is accounts (`scripts/lib/districtReadiness.mjs:8`, `:10`, `:21`). The report (`scripts/set-district-rules-flag.mjs:12-13`):
+   `node scripts/district-readiness.mjs --district <id> --project <project-id> --expect issueDistrictClaim=true --json > <report.json>`
+   It must be under 30 minutes old when the flag is set (`:14`).
+2. **Read the flag** (step 2 of `docs/plans/2026-12-19-rules-promotion.md`): `platformFlags/districtTenancy` must be absent or `enforced: false`.
+3. **Deploy the rules through the release tool, never alone** (`scripts/release-firebase.mjs:14-16`):
+   `node scripts/release-firebase.mjs` (the plan only), then `node scripts/release-firebase.mjs --execute`.
+   `node scripts/release-firebase.mjs --whats-live` shows which commit each part runs. Confirm the rules are live before step 4: the flag tool "cannot see which rules are deployed … Deploy those first, and confirm them" (`scripts/set-district-rules-flag.mjs:33-35`).
+4. **Turn the flag on.** First a dry run (`scripts/set-district-rules-flag.mjs:9`):
+   `node scripts/set-district-rules-flag.mjs --project <project-id> --district <id> --readiness <report.json>`
+   Give `--readiness` once for each district with a record (`:15-16`). Then the write (`:22-23`):
+   `... the same with --execute --confirm-project <project-id> --plan <fingerprint> --operator "<your full name>" --out <new-directory> --i-understand-this-writes`
+   Keep the receipt it leaves.
+5. **The turn-back, flag first** (`scripts/set-district-rules-flag.mjs:27`, then `:30-31` to execute):
+   `node scripts/set-district-rules-flag.mjs --turn-back --receipt <rules-flag-receipt.json> --project <project-id>`
+6. **The rules turn-back, only together with Hosting** (`scripts/lib/releasePlan.mjs:643`):
+   `git checkout <base> -- firestore.rules && npx firebase deploy --only firestore:rules --project <project-id>`, then `git checkout HEAD -- firestore.rules`, and roll Hosting back too.
