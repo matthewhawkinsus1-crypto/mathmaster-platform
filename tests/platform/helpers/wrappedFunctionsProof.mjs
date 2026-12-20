@@ -25,7 +25,7 @@ import { appendFileSync } from 'node:fs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { requiresRootAdmin } from '../../../functions/shared/rolePolicy.mjs';
 import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
-import { documentDb, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
+import { documentDb, forgetKeptCaptureSwitch, loadFunctionsModule, runOnce } from './wrappedFunctionsHarness.mjs';
 
 const require = createRequire(import.meta.url);
 const { ROOT_ADMIN_EMAIL } = require('../../../functions/shared/rolePolicyIdentity.cjs');
@@ -204,14 +204,20 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
   dump ??= dumpStore;
   const modules = modulesOf(spec);
   const options = { makeDb: setup, dump, nowMs: spec.nowMs ?? Date.parse('2026-12-04T15:00:00.000Z'), fetch: spec.fetch ?? null, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0 };
+  // Each run starts with no answer-history capture switch kept from the run before it (harness forgetKeptCaptureSwitch):
+  // the copies share that store, so otherwise only the first would read the switch, and the as-shipped run's reads
+  // would differ from the wrapped run's for that alone, not for anything R2 does.
+  forgetKeptCaptureSwitch();
   const wrapped = await runOnce(modules.wrapped, name, input, options);
   const wrappedExtra = extra ? extra() : null;
+  forgetKeptCaptureSwitch();
   const unwrapped = await runOnce(modules.unwrapped, name, input, options);
   const unwrappedExtra = extra ? extra() : null;
   // The same case, wrapped, with the R2 switches as shipped (after the two runs, so they run exactly as before).
   const restoreShipped = standInSwitches(R2_SWITCHES_AS_SHIPPED);
   let shipped;
   try {
+    forgetKeptCaptureSwitch();
     shipped = await runOnce(modules.shipped, name, input, options);
   } finally {
     restoreShipped();

@@ -168,6 +168,18 @@ export function loadFunctionsModule(file, { wrapped, realFieldValue = false, sta
   return loaded;
 }
 
+/**
+ * Forget the capture switch the answer-history store keeps a minute per instance
+ * (functions/lib/studentAnswerHistoryStore.js, captureSwitches). gradingFunctions.js and mathPathFunctions.js
+ * require that store only when they first record an answer, inside a run, so every copy of a module loaded for
+ * the same case shares the one instance then in the require cache: the first run would read the switch and the
+ * runs after it would not, whatever the copy. Called before each run of a compared case, so each run reads it as
+ * a fresh copy's first call does.
+ */
+export function forgetKeptCaptureSwitch() {
+  Module._cache[path.join(functionsRoot, 'lib/studentAnswerHistoryStore.js')]?.exports?.resetCaptureSwitchCache?.();
+}
+
 /** One error object shared by both sides (a database that fails with it): proves the very object passes through. */
 /**
  * An http function (onRequest, `(req, res)`) as runOnce runs any other: `adapter[name].run({ query })`
