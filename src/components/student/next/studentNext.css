@@ -74,7 +74,8 @@ html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
 
 /* ------------------------------------------------------------ Top bar and the one Up place */
 .sv-top {
-  grid-column: 2; grid-row: 2; position: sticky; top: 0; z-index: 20; box-sizing: border-box; min-height: var(--sv-top);
+  /* Not sticky (the lead's ruling A for 1b): today's identity bar stays the one pinned bar, so a scrolled page is today's. */
+  grid-column: 2; grid-row: 2; box-sizing: border-box; min-height: var(--sv-top);
   display: flex; align-items: center; gap: 12px; padding: 6px 16px;
   background: var(--mm-surface); border-bottom: 1px solid var(--mm-border-soft); text-align: left;
 }
@@ -83,11 +84,6 @@ html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; ga
 .sv-saved { font-size: calc(13 * var(--mm-px)); font-weight: 800; color: var(--mm-success-text); }
 .sv-saved[data-save-tone='saving'] { color: var(--mm-text-muted); }
 .sv-saved[data-save-tone='offline'], .sv-saved[data-save-tone='attention'] { color: var(--mm-warning-text); }
-.sv-points {
-  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
-  background: var(--mm-warning-soft); color: var(--mm-warning-text); font-size: calc(13 * var(--mm-px)); font-weight: 800; white-space: nowrap;
-}
-.sv-points .sv-icon { width: 15px; height: 15px; }
 .sv-up {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 10px 0 4px;
   border: 0; border-radius: 9px; background: transparent; color: var(--mm-text-strong);
@@ -103,7 +99,7 @@ html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; ga
 .sv-crumbs__link:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 1px; }
 html[data-student-layout='phone'] .sv-crumbs { display: none; }
 
-/* ------------------------------------------------------------ The account button */
+/* ------------------------------------------------------------ The account button (a part kept for slice 1c's More; not drawn in 1b) */
 .sv-account { position: relative; }
 .sv-account__me {
   display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; cursor: pointer;

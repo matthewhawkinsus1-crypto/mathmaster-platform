@@ -388,14 +388,9 @@ export function createStudentShellViews(
           routes: renderStudentIdentityShell.routes,
           activeView,
           secureExam: secureExamActive,
-          student: { ...studentRecord, ...user },
-          period: { ...studentRecord, ...user }.classPeriod,
           support: getStudentSupportPresentation(user?.profile),
           saveStatus: studentSaveStatusNow(),
           lateOrMissing: studentLateOrMissingNow(),
-          classPoints: studentClassPoints.unavailable ? null : studentClassPoints.account.balance,
-          onLogout: handleLogout,
-          logoutRisk: studentShellLogoutRisk,
         }}
       >
         {today}

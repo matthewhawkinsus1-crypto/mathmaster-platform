@@ -138,7 +138,7 @@ test('each render makes its own shell, and App\'s statement puts this render\'s 
       return shell;
     };
 
-    const ada = { id: '910004', role: 'student', firstName: 'Ada' };
+    const ada = { id: '910004', role: 'student', firstName: 'Ada', profile: { inclusionStatus: false, accommodations: ['large-text'], modifications: [] } };
     const ben = { id: '910005', role: 'student', firstName: 'Ben' };
     const first = routesFor('first', { studentDashboardMode: 'grades' });
     const second = routesFor('second', { studentDashboardMode: 'rewards' });
@@ -159,8 +159,8 @@ test('each render makes its own shell, and App\'s statement puts this render\'s 
     assert.equal(frameA.routes.navigateStudent, first.navigateStudent);
     assert.equal(frameB.routes.studentDashboardMode, 'rewards');
     assert.equal(frameB.routes.navigateStudent, second.navigateStudent);
-    assert.equal(frameA.student.id, '910004');
-    assert.equal(frameB.student.id, '910005', 'each render\'s frame is its own student\'s');
+    assert.equal(frameA.support.largeText, true);
+    assert.equal(frameB.support.largeText, false, 'each render\'s frame is its own student\'s');
     assert.deepEqual(Object.keys(frameA.routes).sort(), ['activeTestCycleOrigin', 'assignmentResultRoute', 'navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode']);
   }, { optedIn: ['910004', '910005'] });
 });
@@ -192,13 +192,9 @@ const frameWith = (routes, extra = {}) => ({
   routes,
   activeView: 'dashboard',
   secureExam: false,
-  student: { id: '910004', firstName: 'Ada' },
   support: {},
   saveStatus: { tone: 'saved', text: 'All work saved' },
   lateOrMissing: 0,
-  classPoints: 12,
-  onLogout: () => {},
-  logoutRisk: null,
   ...extra,
 });
 const placeLinks = (container) => find(container, (element) => element.localName === 'a' && element.hasAttribute('data-place'));
@@ -254,5 +250,18 @@ test('during a secure exam the chrome draws nothing, routes or not: a rail is a 
     await draw(frameWith(routesFor('exam', {}), { secureExam: true }));
     assert.equal(elements(container).length, 0);
     assert.deepEqual(caught, []);
+  });
+});
+
+test('the top bar draws only what today\'s identity bar lacks: Up, the breadcrumb, the save status; no points chip and no account', async () => {
+  await withChrome(async ({ draw, container }) => {
+    const routes = routesFor('top', { assignmentResultRoute: { assignmentId: 'a1', origin: LEVEL.GRADES } });
+    await draw(frameWith(routes, { activeView: 'assignmentResult', saveStatus: { tone: 'attention', text: 'Not saved yet' } }));
+    const [top] = container.querySelectorAll('header');
+    assert.ok(top);
+    assert.equal(find(top, (element) => element.hasAttribute('data-student-up')).length, 1, 'the one Up place');
+    assert.equal(find(top, (element) => element.getAttribute('role') === 'status')[0]?.textContent, 'Not saved yet');
+    assert.equal(find(top, (element) => /sv-points|sv-account/.test(element.getAttribute('class') || '')).length, 0, 'no second points chip or account');
+    assert.equal(find(top, (element) => element.localName === 'button').length, 1, 'Up is the top bar\'s one button');
   });
 });

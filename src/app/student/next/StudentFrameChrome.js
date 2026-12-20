@@ -8,21 +8,23 @@
  * the page is today's.
  *
  * Slice 1b draws the frame's first part around today's screen: the rail (a
- * laptop or tablet) or the bottom bar (a phone), and the top bar with the one
- * Up place, the breadcrumb, the save status, the points and the account. It
- * also leaves one empty slot above the top bar, for a pass that must stay on
- * screen on every page (the design check, section 4). Full screen, the More
- * sheet, the notice row and the live chip are slice 1c
+ * laptop or tablet) or the bottom bar (a phone), and a top bar with what
+ * today's identity bar lacks: the one Up place, the breadcrumb and the save
+ * status. Today's identity bar stays the one pinned bar (the integrator
+ * lead's ruling A): the top bar is not sticky and draws no second points chip
+ * or account, so a scrolled page is today's. It also leaves one empty slot
+ * above the top bar, for a pass that must stay on screen on every page (the
+ * design check, section 4). Full screen, the More sheet, the notice row and
+ * the live chip are slice 1c
  * (docs/plans/2026-12-19-student-view-build-design-check.md, section 8).
  *
  * `frame` is what the shell's folded return hands the slot: App's routes
  * (navigateStudent, openStudentOriginLevel and where the student is) and what
- * the shell already knows (the student and their class period, the
- * accommodations, the save status, Log Out and its risk, the late-or-missing
- * count, a secure exam in progress). The class period comes read by the shell,
- * which is on singleClassGuard.test.mjs's list; the chrome is not. The chrome decides nothing of its own: where to go is App's
- * navigateStudent, with the names today's StudentGlobalNav hands it, and the
- * places and the Up place are today's navigationModel.js.
+ * the shell already knows (the accommodations, the save status, the
+ * late-or-missing count, a secure exam in progress). The chrome decides
+ * nothing of its own: where to go is App's navigateStudent, with the names
+ * today's StudentGlobalNav hands it, and the places and the Up place are
+ * today's navigationModel.js.
  *
  * With no frame, or during a secure exam, it draws nothing: a rail is a way
  * out of a locked test. The stylesheet lays the page out as a frame only
@@ -31,9 +33,7 @@
  * Plain JS (createElement, no JSX), as the slot is.
  */
 import { Fragment, createElement as h, useEffect } from 'react';
-import { StudentFrameAccount, StudentFrameBreadcrumb, StudentFrameIcon, StudentFramePlaces, StudentUpPlace } from './StudentFrameParts.jsx';
-import { formatStudentName, STUDENT_SELF_NEUTRAL_LABEL } from '../../../platform/studentName.js';
-import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
+import { StudentFrameBreadcrumb, StudentFramePlaces, StudentUpPlace } from './StudentFrameParts.jsx';
 import { LEVEL } from '../../../platform/student/navigationModel.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
 import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
@@ -66,7 +66,6 @@ export const studentFrameView = (frame, layout) => {
     counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0) },
     // On a phone the top bar says only what is wrong; "All work saved" is in More (slice 1c).
     save: save && (!phone || save.tone !== 'saved') ? save : null,
-    points: support.pointsChip && !phone && Number.isFinite(frame.classPoints) ? frame.classPoints : null,
   };
 };
 
@@ -93,8 +92,6 @@ export default function StudentFrameChrome({ frame = null }) {
     else routes.openStudentOriginLevel?.(level);
   };
   const supportClass = view.support.classNames.join(' ');
-  const student = frame.student || null;
-  const name = formatStudentName(student, { lastFirst: false, neutralLabel: STUDENT_SELF_NEUTRAL_LABEL });
   const places = (variant) => h(StudentFramePlaces, {
     variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass,
   });
@@ -112,13 +109,6 @@ export default function StudentFrameChrome({ frame = null }) {
       view.crumbs.length > 1 && h(StudentFrameBreadcrumb, { crumbs: view.crumbs, onOpen: go }),
       h('div', { className: 'sv-top__grow' }),
       view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.text),
-      view.points !== null && h(
-        'span',
-        { className: 'sv-points', role: 'img', 'aria-label': `${view.points} Class Points` },
-        h(StudentFrameIcon, { name: 'star' }),
-        h('span', { 'aria-hidden': 'true' }, ` ${view.points}`),
-      ),
-      h(StudentFrameAccount, { name, context: studentPeriodLabel(frame.period), onLogout: frame.onLogout || null, logoutRisk: frame.logoutRisk || null }),
     ),
     view.phone && places('bar'),
   );

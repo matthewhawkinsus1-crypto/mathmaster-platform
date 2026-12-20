@@ -58,3 +58,12 @@ test('large text and high contrast reach the frame\'s own sizes and edges', () =
     assert.ok(contrast.some((rule) => rule.selectors.includes(`${part}.${STUDENT_FRAME_SUPPORT_CLASS.highContrast}`) && rule.declarations['border-color']), part);
   }
 });
+
+test('the top bar is not pinned: today\'s identity bar stays the one pinned bar (the lead\'s ruling A for 1b)', () => {
+  const topRules = rules.filter((rule) => rule.selectors.some((selector) => /\.sv-top\b(?![-_])/.test(selector)));
+  assert.ok(topRules.length > 0);
+  for (const rule of topRules) {
+    const position = rule.declarations.position?.value;
+    assert.ok(!position || !/sticky|fixed/.test(position), `${rule.selectors.join(', ')}: position ${position}`);
+  }
+});
