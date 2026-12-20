@@ -424,3 +424,22 @@ What I checked (patch only; I ran no test suite and none of the lane's runs):
 - `phone` was `device === 'phone'` and is now `hasTouch === true`; that only changes the two new sizes, which are touch devices like `phone`.
 - The two Grades flows end with an early `return` after closing their own context, so they cannot alter a window of the main flow. The selectors they wait for (`[data-grade-status]`, `[data-teams-grade]`) exist in `StudentGradeCenter.jsx` and `MyTeamsGrade.jsx`.
 - Their claims that main's flow stops at the hint step and that CI does not run this driver are the lane's own runs; I did not repeat them. The run results in the delivery note are single runs with no budget.
+
+---
+
+# Audit of G7-NO-FUNCTION-INVESTIGATION (grades 6-8 lane, grade 7 questions 7.4A and 7.7)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `slice-patches/G7-NO-FUNCTION-INVESTIGATION.patch` and its `.md` on `claude/lane-grades-6-8-review` | `42faa6b4` (patch head `83e8adac`) | **TAKE WITH ONE NOTE** | Note N1 (not blocking); the Path release steps after deploy fall to whoever deploys |
+
+Checked by me (patch applied in a scratch worktree of `origin/main` `e281c2f33`, removed afterwards; no test suite run):
+- sha256 `959f601b...3f322` matches. `git am` applies the four commits cleanly; the resulting tree is `af1af728...`, as the note says.
+- Nine files change: the grade 7 draft and the two seed copies (equal to each other), the Path release manifest and its generated copy, three switch ledger records, and one new test. Nothing under `src/` except the generated release id, nothing in a grader, contract, tool or rules file, so no integrator territory.
+- In the grade 7 seed, exactly two of 212 questions differ from main: `mm_gen_7_7_4A_graph-point` and `mm_gen_7_7_7_graph-point`. Both are now `graphing2`, mode `slopeIntercept`, `line: {m, b}` from the generator (7.4A: `m = {{r}}`, `b = 0`), `familyVersion` 2, no `functionSpec` or `pointTasks`, `calculatorPolicy` `inherit`, still active, alignment keys unchanged. The line shape and `graphBounds` shape match the one existing Algebra I Graphing question.
+- `node scripts/build-course-path-release-v2.mjs --verify` prints "The committed release manifest matches the built-in course content."
+- Those are the only Graphing questions in grades 6 to 8, so after this change no active grade 6 or 7 question names a calculator-flagged tool; the new test states that rule. I did not run the test.
+
+Not repeated by me: lint, the ledger, the 203 bank/manifest files, `test:platform` (21,566 tests), and the through-the-server grading samples. These are the lane's runs and the note lists what it did not run (browser, emulator, deploy, first-load check).
+
+N1. The 7.4A window runs y from -10 to 100 and x from -1 to 10, and the lane did not look at it in a browser. At the Graphing tolerance (0.12 slope, 0.24 intercept) a point one step off on a steep line can pass; the note says so. Both are the lane's own flagged risks; the integrator or a reviewer should look at 7.4A on a phone before the release is published.
