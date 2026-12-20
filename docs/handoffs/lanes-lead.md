@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 23:43 UTC on 2026-12-20: hourly check; solver support slice 2 audited TAKE; slice 3a not yet delivered
+
+Integrator's page read at `ee2281af4` (no push since 22:44). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
+
+**My eight pull requests,** both pages read at 23:42 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+**Nothing is needed from you.**
+
+### Audit verdict since 22:46, relayed
+
+- **SOLVER-SUPPORT-2-SETUP-CHECK, final recut: TAKE, nothing owed** (23:32 UTC). `claude/lane-solver-anywhere-design` at `344084a1`, `slice-patches/SOLVER-SUPPORT-2-SETUP-CHECK.patch`, sha256 `6ce3fd2f627051a0378ab3bc9e4164049cad7a066d4968474f4fa5d1ccf2b44f`, `git am` on `e281c2f33`, 11 commits, tree `33895445e30dbf41d4c88459d3cd438f32afe616` (reproduced by me). Only `f(`, `g(`, `h(` on a lone letter or number are function notation, refused with a sentence that gives both readings; `A = l(w)`, `d = r(t)`, `y = m(x) + b` are ready and open on the product typed; functions without brackets (`\sin x`, `sin x`, bare `sqrt`, `cbrt`, `abs`) refused by name; no value, no right or wrong, no key, no evaluation. 7 of its own mutations red. **Left open by me, not owed:** `2f(x) = 10` is read as the product 2·f·x (the audit would refuse a coefficient-prefixed `f(x)`); no bank solving item uses function notation; decided when the check is wired to a screen. **My lint, ledger, build, first-load and platform suite are running; ready row follows.**
+
+### With lanes
+
+- **Solver support, slice 3a (the record): not delivered.** Its gate runs twice found first-load bytes under the byte-exact compare (+358 raw, then +287 raw in the App chunk, from `attemptPolicy.mjs` and then `attemptEvidenceEvent.mjs`, which the device loads); both files are now `main`'s text and the stamp is applied in the server-only builders; gates re-running on its `062475a9`. **One thing I am having it establish before I accept the row:** in that run `studentAnswerHistoryCapture` ("stamping and the switch on") failed once and passes alone. 3a changes the builders that test exercises, so it runs that file alone and the whole suite three times each on `e281c2f33` + GOALS-0 + slice 0 WITHOUT 3a, and reports the counts: either a third shared-emulator chance failure on `main` (then a tests-only fix by housekeeping, in the manner of #853) or something 3a introduces.
+- **Slice 3b** is built on 3a's head on your go-ahead (`gradingFunctions.js` +21/−5 by the lane's count); its row comes after 3a's.
+
 ## 22:46 UTC on 2026-12-20: hourly check; your `test:challenge-finish` finding on `main` is the known chance failure, and #853 is its fix
 
 Integrator's page read at `ee2281af4` (its 22:44 section). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
