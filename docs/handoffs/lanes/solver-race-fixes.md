@@ -29,6 +29,14 @@
 - A1, C1 and B1 (recut 2) are delivered as above. What ran, with counts: `slice-patches/README.md`. Why each box: `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
 
 ## Next
+- **SOLVER-RACE-DEPTH: a READY ROW** (the lanes lead, 20:00 UTC 2026-12-20). The lead's own checks passed on tree `119a4b922e38`:
+  - lint, ledger, build, and first-load within baseline;
+  - suite 21,607 passed, 0 failed;
+  - launch emulator 10/10;
+  - challenge-finish 664/665 on the first run, the one failure being `studentAnswerHistoryReduction`, the known chance failure on main that #853 fixes; 665/665 on its one re-run.
+
+  It still needs the owner's yes through the integrator before the lead pushes it to #857.
+- **Next: SOLVER-RACE-AV-LABEL** (the owner's Q82, 19:39 UTC): the absolute-value focuses are labelled Algebra II and stay available. The slice is a patch on DEPTH's head, not opened. A one-screen plan goes to the lanes lead first; no code before its go.
 - **SOLVER-RACE-DEPTH: audit TAKE, nothing owed** (the lanes lead, 18:44 UTC 2026-12-20, on sha256 `36e750f4…9ca2`, tree `119a4b922e38` on #857's head). Do not touch the patch. The lead is running its own checks on the tree; then it becomes a ready row, and goes onto #857 only on the owner's yes through the integrator. Two rulings, no code:
   1. The literal 20-round ramp now deals the sequence it asks for (`FFFFFFFFDDDDAAAAAACC`), not the borrowed one the base dealt. That is what the ruling meant: it is Q63's fix.
   2. Every literal 20-round ramp ends with `fraction_group` at rounds 19 and 20, the only Challenge literal structure, with a different equation each time. That is within the B1 rule as written ("while the band has another") and matches what the base already does for absolute-value inequality and mixed at 20 rounds, so no change.
