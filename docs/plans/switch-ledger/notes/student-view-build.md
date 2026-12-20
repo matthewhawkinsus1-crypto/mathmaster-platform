@@ -80,3 +80,15 @@ imports).
 - **`studentFrameSlot.js`**, **`StudentFrameChrome.js`**,
   **`StudentFrameParts.jsx`**, **`studentNext.css`**: changed in 1b; each is
   still reached only through the folds above, and off none is emitted.
+- **`studentShellViews.jsx`'s second import**, `studentPathFor` from
+  `../routes/appUrl.js`: read only inside the folded return, as
+  `frame.pathFor`. Off, the build drops it (`diff -r` of two exact builds).
+  It is there so that the frame's own files import nothing from `appUrl.js`:
+  when the chrome's parts imported it, the build split `appUrl` into a file
+  of its own and named it in the entry's preload list, so with the switch on
+  every page's first load grew, sign-in's included
+  (`newStudentViewFrameModels.test.mjs` holds it). With the switch on, the
+  sign-in page is still 173 gzip bytes larger: 1a's boundary fetches
+  `clientDiagnostics.js` by `import()`, which makes the build add that
+  module's namespace object. The integrator lead kept that cost (19:04 UTC),
+  because the device record of a chrome that fails to download depends on it.
