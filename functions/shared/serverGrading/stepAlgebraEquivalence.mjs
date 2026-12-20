@@ -38,6 +38,7 @@
  */
 import { ParenthesisNode, parse } from '../algebra/safeMath.mjs';
 import { simplifyExpression } from '../algebra/algebraAstEngine.mjs';
+import { exactRationalFromNode } from '../algebra/algebraExactRational.mjs';
 import {
   relationStateContainsAbsoluteValue,
   verifyRelationCandidate,
@@ -676,6 +677,73 @@ const polynomialIdentity = (original, variable) => {
   return verdicts.every((verdict) => verdict === IDENTITY.EQUAL);
 };
 
+/*
+ * A RELATION WHOSE SIDES DIFFER BY A CONSTANT. (x + 1)^2 > x^2 + 2x is 1 > 0 for every x, and
+ * (x + 1)^2 < x^2 + 2x + 1 is 0 < 0 for none: once the squares cancel, the relation is a fixed
+ * statement, true for all real numbers or for none. The region scan cannot see that: at ±1e12
+ * both sides are about 1e24 and their rounding difference (±1e8) reads as crossings. So for one
+ * relation between two polynomials (isPolynomialIn) whose difference is identically a constant
+ * k, judged EXACTLY: the difference has degree at most D (a bound from the expression), and is
+ * evaluated in exact rationals at D + 1 small integers; equal values there mean a constant.
+ * Anything else (a non-polynomial side, a degree over the bound, a literal or a value the exact
+ * arithmetic cannot hold) returns null and the region scan judges it, as before.
+ */
+const MAX_CONSTANT_CHECK_DEGREE = 12;
+const CONSTANT_RELATIONS = new Set(['=', '<', '<=', '>', '>=']);
+
+/** An upper bound on the degree in `variable` of a node isPolynomialIn accepted, or null. */
+const degreeBound = (node, variable) => {
+  if (!node) return null;
+  if (node.isParenthesisNode) return degreeBound(node.content, variable);
+  if (node.isConstantNode) return 0;
+  if (node.isSymbolNode) return node.name === variable ? 1 : null;
+  if (!node.isOperatorNode) return null;
+  const [left, right] = node.args || [];
+  if ((node.fn === 'unaryMinus' || node.fn === 'unaryPlus') && node.args.length === 1) return degreeBound(left, variable);
+  const a = degreeBound(left, variable);
+  if (a === null) return null;
+  if (node.fn === 'divide') return a;
+  if (node.fn === 'pow') {
+    let power = right;
+    while (power?.isParenthesisNode) power = power.content;
+    return power?.isConstantNode && Number.isInteger(power.value) && power.value >= 0 ? a * power.value : null;
+  }
+  const b = degreeBound(right, variable);
+  if (b === null) return null;
+  if (node.fn === 'add' || node.fn === 'subtract') return Math.max(a, b);
+  if (node.fn === 'multiply') return a + b;
+  return null;
+};
+
+/** The exact constant left - right, as a rational {n, d}, or null (not a constant, or not provable). */
+const constantDifferenceOf = (original, variable) => {
+  const branches = original?.branches || [];
+  if (branches.length !== 1) return null;
+  const [branch] = branches;
+  if ((branch.expressions || []).length !== 2 || (branch.relations || []).length !== 1) return null;
+  if (!CONSTANT_RELATIONS.has(branch.relations[0])) return null;
+  const nodes = branch.expressions.map(parseNode);
+  if (nodes.some((node) => !node || !isPolynomialIn(node, variable))) return null;
+  const difference = parseNode(`(${branch.expressions[0]}) - (${branch.expressions[1]})`);
+  const degree = degreeBound(difference, variable);
+  if (difference === null || degree === null || degree > MAX_CONSTANT_CHECK_DEGREE) return null;
+  let constant = null;
+  for (let index = 0; index <= degree; index += 1) {
+    const point = index % 2 ? (index + 1) / 2 : -index / 2; // 0, 1, -1, 2, -2, ...
+    const value = exactRationalFromNode(substitute(difference, variable, parse(String(point))));
+    if (!value) return null;
+    if (constant && (value.n !== constant.n || value.d !== constant.d)) return null;
+    constant = value;
+  }
+  return constant ? { k: constant, relation: branch.relations[0] } : null;
+};
+
+/** "k relation 0", exactly. */
+const constantRelationHolds = ({ k, relation }) => {
+  const sign = Math.sign(k.n);
+  return { '=': sign === 0, '<': sign < 0, '<=': sign <= 0, '>': sign > 0, '>=': sign >= 0 }[relation];
+};
+
 /**
  * Does the final relation state have exactly the original relation's solution
  * set? `summary` is relationSolutionSummary(final).
@@ -738,6 +806,12 @@ export const relationMatchesOriginal = ({ original, final, summary } = {}) => {
     if (points.some((point) => solves(point) && nearest(solutions, point) === null)) return false;
     // Isolated values: the original must hold nowhere between them.
     return probesAround(mergedPoints([...points, ...values])).every((probe) => verifyRelationCandidate(original, probe, variable) !== true);
+  }
+
+  if (summary.kind === 'special' && !hasAbsolute) {
+    // Sides that differ by a constant: true for every x or for none, decided exactly.
+    const constant = constantDifferenceOf(original, variable);
+    if (constant) return summary.special === 'allReals' ? constantRelationHolds(constant) : !constantRelationHolds(constant);
   }
 
   if (summary.kind === 'special' && summary.special === 'allReals' && !hasAbsolute) {
