@@ -74,6 +74,100 @@ write, `functions/shared/studentDeletionMark.mjs`) passes the ~956 check today.
 | ~900 | `linkStudentToClassroom` | plain read in `assertMappedStudent` ~680 | race only (test 6); **no screen calls it** (`src/ClassroomSync.jsx` is imported nowhere), so a direct request is needed too |
 | ~436 | `linkGoogleAccount` | plain read ~391 | race only (test 7): a student's first Google sign-in while their deletion runs writes back a stub `{linkedEmail}`, the `studentAliases` entry and a `studentDirectory` entry that signs that Google account in as the deleted id. Live in the app (`src/auth/authService.js`). Outside this lane's fix; reported. |
 
+## Step 2: the fix (delivered as a patch, not merged)
+
+**The row.**
+
+| Patch | Base | Commit (gates ran here) | Tree (base + patch) | sha256 |
+| --- | --- | --- | --- | --- |
+| `slice-patches/ROSTER-LINK-EXISTS.patch` | `origin/main` `fb879ab893bfe871c5006405d9b5b05aeb579481` | `1181ea46495a22d7c365038360834ebaa717b191` | `bd5b97b48dd1a2f4cc9258db055fe60d322a3490` | `3d0eee8e2696a5d2db90d609f57321caad0b024e3d75aef5f2e22f7adf2f7cda` |
+
+`git apply` on `fb879ab` applies cleanly. The resulting files are byte-identical to the lane commit
+above. Seven files, +501 −122:
+- `functions/classroomFunctions.js`: read it with `git diff -w`, because most lines only move
+  into the transaction.
+- `package.json`: one script.
+- `.github/workflows/full-platform-suite.yml`: one step.
+- the suite and its `firebase.json`;
+- the ledger record and notes.
+
+**Function changed:** `linkClassroomRosterBatch`, and no other. No new server function.
+`node scripts/functions-manifest.mjs --compare origin/main` says "every function's definition is
+identical": it compares deploy definitions, and the change is in the body only. **For a teacher:**
+nothing changes, unless the student is deleted, or is being deleted, when the teacher links. In
+that case the link of that student is refused as "does not exist" (already the message for a
+missing student), or, for the student a correction moves the link away from, the student is skipped
+and listed in the result as `skippedStudentIds`. The screen does not show that list (it shows
+`replaced` as before).
+
+**What changed in the code.** The roster rows and the teacher's stored links are read in one
+transaction with the writes, so the deletion's first write (the mark) or its last (the row) is
+serialized against the link.
+- A row that is gone, or marked `permanentDeletionStartedAt`, is never written
+  (`rosterRowAcceptsEffects`, the deletion mark's own rule, already used by Live Challenge and the
+  presence archive).
+- Nor is a new stored link written for it.
+
+**Tests.**
+- **Red → green:** routes 4a, 4b and 4c are red at `fb879ab` (4a: stub `{"classroomCourseIds":[]}`;
+  4b: stub with the Google id, name and email) and green with the fix. 4d is new with the fix.
+- **Mutations, each run and seen red, then restored:**
+  - the old-owner check removed: 4c red;
+  - the target check put back to `.exists`: 4d red;
+  - the reads taken out of the transaction: 4b red.
+- **Unchanged behaviour:** a correction between two living students returns `{linked: 1, replaced: 1}`
+  and clears the old owner as before (test 8).
+- **Every existing test of the function:** the 21 `tests/platform` files that read
+  `linkClassroomRosterBatch` or `classroomFunctions` (242 tests pass), plus `callable-isolation` and
+  `callable-boundaries`.
+
+**What ran, at `1181ea4`. All passed.**
+- `npm run lint`, `npm run build`, `npm run build:firebase`, `npm run check:first-load` ("within baseline").
+- The four platform shards, two at a time: 5484, 5481, 5438 (+1 skipped, on main too) and
+  5153 (+2 skipped, on main too).
+  - Shard 2 first failed on `integrationSuiteCoverage` ("every integration suite file is run by an
+    npm script that CI runs").
+  - Fixed by the CI step in `live-challenge-finish`. That job is not one of the four pinned
+    Firestore jobs, and it already carries another suite; the CI tests pass (51 + 41).
+- Emulator suites, one at a time:
+  - `test:roster-link-deleted-student:emulator` 10;
+  - `test:student-deletion:emulator` 46;
+  - `test:student-purge:emulator` 29;
+  - `test:record-district:emulator` 13;
+  - `test:callable-isolation:emulator` 5;
+  - `test:callable-boundaries:emulator` 80;
+  - `test:two-district-rehearsal:emulator` 28;
+  - `test:classroom-push-drain:emulator` 6;
+  - `test:classroom-regrade-report:emulator` 7;
+  - `test:challenge-finish` 664.
+- `npm run ledger:switches`: 8 hunks, all **(d) a fix**, none unexplained. Why (d) is in
+  `docs/plans/switch-ledger/notes/roster-link-deleted-students.md`: the fix is behind no switch, it
+  is a behaviour change, and the document's rule is "(d) a fix: with the decision or the test".
+
+**Not run.**
+- `npm run test:rules`: no rules file changed.
+- `test:break-rehearsal:emulator`: neither the script nor `tests/integration/breakRehearsal/` is on
+  main.
+- The browser workflows: the `.github` change makes CI run every workflow on the integrator's
+  branch, and they were not run here.
+
+**Should the deletion also remove what let the id arrive?** It already does. The only stored thing
+that carries a deleted id into this function is a `classroomRosterLinks` doc, and
+`permanentlyDeleteStudent` deletes those by `studentId` (test 1). No second change for this function.
+
+**Follow-ups, not built (same shape, other functions).**
+- **`linkGoogleAccount`** (`classroomFunctions.js` ~436, live: a student's first Google sign-in).
+  - **The race:** it checks the row with a plain read (~391), then writes three set-merges in
+    turn: `studentAliases`, `studentDirectory` and `grades/{id}` (`linkedEmail`). Then it issues
+    student claims. If a deletion finishes in between, it writes back a stub row, an alias, and a
+    directory entry that signs that Google account in as the deleted id (test 10 pins it).
+  - **Fix:** the same shape as this one. Re-read `grades/{id}` in a transaction with the three
+    writes, write nothing if `!rosterRowAcceptsEffects`, and issue claims only after the commit.
+- **`linkStudentToClassroom`** (~900).
+  - **The race:** the same race (test 9). No screen calls it, because `src/ClassroomSync.jsx` is
+    imported nowhere, so reaching it needs a direct request.
+  - **Fix:** the same transactional check, or retire the callable.
+
 ## Status
 
-- Step 1 done; verdict sent to @parent. Step 2 (fix of `linkClassroomRosterBatch`) next.
+- Step 1 done (verdict sent). Step 2 done: patch, row and gates above. Nothing merged, no pull request.
