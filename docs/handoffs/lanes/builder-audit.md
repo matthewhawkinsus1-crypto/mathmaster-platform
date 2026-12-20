@@ -486,3 +486,23 @@ The lead's three attack questions, put to me by the student view lane. This is t
 **3. With the switch on, are stale routes possible? Not that I found.** The statement sits straight after the shell is made (`App.jsx:3929`), before any call of the shell. All five calls of the shell are inside the render's own returns (`App.jsx:4008, 4387, 4559, 4728, 4791`), and none of their results goes through `renderMemo` or `renderFold`, so the frame is built from that render's `routes`. `StudentFrameChrome` reads `frame.routes` in its body and calls `routes.navigateStudent` / `openStudentOriginLevel` from click handlers made in that same draw; that is the same pattern as today's `onNavigate={navigateStudent}`. The teacher preview call (`{ preview: true }`) sets `.routes` but the frame is not drawn there (`!preview`). One residual: a click handler holds the routes of the last committed render, as today's handlers do.
 
 Not done by me: the lane's 20-plus mutation and test runs, `budget:exact`, the browser jobs, and the other 1b files.
+
+---
+
+# Audit of SV-1b (student view slice 1b: the frame), the two attacks the lane asked for first
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `slice-patches/SV-1b-on-SV-1a-e281c2f33.patch` and `SV-1b-delivery.md` on `claude/lane-student-view-build`, on the two points asked: the `NOT_A_DRAWING` entry and the `App.jsx` statement. The other 1b files and runs are not audited. | `54942d81` | **TAKE** on those two points | Nothing on them. The lane's own "not to be turned on before 1c" and the timer-over-frame check (owed once the pass is on main) stand. |
+
+Reproduced by me (scratch worktree of `origin/main` `e281c2f33`, SV-1a patch then the SV-1b patch applied with `git am`, `npm ci`, then deleted):
+- The patch's sha256 is `70fae28d...2adf5d`. The tree after both patches is `1fe90d3a2d8710cd43dee280e557a122e699baff`, as stated.
+- **Off build identical:** main and main plus 1a plus 1b, built with `VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, give `dist` folders with no difference under `diff -rq` (781 files). So nothing of the `App.jsx` statement at `:3929`, the routes object or the shell's `frame` prop is in the off bundle. (My earlier audit of the statement itself, at `9e8bb31c`, stands: a new shell function each render, set before any call, none of the five calls memoized.)
+- **The `NOT_A_DRAWING` entry** (`forcedColorsStylesheet.test.mjs`, one line, for `StudentFrameParts.jsx` and the marker `className="sv-icon"`):
+  - it is keyed by file and marker, and the file has exactly one `<svg>`, `StudentFrameIcon` (`StudentFrameParts.jsx:41`): `fill="none" stroke="currentColor" aria-hidden="true" focusable="false"`. The seven icon bodies (six places, Up, and a star) are `<path>`, `<rect>`, `<circle>` children of that one tag, so nothing else is exempted;
+  - the frame's stylesheet has no colour for the icon: the only `.sv-icon` rule is its size (`studentNext.css:45`), and the forced-colours rule the lane removed is gone. In forced colours the icon therefore takes the `color` of its place, which `src/theme/forcedColors.css` sets to HighlightText on the current place (the rule excludes `svg` itself, so the icon inherits) and LinkText on the others. That is why the fix was in the icons and not in the list;
+  - I ran the four test files `forcedColorsStylesheet`, `newStudentViewFrameStyles` (holds "an icon has no colour of its own"), `newStudentViewFold` and `newStudentViewFrameRoutes`: 44 tests, 0 fail.
+
+Not repeated by me: the lane's measurements of icon contrast in forced colours (1.1 to 1.53:1 before; 13.76 to 21:1 after, `report.json`), which need Chromium with forced colours on the real harness; the pictures; the byte figures (+1,190 `studentHome`, +1,212 `teacherHome`, +174 `signIn`); `test:platform`, `test:rules`, lint, the 25 browser jobs. All are the lane's runs on Playwright 1.63; CI uses 1.55. A 1.55 run of the forced-colours check on GitHub is the real test of the contrast numbers.
+
+N1. The exemption stays correct only while the icon has no colour of its own; test 6 in `newStudentViewFrameStyles.test.mjs` holds that, and it is a style test, not a measurement. Keep an eye on this when 1c adds the account part's icons (the delivery says that part is drawn only in 1c): each new `<svg>` in the frame needs the same check, and a second `<svg>` in `StudentFrameParts.jsx` with `className="sv-icon"` would be exempted without its own test.
