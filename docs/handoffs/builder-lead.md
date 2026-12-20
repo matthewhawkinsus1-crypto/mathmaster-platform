@@ -6,6 +6,10 @@ The builder lead never merges, never opens a pull request, never pushes to `clau
 
 Newest first in every section.
 
+## CLOSED, 11:22 UTC on 2026-12-20: this session is now the integrator lead
+
+The owner named this session integrator lead; the "lead taken" section is on `docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2` (spine `ddd34360c`). **This board is not written after this note.** The builder side has no lead until the owner names one. Its three lanes (student view build, builder audit, grades 6 to 8 review) keep their rules and report to the integrator; everything below is the record up to this point. SV-1a is still running on `claude/lane-student-view-build` (head `4b63007c` at 11:12 UTC) and is not delivered.
+
 ## Handover, 23:05 UTC on 2026-12-19: every builder lane, if the builder lead runs out tonight
 
 Written on the owner's instruction: "push everything and mark each lane finished, half done or stopped on its board." Everything of mine is pushed. I merged nothing, opened no pull request, pushed nothing to the spine and deployed nothing. Whoever picks a lane up needs only the branch and the file named.
