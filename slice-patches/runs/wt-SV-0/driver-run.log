@@ -1,0 +1,116 @@
+run 1 · chromebook · timing · 4x CPU
+  chromebook home: Start Warm-Up at 2565 ms · 8 long tasks, 1573 ms
+  chromebook home-at-rest-5s: latency <16 ms · long tasks 0
+  chromebook open-assignment: latency 88 ms · ready 873 ms · long tasks 76+58+366+99 · QuestionEngine/tool renders +3
+  chromebook basic-focus: latency 40 ms · ready 43 ms · long tasks 0
+  chromebook basic-key: latency 72 ms · long tasks 0 · QuestionEngine/tool renders +2
+  chromebook basic-submit: latency 96 ms · ready 245 ms · long tasks 68+54 · QuestionEngine/tool renders +3
+  chromebook next-to-choice: latency 24 ms · ready 199 ms · long tasks 125 · QuestionEngine/tool renders +3
+  chromebook choice-pick: latency 40 ms · ready 64 ms · long tasks 0 · QuestionEngine/tool renders +2
+  chromebook choice-submit: latency 56 ms · ready 145 ms · long tasks 0 · QuestionEngine/tool renders +2
+  chromebook next-to-expression: latency 24 ms · ready 223 ms · long tasks 120 · QuestionEngine/tool renders +3
+  chromebook expression-focus: latency 16 ms · ready 27 ms · long tasks 0
+  chromebook expression-key-2: latency 40 ms · long tasks 0 · QuestionEngine/tool renders +2
+  chromebook expression-key-x: latency 40 ms · long tasks 0 · QuestionEngine/tool renders +1
+  chromebook expression-key-+: latency 24 ms · long tasks 0 · QuestionEngine/tool renders +1
+  chromebook expression-key-6: latency 24 ms · long tasks 0 · QuestionEngine/tool renders +1
+  chromebook expression-submit: latency 56 ms · ready 148 ms · long tasks 0 · QuestionEngine/tool renders +2
+  chromebook next-to-tool: latency 24 ms · ready 605 ms · long tasks 514 · QuestionEngine/tool renders +4
+  chromebook workview-open: latency 96 ms · ready 90 ms · long tasks 58
+  chromebook workview-close: latency 72 ms · ready 71 ms · long tasks 0
+  chromebook workview-reopen: latency 72 ms · ready 61 ms · long tasks 0
+  chromebook workview-close-again: latency 72 ms · ready 76 ms · long tasks 0
+  chromebook home: Start Warm-Up at 2509 ms · 6 long tasks, 1571 ms
+  chromebook home-at-rest-5s: latency <16 ms · long tasks 0
+  chromebook open-grades: latency 136 ms · ready 164 ms · long tasks 117
+  chromebook home: Start Warm-Up at 2366 ms · 6 long tasks, 1477 ms
+  chromebook home-at-rest-5s: latency <16 ms · long tasks 0
+  chromebook open-grades-teams: latency 216 ms · ready 251 ms · long tasks 182
+run 1 · phone · timing · 4x CPU
+  phone home: Start Warm-Up at 2223 ms · 6 long tasks, 1321 ms
+  phone home-at-rest-5s: latency <16 ms · long tasks 0
+  phone open-assignment: latency 120 ms · ready 868 ms · long tasks 94+69+371 · QuestionEngine/tool renders +3
+  phone basic-focus: latency 88 ms · ready 96 ms · long tasks 58
+  phone basic-key: latency 64 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone basic-submit: latency 96 ms · ready 267 ms · long tasks 66 · QuestionEngine/tool renders +3
+  phone next-to-choice: latency 32 ms · ready 221 ms · long tasks 114 · QuestionEngine/tool renders +3
+  phone choice-pick: latency 40 ms · ready 63 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone choice-submit: latency 48 ms · ready 132 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone next-to-expression: latency 24 ms · ready 190 ms · long tasks 114 · QuestionEngine/tool renders +3
+  phone expression-focus: latency 64 ms · ready 70 ms · long tasks 0
+  phone expression-key-2: latency 48 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone expression-key-x: latency 56 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone expression-key-+: latency 48 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone expression-key-6: latency 56 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone expression-submit: latency 72 ms · ready 151 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone next-to-tool: latency 24 ms · ready 590 ms · long tasks 494 · QuestionEngine/tool renders +4
+  phone home: Start Warm-Up at 2543 ms · 7 long tasks, 1500 ms
+  phone home-at-rest-5s: latency <16 ms · long tasks 0
+  phone open-grades: latency 128 ms · ready 164 ms · long tasks 100
+  phone home: Start Warm-Up at 2467 ms · 7 long tasks, 1557 ms
+  phone home-at-rest-5s: latency <16 ms · long tasks 0
+  phone open-grades-teams: latency 192 ms · ready 238 ms · long tasks 167
+run 1 · phone-360 · timing · 4x CPU
+  phone-360 home: Start Warm-Up at 2400 ms · 6 long tasks, 1367 ms
+  phone-360 home-at-rest-5s: latency <16 ms · long tasks 0
+  phone-360 open-assignment: latency 88 ms · ready 781 ms · long tasks 75+59+334 · QuestionEngine/tool renders +3
+  phone-360 basic-focus: latency 88 ms · ready 88 ms · long tasks 57
+  phone-360 basic-key: latency 64 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-360 basic-submit: latency 88 ms · ready 229 ms · long tasks 62 · QuestionEngine/tool renders +3
+  phone-360 next-to-choice: latency 32 ms · ready 194 ms · long tasks 103 · QuestionEngine/tool renders +3
+  phone-360 choice-pick: latency 40 ms · ready 75 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-360 choice-submit: latency 40 ms · ready 134 ms · long tasks 50 · QuestionEngine/tool renders +2
+  phone-360 next-to-expression: latency 24 ms · ready 171 ms · long tasks 95 · QuestionEngine/tool renders +3
+  phone-360 expression-focus: latency 80 ms · ready 88 ms · long tasks 0
+  phone-360 expression-key-2: latency 64 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-360 expression-key-x: latency 48 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone-360 expression-key-+: latency 48 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone-360 expression-key-6: latency 56 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone-360 expression-submit: latency 80 ms · ready 173 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-360 next-to-tool: latency 32 ms · ready 553 ms · long tasks 460 · QuestionEngine/tool renders +4
+  phone-360 home: Start Warm-Up at 2460 ms · 6 long tasks, 1474 ms
+  phone-360 home-at-rest-5s: latency <16 ms · long tasks 0
+  phone-360 open-grades: latency 152 ms · ready 180 ms · long tasks 119
+  phone-360 home: Start Warm-Up at 2842 ms · 6 long tasks, 1587 ms
+  phone-360 home-at-rest-5s: latency <16 ms · long tasks 0
+  phone-360 open-grades-teams: latency 216 ms · ready 264 ms · long tasks 178
+run 1 · phone-430 · timing · 4x CPU
+  phone-430 home: Start Warm-Up at 2417 ms · 6 long tasks, 1446 ms
+  phone-430 home-at-rest-5s: latency <16 ms · long tasks 0
+  phone-430 open-assignment: latency 120 ms · ready 737 ms · long tasks 100+74+345 · QuestionEngine/tool renders +3
+  phone-430 basic-focus: latency 88 ms · ready 98 ms · long tasks 56
+  phone-430 basic-key: latency 72 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-430 basic-submit: latency 88 ms · ready 227 ms · long tasks 50+53 · QuestionEngine/tool renders +3
+  phone-430 next-to-choice: latency 24 ms · ready 175 ms · long tasks 87 · QuestionEngine/tool renders +3
+  phone-430 choice-pick: latency 48 ms · ready 80 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-430 choice-submit: latency 40 ms · ready 138 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-430 next-to-expression: latency 40 ms · ready 254 ms · long tasks 139 · QuestionEngine/tool renders +3
+  phone-430 expression-focus: latency 80 ms · ready 84 ms · long tasks 0
+  phone-430 expression-key-2: latency 48 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-430 expression-key-x: latency 56 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone-430 expression-key-+: latency 40 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone-430 expression-key-6: latency 48 ms · long tasks 0 · QuestionEngine/tool renders +1
+  phone-430 expression-submit: latency 80 ms · ready 182 ms · long tasks 0 · QuestionEngine/tool renders +2
+  phone-430 next-to-tool: latency 32 ms · ready 530 ms · long tasks 442 · QuestionEngine/tool renders +4
+  phone-430 home: Start Warm-Up at 2328 ms · 8 long tasks, 1380 ms
+  phone-430 home-at-rest-5s: latency <16 ms · long tasks 0
+  phone-430 open-grades: latency 152 ms · ready 200 ms · long tasks 121
+  phone-430 home: Start Warm-Up at 2511 ms · 6 long tasks, 1518 ms
+  phone-430 home-at-rest-5s: latency <16 ms · long tasks 0
+  phone-430 open-grades-teams: latency 168 ms · ready 216 ms · long tasks 142
+
+medians (timing: latency, ready, long-task ms; counts: QuestionEngine/tool renders, component renders)
+  chromebook open-grades               136    164    117    -     -
+  chromebook open-grades-teams         216    251    182    -     -
+  phone      open-grades               128    164    100    -     -
+  phone      open-grades-teams         192    238    167    -     -
+  phone-360  open-grades               152    180    119    -     -
+  phone-360  open-grades-teams         216    264    178    -     -
+  phone-430  open-grades               152    200    121    -     -
+  phone-430  open-grades-teams         168    216    142    -     -
+
+4 finding(s):
+- chromebook timing run 1: the flow stopped: page.waitForFunction: Timeout 30000ms exceeded.
+- phone timing run 1: the flow stopped: page.waitForFunction: Timeout 30000ms exceeded.
+- phone-360 timing run 1: the flow stopped: page.waitForFunction: Timeout 30000ms exceeded.
+- phone-430 timing run 1: the flow stopped: page.waitForFunction: Timeout 30000ms exceeded.
