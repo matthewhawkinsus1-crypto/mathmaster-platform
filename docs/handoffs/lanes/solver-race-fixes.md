@@ -35,7 +35,10 @@
   - launch emulator 10/10;
   - challenge-finish 664/665 on the first run, the one failure being `studentAnswerHistoryReduction`, the known chance failure on main that #853 fixes; 665/665 on its one re-run.
 
-  It still needs the owner's yes through the integrator before the lead pushes it to #857.
+  It still needs the owner's yes through the integrator.
+  - **Change of plan** (the integrator's lead page, 20:00 UTC, relayed by the lanes lead at 20:51): DEPTH is NOT pushed to #857, which keeps its head. DEPTH goes as its own pull request on main AFTER #857 is merged: the integrator rebuilds it then and asks the owner by number.
+  - The patch does not change now. When #857 merges, the lead will ask this lane to confirm the patch applies unchanged on the new main and to give the tree. It should: its base is #857's head.
+  - SOLVER-RACE-AV-LABEL stays stacked on DEPTH.
 - **SOLVER-RACE-AV-LABEL: built, gates running** (the lanes lead's go of 20:01 UTC, on DEPTH's head `4e20a6f3`; patch, not opened). Patch `slice-patches/SOLVER-RACE-AV-LABEL.patch`, 4 commits:
   - `b3047f29`, code and tests;
   - `2b040307`, ledger and notes;
