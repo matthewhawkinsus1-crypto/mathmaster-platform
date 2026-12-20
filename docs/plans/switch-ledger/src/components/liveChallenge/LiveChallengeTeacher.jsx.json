@@ -1,5 +1,5 @@
 [
-{"key":"4f7fe730bab8e37b","at":"+1286","box":"d","what":"launch screen: under the focus picker, for Mixed only, the line naming the Algebra II rounds the race deals, from solverRaceFamilyPlan (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
-{"key":"5c3e38bddd5e0761","at":"+23","box":"d","what":"launch screen: imports the mixed hint (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
-{"key":"aa3ab7a996c7bb55","at":"+1282,2","box":"d","what":"launch screen: the two absolute-value focus options read \"· Algebra II\"; nothing hidden or disabled (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
+{"key":"1e1e36575700780d","at":"+23","box":"d","what":"launch screen: imports the line under the focus picker (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
+{"key":"3203a423905d4188","at":"+1282,4","box":"d","what":"launch screen: the two absolute-value focus options under an \"Algebra II\" heading; their text, and every other option, unchanged; nothing hidden or disabled (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
+{"key":"c7fb42e0f1d61312","at":"+1288","box":"d","what":"launch screen: the line under the focus picker: a chosen absolute-value focus's course and TEKS, or Mixed's Algebra II rounds from solverRaceFamilyPlan (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
 ]

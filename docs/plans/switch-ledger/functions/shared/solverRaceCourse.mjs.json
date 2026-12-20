@@ -1,3 +1,3 @@
 [
-{"key":"53be72ca819acbd9","at":"+1,82 (added)","box":"d","what":"solverRaceCourse.mjs (new): each family's TEKS code; course and label from texasStandards.mjs; the mixed hint; the projector suffix (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
+{"key":"a4c42f106ff3670d","at":"+1,110 (added)","box":"d","what":"solverRaceCourse.mjs (new): each family's TEKS code; course and name from texasStandards.mjs; the picker line, the mixed hint, the projector suffix and the card label; imports nothing of the first load's it did not already share (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
 ]
