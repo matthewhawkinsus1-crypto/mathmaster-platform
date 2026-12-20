@@ -1,0 +1,355 @@
+From 37185f5f504f0c0b16b76bd64e6e9c3c6448b27c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:52:58 +0000
+Subject: [PATCH 6/6] R4: a student's lists that fail to load say so, in the
+ owner's words (row 8)
+
+With QUERIES_ASK_BY_DISTRICT on, a list whose query fails (a missing or
+still-building index) no longer leaves the student a silently frozen list or
+Firestore's own text. The live assignment listener keeps the list it had and
+shows the owner's sentence, cleared by the next snapshot; My Math Path shows
+the same sentence through studentErrorSentence. The sentence, verbatim (the
+owner, 2026-12-19): "We couldn't load your work. Check your connection and
+try again. If it keeps happening, tell your teacher." Off: as today.
+
+scripts/app-hook-ledger.mjs reports the listener effect's code as changed
+(it now calls the setter); App's effects are 132 before and after, none moved.
+---
+ src/App.jsx                                   |  10 +-
+ src/app/shell/useAssignmentListeners.js       |  15 +-
+ src/app/student/studentShellViews.jsx         |  10 +-
+ src/components/student/MyMathPathApp.jsx      |   8 +-
+ src/platform/student/studentErrorWords.js     |  12 ++
+ tests/platform/studentWorkLoadFailed.test.mjs | 165 ++++++++++++++++++
+ 6 files changed, 214 insertions(+), 6 deletions(-)
+ create mode 100644 tests/platform/studentWorkLoadFailed.test.mjs
+
+diff --git a/src/App.jsx b/src/App.jsx
+index 310d092c..b28c281e 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -697,6 +697,11 @@ function App() {
+     studentReportingErrorRef.current = reason;
+     setStudentReportingError(reason);
+   };
++  // The student's live class list stopped with an error (row 8 of the district
++  // queries plan): the owner's sentence, drawn by the student shell, until the
++  // list answers again (useAssignmentListeners.js). Only with the role-wide
++  // lists' switch on; off it stays null.
++  const [studentAssignmentsLoadProblem, setStudentAssignmentsLoadProblem] = useState(null);
+   // Bumped when a server-held draft that this device did not have is restored.
+   // It is part of the QuestionEngine key, so the workspace remounts and the
+   // tools read the recovered work — without the first render having waited.
+@@ -1691,12 +1696,13 @@ function App() {
+     teacherSharedAssignmentsRef.current = [];
+     lastPublishedRef.current = null;
+     setAssignments([]);
++    if (globalThis.__QUERIES_ASK_BY_DISTRICT__) setStudentAssignmentsLoadProblem(null);
+   };
+ 
+   useAssignmentListeners({
+     user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
+     studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
+-    teacherSharedAssignmentsRef, publishTeacherAssignments,
++    teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,
+   });
+ 
+   // Pacing and overrides are advisory: a failure here must not stop a teacher
+@@ -3921,7 +3927,7 @@ function App() {
+     setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
+     respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
+     studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
+-    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
++    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow, studentAssignmentsLoadProblem,
+   );
+   const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
+     user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
+diff --git a/src/app/shell/useAssignmentListeners.js b/src/app/shell/useAssignmentListeners.js
+index d67898d6..72ca37a4 100644
+--- a/src/app/shell/useAssignmentListeners.js
++++ b/src/app/shell/useAssignmentListeners.js
+@@ -16,11 +16,12 @@ import {
+   fetchAssignmentsById, individuallyAssignedTestCycleIds, markIndividuallyAssigned, mergeStudentAssignments,
+   priorWorkAssignmentIds, priorWorkFromClassLeft, subscribeStudentClassAssignments, workedAssignmentKey,
+ } from '../../platform/assignments/studentAssignmentScope.js';
++import { STUDENT_WORK_LOAD_FAILED } from '../../platform/student/studentErrorWords.js';
+ 
+ export function useAssignmentListeners({
+   user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
+   studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
+-  teacherSharedAssignmentsRef, publishTeacherAssignments,
++  teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,
+ }) {
+   // A changed control, a newly read scope, or a profile revision re-projects
+   // the lessons already held: no listener is re-opened for it.
+@@ -57,8 +58,18 @@ export function useAssignmentListeners({
+           publishStudentAssignments();
+           // A teacher DOL unlock is an assignment update; see below.
+           setNow(Date.now());
++          // The list is live again (a new listener's first answer), so the
++          // "couldn't load" notice below goes away.
++          if (globalThis.__QUERIES_ASK_BY_DISTRICT__ && setStudentAssignmentsLoadProblem) setStudentAssignmentsLoadProblem(null);
++        },
++        onError: (error) => {
++          console.error('Assignment live update failed:', error);
++          // With the lists asking by district (row 8), this query fails while
++          // its index is missing or still building, and Firestore stops the
++          // listener: the list would stay as it was, with nothing said. The
++          // student shell shows the owner's sentence instead (row 8 fails safe).
++          if (globalThis.__QUERIES_ASK_BY_DISTRICT__ && setStudentAssignmentsLoadProblem) setStudentAssignmentsLoadProblem(STUDENT_WORK_LOAD_FAILED);
+         },
+-        onError: (error) => console.error('Assignment live update failed:', error),
+       });
+     }
+ 
+diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
+index 36350ad1..544b4316 100644
+--- a/src/app/student/studentShellViews.jsx
++++ b/src/app/student/studentShellViews.jsx
+@@ -34,7 +34,7 @@ export function createStudentShellViews(
+   setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
+   respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
+   studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
+-  openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
++  openStudentAssignmentResult, startAssignment, studentLateOrMissingNow, studentAssignmentsLoadProblem,
+ ) {
+   const renderStudentPackUpNotice = () => {
+     if (user?.role !== 'student' || !user.classPeriod) return null;
+@@ -354,6 +354,14 @@ export function createStudentShellViews(
+       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.ACCEPTED && (
+         <section role="status" style={{ margin: '10px auto', maxWidth: 760, padding: '10px 14px', borderRadius: 10, background: '#681da8', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><strong>Presenting to class</strong><button type="button" onClick={stopStudentSpotlight} style={{ padding: '7px 11px', border: '1px solid var(--mm-border-soft)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Stop Presenting</button></section>
+       )}
++      {/* The live class list could not be read (row 8 of the district queries
++          plan): the owner's sentence, on every student screen, until the
++          list answers again. Never drawn with the role-wide lists' switch off. */}
++      {globalThis.__QUERIES_ASK_BY_DISTRICT__ && !preview && studentAssignmentsLoadProblem && (
++        <p role="alert" data-student-assignments-load-problem style={{ margin: '8px auto', maxWidth: 760, padding: '8px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', border: '1px solid #f9ab00', color: 'var(--mm-warning-text)', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' }}>
++          {studentAssignmentsLoadProblem}
++        </p>
++      )}
+       {!preview && studentSpotlightMessage && <div role="status" style={{ margin: '8px auto', maxWidth: 760, padding: '8px 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{studentSpotlightMessage}</div>}
+       {/* How much is late or missing, for the navigation of whichever
+           screen is inside: it marks Assignments (StudentGlobalNav.jsx). */}
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4..7ad53f42 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -8,6 +8,7 @@ import WeeklyPathGoalPanel from './WeeklyPathGoalPanel.jsx';
+ import MyMathPathProgress from './MyMathPathProgress.jsx';
+ import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
+ import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
++import { STUDENT_WORK_LOAD_FAILED, studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
+ import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
+ import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+@@ -961,7 +962,12 @@ export const MyMathPathApp = (props) => {
+       readOnly ? null : fetchMyMathPathSkillProgress(),
+     ]);
+     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
+-    else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
++    // With the lists asking by district (row 8 of the district queries plan),
++    // the student's class query fails while its index is missing or still
++    // building, and Firestore's message names the index. The student is shown
++    // a sentence written for them instead, the owner's when the error brings
++    // none (as SessionGate does). The technical text stays in the error.
++    else setError((globalThis.__QUERIES_ASK_BY_DISTRICT__ && studentErrorSentence(masteryResult.reason, STUDENT_WORK_LOAD_FAILED)) || masteryResult.reason?.message || 'Mastery data is unavailable.');
+     if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
+     else setHistoryError(historyResult.reason?.message || 'Practice history is temporarily unavailable.');
+     if (passProgressResult.status === 'fulfilled') {
+diff --git a/src/platform/student/studentErrorWords.js b/src/platform/student/studentErrorWords.js
+index 22e600c5..aa4eb2f3 100644
+--- a/src/platform/student/studentErrorWords.js
++++ b/src/platform/student/studentErrorWords.js
+@@ -13,6 +13,18 @@ export const STUDENT_ERROR_TEXT = Object.freeze({
+   generic: 'Something went wrong on our side. Try again, or tell your teacher if it keeps happening.',
+ });
+ 
++/*
++ * WHEN A STUDENT'S LIST OF WORK COULD NOT BE READ (the district queries plan,
++ * row 8: docs/plans/2026-12-13-district-queries-plan.md, "Row 8 must fail
++ * safe"). With the role-wide lists' switch on, the student's class list asks
++ * by district, and that query fails while its index is missing or still
++ * building. The student is then told this, never an empty list that reads as
++ * "no assignments" and never the machine's text. The owner's words, verbatim
++ * (2026-12-19). Used by the live assignment list (useAssignmentListeners.js,
++ * drawn by the student shell) and by My Math Path (MyMathPathApp.jsx).
++ */
++export const STUDENT_WORK_LOAD_FAILED = "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher.";
++
+ // Codes that mean "the request did not get an answer": trying again can help.
+ const UNREACHABLE = new Set([
+   'internal', 'unavailable', 'deadline-exceeded', 'unknown', 'aborted', 'cancelled',
+diff --git a/tests/platform/studentWorkLoadFailed.test.mjs b/tests/platform/studentWorkLoadFailed.test.mjs
+new file mode 100644
+index 00000000..5d06f04d
+--- /dev/null
++++ b/tests/platform/studentWorkLoadFailed.test.mjs
+@@ -0,0 +1,165 @@
++/*
++ * ROW 8 FAILS SAFE: A STUDENT'S LIST OF WORK THAT COULD NOT BE READ.
++ *
++ * docs/plans/2026-12-13-district-queries-plan.md, "Row 8 must fail safe".
++ * With the role-wide lists' switch on (QUERIES_ASK_BY_DISTRICT), a student's
++ * class list asks by district, and that query fails (failed-precondition)
++ * while its composite index is missing or still building. The lead's
++ * requirement: the student never sees an empty list that reads as "no
++ * assignments", and never the machine's text. They see the owner's sentence
++ * (STUDENT_WORK_LOAD_FAILED, studentErrorWords.js).
++ *
++ * Two places:
++ *   - the live list (useAssignmentListeners.js): the listener's error used to
++ *     only log, leaving the list silently frozen. On, the student shell now
++ *     says the owner's sentence until the list answers again;
++ *   - My Math Path (MyMathPathApp.jsx): it showed Firestore's own message,
++ *     which names the index. On, it goes through studentErrorSentence with the
++ *     owner's sentence as the fallback, as SessionGate does.
++ * Off, both are exactly as before: the error only logs, and My Math Path's
++ * message is as it was.
++ *
++ * Node cannot import the hook (it imports src/firebase without an extension)
++ * or a .jsx screen, so the code that does the work is read from the source
++ * and run here with the real studentAssignmentScope.js and studentErrorWords.js
++ * (SOURCE_CONTRACT_PLAYBOOK: bound to the region that does the work).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { initializeApp, deleteApp } from 'firebase/app';
++import { getFirestore } from 'firebase/firestore';
++
++import { STUDENT_WORK_LOAD_FAILED, studentErrorSentence } from '../../src/platform/student/studentErrorWords.js';
++import {
++  mergeStudentAssignments, priorWorkFromClassLeft, subscribeStudentClassAssignments,
++} from '../../src/platform/assignments/studentAssignmentScope.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import { appFactorySource, appHookSource } from './helpers/appScreens.mjs';
++
++const read = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++const OWNER_SENTENCE = "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher.";
++
++// What Firestore's SDK hands a listener or a read when the index is missing:
++// a FirebaseError whose message names the index and links the console.
++const missingIndex = () => Object.assign(new Error(
++  'The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/demo/firestore/indexes?create_composite=abc',
++), { name: 'FirebaseError', code: 'failed-precondition' });
++
++const withSwitch = (on, run) => {
++  const before = globalThis.__QUERIES_ASK_BY_DISTRICT__;
++  if (on) globalThis.__QUERIES_ASK_BY_DISTRICT__ = true; else delete globalThis.__QUERIES_ASK_BY_DISTRICT__;
++  try { return run(); } finally {
++    if (before === undefined) delete globalThis.__QUERIES_ASK_BY_DISTRICT__; else globalThis.__QUERIES_ASK_BY_DISTRICT__ = before;
++  }
++};
++
++test('the owner\'s sentence is exactly the owner\'s text, in one constant, and passes as a student sentence', () => {
++  assert.equal(STUDENT_WORK_LOAD_FAILED, OWNER_SENTENCE);
++  // It passes studentSafeSentence, so studentErrorSentence uses it as given.
++  assert.equal(studentErrorSentence(missingIndex(), STUDENT_WORK_LOAD_FAILED), OWNER_SENTENCE);
++  // Written once: the two screens import it, neither spells it out.
++  for (const path of ['src/app/shell/useAssignmentListeners.js', 'src/components/student/MyMathPathApp.jsx', 'src/app/student/studentShellViews.jsx', 'src/App.jsx']) {
++    assert.ok(!readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').includes("We couldn't load your work"), `${path} does not repeat the words`);
++  }
++});
++
++/*
++ * The student branch of the live listener, as the hook has it, run with the
++ * real subscribeStudentClassAssignments and a listener we control.
++ */
++const studentListener = () => {
++  const hook = read('src/app/shell/useAssignmentListeners.js');
++  const call = region(hook, 'return subscribeStudentClassAssignments({', '\n      });', 'the student\'s class listener').replace(/^return /, '');
++  // eslint-disable-next-line no-new-func
++  return new Function(
++    'subscribeStudentClassAssignments', 'db', 'user', 'studentClassAssignmentsRef', 'studentPriorWorkAssignmentsRef',
++    'studentWorkedIds', 'priorWorkFromClassLeft', 'mergeStudentAssignments', 'publishStudentAssignments', 'setNow',
++    'setStudentAssignmentsLoadProblem', 'STUDENT_WORK_LOAD_FAILED', 'console',
++    `return ${call}\n      });`,
++  );
++};
++
++const runListener = (t, { on }) => {
++  const app = initializeApp({ projectId: 'demo-row8-fails-safe' }, `row8-${on}-${Math.random()}`);
++  t.after(() => deleteApp(app));
++  const db = getFirestore(app);
++  db.callerDistrictWhere = () => [];
++  const handlers = {};
++  const listen = (queryRef, onNext, onFailed) => { handlers.next = onNext; handlers.error = onFailed; return () => {}; };
++  const signInList = [{ id: 'a1', title: 'Read at sign-in' }];
++  const state = {
++    classRef: { current: signInList }, priorRef: { current: [] }, published: 0, problem: undefined, setCalls: 0, logged: [],
++  };
++  withSwitch(on, () => studentListener()(
++    (options) => subscribeStudentClassAssignments({ ...options, listen }),
++    db, { id: 'student-1', classId: 'class-a' }, state.classRef, state.priorRef, [],
++    priorWorkFromClassLeft, mergeStudentAssignments, () => { state.published += 1; }, () => {},
++    (value) => { state.problem = value; state.setCalls += 1; }, STUDENT_WORK_LOAD_FAILED,
++    { error: (...args) => state.logged.push(args) },
++  ));
++  return { state, handlers, signInList };
++};
++
++test('switch on: a failing class query keeps the list it had, never an empty one, and puts the owner\'s sentence on screen', (t) => {
++  const { state, handlers, signInList } = runListener(t, { on: true });
++  withSwitch(true, () => handlers.error(missingIndex()));
++  assert.equal(state.classRef.current, signInList, 'the list is not replaced, so it can never read as "no assignments"');
++  assert.equal(state.published, 0, 'nothing new is published from the failure');
++  assert.equal(state.problem, OWNER_SENTENCE, 'the student is told, in the owner\'s words');
++  assert.equal(state.logged.length, 1, 'the technical error is still logged, for support');
++  assert.equal(state.logged[0][0], 'Assignment live update failed:');
++  assert.equal(state.logged[0][1].code, 'failed-precondition');
++  // A later answer: the list is live again and the notice goes.
++  withSwitch(true, () => handlers.next({ docs: [] }));
++  assert.equal(state.problem, null, 'a later snapshot clears the notice');
++});
++
++test('switch off: the error only logs, exactly as before', (t) => {
++  const { state, handlers, signInList } = runListener(t, { on: false });
++  withSwitch(false, () => handlers.error(missingIndex()));
++  assert.equal(state.classRef.current, signInList);
++  assert.equal(state.setCalls, 0, 'nothing is put on screen');
++  assert.equal(state.logged.length, 1);
++  withSwitch(false, () => handlers.next({ docs: [] }));
++  assert.equal(state.setCalls, 0, 'a snapshot does not touch the notice either');
++});
++
++test('the shell draws the notice on every student screen, as an alert, never in a teacher\'s preview, and only with the switch on', () => {
++  const shell = executableSource(appFactorySource('createStudentShellViews'));
++  const identity = region(shell, 'const renderStudentIdentityShell = ', 'const renderStudentScreen = ', 'the identity shell');
++  assert.match(identity, /\{globalThis\.__QUERIES_ASK_BY_DISTRICT__ && !preview && studentAssignmentsLoadProblem && \(\s*<p role="alert"[^>]*>\s*\{studentAssignmentsLoadProblem\}\s*<\/p>\s*\)\}/);
++  // App holds the words, hands the setter to the listener and the words to the shell, and clears them with the account.
++  const app = read('src/App.jsx');
++  assert.match(app, /const \[studentAssignmentsLoadProblem, setStudentAssignmentsLoadProblem\] = useState\(null\);/);
++  assert.match(region(app, 'useAssignmentListeners({', '});', 'App\'s call of the listeners'), /\bsetStudentAssignmentsLoadProblem,/);
++  assert.match(region(app, '] = createStudentShellViews(', ');', 'App\'s call of the shell views'), /\bstudentAssignmentsLoadProblem,\s*$/);
++  assert.match(region(app, 'const clearSignedInAssignments = () => {', '\n  };', 'what goes with the account'), /if \(globalThis\.__QUERIES_ASK_BY_DISTRICT__\) setStudentAssignmentsLoadProblem\(null\);/);
++  assert.match(executableSource(appHookSource('useAssignmentListeners')), /teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,\n\}\) \{/);
++});
++
++/* My Math Path's message for a mastery read that failed, as the screen has it. */
++const masteryMessage = () => {
++  const screen = read('src/components/student/MyMathPathApp.jsx');
++  const line = region(screen, "if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);", "\n    if (historyResult.status", 'the mastery result');
++  const [, expression] = /else setError\(([\s\S]*)\);\s*$/.exec(line) || [];
++  assert.ok(expression, 'the mastery failure sets the error');
++  // eslint-disable-next-line no-new-func
++  return new Function('masteryResult', 'studentErrorSentence', 'STUDENT_WORK_LOAD_FAILED', `return (${expression});`);
++};
++
++test('My Math Path, switch on: never Firestore\'s failed-precondition text; the owner\'s sentence', () => {
++  const message = masteryMessage();
++  const shown = withSwitch(true, () => message({ status: 'rejected', reason: missingIndex() }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED));
++  assert.equal(shown, OWNER_SENTENCE);
++  assert.doesNotMatch(shown, /index|firebase|console|https?:/i);
++  // Nothing in the error at all: still the owner's sentence, not the old developer line.
++  assert.equal(withSwitch(true, () => message({ status: 'rejected', reason: undefined }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED)), OWNER_SENTENCE);
++});
++
++test('My Math Path, switch off: the message is as it was', () => {
++  const message = masteryMessage();
++  const error = missingIndex();
++  assert.equal(withSwitch(false, () => message({ status: 'rejected', reason: error }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED)), error.message);
++  assert.equal(withSwitch(false, () => message({ status: 'rejected', reason: undefined }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED)), 'Mastery data is unavailable.');
++});
+-- 
+2.43.0
+

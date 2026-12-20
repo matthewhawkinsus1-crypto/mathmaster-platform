@@ -1,0 +1,7 @@
+c018c38cd65ac0dcca7491f22c359db6473451d167eda745214e350546ef4f61  local-test-base/0001-R1-turn-on-stamping-of-new-records-and-the-district-.patch
+7abaaf80d08ce87ad1ba5fd7e372e4675df7ccb9cf9fbe3f22c1cffed84bbff7  local-test-base/0002-R2-give-each-sign-in-its-district-and-decide-each-re.patch
+a4ce3963c774bf9f5ebbd785770576c911928ba9ca201ef3595e0fc8c517eb9c  local-test-base/0003-R2-audit-four-s-tests-stand-ins-that-meant-R2-off-no.patch
+a762f512e9d4912183f83f8a829dcde0b1c7e6ac5d25821351bac0030f902393  local-test-base/0004-R3-the-browser-carries-its-district.patch
+65872822beb269eaae34b9211f5497a39c7194b3bcece78dcd11b2292746824c  local-test-base/0005-R4-the-role-wide-lists-ask-by-district.patch
+5567d59d3884c03f5bcbd3343940944b7f6260ee222ee667b3c33b9c5a31a5e6  local-test-base/0006-R4-a-student-s-lists-that-fail-to-load-say-so-in-the.patch
+4b701a8d7d8e7c64cfa534dd09f5634794abaad3c75b08b8a9d2caba25622e03  r5-wip/r5-on-local-test-base.patch

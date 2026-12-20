@@ -1,0 +1,121 @@
+From 13a3f3587b69a28ea28922a44c232252d29c7148 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 06:52:37 +0000
+Subject: [PATCH 4/6] R3: the browser carries its district
+
+Release R3, as the January order (step 2) and the critical-path page
+define it: BROWSER_CARRIES_DISTRICT in
+src/platform/district/browserCarriesDistrict.js is on. Cut on the lead's
+order "Cut R2, R3 and R4" (2026-12-19), stacked on R2. Cutting is not a yes
+to merge or release; its release is on the owner's yes.
+
+What it changes: the production build defines the constant
+globalThis.__BROWSER_CARRIES_DISTRICT__ as true, so each of the browser's
+22 creates and whole saves (17 collections) adds district from the
+signed-in person's own token, and only when the token carries one. The
+rules in force today accept these records with or without it
+(tests/rules/browserCarriesDistrictRules.test.mjs). The undo is a release
+with it off.
+
+Off is still proven: in node nothing defines the constant, so every site
+reads off; "off, each site writes exactly today's record" still runs both
+ways. The first load (npm run budget:exact, on against off): sign-in
+unchanged, student 690.5 -> 691.1 KB gzip, teacher 802.7 -> 803.3 KB, both
+within the baseline.
+---
+ .../2026-12-11-what-changes-with-every-switch-off.md |  2 +-
+ src/firebase.js                                      |  2 +-
+ src/platform/district/browserCarriesDistrict.js      |  4 ++--
+ tests/platform/browserCarriesDistrict.test.mjs       |  4 ++--
+ vite.config.js                                       | 12 ++++++------
+ 5 files changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index a8a4d4bd..9fa90553 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -154,7 +154,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+-| `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
++| `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+diff --git a/src/firebase.js b/src/firebase.js
+index 2262778a..579ba40e 100644
+--- a/src/firebase.js
++++ b/src/firebase.js
+@@ -24,7 +24,7 @@ export { app, auth, functions };
+ // vite.config.js): the helper rides on `db`, which every one of the 22 writes
+ // already holds, so no store imports anything new; and the signed-in user's
+ // `district` claim is read from their own token as it changes (sign-in,
+-// refresh, sign-out). Off, as shipped, the build drops all of it. The role-wide
++// refresh, sign-out). It is on as shipped since R3; off, the build drops all of it. The role-wide
+ // lists ask by the same claim (QUERIES_ASK_BY_DISTRICT, the same module), so
+ // either switch wires the helpers.
+ if (globalThis.__BROWSER_CARRIES_DISTRICT__ || globalThis.__QUERIES_ASK_BY_DISTRICT__) carryCallerDistrict(db, auth, onIdTokenChanged, where);
+diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
+index 145afddf..285ff572 100644
+--- a/src/platform/district/browserCarriesDistrict.js
++++ b/src/platform/district/browserCarriesDistrict.js
+@@ -5,7 +5,7 @@
+  * district, a create or whole save without it is refused, and no trigger can
+  * help, because the record is never written).
+  *
+- * BROWSER_CARRIES_DISTRICT is THE switch, OFF as shipped. The build turns it
++ * BROWSER_CARRIES_DISTRICT is THE switch, ON as shipped since R3. The build turns it
+  * into the constant globalThis.__BROWSER_CARRIES_DISTRICT__ (vite.config.js),
+  * and each of the 22 writes in src/ asks that constant:
+  *
+@@ -40,7 +40,7 @@
+  * writes asks the switch.
+  */
+ 
+-export const BROWSER_CARRIES_DISTRICT = false;
++export const BROWSER_CARRIES_DISTRICT = true;
+ 
+ /*
+  * THE ROLE-WIDE LISTS ASK BY DISTRICT (docs/plans/2026-12-13-district-queries-plan.md,
+diff --git a/tests/platform/browserCarriesDistrict.test.mjs b/tests/platform/browserCarriesDistrict.test.mjs
+index e619568f..09001444 100644
+--- a/tests/platform/browserCarriesDistrict.test.mjs
++++ b/tests/platform/browserCarriesDistrict.test.mjs
+@@ -122,8 +122,8 @@ const settle = () => new Promise((resolve) => { setImmediate(resolve); });
+ const heldWrite = (db, on, record) => (on ? db.withCallerDistrict(record) : record);
+ const writtenWrite = (db, on, fields) => ({ ...fields, ...(on ? db.callerDistrictField() : null) });
+ 
+-test('the switch is off as shipped, the build defines its constant from it, and in node it reads off', () => {
+-  assert.equal(BROWSER_CARRIES_DISTRICT, false);
++test('the switch is on as shipped (R3), the build defines its constant from it, and in node it reads off', () => {
++  assert.equal(BROWSER_CARRIES_DISTRICT, true, 'R3: the browser carries its district (cut on the lead\'s order, 2026-12-19)');
+   assert.match(raw('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
+   assert.match(raw('vite.config.js'), /define: \{\s*'globalThis\.__BROWSER_CARRIES_DISTRICT__': JSON\.stringify\(BROWSER_CARRIES_DISTRICT\),\s*'globalThis\.__QUERIES_ASK_BY_DISTRICT__'/);
+   assert.equal(globalThis.__BROWSER_CARRIES_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
+diff --git a/vite.config.js b/vite.config.js
+index 2117bd5f..e6713060 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -39,12 +39,12 @@ export default defineConfig(() => {
+   return {
+     plugins: [react(), preload.plugin],
+     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
+-    // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
+-    // every one of the 22 writes builds to exactly today's code: not one
+-    // first-load byte. In node, where nothing defines it, it reads undefined:
+-    // off as well. The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT, the
+-    // same module) folds the same way: off, the seven list queries build to
+-    // exactly today's.
++    // folds (src/platform/district/browserCarriesDistrict.js). On as shipped
++    // since R3; off, every one of the 22 writes builds to exactly the code
++    // before it: not one first-load byte. In node, where nothing defines it,
++    // it reads undefined: off as well. The role-wide lists' switch
++    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way: off, the
++    // seven list queries build to exactly today's.
+     define: {
+       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+-- 
+2.43.0
+
