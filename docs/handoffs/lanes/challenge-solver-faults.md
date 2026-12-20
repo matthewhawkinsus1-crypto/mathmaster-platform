@@ -1,3 +1,5 @@
+STATE: half done — B and B2a fourth cut pushed and green; waiting on audit four verdict (its shapes d and e, far /Filter and short /F key, need a test each); B2b and the re-cut onto current main not started.
+
 # Lane challenge-solver-faults: status
 
 Branch `claude/lane-challenge-solver-faults`. Nothing here is a pull request, a merge or a deploy. The work is one stacked chain of six commits on main `33782fbd13e634fb070afce3ce4dc6ddcfe4c880`, each applying on the one before; a patch per commit is in `slice-patches/` (`git am` them in order). The lane branch carries the patch files and this page; the chain's commits are the ones named below. One shared ledger note, `docs/plans/switch-ledger/notes/challenge-solver-faults.md`, has a section per commit.
@@ -282,3 +284,10 @@ Why: audit four said the sturdier fix to hostile PDFs is containment, not only a
 | `AI-AUTHORING-B2A.patch` | 99edf4c2 (on B) | d67209dd86478e767a72b975e31798748a1e9b89 | c2567ebc88ca3bfca70d35ee8526a81a1efd6c56ebbd54a401f12194c04cd100 |
 
 Chain A, A2, B, B2a applies with `git am --3way` on main 51c80e807 and gives that last tree. Gate: whole `test:platform` A+A2+B 21,565 / 21,562 pass / 0 fail / 3 skipped; A+A2+B+B2a 21,576 / 21,573 / 0 / 3; all 22 CI-job steps pass on both heads; `ledger:switches` exit 0 on both; isolation, boundaries and lesson-import emulator suites exit 0 on the full chain. Not run: browser drivers (nothing in first load changed from the third cut). Main is still ahead of the base; re-cut waits for the owner's word on a pull request. B2b still not built, awaiting a decision.
+
+## Status for a stranger (written 2026-12-20)
+
+- Head: the lane branch head at the time of this push. Patches in `slice-patches/` (A, A2, B, B2a, C) with base, commit, tree and sha256 in the tables above; newest for B and B2a are in the "fourth cut" section.
+- Audit four's last message (shapes d: `/Filter` more than 64 KB before "stream"; e: stream filter under the short key `/F`; likely f: encrypted file with empty password) was written against the third cut. The fourth cut answers it by containment (child process, memory ceiling), which does not depend on the guard seeing the filter. Still owed by me: one test per shape d and e with audit four's `atk.cjs farfilter|shortkey 700`; still owed by audit four: a verdict on the fourth cut.
+- Not started: B2b (server-built requests; awaiting decision), re-cut onto main `7001f5fb` (only when the owner wants a pull request).
+- To resume: `git checkout claude/lane-challenge-solver-faults`, read this file, apply `git am --3way` of A, A2, B, B2a onto the base in the tables, then `npm run lint`, `npm run ledger:switches` (read the exit code), `npm run test:platform`, `npm run build`, plus the emulator scripts named in each section.
