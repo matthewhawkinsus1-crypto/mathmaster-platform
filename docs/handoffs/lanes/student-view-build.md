@@ -11,7 +11,20 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
 - The re-cut patch: head `4451bd8a`, tree `513e7faf…` on `48dc73cc1` and `346528ad…` on `e281c2f33`, sha256 `9a90dff9…`.
 - The integrator rebuilds and checks 1a, then asks the owner whether to open it.
-- **Next: slice 1b**, on the same conditions as 1a, one delivery per slice. SV-0 was delivered earlier and is pull request #855.
+- **Next: slice 1b**, on the same conditions as 1a, one delivery per slice.
+
+**Slice 1b, in progress** (from 16:10 UTC, on this branch after 1a):
+- **Built, tested and pushed, independent of the open question below:**
+  - `src/platform/student/nextView/studentFramePlaces.js`: the six places and the one Up place, from `resolveBack`;
+  - `studentFrameLayout.js`: phone, tablet and wide, by width in em (37.5em, 64em), plus a phone on its side;
+  - `studentFrameSupport.js`: the accommodation rows for large text, high contrast, declutter and inclusion;
+  - `src/app/student/next/StudentFrameParts.jsx`: the rail, the bottom bar, the Up place, the breadcrumb, and an account button whose Log Out asks first while work is unsent.
+  - Tests: `newStudentViewFrameModels.test.mjs` (11) and `newStudentViewFrameParts.test.mjs` (4, React mounted in node). Removing the Log Out question turns the parts test red. The ledger is clean: 11 hunks in 9 files, all (b).
+- **Waiting on the integrator lead (asked at 16:12 UTC): how the frame reaches App's navigation.** The rail, the Up place and the top bar need `navigateStudent`, `openStudentOriginLevel`, the nav level and its origin (`src/app/student/studentNavigation.js:376-391`). The shell factory does not receive them, and the audited fold passes only `{today}`. `App.jsx` is not on the design check's territory list. The options sent:
+  - A (recommended): a folded context, proven by `diff -r`;
+  - B: no navigation of the chrome's own;
+  - C: an off build that is not byte-identical.
+- **Not yet decided, and for the same answer:** whether the frame hides today's identity bar and global nav, and when. Today's identity bar publishes the pinned-stack offset other sticky surfaces read (`StudentIdentityBar.jsx:72-95`). On a phone, Rewards, Tests and Log Out move to More, which is slice 1c. SV-0 was delivered earlier and is pull request #855.
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
