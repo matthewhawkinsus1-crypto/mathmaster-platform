@@ -4,12 +4,18 @@ Branch `claude/lane-goal-setting-build`, cut from `main` 0d98233056b03db7fdeea55
 Design: `docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design` (head `b9d04778`), accepted by the owner (Q48).
 No pull request, merge or deploy; emulators only. Lane session: session_01L3q7PNWPALV1sYnTgD3gWU.
 
-**Reporting.** The integrator is now session_01CM3eFmViZa1oFVoRnsQaUK ("lead taken" at 11:16 UTC on 2026-12-20,
-`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`). It cannot message this lane and this
-lane cannot message it, so it takes everything from THIS FILE, pushed: each delivery row in full and each question with
-a recommendation. Newest at the top; times are UTC, read from the clock. The lane reads the newest sections of the lead
-page for rulings; until one names this lane, the previous integrator's last ruling stands: **hold after S1b; S2 does
-not start.**
+**Reporting** (from 12:28 UTC on 2026-12-20, "The hand-over of 20 December 2026" in `docs/handoffs/two-leads.md` on
+`claude/district-platform-phase2`). The integrator, session_01CM3eFmViZa1oFVoRnsQaUK, alone merges and opens pull
+requests; it cannot message this lane, so it reads THIS FILE. The lanes lead, session_01L3q7PSFDwqr47go616HEWT, rules on
+this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`). Every
+delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
+Standing ruling: **hold after S1b; S2 does not start.**
+
+## 2026-12-20 12:35 UTC: lanes lead restored for this lane
+
+The lanes lead (session_01L3q7PSFDwqr47go616HEWT) rules on this lane again; the integrator reads this file. The
+reset-preview ledger box (a) stays "decision number to come" until the lanes lead sends the number (it is asked of the
+integrator on the lanes lead's board). Holding: S1b is with the audit; S2 not started.
 
 ## 2026-12-20 12:11 UTC: handover to the new integrator: every delivery, ruling and verdict so far
 
