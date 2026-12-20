@@ -191,3 +191,12 @@ test('App\'s screen state is today\'s level, with the origin it was opened from'
   assert.equal(studentFramePlaceFor(level, { origin }).id, LEVEL.HOME);
   assert.equal(studentUpPlace(level, { origin }).level, LEVEL.HOME);
 });
+
+test('the frame\'s own files import nothing from appUrl.js: the shell hands studentPathFor over (frame.pathFor)', () => {
+  // Imported by the chrome's parts, appUrl was split into a file of its own, named in the entry's preload list: with the
+  // switch on, every page's first load grew, sign-in's included (SV-1b, the integrator lead's question).
+  const own = ['src/app/student/next/StudentFrameChrome.js', 'src/app/student/next/StudentFrameParts.jsx', 'src/app/student/next/studentFrameSlot.js',
+    'src/platform/student/nextView/studentFramePlaces.js', 'src/platform/student/nextView/studentFrameLayout.js',
+    'src/platform/student/nextView/studentFrameSupport.js', 'src/platform/student/nextView/studentFrameLevel.js'];
+  for (const file of own) assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /routes\/appUrl/, file);
+});

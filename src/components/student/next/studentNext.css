@@ -43,7 +43,8 @@ html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
 
 /* ------------------------------------------------------------ Icons (drawn, not emoji) */
 .sv-icon { width: 22px; height: 22px; flex: 0 0 auto; }
-@media (forced-colors: active) { .sv-icon { color: CanvasText; } }
+/* No colour of its own under forced colours: an icon is drawn in currentColor, so it takes its words' forced colour
+   (HighlightText in the current place, src/theme/forcedColors.css; LinkText or ButtonText elsewhere). */
 
 /* ------------------------------------------------------------ Rail (laptop, Chromebook, tablet) */
 .sv-rail {

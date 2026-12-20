@@ -67,3 +67,13 @@ test('the top bar is not pinned: today\'s identity bar stays the one pinned bar 
     assert.ok(!position || !/sticky|fixed/.test(position), `${rule.selectors.join(', ')}: position ${position}`);
   }
 });
+
+test('an icon has no colour of its own: it takes its words\' colour, so under forced colours the current place\'s icon is HighlightText', () => {
+  // src/theme/forcedColors.css paints a current place Highlight with HighlightText words and lets an <svg> inherit;
+  // a colour on .sv-icon (it was CanvasText) drew the current place's icon at 1.1:1 to 1.5:1 (SV-1b's forced-colours check).
+  const iconRules = rules.filter((rule) => rule.selectors.some((selector) => /\.sv-icon\b(?![-_])/.test(selector)));
+  assert.ok(iconRules.length > 0);
+  for (const rule of iconRules) {
+    for (const name of ['color', 'stroke', 'fill', 'forced-color-adjust']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')} ${rule.atRules.join(' ')}: ${name}`);
+  }
+});

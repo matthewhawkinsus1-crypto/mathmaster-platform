@@ -56,7 +56,7 @@ const withParts = async (run) => {
 test('the rail draws the six places as links, marks the current one, and opens a place by its destination', async () => {
   await withParts(async ({ React, parts, draw, press, container }) => {
     const opened = [];
-    await draw(React.createElement(parts.StudentFramePlaces, { current: LEVEL.GRADES, counts: { [LEVEL.ASSIGNMENTS]: 2 }, onOpen: (id) => opened.push(id) }));
+    await draw(React.createElement(parts.StudentFramePlaces, { current: LEVEL.GRADES, counts: { [LEVEL.ASSIGNMENTS]: 2 }, onOpen: (id) => opened.push(id), pathFor: studentPathFor }));
     const nav = container.querySelector('nav');
     assert.equal(nav.getAttribute('aria-label'), 'Student places');
     const links = container.querySelectorAll('a');

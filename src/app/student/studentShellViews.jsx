@@ -27,6 +27,7 @@ import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../compone
 import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
 import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
 import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
+import { studentPathFor } from '../routes/appUrl.js';
 
 export function createStudentShellViews(
   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
@@ -385,7 +386,7 @@ export function createStudentShellViews(
     return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (
       <StudentFrameSlot
         frame={{
-          routes: renderStudentIdentityShell.routes,
+          routes: renderStudentIdentityShell.routes, pathFor: studentPathFor,
           activeView,
           secureExam: secureExamActive,
           support: getStudentSupportPresentation(user?.profile),

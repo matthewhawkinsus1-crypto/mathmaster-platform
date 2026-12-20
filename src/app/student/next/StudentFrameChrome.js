@@ -93,7 +93,7 @@ export default function StudentFrameChrome({ frame = null }) {
   };
   const supportClass = view.support.classNames.join(' ');
   const places = (variant) => h(StudentFramePlaces, {
-    variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass,
+    variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass, pathFor: frame.pathFor,
   });
 
   return h(

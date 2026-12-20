@@ -21,7 +21,6 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import Dialog from '../../../ui/Dialog.jsx';
-import { studentPathFor } from '../../routes/appUrl.js';
 import { STUDENT_DESTINATION_DASHBOARD_MODE } from '../../../platform/student/navigationModel.js';
 import { LOGOUT_RISK_MESSAGE } from '../../../platform/student/logoutGuard.js';
 import { STUDENT_FRAME_PLACES, STUDENT_PHONE_BAR_PLACES } from '../../../platform/student/nextView/studentFramePlaces.js';
@@ -48,14 +47,16 @@ export function StudentFrameIcon({ name }) {
 // A press with a modifier, or not the main button, opens the address elsewhere, as the browser would.
 const opensElsewhere = (event) => event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 
-const placeHref = (id) => studentPathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[id] });
+// `pathFor` is appUrl.js's studentPathFor, handed over by the shell's fold (frame.pathFor): imported here, it made the
+// build split appUrl into a file of its own and name it in the entry's preload list, on every page, sign-in included.
+const placeHref = (pathFor, id) => (pathFor ? pathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[id] }) : undefined);
 
 /**
  * The places: the rail on a laptop or tablet, the bottom bar on a phone.
  * `counts` is the badge per place (Assignments: late or missing); an
  * accommodation that declutters draws none (studentFrameSupport.js).
  */
-export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '' }) {
+export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '', pathFor = null }) {
   const places = variant === 'bar' ? STUDENT_FRAME_PLACES.filter((place) => STUDENT_PHONE_BAR_PLACES.includes(place.id)) : STUDENT_FRAME_PLACES;
   return (
     <nav aria-label="Student places" className={[variant === 'bar' ? 'sv-bar' : 'sv-rail', className].filter(Boolean).join(' ')} data-student-frame-places={variant}>
@@ -66,7 +67,7 @@ export function StudentFramePlaces({ variant = 'rail', current = null, counts = 
         return (
           <a
             key={place.id}
-            href={placeHref(place.id)}
+            href={placeHref(pathFor, place.id)}
             className="sv-place"
             data-place={place.id}
             aria-current={active ? 'page' : undefined}
