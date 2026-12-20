@@ -1,3 +1,3 @@
 [
-{"key":"19ad18b9886831c8","at":"+1,139 (added)","box":"b","what":"the AI kill switch, the district budget, reserve-then-settle and the usage ledger; reached only by a request that passed the aiLessonImport switch (off for every district); nothing calls it as shipped; tests/integration/lessonImport"}
+{"key":"2c7140bfd598b25e","at":"+1,142 (added)","box":"b","what":"the AI kill switch, the district budget, reserve-then-settle (a reservation settles once) and the usage ledger; reached only by a request that passed the aiLessonImport switch (off for every district); nothing calls it as shipped; tests/integration/lessonImport"}
 ]

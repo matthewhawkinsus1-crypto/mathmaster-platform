@@ -106,7 +106,7 @@ async function reserveAiSpend({ db, stamp, district, uid, part, maxMicros, nowMs
 /**
  * Settles a reservation to the real cost (`actualMicros`; zero for a request
  * that never reached the provider) and writes the ledger line. A reservation
- * settles once: the ledger line is created, not set.
+ * settles once: a settle that finds its ledger line already there refuses and changes nothing.
  */
 async function settleAiSpend({ db, stamp, reservation, actualMicros, outcome, tier = null, tokensIn = 0, tokensOut = 0, tokensCached = 0 }) {
   const { isWholeMicros } = await policy();
@@ -114,7 +114,10 @@ async function settleAiSpend({ db, stamp, reservation, actualMicros, outcome, ti
   const monthRef = db.collection(MONTHS).doc(reservation.monthId);
   const ledgerRef = db.collection(LEDGER).doc(reservation.ledgerId);
   await db.runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(monthRef);
+    const [snapshot, line] = [await transaction.get(monthRef), await transaction.get(ledgerRef)];
+    // A reservation settles once. Its ledger line is the proof: a second settle finds it and changes nothing, so the
+    // held amount cannot be given back twice and the spend cannot be counted twice.
+    if (line.exists) throw new AiSpendError("failed-precondition", "That spend was already settled.");
     const month = snapshot.exists ? snapshot.data() || {} : {};
     const reserved = Math.max(0, (Number(month.reservedMicros) || 0) - reservation.maxMicros);
     const settled = (Number(month.settledMicros) || 0) + actualMicros;

@@ -8,7 +8,7 @@
 // it check it (districtFeatureGate.mjs). When its screen exists, it moves into
 // DISTRICT_FEATURES in the same change that adds the screen, and leaves here.
 //
-// Nothing in src/ imports this file (tests/platform/aiLessonImportFoundation.test.mjs).
+// Nothing in src/ imports this file (tests/platform/lessonImportFunctions.test.mjs, "nothing in src/ can see the switch").
 
 export const SERVER_ONLY_FEATURES = Object.freeze({
   // A teacher uploads a lesson PDF and MathMaster drafts an assignment from it

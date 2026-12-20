@@ -278,6 +278,22 @@ test('reserve then settle: a reservation that does not fit is refused and change
   assert.equal(stored(db, `aiUsageLedger/${last.ledgerId}`).costMicros, 0);
 });
 
+test('a reservation settles once: a second settle changes nothing, neither the month\'s totals nor the ledger', async () => {
+  const db = makeDb({ [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 10000 } });
+  const stamp = (place, data) => data;
+  const reservation = await spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 600, nowMs: NOW });
+  const monthPath = `aiUsageMonths/${monthDocId(CURRENT, NOW)}`;
+  await spend.settleAiSpend({ db, stamp, reservation, actualMicros: 250, outcome: 'ok', tier: 'large', tokensIn: 10, tokensOut: 5 });
+  const after = JSON.stringify(db.dump());
+  assert.deepEqual(stored(db, monthPath), { district: CURRENT, reservedMicros: 0, settledMicros: 250 });
+  await assert.rejects(spend.settleAiSpend({ db, stamp, reservation, actualMicros: 250, outcome: 'ok' }), (error) => error.code === 'failed-precondition' && /already settled/.test(error.message));
+  assert.equal(JSON.stringify(db.dump()), after, 'the database is exactly as it was after the first settle');
+  // And a second reservation held at the same time is not given back by the first one\'s repeat.
+  const other = await spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 400, nowMs: NOW });
+  await assert.rejects(spend.settleAiSpend({ db, stamp, reservation, actualMicros: 1, outcome: 'ok' }));
+  assert.deepEqual(stored(db, monthPath), { district: CURRENT, reservedMicros: 400, settledMicros: 250 }, `what ${other.ledgerId} holds is still held`);
+});
+
 test('nothing in this slice reaches an AI provider or the network, and nothing in src/ can see the server-only switch', () => {
   for (const file of ['functions/lessonImportFunctions.js', 'functions/lib/lessonImportStore.js', 'functions/lib/aiSpend.js', 'functions/lib/lessonImportFiles.js', 'functions/shared/aiLessonImportPolicy.mjs']) {
     const source = readFileSync(path.join(repoRoot, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

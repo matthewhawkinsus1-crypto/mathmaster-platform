@@ -36,7 +36,8 @@ async function policy() {
 
 const COLLECTION = "aiLessonImports";
 // A teacher's open imports are found by their district and uid and the status is read from the
-// records, so the query needs only equality filters (no composite index).
+// records, so the query needs only equality filters (no composite index). The count is a soft limit, not a
+// transaction: two starts at the very same moment can pass it by one, which bounds nothing that matters.
 const OPEN_IMPORT_SCAN_LIMIT = 50;
 
 async function openImportCount({ db, district, uid }) {
