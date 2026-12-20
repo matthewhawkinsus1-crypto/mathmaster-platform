@@ -1,5 +1,5 @@
 import { answerFormatOf } from './answerFormatHints.js';
-import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer } from '../../../functions/shared/answerEquivalence.mjs';
+import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer, withoutTrailingFullStop } from '../../../functions/shared/answerEquivalence.mjs';
 import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
 
 /*
@@ -27,10 +27,15 @@ const authoredAnswers = (field = {}) => [
   ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []),
 ].filter((entry) => entry !== undefined && entry !== null).map(String);
 
-export const formatProblemForResponse = (field = {}, value = '') => {
-  if (!String(value ?? '').trim()) return '';
+export const formatProblemForResponse = (field = {}, typed = '') => {
+  if (!String(typed ?? '').trim()) return '';
   const format = answerFormatOf(field);
   const keys = authoredAnswers(field);
+  // Read as the grader reads it: one trailing full stop is not part of the
+  // answer (Q30a, typedEntryGuard.mjs). Read raw, `2 1/2.` was held back as a
+  // calculation the grader would have taken, and `3 1/2.` got round the SAT
+  // mixed-number rule.
+  const value = withoutTrailingFullStop(typed, keys);
   if (format === 'expression' && hasEqualsSign(value) && !keys.some(hasEqualsSign)) {
     return 'Write only the expression, without an equals sign. Leave out the part before "=".';
   }
@@ -69,7 +74,9 @@ export const formatProblemForResponse = (field = {}, value = '') => {
  * fires for any such mixed number, right or wrong, so it says nothing about
  * the key, and it steps aside when the author listed that very form.
  */
-export const fractionFormProblemForResponse = (question = {}, value = '') => {
+export const fractionFormProblemForResponse = (question = {}, typed = '') => {
+  // Read as the grader reads it (Q30a): one trailing full stop is not part of it.
+  const value = withoutTrailingFullStop(typed, fractionAnswerCandidates(question).map(String));
   if (!String(value ?? '').trim() || !looksLikeMixedNumber(value)) return '';
   if (!fractionAnswerRequiresLowestTerms(question) || isWrittenInLowestTerms(value)) return '';
   if (fractionAnswerCandidates(question).some((candidate) => normalizeAnswer(candidate) === normalizeAnswer(value))) return '';

@@ -1,9 +1,11 @@
 import { parseFiniteSetNotation, sameValue } from './answerEquivalence.mjs';
-import { refusesTypedEntry } from './typedEntryGuard.mjs';
+import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 
 // Opt-in partial credit: unique correct elements / max(expected, submitted).
 // Extra guesses reduce credit; duplicate roster entries do not change a set.
-export const numericSetCredit = (actual, expected, tolerance = 1e-6) => {
+export const numericSetCredit = (typed, expected, tolerance = 1e-6) => {
+  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+  const actual = withoutTrailingFullStop(typed, [expected]);
   // An entry that is not graded earns no part of the credit either, and is
   // not read: the pairing below is quadratic in what was typed (a 2,692-
   // character entry took 15 s), and `{1, 2, 3}` with 240 spaces after it was

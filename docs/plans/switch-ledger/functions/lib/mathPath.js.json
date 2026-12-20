@@ -1,0 +1,4 @@
+[
+{"key":"5497bc06ea8847ba","at":"+781","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+{"key":"c261e9280b701699","at":"+786,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
+]

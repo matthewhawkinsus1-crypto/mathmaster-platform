@@ -778,11 +778,14 @@ async function buildIssuePlan(question) {
   };
 }
 
-async function valuesEquivalent(actual, field) {
+async function valuesEquivalent(typedValue, field) {
   // Alternatives supplement the primary key; they never replace it.
   const candidates = [field.expected, ...(Array.isArray(field.accepted) ? field.accepted : [])]
     .filter((value) => value !== undefined && value !== null);
   const equivalence = await answerEquivalence();
+  // One trailing full stop is not part of the answer, for every comparison
+  // below (Q30a, functions/shared/typedEntryGuard.mjs withoutTrailingFullStop).
+  const actual = equivalence.withoutTrailingFullStop(typedValue, candidates);
   // An entry that is not graded (functions/shared/typedEntryGuard.mjs): over
   // the length an answer may be, refused before any comparison reads it
   // (#558), or left with a sign or product sign dangling (#557). The field's
