@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:50 UTC on 2026-12-20: the release prompt is with the owner (Q12)
+
+- The owner said he is ready to deploy and asked for the terminal agent's prompt. Given: section 9 of the second-release operator plan with `<SPINE>` = `c943fa3073db`. `main` is `e281c2f33`, green (144 passed, 3 skipped, 0 failed); #841 closed.
+- **No merge by anyone until the release is reported done.** Lanes lead: nothing on #850 to #857 should change `main`; pushes to those branches do not matter to the release.
+- After the release report: record it, then ask the owner each merge group by number (Q61, Q73, Q80, Q85).
+
 ### State, 19:46 UTC on 2026-12-20: #862 and #863 opened (Q83, Q84); calculator techniques back with audit four
 
 - **#862** opened on the owner's yes to Q83: "Create from my lesson" slice 1, switched off; `claude/pr-lesson-import-slice-1`, head `8cc0d52d2ec3`, tree `811cd3949b99` (the audited tree; five commits by `git am --3way` on `e281c2f33`).
