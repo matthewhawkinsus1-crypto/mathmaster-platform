@@ -6,6 +6,7 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 SOLVER-RACE-LATEX | `SOLVER-RACE-LATEX.patch` | main `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `962615ddf0786ba767a844c032f79d4e498fb64f` | `ec3cc429b147e5dcc88c5927cc85de95d22524a2` | 3 | `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583` |
 | C1 SOLVER-RACE-DONE-AT-ISOLATION | `SOLVER-RACE-DONE-AT-ISOLATION.patch` | A1 (tree `ec3cc429b`) | branch commits `41f4ab03`, `33921b4b`, `0d414ee1` (`git am` writes new commit ids; the tree is the identity) | `190d12d3e43c503554d711e61b80620842599fd7` | 3 | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` |
+| B1 SOLVER-RACE-VARIETY | `SOLVER-RACE-VARIETY.patch` | C1 (tree `190d12d3e`) | branch commits `41fc02a7`, `ee1543ef` | `4c07a3f0eafdffd027e64bd625808871e1a144e8` | 2 | `b3601ff8062cb9d097692cdba7c778e9d89ceb0b95b522dda0a43f529ffe2454` |
 
 ## A1 SOLVER-RACE-LATEX
 
@@ -64,3 +65,69 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
   - the allowlist passes the flags for every question: 1;
   - the catalogue without `verifyCandidates`: 6;
   - the component ignores the flag: 1.
+
+## B1 SOLVER-RACE-VARIETY
+
+**What changes.** Parts 1 and 3 of the findings page only, in `functions/shared/solverRace.mjs` (generator and planner, not scoring) and `functions/shared/solverRaceSolutions.mjs` (the worked solutions follow the dealt forms). 19 hunks, all box d. It is a visible change in what a race deals: shown to the owner first. No switch, no server function, 0 first-load bytes: neither module is in the client bundle.
+- **Part 1.** A band the teacher chose is dealt in turn from a seeded start. Each round checks the actual round before and takes another structure of the same band. A mixed race skips the round before's structure. The planner never borrows from a neighbouring band (the owner's L7). The distinct-draw fallback re-draws same-band structures as often as the planned one, with the round before's structure last.
+- **Part 3.**
+  - `x/6 = 9/6` becomes `x/6 = 3/2` (the divisor shares a factor with x, lowest terms).
+  - `(x-1)/5-1 = 3/5-1` becomes one number in lowest terms.
+  - `|(x-c)/k| = r/k` is written in lowest terms.
+  - `1*x`, `1*|x+9|` and `1*(x+5)` are written `x`, `|x+9|`, `(x+5)`.
+  - The worked solutions start from the dealt equation.
+- **Kept.** One equation per round for the whole room; the no-solution items reachable; a live room plays its stored rounds (emulator test through the real callables).
+
+**Measured with the lane's probes** (full table in the notes, B1 section). One family, one band, 20 rounds, same structure as the round before:
+
+| Family | Band | Before | After |
+| --- | --- | --- | --- |
+| linear equation | Developing | 89% (runs up to 10) | 0% |
+| linear inequality | Advanced | 95% | 0% |
+| absolute-value equation | Developing | 90% | 0% |
+| absolute-value equation | Challenge | 95% (runs up to 19) | 0% |
+| absolute-value equation | Foundation | 94% (runs up to 12) | 18% (runs up to 5) |
+| absolute-value inequality | Foundation | 94% (runs up to 12) | 18% (runs up to 5) |
+
+- **Mixed races**, 20 rounds:
+
+  | Band | Before | After |
+  | --- | --- | --- |
+  | Foundation | 46% | 0% |
+  | Developing | 31% | 0% |
+  | Advanced | 47% | 8% |
+  | Challenge | 44% | 16% |
+  | Ramp | 34% | 3% |
+- **Still repeating**, for want of another usable structure in the band:
+  - a single-structure band: linear inequality Challenge (100%), absolute-value inequality Challenge (84%);
+  - absolute-value inequality Advanced (92%; longest run 10 → 19), because all_real can be dealt once a race and its band has one other structure;
+  - |x| = r and |x| < r make 8 equations each (the Foundation repeats above).
+- **Distinct equations per 200 draws:** unchanged within ±1 everywhere, except:
+  - linear Foundation 178.5 → 169.3 (the divide structure now makes 76 equations, before 176);
+  - absolute-value equation Challenge 173.5 → 186.6;
+  - absolute-value ramp about 8 fewer.
+- **Found, pre-existing (for L7).** The existing distinct-draw fallback already leaves a chosen band: a Challenge absolute-value equation race on main is 1 Challenge round and 9 Advanced rounds. That is unchanged, except that the Advanced rounds now alternate.
+
+**What ran on B1's tree** (branch head `ee1543ef`, the same product files as tree `4c07a3f0e`):
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| First-load budget | within baseline |
+| `npm run build:firebase` | exit 0 |
+| `npm run ledger:switches` | exit 0: 31 hunks on the branch, all d |
+| `npm run test:platform` | 21,599 tests, 21,596 passed, 0 failed, 3 skipped (pre-existing) |
+| `npm run test:challenge-finish` | first run 664/665: `studentAnswerHistoryReduction.test.mjs` "with a clock" counted 2 records reduced, not 1. That is the chance failure of #843 the lead's page names: it counts every record in the shared emulator, and `studentAnswerHistoryCapture.test.mjs` writes beside it; Live Challenge writes no answer history. Re-run: 665/665, the new stored-plan test included. |
+| `npm run test:live-challenge-launch:emulator` | 10/10 |
+| Grader fuzz and grading parity | identical to C1's output apart from timings |
+
+**Tests, red on the base and under mutation.**
+- `tests/platform/solverRaceVariety.test.mjs`: 7 tests, 4 red on C1's base. Mutations, each red:
+  - the old blocks instead of the rotation;
+  - the mixed race may repeat the round before's structure;
+  - `1*` written out;
+  - the divide right side `x/d`;
+  - the solution's old start.
+- `tests/integration/solverRaceStoredPlan.test.mjs`: red when a round is re-dealt instead of read from the stored plan.
+- `solverRace.test.mjs`: one shape pin accepts the bare `x` and gained the nonzero-term check its message promised (`b = 0` is red now; the old regex let `0*x` through).

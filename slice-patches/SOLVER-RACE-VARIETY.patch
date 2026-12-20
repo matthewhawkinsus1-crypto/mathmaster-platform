@@ -1,0 +1,728 @@
+From 41fc02a71ed828d058499bb5c87590f2fc22d79e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 06:27:38 +0000
+Subject: [PATCH] Solver Race: never the same kind of equation twice in a row;
+ no right side that gives the answer away
+
+Part 1. A band the teacher chose is dealt in turn from a seeded start,
+so a structure never follows itself while the band has another; each
+round also checks the actual round before (a distinct draw can move a
+round), taking another structure of the SAME band, never a neighbouring
+band's. In a mixed race a family's pick skips the round before's
+structure. The distinct-draw fallback tries same-band structures as
+often as the planned one, with the round before's structure last.
+
+Part 3. x/d = x/d and (x-h)/d+b = (x-h)/d+b gave the answer away: the
+right side is now one number in lowest terms (the divisor shares a
+factor with x), as is |(x-c)/k| = r/k; a coefficient of 1 is never
+written out (x, |x+9|, (x+5)). The worked solutions start from the
+equation exactly as dealt.
+
+Kept: one equation per round for the whole room; the no-solution items;
+a live room plays its stored rounds (emulator test).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/solverRace.mjs               | 102 +++++++++--
+ functions/shared/solverRaceSolutions.mjs      |  10 +-
+ .../integration/solverRaceStoredPlan.test.mjs |  98 ++++++++++
+ tests/platform/solverRace.test.mjs            |   8 +-
+ tests/platform/solverRaceVariety.test.mjs     | 170 ++++++++++++++++++
+ 5 files changed, 365 insertions(+), 23 deletions(-)
+ create mode 100644 tests/integration/solverRaceStoredPlan.test.mjs
+ create mode 100644 tests/platform/solverRaceVariety.test.mjs
+
+diff --git a/functions/shared/solverRace.mjs b/functions/shared/solverRace.mjs
+index fade816a..ed2d6f90 100644
+--- a/functions/shared/solverRace.mjs
++++ b/functions/shared/solverRace.mjs
+@@ -134,6 +134,25 @@ const seededDraw = (seedKey) => {
+ };
+ 
+ const add = (left, value) => `${left}${value < 0 ? '' : '+'}${value}`;
++/*
++ * A coefficient as a student writes it (SOLVER-RACE-VARIETY): never `1*x` or
++ * `1*|x+9|`, just the term. `times(3, 'x')` is `3*x`; `times(1, '(x+5)')` is
++ * `(x+5)`.
++ */
++const times = (coefficient, term) => (coefficient === 1 ? term : coefficient === -1 ? `-${term}` : `${coefficient}*${term}`);
++const gcdOf = (a, b) => (b === 0 ? Math.abs(a) : gcdOf(b, a % b));
++/*
++ * A number written as it would be in an answer: a whole number, or a fraction
++ * in lowest terms (sign in front). Never the right side's own divisor copied
++ * from the left (`x/6 = 9/6` gives the answer away: x = 9).
++ */
++const lowestTerms = (numerator, denominator) => {
++  const divisor = gcdOf(numerator, denominator) || 1;
++  const n = numerator / divisor;
++  const d = denominator / divisor;
++  if (d === 1 || d === -1) return `${n * d}`;
++  return `${(n < 0) !== (d < 0) ? '-' : ''}${Math.abs(n)}/${Math.abs(d)}`;
++};
+ const subCenter = (variable, center) => center < 0 ? `${variable}+${-center}` : `${variable}-${center}`;
+ const relation = (variable, operator, value) => `${variable} ${operator} ${value}`;
+ const reverseInequality = (operator) => ({ '<': '>', '<=': '>=', '>': '<', '>=': '<=' })[operator];
+@@ -175,12 +194,20 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+     if (key === 'add') { const c = draw.int(2, 12); equation = `x+${c} = ${x + c}`; params = { x, c }; }
+     if (key === 'subtract') { const c = draw.int(2, 12); equation = `x-${c} = ${x - c}`; params = { x, c: -c }; }
+     if (key === 'multiply') { const a = draw.int(2, 9); equation = `${a}*x = ${a * x}`; params = { x, a }; }
+-    if (key === 'divide') { const d = draw.int(2, 9); equation = `x/${d} = ${x}/${d}`; params = { x, d }; }
++    if (key === 'divide') {
++      // The right side in lowest terms, from a divisor that shares a factor with
++      // x, so it is never x over the divisor (x/6 = 9/6 reads off x = 9):
++      // x/6 = 3/2. |x| = 11 shares none with 2..9: x/11 = 1.
++      const divisors = [2, 3, 4, 5, 6, 7, 8, 9].filter((value) => gcdOf(x, value) > 1);
++      const d = draw.pick(divisors.length ? divisors : [Math.abs(x)]);
++      equation = `x/${d} = ${lowestTerms(x, d)}`;
++      params = { x, d };
++    }
+     if (key === 'two_step') { const a = draw.int(2, 8), b = draw.signed(2, 10); equation = `${add(`${a}*x`, b)} = ${a * x + b}`; params = { x, a, b }; }
+     if (key === 'negative_coefficient') { const a = -draw.int(2, 8), b = draw.signed(2, 10); equation = `${add(`${a}*x`, b)} = ${a * x + b}`; params = { x, a, b }; }
+     if (key === 'both_sides') {
+       const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(2, 12), d = (a - b) * x + c;
+-      equation = `${add(`${a}*x`, c)} = ${add(`${b}*x`, d)}`;
++      equation = `${add(`${a}*x`, c)} = ${add(times(b, 'x'), d)}`;
+       params = { x, a, b, c, d };
+     }
+     if (key === 'signed_both_sides') {
+@@ -188,7 +215,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+       // one side and a positive variable term on the other. Neither side may
+       // collapse to 0*x, and the coefficients can never cancel each other.
+       const a = -draw.int(2, 7), b = draw.int(1, 5), c = draw.signed(2, 12), d = (a - b) * x + c;
+-      equation = `${add(`${a}*x`, c)} = ${add(`${b}*x`, d)}`;
++      equation = `${add(`${a}*x`, c)} = ${add(times(b, 'x'), d)}`;
+       params = { x, a, b, c, d };
+     }
+     if (key === 'distribution' || key === 'negative_distribution') {
+@@ -196,7 +223,13 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+       equation = `${add(`${a}*(${subCenter('x', h)})`, b)} = ${a * (x - h) + b}`;
+       params = { x, a, h, b };
+     }
+-    if (key === 'fraction') { const h = draw.signed(1, 7), d = draw.int(2, 7), b = draw.signed(1, 6); equation = `(${subCenter('x', h)})/${d}${b < 0 ? '' : '+'}${b} = ${(x - h)}/${d}${b < 0 ? '' : '+'}${b}`; params = { x, h, d, b }; }
++    if (key === 'fraction') {
++      const h = draw.signed(1, 7), d = draw.int(2, 7), b = draw.signed(1, 6);
++      // One number on the right, never the left side's pattern copied
++      // ((x-1)/5-1 = 3/5-1 reads off x - 1 = 3).
++      equation = `(${subCenter('x', h)})/${d}${b < 0 ? '' : '+'}${b} = ${lowestTerms(x - h + b * d, d)}`;
++      params = { x, h, d, b };
++    }
+     if (key === 'multi_operation') {
+       const outer = draw.int(2, 5), inner = draw.int(2, 4), h = draw.signed(1, 6), b = draw.signed(1, 7);
+       let right = draw.int(1, 5);
+@@ -204,13 +237,13 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+       // constructed equation becomes an identity instead of having one solution.
+       if (right === outer * inner) right = right === 5 ? 1 : right + 1;
+       const constant = outer * (inner * x - h) + b - right * x;
+-      equation = `${add(`${outer}*(${add(`${inner}*x`, -h)})`, b)} = ${add(`${right}*x`, constant)}`;
++      equation = `${add(`${outer}*(${add(`${inner}*x`, -h)})`, b)} = ${add(times(right, 'x'), constant)}`;
+       params = { x, outer, inner, h, b, right, constant };
+     }
+     if (key === 'distributed_both_sides') {
+       const a = draw.int(3, 6), b = draw.int(1, a - 1), h = draw.signed(1, 5), k = draw.signed(1, 5), c = draw.signed(1, 6);
+       const d = a * (x + h) + c - b * (x + k);
+-      equation = `${add(`${a}*(x${h < 0 ? '' : '+'}${h})`, c)} = ${add(`${b}*(x${k < 0 ? '' : '+'}${k})`, d)}`;
++      equation = `${add(`${a}*(x${h < 0 ? '' : '+'}${h})`, c)} = ${add(times(b, `(x${k < 0 ? '' : '+'}${k})`), d)}`;
+       params = { x, a, b, h, k, c, d };
+     }
+     if (key === 'fraction_both_sides') {
+@@ -243,7 +276,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+       params = { x, a, b, op };
+     }
+     if (key === 'negative_flip') { const a = -draw.int(2, 7), b = draw.signed(1, 9); equation = `${add(`${a}*x`, b)} ${op} ${a * x + b}`; expectedFinalRelation = relation('x', reverseInequality(op), x); params = { x, a, b, op }; }
+-    if (key === 'both_sides') { const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(1, 8), d = (a - b) * x + c; equation = `${add(`${a}*x`, c)} ${op} ${add(`${b}*x`, d)}`; expectedFinalRelation = relation('x', op, x); params = { x, a, b, c, d, op }; }
++    if (key === 'both_sides') { const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(1, 8), d = (a - b) * x + c; equation = `${add(`${a}*x`, c)} ${op} ${add(times(b, 'x'), d)}`; expectedFinalRelation = relation('x', op, x); params = { x, a, b, c, d, op }; }
+     if (key === 'compound') { const low = x - draw.int(2, 7), high = x + draw.int(2, 7), a = draw.int(2, 5), b = draw.signed(1, 6); equation = `${a * low + b} < ${add(`${a}*x`, b)} <= ${a * high + b}`; expectedFinalRelation = `${low} < x <= ${high}`; params = { x, low, high, a, b }; }
+     if (key === 'fraction_negative') {
+       const d = draw.int(2, 6), rhs = draw.signed(2, 8), c = x + d * rhs;
+@@ -267,7 +300,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+     if (structure.challengeFamily === 'absoluteValueEquation') {
+       if (key === 'no_solution') {
+         const outside = draw.int(1, 4), shift = draw.int(1, 5), target = draw.int(1, 8);
+-        equation = `${outside}*|${subCenter('x', center)}|+${shift} = -${target}`;
++        equation = `${times(outside, `|${subCenter('x', center)}|`)}+${shift} = -${target}`;
+         expectedFinalRelation = 'no solution';
+         params = { ...params, outside, shift, target };
+       }
+@@ -275,7 +308,7 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+         const effectiveRadius = ['inside_coefficient', 'negative_inside'].includes(key) ? inner * radius : radius;
+         if (key === 'outside_coefficient') { const outside = draw.int(2, 5); equation = `${outside}*${absolute} = ${outside * radius}`; params = { ...params, outside }; }
+         else if (key === 'isolate_first') { const outside = draw.int(2, 5), shift = draw.signed(1, 6); equation = `${add(`${outside}*${absolute}`, shift)} = ${outside * radius + shift}`; params = { ...params, outside, shift }; }
+-        else if (key === 'fraction') equation = `|(${subCenter('x', center)})/${inner}| = ${radius}/${inner}`;
++        else if (key === 'fraction') equation = `|(${subCenter('x', center)})/${inner}| = ${lowestTerms(radius, inner)}`;
+         else equation = `${absolute} = ${effectiveRadius}`;
+         expectedFinalRelation = `x = ${endpoints[0]} OR x = ${endpoints[1]}`;
+       }
+@@ -368,8 +401,20 @@ export const generateDistinctSolverRaceQuestion = ({ structure, seedKey, usedKey
+     tried.push(candidate);
+   }
+   const family = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === structure.challengeFamily && entry.id !== structure.id);
+-  for (const alternative of nearestBandFirst(family, structure)) {
+-    for (let attempt = 0; attempt <= 3; attempt += 1) {
++  // Within a band, the structure of the round before (and after, on a swap)
++  // goes last, so a fallback does not deal the same kind of equation twice in
++  // a row; the nearest band still comes first.
++  const neighbourStructures = new Set([previous].flat().filter(Boolean).map((question) => question.familyId));
++  const alternatives = nearestBandFirst(family, structure)
++    .map((entry, order) => ({ entry, order, distance: bandDistance(entry, structure), last: neighbourStructures.has(entry.id) ? 1 : 0 }))
++    .sort((a, b) => a.distance - b.distance || a.last - b.last || a.order - b.order)
++    .map(({ entry }) => entry);
++  for (const alternative of alternatives) {
++    // A structure of the same band is re-drawn as often as the planned one
++    // (its answers run out in a long race before its equations do); another
++    // band, as before, a few times.
++    const attempts = bandDistance(alternative, structure) === 0 ? DISTINCT_RESEEDS : 3;
++    for (let attempt = 0; attempt <= attempts; attempt += 1) {
+       const candidate = generateSolverRaceQuestion(alternative, `${seedKey}|alternative-${alternative.id}-${attempt}`);
+       if (isNew(candidate)) return candidate;
+       tried.push(candidate);
+@@ -388,6 +433,21 @@ const compressedSequence = (pool, count) => Array.from({ length: count }, (_, in
+   return pool[Math.round(index * (pool.length - 1) / (count - 1))];
+ });
+ 
++/*
++ * NEVER THE SAME KIND OF EQUATION TWICE IN A ROW (SOLVER-RACE-VARIETY, part 1).
++ * Every student in a room still gets the same equation each round; what
++ * changes is the order of the structures. A band the teacher chose is dealt in
++ * turn, from a seeded starting point, so a structure never follows itself
++ * while the band has another (the band is never left: borrowing from a
++ * neighbouring band is the owner's question L7). A band with one structure
++ * (linear inequalities, Challenge) still deals that one.
++ */
++const bandRotation = (pool, count, seed) => {
++  const start = pool.length ? hash(`${seed}|rotation`) % pool.length : 0;
++  return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
++};
++
++
+ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 'ramp', seed = '' } = {}) => {
+   const families = solverRaceFamilyPlan(roundCount, focus);
+   const selectedDifficulty = canonicalSolverRaceDifficulty(difficulty);
+@@ -400,12 +460,19 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty =
+     const ordered = selectedDifficulty === 'ramp'
+       ? familyCatalog
+       : familyCatalog.filter((entry) => entry.difficultyBand === selectedDifficulty);
+-    const sequence = families.length === ordered.length
+-      ? ordered
+-      : compressedSequence(ordered, families.length);
++    const sequence = selectedDifficulty === 'ramp'
++      ? (families.length === ordered.length ? ordered : compressedSequence(ordered, families.length))
++      : bandRotation(ordered, families.length, seed);
+     const usedKeys = new Set();
+     let previous = null;
+-    return sequence.map((entry, roundIndex) => {
++    return sequence.map((planned, roundIndex) => {
++      // Never the round before's structure while the band has another: the
++      // ramp repeats a structure once the race is longer than the family (20
++      // rounds, 8 structures), and a distinct draw can move a round to another
++      // structure. Another of the SAME band is dealt instead, never a
++      // neighbouring band's.
++      const peers = familyCatalog.filter((candidate) => candidate.difficultyBand === planned.difficultyBand && candidate.id !== previous?.familyId);
++      const entry = planned.id === previous?.familyId && peers.length ? peers[hash(`${seed}|after-move|${roundIndex}`) % peers.length] : planned;
+       const question = generateDistinctSolverRaceQuestion({ structure: entry, seedKey: `${seed}|${entry.id}|${roundIndex}`, usedKeys, previous });
+       solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
+       previous = question;
+@@ -425,7 +492,10 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty =
+     const pool = exact.length ? exact : familyPool.filter((entry) => bandDistance(entry, planned) === nearest);
+     const occurrence = used.get(family) || 0;
+     used.set(family, occurrence + 1);
+-    const selected = pool[(hash(`${seed}|${family}|${roundIndex}`) + occurrence) % pool.length];
++    let index = (hash(`${seed}|${family}|${roundIndex}`) + occurrence) % pool.length;
++    // Never the round before's structure while the band has another.
++    if (pool.length > 1 && pool[index].id === previous?.familyId) index = (index + 1) % pool.length;
++    const selected = pool[index];
+     const question = generateDistinctSolverRaceQuestion({ structure: selected, seedKey: `${seed}|${selected.id}|${roundIndex}`, usedKeys, previous });
+     solverRaceQuestionKeys(question).forEach((key) => usedKeys.add(key));
+     previous = question;
+diff --git a/functions/shared/solverRaceSolutions.mjs b/functions/shared/solverRaceSolutions.mjs
+index 2bde642f..9c4afb64 100644
+--- a/functions/shared/solverRaceSolutions.mjs
++++ b/functions/shared/solverRaceSolutions.mjs
+@@ -103,9 +103,10 @@ const linearEquation = (key, p) => {
+       return done([start(`${term(p.a)} = ${num(p.a * X)}`), ...isolateLinear({ a: p.a, k: 0, right: p.a * X })], `${num(p.a)}(${num(X)}) = ${num(p.a * X)}`);
+     case 'divide':
+       return done([
+-        start(`\\frac{x}{${p.d}} = \\frac{${num(X)}}{${p.d}}`),
++        // The right side as the round deals it: in lowest terms (SOLVER-RACE-VARIETY).
++        start(`\\frac{x}{${p.d}} = ${frac(X, p.d)}`),
+         `Multiply both sides by $${p.d}$: $x = ${num(X)}$.`,
+-      ], `\\frac{${num(X)}}{${p.d}} = \\frac{${num(X)}}{${p.d}}`);
++      ], `\\frac{${num(X)}}{${p.d}} = ${frac(X, p.d)}`);
+     case 'two_step':
+     case 'negative_coefficient': {
+       const right = p.a * X + p.b;
+@@ -135,7 +136,8 @@ const linearEquation = (key, p) => {
+     case 'fraction': {
+       const { h, d, b } = p;
+       return done([
+-        start(`\\frac{${shifted('x', h)}}{${d}}${plus(b)} = \\frac{${num(X - h)}}{${d}}${plus(b)}`),
++        // The right side as the round deals it: one number, in lowest terms.
++        start(`\\frac{${shifted('x', h)}}{${d}}${plus(b)} = ${frac(X - h + b * d, d)}`),
+         `${removeConstant(b)}: $\\frac{${shifted('x', h)}}{${d}} = \\frac{${num(X - h)}}{${d}}$.`,
+         `Multiply both sides by $${d}$: $${shifted('x', h)} = ${num(X - h)}$.`,
+         `${removeConstant(-h)}: $x = ${num(X)}$.`,
+@@ -277,7 +279,7 @@ const absoluteValueEquation = (key, p) => {
+     }
+     case 'fraction':
+       return done([
+-        start(`\\left|\\frac{${shifted('x', c)}}{${k}}\\right| = \\frac{${num(r)}}{${k}}`),
++        start(`\\left|\\frac{${shifted('x', c)}}{${k}}\\right| = ${frac(r, k)}`),
+         `Split into two equations: $\\frac{${shifted('x', c)}}{${k}} = \\frac{${num(r)}}{${k}}$ or $\\frac{${shifted('x', c)}}{${k}} = -\\frac{${num(r)}}{${k}}$.`,
+         `Multiply each by $${k}$: $${shifted('x', c)} = ${num(r)}$ or $${shifted('x', c)} = ${num(-r)}$.`,
+         `${removeConstant(-c, 'both sides of each')}: ${pairOf(high, low)}.`,
+diff --git a/tests/integration/solverRaceStoredPlan.test.mjs b/tests/integration/solverRaceStoredPlan.test.mjs
+new file mode 100644
+index 00000000..f9dbb1d9
+--- /dev/null
++++ b/tests/integration/solverRaceStoredPlan.test.mjs
+@@ -0,0 +1,98 @@
++// A SOLVER RACE ROOM PLAYS THE ROUNDS IT STORED, WHATEVER THE GENERATOR DEALS NOW.
++// Run through `npm run test:challenge-finish`.
++//
++// SOLVER-RACE-VARIETY changes what any seed deals (the order of the
++// structures, the right sides of three structures, no `1*`). A room is
++// planned once, at creation, and its rounds are stored in its private state
++// (`roundQuestions`); every round is opened from that stored question
++// (prepareLiveChallengeRoundOpening). So a room created before a release plays
++// out exactly as planned. This test stores rounds as the generator of main
++// 0d9823305 dealt them (`x/6 = 9/6`, `5*x-7 = 1*x-31`, without the slice
++// SOLVER-RACE-DONE-AT-ISOLATION flags), starts the room through the real
++// callables, and checks that the stored equation is the one on screen and that
++// its answer is credited.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { randomUUID } from 'node:crypto';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++
++const functionsIndex = require(path.join(repo, 'functions/index.js'));
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const { SOLVER_RACE_CATALOG } = await import('../../functions/shared/solverRace.mjs');
++const db = admin.firestore();
++
++// Unique to this file: the integration files share one emulator in parallel.
++const TEACHER = 'stored-plan-teacher@example.com';
++const CLASS_ID = 'stored-plan-class';
++const STUDENT = 'stored-plan-s01';
++
++const teacher = (data) => ({
++  auth: { uid: `${TEACHER}-uid`, token: { role: 'teacher', email: TEACHER, email_verified: true } },
++  data,
++  rawRequest: { headers: {} },
++});
++const student = (studentId, data) => ({
++  auth: { uid: `${studentId}-uid`, token: { role: 'student', studentId, email: `${studentId}@example.com`, email_verified: true } },
++  data,
++  rawRequest: { headers: {} },
++});
++const call = (name, request) => functionsIndex[name].run(request);
++const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
++const roomRef = (roomId) => db.collection('liveChallengeRooms').doc(roomId);
++const privateRef = (roomId) => db.collection('liveChallengePrivate').doc(roomId);
++const roomOf = async (roomId) => (await roomRef(roomId).get()).data() || {};
++
++await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Period 3' });
++await db.collection('grades').doc(STUDENT).set({
++  assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '3', firstName: 'Stored', lastName: 'Plan',
++});
++
++// A round exactly as main 0d9823305 dealt it: the catalogue entry of its day
++// (no representSolution or verifyCandidates), the answer-revealing right side.
++const storedOnMain = (suffix, equation, expectedFinalRelation, roundIndex) => {
++  const entry = { ...SOLVER_RACE_CATALOG.find((candidate) => candidate.id === `solverRace_${suffix}`) };
++  delete entry.representSolution;
++  delete entry.verifyCandidates;
++  return {
++    ...entry, equation, equationLatex: equation, expectedFinalRelation,
++    id: `${entry.familyId}_r${roundIndex + 1}`, solverRaceRound: roundIndex, solverRaceStage: entry.difficultyBand,
++  };
++};
++
++test('a room created before SOLVER-RACE-VARIETY opens its stored round, not a new draw, and credits its answer', async () => {
++  const created = await call('createLiveChallenge', teacher({
++    classId: CLASS_ID, courseId: 'algebra1', challengeMode: 'solverRace', solverRaceFocus: 'linearEquation', solverRaceDifficulty: 'foundation', roundCount: 3, roundSeconds: 60,
++  }));
++  const roomId = created.roomId;
++  const planned = (await privateRef(roomId).get()).data();
++  const stored = [
++    storedOnMain('linearEquation_divide', 'x/6 = 9/6', 'x = 9', 0),
++    storedOnMain('linearEquation_both_sides', '5*x-7 = 1*x-31', 'x = -6', 1),
++    storedOnMain('linearEquation_divide', 'x/4 = 8/4', 'x = 8', 2),
++  ];
++  // The room's stored plan, as a room live at the release holds it.
++  await privateRef(roomId).update({ roundQuestions: stored, questionIds: planned.questionIds.map((_, index) => stored[index].id) });
++
++  await call('joinLiveChallenge', student(STUDENT, { roomId }));
++  await call('startLiveChallenge', teacher({ roomId }));
++  const room = await roomOf(roomId);
++  await sleep(Math.max(0, (room.startsAt?.toMillis?.() || 0) - Date.now() + 30));
++
++  const shown = room.currentQuestion || {};
++  const tool = shown.tool || shown.toolPayload?.tool || {};
++  assert.equal(tool.equation, 'x/6 = 9/6', 'the stored equation is the one dealt, not a new draw');
++  assert.ok(!('representSolution' in tool) && !('verifyCandidates' in tool), 'the stored question as it was: no flag added on the way');
++
++  const identity = { roomId, roundIndex: room.currentRound, roundVersion: room.roundVersion, roundToken: room.roundToken };
++  const result = await call('submitLiveChallengeResponse', student(STUDENT, {
++    ...identity, submissionId: randomUUID(), responsePayload: { raw: { finalEquation: ' x = 9' } }, humanElapsedMs: 6_000, connectionQuality: 'synchronized',
++  }));
++  assert.equal(result.isCorrect, true, `the stored answer is credited: ${JSON.stringify(result).slice(0, 300)}`);
++});
+diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
+index c489cdc7..d8589865 100644
+--- a/tests/platform/solverRace.test.mjs
++++ b/tests/platform/solverRace.test.mjs
+@@ -330,15 +330,17 @@ test('procedural structures preserve their actual algebra, not just their privat
+     assert.equal(andQuestion.expectedFinalRelation, `${-andRadius} < x < ${andRadius}`);
+ 
+     const signedQuestion = generateSolverRaceQuestion(signedBoth, `semantic-signed-${sample}`);
+-    const signedMatch = /^(-\d+)\*x[+-]\d+ = (\d+)\*x[+-]\d+$/.exec(signedQuestion.equation);
++    // A coefficient of 1 is written as the bare term (x, never 1*x: SOLVER-RACE-VARIETY).
++    const signedMatch = /^(-\d+)\*x[+-]\d+ = (?:(\d+)\*)?x[+-]\d+$/.exec(signedQuestion.equation);
+     assert.ok(signedMatch, `signed-both-sides must keep a nonzero variable term on both sides: ${signedQuestion.equation}`);
++    assert.notEqual(Number(signedMatch[2] ?? 1), 0, `signed-both-sides must keep a nonzero variable term on both sides: ${signedQuestion.equation}`);
+ 
+     const multiQuestion = generateSolverRaceQuestion(multi, `semantic-multi-${sample}`);
+-    const multiMatch = /^(\d+)\*\((\d+)\*x[+-]\d+\)[+-]\d+ = (\d+)\*x[+-]\d+$/.exec(multiQuestion.equation);
++    const multiMatch = /^(\d+)\*\((\d+)\*x[+-]\d+\)[+-]\d+ = (?:(\d+)\*)?x[+-]\d+$/.exec(multiQuestion.equation);
+     assert.ok(multiMatch, multiQuestion.equation);
+     assert.notEqual(
+       Number(multiMatch[1]) * Number(multiMatch[2]),
+-      Number(multiMatch[3]),
++      Number(multiMatch[3] ?? 1),
+       `multi-operation equation must not collapse to an identity: ${multiQuestion.equation}`,
+     );
+ 
+diff --git a/tests/platform/solverRaceVariety.test.mjs b/tests/platform/solverRaceVariety.test.mjs
+new file mode 100644
+index 00000000..3b0275f9
+--- /dev/null
++++ b/tests/platform/solverRaceVariety.test.mjs
+@@ -0,0 +1,170 @@
++/*
++ * SOLVER RACE VARIETY (SOLVER-RACE-VARIETY, parts 1 and 3 of the Live
++ * Challenge step algebra findings page).
++ *
++ * The owner, after watching his classes: "the students were getting the same
++ * exact equations back to back". Every student in a room still gets the same
++ * equation each round (one plan per room, from its seed). What changes:
++ *
++ *   part 1  a race never deals the same structure (the same kind of equation,
++ *           new numbers) twice in a row while the chosen band has another
++ *           structure that can still be dealt. A teacher's chosen band is never
++ *           left for this (borrowing from a neighbouring band is the owner's
++ *           question L7). A band with one structure, or whose other structures
++ *           have no unused equation left in this race (a fixed answer such as
++ *           "no solution" is dealt once a race), still repeats.
++ *   part 3  no right side that gives the answer away (x/6 = 9/6 reads off
++ *           x = 9; (x-1)/5-1 = 3/5-1 reads off x - 1 = 3): one number, in
++ *           lowest terms; and never a coefficient of 1 written out (1*x).
++ *
++ * Kept: one equation per round for the whole room (the plan is the seed's);
++ * the deliberate no-solution items stay reachable; every generated form has
++ * its worked solution, which starts from the equation exactly as dealt. That
++ * a room created before this change plays out its stored rounds is proved
++ * through the real callables in tests/integration/solverRaceStoredPlan.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import {
++  DIFFICULTY_BANDS,
++  SOLVER_RACE_CATALOG,
++  SOLVER_RACE_DIFFICULTIES,
++  SOLVER_RACE_FOCUS,
++  generateSolverRaceQuestion,
++  planSolverRace,
++  solverRaceQuestionKeys,
++} from '../../functions/shared/solverRace.mjs';
++
++const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
++const keyOf = (suffix) => suffix.replace(/^solverRace_[A-Za-z]+_/, '');
++
++// Every question a structure can deal, sampled widely (small structures are exhausted: |x| = r has 8).
++const DEALABLE = new Map();
++const dealable = (structure) => {
++  if (!DEALABLE.has(structure.id)) {
++    DEALABLE.set(structure.id, Array.from({ length: 600 }, (_, index) => generateSolverRaceQuestion(structure, `dealable-${index}`)));
++  }
++  return DEALABLE.get(structure.id);
++};
++
++test('part 1: a race never deals one structure twice in a row while its band has another that can still be dealt', () => {
++  const violations = [];
++  let pairs = 0;
++  let repeats = 0;
++  for (const focus of SOLVER_RACE_FOCUS) {
++    for (const difficulty of SOLVER_RACE_DIFFICULTIES) {
++      for (const roundCount of [3, 10, 20]) {
++        for (let seed = 0; seed < 12; seed += 1) {
++          const race = planSolverRace({ roundCount, focus, difficulty, seed: `variety-${seed}` });
++          const used = new Set();
++          race.forEach((question, index) => {
++            if (index > 0) {
++              pairs += 1;
++              const before = race[index - 1];
++              if (question.familyId === before.familyId) {
++                repeats += 1;
++                // Another structure of the same family and band with an equation this race has not used?
++                const others = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === question.challengeFamily
++                  && entry.difficultyBand === question.difficultyBand && entry.id !== question.familyId);
++                const usable = others.filter((entry) => dealable(entry).some((candidate) => !solverRaceQuestionKeys(candidate).some((key) => used.has(key))));
++                if (usable.length) violations.push(`${focus}/${difficulty}/${roundCount}/variety-${seed} round ${index + 1}: ${keyOf(question.familyId)} again, though ${usable.map((entry) => keyOf(entry.id)).join(', ')} could be dealt`);
++              }
++            }
++            solverRaceQuestionKeys(question).forEach((key) => used.add(key));
++          });
++        }
++      }
++    }
++  }
++  assert.ok(pairs > 5000, `the grid was played (${pairs} pairs)`);
++  assert.deepEqual(violations.slice(0, 10), [], `${violations.length} violations (${repeats} repeats in ${pairs} pairs)`);
++});
++
++test('part 1: a band chosen by the teacher is never left by the planner, and its structures take turns', () => {
++  // Literal equations are left out: by key each literal structure is one
++  // equation (its letters are only renamed), so a literal band runs out within
++  // a race and the existing distinct-draw fallback leaves it, as on main. The
++  // literal pool is a later slice.
++  for (const family of SOLVER_RACE_FOCUS.filter((focus) => !['mixed', 'literalEquation'].includes(focus))) {
++    for (const band of DIFFICULTY_BANDS) {
++      const pool = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === family && entry.difficultyBand === band);
++      const reusable = pool.filter((entry) => !/^(?:no solution|all real numbers)$/.test(entry.expectedFinalRelation));
++      if (reusable.length < 2) continue;
++      const race = planSolverRace({ roundCount: 10, focus: family, difficulty: band, seed: 'turns' });
++      assert.ok(race.every((question) => question.difficultyBand === band), `${family}/${band}: every round in the band`);
++      const dealt = new Set(race.map((question) => question.familyId));
++      assert.ok(reusable.every((entry) => dealt.has(entry.id)), `${family}/${band}: each reusable structure of the band is dealt (${[...dealt].map(keyOf).join(', ')})`);
++    }
++  }
++});
++
++test('part 1: the deliberate no-solution and all-real-numbers items stay reachable', () => {
++  const dealt = (focus, difficulty) => new Set(Array.from({ length: 6 }, (_, seed) => planSolverRace({ roundCount: 10, focus, difficulty, seed: `special-${seed}` }))
++    .flat().map((question) => keyOf(question.familyId)));
++  assert.ok(dealt('absoluteValueEquation', 'challenge').has('no_solution'));
++  assert.ok(dealt('absoluteValueInequality', 'challenge').has('none'));
++  assert.ok(dealt('absoluteValueInequality', 'advanced').has('all_real'));
++  assert.ok(dealt('absoluteValueEquation', 'ramp').has('no_solution'));
++});
++
++test('one equation per round for the whole room: the plan is the seed\'s alone', () => {
++  for (const focus of SOLVER_RACE_FOCUS) {
++    const options = { roundCount: 12, focus, difficulty: 'developing', seed: 'room-7' };
++    assert.deepEqual(planSolverRace(options), planSolverRace(options), focus);
++  }
++});
++
++const SAMPLES = 400;
++const everyDeal = () => SOLVER_RACE_CATALOG.flatMap((structure) => Array.from({ length: SAMPLES }, (_, index) => generateSolverRaceQuestion(structure, `forms-${index}`)));
++
++test('part 3: no coefficient of 1 is written out, anywhere a round deals', () => {
++  const written = everyDeal().filter((question) => /(?:^|[^\d.])1\*/.test(question.equation)).map((question) => question.equation);
++  assert.deepEqual([...new Set(written)].slice(0, 10), []);
++});
++
++test('part 3: no right side gives the answer away; each is one number in lowest terms', () => {
++  const problems = [];
++  const lowest = (text) => {
++    const match = String(text).match(/^(-?\d+)(?:\/(\d+))?$/);
++    if (!match) return null;
++    return { numerator: Number(match[1]), denominator: match[2] ? Number(match[2]) : 1, inLowestTerms: !match[2] || (Number(match[2]) > 1 && gcd(Number(match[1]), Number(match[2])) === 1) };
++  };
++  for (const question of everyDeal()) {
++    const key = keyOf(question.familyId);
++    const [left, right] = question.equation.split(' = ');
++    if (question.challengeFamily === 'linearEquation' && key === 'divide') {
++      const divisor = Number(left.match(/^x\/(\d+)$/)[1]);
++      const value = lowest(right);
++      if (!value || !value.inLowestTerms) problems.push(`${question.equation}: not one number in lowest terms`);
++      else if (value.denominator === divisor) problems.push(`${question.equation}: the divisor copied, x is read off`);
++    }
++    if (question.challengeFamily === 'linearEquation' && key === 'fraction') {
++      const value = lowest(right);
++      if (!value || !value.inLowestTerms) problems.push(`${question.equation}: the right side is not one number in lowest terms`);
++    }
++    if (question.challengeFamily === 'absoluteValueEquation' && key === 'fraction') {
++      const value = lowest(right);
++      if (!value || !value.inLowestTerms) problems.push(`${question.equation}: the right side is not one number in lowest terms`);
++    }
++  }
++  assert.deepEqual([...new Set(problems)].slice(0, 10), []);
++});
++
++test('every generated form resolves to its worked solution, which starts from the equation exactly as dealt', () => {
++  const asLatex = (text) => String(text).replace(/^(-?)(\d+)\/(\d+)$/, '$1\\frac{$2}{$3}');
++  const problems = [];
++  for (const question of everyDeal()) {
++    const review = question.solutionReview;
++    if (!review || !Array.isArray(review.reasoning) || !review.reasoning.length) {
++      problems.push(`${question.equation}: no worked solution`);
++      continue;
++    }
++    const key = keyOf(question.familyId);
++    if ((question.challengeFamily === 'linearEquation' && ['divide', 'fraction'].includes(key)) || (question.challengeFamily === 'absoluteValueEquation' && key === 'fraction')) {
++      const right = question.equation.split(' = ')[1];
++      if (!review.reasoning[0].endsWith(`= ${asLatex(right)}$.`)) problems.push(`${question.equation}: the solution starts "${review.reasoning[0]}"`);
++    }
++  }
++  assert.deepEqual([...new Set(problems)].slice(0, 10), []);
++});
+-- 
+2.43.0
+
+From ee1543efd593e02e1083276f51e7398b055e0afa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 06:28:24 +0000
+Subject: [PATCH] Switch ledger: SOLVER-RACE-VARIETY, nineteen hunks, box d
+
+Records for solverRace.mjs and solverRaceSolutions.mjs and the lane's
+notes: part 1 and part 3, the measurements before and after, what
+remains and why (for the owner with L7), and the proofs with their
+mutations.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../functions/shared/solverRace.mjs.json      | 17 +++-
+ .../shared/solverRaceSolutions.mjs.json       |  6 ++
+ .../switch-ledger/notes/solver-race-fixes.md  | 84 +++++++++++++++++++
+ 3 files changed, 106 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+index fd57a041..7a89664d 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -1,3 +1,18 @@
+ [
+-{"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
++{"key":"12f8ad821a4d2576","at":"+210","box":"d","what":"linear both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"12f8ad821a4d2576#2","at":"+218","box":"d","what":"linear signed both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"584eb7f23937e03a","at":"+226,7","box":"d","what":"linear fraction: the right side one number in lowest terms, never the left pattern copied (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"5b95b59aafa29f6e","at":"+436,15","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"5c4744fb39f7e231","at":"+246","box":"d","what":"distributed both-sides: (x+k) with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"630026b6b980a54b","at":"+137,19","box":"d","what":"times, gcdOf, lowestTerms: a coefficient as a student writes it; a number in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
++{"key":"7522c96d5bf9b466","at":"+311","box":"d","what":"absolute-value fraction: the right side in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"78b91f86adcc5794","at":"+240","box":"d","what":"multi-operation: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"7ff637f5d8445d0e","at":"+404,14","box":"d","what":"distinct-draw fallback: same-band structures re-drawn as often as the planned one, the round before's structure last within a band (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"80b2123d7afbc19d","at":"+463,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp as before (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"8d873d7943b3d164","at":"+303","box":"d","what":"absolute-value no-solution: |x+9| with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"955e5fecc704b46a","at":"+279","box":"d","what":"linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"b9267ca386075b20","at":"+495,4","box":"d","what":"mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"df069700f9c7a980","at":"+197,9","box":"d","what":"linear divide: a divisor sharing a factor with x, the right side in lowest terms (never x/d) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"fd44354c00f6bfaa","at":"+468,8","box":"d","what":"single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+new file mode 100644
+index 00000000..eb4461ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"525c6271f361a43b","at":"+109","box":"d","what":"worked solution, divide: the check written with the dealt right side (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"59b987aa65d09c61","at":"+139,2","box":"d","what":"worked solution, linear fraction: starts from the equation as dealt (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"9df439007d38f595","at":"+282","box":"d","what":"worked solution, absolute-value fraction: starts from the equation as dealt (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"f6ae5007e8050ac3","at":"+106,2","box":"d","what":"worked solution, divide: starts from the equation as dealt (solver-race-fixes, SOLVER-RACE-VARIETY)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index 7fdf46fa..7b1168f8 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -68,3 +68,87 @@ The differential can fail: with the flag read mutated to "never ask for candidat
+ - The browser driver deals each round from the issued payload (`questionFromToolPayload(buildPublicToolPayload(...))`), never a hand-set flag, and grades every send with the real server contract.
+   - On C1's base: 10 findings in the three journeys the slice fixes (inequality, two-step inequality, absolute-value values: not sent, stage on screen).
+   - With C1: 0 findings over 11 journeys, the phone included.
++
++## B1. SOLVER-RACE-VARIETY: never the same kind of equation twice in a row; no right side that gives the answer away
++
++Box d, 19 hunks in two files: `functions/shared/solverRace.mjs` (15: the generator and planner, not scoring) and `functions/shared/solverRaceSolutions.mjs` (4: the worked solutions follow the dealt forms). This is the owner's report ("the students were getting the same exact equations back to back"; his question L3), parts 1 and 3 of the findings page only. It is a visible change in what a race deals, shown to him before any pull request. No switch, no server function added or changed by name, nothing in the first load. A room created before the release keeps its stored `roundQuestions` and plays them out unchanged. That is proved through the real callables against the emulator (`tests/integration/solverRaceStoredPlan.test.mjs`): the stored `x/6 = 9/6` is the equation dealt and `x = 9` is credited. A mutation that re-deals the round turns it red.
++
++**Kept:**
++- one equation per round for the whole room (the plan is the seed's alone);
++- the no-solution and all-real-numbers items, still reachable;
++- no borrowing from a neighbouring band by the planner (the owner's question L7);
++- the literal pool and the per-class memory: a later slice, not built.
++
++**Part 1.**
++- A band the teacher chose is dealt in turn from a seeded start (`bandRotation`), so a structure never follows itself while the band has another.
++- Each round of a single-family race also checks the actual round before. A distinct draw can move a round, and the ramp repeats a structure once the race is longer than the family. In that case another structure of the same band is taken.
++- In a mixed race a family's pick skips the round before's structure.
++- The distinct-draw fallback re-draws a same-band structure as often as the planned one (24 times, before 4), with the round before's structure last within its band. Another band still comes after the planned band, as on main.
++
++**Part 3.**
++- `x/d = x/d` (`x/6 = 9/6` reads off x = 9) becomes `x/6 = 3/2`: the divisor is drawn among those sharing a factor with x, and the right side is written in lowest terms. For |x| = 11, which shares none with 2 to 9, it is `x/11 = 1`.
++- `(x-h)/d+b = (x-h)/d+b` becomes one number in lowest terms: `(x+2)/4-6 = -7`.
++- `|(x-c)/k| = r/k` is written in lowest terms.
++- A coefficient of 1 is never written out: `x`, `|x+9|`, `(x+5)`; never `1*x`, `1*|x+9|`, `1*(x+5)`.
++- The worked solution of each changed form starts from the equation exactly as dealt.
++
++**Measured with the lane's probes** (`scripts/lane-probes/` on `claude/lane-challenge-step-algebra-design`). Same structure as the round before: 200 races per row. Distinct equations: 200 draws per class (10 races of 20), averaged over 30 classes.
++
++| Focus | Band | Same structure as the round before, 10 rounds (before → after) | 20 rounds | Longest run, 20 rounds | Distinct equations per 200 draws |
++| --- | --- | --- | --- | --- | --- |
++| mixed | ramp | 16.7% → 0% | 34.2% → 2.6% | 4 → 2 | 170.5 → 170 |
++| mixed | foundation | 33.3% → 0% | 46.4% → 0% | 4 → 1 | 143.8 → 143.2 |
++| mixed | developing | 27.8% → 0% | 31.3% → 0% | 4 → 1 | 170.5 → 170.6 |
++| mixed | advanced | 33.3% → 0% | 47.4% → 7.9% | 4 → 3 | 171.1 → 170.9 |
++| mixed | challenge | 16.7% → 11.1% | 43.5% → 15.8% | 4 → 4 | 170.2 → 169.9 |
++| linearEquation | ramp | 0% → 0% | 31.7% → 0% | 3 → 1 | 197.7 → 196.7 |
++| linearEquation | foundation | 66.7% → 0% | 84.2% → 0% | 6 → 1 | 178.5 → 169.3 |
++| linearEquation | developing | 77.8% → 0% | 89.2% → 0% | 10 → 1 | 197.9 → 198.1 |
++| linearEquation | advanced | 66.7% → 0% | 84% → 0% | 6 → 1 | 199.7 → 199.8 |
++| linearEquation | challenge | 77.8% → 0% | 89.2% → 0% | 10 → 1 | 199.4 → 199 |
++| literalEquation | ramp | 0% → 0% | 0% → 0% | 1 → 1 | 29.7 → 29.7 |
++| literalEquation | foundation | 0% → 0% | 0% → 0% | 1 → 1 | 29.7 → 29.6 |
++| literalEquation | developing | 0% → 0% | 0% → 0% | 1 → 1 | 29.7 → 29.7 |
++| literalEquation | advanced | 0% → 0% | 0% → 0% | 1 → 1 | 29.5 → 29.6 |
++| literalEquation | challenge | 0% → 0% | 0% → 0% | 1 → 1 | 29.6 → 29.6 |
++| linearInequality | ramp | 22.2% → 0% | 63.2% → 5.3% | 3 → 2 | 198.7 → 198.7 |
++| linearInequality | foundation | 77.8% → 0% | 89.5% → 0% | 10 → 1 | 191.2 → 191.4 |
++| linearInequality | developing | 88.9% → 0% | 94.7% → 0% | 10 → 1 | 198.9 → 199 |
++| linearInequality | advanced | 88.9% → 0% | 94.7% → 0% | 10 → 1 | 199.3 → 199.5 |
++| linearInequality | challenge | 100% → 100% | 99.8% → 99.8% | 20 → 20 | 186.5 → 186.5 |
++| absoluteValueEquation | ramp | 22.2% → 0% | 57.9% → 0% | 3 → 1 | 181.7 → 173.9 |
++| absoluteValueEquation | foundation | 88.9% → 0% | 94.1% → 18.4% | 12 → 5 | 91.8 → 90.9 |
++| absoluteValueEquation | developing | 77.8% → 0% | 89.5% → 0% | 10 → 1 | 190.4 → 193.2 |
++| absoluteValueEquation | advanced | 88.9% → 0% | 94.7% → 0% | 10 → 1 | 184.5 → 184.4 |
++| absoluteValueEquation | challenge | 88.9% → 0% | 94.7% → 0% | 19 → 1 | 173.5 → 186.6 |
++| absoluteValueInequality | ramp | 22.2% → 0% | 52.6% → 10.5% | 3 → 3 | 182.5 → 174.9 |
++| absoluteValueInequality | foundation | 88.9% → 0% | 94.3% → 18.4% | 12 → 5 | 91.1 → 91.7 |
++| absoluteValueInequality | developing | 77.8% → 0% | 89.5% → 0% | 10 → 1 | 185 → 184 |
++| absoluteValueInequality | advanced | 77.8% → 83.3% | 89.5% → 92.1% | 10 → 19 | 197.8 → 197.2 |
++| absoluteValueInequality | challenge | 88.9% → 66.7% | 94.7% → 84.2% | 19 → 17 | 197.5 → 197.5 |
++
++**What remains, and why (for the owner, with L7):**
++- **A band with one structure repeats it:** linear inequalities at Challenge (100%), absolute-value equations at Challenge, absolute-value inequalities at Challenge.
++- **A fixed-answer item is dealt once a race.** "No solution" and "all real numbers" have one answer each, and the existing rule (#464, B1) never deals one answer twice in a race, because the published worked solution would answer the later round.
++  - So absolute-value inequalities at Advanced ({isolate_or, all_real}) deal all_real once and isolate_or after it. Its longest run went from 10 to 19 in 20 rounds: all_real now opens the race where it used to sit in the middle; the run is the same structure either way.
++  - Pre-existing and not changed: **the existing distinct-draw fallback already leaves a chosen band when it runs out.** On main, a Challenge absolute-value equation race is 1 Challenge round and 9 Advanced rounds (negative_inside 9 times in a row). Now it is 1 Challenge round and the Advanced rounds alternate (negative_inside, fraction). Whether a chosen band may be left, or a fixed answer dealt twice, is the owner's L7.
++- **Small structures run out.** |x| = r and |x| < r can make 8 equations each. A 20-round Foundation absolute-value race therefore still repeats (18.4% of rounds, runs up to 5, before 94% and 12). Widening those pools is part of the later slice.
++- **One trade-off.** The divide structure can now make 76 distinct equations (before 176), because its divisor must share a factor with x. Linear Foundation races deal 169 distinct equations per 200 draws, before 178.5. The other structures' ranges are unchanged.
++- **Literal equations.** By key, each literal structure is one equation (only its letters are renamed), so a literal race leaves its band once its few equations are used, as on main. This is the later literal slice.
++
++**Proof.**
++- `tests/platform/solverRaceVariety.test.mjs`: 7 tests, 4 red on C1's base.
++  - Part 1 over every focus × difficulty × 3, 10 and 20 rounds × 12 seeds (over 5,000 pairs): every repeat is allowed only when no other structure of the band has an equation this race has not used.
++  - A chosen band is never left by the planner, and its structures take turns. Literal is excluded, for the reason above.
++  - The no-solution and all-reals items are reachable.
++  - The plan is the seed's alone.
++  - No `1*` anywhere; every changed right side is one number in lowest terms, never the divisor copied.
++  - Every generated form has its worked solution, starting from the equation as dealt.
++- Mutations, each red:
++  - the old blocks instead of the rotation;
++  - the mixed race may repeat the round before's structure;
++  - `1*` written out;
++  - the divide right side `x/d`;
++  - the solution's old start.
++  - Removing the within-band ramp helper turned nothing red: the per-round check covers it, so the helper was removed.
++- `tests/platform/solverRace.test.mjs`: one shape pin (signed both-sides, multi-operation) now accepts the bare `x`. It also gained the "nonzero variable term" check its message promised: the old regex let `0*x` through (mutation `b = 0`: red now, green before).
+-- 
+2.43.0
+
