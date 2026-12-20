@@ -96,6 +96,8 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
 
 **SV-0's second pass (from 02:52 UTC):** the first five browser jobs exit 0, taking 760 to 1170 s each. The task limit stopped it at 04:51 and it was restarted. 32 CI jobs and the 16 direct steps remain. At this pace that is several hours more; the journeys' times are not yet known.
 
+**11:23 UTC: the owner named the builder lead's session (`session_01CM3eFmViZa1oFVoRnsQaUK`) integrator lead.** This lane's rules are unchanged. SV-0 is open as pull request #855 on the integrator's branch `claude/pr-student-view-slice-0`; this lane does not push to it. SV-1a goes to the audit lane and to that session, as before.
+
 **SV-1a's run on the re-cut was lost.** It started at 05:18 UTC. The container restarted while the session was idle, before `test:platform` finished, and no result was recorded. It was restarted at 11:12 UTC (`BASE=48dc73cc1 wholerun.sh wt-SV-1a-848`). The worktree was intact: head `bc255559`, tree `351ee380…`.
 
 **`main` is now `e281c2f33` (#849, question bank content only).** `SV-1a-on-48dc73cc1.patch` applies there unchanged, to the tree `c7c742a24f3b5d70e1feb46ce1e43b5cfa966f4b`, and #849 shares no file with it.
