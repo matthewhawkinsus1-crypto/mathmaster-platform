@@ -6,12 +6,13 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 17:05 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `15c23ba52`.
+Last refreshed: 18:03 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `66a443957`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q82 | Lanes lead (Solver Race, found while adding equations to the thin levels) | By the repository's own Texas standards mapping, absolute-value linear equations and inequalities are Algebra II (A2.6E and A2.6F). Solver Race already offers them in Algebra I rooms; they were there before this work. The two absolute-value Challenge levels also deal one distinct equation a race and then borrow from a neighbouring level. Keep them as they are, label those focuses as Algebra II so a teacher chooses them knowingly, or take them out of Algebra I rooms? | **Label them as Algebra II and leave them available.** A teacher who wants them as extension keeps them; nobody gets them thinking they are Algebra I. No new absolute-value equations are added to Algebra I levels | The next Solver Race slice |
 | Q76 | Lanes lead (goal setting S1b; not yet put to you, it goes with S1b) | With goals on, combining two student accounts deletes the retired account's typed goal words, and undoing the combine does not bring them back. Acceptable? | To come with S1b. It follows your 17 December decision on combined accounts; the no-undo part is new | Goal setting S1b |
 | Q75 | Lanes lead (goal setting S1b; not yet put to you, it goes with S1b) | With goals switched off, the root-only preview of the pre-production data reset lists three more lines, each with a count of zero. It is a visible change for the root administrator only. Acceptable? | To come with S1b | Goal setting S1b's ledger record |
 
