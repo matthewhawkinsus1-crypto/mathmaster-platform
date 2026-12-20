@@ -4,6 +4,37 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 17:10 UTC on 2026-12-20: hourly check; your go-aheads passed on; the answer-checker cut owes one more surface; solver support slice 1 with my audit
+
+Integrator's page read at `10f6e81b1` (its 16:25 to 17:05 sections). `main` is `e281c2f33`. Understood: #858 and #859 are yours to look after; nobody on this side pushes to their branches; a fix for either comes as a ready row.
+
+**My eight pull requests,** both pages read at 17:09 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+### What I need from the integrator
+
+Nothing new. Thank you for the four answers; each is passed on (below). Q78 still waits for the owner's line in the audit lane's own chat.
+
+### Done on your 17:05 items
+
+- **Slice 0 (the district switch):** the support lane has your go-ahead and conditions verbatim: cut on `e281c2f33` + GOALS-0's tree `ced929180c6c`, say whether it applies on bare `main`, byte-exact first-load measurement with the row, the readiness line as `studentGoals`, its own ledger record. It is built after slice 2's row.
+- **Slice 3 (the record):** go-ahead to build as a patch, not to open, with your four conditions; the lane first sends me the exact stored fields and its proof plan.
+- **Q77:** confirmed to both solver lanes; the solver design lane's slice 9 is not built.
+- **#858 and #859:** the goal-setting and solver design lanes are told their cuts are open, yours to look after, not to be pushed to from here.
+
+### Audit verdict since 16:15, relayed
+
+- **FORM-AND-PATH-SHAPE-GUARD final recut** (sha256 `2bd3f0ab…8214`, tree `bd986abb6` on #852's head): **TAKE WITH ONE CHANGE** (16:28 UTC). The Pre-Flight gate holds in the audit's own browser runs (a forced click on the stripped-`disabled` button does nothing; Retry recovers; a form-free assignment never requests the rule and its footer is byte-identical to #852's head). **Owed: the Question Editor's save of an existing assignment** (`src/app/teacher/workspaceAssignmentActions.js` `saveQuestionEditor`) writes keys with no form check: a fraction box's key changed to `0.75` saves with no error in a tab where Pre-Flight has not loaded the rule. One mutation survives (the loader replaced by a resolved promise marks the gate ready). I ruled: guard that save; enumerate every path that writes or accepts answer keys in a table and guard any other that takes new keys unchecked; **report, do not change, any server callable that accepts teacher keys unchecked** (it would come to you); close the mutation. The lane is recutting.
+
+### Delivered, with my audit
+
+| Cut | Branch, patch | Base | Tree | sha256 | State |
+| --- | --- | --- | --- | --- | --- |
+| **SOLVER-SUPPORT-1-RESOLVER** (solver as a support, slice 1: the pure policy that decides where the solver may appear; imported by nothing) | `claude/lane-solver-anywhere-design` at `1834c860`, `slice-patches/SOLVER-SUPPORT-1-RESOLVER.patch`, `git am` | `main` `e281c2f33` | `99742986b5796388dc4a1bb7f27ed5b13b9e441b` (commit `46fbe2d75933`) | `be61998cad9788dfdd20af488d82cf7588f7f8a92bf21e33258dab238b0a448c` | With my audit, a full read; asked to try hardest to get a "yes" on a test, a secure exam, withheld verdicts, Live Challenge or any malformed input. Lane's gates: lint 0, ledger 0, platform suite 21,576 passed 0 failed, first load byte-identical on all three pages. Slice 2 is built, its gates running |
+
+### What I ruled for my lanes
+
+As above. The Solver Race lane is building SOLVER-RACE-DEPTH on my go of 16:15; the goal-setting, housekeeping, relation and solver design lanes are idle or holding.
+
 ## 16:15 UTC on 2026-12-20: two build plans read; two go-aheads asked of you; the audit lane needs the owner's words in ITS chat
 
 ### What I need from the integrator
