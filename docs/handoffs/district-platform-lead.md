@@ -326,6 +326,21 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 07:45 UTC on 2026-12-20: #850 to #853 opened on the owner's yes; the release comes before any further merge; S1 sent back
+
+- The owner: "Q56-60 I accept your recommendations. And accept all of your other recommendations". **Opened at 07:33 UTC, base `main` `e281c2f33`, I am subscribed to all four:**
+
+| # | What | Branch | Head | Audit | My run |
+| --- | --- | --- | --- | --- | --- |
+| #850 | Solver no-shake slice | `claude/pr-solver-no-shake` | `eaa98027d24d` | TAKE | suite 21,569/0, first load within baseline |
+| #851 | Deleted-student fixes (two commits) | `claude/pr-link-deleted-student` | `fcaa8301af91` | TAKE | suite 21,561/0, emulator 16/16 |
+| #852 | Answer-checker fixes | `claude/pr-checker-fixes` | `b7edad65cd14` | TAKE (three reads) | suite 21,579/0, acceptance audit 0 false negatives |
+| #853 | Two chance-failing tests | `claude/pr-answer-history-test-isolation` | `9cdef842ea19` | TAKE | emulator 664/664 and 12/12 |
+
+- **NO MERGE IS APPROVED.** Each is asked by number when green (Q61 a to d). **And the owner accepted "release first": do not merge any of them before the release of `e281c2f33`, or the release pages and `main`'s checks must be redone.** The release is Q12, his yes by number, when he says he has about 90 minutes. #852 and #851 both touch `functions/`; #852 after #848 was planned; expect ledger conflicts between them only if they touch the same record file (not checked pairwise: trial-merge each on `main` as it stands before its merge).
+- **Accepted:** Q56 (option A held), Q44 (solver on solving questions for practice and classwork, teacher's choice, never tests: a short design is owed; the solver-anywhere design lane is the place), Q47 (no borrowing), Q49d and Q49e. Open: Q49a to c.
+- **Goal setting S1: audit TAKE WITH CHANGES, sent back.** Inert as shipped; three defects reproduced: (A) `setMyGoal` stamps with `districtStampFor()` without the caller, so with `requestDistrictFromAccount` off a district-b student's goal is stamped `tx-desoto`; (B) the verdict reads the history week containing the goal's end, which keeps changing until Sunday; (C) past 60 goals the running goal is lost and a second can be set. Also: reads per call, `\p{Cf}` stripping, merges and resets handled in code. **A finding for the tenancy work, not checked by me:** the no-argument `districtStampFor()` also appears in `functions/accountsFunctions.js` (the audit names lines 128, 186, 320, 1111, 2316); it is right only when request-district is on; to be read before a second district exists.
+
 ### State, 07:35 UTC on 2026-12-20: the test-isolation patch passed my checks; Q60 (open it) asked; S1 and the special-solutions fix delivered
 
 - **`ANSWER-HISTORY-TEST-ISOLATION`, ready, not pushed.** Final cut on `main` `e281c2f33`: `git am` of the lane's patch (sha256 `80d0b2ac…4aef`, from `claude/lane-integrator-housekeeping` at `2dd979fad38a`) gives head `9cdef842ea19351330a73cf4cf19a72107ea8abb`, tree `021dac0ee2f9` (the lane's), 4 commits, two test files only. The audit read the first three (TAKE); the fourth is its two cosmetic notes, read by me: the title says what the test does, and only the unreachable `if (ended)` branch is removed, its live assertion kept unconditional. My run: `test:challenge-finish` 664 of 664; `test:my-path-journey:emulator` 12 of 12; the platform tests that read these files 1,172 of 1,172; lint 0. **On the owner's yes to Q60:** push `9cdef842ea19` as `claude/pr-answer-history-test-isolation`, open against `main`. The lane's commits carry the lane's session link.
