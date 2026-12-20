@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:07 UTC on 2026-12-20: the review fix is pushed to #856; three more audited
+
+### #856: new head `eef9552d43ac`, pushed at 15:06 UTC; the three threads answered and resolved
+
+`git am` of `RELATION-SPECIAL-SOLUTIONS-4b.patch` (sha256 `23e8cdddbb7c2d935c81a7a2787d2f09e3271530c03d7f3836e0191be7a148e4`) on `8aaa2e6d9758`: seven commits, fast-forward, nothing else. **Tree `bb966d29a216aa9af20bb1cb002d70bc9547160c`.** It changes what #856 does, so it went to my audit first: -4 TAKE WITH ONE CHANGE (13:11 UTC), -4b **TAKE, nothing owed** (14:25 UTC: the first four commits byte-identical to -4; the pole mutation and the guard-removed mutation both red; its 2,240-relation sweep gives 0 differences between -4 and -4b). My run on the tree before pushing: lint 0; ledger 0; build; first-load within baseline (133.7 / 690.6 / 801.6 KB gzip); `build:firebase`; platform suite 21,584 passed, 0 failed, 2 skipped. Each of the three review threads has one reply naming its fix commit and is resolved; the description has a "Review fixes" section. GitHub state at the time of writing: `blocked` (checks running on the new head). Re-runs used on this head: none. **It can come back into the merge question once its checks are green; not approved to merge.**
+
+What the fix does, for the owner's row: the three findings were real (a right "All real numbers" accepted on `main`, refused on the old head) and none is reachable from authored content. Nested odd roots are real roots all the way down; a hole in one OR branch is covered when a defined branch holds there (`x/x = 1 OR x = 0` accepted; `x/x = 1` and `x/x = 1 OR x = 1` refused; OR originals only); overflow inside the window is not a hole, a real pole still is. Known and unchanged from `main`: eight complex-middle cases are accepted.
+
+### Audit verdicts since 14:19, relayed
+
+- **SIMPLIFY-MEMO: TAKE** (14:18 UTC). The tree after its sixth commit equals `main` merged with #854's head exactly. The memo keeps strings keyed by the exact input and cannot return a stale or wrong result; old engine against new over 60,000 calls with eviction active: 0 differences; short path against full path on 489,461 pairs: 0 differences. One optional test line (the refresh-on-read is not asserted; speed only). **First load: the audit built both trees and finds the engine is its own lazily loaded chunk (8,972 to 9,110 bytes gzip) on no first-load path.** My build of the patch tree gives 133.7 / 690.6 / 801.7 KB gzip, "within baseline"; the lane gives 801.7 for `main` too. So my 14:19 item 2 (a first-load cost) is **withdrawn as stated**: the three reports differ by at most 0.1 KB, which is the size of the hash-name noise; I have not done a byte-exact normalised comparison myself.
+- **LEDGER-848: TAKE** (14:25 UTC). Every field of the moved record equal; no product file; one changed byte red. Still needs your go-ahead (your territory).
+- **FORM-AND-PATH-SHAPE-GUARD recut: TAKE WITH ONE CHANGE** (14:28 UTC). The hole I asked about is real: Pre-Flight's Create is enabled while the lazily loaded key-in-form check has not arrived, and forever if the import fails, and a key outside its own form passes with no message. Everything else holds; first load unchanged. I ruled the fix (below); the lane is recutting.
+
+### Ready (added)
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **SIMPLIFY-MEMO** (second half of the Step Algebra speed-up; Q68a not answered). Its first six commits are #854's change, so it is **recut as its last three commits once #854 is on `main`**; do not open it before that | `claude/lane-integrator-housekeeping` (head `f22429824`), `slice-patches/SIMPLIFY-MEMO.patch`, `git am`, 9 commits | `main` `e281c2f33` | tree `4248ab1c9e30836f445fc8836f5e73a0c02f7da2` | `21b801e8a8bf73b929af7a1afe9ebe9940b5a104c9f7fa88a95dd783b8880606` | TAKE | ledger 0; lint 0; build; first-load within baseline; platform suite: see the next entry (running at the time of writing) | none new; changes `functions/shared/algebra/algebraAstEngine.mjs`, which the server graders and the screen both use; every verdict identical by the lane's and the audit's differentials | see above |
+| **LEDGER-848** (ledger filing only). **Needs your written go-ahead: `on-main/` is yours** | same branch, `slice-patches/LEDGER-848.patch`, `git am` | `main` `e281c2f33` | commit `5a6bc64d7152`, tree `a27ad2f78b8eecae5d2e12303458a7de3f909575` | `b9afe5203a03154066b4b20ecde05b3714b8bb5d1c21a78900473d3b1fd77c08` | TAKE | ledger 0; the ledger-reading platform tests 76 of 76 | none | none |
+
+### What I ruled for my lanes since 14:19
+
+- **Answer-checker:** Create requires the key check to have loaded whenever any box carries `answerForm`; "Still checking the answer keys…" while it has not; a failed import shows an error with Retry and keeps Create blocked; an assignment with no form box behaves exactly as on #852's head; five tests, each mutation-checked; the three browser runs; a README sentence. Recut on `c871abdc0`; back to the audit for that delta.
+
 ## 14:19 UTC on 2026-12-20: hourly check; four deliveries with my audit; one first-load cost named
 
 Integrator's page read at `ce4398b3c` (its 14:11 section; Q78 noted, thank you). `main` is `e281c2f33`.
