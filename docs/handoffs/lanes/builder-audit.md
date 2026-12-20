@@ -506,3 +506,35 @@ Reproduced by me (scratch worktree of `origin/main` `e281c2f33`, SV-1a patch the
 Not repeated by me: the lane's measurements of icon contrast in forced colours (1.1 to 1.53:1 before; 13.76 to 21:1 after, `report.json`), which need Chromium with forced colours on the real harness; the pictures; the byte figures (+1,190 `studentHome`, +1,212 `teacherHome`, +174 `signIn`); `test:platform`, `test:rules`, lint, the 25 browser jobs. All are the lane's runs on Playwright 1.63; CI uses 1.55. A 1.55 run of the forced-colours check on GitHub is the real test of the contrast numbers.
 
 N1. The exemption stays correct only while the icon has no colour of its own; test 6 in `newStudentViewFrameStyles.test.mjs` holds that, and it is a style test, not a measurement. Keep an eye on this when 1c adds the account part's icons (the delivery says that part is drawn only in 1c): each new `<svg>` in the frame needs the same check, and a second `<svg>` in `StudentFrameParts.jsx` with `className="sv-icon"` would be exempted without its own test.
+
+---
+
+# Audit of SV-1b, the whole slice, against the integrator's five attack points (head `54942d81`)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `slice-patches/SV-1b-on-SV-1a-e281c2f33.patch` (sha256 `70fae28d...2adf5d`), applied on main `e281c2f33` plus SV-1a | `54942d81` | **TAKE WITH ONE CHANGE** (switch off: nothing; switch on: the phone bottom bar at larger text) | C1 below, before slice 1c, and before the switch row's "not before 1c" is lifted |
+
+Method: scratch worktree of `origin/main` `e281c2f33`, both patches applied with `git am` (tree `1fe90d3a2d8710cd43dee280e557a122e699baff`, as stated), `npm ci`. For the switch-on checks I set the constant to true in the scratch copy only, built the in-memory harness with `tests/browser/teacherWorkflow/vite.production.config.mjs` (it does not define the switch, so I set `globalThis.__NEW_STUDENT_VIEW__` in an init script), and drove it with Playwright 1.63 (CI uses 1.55). Everything is deleted.
+
+**C1 (switch on, found by me, not in the lane's pictures): the phone bottom bar breaks at text sizes of 125% and above.** The bar is a fixed 64px (`--sv-bar: 64px`, `studentNext.css:23`; `.sv-bar { height: calc(var(--sv-bar) + ...) }`, line 131), but its labels and icons scale with the browser's text size (`font-size: calc(11.5 * var(--mm-px))`, line 62, where `--mm-px` follows the root font size).
+- Measured on the harness, student on the phone sizes: 360 x 740 and 430 x 932, root font size 100% and 120%: all four places inside the bar. At 125%, 133%, 140%, 150%, 175% and 200%: all four places (Home, Assignments, Grades, My Path) extend outside the bar's box, and "Assignments" is wider than its place (`scrollWidth > clientWidth`). I looked at the picture at 360 x 740, 200%: the four labels overlap ("Home", "Assignments" and "Grades" run into each other) and "My Path" drops below the bottom of the screen; the page's last lines are under the bar. 430 x 932 gives the same measurements.
+- Laptop (rail) at 100%, 150%, 200%: the rail grows with the text (85, 128, 171 px wide), all seven items inside it, no sideways scroll. So it is the phone bar only.
+- The lane's "all six accommodations" pictures use the 120% large-text setting, which is just under where this starts, and its pictures are at 100% text. A student who uses browser text size of 125% or more on a phone is the case. Fix is the lane's (for example a bar height that follows the text, `min-height` with the labels allowed to wrap, or a smaller bar label scale); it needs a measurement at 150% and 200% on 360 wide in the style test or a browser check.
+- Not a switch-off matter and the switch row already says not before 1c; it should say this too.
+
+**Attack point 1: switch false, the build is byte for byte main's, no path changes. Holds.** Main and main plus 1a plus 1b built with `VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z` give `dist` folders with no difference under `diff -rq` (781 files). Student, teacher and preview paths are the same files.
+
+**Attack point 2: with it on, a teacher's preview and a device not opted in never draw the frame. Holds.**
+- Not opted in: switch on in the browser, no link, fresh storage: no frame slot, no rail, no bar, and no `data-student-view` mark on the page.
+- Preview: the fold is `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)` (`studentShellViews.jsx:386`); the one preview call (`App.jsx:4008`) passes `{ preview: true }`. I did not draw a teacher's preview in the browser; this one is code, plus the lane's own test.
+
+**Attack point 3: the identity bar stays the one pinned bar and the top bar is not sticky. Holds.** In the browser the frame's top bar computes `position: static` and the identity bar `position: sticky` at every size and text size I ran. The only sticky frame part is the rail (`position: sticky; top: 0`, 100vh tall, in its own grid column, `studentNext.css:51`), which is the intended rail and is not a second bar in the content column. The bottom bar is `fixed` as a bottom bar (see C1).
+
+**Attack point 4: forced colours and 200 percent text on the icons.** Forced colours: my earlier audit stands (one exempt `<svg>`, no colour of its own in the stylesheet, the lane's measured 13.76 to 21:1; the contrast numbers themselves not repeated by me). 200 percent text: the icons are 22px square and do not scale, which is fine; the failing part at 200% is the phone bar's labels (C1). The rail passes at 200%.
+
+**Attack point 5: the stated costs. Holds.** `npm run budget:exact` on the scratch tree, switch off then on: `signIn` 133.7 KB gzip in 19 files off, 133.9 KB in 19 on; `studentHome` 690.5 KB in 193 off, 691.7 KB in 193 on; `teacherHome` 801.6 KB in 232 off, 802.7 KB in 232 on; "within baseline" both. This agrees with the lane's +174 / +1,190 / +1,212 bytes at KB precision, and no path gains a file. I did not repeat their per-byte tool.
+
+**The lane's one platform failure.** On the clean scratch tree (no emulator debug logs), `node --test tests/platform/deploymentVouches.test.mjs` gives 13 pass, 0 fail, once `functions/` dependencies are installed. That confirms it was a leftover-log artefact of the lane's worktree.
+
+Not repeated by me: the lane's `test:platform`, `test:rules`, lint and ledger runs, the 25 browser jobs, the 20 mutations, the pictures and the forced-colours contrast numbers.
