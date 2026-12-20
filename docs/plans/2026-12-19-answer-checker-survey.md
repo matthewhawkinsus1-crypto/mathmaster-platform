@@ -115,46 +115,18 @@ They are ordered by how wrong the mark is and how many students meet it. "Sees" 
 | 9 | B5 | Lesson `algebra1-module4` `practice/m4t1l1-pr-7` | "… write $5^{-2}$ as a fraction"; box "5^(−2) as a fraction" | `1/25` | `0.04` | **correct**: a decimal where a fraction was asked for. |
 | 10 | B1 | Path grade 8 `mm_gen_8_8_8A_two-plans-equation` (and `table-model`; grade 7 `7.10A at-least-inequality`) | "Plan A costs 51 plus 12 per use. Plan B costs 9 plus 23 per use. Write an equation for equal cost." | `12x+51=23x+9` | `12n+51=23n+9` | **incorrect**. The prompt names no letter, and only `x` is accepted. |
 
-## Four proposed checker rules, for the owner to decide
+## Three proposed checker rules, for the owner to decide
 
-Question patch Q30d left three questions on `main`. Content alone could not fix them without loosening a test or losing a behaviour. The integrator asked for each to be written up as a proposed rule in the answer checker, and the audit added a fourth.
+Question patch Q30d left three questions on `main`. Content alone could not fix them without loosening a test or losing a behaviour. The integrator asked for each to be written up as a proposed rule in the answer checker.
 
-None of the four is made. Each was measured on today's bank and lessons with the real graders (scratch harness on `main` `0d9823305`):
+None of the three is made. Each was measured on today's bank and lessons with the real graders (scratch harness on `main` `0d9823305`):
 
 - every Path and Test Cycle field, one draw per family;
 - every lesson box, on screen and on the server.
 
-### Rule 1. A factored answer is right in any order of its factors
+**A fourth rule was raised and withdrawn.** The audit reported factored answers marked wrong when their factors were reordered. It had called `matchesFieldAnswer` without loading `formSpecificFieldGrading.mjs`, where the factored-form comparison registers itself. With that loaded, every order is right: all 644 factored-form boxes in the bank and lessons accept every order.
 
-**The audit's case.** It reported that `factoredForm` grading is order-sensitive, with two examples on `rfh-cw-11`:
-
-- `2(x-1)(x+2)(x-4)` refused;
-- `(x-1)(2x+4)(x-4)` refused, with the question patch applied.
-
-**Not reproduced.** I measured it in two ways.
-
-- **Every factoredForm question.** The bank and lessons hold **89 questions with a factoredForm box**:
-
-  | Where | Box instances |
-  | --- | --: |
-  | Test Cycle, Algebra II Honors polynomial test (counting its variants) | 527 |
-  | lessons: Algebra II polynomials | 53 |
-  | lessons: Algebra II polynomials, Honors | 60 |
-  | lessons: Thanksgiving packet | 4 |
-  | **total** | **644** |
-
-  - Each key was answered in every other order of its bracket factors, up to 24 orders. In 628 boxes **no order was refused**.
-  - The other 16 keys are one factor times one group, such as `6x^2(3x+8)` or `(x+6)^2`, with no order to change.
-- **The audit's exact entries.** They are right in every way I can send them:
-  - on the lesson screen, on the lesson server, and on the Path route;
-  - with plain brackets, with `\left(…\right)`, and with spaces;
-  - with and without the patch.
-
-**I need the audit's exact typed text, and the route it used, to look again.** No question in the bank appears to depend on order on purpose.
-
-**Recommendation.** No rule is needed until the case is reproduced.
-
-### Rule 2. A complex-number answer is simplified: real parts combined, imaginary parts combined, nothing left to multiply
+### Rule 1. A complex-number answer is simplified: real parts combined, imaginary parts combined, nothing left to multiply
 
 **Rule.** Where a box asks for a complex number "in standard form" or "simplified", the answer must have:
 - at most one real term and one imaginary term;
@@ -188,7 +160,7 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 **Recommendation: yes, as a field setting.** The A2.7A boxes say "write the simplified result in standard a+bi form". A form rule like `factoredForm`, set only on those 6 boxes, would end the copied-prompt answer and keep every other box as it is.
 
-### Rule 3. "Written as a fraction" means a fraction
+### Rule 2. "Written as a fraction" means a fraction
 
 **Rule.** A box whose label or prompt asks for a fraction takes only a fraction (`p/q`, `\frac{p}{q}`, or a mixed number where the question allows one). It never takes a decimal or a whole number.
 
@@ -213,7 +185,7 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 **Recommendation: yes, as a field setting** on the boxes whose own label asks for a fraction: `m4t1l1-pr-7` "as a fraction" (both lessons), 6.4E, and 6.4F's "Fraction" box. Not as a word-triggered rule: "Slope" or "5⁻¹ =" boxes whose prompt only mentions fractions would start refusing correct decimals.
 
-### Rule 4. The answer may start with the box's own name, "f(x) = …", on every box and every route
+### Rule 3. The answer may start with the box's own name, "f(x) = …", on every box and every route
 
 **Today it depends on the box and the route.** I tried the key with the label's own name in front (`t(x)=x+3` in a "t(x) =" box) in every box whose label ends with a function name and `=`.
 
@@ -229,7 +201,7 @@ The products are already refused: `(-3+(-4)i)(3+(-6)i)` and `(6+6i)(6+5i)` are n
 
 **The expanded cubic on `rfh-cw-11`.** The prompt, "Write the cubic function with zeros −2, 1 and 4 whose graph passes through (0, 16)", names no form, so `2x^3-6x^2-12x+16` answers it and should be right.
 - Today the box needs `factoredForm` only because that comparison is the one that reads "f(x) =".
-- With Rule 4, the box can drop `factoredForm`, take every form of the cubic, and keep the prefix.
+- With Rule 3, the box can drop `factoredForm`, take every form of the cubic, and keep the prefix.
 
 **Recommendation: yes.** This one also marks right answers wrong today, in 10 lesson boxes and on the Path route.
 
