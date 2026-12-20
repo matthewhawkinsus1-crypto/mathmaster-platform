@@ -310,7 +310,11 @@ const classwork = (P) => [
     prompt: tex`Quotient of Powers. Simplify (a) $\dfrac{9^5}{9^2}$ as a power of 9, (b) $\dfrac{x^8}{x^6}$, (c) $\dfrac{30h^8}{15h^2}$ and (d) $\dfrac{35i^7j^3}{7i^2j^3}$.`,
     steps: ['Simplify (a).', 'Simplify (b).', 'Simplify (c): divide the numbers, subtract the exponents.', 'Simplify (d): see what happens to j.'],
     responses: [
-      expression('a', '(a) as a power of 9', '9^3'),
+      // A choice (Q30d; the owner, 2026-12-19): typed as an expression, the
+      // box took 729, 9^5/9^2 and 3^6 as right, since no form rule says "a
+      // power of 9". A number box for the exponent would be 3, which the
+      // back-up step below offers.
+      choice('a', '(a) as a power of 9', ['9^3', '9^7', '9^10', '1^3'], '9^3'),
       simplest('b', '(b)', 'x^2'),
       simplest('c', '(c)', '2h^6'),
       simplest('d', '(d)', '5i^5'),

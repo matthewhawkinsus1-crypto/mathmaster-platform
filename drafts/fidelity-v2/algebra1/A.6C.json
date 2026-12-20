@@ -144,7 +144,7 @@
           "coverageKey": "adaptive-d2b2-simple-scaled-factored-form",
           "dok": 2,
           "difficultyBand": 2,
-          "prompt": "A quadratic has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
+          "prompt": "A quadratic in $x$ has zeros {{r1}} and {{r2}} and leading coefficient 2. Write the complete equation in factored form, including the scale factor.",
           "responseFields": [
             {
               "id": "factor1",
