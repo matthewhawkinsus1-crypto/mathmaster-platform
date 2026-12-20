@@ -326,6 +326,20 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 09:35 UTC on 2026-12-20: three more cuts rebuilt and checked by me; nothing opened, nothing merged
+
+`main` is still `e281c2f33`; nothing is deployed; #850 to #853 are open, green and `clean`, none approved to merge (Q61, after the release).
+
+| Cut | Where | Rebuilt by me | My checks | Next |
+| --- | --- | --- | --- | --- |
+| SIGNIN-AFTER-MARK (deleted student: a Google sign-in landing during the deletion) | lane `0c6b915`, patch sha256 `402ccd6b…0947`; audit TAKE | on #851's head `fcaa8301af91`, tree `fb7d6d208d29` (local commit `7e207a82081e`, not pushed) | ledger 0; roster emulator 20 of 20; student-deletion emulator 46 of 46; platform suite 21,561 passed, 0 failed, 2 skipped | It sits on #851, so the owner is asked to open it only after #851 is on `main` |
+| GOALS-0 FINAL (goal setting: rules blocks, indexes, the time-to-live policy, readiness, runbook Block 8; no screen, no function) | `claude/lane-goal-setting-build` at `a4ae4a7e`, `slice-patches/GOALS-0.patch`, sha256 `1e27409a…5e88` | on `e281c2f33`, tree `ced929180c6c`, as the lane states | ledger, `test:rules`, first-load and the platform suite running at the time of writing | With the audit for the delta (the past-goals index, its test, the three additions). Then the owner by number: it carries rules and the first time-to-live policy |
+| SV-0 (student view slice 0: the measuring driver only, one test-harness file, no product code) | builder board READY row of 05:23 UTC; `claude/lane-student-view-build` at `a533686d4`, `slice-patches/SV-0.patch`, sha256 `1258dc2e…99e8`; builder audit TAKE, nothing owed | on `e281c2f33` by `git am`, commit `9f08a01ed456`, tree `7ba7b7a2ea27`, as the builder lead states | `node --check` on the driver; the 63 platform tests in files that name it: 63 passed, 0 failed. CI does not run this driver | Q69: the owner's yes to open it |
+
+Builder board read at `3efeb2714`: the SV-0 row above is the only thing put to this side; SV-1a is not yet audited.
+
+Still running on my side: the whole suite on the square-root pair (LATEX-EXPONENT), then on the substitution engine recut; the five-commit stack with the special-solutions cuts after that.
+
 ### State, 09:10 UTC on 2026-12-20: #850, #851, #852 and #853 are all green and clean; none merged
 
 | # | Head | Checks (both pages read) | State |
