@@ -82,3 +82,11 @@ The integrator takes the five commits as one pull request for the owner: LATEX-E
 | C: real odd roots | `0fb3c471b8e9818096b30d3dabf51399d307af0b` |
 
 No more code on this branch. The lane is idle.
+
+## Review fixes on #856 (2026-12-20): RELATION-SPECIAL-SOLUTIONS-4
+
+The automated reviewer's three findings were all real (each accepted on main, refused on the pull request's head 8aaa2e6d9). They are fixed by four commits on 8aaa2e6d9 (nested odd roots bottom-up; OR coverage, with the stricter rule; overflow is not a hole; ledger). The patch, its trees and what ran are in `slice-patches/RELATION-SPECIAL-SOLUTIONS-4.md`. The local working branch `work-special-4` is not pushed; the patch is the deliverable.
+
+Added to the KNOWN RESIDUALS:
+7. A complex middle that comes back real at the top (`sqrt(x)^2 = sqrt(x)^2`) is not seen as a hole (before and after). Proposed fix: run the part-by-part reading at every point, not only where the top value is not finite (costlier).
+8. `sqrt(x)^2 = x OR x < 0` (true everywhere) is refused by the far scan's rounding, as on main: the residual family 3/4.
