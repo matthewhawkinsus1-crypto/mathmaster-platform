@@ -326,6 +326,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 00:20 UTC on 2026-12-20: the solver design is audited and with the owner; the owner's list holds Q29 to Q39
+
+**Documents only.** `main` is `870565b4e`; no pull request of this lead's is open.
+
+- **The solver design: TAKE AS A DESIGN** after two audit rounds (17 findings, then 6), `claude/lane-solver-substitution-design` at `77a16fa2`. One typed-substitution step in a shared engine inside the step algebra solver (the engine, the server verifier, the intercept first-state rule and `finalWithoutSubstitution` are the integrator's slices 2, 3 and part of 6); the scratch-pad solver on an allow-list keyed on standard and task type, never where verdicts are withheld, never in grades 6 and 7 without the calculator accommodation; two build switches and two Pre-Flight settings, all off. Its eight questions are Q32 to Q39. **No build before the owner answers; slice 8 only after `WORKED-EXAMPLE-LAZY` is on `main`.** #827 already fixed the click-release shake he reported; it is not released.
+- **`LEDGER-HISTORY.patch` re-issued** (sha256 `aaa1b99a…`): the lead rebuilt it on `870565b4e` (tree `98455f2349fd`); its 16 shared files are byte for byte this branch's; ledger 0 with nothing ON THE BASE, its test 14 of 14, lint 0; only `docs/plans/switch-ledger/**` and the hash list change. Opening it is Q31.
+- **The Step Algebra slowdown is felt:** 260 to 315 ms of a 570 to 640 ms long task on Next at 4x CPU (`docs/plans/2026-12-19-step-algebra-parse-count.md` on the housekeeping lane). The fix is being built (`WORKED-EXAMPLE-LAZY`).
+- **`docs/commercial/open-questions.md`:** Q29 (write the 25 grade 6 to 8 questions), Q30a to Q30f (the answer checker), Q31 (ACTION: open the ledger filing), Q32 to Q39 (the solver).
+
 ### State, 23:52 UTC on 2026-12-19: #846 merged on the owner's yes; `main` is `870565b4e`; what GitHub Pro changed
 
 **Nothing was deployed and nothing was written to production.** Live is `33782fbd1`. This line gives `main`.
