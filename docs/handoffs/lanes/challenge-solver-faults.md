@@ -1,4 +1,4 @@
-STATE: half done — B and B2a fifth cut pushed and green (answers audit four's fourth-cut asks); waiting on its verdict; B2b and the re-cut onto current main not started.
+STATE: finished for the lead's ask of 2026-12-20 — the whole chain is re-cut on main e281c2f33 (slice-patches/recut-e281c2f33/), fully gated, delivery note slice-patches/LESSON-IMPORT-delivery.md; waiting on audit four for the delta only; B2b not built (owner decision).
 
 # Lane challenge-solver-faults: status
 
@@ -305,3 +305,7 @@ Audit four reproduced the fourth cut (all five hostile files refused: three by t
 | `AI-AUTHORING-B2A.patch` | f38a21ed (on B) | 3ccd98fcedbc4921f454b9816f8c126d508ad6bf | b0e879c1ebbf84167c6e31029d72fb0db979d8ec38f24394d480a759ead28b4c |
 
 Chain A, A2, B, B2a applies with `git am --3way` on main 51c80e807 to that last tree. Gate: whole `test:platform` A+A2+B 21,569 / 21,566 pass / 0 fail / 3 skipped; with B2a 21,580 / 21,577 / 0 / 3; all 22 CI-job steps pass on both heads; `ledger:switches` exit 0 on both; isolation, boundaries and lesson-import emulator suites exit 0 on the full chain. (A first full run had one failure: my own test-title edit broke a quote in `lessonPdfText.test.mjs`; fixed, and the whole suite re-run on the final heads.) Not run: browser drivers (nothing in first load changed).
+
+## Re-cut on main e281c2f33 (2026-12-20)
+
+The integrator lead asked for the whole chain on current main, one full gate, a delivery note, and the delta to audit four. Done: patches in `slice-patches/recut-e281c2f33/`, note `slice-patches/LESSON-IMPORT-delivery.md` (which lists what the re-cut changed, every patch's tree and sha256, results, and what did not run). Resume: `git am --3way` A, A2, B, B2a, then C or C-after-chain, onto e281c2f33 or later main, then the gate in the note. Owed: audit four's check of the delta; B2b decision.

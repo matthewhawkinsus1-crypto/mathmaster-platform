@@ -1,0 +1,128 @@
+From ec3c8f165820377981fffa16786b2d5f6fb415a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:02:34 +0000
+Subject: [PATCH 2/4] Lesson import A: a spend reservation settles only once,
+ held by a test
+
+A second settle now finds the first one's ledger line and refuses, changing nothing
+(before, only the ledger create caught it, so a create turned into a set let the held
+amount be given back twice and the spend counted twice). Also two comments made true.
+---
+ .../switch-ledger/functions/lib/aiSpend.js.json  |  2 +-
+ .../functions/lib/lessonImportStore.js.json      |  2 +-
+ .../shared/districtServerFeatures.mjs.json       |  2 +-
+ functions/lib/aiSpend.js                         |  7 +++++--
+ functions/lib/lessonImportStore.js               |  3 ++-
+ functions/shared/districtServerFeatures.mjs      |  2 +-
+ tests/platform/lessonImportFunctions.test.mjs    | 16 ++++++++++++++++
+ 7 files changed, 27 insertions(+), 7 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/lib/aiSpend.js.json b/docs/plans/switch-ledger/functions/lib/aiSpend.js.json
+index 9aebefc8..caf55efd 100644
+--- a/docs/plans/switch-ledger/functions/lib/aiSpend.js.json
++++ b/docs/plans/switch-ledger/functions/lib/aiSpend.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"19ad18b9886831c8","at":"+1,139 (added)","box":"b","what":"the AI kill switch, the district budget, reserve-then-settle and the usage ledger; reached only by a request that passed the aiLessonImport switch (off for every district); nothing calls it as shipped; tests/integration/lessonImport"}
++{"key":"2c7140bfd598b25e","at":"+1,142 (added)","box":"b","what":"the AI kill switch, the district budget, reserve-then-settle (a reservation settles once) and the usage ledger; reached only by a request that passed the aiLessonImport switch (off for every district); nothing calls it as shipped; tests/integration/lessonImport"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+index 22f869d0..40a335cb 100644
+--- a/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/lessonImportStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f5e2324047ceeba5","at":"+1,135 (added)","box":"b","what":"a lesson import's records: start (behind aiLessonImport), discard and purge (found nothing while the switch has always been off); lessonImportFunctions.test.mjs, tests/integration/lessonImport"}
++{"key":"46fbb04a590075d7","at":"+1,136 (added)","box":"b","what":"a lesson import's records: start (behind aiLessonImport), discard and purge (found nothing while the switch has always been off); lessonImportFunctions.test.mjs, tests/integration/lessonImport"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
+index 23038e25..e0b90030 100644
+--- a/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/districtServerFeatures.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"0a19245844748d40","at":"+1,20 (added)","box":"c","what":"declares aiLessonImport, a switch only the server reads (so nothing is added to the browser's first load), off for every district"}
++{"key":"2209a6d973615fd8","at":"+1,20 (added)","box":"c","what":"declares aiLessonImport, a switch only the server reads (so nothing is added to the browser's first load), off for every district"}
+ ]
+diff --git a/functions/lib/aiSpend.js b/functions/lib/aiSpend.js
+index 026e4a5a..d1076e0e 100644
+--- a/functions/lib/aiSpend.js
++++ b/functions/lib/aiSpend.js
+@@ -106,7 +106,7 @@ async function reserveAiSpend({ db, stamp, district, uid, part, maxMicros, nowMs
+ /**
+  * Settles a reservation to the real cost (`actualMicros`; zero for a request
+  * that never reached the provider) and writes the ledger line. A reservation
+- * settles once: the ledger line is created, not set.
++ * settles once: a settle that finds its ledger line already there refuses and changes nothing.
+  */
+ async function settleAiSpend({ db, stamp, reservation, actualMicros, outcome, tier = null, tokensIn = 0, tokensOut = 0, tokensCached = 0 }) {
+   const { isWholeMicros } = await policy();
+@@ -114,7 +114,10 @@ async function settleAiSpend({ db, stamp, reservation, actualMicros, outcome, ti
+   const monthRef = db.collection(MONTHS).doc(reservation.monthId);
+   const ledgerRef = db.collection(LEDGER).doc(reservation.ledgerId);
+   await db.runTransaction(async (transaction) => {
+-    const snapshot = await transaction.get(monthRef);
++    const [snapshot, line] = [await transaction.get(monthRef), await transaction.get(ledgerRef)];
++    // A reservation settles once. Its ledger line is the proof: a second settle finds it and changes nothing, so the
++    // held amount cannot be given back twice and the spend cannot be counted twice.
++    if (line.exists) throw new AiSpendError("failed-precondition", "That spend was already settled.");
+     const month = snapshot.exists ? snapshot.data() || {} : {};
+     const reserved = Math.max(0, (Number(month.reservedMicros) || 0) - reservation.maxMicros);
+     const settled = (Number(month.settledMicros) || 0) + actualMicros;
+diff --git a/functions/lib/lessonImportStore.js b/functions/lib/lessonImportStore.js
+index 9100254f..89da333c 100644
+--- a/functions/lib/lessonImportStore.js
++++ b/functions/lib/lessonImportStore.js
+@@ -36,7 +36,8 @@ async function policy() {
+ 
+ const COLLECTION = "aiLessonImports";
+ // A teacher's open imports are found by their district and uid and the status is read from the
+-// records, so the query needs only equality filters (no composite index).
++// records, so the query needs only equality filters (no composite index). The count is a soft limit, not a
++// transaction: two starts at the very same moment can pass it by one, which bounds nothing that matters.
+ const OPEN_IMPORT_SCAN_LIMIT = 50;
+ 
+ async function openImportCount({ db, district, uid }) {
+diff --git a/functions/shared/districtServerFeatures.mjs b/functions/shared/districtServerFeatures.mjs
+index de0ae01d..99b5dd51 100644
+--- a/functions/shared/districtServerFeatures.mjs
++++ b/functions/shared/districtServerFeatures.mjs
+@@ -8,7 +8,7 @@
+ // it check it (districtFeatureGate.mjs). When its screen exists, it moves into
+ // DISTRICT_FEATURES in the same change that adds the screen, and leaves here.
+ //
+-// Nothing in src/ imports this file (tests/platform/aiLessonImportFoundation.test.mjs).
++// Nothing in src/ imports this file (tests/platform/lessonImportFunctions.test.mjs, "nothing in src/ can see the switch").
+ 
+ export const SERVER_ONLY_FEATURES = Object.freeze({
+   // A teacher uploads a lesson PDF and MathMaster drafts an assignment from it
+diff --git a/tests/platform/lessonImportFunctions.test.mjs b/tests/platform/lessonImportFunctions.test.mjs
+index 2f26db97..13e52316 100644
+--- a/tests/platform/lessonImportFunctions.test.mjs
++++ b/tests/platform/lessonImportFunctions.test.mjs
+@@ -278,6 +278,22 @@ test('reserve then settle: a reservation that does not fit is refused and change
+   assert.equal(stored(db, `aiUsageLedger/${last.ledgerId}`).costMicros, 0);
+ });
+ 
++test('a reservation settles once: a second settle changes nothing, neither the month\'s totals nor the ledger', async () => {
++  const db = makeDb({ [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 10000 } });
++  const stamp = (place, data) => data;
++  const reservation = await spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 600, nowMs: NOW });
++  const monthPath = `aiUsageMonths/${monthDocId(CURRENT, NOW)}`;
++  await spend.settleAiSpend({ db, stamp, reservation, actualMicros: 250, outcome: 'ok', tier: 'large', tokensIn: 10, tokensOut: 5 });
++  const after = JSON.stringify(db.dump());
++  assert.deepEqual(stored(db, monthPath), { district: CURRENT, reservedMicros: 0, settledMicros: 250 });
++  await assert.rejects(spend.settleAiSpend({ db, stamp, reservation, actualMicros: 250, outcome: 'ok' }), (error) => error.code === 'failed-precondition' && /already settled/.test(error.message));
++  assert.equal(JSON.stringify(db.dump()), after, 'the database is exactly as it was after the first settle');
++  // And a second reservation held at the same time is not given back by the first one\'s repeat.
++  const other = await spend.reserveAiSpend({ db, stamp, district: CURRENT, uid: 'uid-teacher', part: 'import', maxMicros: 400, nowMs: NOW });
++  await assert.rejects(spend.settleAiSpend({ db, stamp, reservation, actualMicros: 1, outcome: 'ok' }));
++  assert.deepEqual(stored(db, monthPath), { district: CURRENT, reservedMicros: 400, settledMicros: 250 }, `what ${other.ledgerId} holds is still held`);
++});
++
+ test('nothing in this slice reaches an AI provider or the network, and nothing in src/ can see the server-only switch', () => {
+   for (const file of ['functions/lessonImportFunctions.js', 'functions/lib/lessonImportStore.js', 'functions/lib/aiSpend.js', 'functions/lib/lessonImportFiles.js', 'functions/shared/aiLessonImportPolicy.mjs']) {
+     const source = readFileSync(path.join(repoRoot, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+-- 
+2.43.0
+
