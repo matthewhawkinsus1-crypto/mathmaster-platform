@@ -19,7 +19,15 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - `studentFrameLayout.js`: phone, tablet and wide, by width in em (37.5em, 64em), plus a phone on its side;
   - `studentFrameSupport.js`: the accommodation rows for large text, high contrast, declutter and inclusion;
   - `src/app/student/next/StudentFrameParts.jsx`: the rail, the bottom bar, the Up place, the breadcrumb, and an account button whose Log Out asks first while work is unsent.
-  - Tests: `newStudentViewFrameModels.test.mjs` (11) and `newStudentViewFrameParts.test.mjs` (4, React mounted in node). Removing the Log Out question turns the parts test red. The ledger is clean: 11 hunks in 9 files, all (b).
+  - `src/components/student/next/studentNext.css`: the frame's stylesheet. Every rule is an `sv-` class or sits under `html[data-student-view='new']`, every layer stays below the restroom timer's 1000, and the layout is the one the script writes on the page.
+  - The breadcrumb's trail (`studentFrameCrumbs`).
+  - Tests:
+    - `newStudentViewFrameModels.test.mjs` (12);
+    - `newStudentViewFrameParts.test.mjs` (4, React mounted in node);
+    - `newStudentViewFrameStyles.test.mjs` (4).
+  - Each was broken once and went red: Log Out without its question; a z-index of 1000; an unscoped selector.
+  - The ledger is clean: 12 hunks in 10 files, all (b).
+- **Not built yet, all waiting on the ruling:** the chrome putting these together; the wiring to App; what happens to today's identity bar and nav under the frame; and the switch-on pictures at the three sizes, including an inclusion student's frame.
 - **Waiting on the integrator lead (asked at 16:12 UTC): how the frame reaches App's navigation.** The rail, the Up place and the top bar need `navigateStudent`, `openStudentOriginLevel`, the nav level and its origin (`src/app/student/studentNavigation.js:376-391`). The shell factory does not receive them, and the audited fold passes only `{today}`. `App.jsx` is not on the design check's territory list. The options sent:
   - A (recommended): a folded context, proven by `diff -r`;
   - B: no navigation of the chrome's own;
