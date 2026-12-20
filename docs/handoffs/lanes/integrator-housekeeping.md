@@ -16,7 +16,8 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 | Job | State | Deliverable |
 | --- | --- | --- |
-| 1 LEDGER-HISTORY | done, patch for main (re-issued with the spine's bytes) | `slice-patches/LEDGER-HISTORY.patch` (cut on main 870565b, after #846; the spine's bytes for 16 files) | `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` | `5b7d7c5b7a485f08b7847ec5934f66c26c117f4f` | `98455f2349fdaf3106c70a32c299f51695cabf7a` | `b271704afb04abe8a90c3fb458461efcc92c00d07c3a0e9a6c568ddad9d1c5c4` | ledger re-run on 870565b before moving: the same 578 entries ON THE BASE as at fb879ab (#846 added none); after: exit 0, 0 ON THE BASE; the 16 files pr786–pr814 are the spine's (`b2c80c319`) bytes and hashes, entry for entry the entries moved; the other 20 as first cut; `switchLedger.test.mjs` 14/14, red with one box changed in pr805 (spine bytes), pr789 and pr843; `test:platform` in four shards, two at a time: 5319 + 5435 + 5467 + 5339 pass, 0 fail; `git am` on 870565b gives the same tree. Replaces the cuts on fb879ab (`a0aa66af`, `aac98290`). |
+| 1 LEDGER-HISTORY | done, patch for main (re-issued with the spine's bytes) | `slice-patches/ANSWER-HISTORY-TEST-ISOLATION.patch` (2 commits, tests only; cut on main 0d98233, after #847) | `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `2d905033fb1280423d0a6aa2535fde581a30f062`, `d997368095fd2e39233972377a491f20b2981b75` | `b7f031c6cd94a033f5a31805a1f66bd1cddf3126` | `5ea7424793c7e0539301eb0dee31d4ad697ce6d8e04147e74d63b3cd0a37dff9` | (1) reduction test: reproduced on main, red before / green after (a stray 2026-27 record: `reduced 2, expected 1`, and that record cut to its first attempt); capture + reduction files together 20 runs in a row green (8/8 each); mutations red (store reducing another year: 3 tests red; re-reducing an already reduced record: 1 red); (2) My Path mask: 2.959% of 1,000,000 Firestore auto-ids escape the digit rule ((52/62)^20 = 2.966%), a run of the test fails 5.8%; reproduced every time with Firestore's id maker giving letters only, red before / green after; a different ordinary string in one run still red (digit-free and ordinary ids); the file 30 runs in a row green; `npm run test:challenge-finish` whole 664/664; `npm run test:my-path-journey:emulator` 12/12; lint exit 0; `git am` on 0d98233 gives the same tree. |
+| `slice-patches/LEDGER-HISTORY.patch` (cut on main 870565b, after #846; the spine's bytes for 16 files) | `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` | `5b7d7c5b7a485f08b7847ec5934f66c26c117f4f` | `98455f2349fdaf3106c70a32c299f51695cabf7a` | `b271704afb04abe8a90c3fb458461efcc92c00d07c3a0e9a6c568ddad9d1c5c4` | ledger re-run on 870565b before moving: the same 578 entries ON THE BASE as at fb879ab (#846 added none); after: exit 0, 0 ON THE BASE; the 16 files pr786–pr814 are the spine's (`b2c80c319`) bytes and hashes, entry for entry the entries moved; the other 20 as first cut; `switchLedger.test.mjs` 14/14, red with one box changed in pr805 (spine bytes), pr789 and pr843; `test:platform` in four shards, two at a time: 5319 + 5435 + 5467 + 5339 pass, 0 fail; `git am` on 870565b gives the same tree. Replaces the cuts on fb879ab (`a0aa66af`, `aac98290`). |
 | `slice-patches/WORKED-EXAMPLE-LAZY.patch` (6 commits, PERF-DRIVER's first; cut on main 870565b) | `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` | `ef9e4b8cda661ef63d2811a873bda1d9e5a33e5e` | `515cdf2a750483a362b21009f40921e8c84a7bb1` | `705b44dc6ad7f3a61fdae2dec9dd6ac18f1697a21c212d994b6892741636d0d9` | lint exit 0 (no new warning in a changed file); `npm run build` + `check-first-load-budget` within baseline (signIn 133.7 KB, studentHome 690.5 KB, teacherHome 801.6 KB gzip); `build:firebase` exit 0; `test:platform` four shards, two at a time: 5493 + 5228 + 5712 + 5136 pass, 0 fail (at `a903f39cd`; the last commit changes the browser driver only, and the 8 platform tests that read it or the fix ran again green, 87/87); ledger exit 0: 19 hunks in 3 files, all (d), none without a box; `workedExamplePlayedWhenWanted.test.mjs` 4/4, red under each of 5 mutations (played eagerly, option dropped, rule always true, examplePlayer ignoring the option, kept-played flag not set on open); `stepAlgebraReplayOnce.test.mjs` 3/3 over 922 examples, red when the solved-answer key drops the right side; journeys `workedExamplePlayer`, `stepAlgebraReplay`, `feedbackTeaches`, `feedbackTeachesHintPlace` all pass; the driver in counts mode, both devices: the flow finishes; exit 1 only for the auto-open step's budget (agreed: stays red), numbers in Job WORKED-EXAMPLE-LAZY below; `git am` on 870565b gives the same tree. No grading file, `.github` or `ciAreas` touched. |
 | `slice-patches/PERF-DRIVER.patch` | `fb879ab893bfe871c5006405d9b5b05aeb579481` | `c10f6a9ff5e36c877ed44b642c13e31757d32662` | `c06cfe9dbabf7631274884ea69ddfcfcebe89917` | `6c4d21051d2579efa73c94ad4a9d0847013add602722baf30d6cb40a4dc83892` | driver on a production harness build of main, both devices, timing+counts: flow finishes (hint, hint-reveal, read-aloud, offline, online, clock-tick, clock-tick-class-ends all measured); mutant build with HintPanel's "Show a hint" a no-op: flow stops at hint-reveal (red); the 6 platform tests that read the driver 80/80; oxlint on the file exit 0; `git am` on origin/main gives the same tree |
 | 2 ROSTER-CREATE-TRACE | done, report only | `docs/plans/2026-12-19-roster-create-trace.md` |
@@ -330,3 +331,36 @@ Area lines for that workflow in `scripts/lib/ciAreas.mjs`:
   conflicts: #847 deletes that file (its entries move to `on-main/`). The resolution is the file holding
   this patch's 7 entries alone.
 - The other two record files are new.
+
+## ANSWER-HISTORY-TEST-ISOLATION (2026-12-20)
+
+**1. `tests/integration/studentAnswerHistoryReduction.test.mjs`.**
+- **The problem.** `reduceEndedAnswerHistory` reaches every unreduced record of an ended school year
+  in the collection. `test:challenge-finish` runs every file at once on one emulator.
+- **Reproduced on plain main.** A throwaway file left one record as the capture file writes it
+  (2026-27, two attempts, not reduced):
+  - The clock test failed: `reduced` was 2, expected 1.
+  - That other record was cut to its first attempt. The capture file asserts two attempts on its own
+    record, so **it can fail from the other side too**.
+- **The fix, tests only.** Every record this file writes carries a district no other file uses
+  (`answer-history-reduction-test`). The clock test and the two no-school-year tests pass it as
+  `walkDistrict`, the scoped job walk's own filter. The scheduled-job test runs as shipped, unscoped.
+  On the real clock nothing has ended before 2027-05-22, so it reads and writes nothing.
+- **Still owed from 2027-05-22.** From that date the scheduled-job test will reduce every 2026-27
+  record in the collection, so it needs scoping before then, for example with
+  `standInDistrictTenancyForTest({ scopeJobWalks: true, requestDistrictFromAccount: true })` inside
+  that district's pass. Not done: it cannot fail before that date.
+- **Assertions.** Every one is as it was; the counts are exact (`=== 1`, `unknown === 1`,
+  `unknown === 2`).
+
+**2. `tests/integration/myPathJourney/pathAnswerHistory.test.mjs`.**
+- **The cause.** `MADE_UP` needs a digit, and a Firestore auto-id has none 2.96% of the time
+  (measured). There are two session ids per run, so a run fails about 5.8% of the time.
+- **Which ids the pattern masks.** In a real run it masks the code's own prefixed ids (`ev_…`, `qi_…`,
+  `submission_…`, `pathlock_…`), and the run's Firestore auto-ids, which are its 2 session ids. Only
+  the auto-ids can be digit-free.
+- **The fix.** Each run collects the ids Firestore made up in it: the document ids of that shape that
+  were not there after the seed, so a fixed id is never masked. It masks those exactly; the pattern
+  stays for the prefixed ones.
+- **No other test uses a digit rule.** `studentAnswerHistoryCapture.test.mjs` masks document ids by
+  `AUTO_ID = /^[A-Za-z0-9]{20}$/`, without a digit, and masks no ids in values.

@@ -1,0 +1,211 @@
+From 2d905033fb1280423d0a6aa2535fde581a30f062 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 02:33:41 +0000
+Subject: [PATCH 1/2] Answer history reduction test: its own records only
+
+`npm run test:challenge-finish` runs every file in tests/integration at once
+on one emulator, and the yearly reduction reaches every unreduced record of a
+school year in the collection. The clock test counted another file's record of
+2026-27 (studentAnswerHistoryCapture.test.mjs writes them; today is in
+2026-27): reduced 2, expected 1. And it cut that file's record to its first
+attempt, under an assertion that it has two. Both reproduced on main with a
+record of 2026-27 left in the collection.
+
+Every record this file writes now carries a district no other file uses, and
+each reduction it runs walks that district only (walkDistrict, the scoped job
+walk's own filter). Every assertion is as it was, counts exact. The
+scheduled-job test runs as shipped: before 2027-05-22 it reads nothing.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../studentAnswerHistoryReduction.test.mjs    | 32 +++++++++++++------
+ 1 file changed, 23 insertions(+), 9 deletions(-)
+
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+index 64274076f..ad419b5e6 100644
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -7,6 +7,17 @@
+  * - Up to and including the year's last day, nothing is reduced.
+  * - The day after, each of that year's records keeps its first attempt only;
+  *   a later year's record and an already-reduced one are left alone.
++ *
++ * ITS OWN RECORDS ONLY. `npm run test:challenge-finish` runs every file in
++ * tests/integration at once on one emulator, and the reduction reaches every
++ * record of a year in the collection: another file's record of this school
++ * year (studentAnswerHistoryCapture.test.mjs writes them) was counted here, and
++ * cut to its first attempt under that file. Every record this file writes
++ * carries a district no other file uses, and each reduction it runs walks that
++ * district only (`walkDistrict`, the scoped job walk's own filter), so every
++ * count stays exact and no other file's record is touched. The scheduled job
++ * (the first test) runs as shipped, unscoped: before 2027-05-22 it reads
++ * nothing, so it touches nothing.
+  */
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -19,13 +30,16 @@ const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.j
+ const history = await import('../../functions/shared/studentAnswerHistory.mjs');
+ 
+ const HISTORY = db.collection('studentAnswerHistory');
++// A district no other file writes: this file's records, and its reductions' walk.
++const DISTRICT = 'answer-history-reduction-test';
++const own = { walkDistrict: DISTRICT };
+ const IDS = ['ahreduce-ended', 'ahreduce-later', 'ahreduce-done'];
+ const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
+   let next = history.newHistoryRecord({ kind: 'assignment', studentId, assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear });
+   for (let n = 1; n <= attempts; n += 1) {
+     next = history.appendHistoryAttempt(next, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, response: { value: String(n) } }));
+   }
+-  return { ...next, reducedAt };
++  return { ...next, reducedAt, district: DISTRICT };
+ };
+ const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
+ 
+@@ -53,10 +67,10 @@ test('the scheduled job, run on the real clock, reduces only a year that has end
+ 
+ test('with a clock: nothing before the year has ended; the day after, that year keeps its first attempt only', async () => {
+   const before = await snapshot();
+-  assert.deepEqual(await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-21T23:59:00Z') }), { reduced: 0, years: [] });
++  assert.deepEqual(await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2027-05-21T23:59:00Z') }), { reduced: 0, years: [] });
+   assert.deepEqual(await snapshot(), before);
+ 
+-  const reduced = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-22T09:23:00Z') });
++  const reduced = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2027-05-22T09:23:00Z') });
+   assert.equal(reduced.reduced, 1);
+   const after = await snapshot();
+   assert.deepEqual(after['ahreduce-ended'].attempts.map((entry) => entry.attemptNumber), [1]);
+@@ -64,7 +78,7 @@ test('with a clock: nothing before the year has ended; the day after, that year
+   assert.ok(after['ahreduce-ended'].reducedAt);
+   assert.deepEqual(after['ahreduce-later'], before['ahreduce-later'], 'a year that has not ended');
+   assert.deepEqual(after['ahreduce-done'], before['ahreduce-done'], 'already reduced');
+-  assert.equal((await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2027-05-23T09:23:00Z') })).reduced, 0, 'a second night changes nothing');
++  assert.equal((await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2027-05-23T09:23:00Z') })).reduced, 0, 'a second night changes nothing');
+ });
+ 
+ test('a record made after the last known year end: left whole while no year covers it, then dated and reduced once its year is added and has ended', async () => {
+@@ -73,14 +87,14 @@ test('a record made after the last known year end: left whole while no year cove
+   for (const [n, at] of [[1, '2027-06-10T15:00:00Z'], [2, '2027-09-01T15:00:00Z']]) {
+     late = history.appendHistoryAttempt(late, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, occurredAt: at, response: { value: String(n) } }));
+   }
+-  await HISTORY.doc(id).set(late);
++  await HISTORY.doc(id).set({ ...late, district: DISTRICT });
+   try {
+-    const kept = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
++    const kept = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2030-01-10T09:23:00Z') });
+     assert.equal(kept.unknown, 1);
+     assert.equal((await HISTORY.doc(id).get()).data().attempts.length, 2);
+     const restore = history.standInSchoolYearEndsForTest({ '2026-27': '2027-05-21', '2027-28': '2028-05-26' });
+     try {
+-      const reduced = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z') });
++      const reduced = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2030-01-10T09:23:00Z') });
+       assert.ok(reduced.reduced >= 1);
+       const after = (await HISTORY.doc(id).get()).data();
+       assert.equal(after.schoolYear, '2027-28');
+@@ -97,14 +111,14 @@ test('more than one page of records with no school year: a record behind a full
+   const at = (when) => {
+     let next = history.newHistoryRecord({ kind: 'assignment', studentId: 'ahpage', assignmentId: 'a1', questionIndex: 0, variantIndex: 0, schoolYear: null, now: new Date(when) });
+     for (const n of [1, 2]) next = history.appendHistoryAttempt(next, history.buildHistoryAttempt({ attemptNumber: n, submissionId: `s${n}`, occurredAt: when, response: { value: String(n) } }));
+-    return next;
++    return { ...next, district: DISTRICT };
+   };
+   // Ordered by id: two that no year covers (2031), then one whose year (2027-28) has ended.
+   const docs = { 'ahpage-0': at('2031-02-01T15:00:00Z'), 'ahpage-1': at('2031-02-02T15:00:00Z'), 'ahpage-2': at('2027-06-10T15:00:00Z') };
+   await Promise.all(Object.entries(docs).map(([id, data]) => HISTORY.doc(id).set(data)));
+   const restore = history.standInSchoolYearEndsForTest({ '2026-27': '2027-05-21', '2027-28': '2028-05-26' });
+   try {
+-    const result = await store.reduceEndedAnswerHistory(db, { nowMs: Date.parse('2030-01-10T09:23:00Z'), pageSize: 2, maxRounds: 3 });
++    const result = await store.reduceEndedAnswerHistory(db, { ...own, nowMs: Date.parse('2030-01-10T09:23:00Z'), pageSize: 2, maxRounds: 3 });
+     assert.equal(result.unknown, 2);
+     const third = (await HISTORY.doc('ahpage-2').get()).data();
+     assert.equal(third.schoolYear, '2027-28', 'the record on the second page was reached');
+-- 
+2.43.0
+
+
+From d997368095fd2e39233972377a491f20b2981b75 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 02:43:50 +0000
+Subject: [PATCH 2/2] My Path answer history test: a made-up id is masked
+ because the run made it up, not because it has a digit
+
+The comparison masked made-up ids by a pattern that needs a digit. A
+Firestore auto-id (20 letters and digits) has none about 3 times in 100:
+2.959% of 1,000,000 of the SDK's own ids, (52/62)^20 = 2.966%. With two
+session ids a run, the test failed about 5.8% of the time, as main's run on
+fb879ab89 did (sessionId 'oPpeNTMkdgrbdilbJVSe' against '<id>'). Reproduced
+every time with Firestore's id maker made to give letters only.
+
+Each run now collects the ids Firestore made up in it: the document ids of
+Firestore's shape that were not in the world before the run, so a fixed id is
+never masked. Each is masked wherever it stands. The pattern still masks the
+ids the code makes up itself (ev_, qi_, submission_, pathlock_ hex). A
+different ordinary string in one run is still caught (checked with digit-free
+and with ordinary ids).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../myPathJourney/pathAnswerHistory.test.mjs  | 26 ++++++++++++++++---
+ 1 file changed, 22 insertions(+), 4 deletions(-)
+
+diff --git a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+index f45b51478..2ea0012a8 100644
+--- a/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
++++ b/tests/integration/myPathJourney/pathAnswerHistory.test.mjs
+@@ -35,11 +35,19 @@ const WORK = [false, true, true, true, true, true];
+ 
+ // What differs between two runs by design: the clock, and ids the server makes up.
+ const CLOCK_KEY = /(At|Ms|Time|time|timestamp|Seconds|Key)$/;
+-const canonical = () => {
++// A document id Firestore makes up: 20 letters and digits.
++const AUTO_ID = /^[A-Za-z0-9]{20}$/;
++// `madeUp`: the ids Firestore made up in the run (madeUpIds). Each is masked
++// wherever it stands, whatever its letters: one with no digit (about 3 in 100)
++// was missed by the pattern below, so that run's session id differed from the
++// other's (main's run on fb879ab89). The pattern still masks the ids the code
++// makes up itself (ev_…, qi_…, submission_…, pathlock_…: hex, never a fixed word).
++const canonical = (madeUp = new Set()) => {
+   // Every made-up id reads the same: their random order would otherwise decide
+   // the numbering. The documents are then compared as sorted lists.
+   const id = () => '<id>';
+   const MADE_UP = /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[a-z])[A-Za-z0-9_-]{16,}\b/g;
++  const FIRESTORE_MADE_UP = madeUp.size ? new RegExp(`\\b(?:${[...madeUp].join('|')})\\b`, 'g') : null;
+   const fix = (value, key = '') => {
+     if (value === null || value === undefined) return value;
+     if (typeof value?.toMillis === 'function' || value instanceof Date) return '<time>';
+@@ -49,7 +57,7 @@ const canonical = () => {
+         // A document's stored JSON (a recap entry): its clock values too.
+         try { return JSON.stringify(fix(JSON.parse(value))); } catch { /* not JSON */ }
+       }
+-      return value.replace(MADE_UP, id);
++      return (FIRESTORE_MADE_UP ? value.replace(FIRESTORE_MADE_UP, id) : value).replace(MADE_UP, id);
+     }
+     if (typeof value === 'number' && CLOCK_KEY.test(key)) return '<time>';
+     if (typeof value === 'number' && value > 1_600_000_000_000) return '<time>';
+@@ -112,12 +120,22 @@ const workSession = async (answers, prefix) => {
+   return { sessionId, results };
+ };
+ 
++// The ids Firestore made up in a run: every document id of Firestore's shape
++// that was not in the world before the run. A fixed id (a class, a student)
++// was there before, so it is never masked.
++const madeUpIds = (before, now) => {
++  const seeded = new Set(before.flatMap(([docPath]) => docPath.split('/')));
++  return new Set(now.flatMap(([docPath]) => docPath.split('/')).filter((segment) => AUTO_ID.test(segment) && !seeded.has(segment)));
++};
++
+ const run = async () => {
+   await world();
++  const seeded = await everything();
+   const worked = await workSession(WORK, 'ah-sub');
+-  const fix = canonical();
++  const all = await everything();
++  const fix = canonical(madeUpIds(seeded, all));
+   const answers = fix(worked.results.map((entry) => entry.submitted));
+-  const docs = (await everything()).map(([docPath, data]) => [fix(docPath), fix(data)])
++  const docs = all.map(([docPath, data]) => [fix(docPath), fix(data)])
+     .sort((a, b) => a[0].localeCompare(b[0]) || JSON.stringify(a[1]).localeCompare(JSON.stringify(b[1])));
+   return { answers, docs, worked };
+ };
+-- 
+2.43.0
+
