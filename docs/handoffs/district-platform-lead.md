@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 05:00 UTC on 2026-12-20: `main` green on `48dc73cc1`; #849 opened on the owner's "Q54 yes"; the release pages are being refreshed
+
+- **`main`'s own checks on `48dc73cc1079e6330abcd9dae1039b3589a83511`: 97 passed, 3 skipped, none failed** (read 04:50 UTC). Issue #841 is closed. **Both of the owner's release conditions are met.** Still owed before Q12 is asked: the two release pages refreshed for #842 to #848 (`docs/plans/2026-12-19-what-the-next-release-carries.md`, `docs/plans/2026-12-19-second-release-operator-plan.md`). A helper of mine is editing them in `/home/user/mm-verify2`, uncommitted; I check its work before it is pushed. If this session ends first: the edits are lost; redo from the brief in this section's title, verifying every count at `origin/main`.
+- **#849** (the question fixes): opened 04:50 UTC on the owner's "Q54 yes"; `claude/pr-question-fixes` at `018a6c4e6c80`, tree `a77408a7fc8f`, base `main` `48dc73cc1`. I am subscribed. **Merge: Q55, his yes by number, when green.**
+- Builder board read at `83448e61b` (01:49 UTC): it notes `main` and that the remaining design lanes are mine; nothing asked.
+
 ### State, 04:50 UTC on 2026-12-20: Q51 to Q53 accepted and given to the survey lane; Q54 still to be answered by number; two more audit TAKEs
 
 - The owner: "I accept your recommendations for the open questions". Q51 to Q53 accepted. **Q54 (open the question fixes) NOT acted on: a general acceptance is not a yes to open a pull request; asked again by number.**
