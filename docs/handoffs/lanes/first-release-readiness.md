@@ -1,4 +1,4 @@
-STATE: re-cut on main e281c2f33 in progress: DRAFTROSTER (draft rules option (a)) delivered; R2 with option (b) committed, its platform fixes running; R3, R4 and the gate to follow
+STATE: NOT YET GATED: R1′ 313a8441c5, R2 4f8561c471, R3 7b870896a5, R4 7760e2fd29 on main e281c2f33 (slice-patches/recut-e281c2f33/); R2 is getting the emulator seed fixes, the window test and the teacher-match readiness line, so these ids will change; DRAFTROSTER is with audit four, verdict TAKE WITH CHANGES
 
 ## Status for whoever picks this up (2026-12-19, late UTC)
 

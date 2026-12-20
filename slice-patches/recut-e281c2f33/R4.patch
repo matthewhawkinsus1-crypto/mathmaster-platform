@@ -1,0 +1,652 @@
+From 84bd051b4f973a18006d4cc3bc0e20a1b772e564 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 06:52:53 +0000
+Subject: [PATCH 1/5] R4: the role-wide lists ask by district
+
+Release R4, as the January order (step 5) and the critical-path page
+define it: QUERIES_ASK_BY_DISTRICT in
+src/platform/district/browserCarriesDistrict.js is on. Cut on the lead's
+order "Cut R2, R3 and R4" (2026-12-19), stacked on R3. Cutting is not a yes
+to merge or release; its release is on the owner's yes.
+
+What it changes: the production build defines the constant
+globalThis.__QUERIES_ASK_BY_DISTRICT__ as true, so the seven role-wide list
+queries (docs/plans/2026-12-13-district-queries-plan.md, rows 1-5, 7 and 8)
+add where('district', '==', <the token's district>), only when the token
+carries one, and session hydration waits for the token first. A record
+without district drops out of those lists, so R4 needs readiness line 3
+READY for assignments, classes, grades and studentAssignmentOverrides, and
+rows 7 and 8 need their composite indexes (in firestore.indexes.json since
+#805) built. The undo is a release with it off.
+
+Off is still proven: in node nothing defines the constant, so every site
+reads off, and each off branch is still pinned to today's query. The first
+load (npm run budget:exact, on against R3): sign-in and student unchanged,
+teacher 803.3 -> 803.4 KB gzip, within the baseline.
+---
+ docs/plans/2026-12-11-what-changes-with-every-switch-off.md | 2 +-
+ src/platform/district/browserCarriesDistrict.js             | 4 ++--
+ tests/platform/queriesAskByDistrict.test.mjs                | 4 ++--
+ vite.config.js                                              | 5 +++--
+ 4 files changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 9fa90553a2..7b781f03ed 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -155,7 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+-| `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
++| `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | on (R4: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R3) | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is on as shipped (R4)", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+diff --git a/src/platform/district/browserCarriesDistrict.js b/src/platform/district/browserCarriesDistrict.js
+index 285ff57263..a5657586c3 100644
+--- a/src/platform/district/browserCarriesDistrict.js
++++ b/src/platform/district/browserCarriesDistrict.js
+@@ -48,7 +48,7 @@ export const BROWSER_CARRIES_DISTRICT = true;
+  * over a whole collection (the root administrator, any teacher) or by an owner
+  * field any district's browser can write (a student's class list) is accepted
+  * only when it asks `where('district', '==', <the caller's claim>)`: a rule is
+- * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, OFF as shipped, built
++ * not a filter. QUERIES_ASK_BY_DISTRICT is that switch, ON as shipped since R4, built
+  * into the constant globalThis.__QUERIES_ASK_BY_DISTRICT__ (vite.config.js) as
+  * the first one is. Each of the seven sites (the plan's rows 1-5, 7 and 8)
+  * asks it in one form:
+@@ -64,7 +64,7 @@ export const BROWSER_CARRIES_DISTRICT = true;
+  * without the field), and, for rows 7 and 8, once their composite indexes are
+  * built. tests/platform/queriesAskByDistrict.test.mjs holds the sites.
+  */
+-export const QUERIES_ASK_BY_DISTRICT = false;
++export const QUERIES_ASK_BY_DISTRICT = true;
+ 
+ /** `data` with `district` added when `district` is a non-empty text; otherwise the very same object. */
+ export const withDistrict = (data, district) => (typeof district === 'string' && district !== '' ? { ...data, district } : data);
+diff --git a/tests/platform/queriesAskByDistrict.test.mjs b/tests/platform/queriesAskByDistrict.test.mjs
+index 603e5d746f..f47c3090cb 100644
+--- a/tests/platform/queriesAskByDistrict.test.mjs
++++ b/tests/platform/queriesAskByDistrict.test.mjs
+@@ -71,8 +71,8 @@ const switchedSites = (text) => {
+   return sites;
+ };
+ 
+-test('the switch is off as shipped, and the build defines it', () => {
+-  assert.equal(QUERIES_ASK_BY_DISTRICT, false);
++test('the switch is on as shipped (R4), and the build defines it', () => {
++  assert.equal(QUERIES_ASK_BY_DISTRICT, true, 'R4: the role-wide lists ask by district (cut on the lead\'s order, 2026-12-19)');
+   assert.match(read('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
+   assert.match(read('vite.config.js'), /'globalThis\.__QUERIES_ASK_BY_DISTRICT__': JSON\.stringify\(QUERIES_ASK_BY_DISTRICT\),/);
+   assert.equal(globalThis.__QUERIES_ASK_BY_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');
+diff --git a/vite.config.js b/vite.config.js
+index e6713060f1..eaf24a9dd2 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -43,8 +43,9 @@ export default defineConfig(() => {
+     // since R3; off, every one of the 22 writes builds to exactly the code
+     // before it: not one first-load byte. In node, where nothing defines it,
+     // it reads undefined: off as well. The role-wide lists' switch
+-    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way: off, the
+-    // seven list queries build to exactly today's.
++    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way. On as
++    // shipped since R4; off, the seven list queries build to exactly the
++    // queries before it.
+     define: {
+       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
+-- 
+2.43.0
+
+
+From a4c248e43d21f70bad922c5e8de7f45a3229926f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 06:53:07 +0000
+Subject: [PATCH 2/5] R4: the switch ledger's boxes and notes
+
+The switch line is box (a), the January order's step 5 on the owner's yes
+at release; the comment is box (c). Notes:
+docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md.
+---
+ .../notes/r4-lists-ask-by-district.md           | 17 +++++++++++++++++
+ .../district/browserCarriesDistrict.js.json     |  4 +++-
+ 2 files changed, 20 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+
+diff --git a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+new file mode 100644
+index 0000000000..9680434112
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+@@ -0,0 +1,17 @@
++# R4: the role-wide lists ask by district
++
++R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3. The lead ordered "Cut R2, R3 and R4" on 2026-12-19. Cutting R4 is not a yes to merge or release it.
++
++**The owner's yes.** R4 is step 5 of the January order, in the first school week, before the rules check districts. The owner says yes at its release. It has no G number, and the yes is not given yet. R4 is held until it is.
++
++**What changes.** `QUERIES_ASK_BY_DISTRICT` in `src/platform/district/browserCarriesDistrict.js` ships on. The production build (`vite.config.js`) turns it into the constant `globalThis.__QUERIES_ASK_BY_DISTRICT__`. The seven role-wide lists (`docs/plans/2026-12-13-district-queries-plan.md`, rows 1-5, 7 and 8) then ask `where('district', '==', <the token's district>)`, and only when the token carries one. Session hydration waits for the token to be read first.
++
++**Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are the owner's wording and are not built.
++
++**The first load.** Measured with `npm run budget:exact`, R4 against R3: sign-in and student unchanged; the teacher's 803.3 → 803.4 KB gzip, within the baseline.
++
++**Box.**
++- The switch line is box (a): the January order's step 5, on the owner's yes at release.
++- The comment that said the switch ships off is box (c), a comment only.
++
++**The undo** is a release with it off. Off is still proven: in node nothing defines the constant, so every site reads off, and `queriesAskByDistrict.test.mjs` still pins each off branch to today's query.
+diff --git a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+index 3d2323b986..5f41435d87 100644
+--- a/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
++++ b/docs/plans/switch-ledger/src/platform/district/browserCarriesDistrict.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"1238c963d800aeef","at":"+43","box":"a","what":"R3: BROWSER_CARRIES_DISTRICT on, the January order step 2 (the owner steps page, step 20: the owner says yes at its release; no G number; not yet given); cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held until then; docs/plans/switch-ledger/notes/r3-browser-carries-district.md"},
+-{"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"}
++{"key":"782d3e0d68441377","at":"+51","box":"c","what":"R4: a comment only, the second header says the switch is on since R4"},
++{"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"},
++{"key":"d0cec430c4a192d9","at":"+67","box":"a","what":"R4: QUERIES_ASK_BY_DISTRICT on, the January order step 5 (on the owner's yes at release; no G number; not yet given); needs readiness line 3 READY for assignments, classes, grades and studentAssignmentOverrides and rows 7-8 indexes built; cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held; docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md"}
+ ]
+-- 
+2.43.0
+
+
+From be6a184ef3592e4dc2ea989796f25d754ead5510 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 08:30:38 +0000
+Subject: [PATCH 3/5] R4 notes: a class without district leaves the teacher's
+ lists, its students stay (intended under decision B)
+
+---
+ .../switch-ledger/notes/r4-lists-ask-by-district.md    | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+index 9680434112..02bb397514 100644
+--- a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
++++ b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+@@ -15,3 +15,13 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
+ - The comment that said the switch ships off is box (c), a comment only.
+ 
+ **The undo** is a release with it off. Off is still proven: in node nothing defines the constant, so every site reads off, and `queriesAskByDistrict.test.mjs` still pins each off branch to today's query.
++
++**A class without `district`, and its students (the restroom lane's switched-on harness; the lead's question, 2026-12-19).** Under R4 an unstamped class leaves the teacher's class list, which asks by district (row 4), and its students' controls go with it. Its students are still listed in the teacher's roster: row 6 asks `grades` by `assignedTeacherEmail`, not by district. So the teacher sees students whose class is missing.
++
++**This is intended, not a gap in R4.** Decision B (`docs/plans/2026-12-13-district-queries-plan.md`, "The decision: B") checks the district on a list only in the role-wide branches. Owner-tied lists, "the teacher's own, by `authorizedTeacherEmails`, `teacherOfRecord` or `assignedTeacherEmail`", go by the owner fields alone. The same page, "Its sites": "Row 6 is owner-tied in the draft and stays as today". `docs/plans/2026-12-13-owner-tied-lists.md`, "The roster row's create": "That freed the roster list (row 6)". The draft rules agree: `teachesStudent()` uses `ownerTiedInCallerDistrict()`, which passes any `list`.
++
++**The real gap is the unstamped class, and R4 already requires it closed:** readiness line 3 READY for `classes` (with `assignments`, `grades` and `studentAssignmentOverrides`), read after a school day. With line 3 at zero, no class leaves the list and the case cannot arise. No fix goes into R4.
++
++**Two stale sentences found while answering.** Neither is changed here, because both belong to other lanes.
++- The queries plan, condition 1, still says "Row 6 asks by district under this plan anyway". That contradicts "Its sites", and the code: row 6 has no switch.
++- The draft rules' comment above `ownerTiedInCallerDistrict()` still lists "the roster's assignedTeacherEmail" among the branches that keep the full check. That has not been true since the roster row's create was held to its creator.
+-- 
+2.43.0
+
+
+From 2963925f12435362d9fb5edabbd5e5d47adece5f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:52:58 +0000
+Subject: [PATCH 4/5] R4: a student's lists that fail to load say so, in the
+ owner's words (row 8)
+
+With QUERIES_ASK_BY_DISTRICT on, a list whose query fails (a missing or
+still-building index) no longer leaves the student a silently frozen list or
+Firestore's own text. The live assignment listener keeps the list it had and
+shows the owner's sentence, cleared by the next snapshot; My Math Path shows
+the same sentence through studentErrorSentence. The sentence, verbatim (the
+owner, 2026-12-19): "We couldn't load your work. Check your connection and
+try again. If it keeps happening, tell your teacher." Off: as today.
+
+scripts/app-hook-ledger.mjs reports the listener effect's code as changed
+(it now calls the setter); App's effects are 132 before and after, none moved.
+---
+ src/App.jsx                                   |  10 +-
+ src/app/shell/useAssignmentListeners.js       |  15 +-
+ src/app/student/studentShellViews.jsx         |  10 +-
+ src/components/student/MyMathPathApp.jsx      |   8 +-
+ src/platform/student/studentErrorWords.js     |  12 ++
+ tests/platform/studentWorkLoadFailed.test.mjs | 165 ++++++++++++++++++
+ 6 files changed, 214 insertions(+), 6 deletions(-)
+ create mode 100644 tests/platform/studentWorkLoadFailed.test.mjs
+
+diff --git a/src/App.jsx b/src/App.jsx
+index 310d092cee..b28c281ebd 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -697,6 +697,11 @@ function App() {
+     studentReportingErrorRef.current = reason;
+     setStudentReportingError(reason);
+   };
++  // The student's live class list stopped with an error (row 8 of the district
++  // queries plan): the owner's sentence, drawn by the student shell, until the
++  // list answers again (useAssignmentListeners.js). Only with the role-wide
++  // lists' switch on; off it stays null.
++  const [studentAssignmentsLoadProblem, setStudentAssignmentsLoadProblem] = useState(null);
+   // Bumped when a server-held draft that this device did not have is restored.
+   // It is part of the QuestionEngine key, so the workspace remounts and the
+   // tools read the recovered work — without the first render having waited.
+@@ -1691,12 +1696,13 @@ function App() {
+     teacherSharedAssignmentsRef.current = [];
+     lastPublishedRef.current = null;
+     setAssignments([]);
++    if (globalThis.__QUERIES_ASK_BY_DISTRICT__) setStudentAssignmentsLoadProblem(null);
+   };
+ 
+   useAssignmentListeners({
+     user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
+     studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
+-    teacherSharedAssignmentsRef, publishTeacherAssignments,
++    teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,
+   });
+ 
+   // Pacing and overrides are advisory: a failure here must not stop a teacher
+@@ -3921,7 +3927,7 @@ function App() {
+     setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
+     respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
+     studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
+-    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
++    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow, studentAssignmentsLoadProblem,
+   );
+   const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
+     user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
+diff --git a/src/app/shell/useAssignmentListeners.js b/src/app/shell/useAssignmentListeners.js
+index d67898d606..72ca37a4d3 100644
+--- a/src/app/shell/useAssignmentListeners.js
++++ b/src/app/shell/useAssignmentListeners.js
+@@ -16,11 +16,12 @@ import {
+   fetchAssignmentsById, individuallyAssignedTestCycleIds, markIndividuallyAssigned, mergeStudentAssignments,
+   priorWorkAssignmentIds, priorWorkFromClassLeft, subscribeStudentClassAssignments, workedAssignmentKey,
+ } from '../../platform/assignments/studentAssignmentScope.js';
++import { STUDENT_WORK_LOAD_FAILED } from '../../platform/student/studentErrorWords.js';
+ 
+ export function useAssignmentListeners({
+   user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
+   studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
+-  teacherSharedAssignmentsRef, publishTeacherAssignments,
++  teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,
+ }) {
+   // A changed control, a newly read scope, or a profile revision re-projects
+   // the lessons already held: no listener is re-opened for it.
+@@ -57,8 +58,18 @@ export function useAssignmentListeners({
+           publishStudentAssignments();
+           // A teacher DOL unlock is an assignment update; see below.
+           setNow(Date.now());
++          // The list is live again (a new listener's first answer), so the
++          // "couldn't load" notice below goes away.
++          if (globalThis.__QUERIES_ASK_BY_DISTRICT__ && setStudentAssignmentsLoadProblem) setStudentAssignmentsLoadProblem(null);
++        },
++        onError: (error) => {
++          console.error('Assignment live update failed:', error);
++          // With the lists asking by district (row 8), this query fails while
++          // its index is missing or still building, and Firestore stops the
++          // listener: the list would stay as it was, with nothing said. The
++          // student shell shows the owner's sentence instead (row 8 fails safe).
++          if (globalThis.__QUERIES_ASK_BY_DISTRICT__ && setStudentAssignmentsLoadProblem) setStudentAssignmentsLoadProblem(STUDENT_WORK_LOAD_FAILED);
+         },
+-        onError: (error) => console.error('Assignment live update failed:', error),
+       });
+     }
+ 
+diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
+index 36350ad1f5..544b43160b 100644
+--- a/src/app/student/studentShellViews.jsx
++++ b/src/app/student/studentShellViews.jsx
+@@ -34,7 +34,7 @@ export function createStudentShellViews(
+   setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
+   respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
+   studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
+-  openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
++  openStudentAssignmentResult, startAssignment, studentLateOrMissingNow, studentAssignmentsLoadProblem,
+ ) {
+   const renderStudentPackUpNotice = () => {
+     if (user?.role !== 'student' || !user.classPeriod) return null;
+@@ -354,6 +354,14 @@ export function createStudentShellViews(
+       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.ACCEPTED && (
+         <section role="status" style={{ margin: '10px auto', maxWidth: 760, padding: '10px 14px', borderRadius: 10, background: '#681da8', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><strong>Presenting to class</strong><button type="button" onClick={stopStudentSpotlight} style={{ padding: '7px 11px', border: '1px solid var(--mm-border-soft)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Stop Presenting</button></section>
+       )}
++      {/* The live class list could not be read (row 8 of the district queries
++          plan): the owner's sentence, on every student screen, until the
++          list answers again. Never drawn with the role-wide lists' switch off. */}
++      {globalThis.__QUERIES_ASK_BY_DISTRICT__ && !preview && studentAssignmentsLoadProblem && (
++        <p role="alert" data-student-assignments-load-problem style={{ margin: '8px auto', maxWidth: 760, padding: '8px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', border: '1px solid #f9ab00', color: 'var(--mm-warning-text)', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' }}>
++          {studentAssignmentsLoadProblem}
++        </p>
++      )}
+       {!preview && studentSpotlightMessage && <div role="status" style={{ margin: '8px auto', maxWidth: 760, padding: '8px 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{studentSpotlightMessage}</div>}
+       {/* How much is late or missing, for the navigation of whichever
+           screen is inside: it marks Assignments (StudentGlobalNav.jsx). */}
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 4ab777c4d0..7ad53f4261 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -8,6 +8,7 @@ import WeeklyPathGoalPanel from './WeeklyPathGoalPanel.jsx';
+ import MyMathPathProgress from './MyMathPathProgress.jsx';
+ import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
+ import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
++import { STUDENT_WORK_LOAD_FAILED, studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
+ import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
+ import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
+@@ -961,7 +962,12 @@ export const MyMathPathApp = (props) => {
+       readOnly ? null : fetchMyMathPathSkillProgress(),
+     ]);
+     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
+-    else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
++    // With the lists asking by district (row 8 of the district queries plan),
++    // the student's class query fails while its index is missing or still
++    // building, and Firestore's message names the index. The student is shown
++    // a sentence written for them instead, the owner's when the error brings
++    // none (as SessionGate does). The technical text stays in the error.
++    else setError((globalThis.__QUERIES_ASK_BY_DISTRICT__ && studentErrorSentence(masteryResult.reason, STUDENT_WORK_LOAD_FAILED)) || masteryResult.reason?.message || 'Mastery data is unavailable.');
+     if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
+     else setHistoryError(historyResult.reason?.message || 'Practice history is temporarily unavailable.');
+     if (passProgressResult.status === 'fulfilled') {
+diff --git a/src/platform/student/studentErrorWords.js b/src/platform/student/studentErrorWords.js
+index 22e600c588..aa4eb2f3cf 100644
+--- a/src/platform/student/studentErrorWords.js
++++ b/src/platform/student/studentErrorWords.js
+@@ -13,6 +13,18 @@ export const STUDENT_ERROR_TEXT = Object.freeze({
+   generic: 'Something went wrong on our side. Try again, or tell your teacher if it keeps happening.',
+ });
+ 
++/*
++ * WHEN A STUDENT'S LIST OF WORK COULD NOT BE READ (the district queries plan,
++ * row 8: docs/plans/2026-12-13-district-queries-plan.md, "Row 8 must fail
++ * safe"). With the role-wide lists' switch on, the student's class list asks
++ * by district, and that query fails while its index is missing or still
++ * building. The student is then told this, never an empty list that reads as
++ * "no assignments" and never the machine's text. The owner's words, verbatim
++ * (2026-12-19). Used by the live assignment list (useAssignmentListeners.js,
++ * drawn by the student shell) and by My Math Path (MyMathPathApp.jsx).
++ */
++export const STUDENT_WORK_LOAD_FAILED = "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher.";
++
+ // Codes that mean "the request did not get an answer": trying again can help.
+ const UNREACHABLE = new Set([
+   'internal', 'unavailable', 'deadline-exceeded', 'unknown', 'aborted', 'cancelled',
+diff --git a/tests/platform/studentWorkLoadFailed.test.mjs b/tests/platform/studentWorkLoadFailed.test.mjs
+new file mode 100644
+index 0000000000..5d06f04dca
+--- /dev/null
++++ b/tests/platform/studentWorkLoadFailed.test.mjs
+@@ -0,0 +1,165 @@
++/*
++ * ROW 8 FAILS SAFE: A STUDENT'S LIST OF WORK THAT COULD NOT BE READ.
++ *
++ * docs/plans/2026-12-13-district-queries-plan.md, "Row 8 must fail safe".
++ * With the role-wide lists' switch on (QUERIES_ASK_BY_DISTRICT), a student's
++ * class list asks by district, and that query fails (failed-precondition)
++ * while its composite index is missing or still building. The lead's
++ * requirement: the student never sees an empty list that reads as "no
++ * assignments", and never the machine's text. They see the owner's sentence
++ * (STUDENT_WORK_LOAD_FAILED, studentErrorWords.js).
++ *
++ * Two places:
++ *   - the live list (useAssignmentListeners.js): the listener's error used to
++ *     only log, leaving the list silently frozen. On, the student shell now
++ *     says the owner's sentence until the list answers again;
++ *   - My Math Path (MyMathPathApp.jsx): it showed Firestore's own message,
++ *     which names the index. On, it goes through studentErrorSentence with the
++ *     owner's sentence as the fallback, as SessionGate does.
++ * Off, both are exactly as before: the error only logs, and My Math Path's
++ * message is as it was.
++ *
++ * Node cannot import the hook (it imports src/firebase without an extension)
++ * or a .jsx screen, so the code that does the work is read from the source
++ * and run here with the real studentAssignmentScope.js and studentErrorWords.js
++ * (SOURCE_CONTRACT_PLAYBOOK: bound to the region that does the work).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { initializeApp, deleteApp } from 'firebase/app';
++import { getFirestore } from 'firebase/firestore';
++
++import { STUDENT_WORK_LOAD_FAILED, studentErrorSentence } from '../../src/platform/student/studentErrorWords.js';
++import {
++  mergeStudentAssignments, priorWorkFromClassLeft, subscribeStudentClassAssignments,
++} from '../../src/platform/assignments/studentAssignmentScope.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import { appFactorySource, appHookSource } from './helpers/appScreens.mjs';
++
++const read = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++const OWNER_SENTENCE = "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher.";
++
++// What Firestore's SDK hands a listener or a read when the index is missing:
++// a FirebaseError whose message names the index and links the console.
++const missingIndex = () => Object.assign(new Error(
++  'The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/demo/firestore/indexes?create_composite=abc',
++), { name: 'FirebaseError', code: 'failed-precondition' });
++
++const withSwitch = (on, run) => {
++  const before = globalThis.__QUERIES_ASK_BY_DISTRICT__;
++  if (on) globalThis.__QUERIES_ASK_BY_DISTRICT__ = true; else delete globalThis.__QUERIES_ASK_BY_DISTRICT__;
++  try { return run(); } finally {
++    if (before === undefined) delete globalThis.__QUERIES_ASK_BY_DISTRICT__; else globalThis.__QUERIES_ASK_BY_DISTRICT__ = before;
++  }
++};
++
++test('the owner\'s sentence is exactly the owner\'s text, in one constant, and passes as a student sentence', () => {
++  assert.equal(STUDENT_WORK_LOAD_FAILED, OWNER_SENTENCE);
++  // It passes studentSafeSentence, so studentErrorSentence uses it as given.
++  assert.equal(studentErrorSentence(missingIndex(), STUDENT_WORK_LOAD_FAILED), OWNER_SENTENCE);
++  // Written once: the two screens import it, neither spells it out.
++  for (const path of ['src/app/shell/useAssignmentListeners.js', 'src/components/student/MyMathPathApp.jsx', 'src/app/student/studentShellViews.jsx', 'src/App.jsx']) {
++    assert.ok(!readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').includes("We couldn't load your work"), `${path} does not repeat the words`);
++  }
++});
++
++/*
++ * The student branch of the live listener, as the hook has it, run with the
++ * real subscribeStudentClassAssignments and a listener we control.
++ */
++const studentListener = () => {
++  const hook = read('src/app/shell/useAssignmentListeners.js');
++  const call = region(hook, 'return subscribeStudentClassAssignments({', '\n      });', 'the student\'s class listener').replace(/^return /, '');
++  // eslint-disable-next-line no-new-func
++  return new Function(
++    'subscribeStudentClassAssignments', 'db', 'user', 'studentClassAssignmentsRef', 'studentPriorWorkAssignmentsRef',
++    'studentWorkedIds', 'priorWorkFromClassLeft', 'mergeStudentAssignments', 'publishStudentAssignments', 'setNow',
++    'setStudentAssignmentsLoadProblem', 'STUDENT_WORK_LOAD_FAILED', 'console',
++    `return ${call}\n      });`,
++  );
++};
++
++const runListener = (t, { on }) => {
++  const app = initializeApp({ projectId: 'demo-row8-fails-safe' }, `row8-${on}-${Math.random()}`);
++  t.after(() => deleteApp(app));
++  const db = getFirestore(app);
++  db.callerDistrictWhere = () => [];
++  const handlers = {};
++  const listen = (queryRef, onNext, onFailed) => { handlers.next = onNext; handlers.error = onFailed; return () => {}; };
++  const signInList = [{ id: 'a1', title: 'Read at sign-in' }];
++  const state = {
++    classRef: { current: signInList }, priorRef: { current: [] }, published: 0, problem: undefined, setCalls: 0, logged: [],
++  };
++  withSwitch(on, () => studentListener()(
++    (options) => subscribeStudentClassAssignments({ ...options, listen }),
++    db, { id: 'student-1', classId: 'class-a' }, state.classRef, state.priorRef, [],
++    priorWorkFromClassLeft, mergeStudentAssignments, () => { state.published += 1; }, () => {},
++    (value) => { state.problem = value; state.setCalls += 1; }, STUDENT_WORK_LOAD_FAILED,
++    { error: (...args) => state.logged.push(args) },
++  ));
++  return { state, handlers, signInList };
++};
++
++test('switch on: a failing class query keeps the list it had, never an empty one, and puts the owner\'s sentence on screen', (t) => {
++  const { state, handlers, signInList } = runListener(t, { on: true });
++  withSwitch(true, () => handlers.error(missingIndex()));
++  assert.equal(state.classRef.current, signInList, 'the list is not replaced, so it can never read as "no assignments"');
++  assert.equal(state.published, 0, 'nothing new is published from the failure');
++  assert.equal(state.problem, OWNER_SENTENCE, 'the student is told, in the owner\'s words');
++  assert.equal(state.logged.length, 1, 'the technical error is still logged, for support');
++  assert.equal(state.logged[0][0], 'Assignment live update failed:');
++  assert.equal(state.logged[0][1].code, 'failed-precondition');
++  // A later answer: the list is live again and the notice goes.
++  withSwitch(true, () => handlers.next({ docs: [] }));
++  assert.equal(state.problem, null, 'a later snapshot clears the notice');
++});
++
++test('switch off: the error only logs, exactly as before', (t) => {
++  const { state, handlers, signInList } = runListener(t, { on: false });
++  withSwitch(false, () => handlers.error(missingIndex()));
++  assert.equal(state.classRef.current, signInList);
++  assert.equal(state.setCalls, 0, 'nothing is put on screen');
++  assert.equal(state.logged.length, 1);
++  withSwitch(false, () => handlers.next({ docs: [] }));
++  assert.equal(state.setCalls, 0, 'a snapshot does not touch the notice either');
++});
++
++test('the shell draws the notice on every student screen, as an alert, never in a teacher\'s preview, and only with the switch on', () => {
++  const shell = executableSource(appFactorySource('createStudentShellViews'));
++  const identity = region(shell, 'const renderStudentIdentityShell = ', 'const renderStudentScreen = ', 'the identity shell');
++  assert.match(identity, /\{globalThis\.__QUERIES_ASK_BY_DISTRICT__ && !preview && studentAssignmentsLoadProblem && \(\s*<p role="alert"[^>]*>\s*\{studentAssignmentsLoadProblem\}\s*<\/p>\s*\)\}/);
++  // App holds the words, hands the setter to the listener and the words to the shell, and clears them with the account.
++  const app = read('src/App.jsx');
++  assert.match(app, /const \[studentAssignmentsLoadProblem, setStudentAssignmentsLoadProblem\] = useState\(null\);/);
++  assert.match(region(app, 'useAssignmentListeners({', '});', 'App\'s call of the listeners'), /\bsetStudentAssignmentsLoadProblem,/);
++  assert.match(region(app, '] = createStudentShellViews(', ');', 'App\'s call of the shell views'), /\bstudentAssignmentsLoadProblem,\s*$/);
++  assert.match(region(app, 'const clearSignedInAssignments = () => {', '\n  };', 'what goes with the account'), /if \(globalThis\.__QUERIES_ASK_BY_DISTRICT__\) setStudentAssignmentsLoadProblem\(null\);/);
++  assert.match(executableSource(appHookSource('useAssignmentListeners')), /teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,\n\}\) \{/);
++});
++
++/* My Math Path's message for a mastery read that failed, as the screen has it. */
++const masteryMessage = () => {
++  const screen = read('src/components/student/MyMathPathApp.jsx');
++  const line = region(screen, "if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);", "\n    if (historyResult.status", 'the mastery result');
++  const [, expression] = /else setError\(([\s\S]*)\);\s*$/.exec(line) || [];
++  assert.ok(expression, 'the mastery failure sets the error');
++  // eslint-disable-next-line no-new-func
++  return new Function('masteryResult', 'studentErrorSentence', 'STUDENT_WORK_LOAD_FAILED', `return (${expression});`);
++};
++
++test('My Math Path, switch on: never Firestore\'s failed-precondition text; the owner\'s sentence', () => {
++  const message = masteryMessage();
++  const shown = withSwitch(true, () => message({ status: 'rejected', reason: missingIndex() }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED));
++  assert.equal(shown, OWNER_SENTENCE);
++  assert.doesNotMatch(shown, /index|firebase|console|https?:/i);
++  // Nothing in the error at all: still the owner's sentence, not the old developer line.
++  assert.equal(withSwitch(true, () => message({ status: 'rejected', reason: undefined }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED)), OWNER_SENTENCE);
++});
++
++test('My Math Path, switch off: the message is as it was', () => {
++  const message = masteryMessage();
++  const error = missingIndex();
++  assert.equal(withSwitch(false, () => message({ status: 'rejected', reason: error }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED)), error.message);
++  assert.equal(withSwitch(false, () => message({ status: 'rejected', reason: undefined }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED)), 'Mastery data is unavailable.');
++});
+-- 
+2.43.0
+
+
+From 7760e2fd29b60f2d4e9a717511bd74d88a6084ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:53:25 +0000
+Subject: [PATCH 5/5] R4: the switch ledger's boxes and notes for row 8
+
+The 13 hunks are box (b), behind QUERIES_ASK_BY_DISTRICT. The notes record the
+owner's wording, what is shown where, the first load, and what is left as it is.
+---
+ .../notes/r4-lists-ask-by-district.md           | 17 ++++++++++++++++-
+ docs/plans/switch-ledger/src/App.jsx.json       |  6 ++++++
+ .../app/shell/useAssignmentListeners.js.json    |  6 ++++++
+ .../src/app/student/studentShellViews.jsx.json  |  4 ++++
+ .../components/student/MyMathPathApp.jsx.json   |  4 ++++
+ .../platform/student/studentErrorWords.js.json  |  3 +++
+ 6 files changed, 39 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/studentErrorWords.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+index 02bb397514..a8818d7f6e 100644
+--- a/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
++++ b/docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md
+@@ -6,7 +6,7 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
+ 
+ **What changes.** `QUERIES_ASK_BY_DISTRICT` in `src/platform/district/browserCarriesDistrict.js` ships on. The production build (`vite.config.js`) turns it into the constant `globalThis.__QUERIES_ASK_BY_DISTRICT__`. The seven role-wide lists (`docs/plans/2026-12-13-district-queries-plan.md`, rows 1-5, 7 and 8) then ask `where('district', '==', <the token's district>)`, and only when the token carries one. Session hydration waits for the token to be read first.
+ 
+-**Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are the owner's wording and are not built.
++**Who sees it.** Nobody, if every record those lists read carries `district`. A record without it drops out of the list silently. So R4 needs readiness line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, read after a school day. From the day R4 goes on until the rules check districts, line 3 is read every school day. Rows 7 and 8 need their composite indexes (in `firestore.indexes.json` since #805) built first. The emulator does not check indexes. Row 8's "could not load" screens are built (below).
+ 
+ **The first load.** Measured with `npm run budget:exact`, R4 against R3: sign-in and student unchanged; the teacher's 803.3 → 803.4 KB gzip, within the baseline.
+ 
+@@ -25,3 +25,18 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
+ **Two stale sentences found while answering.** Neither is changed here, because both belong to other lanes.
+ - The queries plan, condition 1, still says "Row 6 asks by district under this plan anyway". That contradicts "Its sites", and the code: row 6 has no switch.
+ - The draft rules' comment above `ownerTiedInCallerDistrict()` still lists "the roster's assignedTeacherEmail" among the branches that keep the full check. That has not been true since the roster row's create was held to its creator.
++
++**Row 8: a list that fails to load says so (the owner's wording, 2026-12-19).** A list whose query fails (an index missing or still building) never leaves a student an empty or silently frozen list, or Firestore's own text. The owner's sentence, verbatim, is one constant, `STUDENT_WORK_LOAD_FAILED` (`src/platform/student/studentErrorWords.js`): "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher."
++- **The live assignment listener** (`src/app/shell/useAssignmentListeners.js`) keeps the list it had, still logs, and shows the sentence on every student screen as a `role="alert"` notice (`src/app/student/studentShellViews.jsx`). Never in a teacher's preview. The next snapshot clears it, and so does signing out.
++- **My Math Path** passes its mastery failure through `studentErrorSentence`, with the sentence as the fallback.
++- **The sign-in read** is unchanged. It already fails safe: "MathMaster could not load your account … Return to sign in and try again" (`SessionGate`), or the offline sentence.
++- **Off:** as today. The code paths are dropped from the off build, and the App chunk grows by 133 bytes raw (under 0.1 KB gzip).
++- **First load, on (`npm run budget:exact`):** sign-in 133.7 KB, unchanged; student 691.1 → 691.3 KB; teacher 803.4 → 803.5 KB.
++- **Tests:** `tests/platform/studentWorkLoadFailed.test.mjs`, 6 tests. Ten mutations, each turning a test red.
++- **`scripts/app-hook-ledger.mjs`** (not in CI) reports the listener effect's code as changed, because it now calls the setter. App has 132 effects before and after, none moved.
++- **The ledger:** the 13 hunks are box (b), behind `QUERIES_ASK_BY_DISTRICT`.
++- **Left as they are (for the owner):**
++  - A class that really had no assignments shows the notice above its empty list.
++  - A teacher viewing a student's My Math Path also reads "tell your teacher".
++  - When offline, My Math Path shows the offline sentence instead.
++  - My Math Path's practice-history error still shows the raw message; it is outside row 8.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 0000000000..b0323b4fe2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"02ddc56068592bfe","at":"+3927","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's value to the student shell; drawn only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"2be1c6c581d79467","at":"+1702","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's setter to useAssignmentListeners; called only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"86b0b9f823133baf","at":"+699,5","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App holds the notice's state; set only with QUERIES_ASK_BY_DISTRICT on (null off)"},
++{"key":"f1a4f483cca0fe7d","at":"+1696","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App clears the notice with the signed-in account, only with QUERIES_ASK_BY_DISTRICT on"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+new file mode 100644
+index 0000000000..9dc01a3503
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"2f358bd361fbbf9a","at":"+19","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the student shell imports the sentence; drawn only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"773e9f8fb6dbd11c","at":"+72,0","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the live listener's error still logs, and sets the owner's sentence only with QUERIES_ASK_BY_DISTRICT on; studentWorkLoadFailed.test.mjs"},
++{"key":"87d6b0b61f96fee3","at":"+24","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; useAssignmentListeners takes the notice's setter; called only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"88fee46223175be6","at":"+61,11","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; a later snapshot clears the notice, only with QUERIES_ASK_BY_DISTRICT on"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+new file mode 100644
+index 0000000000..e8e1fc6d94
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"400273d9c1f20ad6","at":"+37","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the student shell takes the notice's value; drawn only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"a4ea074f1b25667b","at":"+357,8","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the student shell's role=alert notice, only with QUERIES_ASK_BY_DISTRICT on and never in a teacher's preview"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+new file mode 100644
+index 0000000000..5ddbb05936
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"639ae04c1759829a","at":"+11","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path imports the sentence and studentErrorSentence, used only with QUERIES_ASK_BY_DISTRICT on"},
++{"key":"bfb92006d01d5b75","at":"+965,6","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path's mastery failure goes through studentErrorSentence with the owner's sentence, only with QUERIES_ASK_BY_DISTRICT on; off the raw message as today; studentWorkLoadFailed.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentErrorWords.js.json b/docs/plans/switch-ledger/src/platform/student/studentErrorWords.js.json
+new file mode 100644
+index 0000000000..f8fc2f6c90
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentErrorWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7650bf34432ca6ef","at":"+16,12","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the owner's sentence, verbatim, as one exported constant; shown only with QUERIES_ASK_BY_DISTRICT on"}
++]
+-- 
+2.43.0
+
