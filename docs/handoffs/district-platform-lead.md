@@ -326,6 +326,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 13:27 UTC on 2026-12-20: two district-separation pieces started on the owner's word
+
+The owner said, in the integrator's session: "Start lanes on the rules promotion and last three switches". It starts lanes; it approves no pull request, merge, release, rules deploy or switch.
+
+| Piece | Lane | What it was told |
+|---|---|---|
+| Rules promotion | The existing lane, `claude/lane-rules-promotion`, `session_01CM3eFjipng9uiQEGHGBu6R`, restarted | RULESPROMO is draft #840, cut on `a53a3ab0d`, on hold. Re-cut as `RULESPROMO-2.patch` on `e281c2f33`; say whether merging `main` into #840's head gives the same tree; re-run both matrices, the read count, the mutations and the full gate; say how the readiness lane's grades-create draft rule and GOALS-0's rules land with it; re-check ROSTERDISTRICT; write the operator's steps for the deploy and the flag. To audit four |
+| The last three switches: R5 `claimRequired`, R6 `scopeJobWalks` with its guard, R7 `knownDistrictsFromRecords` | New lane, `claude/lane-last-three-switches`, `session_01CM3eFjjsJQhWVUsvc1Jruc` | One patch per switch on `e281c2f33`, R5 first, each with its ledger record, tests, mutations, full gate and operator's steps; first measure whether a staff record is stamped where `claimRequired` is on; R6-GUARD re-cut from `claude/lane-people-writer`. To audit four, one at a time |
+
+**A correction to what I told the owner at about 13:23 UTC:** I said the rules promotion was "not cut". That was the 19 December critical-path page, which is stale on this row: it was cut and audited that day and is draft #840. What it needs is a re-cut on today's `main`.
+
+Neither overlaps the lanes lead's work (its board at `01c3f7e22` names neither) nor the readiness lane's R2 to R4.
+
 ### State, 13:21 UTC on 2026-12-20: the owner's yes to Q74; the lanes lead may push Solver Race B1 to #857's branch
 
 At 13:21 UTC the owner said, in the integrator's session: "Yes to q74". Recorded on the decisions page in this push.
