@@ -7,6 +7,45 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 1 READY FOR AUDIT: SOLVER-SUPPORT-1-RESOLVER (2026-12-20 17:09 UTC)
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-1-RESOLVER.patch` on this branch, 5 commits, sha256 `be61998cad9788dfdd20af488d82cf7588f7f8a92bf21e33258dab238b0a448c` |
+| Base | `main` `e281c2f33` |
+| Head | `46fbe2d7593349fb25c738456c87df147a9e851b` (local `build/solver-support-resolver`, not pushed as a branch) |
+| Tree | `99742986b5796388dc4a1bb7f27ed5b13b9e441b` (reproduced by `git am` of the patch on a fresh `e281c2f33`) |
+| Files | `src/platform/policies/solverSupportPolicy.js` (new, 171 lines), `tests/platform/solverSupportPolicy.test.mjs` (new, 16 tests), `docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json` (one entry, box b), `docs/plans/switch-ledger/notes/solver-support.md` |
+| Imported by | nothing (a test fails the day a file under `src/` or `functions/` imports it) |
+| lint | `npm run lint` exit 0; no finding in either new file |
+| ledger | `npm run ledger:switches` exit 0: 1 hunk, (b) loaded by nothing, none unexplained |
+| test:platform | on `1bf045e7` (this head minus the re-boxed ledger record, which is documents only): exit 0, **21,579 tests, 21,576 pass, 0 fail, 3 skipped**. On this head: `switchLedger`, `solverSupportPolicy` and `courseCalculatorRule` re-run, 46 of 46 |
+| build | `vite build` (that is `npm run build`) with the fixed stamp, exit 0, inside the comparison below |
+| First load, byte-exact | the housekeeping lane's `slice-patches/tools/first-load-exact-compare.mjs` (from `claude/lane-integrator-housekeeping`), run against a clean `e281c2f33`. signIn 19 → 19 files, raw 431525 → 431525, gzip 136889 → 136889; studentHome 193 → 193, raw 2172516 → 2172516, gzip 707116 → 707116; teacherHome 232 → 232, raw 2519070 → 2519070, gzip 820793 → 820793. **0 files differ (names normalised)** |
+| Mutations | each of the resolver's 12 refusal lines removed in turn: every one turns a test red. Dropping `course` turns the grade 6/7 case red |
+| Server functions | none, new or changed |
+| Integrator territory | none (reads `functions/shared/questionRuntimePolicy.mjs` and `src/platform/policies/calculatorPolicy.js`, changes neither) |
+
+**What it does.** `solverSupportOffer(context)` answers "may Solve it step by step be offered here?" by an allow-list. Anything missing, unknown or unreadable means no, each with a named reason. Every condition must hold:
+
+- the district switch is on: `districtFeatureOn`, passed in, default `false` (slice 0 will supply it);
+- the assignment's `toolPolicy.solverSupport` is exactly `true`;
+- the host is `assignment`;
+- the role is `classwork` or `practice`;
+- the runtime mode resolves to `practice` (a missing mode resolves to secure, so it is refused);
+- verdicts are not withheld (`false`, exactly);
+- the standard is on `SOLVING_SUPPORT_STANDARDS` (by `assessedConstruct` or a `texas:` key);
+- the item is not one of the six T5 exclusions;
+- the item is not on `SOLVER_SUPPORT_NOT_CARRIED_YET` (8 families the solver cannot reach yet, each named);
+- it is a plain typed-response question (no tool type, not multiple choice, and no inequality answer until T6);
+- `resolveCalculatorPolicy` says `available` for this student and question. This is called, not copied, with the course passed by name.
+
+**Reach on the banks with every switch on** (pinned by a test): Algebra I 16, grade 8 2, grade 7 4, grade 6 4. These are exactly the design's counts.
+
+**Found by the full suite, fixed here:** `courseCalculatorRule.test.mjs` ("no screen that asks a calculator resolver leaves out the course") caught my first cut. It spread the inputs, so the course was not visible to the contract. The resolver now passes `course` by name.
+
+**Next:** slice 2 (the set-up check) is built and its gates are running; its row follows. I wait for your audit before you take either.
+
 ## BUILD PLAN for the solver as a support (sent to the lanes lead 2026-12-20 16:14 UTC; waiting for the go; nothing built)
 
 The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is built for it. Base for the first slice: `main` `e281c2f33`. Each slice is cut alone, gated, and given its own audit. Two switches: a **district feature `solverSupport`**, off for every district, and the assignment's `toolPolicy.solverSupport` (default `false`). With the district switch off, every screen and every answer is byte-identical to `main`.
@@ -33,6 +72,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 17:09 UTC: slice 1 (SOLVER-SUPPORT-1-RESOLVER) ready for audit, row above. Slice 2 built, gates running.
 - 2026-12-20 16:14 UTC: build plan sent to the lanes lead (above); waiting for the go. Nothing built.
 - 2026-12-20: **support page revised for the audit (CHANGES)**, section 9 of that page: the real cost said to student and teacher (0.75 mastery credit, no independent success, Practice answers do not count toward the Recovery gate; practiceMastery MATH_SUPPORT_KEYS in slice 5); flag set at the first submitted move, not at Start (T9); exclusion rule for named-error and property-revealing items (A.8A error-pm, A.5B error-negative-division, A.7B check-factor, A.3F classify-parallel, plus 8.8C special-case and flawed-step); counts 16 / 1 / 4 / 14; set-up warning lines; slice 3 no longer waits for SOLVER-PARSE-MEMO, has a 100 ms interaction budget at 4x CPU on 390 px; T7 a test gate. Mock-ups 12-14 updated. Next: the integrator takes it to the owner.
 - 2026-12-20: **owner answered** (S1, S2, S4-S7, S11 accepted; A to D not built yet; Q44/S8 YES: the solver as a support on solving questions). **Second page written:** `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` with mock-ups 11-14 in `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/` (390 px: no sideways scroll). Roles from `activityPolicies.mjs`: classwork and practice only; the student sets up; hints off, level 5 Open, no worked example; an attempt with the solver is a supported attempt (score unchanged, not independent: consistent with the worked example; S4 stays for the narrow tool only); Algebra I solving items: 35 = 18 carried, 2 after LATEX-EXPONENT, 11 refused (5 inequalities via T6), 4 already solver questions. Slices 1-7; slice 5 (the record, integrator's) must be live before the button. T1-T7 recommended, T8 (per-student accommodation) put apart. Next: the audit.
