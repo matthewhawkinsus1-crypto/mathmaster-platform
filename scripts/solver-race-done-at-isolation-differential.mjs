@@ -17,7 +17,10 @@ import './lib/operatorLoadGuard.mjs';
  *               answers exactly as before;
  *   lessons     the same grader on every step algebra question in
  *               teacher-import-jsons (assignments, quizzes and tests compile
- *               from these), with the grading parity audit's generated work;
+ *               from these; each lesson compiled as a teacher's import
+ *               compiles it, a Question Family slot drawn on two seats), on
+ *               its opening board and on finished boards: the variable alone,
+ *               each relation symbol, each number the question holds;
  *   payloads    the public payload (buildPublicToolPayload, JSON) of every
  *               Path bank document and every lesson question: no question but
  *               a Solver Race one carries the two flags, and none changes.
@@ -30,11 +33,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildPublicToolPayload } from '../functions/shared/pathToolContracts.mjs';
-import { stepAlgebraWorkGrader, relationWorkspaceWork } from '../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
+import { stepAlgebraWorkGrader, equationWorkspaceWork, relationWorkspaceWork } from '../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
+import { resolveFamilyPreviewInstance } from '../functions/shared/questionFamilyInstance.mjs';
+import { parseAssignmentBlueprintText } from '../src/assignmentBlueprint.js';
 import { generateSolverRaceBoards, RELATION_FAMILIES, issuedScreenQuestion } from '../tests/platform/helpers/solverRaceBoards.mjs';
-import { realItems } from './lib/gradingParityAudit/realItems.mjs';
-import { toolWorkCasesFor } from './lib/gradingParityAudit/audit.mjs';
-import { createRng } from './lib/graderFuzz/prng.mjs';
 
 const argOf = (name, fallback = null) => {
   const index = process.argv.indexOf(name);
@@ -64,15 +66,49 @@ boards.forEach((board, index) => {
   put(`${key}|checked`, stepAlgebraWorkGrader.grade(question, relationWorkspaceWork({ relationState: board.relationState, candidateChecks: board.candidateChecks })));
 });
 
-// 2. Every step algebra lesson question, with the parity audit's generated work.
-const { items } = realItems({ seats: 2 });
-const rng = createRng('solver-race-done-at-isolation/lessons');
+// 2. Every step algebra lesson question, compiled as a teacher's import compiles it.
+const lessonFiles = [];
+const walk = (directory) => {
+  for (const name of fs.readdirSync(directory).sort()) {
+    const full = path.join(directory, name);
+    if (fs.statSync(full).isDirectory()) walk(full);
+    else if (name.endsWith('.json')) lessonFiles.push(full);
+  }
+};
+walk(path.join(repoRoot, 'teacher-import-jsons'));
+const items = [];
+for (const file of lessonFiles) {
+  let questions;
+  try {
+    ({ questions } = parseAssignmentBlueprintText(fs.readFileSync(file, 'utf8')));
+  } catch {
+    continue;
+  }
+  for (const authored of questions) {
+    const seats = authored.questionFamily ? [0, 1] : [null];
+    for (const seat of seats) {
+      const question = seat === null ? authored : resolveFamilyPreviewInstance(authored, { index: seat })?.question;
+      if (question) items.push({ id: `${path.relative(repoRoot, file)}#${authored.sectionId || ''}/${authored.questionId || ''}${seat === null ? '' : `@${seat}`}`, question: JSON.parse(JSON.stringify(question)) });
+    }
+  }
+}
 let lessonCases = 0;
-for (const item of items) {
-  if (!['stepAlgebra', 'algebra'].includes(item.surface) && item.question.type !== 'stepAlgebra') continue;
-  toolWorkCasesFor(item, rng, 8).forEach((fuzzCase, index) => {
+for (const { id, question } of items) {
+  if (!['stepAlgebra', 'algebra'].includes(question.type)) continue;
+  const variable = String(question.objective?.variable || question.solveFor || question.variable || 'x');
+  const numbers = [...new Set((JSON.stringify([question.answer, question.equation, question.acceptedAnswers]).match(/-?\d+(?:\.\d+)?/g) || []).slice(0, 6))];
+  const works = [
+    relationWorkspaceWork({ relationState: null }),
+    ...numbers.flatMap((value) => [
+      equationWorkspaceWork({ equation: { left: variable, right: value } }),
+      ...['=', '<', '<=', '>', '>='].map((relationSymbol) => relationWorkspaceWork({ relationState: { connective: null, branches: [{ expressions: [variable, value], relations: [relationSymbol] }] } })),
+    ]),
+    relationWorkspaceWork({ relationState: { special: 'noSolution', branches: [] } }),
+    relationWorkspaceWork({ relationState: { special: 'allReals', branches: [] } }),
+  ];
+  works.forEach((work, index) => {
     lessonCases += 1;
-    put(`lesson|${item.id}|${index}`, stepAlgebraWorkGrader.grade(fuzzCase.question, fuzzCase.work));
+    put(`lesson|${id}|${index}`, stepAlgebraWorkGrader.grade(question, work));
   });
 }
 

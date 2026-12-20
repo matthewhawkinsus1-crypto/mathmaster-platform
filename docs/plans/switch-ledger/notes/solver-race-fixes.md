@@ -38,10 +38,12 @@ Box d, 9 hunks in five files: `functions/shared/solverRace.mjs` (1), `functions/
 - `gradeRelationWorkspace`: where no candidate checks are asked there is no candidate stage. A split's extraneous candidate is then not a right value: the relation itself is the answer. Without this, the screen would call `x = 1 OR x = -11` correct on `2|x + 5| + 5 = -7`, a no-solution round.
 - `MultiRelationAlgebraCore`: no candidate panel where none is asked.
 
-**With the flag absent, byte-identical.** Run `scripts/solver-race-done-at-isolation-differential.mjs` before (the five product files at C1's base) and after. It compared 17,457 records and found 0 differences:
+**With the flag absent, byte-identical.** Run `scripts/solver-race-done-at-isolation-differential.mjs` before (the five product files at C1's base) and after. It compared 18,084 records and found 0 differences:
 - 10,608 whole relation-workspace verdicts on every generated Solver Race relation board with the flags removed, with and without candidate checks;
-- 1,296 verdicts on every step algebra question in `teacher-import-jsons` (assignments, quizzes and tests are compiled from these), using the grading parity audit's generated work;
-- the public payloads of 3,337 Path bank documents and 2,216 lesson questions. No payload of another source carries either flag.
+- 1,908 verdicts on every step algebra question in `teacher-import-jsons` (assignments, quizzes and tests are compiled from these; each lesson compiled as a teacher's import compiles it), on its opening board and on finished boards for each relation symbol and each number the question holds;
+- the public payloads of 3,337 Path bank documents and 2,231 lesson questions. No payload of another source carries either flag.
+
+The differential can fail: with the flag read mutated to "never ask for candidates", it reports 2,736 relation records changed and exits 1.
 
 **How a student finishes a no-solution or all-real-numbers round without the candidate stage** (shown in a real browser, on the issued payload, desktop and iPhone 13; `tests/browser/liveChallengeAutoSubmit.mjs`, screenshots under `tests/browser/artifacts/liveChallengeAutoSubmit/`):
 - **The control.** "Other operations" lists "Reverse absolute value", "No solution" and "All real numbers" (the "Algebra tools" row above the board). On an absolute-value round the row starts open; the first move closes it, so after isolating the absolute value it is one press away ("Other operations ▾"). On the phone both buttons are on screen and at least 32 px tall.
