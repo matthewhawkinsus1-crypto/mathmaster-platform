@@ -1,0 +1,165 @@
+From 7691d9d81dda44424e6f6c5a9ecaf846c01f0939 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 15:18:51 +0000
+Subject: [PATCH] Switch ledger: the records of #849 moved to on-main/
+
+Pull request #849 (merged as e281c2f33, its head 018a6c4e6, onto
+48dc73cc1) left ten entries in four live records: the path release
+manifest and the grade 7, grade 8 and Algebra 1 path seed banks. They
+move byte for byte to on-main/pr849.json in the layout of pr843.json and
+pr848.json, and its sha256 joins the history the ledger test holds.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../algebra1_pathQuestionBank_seed.json.json  |  7 --
+ .../grade7_pathQuestionBank_seed.json.json    |  3 -
+ .../grade8_pathQuestionBank_seed.json.json    |  4 -
+ docs/plans/switch-ledger/on-main/pr849.json   | 76 +++++++++++++++++++
+ .../pathReleaseManifest.generated.js.json     |  4 -
+ tests/platform/switchLedger.test.mjs          |  1 +
+ 6 files changed, 77 insertions(+), 18 deletions(-)
+ delete mode 100644 docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+ delete mode 100644 docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+ delete mode 100644 docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr849.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+deleted file mode 100644
+index 396e6ed04..000000000
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ /dev/null
+@@ -1,7 +0,0 @@
+-[
+-{"key":"12b5c3bd19e0e4ba","at":"+26397","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"24a956221fcd08a0","at":"+26410,3","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"31e2a1d7159fba43","at":"+15524","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"cb27b7381129d211","at":"+16939","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"ec07798443f2ec69","at":"+26406","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+deleted file mode 100644
+index fe9bf9828..000000000
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"9d1f26cf63e573e5","at":"+9837","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 7.10A at-least-inequality names its letter x, as drafts/grade7.json does. A fix: no switch, no code."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+deleted file mode 100644
+index d148fd71a..000000000
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"46b538089daa3905","at":"+9610","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."},
+-{"key":"bc2184dccce61f3d","at":"+9761","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."}
+-]
+diff --git a/docs/plans/switch-ledger/on-main/pr849.json b/docs/plans/switch-ledger/on-main/pr849.json
+new file mode 100644
+index 000000000..94b77d5f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr849.json
+@@ -0,0 +1,76 @@
++{
++ "about": "ON MAIN SINCE 2026-12-20. The box of every hunk pull request #849 changed (merged as e281c2f33, its head 018a6c4e6), against the main it was merged into (48dc73cc1): its 10 entries still in the live records on main at e281c2f33, moved here byte for byte on 2026-12-20. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "018a6c4e6",
++ "base": "48dc73cc1",
++ "files": {
++  "functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json": [
++   {
++    "key": "12b5c3bd19e0e4ba",
++    "at": "+26397",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "24a956221fcd08a0",
++    "at": "+26410,3",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "31e2a1d7159fba43",
++    "at": "+15524",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "cb27b7381129d211",
++    "at": "+16939",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "ec07798443f2ec69",
++    "at": "+26406",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   }
++  ],
++  "functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json": [
++   {
++    "key": "9d1f26cf63e573e5",
++    "at": "+9837",
++    "box": "d",
++    "what": "Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 7.10A at-least-inequality names its letter x, as drafts/grade7.json does. A fix: no switch, no code."
++   }
++  ],
++  "functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json": [
++   {
++    "key": "46b538089daa3905",
++    "at": "+9610",
++    "box": "d",
++    "what": "Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."
++   },
++   {
++    "key": "bc2184dccce61f3d",
++    "at": "+9761",
++    "box": "d",
++    "what": "Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."
++   }
++  ],
++  "src/platform/path/pathReleaseManifest.generated.js": [
++   {
++    "key": "2ef0bce0ebf65084",
++    "at": "+13,2",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."
++   },
++   {
++    "key": "4cd12cd6794f85f3",
++    "at": "+20",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+deleted file mode 100644
+index 8d1cd7865..000000000
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"2ef0bce0ebf65084","at":"+13,2","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
+-{"key":"4cd12cd6794f85f3","at":"+20","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."}
+-]
+diff --git a/tests/platform/switchLedger.test.mjs b/tests/platform/switchLedger.test.mjs
+index 7fdce2a15..9b9ee23cd 100644
+--- a/tests/platform/switchLedger.test.mjs
++++ b/tests/platform/switchLedger.test.mjs
+@@ -224,6 +224,7 @@ const ON_MAIN_SHA256 = Object.freeze({
+   'pr842.json': '83cf28d35ac2e872d6ad1901805badd95cf449f0533e53d9c7dc120e10723842',
+   'pr843.json': 'f6bacea3a9a6108b0282de382abdcbb1cd02a8e3d66683b6f5d65bfd931745af',
+   'pr848.json': '4f13350ac7f74578a6f8dfc57283f13c9f66f4d36ab3724f05807fff9432568a',
++  'pr849.json': '5d9b32ba6d3b2b95601e2489113e19b8f87e2f2694fb6b7bf539ac807a5e5f28',
+ });
+ 
+ test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {
+-- 
+2.43.0
+
