@@ -44,7 +44,7 @@ body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 Inter, s
 .toggle.onT { background:var(--blue); } .toggle.onT::after { left:23px; } .toggle.lock { background:#e3e6eb; }
 .setting { display:flex; gap:12px; padding:10px 0; border-top:1px solid #edf0f4; } .setting:first-of-type { border-top:0; }
 .setting b { display:block; } .setting small { color:var(--muted); display:block; font-size:13px; }
-table.mini { border-collapse:collapse; font-size:13px; width:100%; } table.mini td, table.mini th { border-top:1px solid #edf0f4; padding:6px 4px; text-align:left; vertical-align:top; }
+table.mini { border-collapse:collapse; font-size:13px; width:100%; table-layout:fixed; overflow-wrap:anywhere; } table.mini td, table.mini th { border-top:1px solid #edf0f4; padding:6px 4px; text-align:left; vertical-align:top; }
 a { color:var(--blue); }
 .note-for-reader { font-size:12px; color:var(--muted); margin-top:16px; max-width:980px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1420; --card:#171d2b; --line:#2b3446; --ink:#e7ebf3; --muted:#a3adbf; --blue-soft:#1b2a4a; --purple-soft:#2a1a3d; --green-soft:#12301f; --amber-soft:#33260f; }

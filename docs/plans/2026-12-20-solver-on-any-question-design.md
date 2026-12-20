@@ -1,6 +1,6 @@
 # The solver on any question: the student sets up the equation and solves it
 
-**Status: DESIGN, not built.** Builder-side design lane `claude/lane-solver-anywhere-design`, written 2026-12-20 against `main` `0d98233056b0`. Nothing under `src/`, `functions/`, `tests/` or `scripts/` changed. It **builds on** the accepted design `docs/plans/2026-12-20-solver-typed-substitution-design.md` (branch `claude/lane-solver-substitution-design`, decisions Q32 to Q39), whose section 6 already settled the main rules for this tool. This page does not reopen those rules. It finishes the parts section 6 left open, and it corrects one thing that design assumed (section 3, "One correction").
+**Status: DESIGN, not built. Revised for the integrator's audit (TAKE AS A DESIGN WITH CHANGES, 2026-12-20); every change is answered in section 9.** Builder-side design lane `claude/lane-solver-anywhere-design`, written 2026-12-20 against `main` `0d98233056b0`. Nothing under `src/`, `functions/`, `tests/` or `scripts/` changed. It **builds on** the accepted design `docs/plans/2026-12-20-solver-typed-substitution-design.md` (branch `claude/lane-solver-substitution-design`, decisions Q32 to Q39), whose section 6 already settled the main rules for this tool. This page does not reopen those rules. It finishes the parts section 6 left open, and it corrects one thing that design assumed (section 3, "One correction").
 
 Mock-ups (static HTML, laptop and phone side by side): `docs/plans/2026-12-20-solver-on-any-question-design/index.html`.
 
@@ -10,6 +10,7 @@ Mock-ups (static HTML, laptop and phone side by side): `docs/plans/2026-12-20-so
 | 02 Set-up, empty | 06 Solving (the relation workspace, because of the square) |
 | 03 Set-up, ready | 07 Carrying the result back to the answer box |
 | 04 Can't read it yet (not a mistake) | 08 What a teacher sets and sees |
+| 09 The Pythagorean theorem: Simplify to `b² = 64`, then the square root | 10 The wider option: the solver after the set-up is graded (Algebra I) |
 
 ---
 
@@ -27,13 +28,19 @@ Mock-ups (static HTML, laptop and phone side by side): `docs/plans/2026-12-20-so
 | --- | --- |
 | Can the solver hand in the answer? | **No.** When the student's equation is solved, the result stays on screen next to the answer box ("Your result: h = 6"). The student types the answer. Nothing goes from the solver into the answer box, so **no grading code changes**. |
 | What can a student still get wrong? | **The set-up** (the wrong formula, a wrong number, the wrong letter), the form of the answer (rounding, units, π), answering a different quantity (radius when the question asks for diameter), a negative length kept, and copying the result. The solver checks the student's algebra. It **never** checks the set-up against the question; doing that would give the set-up away. |
-| What equations can it take? | One equation with one "=". It can solve for a letter that appears **to the first power** (other letters are fine: `A = ½bh` for h). It can also solve for a **squared letter when everything else is a number** (`6² + b² = 10²`). Anything else is refused **before** the student starts, with a plain reason. A refusal is never a silent failure and never a dead end halfway through. |
+| What equations can it take? | One equation with one "=". It can solve for a letter that appears **to the first power** (other letters are fine: `A = ½bh` for h). It can also solve for a **squared letter when everything else is a number** (`6² + b² = 10²`), **once a fix the integrator has commissioned is in**: today the square root refuses `b²` as the keyboard sends it (section 3). Cubes (`V = ⁴⁄₃πr³` for r) are refused: there is no cube root. Anything else is refused **before** the student starts, with a plain reason. A refusal is never a silent failure and never a dead end halfway through. |
 | Grade 8 with the calculator turned off | **No solver either** (S1). The solver checks every simplification the student types, so a student can use it to check arithmetic. It should never offer more than the calculator would. |
-| What does the teacher see? | First, "used the solver" on the attempt, shown where "used the calculator" is shown today. Second, behind its own switch: the student's set-up equation and the moves they made, kept with that attempt's answer, so a wrong answer can be traced to a wrong set-up (S3). |
+| What does the teacher see? | **Deferred** with S8 (audit): nothing is recorded in the first build. Designed for later: "used the solver" where "used the calculator" is shown, and then the set-up and moves kept with each attempt (S3, section 4(f)). |
 | Phones, keyboards, screen readers | On a phone the panel opens below the question, not on top of it, so the answer box stays in reach. Every control works from the keyboard. Status is read aloud. Nothing moves when reduced motion is on. |
 | Speed | Nothing is added to the first load. The panel loads when the button is pressed. Nothing is parsed until the student presses Start. |
 
-**One thing you should know:** with the approved list, the solver reaches **17 grade 8 items**, plus 18 grade 7 and 18 grade 6 items for students with the calculator accommodation. It reaches **no Algebra I item**. That is much narrower than "a question that is not even asking the student to use the solver". It is narrow on purpose, because a deny-list leaks: solving is hidden inside many items. Widening it is question **S8**, and I do not recommend widening it yet. Section 4(d) gives the reasons.
+**Plainly: the version already accepted is not what you described.** It reaches 17 grade 8 items, plus 18 grade 7 and 14 grade 6 items for students with the calculator accommodation, and **no Algebra I item at all**, while your words were "a question that is not even asking the student to use the solver".
+
+**Why it is that narrow, from the Algebra I bank itself (section 3A):** I read all 245 Algebra I items. Every Algebra I item whose answer needs an equation solved is an item that **measures** solving (A.5A, A.5C, A.3F, A.7B). There is no Algebra I item where solving is only a step on the way. On those items the solver would do the measured work, because it keeps the balance and refuses every wrong simplification.
+
+**The wider option that does not give the measured work away:** the solver opens **after** the student's own equation has been checked. Algebra I has 34 items where the student writes an equation from a table, a graph or a story. Once that equation has its check mark (or its cross), a "Solve my equation" button opens the solver on the student's own checked equation. The set-up, which is what those items measure, is already graded, and grading does not change. It reaches **34 Algebra I items**; the solver can carry 22 of them (the lines). Today only one of them has a later part that uses the equation. It becomes more than a way to explore once a few "use your equation" parts are written (S10).
+
+**One recommendation for what to build first:** the narrow version's slices A to D, with the switch off. They are also everything the wider option needs except one entry point. Then the wider option as slice G (S9). Recording (slices E and F) waits, with S3 and S8.
 
 ---
 
@@ -63,6 +70,7 @@ All of these are chosen by the question's type, its tool or its author. **None i
 - **My Math Path** uses the same QuestionEngine (`PathSessionPlayer.jsx:559`), so a Path solver question gets the solver. Path has no tool policy.
 - **Assignments, DOLs, quizzes and tests** use the same QuestionEngine: through `assignmentWorkspaceView.jsx` and `SectionRecoveryRunner.jsx`, and secure items through `SecureExamQuestionPlayer.jsx` and `RichQuestionRuntime.jsx`.
 - **Live Challenge** mounts QuestionEngine (`LiveChallengeStudent.jsx:173-191`, :701-736). A step-graded round can be a solver question (`stepAlgebra`, `algebra`, `literal`, :110). There is no free solver.
+- **The Math Tools Lab** (`src/dev/MathToolsLab.jsx`, loaded at `src/app/lazyScreens.js:43`, shown at `src/app/teacher/TeacherWorkspace.jsx:1658`) is a **teacher-only** preview bench. It mounts the registry tools (some of which host the solver) inside a `ToolRuntimeProvider`; "nothing here is graded, saved to a student record, or published". It is not a student route. It is the nearest thing to an ungraded solver, and a precedent for mounting one with nothing recorded.
 - **Searched for and not found:** `scratchSolver`, `SOLVER_ON_ANY_QUESTION`, `solverSwitches`, a work-bar Solver button.
 
 ### 1.3 The tools a question can offer today, and who allows each one
@@ -100,7 +108,89 @@ The work bar is drawn at `QuestionEngine.jsx:3181-3330`. Its buttons, in order: 
 
 The accepted design says that Start "opens the ordinary step solver". For the approved standards, **it usually would not**. Volume and the Pythagorean theorem are written with squares, and the router sends any equation containing `^2` to the **relation workspace** (`stepAlgebraRouting.mjs:61-66`). I checked this in node against `main`: `150π = π(5)²h`, `V = πr²h` and `6² + b² = 10²` all route to the relation workspace. The accepted mock-up 09 uses exactly `150π = π(5)²h`.
 
-That is fine, and it is the right tool: the relation workspace divides both sides (I checked: dividing by `25π` and by `π(5)²` gives `(150π)/(25π) = (π(5)²h)/(25π)`), and it takes square roots safely (`b² = 64` → `|b| = √64`, then the two branches). But the panel must **open whichever workspace the router chooses**, through the existing route module, never by calling one core directly. Slice C's tests must include a squared set-up. Everything else in section 6 holds.
+It is the right tool for these, with one fault. The relation workspace divides both sides (checked: dividing by `25π` and by `π(5)²` gives `(150π)/(25π) = (π(5)²h)/(25π)`). Its square root works on `b^2 = 64` written in plain text (`|b| = √64`, then the two branches). **But it refuses the same equation as the student's keyboard sends it.** `MathInput` sends LaTeX: `b^{2} = 64` reads as `b ^ (2) = 64`. The square-root step reads the exponent without unwrapping the bracketed `(2)` (`squareBase`, `algebraRelationFoundation.mjs:1264-1276`), so it refuses. Measured on `main` (audit, and repeated by me): `b^{2}=64`, `(b)^{2}=64` and `6^{2}+b^{2}=10^{2}` are refused; `b^2=64` is taken. So **today a student could not finish a Pythagorean set-up in the solver.** The fix is grading-side code (the relation foundation is shared with the server) and is being commissioned by the integrator. **Slice C waits for it**, as well as for `SOLVER-PARSE-MEMO`.
+
+So the panel must **open whichever workspace the router chooses**, through the existing route module, never by calling one core directly. Slice C's tests must include a squared set-up typed as LaTeX. Everything else in section 6 holds.
+
+**Cubes go the other way.** `x^3 = 27` and `V = \frac43\pi r^{3}` contain no `^2`, so they route to the **step solver**, which has no cube root (checked in node). The set-up check refuses them before Start (section 4(c)).
+
+---
+
+## 3A. How far it reaches: the narrow option and the wider one
+
+The audit's main point, and it is right: your words were "a question that is not even asking the student to use the solver". The accepted version reaches no Algebra I item. Here are both options side by side, counted from the banks (`seed/pathQuestionBank/*_pathQuestionBank_seed.json`, read with node; the lists are in section 10).
+
+### Option N: the narrow one (accepted, section 2)
+
+A Solver button on items whose standard is on the approved list, where solving is a means and not the skill: volume, surface area, the Pythagorean theorem and distance (grade 8), and the area and volume standards of grades 6 and 7 (accommodated students only). Reverse-reasoning items and the ladder item are excluded.
+
+**Reach:** grade 8: 17. Grade 7: 18. Grade 6: **14**. I said 18 before; that counted 6.8C, which you decided to leave out (Q35). Algebra I: 0.
+
+### Why Algebra I gets nothing from option N
+
+I read all 245 Algebra I items. The 35 single-number items (not reverse reasoning) that need a solve to answer are exactly the items whose standard **is** solving:
+
+- A.5A ("Solve `{{a}}x + {{b}} = {{rhs}}`", the fee-plus-rate bill, the distribution error);
+- A.5C (how many of each, from a total count and a total cost);
+- A.3F (when two services cost the same);
+- A.7B (when the object returns to height 0).
+
+Every other Algebra I number item asks for a slope, a rate, an evaluation or a reading of a model, and needs no solving at all. **So Algebra I has no item where solving is only a means.** On a solving item the solver does the measured work: it keeps the balance and refuses every wrong simplification as it is typed. A discount on mastery, like a hint's, does not change that (section 7).
+
+### Option W: the solver after the set-up is graded (new; the audit's widening)
+
+**The idea.** Many Algebra I items measure the **set-up**: write the equation of a line from a table, from two points, from a story; a direct variation; a parallel or perpendicular line; a vertex-form or factored quadratic; an exponential model. On those items the student's typed equation **is** the answer. Once that answer has been checked, offering the solver on **the student's own checked equation** cannot do the measured work, because the measured work is already graded. That is the "question not even asking the student to use the solver", reached without giving anything away.
+
+**What the student sees (mock-up 10).**
+
+1. They type their equation in the answer field and check it, as today. They get a check mark or a cross, as today.
+2. Then, and only then, a **"Solve my equation"** button appears beside the field.
+3. It opens the same scratch panel as option N, with **their own submitted equation** already in "Your equation". It is editable: they may change `y = 15 + 4x` into `63 = 15 + 4x` to ask "when is the bill $63?". They choose the letter, and solve as in option N.
+4. The result is shown in the panel. It goes nowhere: not into any field, and not into the grade.
+
+**Where it is offered:** the same conditions as option N (section 2), except the allow-list of standards. Instead, all of these must hold:
+
+- the item has exactly one equation field;
+- that field has a verdict shown in this attempt;
+- the item's task type is not reverse reasoning;
+- it is a practice context where verdicts are shown (never a DOL, quiz or test before release, never a secure mode, never Live Challenge or a simulation);
+- the calculator is available to the student;
+- the teacher turned on "Solve my equation after it is checked" (`toolPolicy.solverAfterSetup`, default off).
+
+**What changes in grading: nothing.**
+
+- The button reads the field's **submitted** text after its verdict and passes it to the panel. Nothing flows back.
+- The answer key is never read (a spy test in slice G).
+- A retry of the field, where tries remain, is graded exactly as today. The solver has shown the student only what their own equation says, which they could have typed into option N's panel themselves.
+
+**Reach today, counted:** 47 Algebra I items have an equation field. Taking out 8 reverse-reasoning items and 5 two-equation (systems) items leaves **34 items** (all practice, calculator "inherit"):
+
+- A.2B: 4
+- A.2C: 4
+- A.2D: 4
+- A.2E: 4
+- A.2F: 4
+- A.2G: 2
+- A.6B: 4
+- A.6C: 4
+- A.9C: 4
+
+**The solver can carry 22 of them:** the lines, A.2B to A.2G, solving for x or y. On the 12 quadratic and exponential items, x is squared among letters or sits in an exponent, so the set-up check refuses solving for x (S6). Only another letter can be solved for there, which helps no one. In honest terms: **today W is a way to explore your own model on 22 items, and it helps with a scored part on exactly one** (A.2D "context-model-and-solve", whose second field asks for a value from the model; the student evaluates it as with a calculator). W becomes more than that when a few items gain a short "use your equation" part (S10), written under the authoring rules.
+
+### Side by side
+
+| | N: narrow (accepted) | W: after the set-up is graded |
+| --- | --- | --- |
+| Grade 8 | 17 items | equation-field items of grade 8 would follow the same rule (not counted here; grade 8 is mostly served by N) |
+| Grades 6 and 7 | 18 and 14, accommodated students only | none proposed (the course rule) |
+| Algebra I | **0** | **34** offered, 22 carried, 1 scored part |
+| Does the tool do the measured work? | No: the list excludes items that measure solving | No: the measured set-up is graded before the tool appears |
+| Grading change | None | None |
+| New code beyond N | – | One entry point, one resolver rule, one Pre-Flight switch (slice G) |
+
+### One recommendation: what to build first
+
+**Build option N's slices A to D first, with the switch off.** A (the resolver), B (the set-up check), C (the panel) and D (the teacher's setting) are also everything W needs, apart from its entry point. **Then build W as slice G** (S9), without waiting a grading period: it is the only route I found to Algebra I that does not hand over the measured work. The recording slices E and F wait with S3 and S8.
 
 ---
 
@@ -157,7 +247,8 @@ Checked in node against `main` `0d98233` with the engine's own functions (`parse
 | --- | --- | --- | --- |
 | Linear in the chosen letter, numbers only | `2x + 5 = 11`, `3(x−2) = 2x + 4`, `x/3 + x/4 = 7`, `0.5x = 3.25` | Step solver; linear, one solution | **Carried** |
 | Linear in the chosen letter, other letters as constants | `A = ½bh` for h, `P = 2l + 2w` for w, `C = 2πr` for r, `y = mx + b` for x | Step solver; parses (the linear check reads "not linear" only because it cannot sample other letters) | **Carried** |
-| A squared letter, the rest numbers | `6² + b² = 10²`, `c² = 6² + 8²`, `150π = π(5)²h` (h is not squared) | Relation workspace; the square root is allowed when the other side is a non-negative number (`algebraRelationFoundation.mjs:1290-1296`) | **Carried** |
+| A squared letter, the rest numbers | `6² + b² = 10²`, `c² = 6² + 8²`, `150π = π(5)²h` (h is not squared) | Relation workspace; the square root is allowed when the other side is a non-negative number (`algebraRelationFoundation.mjs:1290-1296`). **Today only for plain-text `b^2`: the keyboard's `b^{2}` is refused** (section 3). The student first simplifies to `b² = 64` (mock-up 09) | **Carried once the square-root fix is in.** Until then the set-up check refuses it ("The solver can't take this square root yet."), so the student never reaches a dead end |
+| A cubed letter (or higher) | `x³ = 27`, `V = ⁴⁄₃πr³` for r | Routes to the **step solver** (no `^2` in the text), which has no cube root | **Refused before Start:** "The solver can't take a cube root." (S6) |
 | A squared letter with other letters | `V = πr²h` for r | Relation workspace; **the square root is refused** ("cannot prove this step preserves the real solution set", :1300), so the student would get stuck after dividing | **Refused before Start:** "The solver can't take the square root when the other side has letters. Put in the numbers first." (S6) |
 | No solution / every number | `x = x + 1`, `2(x+1) = 2x + 2` | Step solver; parses; it is "solved" only when the letter is isolated, so these never are | **Carried**, with one sentence when both sides lose the letter: "The letter is gone from both sides. Is what is left true or false?" It does not judge that answer; the student does. |
 | The letter in a denominator | `1/x = 3`, `12/h = 4` | Step solver; parses; would need multiplying by the letter, which can add a false solution | **Refused:** "The solver can't solve when h is in a denominator yet." |
@@ -209,6 +300,8 @@ The rules of section 2 stand. Here is the reasoning case by case, including the 
 **What the solver's own tools would give away if left on, and so are turned off in the scratch panel:** the strategic hint names the next move (`getSuggestedMove`), so `hintsAllowed={false}`. Support level 1 simplifies for the student, so the level is pinned to **3, Standard**, whatever the question's own level says. The worked example replays a solution, so it is not mounted: the panel has no worked example. The relation workspace's "No solution" and "All real numbers" claims say whether a claim is true; they are kept, because they judge the student's own equation, which the student wrote.
 
 ### (f) What is recorded, and what the teacher sees
+
+**Deferred (audit):** slices E and F wait with S3 and S8. The first build records nothing beyond the device draft. The design below stays so it does not have to be redone.
 
 | Record | What | When | Who builds it |
 | --- | --- | --- | --- |
@@ -268,13 +361,14 @@ Each slice is cut alone on current `main`, with its switch-ledger records and te
 | **A** | Switch and resolver | `src/platform/policies/solverSwitches.js` (`SOLVER_ON_ANY_QUESTION = false`), `src/platform/policies/scratchSolverPolicy.js` (pure), `SCRATCH_SOLVER_STANDARDS` | No | One row per condition of section 2, plus S1's calculator condition. Each goes red when its condition is removed. The grade 7 student without and with the accommodation; a computation item with and without the override; a free-text construct; reverse reasoning; the ladder family; a secure mode; withheld verdicts; Live Challenge; a simulation. Off → nothing is offered. |
 | **B** | The set-up check | `src/platform/algebra/scratch/scratchSetup.js` (pure; reads the engine, changes none of it) | No (reads `functions/shared/algebra/*` and `stepAlgebraRouting.mjs`, unchanged) | Every row of 4(b) and 4(c), including the router agreement (`150π = π(5)²h` → relation), `x·x = 9` refused, no letter refused and never evaluated, `π` never a letter. The unreadable cases use the same reader as `typedSideReadable` (the #841 case). |
 | **C** | The panel and the button | `src/platform/algebra/scratch/ScratchSolverPanel.jsx` (lazy); `QuestionEngine.jsx` (the button, the result strip); the route module call | No | Off → today's work bar, byte for byte. A source contract that the panel imports no answer, grading or submission module. A spy: no submission, no draft sync, no `onStepGrade`. The board mounts with `embedded`, hints off, level 3, no worked example. × and ÷ refuse the solve-for letter. Escape returns focus. First-load budget: zero change. A parse budget from Start. Browser drivers at 1366 and 390 for mock-ups 01 to 05, including a squared set-up. Large text checked in a browser. |
-| **D** | Teacher setting | `assignmentSchemaV5.js` (`toolPolicy.solver`, default `'off'`), `preflightV5Review.js`, `LessonPreflightModal.jsx` | No | The default is `'off'`. Old assignments read as `'off'`. Round-trip. Locked off on a secure test. The words of mock-up 06. |
-| **E (I)** | "Used the solver" | `functions/shared/attemptPolicy.mjs`, `functions/shared/attemptEvidenceEvent.mjs` (one row each, beside `calculatorUsed`); device: `supportUseMemory.js`, `QuestionEngine.jsx`'s `attemptSupportUsageFrom`; teacher: `attemptAnalysis.js` label | **Yes: the attempt record** | Today's attempt fixtures produce identical records with the flag absent. The flag never changes `isMathematicallyIndependent` (S4) or any score. Case review shows the label. |
-| **F (I)** | Set-up and moves as evidence | `functions/shared/submissionEnvelope.mjs` (bounded `scratchWork`), `functions/shared/studentAnswerHistory.mjs`, `functions/lib/studentAnswerHistoryStore.js`; changes what `ingestStudentSubmissions` stores (and the recovery path that records attempts, `gradingFunctions.js:1297`) | **Yes** | Without the field, every record is byte-identical to today. Over 1 KB is cut. Raw text is never stored, only the re-printed parse. Written only while C1 and stamping are on. No grader reads it: verdicts are identical with and without it. Emulator: a record carries its district. |
+| **D** | Teacher setting | `assignmentSchemaV5.js` (`toolPolicy.solver`, default `'off'`), `preflightV5Review.js`, `LessonPreflightModal.jsx` | No | The default is `'off'`. Old assignments read as `'off'`. Round-trip. Locked off on a secure test. The words of mock-up 08. |
+| **G** | The wider option (section 3A), after S9 | `scratchSolverPolicy.js` (a second rule: the equation field has a verdict shown); `QuestionEngine.jsx` (the "Solve my equation" button beside the field, passing the field's **submitted** text to the panel as its starting set-up); `toolPolicy.solverAfterSetup` (default `false`) in the schema and Pre-Flight | **No** (reads the submitted value; writes nothing back) | The button is absent before the field has a verdict, absent where verdicts are withheld, in a secure mode or in Live Challenge, and absent on reverse-reasoning and two-equation items. The panel seeded with the student's text, never the key: a spy shows the answer key is not read. Grading fixtures are identical with the switch on and off. The 34-item reach list, recomputed from the bank. |
+| **E (I), deferred** | "Used the solver" | `functions/shared/attemptPolicy.mjs`, `functions/shared/attemptEvidenceEvent.mjs` (one row each, beside `calculatorUsed`); device: `supportUseMemory.js`, `QuestionEngine.jsx`'s `attemptSupportUsageFrom`; teacher: `attemptAnalysis.js` label | **Yes: the attempt record** | Today's attempt fixtures produce identical records with the flag absent. The flag never changes `isMathematicallyIndependent` (S4) or any score. Case review shows the label. |
+| **F (I), deferred** | Set-up and moves as evidence | `functions/shared/submissionEnvelope.mjs` (bounded `scratchWork`), `functions/shared/studentAnswerHistory.mjs`, `functions/lib/studentAnswerHistoryStore.js`; changes what `ingestStudentSubmissions` stores (and the recovery path that records attempts, `gradingFunctions.js:1297`) | **Yes** | Without the field, every record is byte-identical to today. Over 1 KB is cut. Raw text is never stored, only the re-printed parse. Written only while C1 and stamping are on. No grader reads it: verdicts are identical with and without it. Emulator: a record carries its district. |
 
-**New server functions: none.** One existing function changes what it **stores**, not what it decides: `ingestStudentSubmissions` (slice F, through the shared modules above). With the switch off, or C1 off, it answers and stores exactly as today. The proof is a test that runs today's submissions through it with and without the field and compares field for field.
+**New server functions: none.** A to D and G touch no server function. Only the deferred slice F would change what an existing function **stores** (not what it decides): `ingestStudentSubmissions`, through the shared modules above. With the switch off, or C1 off, it would answer and store exactly as today. The proof would be a test that runs today's submissions through it with and without the field and compares field for field.
 
-**Order:** A, B, then C (after `SOLVER-PARSE-MEMO` is on `main`), then D. E can go in parallel on the integrator's side. F goes last, after S3. Nothing is turned on before the owner's yes for the switch.
+**Order (audit):** A and B first. **C waits for two things on `main`:** `SOLVER-PARSE-MEMO`, and the integrator's square-root fix for `b^{2}` (section 3). Then D, then G after S9. Every switch stays off. **E and F are deferred** with S3 and S8. Nothing is turned on before the owner's yes for the switch.
 
 **Switch-ledger:** every `src/` hunk of A to D and every `functions/` hunk of E and F gets its box, with notes in `docs/plans/switch-ledger/notes/solver-anywhere.md`.
 
@@ -287,7 +381,8 @@ Each slice is cut alone on current `main`, with its switch-ledger records and te
 - **Systems, inequalities, absolute value** in the first version: none of the approved standards needs them, and each brings its own workspace (S5).
 - **Solving for a squared letter among other letters** (`V = πr²h` for r): the engine refuses the square root. Building that root safely is a grading-side change of its own (S6).
 - **A standalone solver page** outside any question (homework help from paper). It is useful, but it is a new screen with its own rules for grades 6 and 7. Asked separately if wanted.
-- **"Solver unlocked after the set-up part is answered"**: on a two-part item, the student submits the equation (graded) and then gets the solver for the solve. This is a clean way to widen the tool to Algebra I set-up items without giving away the set-up. It needs composed-question authoring work, so it is noted for later (it belongs with S8).
+- **"Solver unlocked after the set-up part is answered"**: moved up. It is now the wider option, section 3A, slice G.
+- **The solver on Algebra I solving items, counted as help** (the literal reading of your words). The attempt would be recorded like a hint (`reducesMathematicalIndependence: true`), so mastery is discounted. Rejected: the tool does the measured work (it keeps the balance and refuses wrong arithmetic), and the audit's rule is that it must not. A discount on mastery does not make the score mean what the item measures.
 - **A district feature for the solver**: section 2 kept the decision per assignment. Adding a feature now would read as off for the current district until its record is rewritten (`AGENTS.md`, "District records"), and nobody has asked for one (S7).
 - **Recording every set-up tried, or keystrokes**: more than a teacher needs, and more student data than the purpose justifies.
 - **Showing the solver on a step-algebra question**: it already *is* the solver.
@@ -301,12 +396,75 @@ Each has a recommendation and says what waits on it.
 
 - **S1. In grade 8, should the solver be offered only where the calculator is available to that student on that question?** (A teacher who sets the calculator to none, or a computation item, also gets no solver.) *Recommended: yes.* The solver checks arithmetic, so it should never offer more than the calculator. *Waits:* slice A.
 - **S2. Should the student type the answer, with the solver's result shown beside the answer box but never copied into it?** *Recommended: yes.* *Waits:* slice C.
-- **S3. Should the student's set-up and moves be kept with each attempt as evidence for the teacher?** At most 1 KB, kept in the answer-history record, only while that capture is on. There is no teacher screen for it yet; it is collected first. *Recommended: yes, as slice F, after the "used the solver" flag (slice E).* *Waits:* slices E and F.
+- **S3 (deferred with S8, audit). Should the student's set-up and moves be kept with each attempt as evidence for the teacher?** At most 1 KB, kept in the answer-history record, only while that capture is on. There is no teacher screen for it yet; it is collected first. *Recommended: yes, as slice F, after the "used the solver" flag (slice E).* *Waits:* slices E and F.
 - **S4. Should using the solver count against "worked independently", as a hint does, or not, as the calculator does not?** *Recommended: not, like the calculator.* The student still does the set-up and every move. *Waits:* slice E.
 - **S5. First version: one equation only, with no inequalities, absolute value or systems?** *Recommended: yes.* *Waits:* slice B.
-- **S6. First version: refuse "solve V = πr²h for r" (a squared letter with other letters) before the student starts?** The engine cannot take that square root safely. *Recommended: yes.* *Waits:* slice B.
+- **S6. First version: refuse "solve V = πr²h for r" (a squared letter with other letters) and any cubed letter (`x³ = 27`, `V = ⁴⁄₃πr³` for r) before the student starts?** There is no cube root in the solver. The engine cannot take that square root safely. *Recommended: yes.* *Waits:* slice B.
 - **S7. No district on/off switch for the solver in the first version?** It stays per assignment, as you decided, until a second district asks for one. *Recommended: yes.* *Waits:* nothing.
 
 **Put apart: I cannot recommend on this yet.**
 
-- **S8. Widen the solver beyond the approved standards toward "any question"?** Your words reach further than the list does: 17 grade 8 items, none in Algebra I. Every widening I can see either puts the solver on items that measure solving, or needs work first: the "solver after the set-up part" idea in section 7, or a per-question approval by the author, which a deny-list's leaks show is unreliable. I would decide after one grading period of use on the approved list, when teachers can say where they wanted it and the evidence of slice F shows what students did with it. *Waits:* nothing is built for it now.
+- **S8. Widen further than N and W: the solver on Algebra I items that measure solving, or a per-question approval by the author?** Put apart: I cannot recommend this. On solving items the tool does the measured work (section 3A). An author's per-question approval is how a deny-list leaks. I would decide after a grading period of N and W, when teachers can say where they wanted it. *Waits:* nothing is built for it. Slices E and F (recording) and S3 wait with it.
+
+**New questions (added after the audit; numbers above unchanged).**
+
+- **S9. Build the wider option W ("Solve my equation" after the student's own equation is checked) as slice G, right after A to D?** *Recommended: yes.* It reaches 34 Algebra I items, and does not do the measured work. *Waits:* slice G.
+- **S10. Write a short "use your equation" part on a first batch of Algebra I set-up families** (for example: the line from a story, "when does the bill reach $63?"), so W helps with scored work and not only exploration? *Recommended: yes, five families first, under the authoring rules, after slice G.* The new part's own standard is reading the model. *Waits:* authoring, after G.
+- **S11. Until the square-root fix is on `main`, should the panel refuse squared set-ups ("The solver can't take this square root yet") rather than let a student reach a step it refuses?** *Recommended: yes; slice C waits for the fix anyway, so this only matters if the fix is late.* *Waits:* slice B.
+
+---
+
+## 9. The audit (TAKE AS A DESIGN WITH CHANGES), answered
+
+| # | Audit point | Where answered |
+| --- | --- | --- |
+| 1 | Blocking: the square root refuses LaTeX `b^{2}`; slice C waits for the fix and for `SOLVER-PARSE-MEMO`; correct "takes square roots safely" | Section 3 (reproduced: `b^{2}=64`, `(b)^{2}=64` refused, `b^2=64` taken); 4(c) row; slice order in section 6; S11 |
+| 2 | Cubes route to the step solver, which has no cube root: refuse before Start, with a test; S6 names cubes | Section 3 (checked in node); 4(c) new row; S6; slice B tests every row of 4(c) |
+| 3 | Mock-up: `6² + b² = 10²` needs Simplify to `b² = 64` before the square root | Mock-up 09 |
+| 4 | Name `src/dev/MathToolsLab.jsx` | Section 1.2 |
+| 5 | Grade 6 is 14, not 18 | Corrected (18 had counted 6.8C, left out by Q35); list in section 10 |
+| 6 | Scope: say it plainly; work out the widening; one recommendation | First screen; section 3A (34 Algebra I items counted, what the student sees, no grading change); mock-up 10; S9, S10 |
+| – | A to D first, switch off; E and F deferred with S8; S3 deferred | Section 6 order; 4(f); S3; S8 |
+
+---
+
+## 10. The item lists behind the counts
+
+Read with node from `seed/pathQuestionBank/` on `main` `0d98233`. Family ids are shortened after the last colon.
+
+**Option N** (reverse reasoning and the ladder item removed):
+
+- **Grade 8 (17).**
+  - 8.7A: cylinder-volume, cone-volume, sphere-volume, compare-solids.
+  - 8.7B: rect-prism-sa, cylinder-lateral, table-total-cylinder, lateral-vs-total.
+  - 8.7C: hypotenuse, converse-table, error-sum, converse-check.
+  - 8.7D: horizontal-vertical, map-context, table-distance, error-manhattan, straight-line-vs-grid-path.
+- **Grade 7 (18).**
+  - 7.9A: rectangular-prism, triangular-prism, rectangular-pyramid, triangular-pyramid, compare-solids.
+  - 7.9B: circumference-diameter, circumference-radius, area-radius, area-vs-circumference-formula, diameter-not-radius.
+  - 7.9C: rectangle-triangle, two-rectangles, semicircle-rectangle, decomposition-choice.
+  - 7.9D: rectangular-prism-sa, rectangular-prism-lateral, triangular-prism-sa, net-method.
+- **Grade 6 (14).**
+  - 6.8A: missing-angle, triangle-inequality, not-a-triangle, largest-angle, angle-sum-check.
+  - 6.8B: parallelogram-area, triangle-half, trapezoid-pair, formula-from-decomposition.
+  - 6.8D: rectangle-area, parallelogram-area, trapezoid-area, prism-volume, the-missing-half.
+  - 6.8C (left out by Q35): rectangle-equation, parallelogram-equation, trapezoid-equation, prism-equation.
+
+**Option W, Algebra I (34).** The solver carries the 22 marked ✓:
+
+- **A.2B ✓**: point-slope-form, standard-form-from-point-slope, table-to-slope-intercept, error-point-slope-sign.
+- **A.2C ✓**: table-to-equation, verbal-rate-start-to-equation, points-to-equation, error-analysis-table-equation.
+- **A.2D ✓**: point-to-direct-variation, table-to-direct-variation, context-model-and-solve (the one with a scored second part), error-added-intercept.
+- **A.2E ✓**: parallel-through-point, table-reference-parallel, standard-form-reference, error-copies-intercept.
+- **A.2F ✓**: perpendicular-through-point, table-reference-perpendicular, standard-form-reference, error-keeps-same-slope.
+- **A.2G ✓**: vertical-equation-slope, horizontal-equation-slope.
+- **A.6B**: write-from-vertex-a, vertex-point-full-equation, vertex-to-standard-full, error-forgets-square-offset.
+- **A.6C**: monic-from-zeros, leading-coefficient-from-zeros, projectile-model-from-roots-point, error-signs-from-zeros.
+- **A.9C**: context-growth-model, context-decay-model, table-to-exponential, error-linear-instead-exponential.
+
+**Left out of W:**
+
+- Reverse reasoning (8): A.2B two-points-transfer, A.2C nonconsecutive-points-model, A.2D reverse-constant-and-prediction, A.2E two-point-reference, A.2F two-point-reference, A.6B graph-to-vertex-equation, A.6C graph-to-factored-equation, A.9C nonconsecutive-data-model.
+- Two equations (5, the A.2I systems items): ticket-context-to-system, mixture-context-to-system, table-two-plans-to-system, error-analysis-mixed-variables, reverse-build-system-from-solution.
+
+**Algebra I single-number items that need a solve** (they measure solving, so neither option): A.5A two-step, context-equation, distribution; A.5C context-system; A.3F context-system; A.7B zeros-from-factors, context-roots.
