@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.11B:v2-product-integral-powers",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,13 +20,13 @@
       "assessedConstruct": "A.11B",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely.",
+      "prompt": "Simplify $x^{{a}}\\cdot x^{{b}}$ completely and write it as $x^n$. What is $n$?",
       "responseFields": [
         {
           "id": "answer",
-          "label": "Simplified expression",
-          "inputProfile": "expression",
-          "expected": "x^{{e}}"
+          "label": "Exponent n in x^n",
+          "inputProfile": "number",
+          "expected": "{{e}}"
         }
       ],
       "solutionReview": {

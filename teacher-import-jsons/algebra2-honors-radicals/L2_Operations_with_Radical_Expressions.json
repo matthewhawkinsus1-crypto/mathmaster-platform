@@ -154,10 +154,9 @@
           "responses": [
             {
               "id": "terms",
-              "label": "{{a}}x − {{b}}x + {{c}}x =",
-              "answer": "{{t}}x",
-              "inputProfile": "expression",
-              "type": "math"
+              "label": "{{a}}x − {{b}}x + {{c}}x = ☐x: the coefficient",
+              "answer": "{{t}}",
+              "inputProfile": "number"
             },
             {
               "id": "radicals",
