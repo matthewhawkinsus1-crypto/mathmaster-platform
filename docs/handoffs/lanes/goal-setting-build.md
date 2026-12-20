@@ -11,6 +11,33 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-20 13:48 UTC: answers to the lanes lead's two S1c questions; S1c recut again (test only)
+
+| Slice | Patch | Base | Commit | Tree of base + patch | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| S1c recut 2 | `slice-patches/S1c.patch` | S1b recut `fa634f61a214b14c72674a97fa2ea47bc58cac15` | `0ec4014d16643579174044304ac0b744786b6a23` | `b7a2d9834d8cfb627e29104d49cc52ae2c433110` | `3a34eb21cca466961e311e0e59611c123d8026721f67611c937bc9d8c6259af7` |
+
+1. **Is "Q75" in the record?** Yes. The two messages crossed: S1c had already been recut with Q75 at `ef4eae28`
+   before the question arrived. The record for `functions/lib/admin.js` says "named to the owner with the pull request as
+   Q75 (the questions page; not yet answered)".
+2. **Does the reset in the shared suite wipe what the other file needs, or depend on file order?** Not now. Before
+   this recut, my test depended on what the other file left behind:
+   - `studentDeletion.test.mjs` empties both emulators (its `clearEmulators`) at the start of every world it seeds:
+     `seedWorld`, `seedWorlds`, and `deleteAndRead`, which calls `seedWorld`. Its one test that seeds nothing only
+     checks argument refusals. So it never relies on anything left from before, and the reset cannot harm it.
+   - My first cut cleared nothing first. Its "the preview counts exactly what was seeded" check would have failed if
+     the other file had left goal documents behind. The suite passed only because, on that run, the other file left
+     none.
+   - Fix (commit `0ec4014d`, test file only): my test now empties both emulators first, the same way.
+   - Checks:
+     - the suite gave 47 of 47;
+     - with the two files named in the reverse order on the command line, it also gave 47 of 47;
+     - mutation: `studentGoalWords` taken off the reset list only turned this test red (1 of 47), then restored.
+   - `ledger:switches`: every hunk boxed. lint: 0.
+   - No product code changed since `dcf0b270`, so `test:platform` (21,590 passed, 0 failed) still stands.
+
+Holding: S2 does not start.
+
 ## 2026-12-20 13:39 UTC: S1c recut, with Q75 in the reset preview's ledger box
 
 | Slice | Patch | Base | Commit | Tree of base + patch | sha256 |
