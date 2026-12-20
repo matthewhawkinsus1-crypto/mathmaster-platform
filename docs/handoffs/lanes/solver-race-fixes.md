@@ -39,13 +39,13 @@
   - **Change of plan** (the integrator's lead page, 20:00 UTC, relayed by the lanes lead at 20:51): DEPTH is NOT pushed to #857, which keeps its head. DEPTH goes as its own pull request on main AFTER #857 is merged: the integrator rebuilds it then and asks the owner by number.
   - The patch does not change now. When #857 merges, the lead will ask this lane to confirm the patch applies unchanged on the new main and to give the tree. It should: its base is #857's head.
   - SOLVER-RACE-AV-LABEL stays stacked on DEPTH.
-- **SOLVER-RACE-AV-LABEL: built, gates running** (the lanes lead's go of 20:01 UTC, on DEPTH's head `4e20a6f3`; patch, not opened). Patch `slice-patches/SOLVER-RACE-AV-LABEL.patch`, 4 commits:
+- **SOLVER-RACE-AV-LABEL: delivered** to the lanes lead's audit. Every gate passes on tree `da4a210a`, and the first load is byte for byte unchanged (row in `slice-patches/README.md`). Earlier note: (the lanes lead's go of 20:01 UTC, on DEPTH's head `4e20a6f3`; patch, not opened). Patch `slice-patches/SOLVER-RACE-AV-LABEL.patch`, 4 commits:
   - `b3047f29`, code and tests;
   - `2b040307`, ledger and notes;
   - `87cecf39`, the rework that makes the first load byte for byte: the class memory label table is back as it was, the card adds the course itself, and the picker uses an Algebra II heading with a line under it;
   - `27ec1dc6`, ledger and notes.
 
-  sha256 `12e47e3d17f8e2367341e3f67e1f06f02c6e7746585e2e3623022c0c6f2e9848`, giving tree `da4a210ae491b212141c7fbb5a1068b0b2a134dc` on `4e20a6f3`. The gates are running on that tree; the full row goes into `slice-patches/README.md` once they finish.
+  sha256 `12e47e3d17f8e2367341e3f67e1f06f02c6e7746585e2e3623022c0c6f2e9848`, giving tree `da4a210ae491b212141c7fbb5a1068b0b2a134dc` on `4e20a6f3`. Gates passed; full row in `slice-patches/README.md`.
 - **For the owner, from AV-LABEL: built neither, on the lanes lead's board.**
   - **(a) The stored course of an absolute-value question.** Every Solver Race catalogue entry carries `courseId: 'algebra1'` (`solverRace.mjs`, `q()`), the absolute-value ones included. That value goes into the room's question documents and the dealt question's payload. Changing it for the two absolute-value families would touch:
     - `solverRace.mjs` (`q()` takes the course from the family's TEKS, through `solverRaceCourse.mjs` or an equivalent server-side table, so the student shell would then reach the TEKS mapping);

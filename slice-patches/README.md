@@ -8,6 +8,7 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | C1 SOLVER-RACE-DONE-AT-ISOLATION | `SOLVER-RACE-DONE-AT-ISOLATION.patch` | A1 (tree `ec3cc429b`) | branch commits `41f4ab03`, `33921b4b`, `0d414ee1` (`git am` writes new commit ids; the tree is the identity) | `190d12d3e43c503554d711e61b80620842599fd7` | 3 | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` |
 | B1 SOLVER-RACE-VARIETY (recut 2) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`; recut `f064ea30`, `62f179a7`; recut 2 `cec94067`, `5dfb2e43` | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` (on main `e281c2f33`) | 6 | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` |
 | DEPTH SOLVER-RACE-DEPTH (audit delta) | `SOLVER-RACE-DEPTH.patch` | #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934` (A1 + C1 + B1) | branch commits `de664417`, `743a501f` (leaves a test unparseable; do not bisect into it), `72f09fb7`, `47e1b514`, `0b8fc835`, `624eb2df` | `119a4b922e3830cdec962cc6916c3f09b82ddf95` | 6 | `36e750f4370b3504ef1f2061ab67617b50fba22868e7da264321ed9007d09ca2` |
+| AV-LABEL SOLVER-RACE-AV-LABEL | `SOLVER-RACE-AV-LABEL.patch` | DEPTH's head `4e20a6f3c1ac3acdd620fe479b7782bac88925a7` (#857's head + DEPTH; tree `119a4b92`) | branch commits `b3047f29`, `2b040307`, `87cecf39`, `27ec1dc6` | `da4a210ae491b212141c7fbb5a1068b0b2a134dc` | 4 | `12e47e3d17f8e2367341e3f67e1f06f02c6e7746585e2e3623022c0c6f2e9848` |
 
 ## A1 SOLVER-RACE-LATEX
 
@@ -278,3 +279,63 @@ In the linear-inequality ramps, all 400 races at each length differ from 9c0d950
 | `npm run test:live-challenge-launch:emulator` | 10/10 |
 
 **The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
+
+## SOLVER-RACE-AV-LABEL (the owner's Q82: the absolute-value focuses labelled Algebra II)
+
+Apply with `git am` on DEPTH's head `4e20a6f3`, which gives tree `da4a210ae491b212141c7fbb5a1068b0b2a134dc`. Box d, 10 hunks net. It is a patch only, not opened. It stays stacked on DEPTH, which goes as its own pull request after #857 merges (the integrator, 20:00 UTC). Full section: `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
+
+**Files.**
+- `functions/shared/solverRaceCourse.mjs` (new).
+- `src/components/liveChallenge/LiveChallengeTeacher.jsx`, `LiveChallengeArenaProjector.jsx`, `ChallengeDryRun.jsx` and `ClassMemoryCard.jsx`.
+- `tests/platform/solverRaceCourse.test.mjs` (new), and the ledger records and notes.
+
+No server function changes, no stored field, nothing under grading, and `liveChallengeClassMemory.mjs` is unchanged.
+
+**The course of a focus.** Each family names its TEKS code: A.5A, A.12E, A.5B, A2.6E and A2.6F. The course and its name come from `texasStandards.mjs`; there is no second mapping.
+
+**What a teacher sees.**
+- **Picker:** the two absolute-value options under an "Algebra II" heading. Their text is unchanged and nothing is hidden or disabled.
+- **The line under the picker:**
+  - for a chosen absolute-value focus, its course and TEKS;
+  - for Mixed, the Algebra II rounds from `solverRaceFamilyPlan`, correct for every count from 3 to 20 (10 rounds: the last 4; 20 rounds: the last 8; 3 rounds: none, so no line).
+- **Projector:** " · Algebra II" on an absolute-value round only.
+- **Class memory card:** the same suffix.
+- **Dry run:** the family's name, not its raw id.
+
+**Departs from the plan:**
+- The approved option text was "Absolute Value Equations · Algebra II". The existing class memory test requires the picker to name each focus exactly as the card's table does, and that table is on the first load. So the course is the group heading plus the line, and that test is unchanged.
+- The first cut changed `liveChallengeClassMemory.mjs`'s table. The exact compare showed +55 bytes raw on the first load, so it was reworked (commit `87cecf39`).
+
+**Proofs.**
+- **First load, byte for byte** (the housekeeping lane's `first-load-exact-compare.mjs`, DEPTH's head against this tree, fixed stamp, gzip level 9). The gzip deltas are the hash characters in names, not code.
+
+| Page | Files | Raw | Gzip | Files whose content differs |
+| --- | --- | --- | --- | --- |
+| signIn | 19 → 19 | 431,525 → 431,525 (+0) | 136,893 → 136,884 | 0 |
+| studentHome | 193 → 193 | 2,172,516 → 2,172,516 (+0) | 707,137 → 707,126 | 0 |
+| teacherHome | 232 → 232 | 2,519,070 → 2,519,070 (+0) | 820,843 → 820,834 | 0 |
+
+- **Server:** `functions-manifest --compare 4e20a6f3` reports 272 functions, every definition identical.
+- **Rooms:** 1,440 rooms (6 focuses × 5 difficulties × 6 round counts × 8 fixed seeds). The mode config, planned questions, public payloads and the class memory written after each hash the same on both trees (`d96d1a37…`). The stored memory holds the focus id only.
+- **Tests:** `solverRaceCourse.test.mjs` has 5 tests, red under 14 mutations (in the notes). The existing `liveChallengeClassMemory.test.mjs` passes unchanged (17/17).
+
+**What ran on tree `da4a210a`** (a worktree of `4e20a6f3` with the patch applied by `git am`, its own `npm ci` at the root and in `functions/`):
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| First-load budget | within baseline |
+| `npm run ledger:switches` | exit 0 |
+| `npm run test:platform` | 21,614 tests: 21,611 passed, 0 failed, 3 skipped (pre-existing) |
+| `npm run build:firebase` | exit 0 |
+| `npm run test:challenge-finish` | 665/665 |
+| `npm run test:live-challenge-launch:emulator` | 10/10 |
+
+**Browser journeys** (Live Challenge, rerun; none opens the teacher's launch screen, which needs a signed-in teacher, so the picker is covered by the source tests):
+
+| Journey | Result |
+| --- | --- |
+| `liveChallengeAutoSubmit.mjs` | 0 findings (with its vite server on 5199, as its header says; a first run without the server could not connect) |
+| `liveChallengeProjectorPrivacyQa.mjs` | no findings, 144 checks |
+| `liveChallengeShellQa.mjs` | no findings |
