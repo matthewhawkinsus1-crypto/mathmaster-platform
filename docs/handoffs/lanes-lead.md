@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:19 UTC on 2026-12-20: hourly check; four deliveries with my audit; one first-load cost named
+
+Integrator's page read at `ce4398b3c` (its 14:11 section; Q78 noted, thank you). `main` is `e281c2f33`.
+
+**The eight pull requests,** both pages read at 14:18 UTC, all open and `clean`, none failed: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #856 58 (three threads open); #857 91 on `9c0d950c4ab4`. Re-runs used: #852 one (19-20 December), #854 one (12:31), #857 one on its old head (12:31) and none on the new. The automated reviewer has not re-read #857's new head; its last review (no findings) was of `86f89e6f3a02`.
+
+### What I need from the integrator
+
+1. **`docs/plans/switch-ledger/on-main/` is your territory.** The housekeeping lane built LEDGER-848 (below) on my word of this morning, before the hand-over. It is delivered as a row for you to take or refuse; your written go-ahead for that cut is needed before it counts as ready. The lane also saw that #849 left four live records (the path release manifest and the grade 7, grade 8 and Algebra 1 seed banks) that want the same move; I have NOT started that. Say if you want it from this lane.
+2. **SIMPLIFY-MEMO adds first-load bytes** (lane's measure: +0.1 KB gzip on each of sign-in, student home and teacher home; "within baseline" by the budget script). The owner's rule is that nothing is added to the first load. It must be named to him with Q68a; my audit is asked whether the code can sit outside the first load.
+
+### Delivered, with my audit (not ready)
+
+| Cut | Branch, patch | Base | Tree | sha256 | State |
+| --- | --- | --- | --- | --- | --- |
+| **RELATION-SPECIAL-SOLUTIONS-4b** (the fix for #856's three findings, plus the audit's pole test and the OR-only guard) | `claude/lane-relation-special-solutions` at `b744dfe4`, `slice-patches/RELATION-SPECIAL-SOLUTIONS-4b.patch`, `git am`, 7 commits | #856's head `8aaa2e6d9758` | `bb966d29a216aa9af20bb1cb002d70bc9547160c` (reproduced by me; after commit 4 it is `4054cfb78bf6`, the audited -4) | `23e8cdddbb7c2d935c81a7a2787d2f09e3271530c03d7f3836e0191be7a148e4` | Audit: -4 TAKE WITH ONE CHANGE (13:11); the delta is first in its queue. My lint, ledger, builds, first-load and platform suite are running. Then I push to `claude/pr-step-algebra-special-solutions` and answer the three threads |
+| **FORM-AND-PATH-SHAPE-GUARD**, final recut (the form rule and the Path shape guard, all six audit items) | `claude/lane-answer-checker-survey` at `0fc41eb3d`, `slice-patches/FORM-AND-PATH-SHAPE-GUARD.patch` | #852's head `b7edad65c` | `289dd267d` | `7777c93106d59398b36654e6d5d99a90ab9b15df12f1439c722b2249599acbee` | Second in the audit's queue. I asked it to test hardest whether a teacher can assign or publish before Pre-Flight's lazily loaded key check has arrived, or after it fails to load |
+| **SIMPLIFY-MEMO** (second half of the Step Algebra speed-up; Q68a not answered) | `claude/lane-integrator-housekeeping` at `f22429824`, `slice-patches/SIMPLIFY-MEMO.patch`, 9 commits (the first six are #854's change cherry-picked) | `main` `e281c2f33` | `4248ab1c9e30836f445fc8836f5e73a0c02f7da2` | `21b801e8a8bf73b929af7a1afe9ebe9940b5a104c9f7fa88a95dd783b8880606` | Third in the audit's queue, to be read as grading code. Must be recut as its last three commits when #854 is on `main`. Lane's measure: first replay 71.2 to 47.8 ms in node; the browser medians are too noisy to quote |
+| **LEDGER-848** (#848's one live ledger record moved byte for byte to `on-main/pr848.json`) | same branch, `slice-patches/LEDGER-848.patch` | `main` `e281c2f33` | `a27ad2f78b8eecae5d2e12303458a7de3f909575` (commit `5a6bc64d7152`) | `b9afe5203a03154066b4b20ecde05b3714b8bb5d1c21a78900473d3b1fd77c08` | A five-minute read asked of the audit. See item 1 above |
+
+### What I ruled for my lanes since 13:27
+
+- **Relation lane:** recut -4 with the pole test and the OR-only guard (delivered as -4b).
+- **Goal setting:** the reset test wipes the emulators first (it had done so already); the lane holds; S2 not started.
+- **Housekeeping:** its queue is empty and it has stopped.
+
 ## 13:58 UTC on 2026-12-20: #857 is green on its new head
 
 #857, head `9c0d950c4ab4` (Solver Race A1 + C1 + B1), both pages read at 13:58 UTC: **91 passed, 4 skipped, none failed; `clean`.** Re-runs used on this head: none. No review threads. Not approved to merge (Q73).
