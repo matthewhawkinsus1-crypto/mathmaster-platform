@@ -5,6 +5,7 @@ This lane writes a design page with pictures. It changes nothing under `src/`, `
 
 ## Status
 
+- 2026-12-20: **second audit (TAKE AS A DESIGN on 6cfe3e2c): six specification items made** (section 11 of the page): odd-power base is a reminder; delimited = the variable's node is the whole group, splice on parser text; no-letters coincidence bounded; a function argument supplies the pair; unreadable checked before value; server stamps `finalWithoutSubstitution`; allow-list excludes reverse-reasoning items and the ladder family (reaches 17 / 18 / 18 items in grades 8 / 7 / 6). Next: the page goes to the owner through the integrator.
 - 2026-12-20: **revised for the audit** (TAKE WITH CHANGES on b888c0e7): every point answered, table in section 11 of the page. Allow-list for the any-question solver with bank counts; grades 6 and 7 follow the calculator rule; off wherever verdicts are withheld; the engine and the systems engine moved to the integrator's side; intercept verifier rule added; slice 1 keeps the shake for a wrong factorisation; replays after WORKED-EXAMPLE-LAZY. Mock-ups 09, 10, 12 redrawn.
 - 2026-12-19: **design page ready for audit**: `docs/plans/2026-12-20-solver-typed-substitution-design.md`, 24 mock-ups in `docs/design/solver-substitution-2026-12/` (12 states at 1366x768 and 390x844, 1.6 MB).
   - Inventory: 15 places a student substitutes, none inside the solver; 5 separate substitution writers with 3 parenthesis rules.
