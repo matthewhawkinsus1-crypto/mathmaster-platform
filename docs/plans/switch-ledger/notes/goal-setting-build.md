@@ -68,7 +68,7 @@ past goals by the new index, and reads only what a call needs.
 
 ### S1b (merges and resets handle goal records; the integrator's rulings Q1 and Q2)
 
-- **`resetPreproductionTestData`** (a, decision number to come): the three goal
+- **`resetPreproductionTestData`** (a, Q75 on the questions page; not yet answered): the three goal
   collections join `PREPRODUCTION_RESET_COLLECTIONS` unconditionally (ruling
   Q1 (a): a root-only pre-production tool, with no district to key a condition
   on). This is an existing function whose answer changes with the switch off:
