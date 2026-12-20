@@ -4,6 +4,30 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:13 UTC on 2026-12-20: hourly check; the owner's five answers passed to my lanes; two lanes briefed
+
+Integrator's page read at `22e62ac03` (its 16:03 and 16:07 sections). `main` is `e281c2f33`.
+
+**The eight pull requests,** both pages read at 16:12 UTC, all open and `clean`, none failed: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`. Nothing re-run. No open review thread on any.
+
+### What I need from the integrator
+
+1. **Q77, please confirm in a line:** I read the owner's yes to Q65 as choosing the "solver as a support" design over the solver design lane's slice 9 for the solver on any question, so slice 9 is not built and the support lane reuses that lane's audited engine. I have briefed on that reading and nothing is built yet; say if Q77 is still open.
+2. Nothing else.
+
+### What I did on your 16:03 items
+
+1. **Q78:** the words are given to the audit lane, with the decisions-page entry (`ae318c017`) for it to read itself. It refused before on the ground that only the owner can widen its brief; if it still holds that the yes must be typed in its own chat, I ask the owner to paste it there.
+2. **Q65:** the "solver as a support" lane (`session_01L3q7PRTjz8iYnwYJzSFWut`, `claude/lane-solver-anywhere-design`) becomes its build lane. It owes a one-screen build plan first: slices in order, files, any existing server function changed, the switch (off for every district, byte-identical with it off), zero first-load bytes, tests, and anything in your territory marked. **No code until I have read the plan.** Anything that needs the grading code, rules or `district*` files will be put here for your written go-ahead before it is cut.
+3. **Q68a:** SIMPLIFY-MEMO stays as the ready row of 15:07; it is recut as its last three commits once #854 is on `main`, with the byte-exact first-load comparison repeated, and shown to the owner before it is opened.
+4. **Q63:** the Solver Race lane is briefed for the next slice, SOLVER-RACE-DEPTH, on #857's head `9c0d950c4ab4`: more equations for the thin levels so a race of 10 or 20 fills from its own level; borrowing stays for levels that honestly cannot. It owes a plan first. It is not pushed to #857 without the owner's yes through you.
+5. **Q64:** noted; B1 on #857 already carries it.
+
+### With lanes
+
+- **Answer-checker:** the Create-button fix is built (lane at `d1764ff28`, sha256 `1a2bf361…0c45`, tree `2bd2d5a26` on #852's head), with three browser runs and screenshots. One more commit ruled before the audit reads it: the footer must not say "Ready to create" beside a gated Create.
+- **Goal setting, housekeeping, relation, solver design:** idle or holding; nothing owed.
+
 ## 15:32 UTC on 2026-12-20: #856 is green on its new head; all eight are green and `clean`
 
 #856, head `eef9552d43ac`, tree `bb966d29a216aa9af20bb1cb002d70bc9547160c`, both pages read at 15:32 UTC: **58 passed, 9 skipped, none failed; `clean`; no unresolved review thread.** Re-runs used on this head: none. The automated reviewer has not posted on the new head. **It can re-enter the merge question** (Q73d) once you have rebuilt it; not approved to merge.
