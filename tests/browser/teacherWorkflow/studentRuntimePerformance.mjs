@@ -222,7 +222,13 @@ const appMeasures = createAppRenderMeasures(DIST);
 // question is on screen (the idle steps) is reported beside it.
 const STEP_ALGEBRA_FIRST_RENDER_BUDGET = { simplify: 5, parse: 100, clientParse: 0 };
 const MATHJS_CALLS = {
-  simplify: [{ source: /node_modules\/mathjs\/lib\/esm\/function\/algebra\/simplify\.js$/, text: /^function _simplify\(/ }],
+  // One run of simplify: mathjs's own, and, since safeMath's instance simplifies
+  // through simplifyFirstMatch.mjs (#624), that one's run. Counting mathjs's
+  // alone read 0 from then on.
+  simplify: [
+    { source: /node_modules\/mathjs\/lib\/esm\/function\/algebra\/simplify\.js$/, text: /^function _simplify\(/ },
+    { source: /^functions\/shared\/algebra\/simplifyFirstMatch\.mjs$/, text: /^function simplifyExpression\(/ },
+  ],
   parse: [
     { source: /^functions\/shared\/algebra\/safeMath\.mjs$/, text: /^export const parse = / },
     { source: /^src\/platform\/math\/mathjs\.js$/, text: /^export const parse = / },
@@ -608,6 +614,52 @@ const runFlow = async (browser, device, mode) => {
       }),
     });
   } else skipped('clock-tick-class-ends', 'no raised hand on offer in the hint panel');
+
+  // A STEP ALGEBRA QUESTION WHOSE EXAMPLE DOES NOT OPEN BY ITSELF, measured
+  // apart, after everything above, so nothing above changes. The Classwork
+  // tool above is the first question on its skill: its worked example opens by
+  // itself on arrival, so that step holds the example's replay too. On Practice
+  // the example is offered on request ("Try a similar one"), as it is on most
+  // Step Algebra questions a student meets: everywhere but the first two on a
+  // skill in Classwork (studentRuntimeLesson.js, rt-practice-tool). Its name is
+  // not next-to-…, so no budget of a Next (NEXT_BUDGET, App's own renders)
+  // counts it: reported, with what Next to it asks of mathjs, not held.
+  const nextQuestion = () => page.getByRole('button', { name: 'Next question', exact: true }).filter({ visible: true }).first();
+  // The bell above moved the page's clock on 55 minutes, so the app asks
+  // whether the student is still working; they say they are, unmeasured.
+  const back = page.getByRole('button', { name: /Yes, I.m Back/ }).filter({ visible: true }).first();
+  if (await back.count()) {
+    await pressAt(await pointAt(back));
+    await quiet(600, 10_000);
+  }
+  if (await nextQuestion().count()) {
+    await pressAt(await pointAt(nextQuestion()));
+    await until('.mathmaster-question-engine', 'slope of the line through');
+    await quiet(600, 10_000);
+    const practiceCalls = mode === 'counts' && DIST ? createCallCounter(cdp, DIST) : null;
+    let practiceFirstCalls = null;
+    const toPracticeTool = await measure('arrive-practice-tool', {
+      prepare: async () => {
+        const point = await pointAt(nextQuestion());
+        await practiceCalls?.start();
+        return point;
+      },
+      action: pressAt,
+      ready: async () => {
+        await until('.mathmaster-question-engine', 'Solve 4x \\+ 7 = 23');
+        await until('.mathmaster-question-engine', 'Target: isolate x');
+        if (practiceCalls) practiceFirstCalls = await practiceCalls.take({ stop: false });
+      },
+      quietMs: 600,
+      maxMs: 15_000,
+    });
+    if (practiceCalls) {
+      toPracticeTool.mathjs = mathjsCallsIn(practiceFirstCalls);
+      toPracticeTool.mathjsAfter = mathjsCallsIn(await practiceCalls.take());
+      const said = (calls) => `simplify ${calls.simplify}, parse ${calls.parse} (${calls.clientParse} through the client's instance)`;
+      console.log(`  ${device} arrive-practice-tool mathjs: on screen ${said(toPracticeTool.mathjs)}; after it ${said(toPracticeTool.mathjsAfter)}`);
+    }
+  } else skipped('arrive-practice-tool', 'no Next question to the Practice section in this build');
 
   await context.close();
   if (problems.length) findings.push(`${device} ${mode}: console errors: ${[...new Set(problems)].slice(0, 3).join(' | ')}`);
