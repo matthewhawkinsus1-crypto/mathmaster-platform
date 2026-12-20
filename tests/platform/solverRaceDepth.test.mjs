@@ -142,9 +142,6 @@ const asMath = (text) => latexToExpression(String(text))
 // A letter before a bracket is a product too (k(x + d)): literal formulas here have no functions.
 const asLiteralMath = (text) => asMath(text).replace(/[A-Za-z]{2,}/g, (run) => run.split('').join('*')).replace(/([A-Za-z0-9)])\s*\(/g, '$1*(');
 const RELATION = /(<=|>=|<|>|=)/;
-const relationParts = (text) => {
-  const pieces = asMath(text).split(RELATION).map((piece) => piece.trim());
-  return { expressions: pieces.filter((_, index) => index % 2 === 0), relations: pieces.filter((_, index) => index % 2 === 1) };
 };
 const holds = (text, scope, read = asMath) => {
   const pieces = read(text).split(RELATION).map((piece) => piece.trim());
@@ -183,7 +180,7 @@ const verifyQuestion = (question) => {
   const review = question.solutionReview;
   if (!review?.reasoning?.length) return [...problems, `${where}: no worked solution`];
   const steps = review.reasoning;
-  if (!/^Start with \$/.test(steps[0])) problems.push(`${where}: the solution does not start from the equation`);
+  if (!steps[0].startsWith('Start with $')) problems.push(`${where}: the solution does not start from the equation`);
   if (!steps.every(fractionsInLowestTerms)) problems.push(`${where}: a step's fraction not in lowest terms`);
   if (family === 'literalEquation') {
     // The answer satisfies the dealt equation, and every step holds, for sampled values of the other letters.
