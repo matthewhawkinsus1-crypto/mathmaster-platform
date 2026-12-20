@@ -10,7 +10,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged; merged as #849 (`main` `e281c2f33`) | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
 | `FORM-RULES.patch` (Q51, Q52) alone, as of the 08:08 rulings; **without the audit's items (b) to (f), which are only in the pair below** | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
 | `PATH-SHAPE-GUARD.patch` (Q53), with the audit's change: the expression box only | #852's head `b7edad65c`; built on `4eb095344`, the same tree | `f146307ca` | `1f2cd38f8` | `c5a97b9dbfd8cd85f24ed1e2dde668b50f69e3803f8f475210f650a85693bd5c` |
-| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `bd08b5fcc` | `2bd2d5a26` | `1a2bf361dba0b645d816b6e91c8e8d8d0a9e40954fd7e9a04a597540707d0c45` |
+| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `224109447` | `bd986abb6` | `2bd3f0abb9bd1814da9e3463643f1e49c0d921a07318693d581d45da20488214` |
 
 ## FORM-RULES.patch, PATH-SHAPE-GUARD.patch and the pair (the owner's Q51 to Q53)
 
@@ -243,13 +243,14 @@ It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb0953
 
 ### FORM-AND-PATH-SHAPE-GUARD.patch (Q51 to Q53 together), the one to take
 
-66 files: 1,594 lines added, 132 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 27 commits `0e30307ac`..`bd08b5fcc`. It replaces:
+66 files: 1,635 lines added, 134 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 28 commits `0e30307ac`..`224109447`. It replaces:
+- `bd08b5fcc` (sha256 `1a2bf361…`), whose footer still said "Ready to create" beside a Create the form gate held back;
 - `c871abdc0` (sha256 `7777c931…`), which the audit took with one change: Create did not wait for the form rule (below);
 - `e0724794f` (sha256 `f1fbbe6a…`), which lacked the audit's items (b) to (f).
 
 Its commits:
 - FORM-RULES's 18 commits, picked;
-- three commits for the audit of the pair (Create waits);
+- three commits for the audit of the pair (Create waits), and one for the lanes lead's ruling on the footer;
 - PATH-SHAPE-GUARD's three code commits, picked (its ledger commits are replaced by the recuts);
 - one test of the two together;
 - two ledger recuts.
@@ -281,7 +282,9 @@ Its commits:
      - **Rule held 6 s:** at 1.5 s, "Still checking the answer keys…" with Create disabled. At 7.1 s the line is gone and Create is enabled.
      - **Rule failing, then allowed:** the error line with Retry, and Create disabled. After Retry the chunk is requested again, the line goes, and Create is enabled.
      - **Rule arriving after the dialog is open, with a key outside its form:** at 2.5 s, still checking, Create disabled. When the rule arrives, the key-in-form error is shown and Create stays disabled.
-     - Seen in the screenshots: the footer's own readiness line still says "Ready to create" beside a Create held back by the form gate. That line is the existing readiness summary, left unchanged so that no assignment without a form box changes.
+     - **The footer's ready line** (the lanes lead's ruling, `224109447`). While the gate holds Create back, the line that said "Ready to create" says the gate's line instead: "Still checking the answer keys…", or the failed-load error with its Retry there. Once the rule is in with good keys, it says "Ready to create" as today. The gate's separate line is drawn only beside things still to fix, so nothing is said twice. Where no box asks for a form, the footer renders as on `b7edad65c`.
+       - Tests: `answerFormLoading.test.mjs` "the footer's ready line never says 'Ready to create'…" (the three states for a form assignment, and update mode; unchanged for a form-free one, in every state). Five mutations, all red.
+       - The browser runs were done again at `224109447`; the screenshots in `form-gate-browser-runs/` are from this run. The rule held: at 1.5 s the footer reads "Still checking the answer keys…", and at 7.1 s "Ready to create" with Create enabled. Failed: the error with Retry; after Retry, "Ready to create". Late with a bad key: checking, then the key error, and Create disabled.
   6. **Other callers.** `validateQuestionGradingContracts`'s other callers (`semanticValidation.js` and those that use it) get the key-in-form check only if Pre-Flight has already loaded the rule in that tab. Pre-Flight is the gate.
   7. **Re-run at `8929d288b`:**
      - the 12 intended verdict changes are still exactly those 12, row for row;
@@ -308,6 +311,12 @@ Its commits:
   - Raw bytes are the same except `graphing`'s −1 (the same import reorder).
   - **Teacher-side, lazy:** the Pre-Flight model chunk (`assignmentV5PreflightModel`) grows by 797 raw bytes (372 gzip) over `b7edad65c`, for the two settings, the sentences and the loader. `LessonPreflightModal` grows by 150 raw (43 gzip). The rule itself stays in its own chunk, loaded on demand.
 - **The probe** at `7d53611e8`: the same 847 rows as at `e0724794f`, identical, 0 problems. The survey is unchanged: no grading changed. (`c871abdc0` changes only the Pre-Flight screen and the warning.)
+- **Gates at `224109447`** (the footer change touches `gradingContract.js`, shared with other Pre-Flight users, so the full shards were run):
+  - lint and the ledger pass;
+  - `build` and `build:firebase`, and the budget within baseline;
+  - four shards: 5,352, 5,653, 5,156 and 5,443 passed, 0 failed.
+
+  First load against `b7edad65c`, names normalised: identical on every page (135,690; 703,041; 814,391); raw is the same except `graphing`'s −1. Lazy chunks: `assignmentV5PreflightModel` +1,411 raw (+630 gzip), `LessonPreflightModal` +872 raw (+217 gzip), and the rule's chunk 2,585 raw (1,294 gzip). Acceptance, parity, famver and the emulator suites were not rerun: they read no Pre-Flight screen code, and they passed at `8929d288b`.
 - **Gates on `8929d288b`** (`bd08b5fcc` removes one blank line at the end of the notes). All green:
   - lint, `build`, `build:firebase` (neither writes a tracked file) and the budget;
   - four shards: 5,352, 5,652, 5,156 and 5,443 passed, 0 failed;
@@ -324,7 +333,7 @@ Its commits:
   - 14/14, 80/80 and 664/664.
 
   An earlier run of these gates, at `7d53611e8`, failed 2 tests: `algebra1Dol5Review.test.mjs` (the "not read yet" warning) and `newAssignmentRulesPreflight.test.mjs` (the model's pinned memo). `01e53ae1b` fixes both, and neither test is changed.
-- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `2bd2d5a26`.
+- Applied to `b7edad65c` (and `4eb095344`) with `git apply --binary` in a separate index, the patch gives tree `bd986abb6`.
 
 
 ## CHECKER-FIXES.patch, third cut (after #848)

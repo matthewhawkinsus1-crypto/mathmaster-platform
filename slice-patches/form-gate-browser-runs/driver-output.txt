@@ -1,3 +1,18 @@
+Re-run at pair commit 224109447 (the footer's ready line follows the gate), same driver and harness build method; the footer's left line is now read too ("Ready to create" or the gate's line). Screenshots replace the earlier ones of the same names.
+
+rule chunk held: answerFormGrading-Cm0y6mJE.js
+delayed | rule chunk requests before the import: 0
+delayed | while-held | t+1.5s after the dialog | Create (Save to Library) disabled=true | Still checking the answer keys… | key-in-form error shown=false | rule requests at t=0.0
+delayed | after-arrival | t+7.1s after the dialog | Create (Save to Library) disabled=false | Ready to create | key-in-form error shown=false | rule requests at t=0.0
+failing | rule chunk requests before the import: 0
+failing | failed | t+0.5s after the dialog | Create (Save to Library) disabled=true | The answer keys could not be checked: the check did not load. Try again. | key-in-form error shown=false | rule requests at t=0.0
+failing | after-retry | t+1.8s after the dialog | Create (Save to Library) disabled=false | Ready to create | key-in-form error shown=false | rule requests at t=0.0,0.6
+late | rule chunk requests before the import: 0
+late | open-before-rule | t+2.5s after the dialog | Create (Save to Library) disabled=true | Still checking the answer keys… | key-in-form error shown=false | rule requests at t=0.0
+late | rule-arrived | t+4.2s after the dialog | Create (Save to Library) disabled=true | (no form line) | key-in-form error shown=true | rule requests at t=0.0
+DONE
+
+----- the earlier run, at f96f8c2c8 -----
 Pre-Flight's form gate, at pair commit f96f8c2c8 (same source as 8929d288b),
 the teacher harness built for production and served by `vite preview`
 (tests/browser/teacherWorkflow, page index.html as the build input), Chromium

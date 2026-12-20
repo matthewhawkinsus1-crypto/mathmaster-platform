@@ -89,10 +89,10 @@ index 000000000..22bef8126
 +]
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-form-rules.md b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
 new file mode 100644
-index 000000000..dbbfdf6c0
+index 000000000..e70660b02
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,83 @@
 +# FORM-RULES (the owner's Q51 and Q52): why each hunk is in its box
 +
 +Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`); its 34 box (d) records are kept as they are.
@@ -175,6 +175,7 @@ index 000000000..dbbfdf6c0
 +- **Once the rule is in,** a key outside its form is an error by name, and Create stays blocked by Pre-Flight itself.
 +- **An assignment with no such box** loads nothing, waits for nothing, and shows no new text.
 +- **Other callers.** `validateQuestionGradingContracts` callers other than the Pre-Flight screen (`semanticValidation.js` and those that use it) get the key-in-form check only if Pre-Flight has already loaded the rule in that tab. Pre-Flight is the gate.
++- **The footer's ready line** (the lanes lead's ruling). While the form gate holds Create back, the line where "Ready to create" stood says the gate's line instead: "Still checking the answer keys…", or the failed-load error with its Retry. It never says "Ready to create" beside a held Create. The gate's separate line is drawn only beside things still to fix, so nothing is said twice. Once the rule is in with good keys, and wherever no box asks for a form, the footer is as on `b7edad65c` (`preflightReadyLine`).
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md b/docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md
 new file mode 100644
 index 000000000..14cac798b
@@ -1762,14 +1763,14 @@ index efdb7c408..b6b59bb1a 100644
    const activityPolicy = getEffectiveActivityPolicy(activityRole);
    // The engine runs the role's policy without replacement. My Math Path never
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5c22084a6..8b399e1da 100644
+index 5c22084a6..48fdbdfc1 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -8,6 +8,7 @@ import {
  } from '../../platform/authoring/lessonPublishingIntent.js';
  import { defaultAssignmentDateInputs } from '../../platform/assignments/assignmentDateDefaults.js';
  import { advisoryCountsText, advisoryTotalText, buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
-+import { asksForAnswerForms, loadPreflightAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded } from '../../platform/grading/gradingContract.js';
++import { asksForAnswerForms, loadPreflightAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded, preflightReadyLine } from '../../platform/grading/gradingContract.js';
  import { preflightClassSizeFor } from '../../platform/preflight/questionPreflightFindings.js';
  import { findAssignmentKeyConflict } from '../../assignmentDestinations.js';
  import { applySafeToolContractRepairs } from '../../platform/contract/questionToolContract.js';
@@ -1817,13 +1818,30 @@ index 5c22084a6..8b399e1da 100644
    // The button says which of the two actions it performs. A teacher who has
    // selected no class is saving to the library, and the label should not
    // promise them an assignment their students will receive.
-@@ -2777,6 +2802,17 @@ export const LessonPreflightModal = ({
+@@ -2712,10 +2737,14 @@ export const LessonPreflightModal = ({
+         </div>
+ 
+         <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
+-          <span style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
++          <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+             {readiness.total === 0
+-              ? (isUpdateMode ? 'Ready to save. These reviewed choices will update this assignment.' : 'Ready to create. These reviewed choices are what MathMaster will publish.')
++              // While the form gate holds Create back, its line, never "Ready to create".
++              ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
+               : `${readiness.total} thing${readiness.total === 1 ? '' : 's'} still to fix${readiness.firstBlockedStep && readiness.firstBlockedStep !== activeStep ? ` — see step ${stepIndex(readiness.firstBlockedStep) + 1}` : ''}.`}
++            {readiness.total === 0 && answerFormGate.retry && (
++              <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
++            )}
+           </span>
+ 
+           <div style={{ display: 'flex', gap: 10 }}>
+@@ -2777,6 +2806,17 @@ export const LessonPreflightModal = ({
              )}
            </div>
  
 +          {/* The answer keys of a box that asks for a form are still being
 +              read, or could not be: Create waits (preflightAnswerFormGate). */}
-+          {answerFormGate.message && (
++          {answerFormGate.message && readiness.total > 0 && (
 +            <p role={answerFormGate.retry ? 'alert' : 'status'} style={{ margin: '8px 0 0', color: answerFormGate.retry ? 'var(--mm-error-text)' : 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, textAlign: isNarrow ? 'center' : 'right' }}>
 +              {answerFormGate.message}
 +              {answerFormGate.retry && (
@@ -1836,10 +1854,10 @@ index 5c22084a6..8b399e1da 100644
                forgot to tick a class reads "Save to Library" as a bug. */}
            <div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, textAlign: isNarrow ? 'center' : 'right' }}>
 diff --git a/src/platform/grading/gradingContract.js b/src/platform/grading/gradingContract.js
-index 22261992f..a4698616f 100644
+index 22261992f..870621de2 100644
 --- a/src/platform/grading/gradingContract.js
 +++ b/src/platform/grading/gradingContract.js
-@@ -10,6 +10,43 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
+@@ -10,6 +10,55 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
  import { SIMPLIFIED_POLYNOMIAL_FORM, simplifiedPolynomialProblem } from '../../../functions/shared/simplifiedPolynomialForm.mjs';
  
  const clean = (value) => String(value ?? '').trim();
@@ -1872,6 +1890,18 @@ index 22261992f..a4698616f 100644
 + * in and has read every key. `status` is 'ready', 'loading' or 'failed'. An
 + * assignment with no such box never waits and says nothing.
 + */
++export const PREFLIGHT_READY_TO_CREATE = 'Ready to create. These reviewed choices are what MathMaster will publish.';
++export const PREFLIGHT_READY_TO_SAVE = 'Ready to save. These reviewed choices will update this assignment.';
++/**
++ * The footer's line when nothing is left to fix (the lanes lead's ruling): it
++ * never says "Ready to create" while the form gate holds Create back; it says
++ * what the gate says instead. With the gate not in play, the line is as before.
++ */
++export const preflightReadyLine = ({ isUpdateMode = false, gate = {} } = {}) => {
++  if (gate.blocked) return gate.message;
++  return isUpdateMode ? PREFLIGHT_READY_TO_SAVE : PREFLIGHT_READY_TO_CREATE;
++};
++
 +export const preflightAnswerFormGate = ({ asks = false, status = 'loading' } = {}) => {
 +  if (!asks || status === 'ready') return { blocked: false, message: '', retry: false };
 +  if (status === 'failed') return { blocked: true, message: PREFLIGHT_ANSWER_FORMS_FAILED, retry: true };
@@ -1883,7 +1913,7 @@ index 22261992f..a4698616f 100644
  const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
  const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
  
-@@ -200,9 +237,22 @@ const validateField = (field, {
+@@ -200,9 +249,22 @@ const validateField = (field, {
    // (functions/shared/simplifiedPolynomialForm.mjs); its keys must be written
    // that way themselves, or no student could match them.
    if (isPresent(field.answerForm)) {
@@ -2361,10 +2391,10 @@ index fe3b61afc..a5562ae9a 100644
                "id": "why",
 diff --git a/tests/platform/answerFormLoading.test.mjs b/tests/platform/answerFormLoading.test.mjs
 new file mode 100644
-index 000000000..2b59eb6ea
+index 000000000..57e6c43fe
 --- /dev/null
 +++ b/tests/platform/answerFormLoading.test.mjs
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,207 @@
 +/*
 + * THE FORM RULE BEFORE IT IS IN (answerForm, the owner's Q51 and Q52;
 + * src/platform/interaction/useAnswerFormRules.js).
@@ -2393,8 +2423,9 @@ index 000000000..2b59eb6ea
 +import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
 +import * as answerFormGrading from '../../functions/shared/answerFormGrading.mjs';
 +import {
-+  PREFLIGHT_ANSWER_FORMS_CHECKING, PREFLIGHT_ANSWER_FORMS_FAILED, asksForAnswerForms, loadPreflightAnswerForms,
-+  preflightAnswerFormGate, preflightAnswerFormsLoaded, validateQuestionGradingContracts,
++  PREFLIGHT_ANSWER_FORMS_CHECKING, PREFLIGHT_ANSWER_FORMS_FAILED, PREFLIGHT_READY_TO_CREATE, PREFLIGHT_READY_TO_SAVE,
++  asksForAnswerForms, loadPreflightAnswerForms, preflightAnswerFormGate, preflightAnswerFormsLoaded, preflightReadyLine,
++  validateQuestionGradingContracts,
 +} from '../../src/platform/grading/gradingContract.js';
 +import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 +import { summarizePreflightReadiness } from '../../src/components/teacher/preflightSteps.js';
@@ -2484,6 +2515,27 @@ index 000000000..2b59eb6ea
 +  assert.equal(canCreate(UNFORMED, 'ready'), true);
 +});
 +
++test('the footer\'s ready line never says "Ready to create" while the form gate holds Create back (the lanes lead\'s ruling)', () => {
++  const line = (asks, status, isUpdateMode = false) => preflightReadyLine({ isUpdateMode, gate: preflightAnswerFormGate({ asks, status }) });
++  // An assignment with a box that asks for a form: the gate's line while it loads or failed, the usual line once it is in.
++  assert.equal(line(true, 'loading'), 'Still checking the answer keys…');
++  assert.equal(line(true, 'failed'), PREFLIGHT_ANSWER_FORMS_FAILED);
++  assert.equal(line(true, 'ready'), 'Ready to create. These reviewed choices are what MathMaster will publish.');
++  assert.equal(line(true, 'loading', true), 'Still checking the answer keys…');
++  assert.equal(line(true, 'ready', true), 'Ready to save. These reviewed choices will update this assignment.');
++  // One with none: the line of b7edad65c, in every state.
++  for (const status of ['loading', 'failed', 'ready']) {
++    assert.equal(line(false, status), PREFLIGHT_READY_TO_CREATE, status);
++    assert.equal(line(false, status, true), PREFLIGHT_READY_TO_SAVE, status);
++  }
++  const modal = fs.readFileSync(new URL('../../src/components/teacher/LessonPreflightModal.jsx', import.meta.url), 'utf8');
++  assert.match(modal, /\{readiness\.total === 0\n\s+\/\/ [^\n]*\n\s+\? preflightReadyLine\(\{ isUpdateMode, gate: answerFormGate \}\)/);
++  assert.match(modal, /\{readiness\.total === 0 && answerFormGate\.retry && \(\n\s+<button type="button" onClick=\{retryAnswerForms\}/);
++  // The gate's own line is drawn apart only beside things still to fix, so it is never said twice.
++  assert.match(modal, /\{answerFormGate\.message && readiness\.total > 0 && \(/);
++  assert.doesNotMatch(modal, /'Ready to create\. These reviewed choices/);
++});
++
 +test('the Pre-Flight screen: Create waits on the gate, a failed load is shown with a Retry, and nothing is loaded for an assignment with no such box', () => {
 +  const modal = fs.readFileSync(new URL('../../src/components/teacher/LessonPreflightModal.jsx', import.meta.url), 'utf8');
 +  assert.match(modal, /&& \(!testCyclePreview \|\| \(serverCyclePreflight\?\.loading === false && serverCyclePreflight\.blocked !== true\)\)\n {4}\/\/ [^\n]*\n {4}&& !answerFormGate\.blocked;/);
@@ -2494,7 +2546,7 @@ index 000000000..2b59eb6ea
 +  assert.match(modal, /\}, \[asksForForms, answerFormsAttempt\]\);/);
 +  assert.match(modal, /<button type="button" onClick=\{retryAnswerForms\}[^>]*>Retry<\/button>/);
 +  assert.match(modal, /const retryAnswerForms = \(\) => \{ setAnswerFormsStatus\('loading'\); setAnswerFormsAttempt\(\(count\) => count \+ 1\); \};/);
-+  assert.match(modal, /\{answerFormGate\.message && \(/);
++  assert.match(modal, /\{answerFormGate\.message && readiness\.total > 0 && \(/);
 +});
 +
 +test('Pre-Flight reads a box\'s keys against its form once the rule is in, which its screen has before it draws', async () => {

@@ -7,6 +7,29 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-20T16:16Z: DELIVERED, the pair with the lanes lead's footer ruling, for the audit of the whole delta since `7777c931`
+
+**The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`.
+- **Base:** #852's head `b7edad65c` (also applies to `4eb095344`).
+- **Branch:** head commit `224109447` (one new commit on `bd08b5fcc`), tree `bd986abb6`.
+- **sha256:** `2bd3f0abb9bd1814da9e3463643f1e49c0d921a07318693d581d45da20488214`.
+- **Size:** 66 files, +1,635/−134, 28 commits.
+- **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree on both bases.
+
+**The change.** While the form gate holds Create back, the footer's ready line says the gate's line in place of "Ready to create": "Still checking the answer keys…", or the failed-load error with Retry. Once the rule is in with good keys, it says "Ready to create" as today. Where no box asks for a form, the footer renders as on `b7edad65c`.
+- Tests: `answerFormLoading.test.mjs`, the three gate states for a form assignment and the form-free one in every state, plus update mode. Mutation-checked: 5 of 5 red.
+
+**What ran, all green.**
+- `answerFormLoading` and the Pre-Flight tests; lint; the ledger; `build` and `build:firebase`; the budget;
+- the full four shards (`gradingContract.js` is shared): 5,352, 5,653, 5,156 and 5,443 passed, 0 failed;
+- first load, names normalised: identical on every page; raw the same except `graphing`'s −1;
+- lazy chunks: `assignmentV5PreflightModel` +1,411 raw (+630 gzip), `LessonPreflightModal` +872 raw (+217 gzip).
+
+**Browser runs redone** at `224109447` (`slice-patches/form-gate-browser-runs/`, `driver-output.txt` and screenshots). The rule held: "Still checking the answer keys…", then "Ready to create" at 7.1 s. Failed: the error with Retry, then "Ready to create". Late with a bad key: the key error, and Create disabled.
+
+**Not rerun:** acceptance, parity, famver and the three emulator suites. They read no Pre-Flight screen code, and they passed at `8929d288b`.
+
+
 ### 2026-12-20T15:37Z: DELIVERED, the pair with the audit's one change (Create waits for the form rule), for the lanes lead's audit
 
 **The row.** `FORM-AND-PATH-SHAPE-GUARD.patch`.
