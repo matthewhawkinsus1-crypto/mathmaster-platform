@@ -20,9 +20,35 @@ Branch `claude/lane-relation-special-solutions`, cut from main `48dc73cc1`, with
 ## Reported, not changed
 
 - **What a student can enter for an identity with a hole: only "All real numbers".** The relation workspace has no "≠": its relations are `=`, `<`, `<=`, `>`, `>=` (`RESTORABLE_RELATIONS`, `VALID_STUDENT_RELATIONS` in `algebraRelationFoundation.mjs`); `x \neq 0` is a syntax error and `x != 0` even parses as `x! = 0`. Its Simplify accepts `x/x` -> `1` and `(x+3)/(x+3)` -> `1` as equivalent (`relationExpressionsEquivalent` samples and skips the hole), and `1 = 1` then allows the "All real numbers" claim (`obviousSpecialClaim`). A student could in principle build `x < 0 OR x > 0` only through moves the workspace does not offer. **So after commit B such an item is unanswerable.** Pre-Flight should warn the author: the place is `src/platform/preflight/impossibleItemsPreflight.js` (advisory "questions that cannot have the answer they look like they ask for", shown in its own panel, never a block), a new case beside its systems and vertex cases: a step-algebra relation question whose relation is undefined somewhere in ±50 (the same fine-window test, run on the authored relation). No such item is in today's content (the integrator's sweep: 3,084 files, 2,141 relation strings).
-- **Finding 5: `x(x+2)` is read as a call of a function named x.** The relation workspace keeps `x(x + 2)` as a mathjs FunctionNode, so nothing can evaluate it: `verifyRelationCandidate` is null everywhere and every verdict on it fails, a right finite answer included (`x(x+2) = 3` with x = 1 OR x = -3 is refused; `x*(x+2) = 3` is accepted). Also `2x(x+2)`. A parser fault, not this lane's; pinned as it is in `relationConstantDifference.test.mjs`.
+- **Finding 5: `x(x+2)` is read as a call of a function named x** by the relation workspace's parser, so nothing can evaluate it and every verdict on it fails (a right `x = 1 OR x = -3` for `x(x+2) = 3` is refused; `x*(x+2) = 3` is accepted). **Already known and mostly handled:** `src/platform/contract/relationGivenProducts.js` rewrites an AUTHORED given (`x(x - 5) = 0` -> `x*(x - 5) = 0`) at compile (`assignmentBlueprint.js`), Pre-Flight warns on one that skipped the compile (`relationGivenProductProblem`), and the radical/quadratic tools rewrite what a student types. **The gap:** a relation source taken from the PROMPT text (`extractPromptRelationSource`) is not rewritten. Pinned as it is in `relationConstantDifference.test.mjs` (that test calls the grader directly, below the compile).
 - **Finding 6: "All real numbers" is refused for `2^x > 0` and `exp(x) > 0`,** before and after both commits (on main too): far out the scan sees 2^x underflow to 0, and 0 > 0 is false. The integrator's brief listed `2^x > 0` as must-stay-right; it was never right.
 - **Also seen:** Simplify's equivalence check accepts rewriting `x/x` as `1` (domain ignored), which is how a hole item reaches "All real numbers".
+
+## Commit C (the audit's correction to B): an odd root of a negative is its real root
+
+- **The fault B introduced:** mathjs takes (-8)^(1/3) as the complex principal root (1 + 1.73i), which B's hole check read as a hole, so a right "All real numbers" for `(x^3)^(1/3) = x` was refused.
+- **Choice between the audit's two rules:** "a complex value with a negligible imaginary part is real" does not work: `((-8)^3)^(1/3)` is 4 + 6.93i. The other rule is taken: a constant rational power p/q in lowest terms with q odd is the real root.
+- **The value, not only the hole:** for "All real numbers" the original is rewritten before it is judged, `b^(p/q)` -> `nthRoot(b, q)^p`, which mathjs evaluates as the real root (`nthRoot(-8, 3) = -2`). The hole check and the region scan both see the real value, so `(x^3)^(1/3) = |x|` is still refused on the negatives by VALUE, not skipped.
+- **Result:** right in both forms: `(x^3)^(1/3) = x`, `x^(1/3) = cbrt(x)`, `(x^5)^(1/5) = x`. Still wrong: `x^(1/2) = sqrt(x)`, `(x^2)^(1/2) = x`, `(x^3)^(1/3) = |x|`, `x^(-1/3) = 1/cbrt(x)`. Every verdict of B's 1,118-verdict family and of the finite families unchanged.
+- **Mutations:** red: no rewrite; real root without its sign; real roots seen by the hole check only. Verdict-equivalent, so it cannot go red: rewriting even roots too (mathjs's nthRoot itself throws on an even root of a negative, a hole either way).
+
+## Stated limits and residuals (no change)
+
+- A hole off the 0.025 grid or beyond ±50 is not seen ("All real numbers" still accepted).
+- The far scan's fixed tolerance (1e-8) at large values: "All real numbers" still refused for `(x^2+1)^6 > x^12`, `2^x > 0`, `exp(x) > 0`, and two spellings of one root that round apart (`x^{\frac{2}{3}} = \sqrt[3]{x^{2}}`, `cbrt(x)^2 = cbrt(x^2)`). Pre-existing, one family.
+- Prompt-derived relation sources are not rewritten by `explicitRelationGivenProducts` (finding 5's gap).
+
+## Proposal (not built): the Pre-Flight advisory
+
+**Where:** `src/platform/preflight/impossibleItemsPreflight.js`, a third case in `auditAssignmentImpossibleItems` beside the systems and vertex cases; advisory, its own panel, never a block, never in the readiness diagnostics (as that file's header requires).
+
+**Which questions:** a step-algebra question that opens the relation workspace (`usesRelationWorkspace`) and whose relation source (`relationSourceFromQuestion`, the same the workspace and the grader read) has only its own variable.
+
+**The exact check:** parse the source with `parseRelationSource`, apply the same real-odd-root rewrite as commit C, and evaluate every expression at the fine window's 4,001 points (x = -50 + 100*i/4000). If any point is not a number (or an isolated infinite value), the relation has a hole: warn. Also warn when the relation source came from the PROMPT (`extractPromptRelationSource`) and contains the variable straight before a bracket (`x(`), since that source is not rewritten by `explicitRelationGivenProducts`.
+
+**What the teacher reads** (proposed): "This relation is undefined at x = {first point}, so 'All real numbers' is not its answer, and a student cannot write 'x ≠ {point}' in the relation workspace. Rewrite the item (for example, ask for the value it simplifies to), or accept that no answer will be marked right."
+
+**Cost and risk:** one module in the teacher's editor path; it needs mathjs, so it must be loaded with the other Pre-Flight checks, never in a student's first load. Test: the hole family warns, the defined-everywhere list and the generated identity sets do not.
 
 ## What ran
 
