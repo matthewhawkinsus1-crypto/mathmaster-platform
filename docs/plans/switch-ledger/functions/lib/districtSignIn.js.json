@@ -1,5 +1,5 @@
 [
-{"key":"1ce5dc7d14d21ece","at":"+21,4","box":"c","what":"R2: a comment only, the module's list of helpers names studentRecordFromClass"},
-{"key":"e70fe6be35ead0e3","at":"+28","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): re-exported for the sign-in handlers"},
-{"key":"e70fe6be35ead0e3#2","at":"+33","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): re-exported for the sign-in handlers"}
+{"key":"5769af1403a4412b","at":"+24,5","box":"c","what":"R2: a comment only, the module's list of helpers names studentRecordFromClass and studentDistrictFromClassOn beside DEACT's currentDistrictRequest"},
+{"key":"daf6d2b6ef8d8dd1","at":"+32","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19), merged with DEACT 4(b)'s currentDistrictRequest on main: re-exported for the sign-in handlers; used only with an R2 switch on"},
+{"key":"e70fe6be35ead0e3","at":"+28","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): re-exported for the sign-in handlers"}
 ]
