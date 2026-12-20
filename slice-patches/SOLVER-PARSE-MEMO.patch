@@ -1,7 +1,7 @@
 From 3690d4670901662e90d8c87ce4b9c55233ece034 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 22:37:34 +0000
-Subject: [PATCH 1/5] Student runtime driver: a hint is two presses, Hint then
+Subject: [PATCH 1/6] Student runtime driver: a hint is two presses, Hint then
  "Show a hint"
 
 The work bar's Hint now opens the hint panel at the top of the work
@@ -71,7 +71,7 @@ index 559db090a..cee5f8743 100644
 From eddd2c15e00d9d458dd74fbf94c2c6e3fc365d27 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 01:18:51 +0000
-Subject: [PATCH 2/5] Student runtime driver: the simplify count counts again;
+Subject: [PATCH 2/6] Student runtime driver: the simplify count counts again;
  a Practice Step Algebra question is measured apart
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -200,7 +200,7 @@ index cee5f8743..0d25fcefd 100644
 From 0fa5e74f926e5e1baed06d33fd4228e93999e43f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 02:24:51 +0000
-Subject: [PATCH 3/5] Student runtime driver: wait the moment the idle question
+Subject: [PATCH 3/6] Student runtime driver: wait the moment the idle question
  takes after the bell
 
 The app asks "Are you still working?" from a check that runs every second, so
@@ -238,7 +238,7 @@ index 0d25fcefd..cb17989d0 100644
 From 980591bf5de536eb098cf70d259f1db79f329228 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 04:28:44 +0000
-Subject: [PATCH 4/5] Step Algebra engine: each text is parsed once, every
+Subject: [PATCH 4/6] Step Algebra engine: each text is parsed once, every
  caller handed its own copy
 
 algebraAstEngine.mjs read the same few texts again and again: one Step
@@ -526,7 +526,7 @@ index 000000000..902c22d44
 From 9db0a1f56ae509bc3e01d1057227a86d2dd704ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 04:29:00 +0000
-Subject: [PATCH 5/5] Switch ledger: the engine's parse memory boxed, (c) no
+Subject: [PATCH 5/6] Switch ledger: the engine's parse memory boxed, (c) no
  behaviour change
 
 Three hunks in algebraAstEngine.mjs and safeMath.mjs, each (c): the engine
@@ -599,6 +599,115 @@ index 000000000..693244dcb
 +(`assertSafeNode`) on a tree already read. Only the engine's memo calls it.
 +
 +No switch: it changes nothing visible, and the owner chose it as a fix (the integrator's Q41, option A).
+-- 
+2.43.0
+
+
+From 0ee970a8cf0839316c43f0d9226e3a879b5e5d90 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 05:17:06 +0000
+Subject: [PATCH 6/6] Step Algebra engine: a text longer than 256 characters is
+ read afresh, never kept
+
+The memo's 512-text bound counted trees, not their size: 512 texts at
+safeMath's 4,000-character limit held about 70 MB on a server instance.
+Texts past 256 characters now skip the memo; the worst case kept is
+9.7 MB, and it does not grow over a long run. A test holds the cap
+(red with the cap removed).
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../shared/algebra/algebraAstEngine.mjs.json    |  4 ++--
+ ...integrator-housekeeping-solver-parse-memo.md |  6 ++++--
+ functions/shared/algebra/algebraAstEngine.mjs   |  8 ++++++--
+ tests/platform/algebraParseMemo.test.mjs        | 17 +++++++++++++++++
+ 4 files changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json b/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
+index d8b7ae04b..d6f4ae541 100644
+--- a/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/algebra/algebraAstEngine.mjs.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"1a2ff3b54e7c3a59","at":"+1","box":"c","what":"The engine keeps each text's parse (512 at most, least recently read first out) and hands every caller a deep copy; a copy handed out again goes through safeMath's refusals as a fresh read does. Every answer the same: the answer-checker survey's 22,853 answers byte-identical before and after, 1166/1166 grader tests both ways, algebraParseMemo.test.mjs (mutation-checked). Fewer parses (302 to 32 on Next to the driver's Step Algebra question), no change anyone sees. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md"},
+-{"key":"b656c48f5a38d5a8","at":"+5,40","box":"c","what":"The engine keeps each text's parse (512 at most, least recently read first out) and hands every caller a deep copy; a copy handed out again goes through safeMath's refusals as a fresh read does. Every answer the same: the answer-checker survey's 22,853 answers byte-identical before and after, 1166/1166 grader tests both ways, algebraParseMemo.test.mjs (mutation-checked). Fewer parses (302 to 32 on Next to the driver's Step Algebra question), no change anyone sees. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md"}
++{"key":"1a2ff3b54e7c3a59","at":"+1","box":"c","what":"The engine keeps each text's parse (512 at most, least recently read first out, none longer than 256 characters: under 10 MB) and hands every caller a deep copy; a copy handed out again goes through safeMath's refusals as a fresh read does. Every answer the same: the answer-checker survey's 22,853 answers byte-identical before and after, 1166/1166 grader tests both ways, algebraParseMemo.test.mjs (mutation-checked). Fewer parses (302 to 32 on Next to the driver's Step Algebra question), no change anyone sees. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md"},
++{"key":"b656c48f5a38d5a8","at":"+5,40","box":"c","what":"The engine keeps each text's parse (512 at most, least recently read first out, none longer than 256 characters: under 10 MB) and hands every caller a deep copy; a copy handed out again goes through safeMath's refusals as a fresh read does. Every answer the same: the answer-checker survey's 22,853 answers byte-identical before and after, 1166/1166 grader tests both ways, algebraParseMemo.test.mjs (mutation-checked). Fewer parses (302 to 32 on Next to the driver's Step Algebra question), no change anyone sees. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md b/docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md
+index 693244dcb..17c14a88a 100644
+--- a/docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md
++++ b/docs/plans/switch-ledger/notes/integrator-housekeeping-solver-parse-memo.md
+@@ -6,7 +6,9 @@ driver's Step Algebra question parsed 302 times.
+ 
+ It now keeps each text's parse and hands every caller its own deep copy (`cloneDeep`), never the kept
+ tree:
+-- **Bounded.** 512 texts at most; the least recently read goes first.
++- **Bounded.** 512 texts at most; the least recently read goes first. A text longer than 256
++  characters is read afresh each time and never kept: 512 trees at safeMath's limit of 4,000
++  characters would hold about 70 MB, and at 256 they hold 9.7 MB at most.
+ - **Checked.** A copy handed out again goes through safeMath's refusals as a fresh read does.
+ - **Nothing of a person.** It holds text and its parse: no student, request or district.
+ 
+@@ -21,7 +23,7 @@ tree:
+   after: 980 questions, 22,853 answers, from `claude/lane-answer-checker-survey` at `24be2f67`.
+ - **Same tests.** The 148 grader, Step Algebra and safeMath test files pass 1166/1166 before and after.
+ - **Held by a test.** `tests/platform/algebraParseMemo.test.mjs` is mutation-checked: a key coarser
+-  than the text, the kept tree handed out, or no bound each turn it red.
++  than the text, the kept tree handed out, no bound, or no length cap each turn it red.
+ 
+ It makes no measurable difference to time: one parse costs about 3 µs.
+ 
+diff --git a/functions/shared/algebra/algebraAstEngine.mjs b/functions/shared/algebra/algebraAstEngine.mjs
+index f6ec03965..42aaaaf73 100644
+--- a/functions/shared/algebra/algebraAstEngine.mjs
++++ b/functions/shared/algebra/algebraAstEngine.mjs
+@@ -16,14 +16,18 @@ import { expandTargetProduct, latexToExpression, letterRunsAsProducts } from './
+  * read does (checkParsedTree): what is saved is reading the text and building
+  * its nodes, not the check. A text that does not parse throws as before and
+  * nothing is kept. At most PARSED_TEXTS_KEPT texts are kept, the least recently read
+- * going first: the memory a long server process spends on it is bounded, and
++ * going first, and a text longer than PARSED_TEXT_LONGEST_KEPT characters is
++ * read afresh each time and never kept (safeMath reads up to 4,000, and 512
++ * trees of that length would hold about 70 MB): the memory a long server
++ * process spends on it is bounded, under 10 MB, and
+  * what is kept is text and its parse, nothing of a student, request or
+  * district.
+  */
+ export const PARSED_TEXTS_KEPT = 512;
++export const PARSED_TEXT_LONGEST_KEPT = 256;
+ const parsedTexts = new Map();
+ const parse = (text) => {
+-  if (typeof text !== 'string') return parseExpression(text);
++  if (typeof text !== 'string' || text.length > PARSED_TEXT_LONGEST_KEPT) return parseExpression(text);
+   const kept = parsedTexts.get(text);
+   if (kept) {
+     // Read again: now the most recently read, and its copy checked as a read is.
+diff --git a/tests/platform/algebraParseMemo.test.mjs b/tests/platform/algebraParseMemo.test.mjs
+index 902c22d44..950379bcc 100644
+--- a/tests/platform/algebraParseMemo.test.mjs
++++ b/tests/platform/algebraParseMemo.test.mjs
+@@ -170,3 +170,20 @@ test('the memory is bounded: past PARSED_TEXTS_KEPT texts the least recently rea
+   assert.equal(engine.parsedTextsKept(), limit, 'never more, however many texts are read');
+   engine.forgetParsedTexts();
+ });
++
++test('a text longer than PARSED_TEXT_LONGEST_KEPT is read afresh and never kept', () => {
++  engine.forgetParsedTexts();
++  const longest = engine.PARSED_TEXT_LONGEST_KEPT;
++  assert.ok(Number.isInteger(longest) && longest > 0 && longest <= 512, `bounded: ${longest}`);
++  const grow = (length) => { let text = 'x'; for (let k = 1; text.length < length; k += 1) text += ` + ${k % 10}`; return text.slice(0, length).replace(/[ +]+$/, ''); };
++  const atBound = grow(longest);
++  const past = `${atBound.slice(0, longest - 4)} + 7x`;
++  assert.equal(past.length, longest + 1);
++  engine.parseThroughEngine(atBound);
++  assert.equal(engine.parsedTextsKept(), 1, 'a text within the bound is kept');
++  for (let index = 0; index < 3; index += 1) {
++    assert.equal(engine.parseThroughEngine(past).toString(), freshParse(past).toString());
++  }
++  assert.equal(engine.parsedTextsKept(), 1, 'a text past the bound is not');
++  engine.forgetParsedTexts();
++});
 -- 
 2.43.0
 
