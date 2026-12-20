@@ -756,6 +756,49 @@ const constantRelationHolds = ({ k, relation }) => {
  */
 const FINE_WINDOW = SCAN_WINDOWS.find((window) => window.fine);
 
+/*
+ * A REAL ROOT IS NOT A HOLE. In school mathematics (x^3)^(1/3) is the real cube root, -2 at
+ * x = -8; mathjs takes a negative base to a fractional power as the complex principal root
+ * (4 + 6.93i), which is not a real number and would read as a hole. For "All real numbers" the
+ * original is therefore judged with every power whose exponent is a constant rational p/q in
+ * lowest terms with q ODD (q > 1) written as nthRoot(base, q)^p, which mathjs evaluates as the
+ * real root, so both the hole check and the region scan see its real VALUE (and (x^3)^(1/3) = |x|
+ * is still refused on the negatives). An even q (x^(1/2)) is left as it is: no real root of a
+ * negative, a hole.
+ */
+const oddRootPower = (node) => {
+  if (!node?.isOperatorNode || node.fn !== 'pow' || node.args?.length !== 2) return null;
+  let exponent = node.args[1];
+  while (exponent?.isParenthesisNode) exponent = exponent.content;
+  if (!exponent || exponent.isConstantNode || freeSymbols(exponent).length) return null;
+  const rational = exactRationalFromNode(exponent);
+  if (!rational || rational.d === 1 || rational.d % 2 === 0) return null;
+  return { base: node.args[0], numerator: rational.n, index: rational.d };
+};
+
+const withRealOddRoots = (expression) => {
+  const node = parseNode(expression);
+  if (!node) return expression;
+  let changed = false;
+  const rewritten = node.transform((child) => {
+    const power = oddRootPower(child);
+    if (!power) return child;
+    const base = parseNode(power.base.toString());
+    if (!base) return child;
+    changed = true;
+    return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
+  });
+  return changed ? rewritten.toString() : expression;
+};
+
+const withRealOddRootsState = (state) => ({
+  ...state,
+  branches: (state?.branches || []).map((branch) => ({
+    ...branch,
+    expressions: (branch?.expressions || []).map(withRealOddRoots),
+  })),
+});
+
 const pointKind = (code, scope) => {
   let raw;
   try {
@@ -799,8 +842,10 @@ const originalHasHole = (original, variable) => {
  *
  * A value or endpoint beyond MAX_SOLUTION_MAGNITUDE is not confirmed.
  */
-export const relationMatchesOriginal = ({ original, final, summary } = {}) => {
-  if (!original || !final || !summary?.solved) return false;
+export const relationMatchesOriginal = ({ original: given, final, summary } = {}) => {
+  if (!given || !final || !summary?.solved) return false;
+  // "All real numbers" is judged with odd roots as real roots (withRealOddRoots).
+  const original = summary.kind === 'special' && summary.special === 'allReals' ? withRealOddRootsState(given) : given;
   const variable = String(original.variable || 'x');
   const hasAbsolute = relationStateContainsAbsoluteValue(original);
 
