@@ -1,0 +1,33 @@
+{
+  "label": "version 1 (before 18 Dec)",
+  "items": 5504,
+  "counts": {
+    "insideNonLattice": 5148,
+    "offGraph": 356
+  },
+  "offGraphAngleDegrees": {
+    "min": 22.2,
+    "max": 64.7
+  },
+  "offGraphNearlyParallelUnder10deg": 0,
+  "offGraphCrossingHalfSpansOut": {
+    "min": 1.36,
+    "max": 2.08
+  },
+  "perDifficulty": {
+    "easy": {
+      "insideNonLattice": 1376
+    },
+    "standard": {
+      "insideNonLattice": 1376
+    },
+    "challenge": {
+      "insideNonLattice": 1068,
+      "offGraph": 308
+    },
+    "mixed": {
+      "insideNonLattice": 1328,
+      "offGraph": 48
+    }
+  }
+}

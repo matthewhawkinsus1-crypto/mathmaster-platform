@@ -1,0 +1,30 @@
+{
+  "label": "version 2 (main)",
+  "items": 5376,
+  "counts": {
+    "offGraph": 5376
+  },
+  "offGraphAngleDegrees": {
+    "min": 22.2,
+    "max": 67.8
+  },
+  "offGraphNearlyParallelUnder10deg": 0,
+  "offGraphCrossingHalfSpansOut": {
+    "min": 1.35,
+    "max": 2.09
+  },
+  "perDifficulty": {
+    "easy": {
+      "offGraph": 1344
+    },
+    "standard": {
+      "offGraph": 1344
+    },
+    "challenge": {
+      "offGraph": 1344
+    },
+    "mixed": {
+      "offGraph": 1344
+    }
+  }
+}
