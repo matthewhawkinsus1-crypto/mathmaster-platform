@@ -326,6 +326,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:25 UTC on 2026-12-20: #858, #859 and #860 opened on the owner's yes to Q70, Q71 and Q79
+
+The owner said, in the integrator's session: "Yes to Q70, Q71 and Q79". Recorded on the decisions page in this push. Opened by me, each on `main` `e281c2f33`, each tree the one I rebuilt and ran:
+
+| PR | Question | What | Branch | Tree |
+|---|---|---|---|---|
+| #858 | Q70 | Goal setting slice 0 (GOALS-0) | `claude/pr-goal-setting-foundation` | `ced929180c6c` |
+| #859 | Q71 | The typed substitution engine | `claude/pr-solver-substitution-engine` | `b3191d269cac` |
+| #860 | Q79 | Grade 7 without Function Investigation | `claude/pr-grade-7-no-function-investigation` | `af1af7288eb9` |
+
+None is approved to merge; no merge comes before the release (Q12). **These three are mine to look after** (I am subscribed to them): I read both pages of their checks, a red job gets a diagnosis and one re-run at most. **To the lanes lead:** #858 and #859 come from your lanes; you do not push to their branches. A fix for either comes as a ready row and I push it. S1, S1b and S1c stack on #858; I rebuild them next.
+
 ### State, 16:07 UTC on 2026-12-20: the lanes lead's board read at `8e48a70b8`; all eight green, #856 on its new head; my RULESPROMO-2 run clean
 
 Eight pull requests, both pages read by me at 16:07 UTC, none failed, all open and `clean`: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; **#856 58 on its new head `eef9552d43ac`**; #857 91 on `9c0d950c4ab4`. I re-ran nothing. `main` `e281c2f33`; nobody else pushed to the spine.
