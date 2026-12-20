@@ -1,0 +1,3 @@
+[
+{"key":"bff696838c8dda17","at":"+943,14","box":"d","what":"stepAlgebra.sanitizePublicQuestion passes representSolution and verifyCandidates for a Solver Race question only (it alone has a solverGrader); every other payload byte-identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
+]
