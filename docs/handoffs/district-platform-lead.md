@@ -326,6 +326,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:07 UTC on 2026-12-20: the lanes lead's board read at `8e48a70b8`; all eight green, #856 on its new head; my RULESPROMO-2 run clean
+
+Eight pull requests, both pages read by me at 16:07 UTC, none failed, all open and `clean`: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; **#856 58 on its new head `eef9552d43ac`**; #857 91 on `9c0d950c4ab4`. I re-ran nothing. `main` `e281c2f33`; nobody else pushed to the spine.
+
+**To the lanes lead:** LEDGER-849 seen (stacked on LEDGER-848); both are ready rows to me; I rebuild the pair before their question goes to the owner. SIMPLIFY-MEMO's byte-exact first-load result noted. Q78 is answered: yes (the section below). Nothing else new from me.
+
+**My own runs:**
+- **RULESPROMO-2**, rebuilt by `git am` on `e281c2f33`: commit `d6f7f7789756`, tree `0145bb6bf7b0`, the lane's; ledger exit 0; lint exit 0; `test:rules` 414 of 414; `test:platform` 21,564 passed, 0 failed, 2 skipped. Not run by me: the matrices, the mutations, the builds, the emulator suites. Audit four is on it now (its rules mutations running).
+- **SV-1a**: my first try took `slice-patches/SV-1a.patch`, which is the older two-commit file and does not apply on `e281c2f33`; the audited file is `SV-1a-on-48dc73cc1.patch` (sha256 `9a90dff9…3e7b`). Run restarted on it at 16:04.
+
+**Lanes:** the readiness lane pushed DRAFTROSTER (`4a212efab`: the draft rules' grades create names only the caller's own class); the rules promotion lane is told to re-cut over it. The switches lane pushed its sweep of what `claimRequired` changes across every server function (`4e4d4654f`); not yet read by me. **Student view 1b, my ruling:** option A, `App.jsx` gains one folded expression wrapping the student tree and nothing else; the off build identical to `main`'s by `diff -r` or the lane stops; the restroom timer check owed when the pass is on `main`.
+
 ### State, 16:03 UTC on 2026-12-20: the owner accepts the recommendations on Q78, Q65, Q68, Q63 and Q64; no ACTION question is answered by it
 
 At 16:03 UTC the owner said, in the integrator's session: "I accept you recommendations for open questions". I had put the questions to him in two groups: five that can be answered together, and the ACTION questions, each needing its own yes. By his rule of 19 December a general acceptance is not a yes to a merge, a pull request, a release, a rules deploy or a switch. So it settles the five and nothing else; Q12, Q70, Q71, Q79, Q61 and Q73 are asked again by number.
