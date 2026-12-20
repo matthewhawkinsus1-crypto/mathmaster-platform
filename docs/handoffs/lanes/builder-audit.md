@@ -538,3 +538,16 @@ Method: scratch worktree of `origin/main` `e281c2f33`, both patches applied with
 **The lane's one platform failure.** On the clean scratch tree (no emulator debug logs), `node --test tests/platform/deploymentVouches.test.mjs` gives 13 pass, 0 fail, once `functions/` dependencies are installed. That confirms it was a leftover-log artefact of the lane's worktree.
 
 Not repeated by me: the lane's `test:platform`, `test:rules`, lint and ledger runs, the 25 browser jobs, the 20 mutations, the pictures and the forced-colours contrast numbers.
+
+## SV-1b, change C1 delta (head `dab7b1ce`): C1 closed, **TAKE**
+
+Patch sha256 `75919440...2282f8`; on main `e281c2f33` plus SV-1a it gives the tree `b085a8f2cc2e532bd5dbcba52eccb3f5d49caf1d`, as the lane says. The delta (`git diff 54942d81 dab7b1ce`, `src/`): the bar has a `min-height` and wraps, a place in it is at least as wide as its label (`min-width: max-content`), and the chrome writes the bar's measured height to `--sv-bar-height` with a `ResizeObserver` (removed when the bar goes), which the page's bottom padding and scroll padding read.
+
+Reproduced by me (scratch worktree, deleted):
+- **Off build identical:** main and main plus 1a plus the new 1b, same fixed build variables, `diff -rq`: no difference, 781 files.
+- **C1 closed.** Same method as before (harness, switch set in an init script, root font size set), student on three phone sizes at five text sizes, measuring the bar and the places:
+  - Places inside the bar, none overlapping, no place wider than its box, no sideways scroll, in all 15 cases (320 x 640, 360 x 740, 430 x 932 at 100%, 125%, 150%, 200%, 300%).
+  - The page's bottom padding equals the bar's measured height at every size (64, 67, 73, 84 or 168, 214, 321 px), and the page's last content ends above the bar after scrolling to the bottom. The 360 x 740 picture at 200% shows two clean rows ("Home", "Assignments", "Grades", then "My Path").
+- The five test files that touch this (`newStudentViewFrameStyles`, `newStudentViewFold`, `newStudentViewFrameRoutes`, `studentFrameSlot`, `forcedColorsStylesheet`): 48 tests, 0 fail. I did not run the lane's new browser check (`newStudentViewBarText.mjs`) or the large-text accommodation pictures.
+
+N1 (not a defect). The bar now takes real room at large text on narrow phones: at 200% it is 168 px (23% of the height) on 360 x 740 and 26% on 320 x 640, two rows; at 300% on 320 wide it is three rows and 50% of the screen. At 430 wide it stays one row to 200%. That follows from never overlapping or cutting a label, but it is the cost slice 1c's replacement of today's bottom navigation should weigh.
