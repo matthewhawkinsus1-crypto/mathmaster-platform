@@ -68,3 +68,19 @@ accounts are revoked, then deleted, like the others.
 
 **Why (d).** No switch turns this off, and it is a behaviour change. Nothing changes unless a first
 Google sign-in lands while that student is being deleted. The deletion suites pass whole.
+
+**Commit B: an older hole, found by the audit on main.**
+- **The hole.** `unlinkStudentAccount` deletes the directory entry, then clears the row's
+  `linkedEmail`. If it stops between the two, the row keeps the email. If that Google account then
+  links to student B, deleting A looked the email up from A's first snapshot (`getUserByEmail`) and
+  deleted B's Auth account.
+- **The guard.** On the email path, an email whose `studentDirectory` entry names another student is
+  skipped. An email with no directory entry is looked up and deleted, as before (test 19).
+- **Tests.** Test 18 builds that state with the real unlink, made to stop before its row update, and
+  the real link of the same account to B.
+  - It is red on main's deletion code, which is also row 2's, and red at commit A: B's account was
+    deleted.
+  - With the guard it is green: B's account survives with its claim, and A's own ID-and-PIN account is
+    still deleted.
+  - Mutation: without the guard, test 18 is red.
+- **Unchanged.** The deletion suites pass whole: student-deletion 46, student-purge 29.

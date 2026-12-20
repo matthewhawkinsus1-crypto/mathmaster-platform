@@ -468,3 +468,58 @@ test('the other direction: the deletion runs between a sign-in\'s commit and its
   const user = await userOrNull(google.uid);
   assert.equal(user, null, `no Auth account holds the deleted id: ${JSON.stringify(user?.customClaims)}`);
 });
+
+// AN OLDER HOLE (SIGNIN-AFTER-MARK, commit B). unlinkStudentAccount deletes the directory entry, then
+// clears the row's linkedEmail (accountsFunctions.js, unlinkStudentAccount). If it stops between the
+// two, the row keeps the email. When that Google account then links to student B, deleting A looked the
+// email up (getUserByEmail, from A's first snapshot) and deleted B's Auth account. Red on main e281c2f
+// and at LINK-GOOGLE-DELETED; the guard skips an email whose directory entry names another student.
+test('deleting a student whose stale linkedEmail now signs in another student: that student\'s account survives; the deleted student\'s own account does not', async () => {
+  const { studentIdKey } = require(path.join(repo, 'functions/lib/auth.js'));
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  await signInAs(google, code);
+  assert.equal((await rosterRecord(DOOMED)).linkedEmail, google.email);
+
+  // The real unlink, stopped after it deleted the directory entry, before it cleared linkedEmail.
+  const { DocumentReference } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/reference/document-reference.js'));
+  const update = DocumentReference.prototype.update;
+  DocumentReference.prototype.update = async function stopped(...args) {
+    if (this.path === `grades/${DOOMED}`) { DocumentReference.prototype.update = update; throw new Error('made to stop before clearing linkedEmail'); }
+    return update.apply(this, args);
+  };
+  try {
+    await assert.rejects(asTeacher('unlinkStudentAccount', { studentId: DOOMED }), /made to stop/);
+  } finally { DocumentReference.prototype.update = update; }
+  assert.deepEqual(await directoryNaming(DOOMED), [], 'the directory entry is gone');
+  assert.equal((await rosterRecord(DOOMED)).linkedEmail, google.email, 'the row still holds the email');
+
+  // The same Google account links to the classmate.
+  const linked = await fns.linkGoogleAccount.run(request(google.auth, { studentId: OTHER, classCode: code }));
+  assert.equal(linked.studentId, OTHER);
+  assert.equal((await admin.auth().getUser(google.uid)).customClaims?.studentId, OTHER);
+
+  // The deleted student's own ID-and-PIN account (the uid studentSignIn gives it), so the deletion has one of A's to delete.
+  const ownUid = `student:${studentIdKey(DOOMED)}`;
+  await admin.auth().createUser({ uid: ownUid });
+
+  await deleteStudent(DOOMED);
+  const classmate = await userOrNull(google.uid);
+  assert.ok(classmate, 'the classmate\'s Google account survives the deletion of the other student');
+  assert.equal(classmate.customClaims?.studentId, OTHER, 'still signing the classmate in');
+  assert.deepEqual(await directoryNaming(OTHER), [google.email], 'the classmate\'s directory entry is untouched');
+  assert.equal(await userOrNull(ownUid), null, 'the deleted student\'s own account is deleted');
+  assert.equal(await rosterRecord(DOOMED), null);
+});
+
+test('an email on the row with no directory entry at all is still looked up and its account deleted, as before', async () => {
+  const classId = await buildWorld();
+  const { code } = await asTeacher('issueClassJoinCode', { classId });
+  const google = await studentGoogle();
+  await signInAs(google, code);
+  // Only the directory entry is gone (no other student has the account).
+  await db.collection('studentDirectory').doc(google.email).delete();
+  await deleteStudent(DOOMED);
+  assert.equal(await userOrNull(google.uid), null, 'found by its email and deleted, as before');
+});

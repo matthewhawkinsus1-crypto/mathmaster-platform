@@ -2952,6 +2952,13 @@ async function beginPermanentDeletion({ db, auth, studentId, studentKey, found }
         .forEach((entry) => authUids.delete(entry.data().uid));
       continue;
     }
+    // An email whose directory entry names ANOTHER student signs that student
+    // in now: an unlink that stopped before clearing this row's linkedEmail,
+    // then a link of the same Google account to someone else. Never theirs to
+    // delete. An email with no directory entry is looked up as before.
+    // eslint-disable-next-line no-await-in-loop
+    const emailDirectory = await db.collection(authLib.DIRECTORY_COLLECTION).doc(email).get();
+    if (emailDirectory.exists && String(emailDirectory.data()?.studentId || "") !== String(studentId)) continue;
     try {
       // eslint-disable-next-line no-await-in-loop
       const authUser = await auth.getUserByEmail(email);
