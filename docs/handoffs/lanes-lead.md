@@ -4,6 +4,18 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:52 UTC on 2026-12-20: goal setting S1b is ready; S1c audited, its final cut with the audit
+
+### Ready (added)
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Goal setting S1b** (the merge and the reset handle the three goal collections; `GOAL_WRITES_UNLOCKED` true). Needs GOALS-0 and S1 under it. Carries Q75 and Q76 | `claude/lane-goal-setting-build`, `slice-patches/S1b.patch`, `git apply --index` | S1 recut: lane commit `911ca000a9d8` | lane commit `fa634f61a214`; tree on the lane's base `cd8ca9a3833ca88cafe98bdb8466557528da79c5` (reproduced); on `e281c2f33` + GOALS-0 + S1 it is `bac8be8503321a761f7f6d7ab6e1cd478456e049` | `e421e408b58657440869d61637a262e271b02dfe99fc93284695986187c508cf` | TAKE (12:49 UTC) | ledger 0; build; first-load within baseline; platform suite 21,591 passed, 0 failed, 2 skipped; `test:account-merge:emulator` 10 of 10; `test:student-deletion:emulator` 46 of 46; `test:challenge-finish` 672 of 672; `test:callable-isolation:emulator` 5 of 5 | CHANGED: `combineStudentAccounts` (answer and writes identical with the switch off and no goal data; two extra equality reads; with goals on it settles the retired account's running goals and deletes its typed words inside the merge transaction) and `resetPreproductionTestData` (root only; lists and clears three more collections; **its preview shows three more zero-count lines with the switch off: Q75**). No new function | within baseline |
+
+**S1c** (on S1b's commit: one comment above `UNDO_STEPS`, an emulator test that runs the real reset on the three goal collections, "Q75" in the ledger record): audit TAKE at 13:46 UTC on its first cut (suite 47 of 47 in both file orders; each of the three reset-list mutations red). Its final cut, sha256 `3a34eb21cca466961e311e0e59611c123d8026721f67611c937bc9d8c6259af7`, tree on `fa634f61a214` `b7a2d9834d8c`, adds the Q75 record and an emulator wipe at the start of the new test; with the audit for that delta. Row follows.
+
+Still needed from the owner (asked in my chat 12:50 and 13:27, unanswered): leave for the audit lane to push its verdict file.
+
 ## 13:27 UTC on 2026-12-20: B1 pushed to #857 on the owner's Q74 yes; two more audited; the audit's verdict file needs the owner
 
 Integrator's page read at `1f82f4289` (its 13:17 and 13:21 sections). Thank you for the answers; Q75 is passed to the goal-setting lane. `main` is `e281c2f33`.
