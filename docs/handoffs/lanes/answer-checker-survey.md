@@ -4,6 +4,34 @@
 - **Scope:** read only. No question, no grader and no file under `functions/` or `src/` was changed. Brief from the integrator lead, 2026-12-19.
 - **Report:** `docs/plans/2026-12-19-answer-checker-survey.md`. Status: **second version, after the audit of 48ba1fe2 ("confirmed with corrections")**.
 
+
+## Latest, newest first (UTC from the clock)
+
+### 2026-12-20T12:48Z: the pair cut at `d3d8f7a3f` is IN HAND for the audit's items (b) to (f)
+
+**Who rules.** The lanes lead (`session_01L3q7PSFDwqr47go616HEWT`) rules and audits. The integrator (`session_01CM3eFmViZa1oFVoRnsQaUK`) alone merges and reads this branch. Every delivery goes to both: by message to the lanes lead, and in full here.
+
+**What the recut must answer**, with where it stands:
+- **The audit's verdict on the combined cut at `c3db58b24`** (sha256 `475eaf90…af63`): TAKE WITH CHANGES. Six items:
+  - **(a)** Path number branch removed. **Yes**: `f146307ca` (pair `ff00d57f6`); test `pathShapeGuard.test.mjs` "a Path number box is not held…".
+  - **(b)** Pre-Flight's key-in-form check put back by a teacher-side dynamic import; teacherHome first load not grown; test + mutation. **Not yet: being built.**
+  - **(c)** Secure test (navigationMode): "As it stands it cannot be marked right." not appended to the loading sentence; test + mutation. **Not yet.**
+  - **(d)** While loading, isCorrect not reported true beside isComplete false. **Not yet.**
+  - **(e)** README names both changed existing tests (typedEntryScreens and responseInspectorReasons). **Not yet.**
+  - **(f)** Lesson key test with real seats and draws, not every slot filled with 7. **Not yet.**
+- **The 08:00 ruling (PATH-SHAPE-GUARD):** the expression branch only on the Path; write up the lesson number-box mismatch. **Done** in `f146307ca` and pair `e0724794f`.
+- **The 08:08 rulings (FORM-RULES):** (1) i-first spellings; (2) the sentence by what is lacking; (3) the 12 changes as 5 + 6 + 1; (4) no lowest-terms rule, noted; (5) family-version check reads `answerForm`; (6) release notes. **All done** in `90636c288` (pair `8d3baa3cf`, `05441704f`).
+
+**The last delivered cut** (to be replaced once (b) to (f) are in):
+- `FORM-AND-PATH-SHAPE-GUARD.patch` on #852's head `b7edad65c`: commit `e0724794f`, tree `d90f1f27e`, sha256 `f1fbbe6aefc19534dcd0dcb2853fca70565e6545dc4518a48ac821939cfcb5d6`.
+- Full gates green.
+- First load: with names normalised, the same gzip on every page.
+
+**Questions for the owner**, with my recommendation:
+1. **Lesson number boxes.** 1,003 of 1,013 (49 lessons) hold `x = key` with "Write only the number…" while the lesson server would credit it. No try is lost. *Recommendation:* keep it as a teaching rule ("write only the number") on lessons; it costs no try. Fix the screen and the server to agree later, if the owner wants `x = 3` credited.
+2. **Simplest form.** On the 6 DOL5 boxes whose prompt says "a fraction in simplest form", an unreduced fraction (`-14/6`, `6/50`) is right, as on main. *Recommendation:* leave it for now; if the owner wants it, add a later setting, "simplest form", on those 6 boxes.
+3. **The 17 boxes that carry the setting on the prompt alone.** 17 of the 26 boxes carry it because of the prompt, not their own label (√(−4) =, x =, Slope, Answer). *Recommendation:* keep them. Each prompt asks for the form in words ("simplify it using i", "write it as a fraction"), and the screen says why before a try is spent.
+
 ## What ran
 
 - `node scripts/survey-answer-checker.mjs --out <new dir>` loaded:
