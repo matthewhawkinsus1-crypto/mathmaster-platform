@@ -1,0 +1,4 @@
+[15:52:24]   ✗ inequality-phones: rush-qa-phones-s02 (phone360): no prompt of one line and one of two came ([{"item":0,"lines":1,"frame":[314.2,336,160]},{"item":1,"lines":1,"frame":[314.2,336,160]},{"item":2,"lines":1,"frame":[314.2,336,160]},{"item":3,"lines":1,"frame":[314.2,336,160]},{"item":4,"lines":1,"frame":[314.2,336,160]},{"item":5,"lines":1,"frame":[314.2,336,160]},{"item":6,"lines":1,"frame":[314.2,336,160]},{"item":7,"lines":1,"frame":[314.2,336,160]},{"item":8,"lines":1,"frame":[314.2,336,160]}]), so nothing held the line as the prompt changed
+[15:52:54] ✗ inequality-phones
+[15:53:51] 1 finding(s). Screenshots and report: /tmp/graph-feature-rush-shots
+exit 1

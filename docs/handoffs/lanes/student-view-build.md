@@ -5,7 +5,9 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 11:15 UTC)
+## Where it stands (20 December, 15:58 UTC)
+
+**SV-1a is delivered: `slice-patches/SV-1a-delivery.md`, on base `48dc73cc1`, applying unchanged on `e281c2f33`.** The lane is now **stopped until 1a's audit**; 1b does not start before it. SV-0 was delivered earlier and is pull request #855.
 
 **BUILD for slices 0, 1a, 1b and 1c.** The integrator wrote it at 19:35 UTC, with six conditions (`docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`); the builder lead passed it on at 19:41 UTC.
 
@@ -202,12 +204,17 @@ Run the last command from a session that stays active, such as a tracked backgro
 
 **The answer-history reduction test can fail when run beside the other integration files, from now until 21 May 2027.** It is `tests/integration/studentAnswerHistoryReduction.test.mjs:60` (#843), with the reason under "The whole runs". Nothing in slices 0 or 1a touches it or what it reads. It has not been run on plain `main` here, so that it would fail there too is reasoned, not seen. The fix is the test's owner's, for instance a district or student filter on its query or its own collection.
 
+**Two browser checks fail here on `main` `48dc73cc1` as well, with Playwright 1.63** (CI uses 1.55); both were seen on main, not only reasoned:
+- `tests/browser/secureExamNavigation.mjs`, "backtrackJourney ran to the end" on chromebook and phone: `page.setViewportSize` refuses to resize a fullscreen window.
+- `tests/browser/graphFeatureRushGame.mjs`, `inequality-phones` on `phone360`: every prompt came as one line, so the two-line check never met one.
+The files are in `slice-patches/runs/wt-SV-1a-848/`. If GitHub's 1.55 passes them, they are this container's browser.
+
 **A rule this lane broke.** The merge commit `64aa1a6b` was made with `--no-edit`, so its message has no session link. The builder lead noted it, and it is not rewritten. Later merges carry the link.
 
 ## Next
 
-1. When SV-0's whole run finishes, deliver slice 0 to the builder lead (`session_01CM3eFmViZa1oFVoRnsQaUK`) and the audit lane (`session_01CM3eFkfFWpqKWDxQzifquH`): the patch, base, tree, sha256, what ran, first-load bytes (unchanged: no product code) and new server functions (none).
-2. When SV-1a's finishes, deliver slice 1a the same way, with the mutation table and the 26 tests named. **Then stop until its audit.**
+1. Done: SV-0 delivered (`slice-patches/SV-0-delivery.md`), now pull request #855 on the integrator's branch.
+2. Done: SV-1a delivered (`slice-patches/SV-1a-delivery.md`) to the integrator lead (`session_01CM3eFmViZa1oFVoRnsQaUK`) and the audit lane (`session_01CM3eFkfFWpqKWDxQzifquH`). **Waiting for its audit.**
 3. Slices 1b, then 1c, each after the one before it is audited (design check, section 8).
 4. **Owed before slice 2b is briefed** (the audit's N1): how a new Grades screen replaces today's without drawing twice, with one mechanism and the same byte-identity and no-remount tests.
 
