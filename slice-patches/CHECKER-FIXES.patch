@@ -1,0 +1,744 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+new file mode 100644
+index 000000000..e991d7f94
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5497bc06ea8847ba","at":"+781","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"c261e9280b701699","at":"+786,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 9eef48a67..3d961dc89 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -2,7 +2,12 @@
+ {"key":"2f0adc7c11c1ddfb","at":"+150","box":"b","what":"CF5 (classroom faults): the flat font-group loop (4 passes of a no-brace regex) is replaced by the brace-balancing walk, at most 64 groups. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
+ {"key":"4ab45d6e7893f34c","at":"+112,30","box":"b","what":"CF5 (classroom faults): FONT_GROUP replaced by FONT_COMMAND and withoutFontGroups, which unwraps a \\\\mathit/\\\\mathsf/\\\\mathcal group to its own matching brace (skipping \\\\{ \\\\}), keeps an unclosed group as typed, and leaves \\\\mathrm and \\\\text alone. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
+ {"key":"52c12bd9e65a871e","at":"+243","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `-export const normalizeStructuralMathLive = (value) => expandLatexShorthand(withoutEditorBookkeeping(asEditorSpelling(value)), { keepNegativ`"},
++{"key":"54dfbcf06b050d5c","at":"+2426,7","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
++{"key":"5940e98110eb53bc","at":"+25","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
++{"key":"67ca1c7cbf9d41fb","at":"+2333,20","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
+ {"key":"a0cc0432b97c09e5","at":"+69,55","box":"b","what":"CF4 (classroom faults; owner 2026-12-18, accepted): the narrow look-alike fold (U+1D400-1D7FF and ℎ to plain letters and digits, U+FF01-FF5E to ASCII, ÷ and \\div to /, ′ ‘ ’ to ', “ ” to \", \\mathit/\\mathsf/\\mathcal unwrapped), only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped: the build drops it, first-load bytes unchanged, every grader reads what it read before); lookAlikeFold.test.mjs (the 21 rows and audit three's pairs in every grader, off and on; the sweep of every authored key and choice); here: `+export const FOLD_LOOK_ALIKE_CHARACTERS = false;`"},
++{"key":"bd4ee201cda615ad","at":"+2361,3","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
++{"key":"c21af17ddf85e7a2","at":"+28","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
+ {"key":"db7f34eaceb72d49","at":"+143","box":"b","what":"CF5 (classroom faults): foldLookAlikeCharacters now ends with withoutFontGroups(text). Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."},
+ {"key":"e2ea7dba3e43a13b","at":"+86,7","box":"b","what":"CF5 (classroom faults): the header comment says how nested and unclosed groups are read and that the fold runs after asEditorSpelling, either order grading alike. Only with FOLD_LOOK_ALIKE_CHARACTERS on (off as shipped; the build drops it). Tests: tests/platform/lookAlikeFold.test.mjs; sweep with the switch on, 0 verdict flips in either order."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+new file mode 100644
+index 000000000..8a87c2457
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3b11c6ffdeec0170","at":"+343,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"42e724974a477d7f","at":"+335","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"4a9c76c7e72f363e","at":"+26","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"deed9a470831f5af","at":"+340","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json b/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
+new file mode 100644
+index 000000000..eb596c717
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"71a4909a22b43160","at":"+2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"c8fc98ae00146160","at":"+6,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+new file mode 100644
+index 000000000..638c86d4b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"0c3efc8e467cf2d8","at":"+208,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"0c3efc8e467cf2d8#2","at":"+251,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"2931aba7c12d5ca5","at":"+258","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"2bc04c93ea645ce3","at":"+214,5","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"3a2f680764c8cf15","at":"+255","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"8db2bb230542fc4b","at":"+184,2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
++{"key":"9fe1bf44ee3c0e0e","at":"+44","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json
+new file mode 100644
+index 000000000..980eaf1fa
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"37131f7332ec5505","at":"+114,3","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
++{"key":"4c9b56968d397336","at":"+88,5","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
++{"key":"99e3a84ff29d3eb2","at":"+129,17","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
++{"key":"e556ed4423578e7b","at":"+12,2","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line when two grid points lie on it (the lesson grader's targetReachableOnGrid rule); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+new file mode 100644
+index 000000000..3c5005e11
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"13b6ff0f2b805b9b","at":"+1136","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."},
++{"key":"8cb3cc545eeeb25e","at":"+324,3","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."},
++{"key":"f0133cdb9362cd68","at":"+1127,6","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+new file mode 100644
+index 000000000..ca48ea76a
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f626fa6a61e8c57f","at":"+164,27","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."}
++]
+diff --git a/docs/plans/switch-ledger/notes/answer-checker-survey.md b/docs/plans/switch-ledger/notes/answer-checker-survey.md
+new file mode 100644
+index 000000000..87f9c622d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-checker-survey.md
+@@ -0,0 +1,22 @@
++# Answer-checker survey: the boxes of CHECKER-FIXES
++
++Every hunk this lane adds under `functions/` is box **(d), a fix**. These are the owner's decisions Q30a, Q30b and Q30e, accepted on 2026-12-19 from `docs/plans/2026-12-19-answer-checker-survey.md` (branch `claude/lane-answer-checker-survey`).
++
++None of them has a switch. Each only makes a right answer right or a wrong answer wrong.
++
++## The fixes
++
++| Decision | Files | What it does | Test, red on main | Effect in the survey |
++| --- | --- | --- | --- | --- |
++| Q30a | `typedEntryGuard.mjs`, `answerEquivalence.mjs`, `mathPath.js`, `answerUtils.mjs`, `ordinaryResponseGrading.mjs`, `numericSetCredit.mjs` | Ignores one trailing full stop after a typed answer. | `trailingFullStop.test.mjs` | 5,198 answers in exactly the 835 B2 questions, refused → accepted. |
++| Q30b | `answerEquivalence.mjs` | Accepts an absolute-value inequality with its sides swapped. | `absoluteValueInequalitySidesSwapped.test.mjs` | 15 answers in the 3 A2.6F questions. |
++| Q30e, lines | `pathGraphingGrading.mjs` | Requires a graphed line's points to be on the key line when the grid allows it. | `pathGraphingPointsOnLine.test.mjs` | The 4 A.2G and A.3C questions: 0 wrong pairs accepted, 0 right pairs refused. |
++| Q30e, typed numbers | `pathToolContracts.mjs` | Compares typed Function Investigation answers at 1e-6. | `pathTypedAnalysisExact.test.mjs` | 300 answers in the 24 questions, accepted → refused. |
++
++Each change was mutation-checked: with the change broken, its test goes red.
++
++No other verdict among the survey's 22,853 answers changed.
++
++## Stored grades
++
++Stored grades are not re-graded. No migration or regrade path reads these changes; the proof is in the patch's row in `slice-patches/README.md` on the lane's branch.
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 15b3d4781..07061f849 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -778,11 +778,14 @@ async function buildIssuePlan(question) {
+   };
+ }
+ 
+-async function valuesEquivalent(actual, field) {
++async function valuesEquivalent(typedValue, field) {
+   // Alternatives supplement the primary key; they never replace it.
+   const candidates = [field.expected, ...(Array.isArray(field.accepted) ? field.accepted : [])]
+     .filter((value) => value !== undefined && value !== null);
+   const equivalence = await answerEquivalence();
++  // One trailing full stop is not part of the answer, for every comparison
++  // below (Q30a, functions/shared/typedEntryGuard.mjs withoutTrailingFullStop).
++  const actual = equivalence.withoutTrailingFullStop(typedValue, candidates);
+   // An entry that is not graded (functions/shared/typedEntryGuard.mjs): over
+   // the length an answer may be, refused before any comparison reads it
+   // (#558), or left with a sign or product sign dangling (#557). The field's
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index 8344e261f..ea7c9937d 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -22,10 +22,10 @@ import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
+ import { LINE_FORMS, LINE_FORM_ANY, pointSlopeParts, sameLine, wholeMultipleOfLine, writtenLineForm } from './linearEquationForm.mjs';
+ import { sameNonnegativeRadicalExpression as sameNonnegativeRadicalExpressionAsTyped } from './nonnegativeRadicalExpressionEquivalence.mjs';
+ import { sameRationalExpression as sameRationalExpressionAsTyped } from './rationalExpressionEquivalence.mjs';
+-import { refusesTypedEntry } from './typedEntryGuard.mjs';
++import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ 
+ // The entry rule, for the graders that load this module on demand (functions/lib/mathPath.js).
+-export { MAX_TYPED_ANSWER_LENGTH, hasDanglingOperator, isOverLongAnswer, refusesTypedEntry } from './typedEntryGuard.mjs';
++export { MAX_TYPED_ANSWER_LENGTH, hasDanglingOperator, isOverLongAnswer, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ 
+ const UNICODE_MINUS = /[−–—]/g;
+ 
+@@ -2330,6 +2330,26 @@ const sameEquationSideBySide = (left, right, tolerance) => (
+   || sameLinearEquation(left, right, tolerance)
+ );
+ 
++/*
++ * An inequality with an absolute value in it and exactly one relation, written
++ * the other way round with the relation reversed: `15\ge|5x+10|` ->
++ * `|5x+10|\le15`. Null for anything else (no absolute value, no inequality,
++ * a chain or two relations). Q30b.
++ */
++const INEQUALITY_RELATION = /<=|>=|≤|≥|<|>|\\(?:leq|geq|le|ge|lt|gt)(?![A-Za-z])/g;
++const REVERSED_RELATION = { '<=': '>=', '>=': '<=', '≤': '≥', '≥': '≤', '<': '>', '>': '<', '\\le': '\\ge', '\\ge': '\\le', '\\leq': '\\geq', '\\geq': '\\leq', '\\lt': '\\gt', '\\gt': '\\lt' };
++const turnedAbsoluteValueInequality = (value) => {
++  const text = String(value ?? '');
++  if (!/\||\\[lr]?vert|abs\(/.test(text)) return null;
++  const relations = [...text.matchAll(INEQUALITY_RELATION)];
++  if (relations.length !== 1 || /=|≠|\\neq?(?![A-Za-z])/.test(text.replace(/<=|>=/g, ''))) return null;
++  const [match] = relations;
++  const leftSide = text.slice(0, match.index).trim();
++  const rightSide = text.slice(match.index + match[0].length).trim();
++  if (!leftSide || !rightSide) return null;
++  return `${rightSide} ${REVERSED_RELATION[match[0]]} ${leftSide}`;
++};
++
+ /*
+  * `sidesAsKeyed` (GR17): an equation's sides must stand as the key's do. Off
+  * by default: everywhere else `2x + 1 = y` is right for `y = 2x + 1` (Job P).
+@@ -2338,7 +2358,9 @@ const sameEquationSideBySide = (left, right, tolerance) => (
+  * equation, a point-slope answer or standard-form multiple written the other
+  * way round, and the any-form reading (GR03) are not taken.
+  */
+-export const sameValue = (studentValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false } = {}) => {
++export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
++  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
++  const studentValue = withoutTrailingFullStop(typedValue, [right]);
+   // A typed field's answer, read as the editor writes it (fieldValueOptions
+   // `typed`): `(x-2)²` is `(x-2)^{2}`, `4·y` is `4\cdot y`.
+   // An entry that is not graded (typedEntryGuard.mjs): longer than an answer
+@@ -2401,6 +2423,13 @@ export const sameValue = (studentValue, right, tolerance = 1e-6, { thousandsSepa
+   if (sameCompoundInequality(left, right, tolerance)) return true;
+   // A field that keeps the key's sides (GR17) stops here.
+   if (sidesAsKeyed) return false;
++  // Q30b: an absolute-value inequality with its sides swapped and its
++  // direction reversed, `15 \ge |5x+10|` for `|5x+10| \le 15`, is the same
++  // statement. It is read again the right way round, by every comparison
++  // above, so it is right exactly where the unswapped one is; a wrong
++  // direction, or strict for non-strict, stays wrong.
++  const turned = !swappedAbsoluteInequality ? turnedAbsoluteValueInequality(left) : null;
++  if (turned && sameValue(turned, right, tolerance, { thousandsSeparators, exactNumber, arithmetic, anyLineForm, sidesAsKeyed, typed: false, orderedPair, swappedAbsoluteInequality: true })) return true;
+   // The same equation with its sides swapped, `5 = x` for `x = 5` and
+   // `2x + 1 = y` for `y = 2x + 1` (Job P). Each side is still compared with
+   // the comparisons above, so the form a question asks for is kept.
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index 2f41bb14a..b9efdc0d2 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -23,7 +23,7 @@ import {
+ import { sameEquivalentExpression } from './equivalentExpression.mjs';
+ import { exactConstantValue } from './exactConstantValue.mjs';
+ import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
+-import { refusesTypedEntry } from './typedEntryGuard.mjs';
++import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { answerWithoutFieldUnit } from './fieldUnits.mjs';
+ 
+ export const normalizeMathAnswer = normalizeAnswer;
+@@ -332,14 +332,17 @@ const pickedChoiceVerdict = (studentAnswer, field, acceptedAnswers, options) =>
+   return keyed.size ? keyed.has(picked) : null;
+ };
+ 
+-export const matchesFieldAnswer = (studentAnswer, field = {}) => {
++export const matchesFieldAnswer = (typedAnswer, field = {}) => {
+   const acceptedAnswers = answerCandidatesForField(field);
+   const authored = authoredTolerance(field);
+   const tolerance = (usual) => (authored === null ? usual : Math.max(usual, authored));
+ 
+-  const choice = pickedChoiceVerdict(studentAnswer, field, acceptedAnswers, fieldValueOptions(field));
++  const choice = pickedChoiceVerdict(typedAnswer, field, acceptedAnswers, fieldValueOptions(field));
+   if (choice !== null) return choice;
+ 
++  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
++  const studentAnswer = withoutTrailingFullStop(typedAnswer, acceptedAnswers);
++
+   // An entry that is not graded: over the length an answer may be, or left
+   // unfinished (typedEntryGuard.mjs; #557, #558). Before any reading below,
+   // so no mode of this field can mark it right or spend time on it.
+diff --git a/functions/shared/numericSetCredit.mjs b/functions/shared/numericSetCredit.mjs
+index 9fc95878c..f9f65f45b 100644
+--- a/functions/shared/numericSetCredit.mjs
++++ b/functions/shared/numericSetCredit.mjs
+@@ -1,9 +1,11 @@
+ import { parseFiniteSetNotation, sameValue } from './answerEquivalence.mjs';
+-import { refusesTypedEntry } from './typedEntryGuard.mjs';
++import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ 
+ // Opt-in partial credit: unique correct elements / max(expected, submitted).
+ // Extra guesses reduce credit; duplicate roster entries do not change a set.
+-export const numericSetCredit = (actual, expected, tolerance = 1e-6) => {
++export const numericSetCredit = (typed, expected, tolerance = 1e-6) => {
++  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
++  const actual = withoutTrailingFullStop(typed, [expected]);
+   // An entry that is not graded earns no part of the credit either, and is
+   // not read: the pairing below is quadratic in what was typed (a 2,692-
+   // character entry took 15 s), and `{1, 2, 3}` with 240 spaces after it was
+diff --git a/functions/shared/ordinaryResponseGrading.mjs b/functions/shared/ordinaryResponseGrading.mjs
+index c0f62ad16..be021baeb 100644
+--- a/functions/shared/ordinaryResponseGrading.mjs
++++ b/functions/shared/ordinaryResponseGrading.mjs
+@@ -41,7 +41,7 @@ import {
+ import { numericSetCredit } from './numericSetCredit.mjs';
+ import { withLineFormPolicy } from './lineFormPolicy.mjs';
+ import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
+-import { TYPED_ANSWER_WIRE_LENGTH, refusesTypedEntry } from './typedEntryGuard.mjs';
++import { TYPED_ANSWER_WIRE_LENGTH, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ import { stepFieldsFromAnswers } from './showTheStepFields.mjs';
+ 
+ const text = (value) => String(value ?? '');
+@@ -181,7 +181,8 @@ const matchesAuthoredFractionAnswer = (question, answer) => {
+ };
+ 
+ export const gradeFractionResponse = (question = {}, rawAnswer) => {
+-  const answer = text(rawAnswer);
++  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
++  const answer = text(withoutTrailingFullStop(text(rawAnswer), fractionAnswerCandidates(question).map(text)));
+   const shape = fractionQuestionShape(question);
+   // A drill, and an authored sum, keep the rule drills have always had: any
+   // answer worth the sum. An authored sum may arrive before generation has
+@@ -204,15 +205,17 @@ export const gradeFractionResponse = (question = {}, rawAnswer) => {
+ export const gradeOrderedPairResponse = (question = {}, rawAnswer) => {
+   const authoredPair = question.answer || question.solution;
+   const expectedPair = orderedPairKey(authoredPair) || authoredPair;
+-  const parsed = parseOrderedPair(rawAnswer);
++  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
++  const pair = withoutTrailingFullStop(text(rawAnswer));
++  const parsed = parseOrderedPair(pair);
+   // A pair with a root in a coordinate is not two plain numbers, but it is a
+   // complete answer to a key that has one.
+   const exactKey = Array.isArray(expectedPair) && expectedPair.some((coordinate) => typeof coordinate === 'string');
+-  const isComplete = Boolean(parsed) || (exactKey && looksLikeOrderedPair(rawAnswer));
+-  const refused = refusesTypedEntry(rawAnswer);
+-  const xCorrect = isComplete && !refused && sameOrderedPairCoordinate(rawAnswer, expectedPair, 0);
+-  const yCorrect = isComplete && !refused && sameOrderedPairCoordinate(rawAnswer, expectedPair, 1);
+-  const isCorrect = !refused && compareOrderedPair(rawAnswer, expectedPair);
++  const isComplete = Boolean(parsed) || (exactKey && looksLikeOrderedPair(pair));
++  const refused = refusesTypedEntry(pair);
++  const xCorrect = isComplete && !refused && sameOrderedPairCoordinate(pair, expectedPair, 0);
++  const yCorrect = isComplete && !refused && sameOrderedPairCoordinate(pair, expectedPair, 1);
++  const isCorrect = !refused && compareOrderedPair(pair, expectedPair);
+   return {
+     isComplete,
+     isCorrect,
+@@ -245,12 +248,14 @@ export const systemSolutionKey = (question = {}) => {
+ 
+ export const gradeSystemResponse = (question = {}, rawAnswer) => {
+   const solution = systemSolutionKey(question);
+-  const parsed = parseOrderedPair(rawAnswer);
++  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
++  const pair = withoutTrailingFullStop(text(rawAnswer));
++  const parsed = parseOrderedPair(pair);
+   const isComplete = Boolean(parsed);
+-  const refused = refusesTypedEntry(rawAnswer);
++  const refused = refusesTypedEntry(pair);
+   const xCorrect = Boolean(parsed) && !refused && Math.abs(parsed[0] - Number(solution?.[0])) <= 1e-9;
+   const yCorrect = Boolean(parsed) && !refused && Math.abs(parsed[1] - Number(solution?.[1])) <= 1e-9;
+-  const isCorrect = !refused && compareOrderedPair(rawAnswer, solution);
++  const isCorrect = !refused && compareOrderedPair(pair, solution);
+   return {
+     isComplete,
+     isCorrect,
+diff --git a/functions/shared/pathGraphingGrading.mjs b/functions/shared/pathGraphingGrading.mjs
+index 3f82c457c..1f0595f1f 100644
+--- a/functions/shared/pathGraphingGrading.mjs
++++ b/functions/shared/pathGraphingGrading.mjs
+@@ -9,6 +9,8 @@
+ // importing browser code into Cloud Functions. Parity tests lock the two copies
+ // together.
+ 
++import { graphing2SnapStep, targetReachableOnGrid } from './toolMath/graphing2/graphingMath.mjs';
++
+ const finite = (value) => Number.isFinite(Number(value));
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const nearlyEqual = (left, right, tolerance = 1e-9) => (
+@@ -83,6 +85,11 @@ export const buildGraphingPrivateDefinition = (question = {}) => ({
+   mode: String(question.mode || 'slopeIntercept'),
+   target: pathTargetLineFromQuestion(question),
+   tolerance: finite(question.tolerance) ? Math.abs(Number(question.tolerance)) : 0.12,
++  // The grid the student's points snap to and the window they are placed in
++  // (both public), so the grader knows whether the line can be drawn through
++  // two points exactly on it (Q30e, gradeGraphingResponse).
++  ...(finite(question.snapStep) && Number(question.snapStep) > 0 ? { snapStep: Number(question.snapStep) } : {}),
++  ...(question.graphBounds && typeof question.graphBounds === 'object' ? { graphBounds: question.graphBounds } : {}),
+ });
+ 
+ export const graphingDefinitionIsGradable = (definition = {}) => (
+@@ -104,6 +111,9 @@ export const validateGraphingResponse = (raw = {}) => {
+   return { valid: true, reason: null };
+ };
+ 
++// A snapped point on the key line, read back from floating point (Q30e).
++const ON_LINE = 1e-6;
++
+ export const gradeGraphingResponse = (definition = {}, raw = {}) => {
+   if (!graphingDefinitionIsGradable(definition)) {
+     return { isCorrect: false, score: 0, parts: [], rejected: true, reason: 'ungradable_graphing_definition' };
+@@ -116,7 +126,23 @@ export const gradeGraphingResponse = (definition = {}, raw = {}) => {
+   const points = raw.points.slice(0, 2);
+   const studentLine = pathLineFromPoints(points[0], points[1]);
+   const pointChecks = points.map((point) => pathPointOnLine(definition.target, point, definition.tolerance));
+-  const lineCorrect = pathLinesEquivalent(studentLine, definition.target, definition.tolerance);
++  // Q30e (the owner, 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md
++  // B8). The line comparison alone allows 0.12 on the slope and 0.24 on the
++  // intercept, so (-2,-4) and (7,-5) passed for y = -4: slope -1/9 and
++  // intercept -4.22, both inside. The student's points snap to the grid, and
++  // when the key line passes through two grid points in the window
++  // (targetReachableOnGrid, the rule the lesson grader already keeps,
++  // constructionPolicy.mjs), every right construction has both points ON the
++  // line, exactly: a snapped point on the line is on it to the last digit. So
++  // both must be on it (to ON_LINE, which only absorbs floating point). Not
++  // the point tolerance: on a fractional slope a grid point can be 0.1 from
++  // the line without being on it ((-4, 2.5) for 3x+5y=0). A line no two grid
++  // points lie on keeps the line comparison alone, or it would have no right
++  // answer.
++  const snapStep = graphing2SnapStep({ snapStep: definition.snapStep }, definition.target);
++  const requirePointsOnLine = targetReachableOnGrid(definition.target, snapStep, definition.tolerance, definition.graphBounds);
++  const lineCorrect = pathLinesEquivalent(studentLine, definition.target, definition.tolerance)
++    && (!requirePointsOnLine || points.every((point) => pathPointOnLine(definition.target, point, ON_LINE)));
+   const parts = [
+     { id: 'point-1', isCorrect: pointChecks[0] },
+     { id: 'point-2', isCorrect: pointChecks[1] },
+diff --git a/functions/shared/pathToolContracts.mjs b/functions/shared/pathToolContracts.mjs
+index a5ecda25c..5294a8de3 100644
+--- a/functions/shared/pathToolContracts.mjs
++++ b/functions/shared/pathToolContracts.mjs
+@@ -321,6 +321,9 @@ const listedIntervalsAsUnion = (value) => {
+   return joined === text ? value : joined;
+ };
+ 
++/** What a typed analysis answer is compared at: the typed boxes' own 1e-6 (Q30e). */
++export const TYPED_ANALYSIS_TOLERANCE = 1e-6;
++
+ export const pathAnalysisTextMatches = (
+   studentText,
+   candidates = [],
+@@ -1121,10 +1124,16 @@ const CONTRACTS = {
+         const candidates = part.accepted.length ? part.accepted : part.expected;
+         parts.push({
+           id: part.id,
++          // A TYPED answer (a slope, an axis, an intercept, a domain) is
++          // compared as every typed box is, not at the plotting tolerance:
++          // 0.28 is how near a dragged point must land, and it let 4.25 pass
++          // for a slope of 4 on 24 Path questions (Q30e; the owner,
++          // 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md B8).
++          // Plotted points and point selections keep definition.tolerance.
+           isCorrect: pathAnalysisTextMatches(given, candidates, {
+             kind: part.kind,
+             notation: part.notation,
+-            tolerance: definition.tolerance,
++            tolerance: TYPED_ANALYSIS_TOLERANCE,
+           }),
+         });
+       });
+diff --git a/functions/shared/typedEntryGuard.mjs b/functions/shared/typedEntryGuard.mjs
+index 0384b71bc..3b1fd7270 100644
+--- a/functions/shared/typedEntryGuard.mjs
++++ b/functions/shared/typedEntryGuard.mjs
+@@ -161,6 +161,33 @@ export const typedEntryNotice = (value, { words = false, keys = [], tries = true
+   return `${sentence}${tries ? ' It is not submitted, and no try is used.' : ''}`;
+ };
+ 
++/*
++ * ONE TRAILING FULL STOP (Q30a; the owner, 2026-12-19,
++ * docs/plans/2026-12-19-answer-checker-survey.md B2). A student who ends a
++ * right answer as a sentence ends, `y=2x+3.`, wrote the right answer: the
++ * math editor sends the full stop as typed, and 835 typed boxes marked it
++ * wrong. Every typed-answer grader reads the entry through this first
++ * (mathPath valuesEquivalent, answerEquivalence sameValue, answerUtils
++ * matchesFieldAnswer, the ordinary graders and numericSetCredit), so the
++ * screen and the server read the same text.
++ *
++ * Exactly one `.` at the end, after any trailing spaces, is dropped, and only
++ * when the character before it is not another `.`: `3.` is 3, `0.` is 0;
++ * `3..`, `3.x`, `.5` and `3.5` are left as they are, so a decimal point is
++ * never eaten. A key that itself ends with a full stop keeps the entry as
++ * typed, so an author's `etc.` still matches. No other trailing character is
++ * forgiven.
++ */
++export const withoutTrailingFullStop = (value, keys = []) => {
++  if (typeof value !== 'string') return value;
++  const trimmed = value.replace(/\s+$/, '');
++  if (!trimmed.endsWith('.')) return value;
++  const body = trimmed.slice(0, -1);
++  if (!body.trim() || body.endsWith('.')) return value;
++  if ((Array.isArray(keys) ? keys : [keys]).some((key) => typeof key === 'string' && key.trim().endsWith('.'))) return value;
++  return body;
++};
++
+ /**
+  * Is this entry refused whatever the key is? An entry over the limit always.
+  * An unfinished one unless the key itself is written that way (an authored
+diff --git a/tests/platform/absoluteValueInequalitySidesSwapped.test.mjs b/tests/platform/absoluteValueInequalitySidesSwapped.test.mjs
+new file mode 100644
+index 000000000..5b51498be
+--- /dev/null
++++ b/tests/platform/absoluteValueInequalitySidesSwapped.test.mjs
+@@ -0,0 +1,49 @@
++// AN ABSOLUTE-VALUE INEQUALITY WITH ITS SIDES SWAPPED IS THE SAME INEQUALITY
++// (Q30b; the owner, 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md,
++// B9). `15 \ge |5x+10|` is `|5x+10| \le 15`. A linear inequality with its
++// sides swapped was always right; with an absolute value it was refused on
++// three Algebra II questions (A2.6F). Now it is right wherever the unswapped
++// one is, in every spelling the math editor sends, and a wrong direction or
++// strict for non-strict is still wrong.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { sameValue } from '../../functions/shared/answerEquivalence.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++
++const RIGHT = ['15\\ge|5x+10|', '15\\ge\\left|5x+10\\right|', '15\\ge\\left\\vert5x+10\\right\\vert', '15 \\geq \\lvert 5x+10\\rvert', '15>=|5x+10|', '15≥|5x+10|'];
++const WRONG = ['15>|5x+10|', '15\\le|5x+10|', '15\\ge|5x+11|', '16\\ge|5x+10|'];
++
++test('the comparison takes the swapped absolute-value inequality in every spelling, and nothing else', () => {
++  for (const value of RIGHT) assert.equal(sameValue(value, 'abs(5x+ 10)<=15'), true, value);
++  for (const value of WRONG) assert.equal(sameValue(value, 'abs(5x+ 10)<=15'), false, value);
++  // A strict key: the swapped strict inequality is right, the non-strict one is not.
++  assert.equal(sameValue('4<|4x-4|', 'abs(4x- 4)>4'), true);
++  assert.equal(sameValue('4\\le|4x-4|', 'abs(4x- 4)>4'), false);
++  assert.equal(sameValue('4>|4x-4|', 'abs(4x- 4)>4'), false);
++});
++
++test('the three Path questions\' shape: a Path inequality box marks it right', async () => {
++  const plan = await mathPath.buildIssuePlan({ id: 'q', prompt: 'Solve $-2|5x+ 10|+ 3\\ge -27$. Isolate the absolute value.', questionType: 'response', responseFields: [{ id: 'f', label: 'Isolated absolute-value inequality', inputProfile: 'inequality', expected: 'abs(5x+ 10)<=15' }] });
++  const grade = async (value) => (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: value } })).isCorrect;
++  for (const value of RIGHT) assert.equal(await grade(value), true, value);
++  for (const value of WRONG) assert.equal(await grade(value), false, value);
++});
++
++test('a lesson box: the screen and the server agree', () => {
++  const question = deliveredQuestionForGrading({ type: 'multiAnswer', prompt: 'Isolate the absolute value.', answerFields: [{ id: 'iso', label: 'Inequality', answer: '|x-3|<5', inputProfile: 'inequality' }] });
++  for (const [value, right] of [['5>|x-3|', true], ['5>\\left|x-3\\right|', true], ['5\\ge|x-3|', false], ['5<|x-3|', false]]) {
++    const screen = gradeMultiAnswerResponse(question, { iso: value });
++    const response = JSON.parse(JSON.stringify(normalizeOrdinaryResponse({ question, answerState: { parts: screen.parts } })));
++    const server = gradeServerResponse({ question, response });
++    assert.equal(screen.parts.find((part) => part.id === 'iso').isCorrect, right, `screen ${value}`);
++    assert.equal(server.parts.find((part) => part.id === 'iso').isCorrect, right, `server ${value}`);
++  }
++});
+diff --git a/tests/platform/pathGraphingPointsOnLine.test.mjs b/tests/platform/pathGraphingPointsOnLine.test.mjs
+new file mode 100644
+index 000000000..d9fcf95ae
+--- /dev/null
++++ b/tests/platform/pathGraphingPointsOnLine.test.mjs
+@@ -0,0 +1,54 @@
++// A GRAPHED LINE IS RIGHT ONLY THROUGH POINTS ON IT (Q30e, lines; the owner,
++// 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md, B8).
++//
++// The Path Graphing grader compared the student's line with the key line at
++// 0.12 on the slope and 0.24 on the intercept, and nothing else. So
++// (-2,-4) and (7,-5) passed for y = -4 (slope -1/9, intercept -4.22), and on
++// four Algebra I questions (A.2G, A.3C) placeable pairs off the line were
++// marked right. The student's points snap to the grid: when the key line
++// passes through two grid points in the window, every right construction has
++// both points exactly on it, so both must be on it (to floating point). A line
++// no two grid points lie on keeps the line comparison alone.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++
++const grader = async (question) => {
++  const plan = await mathPath.buildIssuePlan({ id: 'g', type: 'graphing2', prompt: 'Graph it.', ...question });
++  assert.equal(plan.issuable, true);
++  return async (points) => (await mathPath.gradePathToolResponse(plan.privateGrading, { raw: { points } })).isCorrect;
++};
++
++test('a horizontal line: a pair off it is wrong, every pair on it is right', async () => {
++  const grade = await grader({ mode: 'verticalHorizontal', orientation: 'horizontal', value: -4, graphBounds: { xMin: -8, xMax: 8, yMin: -7, yMax: 7 } });
++  assert.equal(await grade([[-2, -4], [7, -5]]), false);
++  assert.equal(await grade([[-8, -4], [8, -3]]), false);
++  for (let x = -8; x <= 8; x += 1) if (x !== 0) assert.equal(await grade([[0, -4], [x, -4]]), true, `(0,-4) and (${x},-4)`);
++});
++
++test('a slope-intercept line: a pair near it but off it is wrong', async () => {
++  const grade = await grader({ mode: 'slopeIntercept', line: { m: 1, b: 3 } });
++  assert.equal(await grade([[-2, 1], [7, 9]]), false);
++  assert.equal(await grade([[-2, 1], [4, 7]]), true);
++});
++
++test('a fractional slope: a grid point 0.1 from the line is not on it; a point on it read from a rounded slope is', async () => {
++  const fractional = await grader({ mode: 'standardForm', standard: { A: 3, B: 5, C: 0 }, graphBounds: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 } });
++  assert.equal(await fractional([[-7.5, 4.5], [-4, 2.5]]), false);
++  assert.equal(await fractional([[-5, 3], [5, -3]]), true);
++  // 5x + 3y = -3 is stored with the slope rounded, -1.66666667; (-4.5, 6.5) is on it.
++  const rounded = await grader({ mode: 'standardForm', standard: { A: 5, B: 3, C: -3 }, graphBounds: { xMin: -8, xMax: 8, yMin: -8, yMax: 8 } });
++  assert.equal(await rounded([[0, -1], [-4.5, 6.5]]), true);
++});
++
++test('a line no two grid points lie on keeps the line comparison alone, so it still has a right answer', async () => {
++  // y = 2.2 on a whole-number grid: no placeable point is on it, and the
++  // nearest grid line, y = 2, is the answer the tolerance has always taken.
++  const grade = await grader({ mode: 'verticalHorizontal', orientation: 'horizontal', value: 2.2, snapStep: 1 });
++  assert.equal(await grade([[0, 2], [3, 2]]), true);
++  assert.equal(await grade([[0, 3], [3, 3]]), false);
++});
+diff --git a/tests/platform/pathTypedAnalysisExact.test.mjs b/tests/platform/pathTypedAnalysisExact.test.mjs
+new file mode 100644
+index 000000000..2ca7bc6cd
+--- /dev/null
++++ b/tests/platform/pathTypedAnalysisExact.test.mjs
+@@ -0,0 +1,45 @@
++// A TYPED NUMBER INSIDE A GRAPH QUESTION IS COMPARED AS A TYPED NUMBER (Q30e,
++// typed numbers; the owner, 2026-12-19;
++// docs/plans/2026-12-19-answer-checker-survey.md B8).
++//
++// A Function Investigation question compared the slope, axis, intercept or
++// domain a student TYPES with the plotting tolerance, 0.28 by default, so
++// 4.25 was right for a slope of 4 on 24 Path questions. A typed analysis
++// answer is now compared at the typed boxes' own 1e-6: equivalent spellings
++// (4, 4.0, 8/2) are right and 0.25 off is wrong. Plotted points keep 0.28.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++
++const question = {
++  id: 'f', type: 'functionInvestigation', prompt: 'Graph $y=4x+5$ using the points at $x=0$ and $x=3$, then give the slope.',
++  functionSpec: { type: 'linear', m: 4, b: 5 },
++  pointTasks: [{ id: 'p0', label: 'Plot x = 0', x: 0, expected: [0, 5] }, { id: 'p3', label: 'Plot x = 3', x: 3, expected: [3, 17] }],
++  analysisRequests: [
++    { id: 'slope', label: 'Slope', kind: 'value', responseMode: 'text', expected: [4] },
++    { id: 'axis', label: 'Axis', kind: 'value', responseMode: 'text', expected: [-2.5] },
++  ],
++};
++const placements = { p0: [0, 5], p3: [3, 17] };
++
++const part = async (answers, place = placements) => {
++  const plan = await mathPath.buildIssuePlan(question);
++  const result = await mathPath.gradePathToolResponse(plan.privateGrading, { raw: { placements: place, answers } });
++  return Object.fromEntries(result.parts.map((entry) => [entry.id, entry.isCorrect]));
++};
++
++test('a typed slope 0.25 off is wrong; the slope in any equivalent spelling is right', async () => {
++  for (const value of ['4', '4.0', '8/2', '\\frac{8}{2}']) assert.equal((await part({ slope: value, axis: '-2.5' })).slope, true, value);
++  for (const value of ['4.25', '3.75', '4.1']) assert.equal((await part({ slope: value, axis: '-2.5' })).slope, false, value);
++  assert.equal((await part({ slope: '4', axis: '-5/2' })).axis, true);
++  assert.equal((await part({ slope: '4', axis: '-2.25' })).axis, false);
++});
++
++test('a plotted point keeps the plotting tolerance', async () => {
++  const parts = await part({ slope: '4', axis: '-2.5' }, { p0: [0, 5.25], p3: [3, 17] });
++  assert.equal(parts.p0, true);
++});
+diff --git a/tests/platform/trailingFullStop.test.mjs b/tests/platform/trailingFullStop.test.mjs
+new file mode 100644
+index 000000000..5ec3359f4
+--- /dev/null
++++ b/tests/platform/trailingFullStop.test.mjs
+@@ -0,0 +1,113 @@
++// ONE TRAILING FULL STOP IS NOT PART OF THE ANSWER (Q30a; the owner,
++// 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md, B2).
++//
++// `y=2x+3.` is the right answer `y=2x+3` ended as a sentence ends. The math
++// editor sends the full stop as typed, and every typed-answer grader marked
++// it wrong (835 typed boxes in the banks and lessons). Now each grader reads
++// the entry through typedEntryGuard.mjs withoutTrailingFullStop first, so:
++//   - exactly one `.` at the end (after any trailing spaces) is dropped;
++//   - a decimal point is never eaten: `3.5`, `.5`, `3..` and `3.x` are read
++//     as typed, and `3.` / `0.` are the numbers 3 / 0;
++//   - no other trailing character is forgiven;
++//   - the screen (gradeMultiAnswerResponse) and the server
++//     (gradeServerResponse, mathPath) give the same verdict.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import * as guard from '../../functions/shared/typedEntryGuard.mjs';
++import { sameValue } from '../../functions/shared/answerEquivalence.mjs';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++import {
++  gradeFractionResponse, gradeLiteralResponse, gradeMultiAnswerResponse, gradeOrderedPairResponse, gradeSystemResponse, gradeTableResponse, normalizeOrdinaryResponse,
++} from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { numericSetCredit } from '../../functions/shared/numericSetCredit.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++
++test('the guard drops exactly one trailing full stop, and never a decimal point', () => {
++  const drop = guard.withoutTrailingFullStop;
++  assert.equal(typeof drop, 'function');
++  assert.equal(drop('y=2x+3.'), 'y=2x+3');
++  assert.equal(drop('y=2x+3.  '), 'y=2x+3');
++  assert.equal(drop('3.'), '3');
++  assert.equal(drop('0.'), '0');
++  for (const kept of ['3.5', '.5', '3..', '3.x', '.', 'y=2x+3', 'y=2x+3!', 'y=2x+3,', 'y=2x+3;', '']) {
++    assert.equal(drop(kept), kept, kept);
++  }
++  // A key that itself ends with a full stop keeps the entry as typed.
++  assert.equal(drop('etc.', ['etc.']), 'etc.');
++  assert.equal(drop(7), 7);
++});
++
++test('a Path equation, inequality and expression box takes the answer with one full stop', async () => {
++  const grade = async (expected, value, inputProfile = 'equation') => {
++    const plan = await mathPath.buildIssuePlan({ id: 'q', prompt: 'Write it.', questionType: 'response', responseFields: [{ id: 'f', label: 'Answer', inputProfile, expected }] });
++    return (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: value } })).isCorrect;
++  };
++  assert.equal(await grade('3x+5=20', '3x+5=20.'), true);
++  assert.equal(await grade('y=2x+3', 'y=2x+3 .'), true);
++  assert.equal(await grade('x<5', 'x<5.', 'inequality'), true);
++  assert.equal(await grade('(x+2)(x+3)', '(x+2)(x+3).', 'expression'), true);
++  assert.equal(await grade('3', '3.', 'number'), true);
++  assert.equal(await grade('0', '0.', 'number'), true);
++  // Not helped: two full stops, another trailing mark, a wrong answer.
++  assert.equal(await grade('3x+5=20', '3x+5=20..'), false);
++  assert.equal(await grade('3x+5=20', '3x+5=20!'), false);
++  assert.equal(await grade('3x+5=20', '3x+5=20,'), false);
++  assert.equal(await grade('3x+5=20', '3x+5=21.'), false);
++  // A decimal point is never eaten: 3.5 is not 3, .5 is a half.
++  assert.equal(await grade('3', '3.5', 'number'), false);
++  assert.equal(await grade('0.5', '.5', 'number'), true);
++  assert.equal(await grade('3', '3.x', 'expression'), false);
++});
++
++test('every Path comparison reads it, not only the general one: a model equation, an interval, a case-sensitive word, a factored form', async () => {
++  const grade = async (field, value) => {
++    const plan = await mathPath.buildIssuePlan({ id: 'q', prompt: 'Write it.', questionType: 'response', responseFields: [{ id: 'f', label: 'Answer', ...field }] });
++    return (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { f: value } })).isCorrect;
++  };
++  assert.equal(await grade({ inputProfile: 'equation', expected: '3x+5=20', equivalence: 'modelEquation' }, '3x+5=20.'), true);
++  assert.equal(await grade({ inputProfile: 'interval', expected: '(2,5]' }, '(2,5].'), true);
++  assert.equal(await grade({ inputProfile: 'text', expected: 'Increasing', caseSensitive: true }, 'Increasing.'), true);
++  assert.equal(await grade({ inputProfile: 'expression', expected: '(x+2)(x+3)', equivalence: 'factoredForm' }, '(x+3)(x+2).'), true);
++  assert.equal(await grade({ inputProfile: 'interval', expected: '(2,5]' }, '(2,5]..'), false);
++});
++
++test('the shared comparisons read one trailing full stop away', () => {
++  assert.equal(sameValue('y=2x+3.', 'y=2x+3'), true);
++  assert.equal(sameValue('y=2x+3..', 'y=2x+3'), false);
++  assert.equal(matchesFieldAnswer('x^8.', { id: 'f', answer: 'x^8', inputProfile: 'expression' }), true);
++  assert.equal(matchesFieldAnswer('x^8!', { id: 'f', answer: 'x^8', inputProfile: 'expression' }), false);
++  assert.equal(gradeLiteralResponse({ acceptedAnswers: ['2x+6'] }, '2x+6.').isCorrect, true);
++  assert.equal(gradeLiteralResponse({ acceptedAnswers: ['increasing'] }, 'increasing.').isCorrect, true);
++  assert.equal(gradeLiteralResponse({ acceptedAnswers: ['(2,5]'] }, '(2,5].').isCorrect, true);
++  assert.equal(matchesFieldAnswer('increasing.', { id: 'f', answer: 'increasing', type: 'text' }), true);
++  assert.equal(matchesFieldAnswer('(2,5].', { id: 'f', answer: '(2,5]', inputProfile: 'interval' }), true);
++  assert.equal(matchesFieldAnswer('x^2+5x+6.', { id: 'f', answer: 'x^2+5x+6', answerForm: 'simplifiedPolynomial' }), true);
++  assert.equal(gradeOrderedPairResponse({ answer: [2, 3] }, '(2,3).').isCorrect, true);
++  assert.equal(gradeSystemResponse({ solution: { x: 2, y: 3 } }, '(2,3).').isCorrect, true);
++  assert.equal(gradeSystemResponse({ solution: { x: 2, y: 3 } }, '(2,3)..').isCorrect, false);
++  assert.equal(gradeTableResponse({ table: { answers: { a: '2x' }, blanks: ['a'] } }, { a: '2x.' }).parts[0].isCorrect, true);
++  assert.equal(numericSetCredit('{1, 2}.', '{1, 2}'), 1);
++  assert.equal(gradeFractionResponse({ answer: '3/4', ansNum: 3, ansDen: 4 }, '3/4.').isCorrect, true);
++});
++
++test('a lesson box: the screen and the server agree, right with one full stop and wrong with two', () => {
++  const question = deliveredQuestionForGrading({
++    type: 'multiAnswer',
++    prompt: 'Write the equation.',
++    answerFields: [{ id: 'eq', label: 'Equation', answer: 'y=2x+3', inputProfile: 'equation' }],
++  });
++  for (const [value, right] of [['y=2x+3.', true], ['y=2x+3..', false], ['y = 2x + 3 .', true], ['y=2x+4.', false]]) {
++    const screen = gradeMultiAnswerResponse(question, { eq: value });
++    const response = JSON.parse(JSON.stringify(normalizeOrdinaryResponse({ question, answerState: { parts: screen.parts } })));
++    const server = gradeServerResponse({ question, response });
++    assert.equal(screen.parts.find((part) => part.id === 'eq').isCorrect, right, `screen ${value}`);
++    assert.equal(server.parts.find((part) => part.id === 'eq').isCorrect, right, `server ${value}`);
++  }
++});

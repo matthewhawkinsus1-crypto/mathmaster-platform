@@ -171,7 +171,9 @@ async function probeGraphing(item, stored, served, rows) {
   for (let x = Math.ceil(bounds.xMin / step) * step; x <= bounds.xMax + 1e-9; x += step) {
     for (let y = Math.ceil(bounds.yMin / step) * step; y <= bounds.yMax + 1e-9; y += step) grid.push([Number(x.toFixed(6)), Number(y.toFixed(6))]);
   }
-  const onLine = (p) => (target.kind === 'vertical' ? Math.abs(p[0] - target.x) < 1e-9 : Math.abs(p[1] - (target.m * p[0] + target.b)) < 1e-9);
+  // The key's slope is stored rounded to 8 places (-1.66666667 for -5/3), so
+  // a point on the line reads up to about 1e-7 off it.
+  const onLine = (p) => (target.kind === 'vertical' ? Math.abs(p[0] - target.x) < 1e-6 : Math.abs(p[1] - (target.m * p[0] + target.b)) < 1e-6);
   const keyPoints = grid.filter(onLine);
   let wrongAccepted = 0; let rightRefused = 0; let pairs = 0; let example = null; let refusedExample = null;
   for (const first of keyPoints) {
