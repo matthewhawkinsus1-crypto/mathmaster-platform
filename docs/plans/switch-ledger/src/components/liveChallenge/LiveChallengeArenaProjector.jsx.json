@@ -1,0 +1,4 @@
+[
+{"key":"44cba70b5cd6db3a","at":"+567","box":"d","what":"projector: the round's family label with \" · Algebra II\" when its course is not Algebra I (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
+{"key":"d4762a65e16ff8ef","at":"+37","box":"d","what":"projector: imports the course suffix (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
+]
