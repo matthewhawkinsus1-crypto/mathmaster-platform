@@ -7,6 +7,91 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 0 READY FOR AUDIT: SOLVER-SUPPORT-0-DISTRICT-SWITCH (2026-12-20 18:53 UTC)
+
+Rulings recorded (lanes lead, 17:10 UTC; integrator's lead page, 17:05 UTC section): **Q77 confirmed** (Q65 chooses this design; the other lane's slice 9 is not built). Slice 0: go-ahead to cut, with the integrator's conditions. Slice 3: go-ahead to build as a patch, not to open; it goes to the owner first; the plan is below, sent before any code. Order: 1 (audit), 2, 0, then the slice 3 plan, then 4.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-0-DISTRICT-SWITCH.patch`, 3 commits, sha256 `c91ec3f780886c534b1809419c6ff59fb8d4f7baa1b4774f179e43db947f4a1b` |
+| Base | `main` `e281c2f33` + GOALS-0 (`slice-patches/GOALS-0.patch` on `claude/lane-goal-setting-build`, sha256 `1e27409a…5e88`, applied with `git apply`; tree `ced929180c6c`, as named) |
+| Head | `d708b75efd83b8253dc773b8ff1cc32ce3473e85` |
+| Tree | `d3b579a9b0a0d2bc039f4bd336156fe4fb123140` (reproduced: GOALS-0 then this patch, on a fresh `e281c2f33`) |
+| On bare `main` | **does NOT apply**: every edit sits beside GOALS-0's `studentGoals` lines. A bare-`main` variant would only move the anchors; I can cut it if #858 is not to land first |
+| Product files | `functions/shared/districtFeatures.mjs` (+7: `solverSupport`, `requires: null`), `functions/shared/districtFeatureGate.mjs` (+4: `solverSupport: []`, no callable), `src/platform/district/districtLaterScreens.js` (+7: the later copy `solverSupport: false`, and the screens `student.solverSupport` and `teacher.solverSupport`). **Not changed:** `districtProfileData.mjs` (no profile stores it, so it reads off) and `districtProfile.js` (the first-load copy of the switches; the switch is later-only, as `newTeacherViewDistrict.test.mjs` now lists). Nothing else in those files moves |
+| Tests | `districtProfile` (pinned off), `districtLaterScreens` (both screens off), `districtRecord` (the newest four ids, and solverSupport off in the current record), **`districtReadiness` (new: a record stored before solverSupport reads it off, stays valid, and line 1 says "features not stored, read as off: solverSupport")**, and the four "every switch but the off ones" lists (`districtConnectors`, `districtWithoutTeamsWalkthrough`, `gradebookContract`, `newTeacherViewDistrict`) |
+| Readiness | solverSupport needs no line of its own: it stores nothing and has no deletion policy (studentGoals' line 14 is about its typed words' time-to-live). The readiness report already carries any feature a record does not store as `info` on line 1, and the new test pins it for solverSupport. If you want a line of its own, say what it should judge |
+| Switch table | `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` gains the `DISTRICT_FEATURES.solverSupport` row. `switchLedger.test.mjs` failed without it, and passes with it |
+| lint | exit 0. The two findings in touched test files already exist on `main` (an unused `info` parameter) |
+| ledger | `node scripts/switch-ledger.mjs --base <GOALS-0 commit b72742817d36>` exit 0: 4 hunks. (c) the switch entry, off for every district; (c) the empty gate list; (c) the later copy; (b) the two screen ids nothing asks yet. **Computed against `main` + GOALS-0**, which is what `main` will be once #858 merges: against bare `main` the ledger merges these lines with GOALS-0's into one hunk per file, and re-boxing them would rewrite GOALS-0's records. Notes: `notes/solver-support-slice0.md` |
+| test:platform | exit 0: **21,571 tests, 21,568 pass, 0 fail, 3 skipped**. The 592 district tests and the ledger and gate tests pass on their own as well |
+| build | `vite build` exit 0, inside both comparisons |
+| **First load, byte-exact** (the housekeeping lane's tool) | **slice 0 against `main` + GOALS-0:** signIn, studentHome and teacherHome raw +0, **0 files differ in content** (names normalised); gzip −5 / −2 / −2, from content-hash names only. **GOALS-0 against bare `main`, the number you asked for:** raw +0, 0 files differ in content; gzip +1 / +20 / +42, also from hash names only. So **neither the `studentGoals` entry nor the `solverSupport` entry reaches a first-load file's content**. `DISTRICT_FEATURES` is not in a first load. Only the content hashes of later chunks change, and first-load files name those chunks, so gzip moves by a few bytes either way. Nothing to keep off |
+| Server functions | none new, none changed |
+
+## SLICE 3 PLAN (the record `solverSupportUsed`): exact stored fields and the proof plan, BEFORE any code
+
+Built as a patch only. It is NOT opened: it goes to the owner first. The lanes lead's audit reads `attemptPolicy.mjs` as grading code.
+
+### Exact stored fields (nothing else is written anywhere)
+
+| Where | Field | When | Otherwise |
+| --- | --- | --- | --- |
+| A question record (`grades/{studentId}`, through `normalizeQuestionRecord`, `recordQuestionStep` and `recordQuestionAttempt` in `functions/shared/attemptPolicy.mjs`) | `supportUsage.solverSupportUsed: true`, and `supportUsage.isMathematicallyIndependent: false` | only when an **admitted** flag arrives (see "Admitted" below). The field is written by a conditional spread, like `spotTheMistakeUsed` (:14), so it is never written as `false` | **absent**: the record is byte-identical to `main`'s |
+| An attempt evidence event (`buildAttemptEvidenceEvent`, `functions/shared/attemptEvidenceEvent.mjs`) | `supportUsage.solverSupportUsed: true` (conditional), `isMathematicallyIndependent: false`, and one `supportTelemetry` row `{ stage: 'used', supportType: 'solverSupport', reducesMathematicalIndependence: true }` | the same | absent; the event is byte-identical |
+
+**Not changed:**
+- `supportUsageByAssignment`: `mergeSupportUsage` merges accommodations only;
+- `studentAnswerHistory`: it stores the response only;
+- every other collection;
+- no new collection, no rules change, no index.
+
+**Computed from the stored record, not stored:**
+- `practiceMastery.mjs` `MATH_SUPPORT_KEYS` gains `solverSupportUsed`, so `attemptWasIndependent` is false and the attempt does not count toward the Recovery gate;
+- `src/platform/mastery/evidenceClassification.js` gains it in `MATH_SUPPORT_FLAGS` and `'solverSupport'` in its telemetry types, so the attempt reads "Supported attempt";
+- mastery reads the stored `isMathematicallyIndependent: false` (`masteryScoring.mjs:104-111`, through `mathematicalIndependence`), so it credits 0.75 and the attempt is not an independent success. `functions/lib/mathPath.js` is not changed: its `mathematicalIndependence` already honours a stored `false`.
+
+**Device side** (in this slice, wired to nothing): `src/platform/supports/supportUseMemory.js` `attemptSupportUsageFrom` takes `solverSupportUsed` and folds it into `isMathematicallyIndependent`.
+
+### Admitted, or ignored and logged (the device is not trusted)
+
+One pure function in a new file, `functions/shared/solverSupportRecord.mjs`: `admitSolverSupportFlag({ supportUsage, assignment, activityRole, runtimeMode, districtFeatureOn })`.
+- **It keeps the flag only when all of these hold:** the district switch is on; the server's copy of the assignment says `toolPolicy.solverSupport === true`; the question's role is `classwork` or `practice`; the runtime mode is not secure.
+- **Otherwise** it returns `supportUsage` with the key removed, and the caller logs `solver-support-flag-ignored` with the assignment id, the question index and the reason. No student text is logged.
+
+It is called at every point where a device's `supportUsage` enters storage:
+- `functions/shared/submissionIngestion.mjs`, the three places (:720, :744, :781);
+- `functions/shared/responseCheckpointFinalizer.mjs`, where a checkpoint's `supportUsage` is finalised (:403, :481).
+
+**The district for a scheduled finalizer** (no caller): it is read the way the stamp reads it, from the stored record's `district` when stamping is on, else the current district. With the switch off for every district, every flag is ignored today.
+
+**One edge for your ruling:** a teacher turns the setting off while a submission made WITH the solver is still queued. That flag is then ignored, and the attempt is stored as independent. Ignoring is your rule (2); the alternative would trust a flag the device could only use against itself.
+
+### Existing server functions whose STORED output can change (only with an admitted flag)
+
+`ingestStudentSubmissions`, `finalizeStudentResponseCheckpoints`, `sweepStudentResponseCheckpoints`, `expediteCheckpointsOnSectionClose` and `advanceSectionRecovery`. The last one reads practice evidence, through `practiceMastery`. None changes what it grades. `node scripts/functions-manifest.mjs --compare main` will list exactly the functions whose code changes, and the row will name them.
+
+### Proof plan
+
+1. **Byte for byte, per function, in the emulator.** A new suite, `tests/integration/solverSupportRecord/`, built on the existing harness that runs the callables as written. Seeded with **fixed ids and a fixed clock, never masking patterns**: the #843 `sessionId` flake came from a mask that matched only ids with a digit.
+   - For each of the five functions, scenario **S0** (no flag) writes documents, and these are compared byte for byte with a **golden** produced by the same suite run on `main` `e281c2f33`. The command to regenerate it is in the suite's header, and the golden is checked in.
+   - Then **S1** (flag, district off), **S2** (flag, assignment setting off) and **S3** (flag, role `test`, and a secure mode) must store exactly S0's golden, byte for byte, and must log `solver-support-flag-ignored` with its reason.
+2. **Admitted, S4** (everything on): the stored documents differ from S0 in exactly the fields of the table above, and nothing else. A structural diff asserts the list.
+3. **No number moves except Q65's**, each with its own test:
+   - score, status, points and attempt count are identical with and without the flag (`recordQuestionAttempt`, `recordQuestionStep`);
+   - the gradebook projection and `gradeEntryStorage` outputs are identical;
+   - `classPointRewards`, `latePassStore`, `myTeamsPassFacts` and `rewardActionStore` outputs are identical on a fixture sweep (each imports `attemptPolicy`);
+   - mastery credits **0.75 of a right answer** (`masteryScoring`);
+   - a flagged success does **not** add an independent success (`masteryRule`);
+   - `attemptWasIndependent` is false, so the Recovery gate does not count it (`practiceMastery` and `assignmentPracticeEvidence`);
+   - `evidenceClassification` says "Supported attempt".
+4. **Mutations:** each new line, removed in turn, turns a test red: the conditional spread, the independence term, `MATH_SUPPORT_KEYS`, each admission condition and each call site.
+5. **The T7 gate test** (it fails if the feature can be on while `attemptPolicy` does not fold `solverSupportUsed` into `isMathematicallyIndependent`) lands with this slice, so slice 5 cannot be turned on without it.
+6. **Gates:** lint, ledger (every hunk boxed: (b) for the code that only an admitted flag reaches; the call sites (c) with the byte-identity suite as their test), `test:platform`, `test:rules` (unchanged; it is run to show it), the new emulator suite, build, the byte-exact first load and `functions-manifest --compare main`.
+
+**Integrator territory touched:** none by the list. `attemptPolicy.mjs` is read as grading code by your audit, as you ruled. `submissionIngestion.mjs` and `responseCheckpointFinalizer.mjs` are the ingestion and finalizing paths that grading leans on, so I flag them for the same reading.
+
+
 ## SLICE 2 READY FOR AUDIT: SOLVER-SUPPORT-2-SETUP-CHECK (2026-12-20 17:46 UTC)
 
 | | |
@@ -104,6 +189,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 18:53 UTC: slice 0 (SOLVER-SUPPORT-0-DISTRICT-SWITCH) ready for audit, and the slice 3 plan (fields and proof) sent before code; rows above. Slice 1's audit delta is built, and its full suite is re-running alone (the first re-run ran beside slice 0's suite and hit my 50-minute limit with 0 failures).
 - 2026-12-20 17:46 UTC: slice 2 (SOLVER-SUPPORT-2-SETUP-CHECK) ready for audit, row above. Waiting for the audit of 1 and 2.
 - 2026-12-20 17:09 UTC: slice 1 (SOLVER-SUPPORT-1-RESOLVER) ready for audit, row above. Slice 2 built, gates running.
 - 2026-12-20 16:14 UTC: build plan sent to the lanes lead (above); waiting for the go. Nothing built.
