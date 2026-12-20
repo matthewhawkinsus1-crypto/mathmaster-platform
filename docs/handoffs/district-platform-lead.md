@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 16:43 UTC on 2026-12-20: my SV-1a run clean (Q81); the promotion re-cut over DRAFTROSTER; lesson import rebuild started
+
+- **SV-1a**, rebuilt by me from `SV-1a-on-48dc73cc1.patch` (sha256 `9a90dff9…3e7b`) by `git am` on `e281c2f33`: tree `346528ad01d5`, the lane's and the audit's; ledger exit 0; lint exit 0; `test:platform` 21,575 passed, 0 failed, 2 skipped. Builder audit: TAKE, N1 closed. Not run by me: the builds, any browser job (the lane ran 25, 23 pass, 2 fail the same on `main`; 38 not run locally). Its question to the owner is **Q81**.
+- **Student view 1b:** my ruling A could not be built as written (App returns from 11 student branches). Accepted the lane's V2: one folded statement setting `routes` on the shell function, off build identical by `diff -r`; with tests that the routes are this render's and that undefined routes render no navigation.
+- **Rules promotion over DRAFTROSTER** (`claude/lane-rules-promotion` at `01614f878`): GOALS-0 and DRAFTROSTER give the same tree in either order (`ff5b4516e430`); `RULESPROMO-2-ON-DRAFTROSTER.patch` tree `43a23bf6cd93`, `test:rules` 422 of 422; `RULESPROMO-2-ON-GOALS0-DRAFTROSTER.patch` tree `4a8953993322`, 424 of 424; matrices match on both. Full gate, read count and the other mutations not run on these. Audit four, interim on RULESPROMO-2: tables match; its mutations red 7 of 8; verdict not in.
+- **Lesson import:** audit four TAKE on the re-cut (delta only, `124cdf87c`). My rebuild of the chain (A, A2, B, B2a, C after the chain) and my run started at 16:43.
+- **Last three switches:** my two answers re-sent (the lane had not read them): patches stack on R1 to R4; the sign-in fault is the lane's to fix as R5-PRE; its O2 (three admin callables write before they refuse) is fixed there too if the write is visible or lasting.
+
 ### State, 16:25 UTC on 2026-12-20: #858, #859 and #860 opened on the owner's yes to Q70, Q71 and Q79
 
 The owner said, in the integrator's session: "Yes to Q70, Q71 and Q79". Recorded on the decisions page in this push. Opened by me, each on `main` `e281c2f33`, each tree the one I rebuilt and ran:
