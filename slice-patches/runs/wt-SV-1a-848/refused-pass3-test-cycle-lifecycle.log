@@ -1,0 +1,62 @@
+16 file(s) changed since 48dc73cc1. Plan from 48dc73cc1: ready for review.
+Workflows: full-platform-suite, accessibility-certification, interactive-capability-certification, student-pass3-emulator-journeys, student-runtime-browser-gates, student-teacher-journeys, theme-certification.
+1 job run(s) selected.
+
+student-pass3-emulator-journeys/pass3-test-cycle-lifecycle  "pass3-test-cycle-lifecycle"
+   1 setup   uses actions/checkout@v6 (this checkout is the checkout)
+   2 setup   uses ./.github/actions/setup (Node, `npm ci` and, for a browser job, Playwright: yours to have done)
+   3 run     npm --prefix functions ci :: npm --prefix functions ci
+   4 run     A whole Test Cycle, as a teacher and as students :: node tests/browser/testCycleLifecycleQa.mjs
+
+=== student-pass3-emulator-journeys/pass3-test-cycle-lifecycle  "pass3-test-cycle-lifecycle"
+=== step 3: npm --prefix functions ci
+$ npm --prefix functions ci
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated uuid@10.0.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+added 254 packages, and audited 255 packages in 4s
+
+40 packages are looking for funding
+  run `npm fund` for details
+
+15 moderate severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+=== student-pass3-emulator-journeys/pass3-test-cycle-lifecycle  "pass3-test-cycle-lifecycle"
+=== step 4: A whole Test Cycle, as a teacher and as students
+$ node tests/browser/testCycleLifecycleQa.mjs
+file:///tmp/claude-0/s/392754375278/scratchpad/wt-SV-1a-848/scripts/lib/operatorLoadGuard.mjs:372
+      if (problem) throw Object.assign(new Error(problem), { code: 'ERR_OPERATOR_LOAD_REFUSED' });
+                                       ^
+
+Error: REFUSED: tests/integration/support/emulatorTransactions.mjs loads @google-cloud/firestore (functions/node_modules/@google-cloud/firestore/build/src/index.js). Google's services are opened only through scripts/lib/districtDataCli.mjs (openDatabase, openAccountsAndDatabase, openAdminServices, openServices), which decides the backend and checks the project first. Nothing was opened.
+    at resolve (file:///tmp/claude-0/s/392754375278/scratchpad/wt-SV-1a-848/scripts/lib/operatorLoadGuard.mjs:372:40)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveWithHooks (node:internal/modules/customization_hooks:417:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1084:25)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at functionsFirestoreClass (file:///tmp/claude-0/s/392754375278/scratchpad/wt-SV-1a-848/tests/integration/support/emulatorTransactions.mjs:80:10)
+    at file:///tmp/claude-0/s/392754375278/scratchpad/wt-SV-1a-848/tests/integration/support/emulatorTransactions.mjs:85:35 {
+  code: 'ERR_OPERATOR_LOAD_REFUSED'
+}
+
+Node.js v22.23.5
+
+--- FAILED: student-pass3-emulator-journeys/pass3-test-cycle-lifecycle step 4 "A whole Test Cycle, as a teacher and as students"
+
+=== Summary
+0 job run(s) passed, 1 failed.
+  FAILED student-pass3-emulator-journeys/pass3-test-cycle-lifecycle  "pass3-test-cycle-lifecycle": step 4 "A whole Test Cycle, as a teacher and as students" (exit 1). Again: node scripts/run-ci-plan-locally.mjs --base 48dc73cc1 --only student-pass3-emulator-journeys/pass3-test-cycle-lifecycle

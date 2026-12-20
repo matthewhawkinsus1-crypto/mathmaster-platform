@@ -100,6 +100,13 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
 
 **SV-1a's run on the re-cut was lost.** It started at 05:18 UTC. The container restarted while the session was idle, before `test:platform` finished, and no result was recorded. It was restarted at 11:12 UTC (`BASE=48dc73cc1 wholerun.sh wt-SV-1a-848`). The worktree was intact: head `bc255559`, tree `351ee380…`.
 
+**13:09 UTC: the 11:12 run reached the 2-hour task limit and was resumed** (results so far in `slice-patches/runs/wt-SV-1a-848/summary.txt`).
+- These exit 0 on the re-cut:
+  - `test:platform` (1984 s), `test:rules` (216 s), `build` and `build:firebase`;
+  - 7 browser jobs on Playwright 1.63 (CI uses 1.55): `pass3-systems-rush-screens`, `student-runtime` 1 to 4, and `pass3-student-screens` 1 and 2.
+- 5 emulator journeys exit 1 because the local runner's load guard refused step 4. This is the same guard as SV-0's refusals; see `refused-pass3-test-cycle-lifecycle.log`. `tests/integration/support/emulatorTransactions.mjs:80` loads `@google-cloud/firestore`, which the guard refuses. GitHub has no such guard. The 5 journeys are `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush` and `pass3-graph-the-line`.
+- The runner now runs each refused step directly, as `student-pass3-emulator-journeys.yml` writes it: `PLAYWRIGHT_MODULE=playwright node tests/browser/<script>.mjs`. This happens after the remaining CI jobs (`slice-patches/runner/wholerun.sh`).
+
 **`main` is now `e281c2f33` (#849, question bank content only).** `SV-1a-on-48dc73cc1.patch` applies there unchanged, to the tree `c7c742a24f3b5d70e1feb46ce1e43b5cfa966f4b`, and #849 shares no file with it.
 
 **SV-0 is delivered: `slice-patches/SV-0-delivery.md`.** All 16 direct steps exit 0. The driver ran once end to end at all four sizes, and both Grades flows finished at each. SV-1a's run on the re-cut started at about 05:50 UTC (`BASE=48dc73cc1 wholerun.sh wt-SV-1a-848`).
