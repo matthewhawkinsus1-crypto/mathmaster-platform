@@ -1,3 +1,3 @@
 [
-{"key":"4dd455e44d412b00","at":"+1,145 (added)","box":"b","what":"New later file: the frame's stylesheet. Only StudentFrameChrome.js imports it, and that is fetched by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on, so off it is not emitted; every rule is an sv- class or under html[data-student-view='new']. tests/platform/newStudentViewFrameStyles.test.mjs"}
+{"key":"a9e2a897fdaab05d","at":"+1,159 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn. tests/platform/newStudentViewFrameStyles.test.mjs"}
 ]

@@ -42,7 +42,7 @@ const SHELL = 'src/app/student/studentShellViews.jsx';
 const SLOT = 'src/app/student/next/studentFrameSlot.js';
 const APP = 'src/App.jsx';
 const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (<StudentFrameSlot frame={{ '
-  + 'routes: renderStudentIdentityShell.routes, activeView, secureExam: secureExamActive, student: { ...studentRecord, ...user }, '
+  + 'routes: renderStudentIdentityShell.routes, activeView, secureExam: secureExamActive, student: { ...studentRecord, ...user }, period: { ...studentRecord, ...user }.classPeriod, '
   + 'support: getStudentSupportPresentation(user?.profile), saveStatus: studentSaveStatusNow(), lateOrMissing: studentLateOrMissingNow(), '
   + 'classPoints: studentClassPoints.unavailable ? null : studentClassPoints.account.balance, onLogout: handleLogout, '
   + 'logoutRisk: studentShellLogoutRisk, }} > {today} </StudentFrameSlot>) : today;';

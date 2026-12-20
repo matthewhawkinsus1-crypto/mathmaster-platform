@@ -151,7 +151,7 @@ test('an inclusion student gets all six together in the frame', () => {
 test('the frame\'s pure parts are later files: nothing today\'s first load imports names them', () => {
   for (const file of ['src/app/student/studentShellViews.jsx', 'src/app/student/next/studentFrameSlot.js', 'src/App.jsx']) {
     const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
-    for (const name of ['studentFramePlaces', 'studentFrameLayout', 'studentFrameSupport']) {
+    for (const name of ['studentFramePlaces', 'studentFrameLayout', 'studentFrameSupport', 'studentFrameLevel', 'StudentFrameParts', 'studentNext.css']) {
       assert.equal(source.includes(name), false, `${file} names ${name}`);
     }
   }

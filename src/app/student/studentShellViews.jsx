@@ -389,6 +389,7 @@ export function createStudentShellViews(
           activeView,
           secureExam: secureExamActive,
           student: { ...studentRecord, ...user },
+          period: { ...studentRecord, ...user }.classPeriod,
           support: getStudentSupportPresentation(user?.profile),
           saveStatus: studentSaveStatusNow(),
           lateOrMissing: studentLateOrMissingNow(),

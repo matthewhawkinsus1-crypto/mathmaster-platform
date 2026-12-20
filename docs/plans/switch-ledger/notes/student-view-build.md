@@ -63,3 +63,20 @@ imports).
   every rule is an `sv-` class or sits under `html[data-student-view='new']`,
   so today's view is not touched by it
   (`tests/platform/newStudentViewFrameStyles.test.mjs`).
+- **`src/platform/student/nextView/studentFrameLevel.js`**: a new later
+  file, where the student is as a `navigationModel.js` level, from App's own
+  state. Only the chrome imports it. Off, it is not emitted.
+- **`src/app/student/studentShellViews.jsx`**: the fold gains its one prop,
+  `frame`, built inside the folded branch. Off, the expression folds to
+  `today` and the object goes with it.
+- **`src/App.jsx`** (added to 1b by the lead's ruling A, with V2): one
+  statement, `if (globalThis.__NEW_STUDENT_VIEW__)
+  renderStudentIdentityShell.routes = { … }`, straight after the shell is
+  made. Off, the build drops it whole: the off build is `main`'s by `diff -r`
+  of two exact builds. **V1 is not to be retried**: a folded trailing
+  argument to `createStudentShellViews`
+  (`globalThis.__NEW_STUDENT_VIEW__ ? { … } : undefined`) leaves `,void 0)`
+  in App's chunk, and every hash after it moves.
+- **`studentFrameSlot.js`**, **`StudentFrameChrome.js`**,
+  **`StudentFrameParts.jsx`**, **`studentNext.css`**: changed in 1b; each is
+  still reached only through the folds above, and off none is emitted.

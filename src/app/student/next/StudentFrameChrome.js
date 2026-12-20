@@ -17,9 +17,10 @@
  *
  * `frame` is what the shell's folded return hands the slot: App's routes
  * (navigateStudent, openStudentOriginLevel and where the student is) and what
- * the shell already knows (the student, the accommodations, the save status,
- * Log Out and its risk, the late-or-missing count, a secure exam in
- * progress). The chrome decides nothing of its own: where to go is App's
+ * the shell already knows (the student and their class period, the
+ * accommodations, the save status, Log Out and its risk, the late-or-missing
+ * count, a secure exam in progress). The class period comes read by the shell,
+ * which is on singleClassGuard.test.mjs's list; the chrome is not. The chrome decides nothing of its own: where to go is App's
  * navigateStudent, with the names today's StudentGlobalNav hands it, and the
  * places and the Up place are today's navigationModel.js.
  *
@@ -32,18 +33,13 @@
 import { Fragment, createElement as h, useEffect } from 'react';
 import { StudentFrameAccount, StudentFrameBreadcrumb, StudentFrameIcon, StudentFramePlaces, StudentUpPlace } from './StudentFrameParts.jsx';
 import { formatStudentName, STUDENT_SELF_NEUTRAL_LABEL } from '../../../platform/studentName.js';
+import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
 import { LEVEL } from '../../../platform/student/navigationModel.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
 import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
 import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
 import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
 import '../../../components/student/next/studentNext.css';
-
-const periodLabel = (value) => {
-  const period = String(value || '').trim();
-  if (!period) return '';
-  return /^period\b/i.test(period) ? period : `Period ${period}`;
-};
 
 /** What the frame draws for what the shell handed it, or null when it draws nothing. */
 export const studentFrameView = (frame, layout) => {
@@ -122,7 +118,7 @@ export default function StudentFrameChrome({ frame = null }) {
         h(StudentFrameIcon, { name: 'star' }),
         h('span', { 'aria-hidden': 'true' }, ` ${view.points}`),
       ),
-      h(StudentFrameAccount, { name, context: periodLabel(student?.classPeriod), onLogout: frame.onLogout || null, logoutRisk: frame.logoutRisk || null }),
+      h(StudentFrameAccount, { name, context: studentPeriodLabel(frame.period), onLogout: frame.onLogout || null, logoutRisk: frame.logoutRisk || null }),
     ),
     view.phone && places('bar'),
   );
