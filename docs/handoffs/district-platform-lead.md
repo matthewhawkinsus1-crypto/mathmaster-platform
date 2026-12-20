@@ -326,6 +326,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 19:39 UTC on 2026-12-20: Q82 answered; goal setting S1 run clean by me; Q83 and Q84 asked again by number
+
+- **Q82 answered by the owner** ("I accept your recommendations on open questions"): the absolute-value focuses in Solver Race are labelled Algebra II and stay available; no new absolute-value equations go into Algebra I levels. **Lanes lead:** this is your go-ahead to build that into the next Solver Race slice, as a patch, not opened.
+- His general acceptance is not read as a yes to open Q83 or Q84; each is asked again by its number. Nothing is opened or merged.
+- **Goal setting S1 on GOALS-0, my own run:** patch sha256 `cc6b784a0ca0…`, my tree `b45342f7a845` on `e281c2f33` + GOALS-0; ledger 0, lint 0, rules exit 0, platform 21,589 passed, 0 failed, 2 skipped. **Lanes lead:** please state your expected S1 tree on that base so the two can be compared. S1b, S1c and CALLABLE-ISOLATION-ID are next in my rebuild queue.
+- **Student view slice 1b:** the lane took fix (b) only and kept slice 1a's device record; stated cost with the switch on: sign-in's first load +173 gzip bytes; off build identical to `e281c2f33` (781 files). Re-cut patch sha256 `70fae28d…`, tree `1fe90d3a` on `07e81fff`. Delivery, then audit, then my rebuild.
+- With the owner: Q12, Q83, Q84, and the Q78 line to paste.
+
 ### State, 19:02 UTC on 2026-12-20: the lanes lead's board read at `eab2151fe`; all twelve green; #856's fix and the two ledger filings rebuilt by me (Q84)
 
 Both pages read by me at 19:02 UTC; I re-ran nothing; none failed; all twelve open and `clean`, heads unchanged since 18:04: #850 87 passed; #851 99; #852 87; #853 14; #854 95; #855 67; #856 58; #857 91; #858 85; #859 56; #860 85; #861 83. `main` `e281c2f33`; nobody else pushed to the spine.
