@@ -57,3 +57,28 @@ See `slice-patches/RELATION-SPECIAL-SOLUTIONS.md`.
 ## How to resume
 
 `git fetch origin claude/lane-relation-special-solutions && git checkout claude/lane-relation-special-solutions`; `npm ci --ignore-scripts` at the root and in `functions/`; probes in `scripts/lane-probes/` (read-only).
+
+## KNOWN RESIDUALS (the integrator's audit, 2026-12-20; none built, all unreachable from today's content)
+
+Each with the audit's proposed fix. (1) and (2) re-checked on the branch head: both as stated.
+
+1. **Nested odd roots are still refused:** `((x^3)^(1/3))^(1/3) = cbrt(x)`, "All real numbers" refused. mathjs's `transform` does not walk into the node it returns, so only the outer power is rewritten. *Fix:* rewrite bottom-up (the inner power first).
+2. **The real-root reading covers only "All real numbers":** on the values path `x^(1/3) = -2` with the answer `x = -8` is refused, because the candidate check evaluates the complex root (pre-existing). *Fix:* apply the same real-odd-root reading to the whole original, for every summary.
+3. **`x^{\frac{2}{3}} = \sqrt[3]{x^{2}}` is refused by the far scan:** the two spellings round apart (3.9999999999999996 against 4) beyond the 1e-8 tolerance at large values.
+4. **The far-scan family:** "All real numbers" refused for `(x^2+1)^6 > x^12`, `2^x > 0`, `exp(x) > 0` (fixed absolute tolerance, overflow and underflow far out).
+5. **Holes off the 0.025 grid or beyond ±50 are still accepted** as "All real numbers".
+6. **An identity with a hole is unanswerable in the relation workspace** (no "≠"; Simplify takes x/x to 1, then only "All real numbers"): the Pre-Flight advisory proposed above.
+
+## Final state
+
+The integrator takes the five commits as one pull request for the owner: LATEX-EXPONENT's two, then A, B, C. `git am` of `LATEX-EXPONENT.patch` then `RELATION-SPECIAL-SOLUTIONS-3.patch` on main `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` applies (one cosmetic warning: a blank line at the end of `tests/browser/relationSquareRoot.mjs`); the five trees there:
+
+| Commit | Tree on e281c2f33 |
+| --- | --- |
+| Relation workspace square root | `61f5d2623d5e68c49a61a88f7faf6a250b03e181` |
+| "All real numbers" for x^{2} as for x^2 | `a6d1ef9e2c307835ffd3f7d5f3e92d8d4aeacac6` |
+| A: constant difference | `fe6aaa849b3dd87d37ed9a31e736780fedd13f51` |
+| B: holes | `15c143e977dd925db240be4eb01328f70aab4959` |
+| C: real odd roots | `0fb3c471b8e9818096b30d3dabf51399d307af0b` |
+
+No more code on this branch. The lane is idle.
