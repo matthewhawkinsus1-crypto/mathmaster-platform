@@ -1,0 +1,4 @@
+[
+{"key":"2102a65efe135ae4","at":"+1473,73","box":"b","what":"suggestMyGoals, setMyGoal and getMyGoal: behind studentGoals (off) and the known-district check (stamping off as shipped refuses too)"},
+{"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"}
+]
