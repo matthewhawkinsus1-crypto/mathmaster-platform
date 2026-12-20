@@ -1,7 +1,9 @@
 [
+{"key":"43ebba865985dfbe","at":"+547,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-VARIETY; SOLVER-RACE-DEPTH audit)"},
 {"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
 {"key":"9194f9fc0fd4db10","at":"+161,32","box":"d","what":"LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
 {"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+{"key":"b977b51c91ae2d07","at":"+490,45","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another, round 1 never a fixed-answer item while the band has another (SOLVER-RACE-VARIETY recut); rampSequence: a structure in RAMP_JOINS_BAND_ROUNDS adds no ramp rounds and takes its turn in its own band's rounds (SOLVER-RACE-DEPTH audit) (solver-race-fixes)"},
 {"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
 {"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"}
 ]
