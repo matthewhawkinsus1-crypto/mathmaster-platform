@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher goals view</title><link rel="stylesheet" href="mock.css"></head><body>
+<div class="page-head"><h1>3 · Teacher</h1><p>Mock-up. Invented data. Top: the one card in the teacher's To Review list each week. Below: the class's Goals view (Grading › Mastery › Goals) with one student opened.</p>
+<span class="theme"><button data-set-theme="light">Light</button><button data-set-theme="dark">Dark</button><button data-set-theme="system">System</button></span></div>
+<div class="stage">
+
+<div style="width:min(100%,1040px)">
+<section class="card" aria-labelledby="dg-h" style="margin-bottom:16px">
+ <div class="eyebrow">To Review · Goals · Period 3 · week of Jan 19 · nothing here is required</div>
+ <h2 id="dg-h">4 goals reached · 2 students asked for help · 3 stalled 2 weeks</h2>
+ <p class="small">Asked for help on their look-back: <b>Jordan M.</b> (8.7C), <b>Priya S.</b> (8.5I). Stalled: no new tries on their skill for 2 weeks: <b>3 students</b>.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary sm">Open Goals</button><button class="btn sm">✓ Send “nice work” to the 4 who reached it</button><button class="btn sm quiet">Dismiss</button></div>
+</section>
+
+<div class="laptop"><div class="app">
+ <nav class="rail" aria-label="Places"><div class="mark">M</div>
+  <div class="nav"><i>⌂</i>Home</div><div class="nav"><i>☰</i>Assign</div><div class="nav" aria-current="page"><i>▦</i>Grading</div><div class="nav"><i>☺</i>Students</div><div class="nav"><i>⚙</i>Class</div></nav>
+ <div>
+  <div class="top"><span class="up">‹ Mastery</span><span class="muted">Grading › Mastery › <b>Goals</b> · Period 3</span><span class="grow"></span><button class="btn sm">Evidence page…</button></div>
+  <main>
+   <p class="small"><b>21 of 27</b> students have a goal this cycle · <b>9</b> moved up at least one level · <b>4</b> reached their goal · cycle ends Fri, Jan 30</p>
+   <div class="split" style="grid-template-columns:minmax(0,1fr) 360px">
+    <section class="card tablewrap">
+     <table><thead><tr><th>Student</th><th>Skill</th><th>Start → now</th><th>Tries 2 wks</th><th>Look-back</th><th></th></tr></thead><tbody>
+      <tr style="background:var(--primary-soft)"><td class="t">Priya S.</td><td>8.5I</td><td>Developing → Developing</td><td>3 (1 right)</td><td><span class="chip c-warn">! Wants help</span></td><td>›</td></tr>
+      <tr><td class="t">Ana R.</td><td>8.5I</td><td>Developing → <b>Secure</b></td><td>7 (5)</td><td><span class="chip c-ok">✓ Reached</span></td><td>›</td></tr>
+      <tr><td class="t">Jordan M.</td><td>8.7C</td><td>Needs work → Needs work</td><td>4 (1)</td><td><span class="chip c-warn">! Wants help</span></td><td>›</td></tr>
+      <tr><td class="t">Luis T.</td><td>8.8C</td><td>Secure → Secure</td><td>0</td><td><span class="chip c-neutral">◷ Stalled 2 wks</span></td><td>›</td></tr>
+      <tr><td class="t">Kayla W.</td><td>8.4C</td><td>Developing → Secure</td><td>9 (7)</td><td><span class="chip c-ok">✓ Reached</span></td><td>›</td></tr>
+      <tr><td class="t">Sam O.</td><td>—</td><td class="muted">No goal yet</td><td>—</td><td class="muted">—</td><td><button class="btn sm">Suggest a skill</button></td></tr>
+     </tbody></table>
+     <p class="small muted" style="margin-top:8px">Sorted: asked for help, then stalled, then the rest. No class average, no ranking, no “top goal-setters”.</p>
+    </section>
+    <aside class="card" aria-labelledby="st-h">
+     <div class="eyebrow">Priya S. · goal since Jan 12</div>
+     <h3 id="st-h">8.5I · y = mx + b from a table or graph</h3>
+     <div class="ladder" aria-label="Start Developing, now Developing, goal Secure"><span class="rung done">Not yet</span><span class="rung done">Needs</span><span class="rung now">Dev. ◀</span><span class="rung target">Secure ◎</span><span class="rung">Mast.</span></div>
+     <p class="small"><b>Her plan:</b> when I feel stuck, I will use Ask my teacher.<br><b>Her words:</b> “i get the slope but not where to start”</p>
+     <p class="small"><b>Most common slip (her last 8 tries):</b> used the first y-value as b when x ≠ 0 (5 of 7 misses).</p>
+     <div class="eyebrow" style="margin-top:8px">Timeline (from records MathMaster already keeps)</div>
+     <ul class="small" style="padding-left:18px;margin:4px 0 8px">
+      <li>Jan 12 · set goal (Developing, 4 of 9)</li>
+      <li>Jan 14 · you assigned <i>Slope from tables · Classwork</i> (3 of its 8 questions are 8.5I)</li>
+      <li>Jan 15 · her Ask-my-teacher on Q4; you answered Jan 15</li>
+      <li>Jan 16 · look-back: helped “my teacher”; next “keep going”</li>
+      <li>Jan 23 · look-back: in the way “I want help”</li>
+     </ul>
+     <div style="display:grid;gap:6px">
+      <button class="btn sm">Note: “met with her, 3 min, Jan 26” (optional)</button>
+      <button class="btn sm">✓ Nice work / I saw this</button>
+      <button class="btn sm quiet">More: end goal · hide her words</button>
+     </div>
+     <p class="small muted" style="margin-top:6px">Nothing here changes her work or her grade. Goals never reach a gradebook.</p>
+    </aside>
+   </div>
+  </main>
+ </div>
+</div></div>
+<p class="caption">A teacher who does nothing loses nothing: goals still run, students still see their progress. Typical use: open the weekly card (1 click), open the one or two who asked for help (1 to 2), optionally a one-tap “nice work” (1). About 3 clicks a week.</p>
+</div>
+</div>
+<script src="theme.js"></script></body></html>
