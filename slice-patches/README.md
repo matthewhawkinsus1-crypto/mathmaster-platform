@@ -362,3 +362,9 @@ On the GOALS-0 and DRAFTROSTER versions, the enforced suite passes 8/8. Audit fo
 | Teacher, 12 requests | 4 documents | 13 (+9) | 13 |
 
 The added documents are exactly the requests that read the flag. The flag is read once per request, even where the rules also call `get()` on it.
+
+**Audit four on the version that lands** (RULESPROMO-2-ON-GOALS0-DRAFTROSTER plus the g0dr district tests): **TAKE, by delta, nothing owed.**
+- Its record is on `claude/lane-audit-four` at `08e1b990a`.
+- The final tree is `d53b54bd3`, and all four intermediate trees match.
+- The delta against `c9a4e4f71` is as stated, and `firestore.rules` is the GOALS-0 + DRAFTROSTER draft less the three comment lines.
+- Its own runs: all three matrices match; targeted rules suites 27/27 and 5/5; its mutations 4/4 red.

@@ -94,6 +94,8 @@ Pushed as DRAFTROSTER (`4a212efab`). The promotion is re-cut over it, with and w
 
 TAKE WITH CHANGES, small. The change it owed was a test for mutation R7: a sign-in with no district claim on a record with no district, with the switch on. That test is now cut as `RULESPROMO-2-EMPTYDISTRICT-TEST.patch`, and with the non-roster test as the two-commit `RULESPROMO-2-DISTRICT-TESTS.patch`. Its note on billed reads is in the README.
 
+**Audit four, 2026-12-20:** TAKE on the version that lands (tree `d53b54bd3`), nothing owed (`claude/lane-audit-four` `08e1b990a`).
+
 ### For the owner: the extra database read (2026-12-20)
 
 After the promotion, with the district switch off, the security rules read one more database document on almost every request. I measured this in the emulator. A student working on an assignment: 26 documents for 13 requests, against 14 today. A teacher's session: 13 for 12 requests, against 4 today.
