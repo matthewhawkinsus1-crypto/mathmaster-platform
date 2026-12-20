@@ -1,4 +1,4 @@
-From 69649ba5749ab40d9cdb86e8f34e869eb4609528 Mon Sep 17 00:00:00 2001
+From 80e4ebbb22d32363aaa9fdf296fcf38fa8592017 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:06:21 +0000
 Subject: [PATCH] T3 calculator techniques: G9 (test the answer choices), as
@@ -80,7 +80,7 @@ index 000000000..c632b8584
 +{"key":"b7191f2c42c524ae","at":"+1,113 (added)","box":"b","what":"G9, test the answer choices (new, pure), loaded only by the switched lines in attemptPolicy.mjs and QuestionEngine.jsx, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no chunk while off; calculatorTechniqueAnswerChoices.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/calculator-techniques.md b/docs/plans/switch-ledger/notes/calculator-techniques.md
-index b57b2080b..e4def653f 100644
+index 37a359b1b..d468cba4f 100644
 --- a/docs/plans/switch-ledger/notes/calculator-techniques.md
 +++ b/docs/plans/switch-ledger/notes/calculator-techniques.md
 @@ -2,7 +2,7 @@
@@ -94,7 +94,7 @@ index b57b2080b..e4def653f 100644
  
 @@ -36,3 +36,10 @@ Every hunk is box **b**. The proof that "off" changes nothing in the browser is
  - The callable asks for a sign-in before it reads its input, as every callable's wrapped proof requires of a signed-out caller (`wrappedFunctionsProof.mjs`).
- - `gradesIndexExemptions.test.mjs` (the integrator's ruling, option (a), on four conditions): a grades `where()` may spread `studentsOfClassFilter(…)` from `functions/shared/rosterMembership.mjs`, and only that. The test checks that the file imports it by that name from that file and defines no function of that name itself; then it calls the real function and checks the field it answers against `QUERIED_FIELDS` and the exemptions, as for a literal. Any other spread, computed field or helper still fails "must name its field". No assertion was removed and no count was raised; `singleClassGuard.test.mjs` is not touched (its count stays 4). Mutations, each turning the test red: (i) the filter answering an exempted field; (ii) the filter answering a field not in `QUERIED_FIELDS`; (iii) a second, differently named helper spread into a grades `where()`; (iv) the cases the test caught before, unchanged: a literal exempted field, a literal unknown field and a computed field, red before the change and red after it with the same message. Also: the filter imported under another name, from another file, or defined locally under its name. The results are in the lane's README.
+ - `gradesIndexExemptions.test.mjs` (the integrator's ruling (a), as amended after the third audit): every grades query must still name its field, with one exception, which is an exact list, not a rule. The list is `SHARED_FILTER_CALL_SITES`: each entry is a file and the exact text of its clause. Today it has one entry: `functions/gradingFunctions.js`, `where(...studentsOfClassFilter(classId))`. Each listed site must be found exactly once. For a listed site the test calls the real `studentsOfClassFilter` and checks the field it answers against `QUERIED_FIELDS` and the exemptions, as for a literal. Anything else fails "must name its field": any other spread, computed field or helper, or the same clause in a file not listed. A new call site is a reviewed edit to the list. The audit's three probes, its control and three more cases are permanent tests that must fail. An earlier version looked for an import line in the text, and the audit broke it: a commented-out import with a parameter of that name, a real import shadowed by an inner parameter, and a destructure from another object all passed. No assertion was removed and no count was raised; `singleClassGuard.test.mjs` is not touched (its count stays 4). The mutation results are in the lane's README.
  - The function inventories were updated because a function was added, not to loosen anything: `tenancyInventory.mjs` (a district function); `districtWrappedGrading.test.mjs` (forty-two callables; the new one proved wrapped with its switch on, around its own calls only, and again as shipped, where it answers no caller; listed with the functions that only read); `districtRequestCoverage.test.mjs` (callables 245 → 246 on `main` e281c2f33, all wrapped; the name added to WRAPPED, as that test asks) and the callable isolation case (driven, not "not yet driven"), with its tables regenerated on the emulators.
 +
 +## T3: G9, test the answer choices, as evidence only

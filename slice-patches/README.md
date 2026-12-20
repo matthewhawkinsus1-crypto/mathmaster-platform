@@ -2,9 +2,10 @@
 
 Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `e281c2f33`, each gives exactly the tree listed below.
 
-> **State: finished for audit (2026-12-20). Re-cut on `main` `e281c2f33`, on the integrator's ruling. Every gate is green on all five heads.**
-> - The index test: the integrator ruled option (a), on four conditions. The test change and its mutations are in T5. They are listed below under "The index test", with notes in `docs/plans/switch-ledger/notes/calculator-techniques.md`.
-> - The ledger's move to `on-main/` (#847) left `src/QuestionEngine.jsx.json` with this lane's two entries only, in key order.
+> **State: T5 and T3 re-cut after the third audit (2026-12-20); their gates are running.**
+> - Audit four broke the first version of the index test: a commented-out import with a parameter of that name, a real import shadowed by an inner parameter, and a destructure from another object all passed it.
+> - The integrator amended ruling (a) to the audit's fix: an exact list of call sites. The test is rebuilt that way, and the audit's probes are permanent tests (below, "The index test").
+> - T1, T2 and T4 are unchanged and green. The gate rows for T5 and T3 below are still those of the version the audit broke, until this file says otherwise.
 >
 > Not audited yet.
 
@@ -24,8 +25,8 @@ TEKS codes in this work (A.5A for G1) are named from memory. They are **to be ch
 | `T1.patch` | The switch, the technique record (the calculator's state and the named actions of section 2.1, never keystrokes), the calculator's side (the observer bus), the server's refusal while off | `68a77aa86ed4743688ba6092cef95a1827622fe9d2b0dbc4556d36d24ba97498` | `57dcd1140bbf0360bb682625bcee1a1c4eff8b22` | `c973b8aa8dcebf83daf58c713ba1e92909629c32` |
 | `T2.patch` | G1, solve by graphing each side: its stages, its server grader, the registrations, the item's screen (Learn and Show), its Pre-Flight check, its saved-draft restore, pictures | `f9c183d8c1de5994d3ece884788494d52598bfb2453f950ff6a57fa8b021fbdb` | `fe3d751c8007960ffe2bff6624a51deaf7be3dd2` | `e9ad62e867a92474019306a479c1212c4f6979e3` |
 | `T4.patch` | The G1 teacher-import set (ten items) and the compiler's route for it | `3b585b365799022bceac78397cc9651abbecbe8e3f4a79e9c61ba60a8acc72a8` | `a497ae9b6140fd36cd2d3426c8c32db158385d06` | `f340f5102520a6883cc1f72d0051a2f0124284de` |
-| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `4ca0976f7e653ecb9532e5f0319c758584de8e0f36af2ab9af5f5e5689969482` | `3d6f4c3872304ec019066c5eb0379768ea5ddedf` | `3b45b5f30d59e4400f7b33327260203ce3a42f24` |
-| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `bd559f8e332e0e672b14f9546160aed52a2ead2b5ca1b8078ba00b0121aeda56` | `69649ba5749ab40d9cdb86e8f34e869eb4609528` | `d88d96f80c904d064ad55010b62ae44f0a8faced` |
+| `T5.patch` | `listClassTechniqueStages` and the teacher's class view, pictures | `e322382ebe33359338bbce94cab06e0c8c0ab87a7f09e6c04e0090ac925a3279` | `fb7fd17bc3bcb70f0a9d65576e35e06f715c9dae` | `c58696047ab7841941a2afab6ed8a54de67c18bb` |
+| `T3.patch` | G9, test the answer choices, kept as evidence only (never graded) | `d7f5ee5a771f224ec6c7da5adf45d5a0e035022dbb2a44947dbadfee3a402d93` | `80e4ebbb22d32363aaa9fdf296fcf38fa8592017` | `23d5602d88cd203c6e317eca8e908b71f8742552` |
 
 Each commit names no model and carries no co-author line and no session link.
 
@@ -186,33 +187,53 @@ Results on the final heads (`main` `e281c2f33`), one full gate each:
 
 `build-fixed`: all five builds are 780 files, identical to `main`'s list. The callable isolation emulator suite passed (5 of 5) on the earlier cut's T3 (`51c80e807`) and was not run again on this cut.
 
-### The index test (T5), on the integrator's ruling, option (a)
+### The index test (T5), on the integrator's ruling (a), as amended after the third audit
 
-`gradesIndexExemptions.test.mjs` may follow one shared filter, `studentsOfClassFilter`, from `functions/shared/rosterMembership.mjs`, and only that one:
-- the file with the query must import it by that name from that file, and must not define its own;
-- the test calls the real function and checks the field it answers against `QUERIED_FIELDS` and the exemptions, as it does for a literal;
-- any other spread, computed field or helper still fails "must name its field".
+`gradesIndexExemptions.test.mjs` keeps "every grades query must name its field". The one exception is an exact list, not a rule:
 
-No assertion was removed, no count was raised, and `singleClassGuard.test.mjs` is not touched (its count stays 4).
+- **`SHARED_FILTER_CALL_SITES`**: each entry is a file and the exact text of its clause. Today it has one entry: `functions/gradingFunctions.js`, `where(...studentsOfClassFilter(classId))`.
+- **Each listed site must be found exactly once.** A second copy of it in the same file fails, and so does a list entry that no longer matches anything.
+- **For a listed site**, the test calls the real `studentsOfClassFilter` and checks the field it answers against `QUERIED_FIELDS` and the exemptions, as for a literal.
+- **Anything else fails "must name its field"**: any other spread, computed field or helper, and the same clause in a file not listed. A new call site is a reviewed edit to the list.
 
-Mutations, each put in, run and undone. With no mutation the new test passes. Every mutation turns it red:
+No assertion was removed, and no count was raised. `singleClassGuard.test.mjs` is not touched: its count stays 4.
 
-| Mutation | New test on T5 |
-| --- | --- |
-| (i) the filter answers an exempted field (`gradesByAssignment`) | red: "is not a known indexed field" |
-| (ii) the filter answers a field not in `QUERIED_FIELDS` (`classIds`) | red: "is not a known indexed field" |
-| (iii) a second, differently named helper spread into a grades `where()` | red: "must name its field" |
-| (iv-a) a literal exempted field | red, the same message as the old test on `main` |
-| (iv-b) a literal field not in `QUERIED_FIELDS` | red, the same message as the old test on `main` |
-| (iv-c) a computed field in `where()` | red, the same message as the old test on `main` |
-| (iv-d) a computed field in `orderBy()` | red, the same message as the old test on `main` |
-| the filter imported from another file | red: "must import it by that name" |
-| the filter imported under another name | red: "must import it by that name" |
-| a local function of that name, not imported | red: "must import it by that name" |
-| imported, and also defined locally | red: "defines its own studentsOfClassFilter" |
-| the filter spread into `orderBy()` | red: "must name its field" |
+**Why it changed.** The first version looked for an import line in the file's text, and audit four broke it. Three of its probes passed that version and failed the old test:
+- P1: a commented-out import, plus a parameter of that name.
+- P2: a real import, shadowed by an inner parameter.
+- P3: a commented-out import, plus a destructure from another object.
 
-On (i): the test checks `QUERIED_FIELDS` first, as it does for a literal. An exempted field can never be in `QUERIED_FIELDS`, because the test "nothing grades are queried by is exempted" forbids it.
+**Permanent tests that must fail.** P1, P2 and P3 are now tests in the file, with three more cases beside them:
+- the control: the listed clause word for word, with a real import, in a file not listed;
+- a differently named helper;
+- the filter spread into `orderBy`.
+
+There are also tests that the listed clause found a second time fails, and that the listed site passes only because it is listed. The file has 13 tests; all pass.
+
+**Mutations.** Each was put into the tree as a real file or edit, run, and undone, on T5 `fb7fd17bc`. With nothing changed, both tests pass. "Index" is `gradesIndexExemptions.test.mjs`; "class stages" is `calculatorTechniqueClassStages.test.mjs`, which pins the listed file's import line exactly.
+
+| Mutation | Index | Class stages |
+| --- | --- | --- |
+| (i) the filter answers an exempted field | red | red |
+| (ii) the filter answers a field not in `QUERIED_FIELDS` | red | red |
+| (iii) a second, differently named helper | red | pass |
+| (iv-a) a literal exempted field, as the old test | red | pass |
+| (iv-b) a literal unknown field, as the old test | red | pass |
+| (iv-c) a computed field in `where()`, as the old test | red | pass |
+| (iv-d) a computed field in `orderBy()`, as the old test | red | pass |
+| P1, as a file in `functions/lib` | red | pass |
+| P2, as a file in `functions/lib` | red | pass |
+| P3, as a file in `functions/lib` | red | pass |
+| the control, as a file in `functions/lib` | red | pass |
+| a local function of that name | red | pass |
+| imported, and also defined locally | red | pass |
+| the filter spread into `orderBy()` | red | pass |
+| (v) in the listed file, the filter imported from another file | **pass** | red |
+| (vi) in the listed file, the filter imported under another name | **pass** | red |
+
+Two things to know about the table:
+- **(v) and (vi):** the index test checks the listed site's clause text, not its import. These two are caught by the class-stages test, which asserts the exact import line.
+- **The four old cases** fail with the same message the old test gives on `main`.
 
 ### Browser journeys
 

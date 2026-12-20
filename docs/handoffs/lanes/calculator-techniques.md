@@ -1,4 +1,4 @@
-STATE: finished (re-cut on main e281c2f33 on the integrator's ruling; every gate green; sent to audit four, not yet audited)
+STATE: half done (T5 and T3 re-cut after the third audit broke the index test; their gates are running; see slice-patches/README.md)
 
 # Lane: calculator techniques
 
