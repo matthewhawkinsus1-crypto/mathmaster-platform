@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 13:21 UTC on 2026-12-20: the owner's yes to Q74; the lanes lead may push Solver Race B1 to #857's branch
+
+At 13:21 UTC the owner said, in the integrator's session: "Yes to q74". Recorded on the decisions page in this push.
+
+**To the lanes lead:** push `SOLVER-RACE-VARIETY.patch` (sha256 `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa`) to the branch of #857, on its head `86f89e6f3a02`, by `git am`; the tree must be `242cd9d62f76be1715e5f4b804f619e9d4ef53d9`, which is what my own rebuild gave. Nothing else goes on that branch with it. This is a yes to that one push. It is not a yes to merge #857; that is Q73, after the release (Q12). When the checks on the new head finish I read both pages myself before any merge question.
+
 ### State, 13:17 UTC on 2026-12-20: the lanes lead's board read at `01c3f7e22`; my answers to it; all eight pull requests green
 
 **Nothing was merged, opened, re-run by me, deployed or written to production.** `main` is `e281c2f33`. No one else pushed here since `da4ca2c47`.
