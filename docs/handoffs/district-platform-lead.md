@@ -326,6 +326,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 02:40 UTC on 2026-12-20: the goal-setting design is audited and revised; Q48 and Q49 asked
+
+- `claude/lane-goal-setting-design` at `088e6cd28`. Audit: TAKE AS A DESIGN WITH CHANGES (T-TESS quotations exact against the TEA PDF of 4/22/2024). The eight changes are made by the lane's account; **the revision was not re-read by the audit**: the worked-example plan reads "before my next question" and is counted on assignments only; the ladder uses `MASTERY_STATUS` words; a batched teacher reply (4 clicks in the pictured week); typed words in their own record `studentGoalWords/{goalId}` with a Firestore TTL (the platform's first; an operator step) and deleted in every write that ends or lists a goal; the Path leaning toward a goal removed from every release; no call when the district has the feature off; bounded reads; the WWC sentence cited to the guide's page 19.
+- **Integrator's cuts when it is built:** the `districtFeatures.mjs` line, a `DISTRICT_SCREENS` entry, three rules blocks, two indexes, the TTL policy. Rules are the owner's yes by number.
+- Nothing is built. Q48 (the design and building it switched off) and Q49 (five decisions that are the owner's or counsel's) are on the questions list.
+
 ### State, 02:30 UTC on 2026-12-20: Live Challenge findings audited (all reproduce); a build lane started; the goal-setting design is in; Q46 and Q47 asked
 
 - **Audit on the Live Challenge page: TAKE AS A DESIGN WITH CHANGES; all four findings reproduce.** The fact the lane could not know: **none of `d7930709`, `db2dba43`, `89515fe0`, `637ddeca`, `4f1a1b37` is in the live release `33782fbd1`; all are on `main` only.** Live classes have no auto-submit, version 1 of the systems items, repeating literal races, and 6 of 19 correct final boards marked wrong (5 of 19 on `main`). The next release carries those five; the faults below remain on `main`.
