@@ -74,7 +74,157 @@ write, `functions/shared/studentDeletionMark.mjs`) passes the ~956 check today.
 | ~900 | `linkStudentToClassroom` | plain read in `assertMappedStudent` ~680 | race only (test 6); **no screen calls it** (`src/ClassroomSync.jsx` is imported nowhere), so a direct request is needed too |
 | ~436 | `linkGoogleAccount` | plain read ~391 | race only (test 7): a student's first Google sign-in while their deletion runs writes back a stub `{linkedEmail}`, the `studentAliases` entry and a `studentDirectory` entry that signs that Google account in as the deleted id. Live in the app (`src/auth/authService.js`). Outside this lane's fix; reported. |
 
-## Step 2: the fix (delivered as a patch, not merged)
+## The patches for main, cut on `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` (after #846)
+
+Main moved after step 2, so it was merged into this branch (`c1a41b3`; no rebase). Both patches are
+cut against the new main and supersede the earlier cut on `fb879ab`. Each applies with `git apply`,
+the first on main and the second on top of the first. The files each one gives are byte-identical
+to the lane commit named in its row.
+
+### Row 1: `slice-patches/ROSTER-LINK-EXISTS.patch`
+
+| Base | Lane commit | Tree (base + patch) | sha256 | Size |
+| --- | --- | --- | --- | --- |
+| `870565b4ee1b5808dd33bb4ae625cc343aa15c2c` | `1ed4194` | `3bb7075f797cf583ae426189fa6e3639a5f71ac0` | `c18c930e26cb2de01237beae52229d36c015a3de951f4b841fe318f02b1e725d` | 8 files, +513 −125 |
+
+**Function changed:** `linkClassroomRosterBatch`, and no other. No new function.
+`functions-manifest --compare origin/main` shows identical definitions, because only the body changes.
+- **For a teacher:** nothing changes, unless the student is being deleted, or has just been deleted,
+  at that moment.
+  - Linking that student is refused with the existing "MathMaster student <id> does not exist."
+    (`not-found`).
+  - A student a correction moves the link away from is skipped and listed in `skippedStudentIds`,
+    and nothing is written about them.
+- **For a student:** nothing changes.
+
+**Its CI step.** It runs beside the student deletion in `firestore-certifications-classes`, with
+`timeout-minutes: 10` and `if: ${{ !cancelled() }}`. `tests/platform/ciFirestoreSplit.test.mjs` pins
+it in a new `ADDED_SINCE` list. The old job's 32 suites (`BEFORE`) are kept as the record, and the
+same rules hold for both lists: each suite once, its limit, `!cancelled()`, its own emulator.
+
+**Tests.** Routes 4a, 4b and 4c are red on the base and green with the patch; 4d is new.
+
+**Mutations,** each seen red:
+- the old-owner check removed: 4c;
+- the target check put back to `.exists`: 4d;
+- the reads taken out of the transaction: 4b.
+
+**What ran at `1ed4194`:** see "Gates" below.
+
+### Row 2: `slice-patches/LINK-GOOGLE-DELETED.patch` (on top of row 1)
+
+| Base | Lane commit | Tree (base + both patches) | sha256 | Size |
+| --- | --- | --- | --- | --- |
+| row 1's tree, on `870565b4` | `7545586` | `39da2ace1c378a2390fc16d10ef2a6ca9a613e99` | `e7c63bc2b85c18e806891415520e9af169a2e388a2bbfd9136664346cf2c06ae` | 6 files, +235 −85 |
+
+**Functions changed:** `linkGoogleAccount` and `linkStudentToClassroom`, both in
+`functions/classroomFunctions.js`. No new function, and the manifest shows identical definitions.
+Each now reads the roster row again inside one transaction with all its writes. A row that is gone,
+or marked `permanentDeletionStartedAt`, gets nothing written in any collection, and the caller gets
+the refusal the function already uses for a missing student.
+
+- **`linkGoogleAccount`.** Its writes are the student's alias, the `studentDirectory` entry and
+  `linkedEmail` on the row. No claim is issued after a refusal. The refusal is `failed-precondition`
+  "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district
+  student ID before linking Google."
+  - *For a student:* nothing changes, unless their record is being deleted at that moment; then their
+    first Google sign-in is told they are not on the roster, as for a student with no record.
+  - *For a teacher:* nothing changes.
+  - An account already linked to another id is still refused, and still leaves the alias written,
+    exactly as before (test 14).
+- **`linkStudentToClassroom`.** Its writes are the stored `classroomRosterLinks` doc and the Google
+  fields on the row. The refusal is `not-found` "MathMaster student <id> does not exist."
+  - *For a teacher:* nothing changes, unless the student is being deleted at that moment; then the
+    link is refused as for a missing student.
+  - *For a student:* nothing changes.
+  - **Reachability:** no screen calls it. Its only client caller, `src/ClassroomSync.jsx`, is imported
+    by nothing in `src/`, so today only a direct request reaches it. It is fixed anyway because the
+    change is small and identical in shape. **Proposed, not done:** remove the callable and
+    `src/ClassroomSync.jsx`, after checking production logs show no calls.
+
+**Tests.**
+- **Red → green:** tests 9, 10, 12 and 13 are red at `1ed4194` (row 1 alone) and green with this patch.
+- **Unchanged behaviour:** tests 11 and 14 (living students).
+- **Mutations,** each seen red:
+  - `linkStudentToClassroom`'s mark check put back to `.exists`: test 10;
+  - `linkGoogleAccount`'s mark check put back to `.exists`: test 13;
+  - `linkGoogleAccount`'s reads taken out of the transaction: test 12;
+  - `linkStudentToClassroom`'s reads taken out of the transaction: test 9.
+- **Platform harness:** `tests/platform/helpers/serverCallableHarness.mjs` now supplies
+  `studentDeletionMark`. In `signInUnderClaimRequired.test.mjs`, KG14's "reads the roster row once"
+  now counts the one plain read (as before) and the one read in the transaction separately. The
+  behaviour it protects, that the switch adds no read, still holds, and an extra plain read turns it
+  red (mutation-checked).
+
+### The other direction: what the deletion can leave behind (described, not built)
+
+**Question:** can a link that commits just before the deletion's own sweeps leave something behind?
+**Answer:** with both patches, it can leave exactly one thing, the student's Google account in Auth.
+Test 15 pins it as today's behaviour.
+
+**What is swept, and why.**
+- Stored links, aliases, directory entries and the row are each read *at their own stage*, after the
+  mark:
+  - stored links by a query at `perStudentQueries`;
+  - aliases and directory entries at `identityRecords`;
+  - the row at `rosterRow`.
+- The mark serializes against the linking transactions. So any link those transactions commit lands
+  before the mark, and those later reads sweep it.
+
+**What is missed, and why.**
+- The `signInAccounts` stage deletes Auth users from the directory snapshot and the row's
+  `linkedEmail` that `findStudentForDeletion` read at the very start, *before* the mark.
+- A first Google sign-in that commits between that read and the mark keeps its Auth user. That user
+  carries the claim `{role: "student", studentId: <deleted id>}`.
+- That account can no longer reach a record: the sign-in screen finds no row. But the rules let a
+  student create their own row (`ownsStudent`), so a hand-built client holding that token could
+  create `grades/{deleted id}`.
+
+**The re-check (not built).** At the `signInAccounts` stage, which runs after the mark, re-read
+`studentDirectory where studentId == id` and the row's `linkedEmail`, and add those uids and emails
+to the ones taken from the first snapshot. Nothing else in the deletion needs it.
+
+### Gates
+
+Everything below passed. Emulator suites ran one at a time.
+
+**At `7545586` (both patches).**
+- Lint, `build`, `build:firebase`, and the first-load budget ("within baseline"). These ran at
+  `166cf49`; `7545586` changes only two platform test files after it.
+- The four platform shards, two at a time: 5319, 5435, 5467 and 5338.
+  - At `166cf49`, shard 2 had three failures in `signInUnderClaimRequired.test.mjs` (the harness
+    lacked `studentDeletionMark`). They are fixed at `7545586`, as row 2 says.
+- Emulator suites, at `166cf49` (the function code is the same at `7545586`):
+  - `test:roster-link-deleted-student:emulator` 15;
+  - `test:student-deletion:emulator` 46;
+  - `test:student-purge:emulator` 29;
+  - `test:record-district:emulator` 13;
+  - `test:callable-isolation:emulator` 5;
+  - `test:callable-boundaries:emulator` 80;
+  - **`test:two-district-rehearsal:emulator` 28**;
+  - `test:classroom-push-drain:emulator` 6;
+  - `test:classroom-regrade-report:emulator` 7;
+  - `test:challenge-finish` 664.
+- `npm run ledger:switches`: 13 hunks, all **(d) a fix**, none unexplained. Why (d) is in
+  `docs/plans/switch-ledger/notes/roster-link-deleted-students.md`.
+
+**At `1ed4194` (row 1 alone, in a worktree).**
+- The four platform shards: 5319, 5435, 5467 and 5338.
+- Emulator suites:
+  - `test:roster-link-deleted-student:emulator` 10;
+  - `test:student-deletion:emulator` 46;
+  - `test:callable-isolation:emulator` 5;
+  - `test:callable-boundaries:emulator` 80.
+- The ledger: 8 hunks, all (d).
+
+**Not run.**
+- `npm run test:rules`: no rules file changed.
+- **`test:break-rehearsal:emulator`:** neither the script nor `tests/integration/breakRehearsal/`
+  is on main `870565b4`.
+- The browser workflows: row 1 touches `.github`, so CI runs every workflow on the integrator's
+  branch; they were not run here.
+
+## Step 2 as first cut on `fb879ab` (superseded by the rows above; kept as the record)
 
 **The row.**
 
@@ -170,4 +320,4 @@ that carries a deleted id into this function is a `classroomRosterLinks` doc, an
 
 ## Status
 
-- Step 1 done (verdict sent). Step 2 done: patch, row and gates above. Nothing merged, no pull request.
+- Both patches are cut on `870565b4`, with their rows and the gates above. Nothing is merged; no pull request.

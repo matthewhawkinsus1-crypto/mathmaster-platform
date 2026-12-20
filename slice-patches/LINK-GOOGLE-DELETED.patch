@@ -1,0 +1,426 @@
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+index 480849d..b359d0f 100644
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+@@ -1,16 +1,20 @@
+ [
+ {"key":"0287b5abcb140425","at":"+4247,2","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
++{"key":"0e1c81456a9c2b28","at":"+889,0","box":"d","what":"linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+ {"key":"1577185a283e849c","at":"+4019","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+ {"key":"1ea3f3192d091e14","at":"+4012,2","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+ {"key":"2361e16e1a527497","at":"+1006,7","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
++{"key":"239e5f187a087e06","at":"+449,0","box":"d","what":"linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+ {"key":"27ba77cc832849dc","at":"+409,9","box":"d","what":"SI4 (the audit's security pass): linkGoogleAccount settles a first sign-in (KG14, switch on only) and writes the alias only once the row is proved (its class code, and no other Google account); off, a refused link no longer leaves an alias, as the comment over the roster lookup asks"},
+ {"key":"2903ca30ac4849d6","at":"+1031,61","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+ {"key":"31a8349c112c8a21","at":"+944,35","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+ {"key":"3de203be5251ded1","at":"+1024,6","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+ {"key":"559eaf994e99cfd3","at":"+355,5","box":"b","what":"SI2/SI2b re-cut: with requestDistrictFromAccount on, an id not on the roster reads the typed id's row too (the same reads as another district's id) and is counted. Off: today's answer, not counted."},
+ {"key":"58dfe7894b98de31","at":"+398,5","box":"d","what":"DEACT 2: linkGoogleAccount refuses a deactivated roster row after the class code, with studentSignIn's own code and words, and links nothing; studentDeactivationTruth.test.mjs 2c, 2e"},
++{"key":"630f25534c0cbcc4","at":"+420,28","box":"d","what":"linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+ {"key":"74ad1cd0a6324c0d","at":"+4129,7","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+ {"key":"77377e86f543992e","at":"+3999,2","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
++{"key":"7ed0f8a683119ae3","at":"+884","box":"d","what":"linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+ {"key":"805f7289676a5d84","at":"+8,3","box":"b","what":"KG14 (first sign-ins, the lead's item 2 of 2026-12-13), re-cut by SI2: linkGoogleAccount imports the settling and recordOfAnotherDistrict"},
+ {"key":"88710430c9671d24","at":"+362,5","box":"d","what":"SI4 and SI2b re-cut by the follow-up: the alias write moves after the proofs (SI4, acts off as well: a guess leaves no alias), and the already-linked lookup moves into refuseIfLinkedElsewhere (counted, a fix); the district judge it carries (a row of another district answered as not on the roster) is behind requestDistrictFromAccount."},
+ {"key":"9354147a6330a52e","at":"+4137,4","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+@@ -23,6 +27,7 @@
+ {"key":"cf081736ff49e3ce","at":"+981,24","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+ {"key":"d1d6dfd393c65165","at":"+398","box":"b","what":"SI2b follow-up: with requestDistrictFromAccount on, the already-linked answer is given only after the class code is proved (the lead's order for the switch on)."},
+ {"key":"d3706413ace2d810","at":"+4002,0","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
++{"key":"d40b0c074b156423","at":"+892,44","box":"d","what":"linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+ {"key":"f6816d8da91f3468","at":"+95","box":"d","what":"loads the deletion mark for linkClassroomRosterBatch (lane roster-link-deleted-students)"},
+ {"key":"f90ca3d0e5783d21","at":"+368,20","box":"d","what":"SI2b follow-up (a fix): with requestDistrictFromAccount off the already-linked check runs where it always did, before the class code is compared, with today's words in every case, and is now counted toward the lock (refuseAndCount). Today's only behaviour change: retrying an already-linked id 8 times locks linking for 10 minutes, with today's lock message."},
+ {"key":"fb7dfc2fe07a55ac","at":"+4125,3","box":"d","what":"audit items 10 and 11 (decision 63, the lead's): an assignment refused or failing is set aside and the run fails at the end naming it; its pushes and state are written in one transaction (a class over 499 keeps the old order); the walkDistrict pass-throughs inside are (b); classroomCheckpointScans.test.mjs"},
+diff --git a/docs/plans/switch-ledger/notes/roster-link-deleted-students.md b/docs/plans/switch-ledger/notes/roster-link-deleted-students.md
+index 8ac05b6..b98f286 100644
+--- a/docs/plans/switch-ledger/notes/roster-link-deleted-students.md
++++ b/docs/plans/switch-ledger/notes/roster-link-deleted-students.md
+@@ -18,3 +18,28 @@ One hunk is the import of `studentDeletionMark` from `functionsCommon.js`.
+   - the reads taken out of the transaction: 4b is red.
+ 
+ **What changes for a teacher.** Nothing, unless a student is being deleted, or has just been deleted, at the moment of linking. A correction between two living students returns `{ linked, replaced }` exactly as before (the test "a correction between two living students is unchanged").
++
++## The second patch, LINK-GOOGLE-DELETED (five hunks, all (d))
++
++`linkGoogleAccount` (three hunks) and `linkStudentToClassroom` (two hunks), in `functions/classroomFunctions.js`.
++Each reads the roster row again in one transaction with its writes:
++- `linkGoogleAccount` writes the alias, the directory entry and `linkedEmail`;
++- `linkStudentToClassroom` writes the stored link and the Google fields.
++
++A row that is gone, or marked for deletion, gets nothing written in any collection, and the caller is
++refused the way a missing student already is:
++- `linkGoogleAccount`: `failed-precondition` "That student ID is not on the MathMaster roster yet…", with no claim issued;
++- `linkStudentToClassroom`: `not-found` "MathMaster student <id> does not exist.".
++
++**Why (d).** No switch turns this off, and it is a behaviour change. Its test is the same suite.
++
++**Red, then green.** Tests 9, 10, 12 and 13 are red at the first patch and green with this one.
++
++**Mutation checks**, each red, then restored:
++- `linkStudentToClassroom`'s mark check put back to `.exists`: test 10 red;
++- `linkGoogleAccount`'s mark check put back to `.exists`: test 13 red;
++- `linkGoogleAccount`'s reads moved out of the transaction: test 12 red;
++- `linkStudentToClassroom`'s reads moved out of the transaction: test 9 red.
++
++**Nothing else changes.** Unchanged behaviour is held by tests 11 and 14. In particular, an account
++already linked elsewhere is still refused after the alias is written, as before.
+diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
+index 6881d01..d43f786 100644
+--- a/functions/classroomFunctions.js
++++ b/functions/classroomFunctions.js
+@@ -421,20 +421,36 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   // leaves no alias and is counted in no district). Off: nothing is settled and nothing more is read.
+   await settleFirstSignInFromRecord(record);
+   const stamp = await districtStampFor(request.auth);
+-  await db.collection(authLib.ALIAS_COLLECTION).doc(key).set(
+-    stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
+-    { merge: true },
+-  );
+-  const callerLink = await directoryRef.get();
+-  const callerLinkedStudent = callerLink.exists ? String(callerLink.data()?.studentId || "") : "";
+-  if (callerLinkedStudent && callerLinkedStudent !== studentId) {
++  const { rosterRowAcceptsEffects } = await studentDeletionMark();
++  // The roster row is read again in one transaction with the three writes
++  // (the alias, the directory entry, the row): a student permanently deleted
++  // (or being deleted, its row marked) since the check above gets none of
++  // them, and no claim, and is refused as a missing row is
++  // (linkClassroomRosterBatch says why).
++  const rosterRef = db.collection("grades").doc(studentId);
++  const outcome = await db.runTransaction(async (transaction) => {
++    const [rosterNow, callerLink] = await transaction.getAll(rosterRef, directoryRef);
++    if (!rosterRowAcceptsEffects(rosterNow)) return { gone: true };
++    transaction.set(
++      db.collection(authLib.ALIAS_COLLECTION).doc(key),
++      stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
++      { merge: true },
++    );
++    const callerLinkedStudent = callerLink.exists ? String(callerLink.data()?.studentId || "") : "";
++    // Refused after the alias is written, as before.
++    if (callerLinkedStudent && callerLinkedStudent !== studentId) return { linkedElsewhere: true };
++    transaction.set(
++      directoryRef,
++      stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }, { stored: callerLink }),
++      { merge: true },
++    );
++    transaction.set(rosterRef, stamp("grades", { linkedEmail: email }, { stored: rosterNow }), { merge: true });
++    return {};
++  });
++  if (outcome.gone) throw new HttpsError("failed-precondition", notOnRoster);
++  if (outcome.linkedElsewhere) {
+     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
+   }
+-  await directoryRef.set(
+-    stamp(directoryRef, { email, studentId, linkedAt: FieldValue.serverTimestamp(), uid: request.auth.uid }, { stored: callerLink }),
+-    { merge: true },
+-  );
+-  await db.collection("grades").doc(studentId).set(stamp("grades", { linkedEmail: email }, { stored: rosterSnapshot }), { merge: true });
+   await assignClaims(request.auth.uid, { role: "student", studentId }, record);
+   await authLib.clearThrottle(db, throttleKey);
+ 
+@@ -871,45 +887,59 @@ exports.linkStudentToClassroom = onCall(withCallerDistrict("linkStudentToClassro
+     );
+   }
+   const cleanStudentId = String(studentId).trim();
+-  const { student } = await assertMappedStudent(db, teacherUid, String(courseId), effectiveClassId, cleanStudentId);
++  await assertMappedStudent(db, teacherUid, String(courseId), effectiveClassId, cleanStudentId);
+ 
+   const rosterLinkId = rosterLinkDocumentId(String(courseId), cleanStudentId);
+   const rosterLinkRef = db.doc(`classroomRosterLinks/${rosterLinkId}`);
+   const identity = await studentIdentity();
+   const cleanGoogleUserId = String(googleUserId);
+-  const existingLink = await rosterLinkRef.get();
+   // Only a real name/email is copied; a blank one never erases what is on file.
+   const linkInput = { studentId: cleanStudentId, googleUserId: cleanGoogleUserId, name, email };
+   const stamp = await districtStampFor(request.auth);
+-  await rosterLinkRef.set(
+-    stamp(rosterLinkRef, {
+-      rosterLinkId,
+-      teacherUid,
+-      classId: effectiveClassId,
+-      courseId: String(courseId),
+-      studentId: cleanStudentId,
+-      googleUserId: cleanGoogleUserId,
+-      ...classroomGoogleIdentityFields(
+-        identity,
+-        { ...linkInput, previousGoogleUserId: existingLink.exists ? existingLink.data()?.googleUserId : null },
+-        { nameField: "name", emailField: "email" },
+-      ),
+-      updatedAt: FieldValue.serverTimestamp(),
+-    }, { stored: existingLink }),
+-    { merge: true }
+-  );
+-  await db.doc(`grades/${cleanStudentId}`).set(
+-    stamp("grades", {
+-      googleUserId: cleanGoogleUserId,
+-      ...classroomGoogleIdentityFields(
+-        identity,
+-        { ...linkInput, previousGoogleUserId: student?.googleUserId },
+-        { nameField: "googleName", emailField: "googleEmail" },
+-      ),
+-      classroomCourseIds: FieldValue.arrayUnion(String(courseId)),
+-    }, { stored: student }),
+-    { merge: true }
+-  );
++  const { rosterRowAcceptsEffects } = await studentDeletionMark();
++  // The roster row is read again in one transaction with both writes: a
++  // student permanently deleted (or being deleted, its row marked) since the
++  // check above gets nothing, and is refused as a missing student is
++  // (linkClassroomRosterBatch says why).
++  await db.runTransaction(async (transaction) => {
++    const studentRef = db.doc(`grades/${cleanStudentId}`);
++    const [studentSnap, existingLink] = await transaction.getAll(studentRef, rosterLinkRef);
++    if (!rosterRowAcceptsEffects(studentSnap)) {
++      throw new HttpsError("not-found", `MathMaster student ${cleanStudentId} does not exist.`);
++    }
++    const student = studentSnap.data();
++    transaction.set(
++      rosterLinkRef,
++      stamp(rosterLinkRef, {
++        rosterLinkId,
++        teacherUid,
++        classId: effectiveClassId,
++        courseId: String(courseId),
++        studentId: cleanStudentId,
++        googleUserId: cleanGoogleUserId,
++        ...classroomGoogleIdentityFields(
++          identity,
++          { ...linkInput, previousGoogleUserId: existingLink.exists ? existingLink.data()?.googleUserId : null },
++          { nameField: "name", emailField: "email" },
++        ),
++        updatedAt: FieldValue.serverTimestamp(),
++      }, { stored: existingLink }),
++      { merge: true }
++    );
++    transaction.set(
++      studentRef,
++      stamp("grades", {
++        googleUserId: cleanGoogleUserId,
++        ...classroomGoogleIdentityFields(
++          identity,
++          { ...linkInput, previousGoogleUserId: student?.googleUserId },
++          { nameField: "googleName", emailField: "googleEmail" },
++        ),
++        classroomCourseIds: FieldValue.arrayUnion(String(courseId)),
++      }, { stored: student }),
++      { merge: true }
++    );
++  });
+   return {
+     linked: true,
+     rosterLinkId,
+diff --git a/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs b/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
+index 2076c25..2af6338 100644
+--- a/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
++++ b/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
+@@ -252,56 +252,139 @@ test('a correction between two living students is unchanged: replaced and report
+   assert.equal((await rosterRecord(OTHER)).googleUserId, GOOGLE_DOOMED);
+ });
+ 
+-// THE SIBLING WRITERS IN THE SAME MODULE: each checks that the roster record
+-// exists with a plain read, then writes it with set-with-merge later, outside
+-// any transaction. The same interleaving, placed the same way: the first write
+-// of the given collection is held until the real deletion has finished.
+-// THESE PIN TODAY'S FINDINGS (as studentDeletion's LEFTOVERS does): they are
+-// outside this lane's fix. When a fix closes one, its test fails here and
+-// names it: turn its assertions into "stays deleted", as route 4 does.
+-const holdNextSet = (collection, meanwhile) => {
+-  const { DocumentReference } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/reference/document-reference.js'));
+-  const original = DocumentReference.prototype.set;
+-  let ran = false;
+-  DocumentReference.prototype.set = async function heldSet(...args) {
+-    if (ran || !this.path.startsWith(`${collection}/`)) return original.apply(this, args);
+-    ran = true;
+-    DocumentReference.prototype.set = original;
+-    await meanwhile();
+-    return original.apply(this, args);
+-  };
+-  return { restore: () => { DocumentReference.prototype.set = original; }, ran: () => ran };
++// THE SIBLING WRITERS IN THE SAME MODULE (slice-patches/LINK-GOOGLE-DELETED.patch). Each checked
++// the roster row with a plain read and wrote it with set-with-merge later, outside any transaction.
++// On main 870565b4 the two "while the deletion runs" tests below are red: a stub row, a stored link
++// (linkStudentToClassroom), and an alias and a directory entry (linkGoogleAccount) came back.
++const studentGoogle = async () => {
++  const uid = 'rl-google-doomed';
++  const email = 'quenby.google@student.example.test';
++  await admin.auth().createUser({ uid, email, emailVerified: true });
++  return { uid, email, auth: { uid, token: { email, email_verified: true, firebase: { sign_in_provider: 'google.com' } } } };
++};
++const signInAs = (google, classCode) => fns.linkGoogleAccount.run(request(google.auth, { studentId: DOOMED, classCode }));
++const aliasesNaming = async (studentId) => (await db.collection('studentAliases').where('studentId', '==', studentId).get()).docs.map((doc) => doc.id);
++const directoryNaming = async (studentId) => (await db.collection('studentDirectory').where('studentId', '==', studentId).get()).docs.map((doc) => doc.id);
++const stopDeletionBefore = async (stageName) => {
++  const deletionStages = require(path.join(repo, 'functions/lib/studentDeletionStages.js'));
++  const stopped = deletionStages.standInStageFailureForTest(stageName);
++  try { await assert.rejects(deleteStudent(DOOMED)); } finally { stopped(); }
++  assert.ok((await rosterRecord(DOOMED))?.permanentDeletionStartedAt, 'the row is marked for deletion');
+ };
+ 
+-test('sibling linkStudentToClassroom (no screen calls it today): a link committed while the deletion runs writes a stub and a stored link', async () => {
++test('sibling linkStudentToClassroom: a link committed while the deletion runs: the student stays deleted, no stored link names them', async () => {
+   const classId = await buildWorld();
+-  const hold = holdNextSet('classroomRosterLinks', () => deleteStudent(DOOMED));
++  const hold = holdNextCommit(() => deleteStudent(DOOMED));
++  let outcome;
+   try {
+-    await asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: DOOMED, googleUserId: GOOGLE_DOOMED, name: 'Quenby Marlowe', email: 'quenby@student.example.test' });
++    outcome = await asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: DOOMED, googleUserId: GOOGLE_DOOMED, name: 'Quenby Marlowe', email: 'quenby@student.example.test' })
++      .then((value) => ({ value }), (error) => ({ error }));
+   } finally { hold.restore(); }
+-  assert.ok(hold.ran(), 'the link write was held and the deletion ran in between');
+-  const stub = await rosterRecord(DOOMED);
+-  assert.notEqual(stub, null, 'TODAY: grades/{deleted student} exists again (classroomFunctions.js ~900)');
+-  assert.equal(stub.googleName, 'Quenby Marlowe');
+-  assert.equal((await linksNaming(DOOMED)).length, 1, 'TODAY: a stored link names the deleted student again');
++  assert.ok(hold.ran(), 'the link\'s commit was held and the deletion ran meanwhile');
++  await hold.finished();
++  if (outcome.error) assert.equal(outcome.error.code, 'not-found', String(outcome.error));
++  assert.equal(await rosterRecord(DOOMED), null, `the deleted student stays deleted: ${JSON.stringify(await rosterRecord(DOOMED))}`);
++  assert.deepEqual(await linksNaming(DOOMED), [], 'no stored link names the deleted student');
+ });
+ 
+-test('sibling linkGoogleAccount (a student\'s first Google sign-in): a link made while the deletion runs writes a stub, an alias and a directory entry', async () => {
++test('sibling linkStudentToClassroom: a student whose deletion stopped after its link stage (row marked) is refused as missing, and nothing is written', async () => {
+   const classId = await buildWorld();
+-  const { code } = await asTeacher('issueClassJoinCode', { classId });
+-  const googleUid = 'rl-google-doomed';
+-  const googleEmail = 'quenby.google@student.example.test';
+-  await admin.auth().createUser({ uid: googleUid, email: googleEmail, emailVerified: true });
+-  const studentGoogle = { uid: googleUid, token: { email: googleEmail, email_verified: true, firebase: { sign_in_provider: 'google.com' } } };
++  await stopDeletionBefore('keptRecords');
++  const before = await rosterRecord(DOOMED);
++  await assert.rejects(
++    asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: DOOMED, googleUserId: GOOGLE_DOOMED, name: 'Quenby Marlowe' }),
++    (error) => error.code === 'not-found' && error.message === `MathMaster student ${DOOMED} does not exist.`,
++  );
++  assert.deepEqual(await linksNaming(DOOMED), []);
++  assert.deepEqual(await rosterRecord(DOOMED), before, 'the marked row is as it was');
++});
+ 
+-  const hold = holdNextSet('studentAliases', () => deleteStudent(DOOMED));
++test('sibling linkStudentToClassroom between living students is unchanged', async () => {
++  const classId = await buildWorld();
++  const result = await asTeacher('linkStudentToClassroom', { courseId: COURSE, classId, studentId: OTHER, googleUserId: GOOGLE_OTHER, name: 'Ottoline Fairweather' });
++  assert.equal(result.linked, true);
++  assert.equal((await rosterRecord(OTHER)).googleUserId, GOOGLE_OTHER);
++  assert.equal((await rosterRecord(OTHER)).googleName, 'Ottoline Fairweather');
++  assert.equal((await linksNaming(OTHER)).length, 1);
++});
++
++test('sibling linkGoogleAccount: a first Google sign-in committed while the deletion runs: no row, alias or directory entry comes back', async () => {
++  const classId = await buildWorld();
++  const { code } = await asTeacher('issueClassJoinCode', { classId });
++  const google = await studentGoogle();
++  const hold = holdNextCommit(() => deleteStudent(DOOMED));
++  let outcome;
+   try {
+-    await fns.linkGoogleAccount.run(request(studentGoogle, { studentId: DOOMED, classCode: code }));
++    outcome = await signInAs(google, code).then((value) => ({ value }), (error) => ({ error }));
+   } finally { hold.restore(); }
+-  assert.ok(hold.ran(), 'the alias write was held and the deletion ran in between');
+-  const stub = await rosterRecord(DOOMED);
+-  assert.notEqual(stub, null, 'TODAY: grades/{deleted student} exists again (classroomFunctions.js ~436)');
+-  assert.equal(stub.linkedEmail, googleEmail, `the stub: ${JSON.stringify(stub)}`);
+-  const directory = await db.collection('studentDirectory').doc(googleEmail).get();
+-  assert.equal(directory.data()?.studentId, DOOMED, 'TODAY: a directory entry signs the Google account in as the deleted student');
++  assert.ok(hold.ran(), 'the sign-in\'s commit was held and the deletion ran meanwhile');
++  await hold.finished();
++  if (outcome.error) assert.equal(outcome.error.code, 'failed-precondition', String(outcome.error));
++  assert.equal(await rosterRecord(DOOMED), null, `the deleted student stays deleted: ${JSON.stringify(await rosterRecord(DOOMED))}`);
++  assert.deepEqual(await aliasesNaming(DOOMED), [], 'no alias names the deleted student');
++  assert.deepEqual(await directoryNaming(DOOMED), [], 'no directory entry signs a Google account in as the deleted student');
++});
++
++test('sibling linkGoogleAccount: a student whose deletion stopped part-way (row marked) is refused as not on the roster; no alias, directory entry, row change or claim', async () => {
++  const classId = await buildWorld();
++  const { code } = await asTeacher('issueClassJoinCode', { classId });
++  const google = await studentGoogle();
++  await stopDeletionBefore('keptRecords');
++  const before = await rosterRecord(DOOMED);
++  // The student's own sign-in alias (createStudentAccount's) is still there: the stopped deletion has not reached it.
++  const aliasesBefore = await aliasesNaming(DOOMED);
++  const aliasData = async () => Promise.all(aliasesBefore.map(async (id) => (await db.collection('studentAliases').doc(id).get()).data()));
++  const aliasDataBefore = await aliasData();
++  await assert.rejects(signInAs(google, code), (error) => error.code === 'failed-precondition' && /not on the MathMaster roster yet/.test(error.message));
++  assert.deepEqual(await rosterRecord(DOOMED), before, 'the marked row is as it was');
++  assert.deepEqual(await aliasesNaming(DOOMED), aliasesBefore, 'no alias written');
++  assert.deepEqual(await aliasData(), aliasDataBefore, 'the student\'s own alias is untouched');
++  assert.deepEqual(await directoryNaming(DOOMED), []);
++  assert.equal((await admin.auth().getUser(google.uid)).customClaims?.studentId, undefined, 'no claim names the student');
++});
++
++test('sibling linkGoogleAccount for a living student is unchanged; an account already linked elsewhere is refused and still leaves the alias, as before', async () => {
++  const classId = await buildWorld();
++  const { code } = await asTeacher('issueClassJoinCode', { classId });
++  const google = await studentGoogle();
++  const result = await signInAs(google, code);
++  assert.equal(result.studentId, DOOMED);
++  assert.equal((await rosterRecord(DOOMED)).linkedEmail, google.email);
++  assert.deepEqual(await directoryNaming(DOOMED), [google.email]);
++  assert.equal((await admin.auth().getUser(google.uid)).customClaims?.studentId, DOOMED);
++
++  // The same Google account tries the classmate's id: refused, the classmate's alias written as it was before.
++  await db.collection('studentAliases').where('studentId', '==', OTHER).get().then((snap) => Promise.all(snap.docs.map((doc) => doc.ref.delete())));
++  await assert.rejects(fns.linkGoogleAccount.run(request(google.auth, { studentId: OTHER, classCode: code })), (error) => error.code === 'already-exists');
++  assert.equal((await aliasesNaming(OTHER)).length, 1, 'the alias is written before the refusal, as before');
++  assert.equal((await rosterRecord(OTHER)).linkedEmail, undefined);
++});
++
++// THE OTHER DIRECTION (asked by the integrator; described, NOT fixed here). permanentlyDeleteStudent
++// deletes the student's sign-in accounts from the directory and the row it read at its very start
++// (findStudentForDeletion), before its mark. A first Google sign-in that commits between that read and
++// the mark is swept from Firestore later (aliases, directory and row are queried at their own stages),
++// but its Google account in Auth survives, holding a claim that names the deleted id. This pins today's
++// leftover; the deletion's re-read that closes it is in docs/handoffs/lanes/roster-link-deleted-students.md.
++test('the other direction, pinned: a Google sign-in committed just before the deletion\'s mark leaves that Auth account, claiming the deleted id', async () => {
++  const classId = await buildWorld();
++  const { code } = await asTeacher('issueClassJoinCode', { classId });
++  const google = await studentGoogle();
++  // Hold the deletion's first write (the mark) and complete the sign-in meanwhile.
++  const { DocumentReference } = require(path.join(repo, 'functions/node_modules/@google-cloud/firestore/build/src/reference/document-reference.js'));
++  const original = DocumentReference.prototype.update;
++  let signedIn = null;
++  DocumentReference.prototype.update = async function heldMark(...args) {
++    if (this.path !== `grades/${DOOMED}`) return original.apply(this, args);
++    DocumentReference.prototype.update = original;
++    signedIn = await signInAs(google, code);
++    return original.apply(this, args);
++  };
++  try { await deleteStudent(DOOMED); } finally { DocumentReference.prototype.update = original; }
++  assert.equal(signedIn?.studentId, DOOMED, 'the sign-in completed between the deletion\'s first read and its mark');
++  assert.equal(await rosterRecord(DOOMED), null, 'the row is deleted');
++  assert.deepEqual(await aliasesNaming(DOOMED), [], 'the alias is swept (queried at its own stage)');
++  assert.deepEqual(await directoryNaming(DOOMED), [], 'the directory entry is swept');
++  const user = await admin.auth().getUser(google.uid).catch(() => null);
++  assert.equal(user?.customClaims?.studentId, DOOMED, 'TODAY: the Google account survives, claiming the deleted id');
+ });
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 675030e..c387ca5 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -396,6 +396,8 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     getAuth: () => auth,
+     logger: { info() {}, warn() {}, error() {} },
+     studentIdentity: async () => import('../../../functions/shared/studentIdentity.mjs'),
++    // The deletion mark's rule (a row gone or marked for deletion gets no write): linkGoogleAccount reads it.
++    studentDeletionMark: async () => import('../../../functions/shared/studentDeletionMark.mjs'),
+     studentDistrictIds: async () => import('../../../functions/shared/studentDistrictId.mjs'),
+     classModel: async () => import('../../../functions/shared/classModel.mjs'),
+     rolePolicy: async () => import('../../../functions/shared/rolePolicy.mjs'),
+diff --git a/tests/platform/signInUnderClaimRequired.test.mjs b/tests/platform/signInUnderClaimRequired.test.mjs
+index 98d0da1..b325cec 100644
+--- a/tests/platform/signInUnderClaimRequired.test.mjs
++++ b/tests/platform/signInUnderClaimRequired.test.mjs
+@@ -142,7 +142,12 @@ test('KG14, off as shipped: a first sign-in of a teacher and of a Google student
+   const readsBefore = db.reads.length;
+   await link(db, auth, firstStudentToken);
+   assert.deepEqual(auth.claims.get('google-uid-bo'), { role: 'student', studentId: NEW_STUDENT });
+-  assert.equal(db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).length, 1, 'the link reads the roster row once, as before');
++  // The switch adds no read of the roster row: the one plain read, as before, and the one inside the
++  // transaction that writes the alias, the directory entry and the row (LINK-GOOGLE-DELETED: a student
++  // deleted, or being deleted, since the plain read gets none of them). Not a read of KG14's.
++  const rowReads = db.reads.slice(readsBefore).filter((entry) => entry.collection === 'grades' && entry.id === NEW_STUDENT).map((entry) => entry.via);
++  assert.equal(rowReads.filter((via) => !String(via).startsWith('transaction.')).length, 1, 'the link reads the roster row once outside the transaction, as before');
++  assert.deepEqual(rowReads.filter((via) => String(via).startsWith('transaction.')), ['transaction.getAll'], 'and once in the transaction that writes it');
+   assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
+ });
+ 

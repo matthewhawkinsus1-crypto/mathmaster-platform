@@ -1,23 +1,23 @@
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
-index 03a3b37..f5620a1 100644
+index 03a3b37..241bd51 100644
 --- a/.github/workflows/full-platform-suite.yml
 +++ b/.github/workflows/full-platform-suite.yml
-@@ -94,6 +94,15 @@ jobs:
+@@ -362,6 +362,15 @@ jobs:
          timeout-minutes: 10
-         run: npm run test:demo-people-writer:emulator
+         run: npm run test:student-deletion:emulator
  
 +      # A student permanently deleted stays deleted when a teacher links the Classroom roster
-+      # (tests/integration/rosterLinkDeletedStudent/, run by nothing else): every route by which a
-+      # deleted student's id could reach linkClassroomRosterBatch, built by the real writers and the
-+      # real deletion, including a link committed while the deletion runs. About 15 seconds.
++      # (tests/integration/rosterLinkDeletedStudent): every route by which a deleted student's id
++      # could reach linkClassroomRosterBatch, built by the real writers and the real deletion,
++      # including a link committed while the deletion runs. About 15 seconds.
 +      - name: Certify that a Classroom roster link never writes back a deleted student
 +        if: ${{ !cancelled() }}
 +        timeout-minutes: 10
 +        run: npm run test:roster-link-deleted-student:emulator
 +
-   # The rest of the emulator certifications, each in its own emulator run as
-   # before, in four jobs side by side. One job ran all 32 in a row: 30.1
-   # minutes on main's run of 2026-12-19 (e27bcdda3), 32 on pull request #842,
+       # Two runs of the every-minute Classroom push drain at once, against real
+       # Firestore: the lease is taken before the queue is read and outlasts a
+       # run, and an entry changed since it was read is neither released again
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 index dba82dd..480849d 100644
 --- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
@@ -711,3 +711,43 @@ index 0000000..2076c25
 +  const directory = await db.collection('studentDirectory').doc(googleEmail).get();
 +  assert.equal(directory.data()?.studentId, DOOMED, 'TODAY: a directory entry signs the Google account in as the deleted student');
 +});
+diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
+index 22491d3..57308fb 100644
+--- a/tests/platform/ciFirestoreSplit.test.mjs
++++ b/tests/platform/ciFirestoreSplit.test.mjs
+@@ -59,6 +59,15 @@ const BEFORE = [
+   ['test:callable-isolation:emulator', 15],
+ ];
+ 
++// Suites added to the four jobs since the split, each with its timeout-minutes: held to the same
++// rules (once, its limit, `!cancelled()`, its own emulator). BEFORE stays the old job's record.
++const ADDED_SINCE = [
++  // A permanently deleted student stays deleted when a teacher links the Classroom roster
++  // (tests/integration/rosterLinkDeletedStudent), beside the student deletion it races.
++  ['test:roster-link-deleted-student:emulator', 10],
++];
++const PINNED = [...BEFORE, ...ADDED_SINCE];
++
+ const FIRESTORE_JOBS = [
+   'firestore-certifications-rules',
+   'firestore-certifications-isolation',
+@@ -76,16 +85,16 @@ test('the four jobs run the old job\'s 32 suites, every one exactly once, and no
+   assert.ok(!('firestore-certifications' in suite), 'the one long job is gone');
+   for (const job of FIRESTORE_JOBS) assert.ok(suite[job], `${SUITE}.yml has a job ${job}`);
+   const ran = FIRESTORE_JOBS.flatMap((job) => npmStepsOf(suite[job]).map(({ script }) => script));
+-  assert.deepEqual([...ran].sort(), BEFORE.map(([script]) => script).sort(), 'every suite of the old job, once each, and no other');
++  assert.deepEqual([...ran].sort(), PINNED.map(([script]) => script).sort(), 'every suite of the old job and those added since, once each, and no other');
+   // Nor run a second time by any other job of the suite.
+   const elsewhere = Object.entries(suite).filter(([job]) => !FIRESTORE_JOBS.includes(job))
+     .flatMap(([job, text]) => npmStepsOf(text).map(({ script }) => `${job}: ${script}`))
+-    .filter((entry) => BEFORE.some(([script]) => entry.endsWith(`: ${script}`)));
++    .filter((entry) => PINNED.some(([script]) => entry.endsWith(`: ${script}`)));
+   assert.deepEqual(elsewhere, []);
+ });
+ 
+ test('each suite keeps its limit; each step after a job\'s first runs after a failure; each starts and stops its own emulator', () => {
+-  const limits = Object.fromEntries(BEFORE);
++  const limits = Object.fromEntries(PINNED);
+   for (const job of FIRESTORE_JOBS) {
+     const steps = npmStepsOf(suite[job]);
+     assert.ok(steps.length >= 1, job);
