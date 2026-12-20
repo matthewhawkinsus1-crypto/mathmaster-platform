@@ -96,6 +96,10 @@ Each slice's whole run has five commands: `npm run test:platform`, `npm run test
 
 **SV-0's second pass (from 02:52 UTC):** the first five browser jobs exit 0, taking 760 to 1170 s each. The task limit stopped it at 04:51 and it was restarted. 32 CI jobs and the 16 direct steps remain. At this pace that is several hours more; the journeys' times are not yet known.
 
+**Counts at 04:58 UTC.** SV-0: 4 commands and 13 CI jobs exit 0. The 2 guard-refused jobs are being run as direct steps. 32 CI jobs and 16 direct steps remain. SV-1a: 4 commands and 1 CI job exit 0, none failed, and 59 CI jobs and 16 direct steps remain.
+
+**`main` is now `48dc73cc1` (#848):** `functions/shared/typedEntryGuard.mjs`, its test, one ledger record and one notes file. None of these is a file of this lane's (`comm -12` of `git diff --name-only` for both sides is empty).
+
 **SV-1a so far:** `test:platform`, `test:rules`, `build`, `build:firebase` and the job `platform-tests` exit 0. It resumes after SV-0.
 
 **To resume, or to start on a fresh machine** (from the repository root, on this branch):
