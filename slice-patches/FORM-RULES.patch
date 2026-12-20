@@ -46,6 +46,15 @@ index 000000000..de93bff42
 +{"key":"7832fb396013e96c#3","at":"+4921","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."},
 +{"key":"7832fb396013e96c#4","at":"+5211","box":"a","what":"Q52 (the owner accepted 2026-12-20; FORM-RULES): content only, the grade 6 seed kept by hand with drafts/grade6.json. The answer box of 6.2E division-to-fraction and context-sharing, 6.4E percent-to-fraction and 6.4F twenty-five-percent carries answerForm fraction; familyVersion 1 -> 2. The survey before/after lists every changed verdict."}
 +]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json
+new file mode 100644
+index 000000000..a1f476e34
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"44e8b443f029e248","at":"+1,53 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the marking step (withAnswerForms, refusedByAnswerForm), out of answerUtils and ordinaryResponseGrading, which are on every first load. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormRules.mjs.json
 new file mode 100644
 index 000000000..c9d2ea9fe
@@ -55,37 +64,35 @@ index 000000000..c9d2ea9fe
 +[
 +{"key":"7aebf6b455cf8450","at":"+1,134 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the two forms a box may ask for on top of its value, complexStandardForm and fraction, read only on a box with the setting. One pair of brackets around a whole complex entry is allowed ((2i), (6-9i)), as the grading-parity audit's redundant-brackets probe expects. Test: tests/platform/answerFormRules.test.mjs."}
 +]
-diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
-index 8a87c2457..fa3b78fb1 100644
---- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
-+++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
-@@ -1,6 +1,8 @@
- [
-+{"key":"0b0d36a6d9f12125","at":"+356,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson grader refuses an entry not in its box form, as the screen holds it back; an entry written as a key never. Test: answerFormRules.test.mjs (screen and server agree)."},
- {"key":"3b11c6ffdeec0170","at":"+343,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
- {"key":"42e724974a477d7f","at":"+335","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
- {"key":"4a9c76c7e72f363e","at":"+26","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
-+{"key":"d6f4bba8abe11e60","at":"+28","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson grader refuses an entry not in its box form, as the screen holds it back; an entry written as a key never. Test: answerFormRules.test.mjs (screen and server agree)."},
- {"key":"deed9a470831f5af","at":"+340","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
- ]
 diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
 new file mode 100644
-index 000000000..ab847c601
+index 000000000..55d5927e8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +[
++{"key":"167a757c46e9b949","at":"+69,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the inspector's accepts reads the form too (answerFormGrading refusedByAnswerForm), as the graders now apply it outside matchesFieldAnswer. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"37121682109c4300","at":"+684,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
-+{"key":"3845fbac67753bed","at":"+69","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
++{"key":"80c3ecaf14933d4e","at":"+276,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the inspector's accepts reads the form too (answerFormGrading refusedByAnswerForm), as the graders now apply it outside matchesFieldAnswer. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"8fbeaf79743a25a0","at":"+375","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."},
 +{"key":"f508227d31b6102a","at":"+258","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the response inspector names the form when an equal answer was refused for it. Test: responseInspectorReasons.test.mjs."}
 +]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/questionResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/questionResponseGrading.mjs.json
+new file mode 100644
+index 000000000..22bef8126
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/questionResponseGrading.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0922b1a698ce58d7","at":"+32,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the server's grading dispatch applies the form a box asks for (withAnswerForms). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"ab9cabac4a7dc0a5","at":"+81","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the server's grading dispatch applies the form a box asks for (withAnswerForms). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++]
 diff --git a/docs/plans/switch-ledger/notes/answer-checker-form-rules.md b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
 new file mode 100644
-index 000000000..bf63a61d9
+index 000000000..1761883c0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-checker-form-rules.md
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,55 @@
 +# FORM-RULES (the owner's Q51 and Q52): why each hunk is in its box
 +
 +Lane: answer-checker survey. Built on CHECKER-FIXES (third cut, `4eb095344`); its 34 box (d) records are kept as they are.
@@ -105,9 +112,13 @@ index 000000000..bf63a61d9
 +  - the Path entry rule (`pathResponseEntry.js`);
 +  - Live Challenge (`liveChallengeEntry.js`, `LiveChallengeFieldQuestion.jsx`);
 +  - the Test Cycle runtime (`RichQuestionRuntime.jsx`).
-+- **The graders.** They refuse the same entries (`answerUtils.mjs` `matchesFieldAnswer`, `mathPath.js` `valuesEquivalent`). An entry written exactly as a key is never refused.
++- **The graders.** They refuse the same entries. An entry written exactly as a key is never refused. The marking step is `functions/shared/answerFormGrading.mjs` `withAnswerForms`. It is applied by the server's grading dispatch (`questionResponseGrading.mjs`) and by the lesson screen (`MultiAnswerGrader.jsx`). The Path, the Test Cycle and Live Challenge are marked by `mathPath.js` `valuesEquivalent`, which loads the rule on the server. It is not in `answerUtils.mjs` or `ordinaryResponseGrading.mjs`: both ride in every student's first load, and `answerUtils.mjs` is byte for byte CHECKER-FIXES's.
++- **Nothing is added to the first load.** The integrator's audit refused the first cut, which added 1,783 raw bytes to it.
++  - No screen imports the rule. `src/platform/interaction/useAnswerFormRules.js` loads it by one dynamic import when a box that asks for a form is on screen, as `useFollowThroughRules.js` loads the follow-through rules.
++  - Until the rule is in, an entry in such a box is held with "One moment: getting this box ready to check your answer." Check and lock-in stay disabled, so nothing is sent unjudged. A failed load is tried again every 3 seconds.
++  - Measured against CHECKER-FIXES with content-hash names normalised, every first-load page has the same gzip bytes. Raw bytes are the same, except one chunk (`graphing`) that lists the same six imports in another order: −1 byte.
 +- **What the Path stores.** It stores the setting at issue, on the private grading and on the public field, on new issues only. A stored item keeps what it was issued with, and nothing is re-graded.
-+- **Pre-Flight** (`gradingContract.js`) accepts the two settings and names a key that is not in its box's form.
++- **Pre-Flight** (`gradingContract.js`) accepts the two settings by an inline list, pinned by a test to `answerFormRules.mjs`. It does not load the rule, so it no longer names a key not in its box's form. `tests/platform/answerFormRules.test.mjs` reads every key of every box with the setting, in the Path bank (three draws a family) and the lessons, and pins their counts.
 +- **The response inspector** names the form when an equal answer was refused for it.
 +
 +The boxes that carry the setting:
@@ -117,7 +128,10 @@ index 000000000..bf63a61d9
 +| `complexStandardForm`, 11 boxes | The typed final box of five A2.7A families (familyVersion 3 → 4). The six root boxes of `a2r1-cw-6` and `a2r1-p-7`. |
 +| `fraction`, 15 boxes | Grade 6: 6.2E ×2, 6.4E and 6.4F (familyVersion 1 → 2). DOL5 review q10, q11, q20 and q24, and the Honors q11, q20 and q24. `m4t1l1-pr-7` and its Honors twin, the "as a fraction" box only. `a2r3-wu-2`. `tgp-u10-3`. |
 +
-+The grading-parity audit (`scripts/lib/gradingParityAudit/audit.mjs`, not a ledgered file) now writes a follow-through answer carried onto a box with `answerForm: fraction` as a fraction (`1/126`), the way the follow-through key is written. Before, it wrote it as a decimal (`0.007937`), which that box refuses. With this change the parity output is identical to CHECKER-FIXES's. Without it, `tgp-u10-3` becomes the one firm verdict not on the review list.
++The grading-parity audit (`scripts/lib/gradingParityAudit/audit.mjs`, not a ledgered file) has two changes.
++
++1. It reads the screen as it is once a box's form rule is in. It loads the rule and marks as `MultiAnswerGrader.jsx` does, as it already reads the screen with the follow-through rules in. This moves rows on the 17 lesson boxes with the setting and on no other box.
++2. It now writes a follow-through answer carried onto a box with `answerForm: fraction` as a fraction (`1/126`), the way the follow-through key is written. Before, it wrote it as a decimal (`0.007937`), which that box refuses. With this change the parity output is identical to CHECKER-FIXES's. Without it, `tgp-u10-3` becomes the one firm verdict not on the review list.
 +
 +## Box (c): no behaviour change
 +
@@ -125,67 +139,116 @@ index 000000000..bf63a61d9
 +
 +## Proof
 +
-+- `tests/platform/answerFormRules.test.mjs`. Each insertion point is mutation-checked.
++- `tests/platform/answerFormRules.test.mjs` and `tests/platform/answerFormLoading.test.mjs` (the screens before the rule is in, and a failed load). Each insertion point is mutation-checked.
++- A browser check on a real Path item (6.4E percent-to-fraction, key `19/100`) with the rule's module held back:
++  - while it loads, `19/100` and `0.19` both show the loading sentence, Check is disabled, and nothing is sent;
++  - once it is in, `0.19` shows "Write it as a fraction…" and stays held, and `19/100` is sent once.
 +- **The survey before and after**, on CHECKER-FIXES and on this patch: 12 verdicts change, every one on a box with the setting.
 +- **A probe of every box with the setting**: Path and Test Cycle at 3 draws, lessons at 2 seats, 729 entries. It finds:
 +  - 0 entries held on the screen but right on a grader;
 +  - 0 disagreements between screen and server;
 +  - 0 changes to an entry not held back.
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+new file mode 100644
+index 000000000..b5c729234
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"3480356c57baee86","at":"+243,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson screen loads the form rule when a box that asks for one is on screen, marks with it (withAnswerFormsApplied), and recomputes its holds once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"4dfa00c1ddb2a846","at":"+264,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson screen loads the form rule when a box that asks for one is on screen, marks with it (withAnswerFormsApplied), and recomputes its holds once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"86fb2c46c66c2958","at":"+24","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson screen loads the form rule when a box that asks for one is on screen, marks with it (withAnswerFormsApplied), and recomputes its holds once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"944c1faa141d3b27","at":"+280,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson screen loads the form rule when a box that asks for one is on screen, marks with it (withAnswerFormsApplied), and recomputes its holds once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"fd4fa5c44913e9c9","at":"+268,7","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson screen loads the form rule when a box that asks for one is on screen, marks with it (withAnswerFormsApplied, which reads only the fields, so a key still grades the answers once), and recomputes its holds once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs, tests/platform/multiAnswerKeystrokeWork.test.mjs."}
++]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
 new file mode 100644
-index 000000000..fa9bce169
+index 000000000..3cb8095b9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,6 @@
 +[
 +{"key":"92ce95eb00744019","at":"+249","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"966b237387710306","at":"+10","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules), so its lock-in waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"a1686a2742006fa5","at":"+217,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules), so its lock-in waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"f331af4bebd42513","at":"+170","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 new file mode 100644
-index 000000000..a9c648717
+index 000000000..01ad8bcbd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"261c234f878b5ed7","at":"+12,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules) and holds the entry until it is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"35cbbad3c5bf91d7","at":"+265,7","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules) and holds the entry until it is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"893cb41a040ab993","at":"+245,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules) and holds the entry until it is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
+new file mode 100644
+index 000000000..cf7f16c75
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathResponseFields.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"100916fe4c6a8f92","at":"+262,7","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Test Cycle runtime says it at the box. Test: answerFormRules.test.mjs (wiring)."},
-+{"key":"54a0f15e37f70b6b","at":"+12,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Test Cycle runtime says it at the box. Test: answerFormRules.test.mjs (wiring)."}
++{"key":"3df0bc70e7d3d31b","at":"+287,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen, so its notice is drawn once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"65b5f5a9120a85f8","at":"+10","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen, so its notice is drawn once it is in. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 000000000..1b154a431
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"cb6823eef5bf25a3","at":"+9","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when the item has a box that asks for one, so Check waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"cc00566f3e202b6d","at":"+354,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when the item has a box that asks for one, so Check waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
 new file mode 100644
-index 000000000..84c617ad7
+index 000000000..66848684f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/grading/gradingContract.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"6025f8ffc313f3ed","at":"+204,12","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Pre-Flight accepts the two forms and names a key not written in its box form. Test: answerFormRules.test.mjs."},
-+{"key":"978b7377439c1a4f","at":"+217","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Pre-Flight accepts the two forms and names a key not written in its box form. Test: answerFormRules.test.mjs."},
-+{"key":"9ef241d289fb87e5","at":"+11","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Pre-Flight accepts the two forms and names a key not written in its box form. Test: answerFormRules.test.mjs."}
++{"key":"8ba82fbcf776b74c","at":"+13,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"9440a1bfd59881ab","at":"+209,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"ef46dde2a9a7263b","at":"+216","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Pre-Flight accepts the two settings by an inline list (pinned to answerFormRules.mjs by test); it does not load the rule, and the keys are read by tests/platform/answerFormRules.test.mjs. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
-index c3409c4dd..26ef2ce9a 100644
+index c3409c4dd..25d6642d8 100644
 --- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 +++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
 @@ -1,6 +1,7 @@
  [
 -{"key":"036f929876323dbc","at":"+2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
-+{"key":"036414c7cef72f2a","at":"+65,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs."},
  {"key":"41dd1d56df951193","at":"+77,3","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
-+{"key":"67ffd4ff479dfdba","at":"+2,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the lesson screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs. This hunk now also holds CHECKER-FIXES' import of withoutTrailingFullStop (Q30a, box d there), which joined it."},
  {"key":"8253e9c0065c9032","at":"+30,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
- {"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
+-{"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
++{"key":"988caaaecdee8a99","at":"+2,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson guard holds an entry not in its box's form, or every entry in such a box until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
++{"key":"f3715dc87da34b93","at":"+65,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the lesson guard holds an entry not in its box's form, or every entry in such a box until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
+new file mode 100644
+index 000000000..6d712a176
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"076756a73544cef9","at":"+1,56 (added)","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the loader: the rule arrives by one dynamic import when a box that asks for a form is on screen; until then such a box holds its entry with a sentence, and a failed load is tried again. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json
 new file mode 100644
-index 000000000..1c1facfc5
+index 000000000..a12242299
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json
 @@ -0,0 +1,7 @@
 +[
 +{"key":"1c2353dfdeebf3df","at":"+29","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"3b5776d96e5c2e30","at":"+21,5","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Live Challenge holds an entry not in its box's form, or until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"7180127e1845da76","at":"+31","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
-+{"key":"cb1738c0fcb2b171","at":"+1,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
-+{"key":"ce852ff5da9d4681","at":"+21,5","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
++{"key":"ad4ff7c3218549f1","at":"+1,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): Live Challenge holds an entry not in its box's form, or until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
 +{"key":"f4b0fcb720bc6c7c","at":"+19","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
@@ -200,13 +263,13 @@ index 000000000..d5b4596d3
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json b/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json
 new file mode 100644
-index 000000000..c08815ca7
+index 000000000..ca0dc7313
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/pathResponseEntry.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"596e9ab8c6f2c4ad","at":"+20,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs."},
-+{"key":"e77b73d915241d46","at":"+2,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): the Path screen holds an entry not in its box form back with a sentence, before a try is spent. Test: answerFormRules.test.mjs."}
++{"key":"539c86d61aef8d80","at":"+2,2","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the Path entry rule holds an entry not in its box's form, or until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
++{"key":"a0a60ec5d18945af","at":"+20,6","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): the Path entry rule holds an entry not in its box's form, or until the rule is in (answerFormHold). Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
 +]
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
 index 2a51d2d67..3e9ba0c3a 100644
@@ -802,6 +865,65 @@ index bce04a2a9..2b2cfff14 100644
            "expected": "{{pct}}/100"
          }
        ],
+diff --git a/functions/shared/answerFormGrading.mjs b/functions/shared/answerFormGrading.mjs
+new file mode 100644
+index 000000000..ab27ada65
+--- /dev/null
++++ b/functions/shared/answerFormGrading.mjs
+@@ -0,0 +1,53 @@
++/*
++ * THE FORM A BOX ASKS FOR, APPLIED TO A MARKED RESPONSE (answerForm
++ * 'complexStandardForm' or 'fraction'; answerFormRules.mjs, the owner's Q51
++ * and Q52).
++ *
++ * An entry that is not written in its box's form is not right, whatever its
++ * value: this takes a marked multi-answer response and marks such a part
++ * wrong (credit 0), and the question with it. An entry written as one of the
++ * box's keys never is. A box without the setting, and a question with no such
++ * box, come back exactly as they went in (the same object).
++ *
++ * It is applied where a lesson answer is marked: the server's grading
++ * dispatch (serverGrading/questionResponseGrading.mjs, which ingestion, the
++ * deadline finalizer, Recovery and the response inspector use) and the
++ * multi-answer screen (src/MultiAnswerGrader.jsx), whose shape guard holds
++ * the same entries back before they are sent. The screens load this module
++ * only when a box that asks for a form is on screen
++ * (src/platform/interaction/useAnswerFormRules.js). The Path, the Test Cycle and
++ * Live Challenge are marked by mathPath.js, which reads the rule itself.
++ *
++ * It is not in answerUtils.mjs (matchesFieldAnswer) or
++ * ordinaryResponseGrading.mjs: both ride in every student's first load
++ * (scripts/check-first-load-budget.mjs), and nothing is added to it. Neither
++ * this module nor answerFormRules.mjs is on a first-load path: on a screen
++ * both arrive by a dynamic import.
++ */
++import { answerFormProblem } from './answerFormRules.mjs';
++
++// The screen's sentence, loaded with the rule (src/platform/interaction/useAnswerFormRules.js).
++export { answerFormMessage } from './answerFormRules.mjs';
++import { answerCandidatesForField } from './answerUtils.mjs';
++import { withoutTrailingFullStop } from './typedEntryGuard.mjs';
++
++/** Is this entry refused by its box's form (one trailing full stop aside; a key's own spelling never is)? */
++export const refusedByAnswerForm = (field = {}, typed = '') => {
++  const keys = answerCandidatesForField(field);
++  return Boolean(answerFormProblem(field, withoutTrailingFullStop(typed, keys), keys));
++};
++
++/** The marked response with each part not written in its box's form marked wrong. */
++export const withAnswerForms = (question = {}, outcome = {}) => {
++  const fields = Array.isArray(question?.answerFields) ? question.answerFields : [];
++  if (!Array.isArray(outcome?.parts)) return outcome;
++  let refused = false;
++  const parts = outcome.parts.map((part) => {
++    // The part's own box; one without the setting has no form to break.
++    const field = fields.find((candidate) => candidate?.id === part?.id);
++    if (!refusedByAnswerForm(field, part.response)) return part;
++    refused = true;
++    return { ...part, isCorrect: false, credit: 0 };
++  });
++  return refused ? { ...outcome, parts, isCorrect: false } : outcome;
++};
 diff --git a/functions/shared/answerFormRules.mjs b/functions/shared/answerFormRules.mjs
 new file mode 100644
 index 000000000..faae04bb1
@@ -942,44 +1064,20 @@ index 000000000..faae04bb1
 +  const problem = answerFormProblem(field, value, keys);
 +  return problem ? ANSWER_FORM_MESSAGES[problem] : '';
 +};
-diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
-index b9efdc0d2..1a39f98f6 100644
---- a/functions/shared/answerUtils.mjs
-+++ b/functions/shared/answerUtils.mjs
-@@ -25,6 +25,7 @@ import { exactConstantValue } from './exactConstantValue.mjs';
- import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
- import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
- import { answerWithoutFieldUnit } from './fieldUnits.mjs';
-+import { answerFormProblem } from './answerFormRules.mjs';
- 
- export const normalizeMathAnswer = normalizeAnswer;
- export const parseNumericAnswer = asNumber;
-@@ -352,6 +353,12 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
-   // (improperFractionPolicy.mjs): `1 1/4` copies "1 1/4" back.
-   if (field?.mixedNumbers === false && looksLikeMixedNumber(String(studentAnswer ?? ''))) return false;
- 
-+  // A box that asks for a form on top of the value (answerForm
-+  // 'complexStandardForm' or 'fraction'; answerFormRules.mjs, the owner's Q51
-+  // and Q52): an entry not written in it is refused, as the screen holds it
-+  // back. An entry written as one of the keys never is.
-+  if (answerFormProblem(field, studentAnswer, acceptedAnswers)) return false;
-+
-   // A number followed by the unit the box's label already shows (`15 feet`
-   // in "Height after 3 bounces (feet)", `60 mph` in "Speed, in miles per
-   // hour") is that number, graded exactly as the number alone. A different
 diff --git a/functions/shared/responseInspectorReasons.mjs b/functions/shared/responseInspectorReasons.mjs
-index e1c736c36..70d725558 100644
+index e1c736c36..e9e2faa51 100644
 --- a/functions/shared/responseInspectorReasons.mjs
 +++ b/functions/shared/responseInspectorReasons.mjs
-@@ -66,6 +66,7 @@ import {
+@@ -66,6 +66,8 @@ import {
  } from './ordinaryResponseGrading.mjs';
  import { resolveGradingSurfaceId } from './serverGrading/gradingManifest.mjs';
  import { fieldRequiresSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
 +import { COMPLEX_STANDARD_FORM, answerFormRuleOf } from './answerFormRules.mjs';
++import { refusedByAnswerForm } from './answerFormGrading.mjs';
  
  const list = (value) => (Array.isArray(value) ? value : []);
  const text = (value) => (value === null || value === undefined ? '' : String(value));
-@@ -254,6 +255,7 @@ const fieldRules = (field) => {
+@@ -254,6 +256,7 @@ const fieldRules = (field) => {
    const rules = [];
    if (isChoiceAnswerField(field)) rules.push({ rule: 'choice-option', relax: (f) => [without(f, ['inputProfile', 'inputMode', 'type'])] });
    if (fieldRequiresSimplifiedPolynomial(field)) rules.push({ rule: 'simplified-polynomial', relax: (f) => [without(f, ['answerForm'])] });
@@ -987,7 +1085,18 @@ index e1c736c36..70d725558 100644
    if (own(FORM_MODE_RULES, field.gradingMode)) rules.push({ rule: own(FORM_MODE_RULES, field.gradingMode), relax: (f) => [without(f, ['gradingMode'])] });
    if (fieldIsNumberBox(field) && field.allowArithmetic !== true) rules.push({ rule: 'calculation', relax: (f) => [{ ...f, allowArithmetic: true }] });
    if (field.lineForm !== LINE_FORM_ANY) rules.push({ rule: 'line-form', relax: (f) => [{ ...f, lineForm: LINE_FORM_ANY }] });
-@@ -370,7 +372,7 @@ const acceptsAny = (unit, typed, configs) => configs.some((config) => safely(()
+@@ -270,7 +273,9 @@ const fieldUnit = (question, authored, value) => {
+     keys: answerCandidatesForField(authored),
+     config: field,
+     // gradeMultiAnswerResponse: a blank box is never correct.
+-    accepts: (typed, config) => typed.trim() !== '' && matchesFieldAnswer(typed, config) === true,
++    // The form a box asks for on top of the value (answerForm, Q51/Q52) is
++    // applied where the answer is marked (answerFormGrading.mjs), so here too.
++    accepts: (typed, config) => typed.trim() !== '' && matchesFieldAnswer(typed, config) === true && !refusedByAnswerForm(config, typed),
+     // The one key the answer equals, read with `config`.
+     keyMatching: (typed, config) => answerCandidatesForField(config).find((key) => (
+       matchesFieldAnswer(typed, { ...without(config, KEY_FIELDS), answer: key }) === true
+@@ -370,7 +375,7 @@ const acceptsAny = (unit, typed, configs) => configs.some((config) => safely(()
  
  // Rules that name a form of their own; the written-form default adds nothing
  // to a sentence that already names one.
@@ -996,7 +1105,7 @@ index e1c736c36..70d725558 100644
  
  // The configurations left when `chosen` rules are switched off, in order. A
  // rule with nothing to switch off (written-form on a box with a named form)
-@@ -679,6 +681,8 @@ const v = (value) => ({ value: shownValue(value) });
+@@ -679,6 +684,8 @@ const v = (value) => ({ value: shownValue(value) });
  const EQUIVALENT_RULE_TEXT = Object.freeze({
    'choice-option': 'it is a choice, and a choice is marked by the option picked.',
    'simplified-polynomial': 'this box asks for a simplified polynomial.',
@@ -1005,6 +1114,28 @@ index e1c736c36..70d725558 100644
    'factored-form': 'this box asks for factored form.',
    'simplest-radical-form': 'this box asks for simplest radical form.',
    'sides-as-keyed': 'this box asks for the equation with its sides as the key has them.',
+diff --git a/functions/shared/serverGrading/questionResponseGrading.mjs b/functions/shared/serverGrading/questionResponseGrading.mjs
+index 6e8b5a3ab..71426db47 100644
+--- a/functions/shared/serverGrading/questionResponseGrading.mjs
++++ b/functions/shared/serverGrading/questionResponseGrading.mjs
+@@ -29,6 +29,8 @@ import '../formSpecificFieldGrading.mjs';
+ // SP-3: the follow-through rules, handed to the ordinary grader, which marks
+ // no follow-through question without them.
+ import * as followThrough from '../followThrough.mjs';
++// Q51/Q52: the form a box asks for on top of its value (answerForm).
++import { withAnswerForms } from '../answerFormGrading.mjs';
+ 
+ 
+ /*
+@@ -76,7 +78,7 @@ export const gradeQuestionResponse = ({ question, response } = {}) => {
+ 
+   if (declaration.kind === 'ordinary') {
+     if (isToolResponse(response)) return { ...ungradedResult('response-shape-mismatch'), surfaceId, mode: null };
+-    const ordinary = gradeOrdinaryResponse({ question, response, followThrough });
++    const ordinary = withAnswerForms(question, gradeOrdinaryResponse({ question, response, followThrough }));
+     if (!ordinary.graded) return { ...ungradedResult(ordinary.reason), parts: ordinary.parts || [], surfaceId, mode: null };
+     return {
+       ...ordinary,
 diff --git a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs b/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
 index 890a25733..971714c9a 100644
 --- a/scripts/content/algebra1M4ExponentsRadicals/l1Exponents.mjs
@@ -1115,10 +1246,41 @@ index ad909108b..eaead5404 100644
    hints: [
      'Slope is the change in y divided by the change in x. Use any two rows.',
 diff --git a/scripts/lib/gradingParityAudit/audit.mjs b/scripts/lib/gradingParityAudit/audit.mjs
-index 49dbfc634..0e1869b05 100644
+index 49dbfc634..71cf3290a 100644
 --- a/scripts/lib/gradingParityAudit/audit.mjs
 +++ b/scripts/lib/gradingParityAudit/audit.mjs
-@@ -172,8 +172,11 @@ export const followThroughAnswersFor = (question, box) => {
+@@ -45,6 +45,7 @@ import { deliveredQuestionForGrading } from '../../../functions/shared/serverGra
+ import { gradeServerResponse } from '../../../functions/shared/serverGrading/serverResponseGrading.mjs';
+ import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
+ import { formatProblemForResponse } from '../../../src/platform/interaction/answerShapeGuard.js';
++import { loadAnswerForms, withAnswerFormsApplied } from '../../../src/platform/interaction/useAnswerFormRules.js';
+ import '../../../functions/shared/formSpecificFieldGrading.mjs';
+ import { createRng } from '../graderFuzz/prng.mjs';
+ import { check as checkStructuredWork } from '../graderFuzz/targets/structuredWork.mjs';
+@@ -57,6 +58,12 @@ import { realItems } from './realItems.mjs';
+ import { numberOf } from './mathOracle.mjs';
+ import { fieldKind, formRuleOf, studentAnswersFor } from './studentAnswers.mjs';
+ 
++// The screen as it is once a box that asks for a form (answerForm, Q51/Q52)
++// has its rule in: the screen loads it when the box is on screen and holds
++// the entry until then (src/platform/interaction/useAnswerFormRules.js), as
++// this audit reads the screen with the follow-through rules in.
++await loadAnswerForms();
++
+ const text = (value) => String(value ?? '');
+ const plain = (value) => JSON.parse(JSON.stringify(value));
+ const scalar = (value) => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
+@@ -117,7 +124,8 @@ export const screenVerdict = (question, box, value) => {
+     const part = partVerdict(graded, box.id);
+     return { graded, verdict: notice ? 'refused' : !text(value).trim() ? 'incomplete' : part?.isCorrect === true ? 'right' : 'wrong', why: notice ? 'entry' : null, whole: graded.isCorrect === true };
+   }
+-  const graded = gradeMultiAnswerResponse(question, answers, { followThrough });
++  // As src/MultiAnswerGrader.jsx marks: with the form a box asks for applied.
++  const graded = withAnswerFormsApplied(question, gradeMultiAnswerResponse(question, answers, { followThrough }));
+   const field = box.field;
+   const format = formatProblemForResponse(field, value);
+   const entry = typedEntryNotice(value, { words: field.type === 'text' || field.inputMode === 'text', keys: answerCandidatesForField(field) });
+@@ -172,8 +180,11 @@ export const followThroughAnswersFor = (question, box) => {
    const original = numberOf(box.key);
    if (original !== null && Math.abs(original - carried) < 1e-9) return [];
    const moved = { ...box, others };
@@ -1292,11 +1454,71 @@ index bce04a2a9..2b2cfff14 100644
            "expected": "{{pct}}/100"
          }
        ],
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index 793fe17f9..235987549 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -21,6 +21,7 @@ import { formatProblemForResponse } from './platform/interaction/answerShapeGuar
+ import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
+ import { withFollowThroughLabels } from '../functions/shared/followThroughNames.mjs';
+ import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
++import { useAnswerFormRules, withAnswerFormsApplied } from './platform/interaction/useAnswerFormRules.js';
+ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
+ import useUndoHistory from './useUndoHistory';
+ import { draftNormalizer, draftShape } from './tools/shared/toolDraftShape.js';
+@@ -239,6 +240,9 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   // all parts and what a screen reader says. With no followThrough these are
+   // the fields themselves, and nothing is loaded.
+   const followThrough = useFollowThroughRules(safeFields);
++  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
++  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
++  const answerForms = useAnswerFormRules(safeFields);
+   const followThroughRules = followThrough.rules;
+   const labelledFields = useMemo(
+     () => withFollowThroughLabels(safeFields, answers, {
+@@ -257,9 +261,17 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   // whole question, as the server does: whether a line field takes any form
+   // of its line is read from the question's words (GR03, lineFormPolicy.mjs).
+   // Once per change of the answers, not once per render.
++  // A part not written in the form its box asks for (answerForm, Q51/Q52) is
++  // not right, as on the server (answerFormGrading.mjs); until the rule is in,
++  // such a part is held back by its box, so nothing is checked without it.
+   const graded = useMemo(
+-    () => gradeMultiAnswerResponse({ ...question, answerFields: safeFields }, answers, { followThrough: followThroughRules }),
+-    [question, safeFields, answers, followThroughRules],
++    // The form step reads only the fields, so the question is not copied again
++    // (tests/platform/multiAnswerKeystrokeWork.test.mjs counts the copies).
++    () => withAnswerFormsApplied(
++      { answerFields: safeFields },
++      gradeMultiAnswerResponse({ ...question, answerFields: safeFields }, answers, { followThrough: followThroughRules }),
++    ),
++    [question, safeFields, answers, followThroughRules, answerForms.rules],
+   );
+   const { parts, isCorrect } = graded;
+   // A response that breaks its field's stated shape is not ready to submit:
+@@ -267,7 +279,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+   const formatProblems = useMemo(() => Object.fromEntries(safeFields.map((field) => [
+     field.id,
+     formatProblemForResponse(field, answers[field.id]),
+-  ])), [safeFields, answers]);
++    // Again once the form rule is in (useAnswerFormRules.js).
++  ])), [safeFields, answers, answerForms.rules]);
+   // …nor is an entry left unfinished (`12 +`, `4*`) or longer than an answer
+   // may be (typedEntryGuard.mjs; #557, #558). A box of words, or of choices,
+   // is read for its length only.
 diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
-index c0bf1bd7b..5d45428da 100644
+index c0bf1bd7b..4e157cca1 100644
 --- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
 +++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
-@@ -167,7 +167,7 @@ function MathField({ field, value, disabled, onChange, onSubmit }) {
+@@ -7,6 +7,7 @@ import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
+ import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../platform/liveChallenge/liveChallengeEntry.js';
+ import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
+ import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
++import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
+ 
+ const CHOICE_PROFILES = new Set([
+   'choice', 'multiplechoice', 'multiple-choice', 'singlechoice', 'single-choice', 'select',
+@@ -167,7 +168,7 @@ function MathField({ field, value, disabled, onChange, onSubmit }) {
            maxWidth={820}
          />
        </div>
@@ -1305,7 +1527,17 @@ index c0bf1bd7b..5d45428da 100644
      </div>
    );
  }
-@@ -246,7 +246,7 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+@@ -213,6 +214,9 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+   // that read the value load only for such a question; the round's server
+   // grades the answer.
+   const followThrough = useFollowThroughRules(authoredFields);
++  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
++  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
++  useAnswerFormRules(authoredFields);
+   const fields = useMemo(
+     () => withFollowThroughLabels(authoredFields, responses, { value: followThrough.rules?.followThroughValue }),
+     [authoredFields, responses, followThrough.rules],
+@@ -246,7 +250,7 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
    // over-long entry cannot be locked in, and its box says why
    // (liveChallengeEntry.js; #557, #558).
    const complete = readiness.eligible
@@ -1315,7 +1547,7 @@ index c0bf1bd7b..5d45428da 100644
    const submit = async () => {
      if (!complete || disabled || busy) return;
 diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
-index f317fce35..1335c64cd 100644
+index f317fce35..21111f1b8 100644
 --- a/src/components/question/RichQuestionRuntime.jsx
 +++ b/src/components/question/RichQuestionRuntime.jsx
 @@ -9,7 +9,8 @@ import LinearRegressionPanel from '../assessment/LinearRegressionPanel.jsx';
@@ -1324,11 +1556,21 @@ index f317fce35..1335c64cd 100644
  import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
 -import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
 +import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
-+import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
++import { answerFormHold, useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
  import { secureFieldTakesWords } from '../../platform/assessment/unfinishedAnswer.js';
  import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
  import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
-@@ -258,7 +259,13 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+@@ -241,6 +242,9 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+   // them. Only the student's own responses are read, never a key: the item
+   // has none. With no followThrough, the fields themselves, and nothing loads.
+   const followThrough = useFollowThroughRules(authoredFields);
++  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
++  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
++  useAnswerFormRules(authoredFields);
+   const fields = useMemo(
+     () => withFollowThroughLabels(authoredFields, responses, { value: followThrough.rules?.followThroughValue }),
+     [authoredFields, responses, followThrough.rules],
+@@ -258,7 +262,13 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
      // format holds mathematics, so there it is unfinished and its part is
      // not answered (unfinishedAnswer.js).
      const words = secureFieldTakesWords(field);
@@ -1338,54 +1580,97 @@ index f317fce35..1335c64cd 100644
 +    // not in it.
 +    const message = typed
 +      ? (typedEntryNotice(responses[field.id], { words, tries: !navigationMode })
-+        || (words ? '' : answerFormMessage(field, withoutTrailingFullStop(responses[field.id] ?? ''))))
++        || (words ? '' : answerFormHold(field, withoutTrailingFullStop(responses[field.id] ?? ''))))
 +      : '';
      return [field.id, message && navigationMode ? `${message} As it stands it cannot be marked right.` : message];
    }));
    const locked = busy || closed;
+diff --git a/src/components/student/PathResponseFields.jsx b/src/components/student/PathResponseFields.jsx
+index 8860a73bf..a56cd7e0b 100644
+--- a/src/components/student/PathResponseFields.jsx
++++ b/src/components/student/PathResponseFields.jsx
+@@ -7,6 +7,7 @@ import { ChoiceMark, useChoiceGroup } from '../../platform/interaction/choiceGro
+ import { normalizeInteractionInputProfile, toolProfileForInputProfile } from '../../platform/interaction/interactionContract.js';
+ import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
+ import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
++import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
+ import { checkpointOf, checkpointWorkKey } from '../../platform/supports/showTheStep/checkpointShape.js';
+ 
+ // SHOW THE STEP (SP-4b; docs/platform/SHOWING_THE_PROCESS.md section 5). A
+@@ -283,6 +284,9 @@ export const PathResponseFields = ({
+   // in its label, read by the follow-through rules, loaded only for such an
+   // item; the server grades it, keyed as the label says.
+   const followThrough = useFollowThroughRules(fields);
++  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
++  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
++  useAnswerFormRules(fields);
+   const resolved = withFollowThroughLabels(fields.length ? fields : [{ id: 'answer', label: 'Answer', inputProfile: 'text' }], values || {}, {
+     value: followThrough.rules?.followThroughValue,
+   });
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index efdb7c408..b6b59bb1a 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -6,6 +6,7 @@ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+ import QuestionPrompt from '../../QuestionPrompt.jsx';
+ import MathText from '../common/MathText.jsx';
+ import PathResponseFields, { pathFieldsHaveSteps, pathResponseComplete } from './PathResponseFields.jsx';
++import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
+ import { getStudentSupportPresentation } from '../../studentSupport.js';
+ import PathQuestionStimulus from './PathQuestionStimulus.jsx';
+ import PathSolutionReview from './PathSolutionReview.jsx';
+@@ -350,6 +351,9 @@ export const PathSessionPlayer = ({
+   useActionBarFocusReveal(workspaceRef);
+ 
+   const instanceId = questionInstance?.questionInstanceId || '';
++  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
++  // is on screen; until it is in, those boxes hold their entry and Check waits (useAnswerFormRules.js).
++  useAnswerFormRules(questionInstance?.responseFields);
+   const activityRole = questionInstance?.activityRole || 'practice';
+   const activityPolicy = getEffectiveActivityPolicy(activityRole);
+   // The engine runs the role's policy without replacement. My Math Path never
 diff --git a/src/platform/grading/gradingContract.js b/src/platform/grading/gradingContract.js
-index 22261992f..9042cf2da 100644
+index 22261992f..97124572a 100644
 --- a/src/platform/grading/gradingContract.js
 +++ b/src/platform/grading/gradingContract.js
-@@ -8,6 +8,7 @@ import { sameEquivalentExpression } from '../../equivalentExpression.js';
- import { matchesFieldAnswer } from '../../answerUtils.js';
- import { gradeResponseField } from '../../grading/fieldGrader.js';
+@@ -10,6 +10,12 @@ import { gradeResponseField } from '../../grading/fieldGrader.js';
  import { SIMPLIFIED_POLYNOMIAL_FORM, simplifiedPolynomialProblem } from '../../../functions/shared/simplifiedPolynomialForm.mjs';
-+import { ANSWER_FORM_RULES, COMPLEX_STANDARD_FORM, answerFormProblem } from '../../../functions/shared/answerFormRules.mjs';
  
  const clean = (value) => String(value ?? '').trim();
++// The forms a box may ask for on top of its value besides a simplified
++// polynomial: the same list as functions/shared/answerFormRules.mjs
++// ANSWER_FORM_RULES (tests/platform/answerFormRules.test.mjs keeps the two the
++// same). Pre-Flight does not load the rule itself (it is on no first-load
++// path; src/platform/interaction/useAnswerFormRules.js).
++const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction']);
  const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
-@@ -200,9 +201,20 @@ const validateField = (field, {
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+ 
+@@ -200,9 +206,14 @@ const validateField = (field, {
    // (functions/shared/simplifiedPolynomialForm.mjs); its keys must be written
    // that way themselves, or no student could match them.
    if (isPresent(field.answerForm)) {
 -    if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
-+    if (ANSWER_FORM_RULES.includes(field.answerForm)) {
-+      // A complex number in standard form or a fraction (answerFormRules.mjs,
-+      // the owner's Q51 and Q52): the screen holds back, with no key to read
-+      // on the Path, an entry not in the form, so every key must be in it.
-+      const notInForm = [primary, ...accepted].filter(isPresent).filter((value) => answerFormProblem(field, String(value), []) !== null);
-+      if (notInForm.length) {
-+        const form = field.answerForm === COMPLEX_STANDARD_FORM ? 'a complex number in standard form, a + bi' : 'a fraction';
-+        errors.push(
-+          `${display} asks for ${form} (answerForm "${field.answerForm}"), but its key ${notInForm.map((value) => `"${clean(value)}"`).join(', ')} is not written that way.`,
-+        );
-+      }
++    if (ANSWER_FORM_SETTINGS.includes(field.answerForm)) {
++      // A complex number in standard form or a fraction (the owner's Q51 and
++      // Q52). Its rule loads only on a screen with such a box, not with
++      // Pre-Flight, so the keys of every such box in the bank and the lessons
++      // are read against it by tests/platform/answerFormRules.test.mjs.
 +    } else if (field.answerForm !== SIMPLIFIED_POLYNOMIAL_FORM) {
        errors.push(
 -        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The only supported answerForm is "${SIMPLIFIED_POLYNOMIAL_FORM}".`,
-+        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The supported answerForm values are "${SIMPLIFIED_POLYNOMIAL_FORM}", ${ANSWER_FORM_RULES.map((rule) => `"${rule}"`).join(' and ')}.`,
++        `${display} uses unsupported answerForm "${clean(field.answerForm)}". The supported answerForm values are "${SIMPLIFIED_POLYNOMIAL_FORM}", ${ANSWER_FORM_SETTINGS.map((rule) => `"${rule}"`).join(' and ')}.`,
        );
      } else {
        const unsimplified = [primary, ...accepted].filter(isPresent).filter((value) => simplifiedPolynomialProblem(value) !== null);
 diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
-index f60e83264..1d81d6e01 100644
+index f60e83264..b65e58e98 100644
 --- a/src/platform/interaction/answerShapeGuard.js
 +++ b/src/platform/interaction/answerShapeGuard.js
 @@ -1,5 +1,6 @@
  import { answerFormatOf } from './answerFormatHints.js';
  import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer, withoutTrailingFullStop } from '../../../functions/shared/answerEquivalence.mjs';
-+import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
++import { answerFormHold } from './useAnswerFormRules.js';
  import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
  
  /*
@@ -1399,18 +1684,80 @@ index f60e83264..1d81d6e01 100644
 +  // fraction. The graders refuse the same entries (answerFormRules.mjs), so
 +  // this holds back nothing they would accept, and an entry written as a key
 +  // is never held back.
-+  return answerFormMessage(field, value, keys);
++  return answerFormHold(field, value, keys);
  };
  
  /*
+diff --git a/src/platform/interaction/useAnswerFormRules.js b/src/platform/interaction/useAnswerFormRules.js
+new file mode 100644
+index 000000000..4104d8de1
+--- /dev/null
++++ b/src/platform/interaction/useAnswerFormRules.js
+@@ -0,0 +1,56 @@
++/*
++ * THE FORM A BOX ASKS FOR, LOADED WHEN SUCH A BOX IS ON A SCREEN (answerForm
++ * 'complexStandardForm' or 'fraction'; the owner's Q51 and Q52).
++ *
++ * The rule (functions/shared/answerFormRules.mjs) and the marking step
++ * (answerFormGrading.mjs) are on no first-load path. A screen with a box that
++ * asks for a form loads them when it mounts, as a question with a
++ * followThrough part loads its rules (useFollowThroughRules.js). Until they
++ * are in, an entry in such a box is held back with ANSWER_FORM_LOADING, so it
++ * cannot be checked or sent unjudged; if they fail to load, the box stays held
++ * and they are tried again. A box without the setting never waits and loads
++ * nothing.
++ */
++import { useEffect, useState } from 'react';
++
++// The same list as answerFormRules.mjs ANSWER_FORM_RULES
++// (tests/platform/answerFormRules.test.mjs keeps the two the same).
++export const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction']);
++export const ANSWER_FORM_LOADING = 'One moment: getting this box ready to check your answer.';
++export const asksForAnswerForm = (field) => ANSWER_FORM_SETTINGS.includes(field?.answerForm);
++
++let loaded = null;
++let loading = null;
++export const loadedAnswerForms = () => loaded;
++export const loadAnswerForms = (load = () => import('../../../functions/shared/answerFormGrading.mjs')) => {
++  loading ||= load().then((rules) => { loaded = rules; return rules; }, (error) => { loading = null; throw error; });
++  return loading;
++};
++
++/** The sentence that holds this entry back for its box's form: the rule's, or ANSWER_FORM_LOADING until the rule is in. */
++export const answerFormHold = (field, value, keys = []) => {
++  if (!asksForAnswerForm(field) || !String(value ?? '').trim()) return '';
++  return loaded ? loaded.answerFormMessage(field, value, keys) : ANSWER_FORM_LOADING;
++};
++
++/** A marked response with the form applied (answerFormGrading.mjs withAnswerForms); as it came until the rule is in, while its entries are held. */
++export const withAnswerFormsApplied = (question, outcome) => (loaded ? loaded.withAnswerForms(question, outcome) : outcome);
++
++/** React: loads the rule when a box that asks for a form is on screen, and renders again when it is in. */
++export const useAnswerFormRules = (fields) => {
++  const needed = (Array.isArray(fields) ? fields : []).some(asksForAnswerForm);
++  const [rules, setRules] = useState(() => (needed ? loaded : null));
++  const [attempt, setAttempt] = useState(0);
++  useEffect(() => {
++    if (!needed || rules) return undefined;
++    let live = true;
++    loadAnswerForms().then(
++      (module) => { if (live) setRules(module); },
++      // Not loaded (a dropped connection): tried again shortly; until then
++      // the box stays held, never checked without the rule.
++      () => { if (live) setTimeout(() => { if (live) setAttempt((count) => count + 1); }, 3000); },
++    );
++    return () => { live = false; };
++  }, [needed, rules, attempt]);
++  return needed ? { rules, pending: !rules } : { rules: null, pending: false };
++};
 diff --git a/src/platform/liveChallenge/liveChallengeEntry.js b/src/platform/liveChallenge/liveChallengeEntry.js
-index 7c27ebee7..c12cba54c 100644
+index 7c27ebee7..f91e0ab62 100644
 --- a/src/platform/liveChallenge/liveChallengeEntry.js
 +++ b/src/platform/liveChallenge/liveChallengeEntry.js
 @@ -1,4 +1,5 @@
 -import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
 +import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
-+import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
++import { answerFormHold } from '../interaction/useAnswerFormRules.js';
  
  /*
   * WHEN A LIVE CHALLENGE ANSWER MAY BE LOCKED IN (#557, #558).
@@ -1426,7 +1773,7 @@ index 7c27ebee7..c12cba54c 100644
 +  // the field; answerFormRules.mjs): the round's grader refuses an entry not
 +  // in it, so it is not locked in as it is.
 +  const message = typedEntryNotice(value, { words: kind === 'text', tries: false })
-+    || (kind === 'math' ? answerFormMessage(field, withoutTrailingFullStop(value)) : '');
++    || (kind === 'math' ? answerFormHold(field, withoutTrailingFullStop(value)) : '');
    return message ? `${message} It cannot be locked in as it is.` : '';
  };
  
@@ -1458,14 +1805,14 @@ index 01e3396d2..377858df4 100644
  
  export default DEPLOYED_COURSE_PATH_RELEASE;
 diff --git a/src/platform/path/pathResponseEntry.js b/src/platform/path/pathResponseEntry.js
-index 2a65d6bf0..375f0e283 100644
+index 2a65d6bf0..dba791e25 100644
 --- a/src/platform/path/pathResponseEntry.js
 +++ b/src/platform/path/pathResponseEntry.js
 @@ -1,5 +1,6 @@
  import { normalizeInteractionInputProfile } from '../interaction/interactionContract.js';
 -import { typedEntryNotice } from '../../../functions/shared/typedEntryGuard.mjs';
 +import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
-+import { answerFormMessage } from '../../../functions/shared/answerFormRules.mjs';
++import { answerFormHold } from '../interaction/useAnswerFormRules.js';
  
  /*
   * WHEN A MY MATH PATH ANSWER MAY BE CHECKED (PathResponseFields.jsx draws the
@@ -1479,7 +1826,7 @@ index 2a65d6bf0..375f0e283 100644
 +  // would refuse it. Read as the grader reads it, without one trailing full
 +  // stop. No key is on the device, and every key of such a box is in its form.
 +  return typedEntryNotice(value, { words: profile === 'text' })
-+    || answerFormMessage(field, withoutTrailingFullStop(value));
++    || answerFormHold(field, withoutTrailingFullStop(value));
  };
  
  /**
@@ -1677,12 +2024,118 @@ index fe3b61afc..a5562ae9a 100644
              },
              {
                "id": "why",
+diff --git a/tests/platform/answerFormLoading.test.mjs b/tests/platform/answerFormLoading.test.mjs
+new file mode 100644
+index 000000000..ccab0c10a
+--- /dev/null
++++ b/tests/platform/answerFormLoading.test.mjs
+@@ -0,0 +1,100 @@
++/*
++ * THE FORM RULE BEFORE IT IS IN (answerForm, the owner's Q51 and Q52;
++ * src/platform/interaction/useAnswerFormRules.js).
++ *
++ * The rule is on no first-load path: a screen with a box that asks for a form
++ * loads it when it mounts. Until it is in, an entry in such a box is held back
++ * with ANSWER_FORM_LOADING on every screen (lesson, Path, Live Challenge, Test
++ * Cycle), so nothing is checked or sent unjudged; a box without the setting
++ * is not touched. This file runs in its own process, so the rule starts out
++ * not loaded (answerFormRules.test.mjs reads the screens once it is).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import {
++  ANSWER_FORM_LOADING,
++  answerFormHold,
++  asksForAnswerForm,
++  loadAnswerForms,
++  loadedAnswerForms,
++  withAnswerFormsApplied,
++} from '../../src/platform/interaction/useAnswerFormRules.js';
++import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
++import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
++import * as answerFormGrading from '../../functions/shared/answerFormGrading.mjs';
++
++const fraction = { id: 'f', label: 'As a fraction', answer: '1/4', inputProfile: 'number', answerForm: 'fraction' };
++const complex = { id: 'c', label: 'Simplified complex number', answer: '2i', inputProfile: 'expression', answerForm: 'complexStandardForm' };
++const plain = { id: 'p', label: 'Value', answer: '0.25', inputProfile: 'number' };
++const polynomial = { id: 's', label: 'Simplified', answer: 'x^2+1', inputProfile: 'expression', answerForm: 'simplifiedPolynomial' };
++
++test('before the rule is in, every screen holds an entry in a box that asks for a form, and only there', () => {
++  assert.equal(loadedAnswerForms(), null);
++  for (const field of [fraction, complex]) {
++    assert.equal(asksForAnswerForm(field), true);
++    // In the form or not: it cannot be told yet, so it waits.
++    for (const value of [field.answer, '0.25', 'i+i']) {
++      assert.equal(answerFormHold(field, value), ANSWER_FORM_LOADING, value);
++      assert.equal(formatProblemForResponse(field, value), ANSWER_FORM_LOADING, value);
++      assert.equal(pathEntryProblem(field, value), ANSWER_FORM_LOADING, value);
++      assert.equal(pathResponseComplete([field], { [field.id]: value }), false, value);
++      assert.match(liveChallengeEntryProblem('math', value, field), new RegExp(ANSWER_FORM_LOADING.replace(/[.:]/g, '\\$&')), value);
++      assert.equal(liveChallengeResponseComplete([{ id: field.id, kind: 'math', answerForm: field.answerForm }], { [field.id]: value }), false, value);
++    }
++    // An empty box is unanswered, not waiting.
++    assert.equal(answerFormHold(field, ''), '');
++    assert.equal(answerFormHold(field, '   '), '');
++  }
++  // A box without the setting, or with another one, never waits.
++  for (const field of [plain, polynomial, {}, undefined]) {
++    assert.equal(asksForAnswerForm(field), false);
++    assert.equal(answerFormHold(field, '0.25'), '');
++  }
++  assert.equal(formatProblemForResponse(plain, '0.25'), '');
++  assert.equal(pathEntryProblem(plain, '0.25'), '');
++  assert.equal(pathResponseComplete([plain], { p: '0.25' }), true);
++  assert.equal(liveChallengeEntryProblem('math', '0.25', plain), '');
++  // The screen's marking step passes a marked response through until the
++  // rule is in; its entries are held, so it is not checked or sent.
++  const marked = { isCorrect: true, parts: [{ id: 'f', isCorrect: true, credit: 1, response: '0.25' }] };
++  assert.equal(withAnswerFormsApplied({ answerFields: [fraction] }, marked), marked);
++});
++
++test('the rule loads once; a failed load is tried again, and the boxes wait until it is in', async () => {
++  const failed = new Error('offline');
++  await assert.rejects(loadAnswerForms(() => Promise.reject(failed)), failed);
++  assert.equal(loadedAnswerForms(), null);
++  assert.equal(answerFormHold(fraction, '0.25'), ANSWER_FORM_LOADING);
++  let loads = 0;
++  const load = () => { loads += 1; return import('../../functions/shared/answerFormGrading.mjs'); };
++  const [first, second] = await Promise.all([loadAnswerForms(load), loadAnswerForms(load)]);
++  assert.equal(loads, 1);
++  assert.equal(first, second);
++  assert.equal(first, answerFormGrading);
++  assert.equal(loadedAnswerForms(), answerFormGrading);
++  assert.equal(await loadAnswerForms(() => { throw new Error('not called again'); }), answerFormGrading);
++  // Once in: the rule's own sentence, and nothing for an entry in the form.
++  assert.equal(answerFormHold(fraction, '1/4'), '');
++  assert.match(answerFormHold(fraction, '0.25'), /Write it as a fraction/);
++  assert.match(answerFormHold(complex, 'i+i'), /Combine the real parts and the imaginary parts/);
++  assert.equal(answerFormHold(plain, '0.25'), '');
++  const marked = { isCorrect: true, parts: [{ id: 'f', isCorrect: true, credit: 1, response: '0.25' }] };
++  assert.equal(withAnswerFormsApplied({ answerFields: [fraction] }, marked).isCorrect, false);
++});
++
++test('each screen with a box that asks for a form loads the rule when it mounts, and its Check waits for it', () => {
++  const read = (file) => fs.readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8');
++  assert.match(read('MultiAnswerGrader.jsx'), /const answerForms = useAnswerFormRules\(safeFields\);/);
++  assert.match(read('MultiAnswerGrader.jsx'), /\[safeFields, answers, answerForms\.rules\]\);/);
++  assert.match(read('components/student/PathResponseFields.jsx'), /useAnswerFormRules\(fields\);/);
++  assert.match(read('components/student/PathSessionPlayer.jsx'), /useAnswerFormRules\(questionInstance\?\.responseFields\);/);
++  assert.match(read('components/liveChallenge/LiveChallengeFieldQuestion.jsx'), /useAnswerFormRules\(authoredFields\);/);
++  assert.match(read('components/question/RichQuestionRuntime.jsx'), /useAnswerFormRules\(authoredFields\);/);
++  const hook = read('platform/interaction/useAnswerFormRules.js');
++  // Tried again after a failed load; never marks without the rule.
++  assert.match(hook, /setTimeout\(\(\) => \{ if \(live\) setAttempt\(\(count\) => count \+ 1\); \}, 3000\)/);
++  assert.match(hook, /\[needed, rules, attempt\]\);/);
++});
 diff --git a/tests/platform/answerFormRules.test.mjs b/tests/platform/answerFormRules.test.mjs
 new file mode 100644
-index 000000000..142fe5e40
+index 000000000..8060b0109
 --- /dev/null
 +++ b/tests/platform/answerFormRules.test.mjs
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,314 @@
 +// A BOX MAY ASK FOR A FORM ON TOP OF THE VALUE (the owner, Q51 and Q52,
 +// 2026-12-20; functions/shared/answerFormRules.mjs).
 +//
@@ -1704,6 +2157,8 @@ index 000000000..142fe5e40
 +import * as rules from '../../functions/shared/answerFormRules.mjs';
 +import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
 +import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { withAnswerForms } from '../../functions/shared/answerFormGrading.mjs';
++import { ANSWER_FORM_SETTINGS, loadAnswerForms, loadedAnswerForms } from '../../src/platform/interaction/useAnswerFormRules.js';
 +import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 +import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
 +import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
@@ -1713,6 +2168,11 @@ index 000000000..142fe5e40
 +
 +const require = createRequire(import.meta.url);
 +const mathPath = require('../../functions/lib/mathPath.js');
++
++// The screens load the rule when a box that asks for a form is on screen
++// (useAnswerFormRules.js); these tests read the screens once it is in. What
++// they do before it is in: answerFormLoading.test.mjs.
++await loadAnswerForms();
 +
 +const COMPLEX_RIGHT = ['6+(-9)*i', '6-9i', '6+-9i', '-9i+6', '6+(-9)i', '6 - 9i', '6-9\\cdot i', '6-9i.'];
 +const COMPLEX_HELD = ['5+1+(-9)i', '(3+(-9)i)+(3+(0)i)', '6-9i+0', '-9i+6+0', '-10i+i+6', '3+3-9i'];
@@ -1736,11 +2196,15 @@ index 000000000..142fe5e40
 +  assert.equal(rules.answerFormProblem({ answerForm: 'complexStandardForm' }, '6+(-9)*i+0', ['6+(-9)*i+0']), null);
 +});
 +
-+test('mathPath keeps the same list of forms as the rule module', () => {
-+  const source = fs.readFileSync(new URL('../../functions/lib/mathPath.js', import.meta.url), 'utf8');
-+  const listed = /const ANSWER_FORM_RULES = Object\.freeze\((\[[^\]]*\])\)/.exec(source);
-+  assert.ok(listed, 'mathPath.js lists the forms');
-+  assert.deepEqual(JSON.parse(listed[1].replace(/'/g, '"')), [...rules.ANSWER_FORM_RULES]);
++test('mathPath, the screens\' loader and Pre-Flight keep the same list of forms as the rule module', () => {
++  for (const [file, name] of [['../../functions/lib/mathPath.js', 'ANSWER_FORM_RULES'], ['../../src/platform/grading/gradingContract.js', 'ANSWER_FORM_SETTINGS']]) {
++    const source = fs.readFileSync(new URL(file, import.meta.url), 'utf8');
++    const listed = new RegExp(`const ${name} = Object\\.freeze\\((\\[[^\\]]*\\])\\)`).exec(source);
++    assert.ok(listed, `${file} lists the forms`);
++    assert.deepEqual(JSON.parse(listed[1].replace(/'/g, '"')), [...rules.ANSWER_FORM_RULES], file);
++  }
++  assert.deepEqual([...ANSWER_FORM_SETTINGS], [...rules.ANSWER_FORM_RULES]);
++  assert.equal(loadedAnswerForms().answerFormMessage, rules.answerFormMessage);
 +});
 +
 +const pathQuestion = (field) => ({ id: 'q', prompt: 'Give it.', questionType: 'response', responseFields: [{ id: 'f', label: 'Answer', ...field }] });
@@ -1819,7 +2283,8 @@ index 000000000..142fe5e40
 +
 +const lessonVerdicts = (field, value) => {
 +  const question = deliveredQuestionForGrading({ type: 'multiAnswer', prompt: 'Give it.', answerFields: [{ id: 'f', ...field }] });
-+  const screen = gradeMultiAnswerResponse(question, { f: value });
++  // The screen marks as src/MultiAnswerGrader.jsx does (pinned below).
++  const screen = withAnswerForms(question, gradeMultiAnswerResponse(question, { f: value }));
 +  const response = JSON.parse(JSON.stringify(normalizeOrdinaryResponse({ question, answerState: { parts: screen.parts } })));
 +  const server = gradeServerResponse({ question, response });
 +  return {
@@ -1852,6 +2317,63 @@ index 000000000..142fe5e40
 +  assert.equal(matchesFieldAnswer('i+i', { ...complex, answerForm: undefined }), matchesFieldAnswer('i+i', { label: '√(−4) =', answer: '2i', type: 'math' }));
 +});
 +
++test('the form is applied where a lesson answer is marked, and only to a part not written in it', () => {
++  // The multi-answer screen and the server's dispatch apply it; the shared
++  // field grader, on every student's first load, does not carry it.
++  const screenSource = fs.readFileSync(new URL('../../src/MultiAnswerGrader.jsx', import.meta.url), 'utf8');
++  assert.match(screenSource, /withAnswerFormsApplied\(\s*\{ answerFields: safeFields \},\s*gradeMultiAnswerResponse\(\{ \.\.\.question, answerFields: safeFields \}, answers, \{ followThrough: followThroughRules \}\),\s*\)/);
++  assert.match(screenSource, /const answerForms = useAnswerFormRules\(safeFields\);/);
++  const serverSource = fs.readFileSync(new URL('../../functions/shared/serverGrading/questionResponseGrading.mjs', import.meta.url), 'utf8');
++  assert.match(serverSource, /withAnswerForms\(question, gradeOrdinaryResponse\(\{ question, response, followThrough \}\)\)/);
++  for (const file of ['../../functions/shared/answerUtils.mjs', '../../functions/shared/ordinaryResponseGrading.mjs']) {
++    assert.doesNotMatch(fs.readFileSync(new URL(file, import.meta.url), 'utf8'), /answerForm(Rules|Grading)/, file);
++  }
++  // No screen imports the rule statically: it arrives by the one dynamic
++  // import in useAnswerFormRules.js, so it is on no first-load path.
++  const root = new URL('../../src/', import.meta.url);
++  const importers = fs.readdirSync(root, { recursive: true }).map(String).filter((file) => /\.(js|jsx|mjs)$/.test(file))
++    .filter((file) => /(from|import\()\s*'[^']*answerForm(Rules|Grading)\.mjs'/.test(fs.readFileSync(new URL(file, root), 'utf8')));
++  assert.deepEqual(importers, ['platform/interaction/useAnswerFormRules.js']);
++  assert.match(fs.readFileSync(new URL('platform/interaction/useAnswerFormRules.js', root), 'utf8'), /import\('\.\.\/\.\.\/\.\.\/functions\/shared\/answerFormGrading\.mjs'\)/);
++  const question = {
++    type: 'multiAnswer',
++    answerFields: [
++      { id: 'a', answer: '1/4', answerForm: 'fraction' },
++      { id: 'b', answer: '0.25' },
++      { id: 'c', answer: '2i', answerForm: 'complexStandardForm' },
++    ],
++  };
++  const outcome = (a, b, c) => gradeMultiAnswerResponse(question, { a, b, c });
++  // In form: the very same object comes back.
++  const right = outcome('1/4', '0.25', '2i');
++  assert.equal(right.isCorrect, true);
++  assert.equal(withAnswerForms(question, right), right);
++  // A decimal in the fraction box: that part, and the question, are wrong.
++  const decimal = withAnswerForms(question, outcome('0.25', '0.25', '2i'));
++  assert.deepEqual(decimal.parts.map((part) => [part.id, part.isCorrect, part.credit]), [['a', false, 0], ['b', true, 1], ['c', true, 1]]);
++  assert.equal(decimal.isCorrect, false);
++  assert.equal(decimal.isComplete, true);
++  // A part already wrong, or a box without the setting, is left as it was.
++  const wrong = outcome('1/3', '1/4', 'i+i');
++  assert.deepEqual(withAnswerForms(question, wrong).parts, wrong.parts.map((part) => (part.id === 'c' ? { ...part, isCorrect: false, credit: 0 } : part)));
++  // The key's own spelling and one trailing full stop are never refused.
++  assert.equal(withAnswerForms({ answerFields: [{ id: 'k', answer: '6+(-9)*i', answerForm: 'complexStandardForm' }] }, { isCorrect: true, parts: [{ id: 'k', isCorrect: true, credit: 1, response: '6+(-9)*i' }] }).isCorrect, true);
++  assert.equal(withAnswerForms({ answerFields: [{ id: 'k', answer: '1/4', answerForm: 'fraction' }] }, { isCorrect: true, parts: [{ id: 'k', isCorrect: true, credit: 1, response: '1/4.' }] }).isCorrect, true);
++  // An entry written exactly as a key is never refused, even a key that is
++  // not in the form (the content tests below name such a key; it is not
++  // graded wrong here).
++  const keyedDecimal = { answerFields: [{ id: 'k', answer: '0.25', answerForm: 'fraction' }] };
++  assert.equal(withAnswerForms(keyedDecimal, { isCorrect: true, parts: [{ id: 'k', isCorrect: true, credit: 1, response: '0.25' }] }).isCorrect, true);
++  assert.equal(withAnswerForms(keyedDecimal, { isCorrect: true, parts: [{ id: 'k', isCorrect: true, credit: 1, response: '0.250' }] }).isCorrect, false);
++  // No answerFields, or no parts: as it came.
++
++  const bare = { isCorrect: true };
++  assert.equal(withAnswerForms({}, bare), bare);
++  assert.equal(withAnswerForms(question, bare), bare);
++  const marked = { isCorrect: true, parts: [{ id: 'a', isCorrect: true, credit: 1, response: '0.25' }] };
++  assert.equal(withAnswerForms({ answerFields: { a: { answerForm: 'fraction' } } }, marked), marked);
++});
++
 +test('Live Challenge and the Test Cycle screens say it too, before a lock-in', () => {
 +  const field = { id: 'f', answerForm: 'fraction', inputProfile: 'number' };
 +  assert.match(liveChallengeEntryProblem('math', '0.25', field), /Write it as a fraction.*cannot be locked in/);
@@ -1861,16 +2383,72 @@ index 000000000..142fe5e40
 +  assert.equal(liveChallengeResponseComplete([{ id: 'f', kind: 'math', answerForm: 'fraction' }], { f: '0.25' }), false);
 +  assert.equal(liveChallengeResponseComplete([{ id: 'f', kind: 'math', answerForm: 'fraction' }], { f: '1/4' }), true);
 +  const runtime = fs.readFileSync(new URL('../../src/components/question/RichQuestionRuntime.jsx', import.meta.url), 'utf8');
-+  assert.match(runtime, /answerFormMessage\(field, withoutTrailingFullStop\(responses\[field\.id\]/);
++  assert.match(runtime, /answerFormHold\(field, withoutTrailingFullStop\(responses\[field\.id\]/);
++  assert.match(runtime, /useAnswerFormRules\(authoredFields\);/);
++  const liveChallenge = fs.readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeFieldQuestion.jsx', import.meta.url), 'utf8');
++  assert.match(liveChallenge, /useAnswerFormRules\(authoredFields\);/);
 +});
 +
-+test('Pre-Flight: a key not written in its box\'s form is named; a supported form is not refused', () => {
++test('Pre-Flight: the two forms are supported settings, and another is refused naming them', () => {
 +  const question = (field) => ({ type: 'multiAnswer', prompt: 'Give it.', answerFields: [{ id: 'f', label: 'Answer', ...field }] });
 +  assert.deepEqual(validateQuestionGradingContracts(question({ answer: '6+(-9)*i', type: 'math', answerForm: 'complexStandardForm' })).errors.filter((e) => /answerForm/.test(e)), []);
 +  assert.deepEqual(validateQuestionGradingContracts(question({ answer: '1/25', inputProfile: 'number', answerForm: 'fraction' })).errors.filter((e) => /answerForm/.test(e)), []);
-+  assert.ok(validateQuestionGradingContracts(question({ answer: '0.04', inputProfile: 'number', answerForm: 'fraction' })).errors.some((e) => /asks for a fraction/.test(e)));
-+  assert.ok(validateQuestionGradingContracts(question({ answer: '3+3-9i', type: 'math', answerForm: 'complexStandardForm' })).errors.some((e) => /standard form/.test(e)));
-+  assert.ok(validateQuestionGradingContracts(question({ answer: '1/25', answerForm: 'decimal' })).errors.some((e) => /unsupported answerForm/.test(e)));
++  const refused = validateQuestionGradingContracts(question({ answer: '1/25', answerForm: 'decimal' })).errors.find((e) => /unsupported answerForm/.test(e));
++  assert.ok(refused);
++  assert.match(refused, /"simplifiedPolynomial", "complexStandardForm" and "fraction"/);
++});
++
++// Every box in the repository that carries the setting, with its keys: the
++// Path bank's (instantiated, three draws a family) and the lessons'. Pre-Flight
++// does not load the rule, so this is where a key not in its box's form is named.
++const keysOf = (field) => [field.answer, field.expected, ...(Array.isArray(field.accepted) ? field.accepted : []), ...(Array.isArray(field.acceptedAnswers) ? field.acceptedAnswers : [])]
++  .filter((key) => typeof key === 'string' || typeof key === 'number').map(String);
++const lessonBoxes = () => {
++  const found = [];
++  const walk = (value, file) => {
++    if (Array.isArray(value)) value.forEach((entry) => walk(entry, file));
++    else if (value && typeof value === 'object') {
++      if (rules.answerFormRuleOf(value)) found.push({ file, field: value });
++      Object.values(value).forEach((entry) => walk(entry, file));
++    }
++  };
++  const root = new URL('../../teacher-import-jsons/', import.meta.url);
++  for (const entry of fs.readdirSync(root, { recursive: true })) {
++    if (String(entry).endsWith('.json')) walk(JSON.parse(fs.readFileSync(new URL(String(entry), root), 'utf8')), String(entry));
++  }
++  return found;
++};
++
++test('every key of every box that asks for a form is written in it: the lessons', () => {
++  const boxes = lessonBoxes();
++  const counts = boxes.reduce((tally, { field }) => ({ ...tally, [field.answerForm]: (tally[field.answerForm] || 0) + 1 }), {});
++  // The boxes listed in docs/plans/switch-ledger/notes/answer-checker-form-rules.md.
++  assert.deepEqual(counts, { complexStandardForm: 6, fraction: 11 });
++  for (const { file, field } of boxes) {
++    assert.ok(keysOf(field).length, `${file} ${field.id}: has a key`);
++    // A Question Family key is a template ({{xn}}/{{xd}}): read with a number in each place.
++    for (const key of keysOf(field)) assert.equal(rules.answerFormProblem(field, key.replace(/\{\{\w+\}\}/g, '7')), null, `${file} ${field.id}: "${key}"`);
++  }
++});
++
++test('every key of every box that asks for a form is written in it: the Path bank', async () => {
++  const counts = {};
++  for (const file of ['../../drafts/grade6.json', '../../drafts/algebra2.json']) {
++    const { documents } = JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
++    for (const document of Array.isArray(documents) ? documents : Object.values(documents)) {
++      if (!(document.responseFields || []).some((field) => rules.answerFormRuleOf(field))) continue;
++      for (const seed of ['form-1', 'form-2', 'form-3']) {
++        const { question } = await mathPath.instantiateQuestion(document, seed);
++        const plan = await mathPath.buildIssuePlan(question);
++        for (const field of plan.privateGrading.fields.filter((entry) => rules.answerFormRuleOf(entry))) {
++          if (seed === 'form-1') counts[field.answerForm] = (counts[field.answerForm] || 0) + 1;
++          assert.ok(keysOf(field).length, `${document.id} ${field.id}: has a key`);
++          for (const key of keysOf(field)) assert.equal(rules.answerFormProblem(field, key), null, `${document.id} ${seed} ${field.id}: "${key}"`);
++        }
++      }
++    }
++  }
++  assert.deepEqual(counts, { complexStandardForm: 5, fraction: 4 });
 +});
 diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
 index 2b04b0aff..a760355be 100644

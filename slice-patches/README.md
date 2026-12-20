@@ -2,75 +2,219 @@
 
 These patches carry the owner's decisions Q30a to Q30e on `docs/plans/2026-12-19-answer-checker-survey.md`.
 
-Each patch is cut alone on `main`, except FORM-RULES and PATH-SHAPE-GUARD. Those two are cut on CHECKER-FIXES (`4eb095344`) because they touch the same files. Applied to its base with `git apply --binary`, it gives exactly the tree in its row; that was checked with a separate index.
+Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the two together. Those are cut on CHECKER-FIXES, now pull request #852 (head `b7edad65c`, the same tree as `4eb095344`), because they touch the same files. Applied to its base with `git apply --binary`, it gives exactly the tree in its row; that was checked with a separate index.
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
-| `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **third cut**, on `main` after #848 | `48dc73cc1` (main) | `4eb095344` | `5a958a5ae` | `06f41fd368110d7fcdc00c93ed969a0d121dedf5e4342b673bc5a98552a2cf3e` |
-| `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
-| `FORM-RULES.patch` (Q51, Q52), **on top of CHECKER-FIXES** | `48dc73cc1` + CHECKER-FIXES = `4eb095344` | `318c31715` | `d7749aeef` | `0a43788fa9eba4b6a919ce662dc383641207ba9c41285da6b8eda8681753f21b` |
-| `PATH-SHAPE-GUARD.patch` (Q53), **on top of CHECKER-FIXES** | `48dc73cc1` + CHECKER-FIXES = `4eb095344` | `ed033fffa` | `40a1a225e` | `36fa2006d0854060fccd4fc0200846484824f3e566b7ff4e330a03d067668e2e` |
+| `CHECKER-FIXES.patch` (Q30a, Q30b, Q30e), **third cut**, on `main` after #848; open as pull request #852 (head `b7edad65c`, this tree) | `48dc73cc1` (main) | `4eb095344` | `5a958a5ae` | `06f41fd368110d7fcdc00c93ed969a0d121dedf5e4342b673bc5a98552a2cf3e` |
+| `QUESTION-FIXES.patch` (Q30c and part of Q30d), unchanged; merged as #849 (`main` `e281c2f33`) | `0d9823305`; also applies cleanly on `48dc73cc1` | `8c9bb09a7` | `83d197b23` on `0d9823305`; `15dedf5d5` on `48dc73cc1` | `dd38ca73a29060ba29f498489286d696d1368fc9b06f36be1dcc1d4ae8637a6f` |
+| `FORM-RULES.patch` (Q51, Q52), **recut**: nothing added to the first load | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `ef90ee56b` | `9b65bcc0b` | `033fd91ff43bec8c4edd3984f3eed22ffbe371394c72af3c7976e28f67a7a202` |
+| `PATH-SHAPE-GUARD.patch` (Q53), unchanged | #852's head `b7edad65c`; built on `4eb095344`, the same tree | `ed033fffa` | `40a1a225e` | `36fa2006d0854060fccd4fc0200846484824f3e566b7ff4e330a03d067668e2e` |
+| `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take** | #852's head `b7edad65c` | `2d6e34ede` | `038521531` | `475eaf9097ddd0a6d36e8ce3321a7b0066b23a18f28f78f595bd48efacdbaf63` |
 
-## FORM-RULES.patch and PATH-SHAPE-GUARD.patch (the owner's Q51 to Q53)
+## FORM-RULES.patch, PATH-SHAPE-GUARD.patch and the pair (the owner's Q51 to Q53)
 
-The owner accepted Q51, Q52 and Q53 on 2026-12-20, and the integrator gave a written go-ahead for the grading files these two patches need. Both patches are cut on CHECKER-FIXES's head `4eb095344` (on `main` `48dc73cc1`), not on `main`. They touch the same files as CHECKER-FIXES (`answerShapeGuard.js`, `pathResponseEntry.js`, `answerUtils.mjs`, `mathPath.js` and their ledger records), so **CHECKER-FIXES goes first**.
+The owner accepted Q51, Q52 and Q53 on 2026-12-20. The integrator gave a written go-ahead for the grading files these patches need.
 
-**The two conflict with each other** in `src/platform/path/pathResponseEntry.js`, where both change the same `return` line, and in two ledger records (`answerShapeGuard.js.json`, `pathResponseEntry.js.json`). Taking both needs a one-line merge, `typedEntryNotice(…) || equalsSignProblemForResponse(…) || answerFormMessage(…)`, and a ledger recut. That merge is not built.
+**Base.** All three are cut on #852's head `b7edad65c` (CHECKER-FIXES, third cut, as a pull request), which has the same tree as `4eb095344` (`5a958a5ae`). They touch the same files as CHECKER-FIXES, so CHECKER-FIXES goes first.
 
-### FORM-RULES.patch (Q51, Q52)
+**Ordering.** FORM-RULES and PATH-SHAPE-GUARD each apply alone, but not one after the other: both change the same `return` line in `src/platform/path/pathResponseEntry.js`, and two ledger records. Both were accepted and will be taken together, so **`FORM-AND-PATH-SHAPE-GUARD.patch` is the one to take**. It is the two with that line merged and the ledger recut by the tool.
 
-49 files: 666 lines added, 105 removed. Work branch `work/form-rules`, 7 commits `012c44903`..`318c31715`.
+### FORM-RULES.patch (Q51, Q52), recut: nothing added to the first load
 
-- **The setting.** A field may ask for `answerForm: "complexStandardForm"` or `answerForm: "fraction"`, and the rule (`functions/shared/answerFormRules.mjs`, which imports nothing) is read only on a box carrying it. Nothing reads a letter `i` or the word "fraction".
-- **Complex standard form.** At most one real term and one imaginary term, in either order, with nothing to combine or multiply. The key spelling `6+(-9)*i` is right, and so are `6-9i`, `6+-9i`, `-9i+6` and `6+(-9)i`. Pure real and pure imaginary entries are right, and one pair of brackets around the whole entry is allowed (`(6-9i)`). `i+i`, `5+1+(-9)i` and the copied prompt are not-yet. **Not as asked:** `2i+0` stays right. A zero part may be written in either order, because the A2.7A fidelity test and the Path bank sweep (`kGrading_pathSchoolBankSweep`) both require the key's terms reversed (`-9*i+0`, `0*i+58`) to be right, and they stay untouched.
-- **Fraction.** `p/q`, `\frac{p}{q}`, a mixed number (`2 1/9`), or a whole number for a whole value (`1` for 100/100). A decimal or a calculation is not-yet. `12/100` and `3/25` are both right, since no box here asks for lowest terms.
-- **Screen and server.** The screen holds an entry not in its box's form back with a sentence, so no try is spent. This covers the lesson shape guard, the Path entry rule, Live Challenge and the Test Cycle runtime. The graders refuse the same entries (`answerUtils.matchesFieldAnswer`, `mathPath.valuesEquivalent`). The server has no "no try" verdict: a refused entry is marked not correct, as an unfinished one is today. An entry written exactly as a key is never refused.
-- **The boxes.** 11 boxes are complex: the typed final box of 5 A2.7A families (familyVersion 3 → 4), and the 6 root boxes of `a2r1-cw-6` and `a2r1-p-7`. Those lesson labels ("√(−4) =") do not say "simplified"; the prompts say "simplify it using i". 15 boxes are fraction: Grade 6 6.2E ×2, 6.4E and 6.4F (familyVersion 1 → 2); the DOL5 review q10, q11, q20, q24 and the Honors q11, q20, q24; `m4t1l1-pr-7` and its Honors twin (the "as a fraction" box only); `a2r3-wu-2`; and `tgp-u10-3`. The other two of the 17 boxes counted for Q52 ("5⁻¹ =" and "11⁻¹ =") are left out: their prompt's "fraction" is about another box. The family-version check does not read `answerForm`, so the bumps were made by hand. The Path release is rebuilt.
-- **Not re-graded.** A box without the setting is graded as before. The Path stores the setting at issue, so a stored attempt keeps what it was issued with.
-- **Tests.** `tests/platform/answerFormRules.test.mjs` is new: 8 tests, and each insertion point is mutation-checked (17 mutations, all red). `responseInspectorReasons.test.mjs` gains 2 cases. **One existing test is changed:** `typedEntryScreens.test.mjs` asserts Live Challenge's source calls, and its two assertions now name the new calls (`liveChallengeEntryProblem('math', value, field)` and the field map with `answerForm`). They are just as strict.
-- **The grading-parity audit** (`scripts/lib/gradingParityAudit/audit.mjs`) now writes a follow-through value carried onto a fraction box as a fraction (`1/126`), as the follow-through key is written, not as a decimal. With that, its output is identical to CHECKER-FIXES's.
-- **The ledger.** 45 hunks are box (a), 2 box (c) (the release identity) and 34 box (d) (CHECKER-FIXES's, kept; one is merged into a FORM hunk). The notes are `docs/plans/switch-ledger/notes/answer-checker-form-rules.md`.
+60 files: 1,077 lines added, 112 removed. Work branch `work/form-rules`, 11 commits `012c44903`..`ef90ee56b`. The first cut (`318c31715`, sha256 `0a43788f…`) is replaced: it added 1,783 raw bytes (711 gzip) to the first load, and the owner's rule is that nothing is added to it.
 
-**Proofs, FORM-RULES**
+**The rules.**
+- **Setting.** A field may ask for `answerForm: "complexStandardForm"` or `answerForm: "fraction"`. The rule (`functions/shared/answerFormRules.mjs`, which imports nothing) is read only on a box that carries it; nothing reads a letter `i` or the word "fraction". A box without the setting is graded as before, and no stored attempt is re-graded: the Path stores the setting at issue, on new issues only.
+- **Complex standard form.** At most one real term and one imaginary term, in either order, with nothing to combine or multiply. The key's own spelling `6+(-9)*i` is right, and so are `6-9i`, `6+-9i`, `-9i+6` and `6+(-9)i`. Pure real and pure imaginary entries are right. `i+i`, `5+1+(-9)i` and the copied prompt are not-yet.
+- **A zero part may be written, in either order** (`0+4i`, `2i+0`, `-9i+0`). The A2.7A fidelity test and the Path bank sweep (`kGrading_pathSchoolBankSweep`) both require the key's terms reversed to be right, and they stay untouched. So `2i+0` stays right, not not-yet as the brief first said.
+- **One pair of brackets round the whole entry is allowed** (`(2i)`, `(6-9i)`): the grading-parity audit takes a right answer in redundant brackets as right.
+- **Fraction.** `p/q`, `\frac{p}{q}`, a mixed number (`2 1/9`), or a whole number for a whole value (`1` for 100/100). A decimal or a calculation is not-yet. Any equal fraction is right (`12/100` and `3/25`). No lowest-terms rule is added. On the DOL5 boxes, whose prompt says "in simplest form", an unreduced fraction is right today (`4/6` for `2/3`) and stays right: that is for the owner.
 
-- **The survey**, run on `4eb095344` and on `318c31715`. Exactly 12 verdicts change, each on a box with the setting: 6 decimal entries on the Grade 6 fraction boxes and 6 copied prompts on the A2.7A boxes, all accepted → refused. The list is `FORM-RULES-verdict-changes.json`. No other verdict moves.
-- **A probe of every box with the setting.** 30 Path and Test Cycle draws and 80 lesson seat-boxes, 729 entries in all. It found 0 entries held on screen but right on a grader, 0 screen/server disagreements, and 0 verdicts changed on an entry that is not held.
-- **Gates on `318c31715`.** All green:
-  - lint, `build` and `build:firebase` (no tracked file written), and the budget within baseline;
-  - `npm run test:platform`, four shards: 5,190, 5,337, 5,365 and 5,695 passed, 0 failed;
+**Where it is applied.**
+- **The screens hold an entry not in its box's form back with a sentence**, so no try is spent:
+  - the lesson shape guard;
+  - the Path entry rule;
+  - Live Challenge;
+  - the Test Cycle runtime.
+- **The graders refuse the same entries.** An entry written exactly as a key never is.
+  - The marking step is `functions/shared/answerFormGrading.mjs` `withAnswerForms`. The server's grading dispatch (`questionResponseGrading.mjs`) and the lesson screen (`MultiAnswerGrader.jsx`) apply it.
+  - The Path, the Test Cycle and Live Challenge are marked by `mathPath.js`, which loads the rule on the server.
+  - The response inspector names the form when an equal answer was refused for it.
+
+**Nothing on the first load.**
+- `answerUtils.mjs` is byte for byte CHECKER-FIXES's again. The rule is not in it or in `ordinaryResponseGrading.mjs`, which both ride in every student's first load.
+- No screen imports the rule. `src/platform/interaction/useAnswerFormRules.js` loads it by one dynamic import when a box that asks for a form is on screen. This is the same pattern as `useFollowThroughRules.js`, and the module sits in the chunk that one already uses.
+- **What the student sees in that moment.** If an entry is typed before the rule is in, the box says "One moment: getting this box ready to check your answer." Check, Enter and Lock In stay disabled, so an entry is never sent unjudged. A failed load is tried again every 3 seconds, and the box stays held until it succeeds. A box without the setting never waits and loads nothing.
+- **Measured.** Both builds were made the same way (`vite build`), with content-hash names normalised, against `b7edad65c`:
+
+| First-load page | Files | gzip, names normalised (base → patch) | raw bytes (base → patch) |
+| --- | --- | --- | --- |
+| signIn | 19 | 135,690 → 135,690 | 432,256 → 432,256 |
+| studentHome | 193 | 703,041 → 703,041 | 2,183,524 → 2,183,523 |
+| teacherHome | 232 | 814,391 → 814,391 | 2,532,180 → 2,532,179 |
+
+  - The one byte is `graphing`: the same six imports from the same six chunks (same hashes), in another order, so the minifier names two locals differently. It is −1 byte raw and −1 gzip, and identical (14,721) with names normalised.
+  - Every other first-load file differs only by the hash names it references.
+  - The gzip totals as shipped, names not normalised, are: signIn 137,496 → 137,498; studentHome 715,207 → 715,203; teacherHome 830,503 → 830,481.
+
+**Pre-Flight** (`gradingContract.js`) accepts the two settings by an inline list, pinned by a test to the rule module. It does not load the rule, so it no longer names a key not in its box's form, as the first cut did. Instead, `tests/platform/answerFormRules.test.mjs` reads every key of every box with the setting: the Path bank at three draws a family, and the lessons with family templates filled. It pins their counts (Path: 5 complex, 4 fraction; lessons: 6 complex, 11 fraction).
+
+**The boxes that carry the setting, with their own labels (for the owner, (e) and (f)).** "Asks" is where the box's own words ask for the form; otherwise only the prompt does.
+
+| Form | Box | Its label | Asks | The prompt's words |
+| --- | --- | --- | --- | --- |
+| complex | Path A2.7A `add-components-standard-form` (familyVersion 3 → 4) | Simplified complex number | label | "write the simplified result in standard a+bi form" |
+| complex | Path A2.7A `subtract-pure-imaginary-edge` (3 → 4) | Simplified complex number | label | "write the result in simplified standard form" |
+| complex | Path A2.7A `multiply-general-components` (3 → 4) | Simplified product | label | "write the product in standard a+bi form" |
+| complex | Path A2.7A `conjugate-product-minus-real-pure-real` (3 → 4) | Final complex number | label | "Simplify (a+bi)(a−bi)−c" |
+| complex | Path A2.7A `i-square-error-full-repair` (3 → 4) | Corrected product | prompt | "finish the product in standard form" |
+| complex | `a2r1-cw-6` rootPlus | √(−4) = | prompt | "Then simplify it using i" |
+| complex | `a2r1-cw-6` rootMinus | The other square root of −4 is | prompt | (same question) |
+| complex | `a2r1-cw-6` cypRoot | √(−16) = | prompt | (same question) |
+| complex | `a2r1-cw-6` cypOther | The other square root of −16 is | prompt | (same question) |
+| complex | `a2r1-p-7` rootPlus | √(−p) = | prompt | "Simplify √(−p) and ∛(−q)" |
+| complex | `a2r1-p-7` rootMinus | The other square root of −p is | prompt | (same question) |
+| fraction | Path 6.2E `division-to-fraction` (familyVersion 1 → 2) | Answer | prompt | "Write a ÷ b using fraction notation" |
+| fraction | Path 6.2E `context-sharing` (1 → 2) | Answer | prompt | "Write the amount each person receives as a fraction" |
+| fraction | Path 6.4E `percent-to-fraction` (1 → 2) | Answer | prompt | "Represent p% as a fraction with denominator 100" |
+| fraction | Path 6.4F `twenty-five-percent` (1 → 2) | Fraction | label | "Write it as a fraction of 100 before reducing" |
+| fraction | DOL5 review q10 (Algebra I) | x = | prompt | "Write it as a fraction" |
+| fraction | DOL5 review q11, and Honors q11 | Slope | prompt | "Write it as a fraction in simplest form" |
+| fraction | DOL5 review q20, and Honors q20 | x = | prompt | "Write it as a fraction in simplest form" |
+| fraction | DOL5 review q24, and Honors q24 | Slope | prompt | "Write it as a fraction in simplest form" |
+| fraction | `m4t1l1-pr-7`, and Honors `m4t1l1h-pr-7` (the "as a fraction" box only) | b^(−n) as a fraction | label | "write b^(−n) as a fraction" |
+| fraction | `a2r3-wu-2` | b^(−n) = | prompt | "Write b^(−n) as a fraction" |
+| fraction | `tgp-u10-3` value | A negative exponent means the reciprocal. As a fraction, 25^(−3/2) = | label | — |
+
+- **Totals.** 26 boxes: 11 complex, 15 fraction.
+- **The brief vs. what was built.** The brief asked for the setting only where the box's own label asks. By that test, 5 complex boxes and 4 fraction boxes qualify. The other 17 carry it on their prompt's words, and the owner may take them off.
+- **Left out.** Two of the 17 boxes counted for Q52 ("5⁻¹ =" and "11⁻¹ =" in `m4t1l1-pr-7`) don't carry the setting: their prompt's "fraction" is about another box.
+
+**The family-version check (g).** `scripts/check-family-version-bumps.mjs` compares `inputProfile`, `answerFormat`, `equivalence`, `notation` and `toolProfile`, but not `answerForm`, so these bumps were made by hand. **Proposal, not made here:** it should read `answerForm` too. A field that gains or drops it accepts other answers for new issues, which is exactly what the check exists to catch. The change would add `answerForm` to the compared keys and a case to its test.
+
+**Tests.**
+- `tests/platform/answerFormRules.test.mjs` (11 tests; 12 in the pair) and `tests/platform/answerFormLoading.test.mjs` (3 tests: every screen before the rule is in, a failed load, and the wiring). `responseInspectorReasons.test.mjs` gains 2 cases.
+- Every insertion point is mutation-checked:
+  - 10 mutations of the rule module and `mathPath.js`;
+  - 23 of the loader, the marking step and their wiring;
+  - all red.
+- **One existing test changed (d).** In `tests/platform/typedEntryScreens.test.mjs`, two Live Challenge source assertions name the new calls and are just as strict. Before:
+  - `liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field) })), responses)`;
+  - for each box, `` `<TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('${kind}', value)}` `` with kind `math` and `text`.
+
+  After:
+  - `liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field), answerForm: field.answerForm })), responses)`;
+  - the math box `liveChallengeEntryProblem('math', value, field)`, and the text box `liveChallengeEntryProblem('text', value)` unchanged.
+
+  No other existing test was changed. `followThroughParts.test.mjs` and `multiAnswerKeystrokeWork.test.mjs` pin the lesson screen's grading call and its count of question copies, and the patch keeps both exactly.
+
+**The grading-parity audit (c).** `scripts/lib/gradingParityAudit/audit.mjs` has two changes.
+
+1. **A follow-through value carried onto a box with `answerForm: fraction` is written as a fraction**, as the follow-through key is written (`1/126`), not as a decimal (`0.007937`).
+   - **No other box is affected.** On `main` `e281c2f33`, with FORM-RULES absent, every audit row (all `runRealItemAudit` results, written whole) and the audit's printed output are byte-identical before and after this change alone (sha256 of the rows `93b5c61a0b1b74bc…` both times).
+   - **The one changed input is the audit's own, and it was wrong for this box.** With FORM-RULES present, the only input that moves is `tgp-u10-3` (`0.007937` → `1/126`). With the power box at 126:
+     - `0.007937` is held on the screen ("Write it as a fraction…") and refused by the server;
+     - `1/126` and `1/125` are right on both.
+
+     Screen and server agree on all three. The decimal was the audit's input, wrong for a box that asks for a fraction, not a disagreement hidden.
+2. **It reads the screen as it is once a box's form rule is in.** It loads the rule and marks as `MultiAnswerGrader.jsx` does, just as it already reads the screen with the follow-through rules in. Without this, every entry in a box with the setting reads as held by the loading sentence. This moves rows on exactly the 17 lesson boxes with the setting (330 rows) and on no other box. With both changes, the audit's output on FORM-RULES is identical to CHECKER-FIXES's: 63 wrong verdicts, 58 firm, 0 not on the review list, 0 disagreements.
+
+The survey harness (`scripts/lib/answerCheckerSurvey/lessons.mjs`) was run with the same second change, made locally in the copy run in each worktree and not committed. On this branch `useAnswerFormRules.js` does not exist, and `operatorToolsOneOpener.test.mjs` requires every relative load under `scripts/` to resolve. The change:
+
+```js
+const answerForms = existsSync(path.join(ROOT, 'src/platform/interaction/useAnswerFormRules.js'))
+  ? await import('../../../src/platform/interaction/useAnswerFormRules.js')
+  : null;
+await answerForms?.loadAnswerForms();
+const withAnswerForms = (question, graded) => (answerForms ? answerForms.withAnswerFormsApplied(question, graded) : graded);
+// in screenVerdict:
+const graded = withAnswerForms(question, gradeMultiAnswerResponse(question, answers, { followThrough }));
+```
+
+It applies only where `useAnswerFormRules.js` exists. Re-run with it on `4eb095344`, the survey's rows are identical to the run without it.
+
+**Proofs, FORM-RULES.**
+- **The survey** on `4eb095344` and on `ef90ee56b`: exactly 12 verdicts change, the same 12 as the first cut, row for row (`FORM-RULES-verdict-changes.json`), each on a box with the setting:
+  - 6 decimal entries on the Grade 6 fraction boxes;
+  - 6 copied prompts on A2.7A;
+  - all accepted → refused.
+- **A probe of every box with the setting.** 30 Path and Test Cycle draws and 80 lesson seat-boxes, 729 entries, with the rule loaded. It found:
+  - 0 entries held on the screen but right on a grader;
+  - 0 screen/server disagreements;
+  - 0 verdicts changed on an entry that is not held.
+- **A browser check on a real Path item** (6.4E percent-to-fraction, key `19/100`; the real `PathSessionPlayer` in a scratch harness, since deleted), with the rule's module held back by the browser:
+  - while it loads, `19/100` and `0.19` both show "One moment: getting this box ready to check your answer.", Check is disabled, pressing it sends nothing, and the module is requested once;
+  - once it is in, `0.19` shows "Write it as a fraction…" and stays held, and `19/100` is sent once.
+- **Gates on `ef90ee56b`.** All green:
+  - lint, `build` and `build:firebase` (neither writes a tracked file), and the budget, within baseline;
+  - `npm run test:platform`, four shards: 5,543, 5,321, 5,299 and 5,430 passed, 0 failed;
   - `audit:answer-acceptance`: 0 false negatives;
-  - `audit:grading-parity`: identical to CHECKER-FIXES's (63 wrong verdicts, 58 firm, 0 not on the review list). The first run, before `fc3560746`, failed: `(2i)` was refused on the complex boxes (8 rows), and `tgp-u10-3`'s carried decimal became one unlisted firm verdict;
-  - the family-version check: 2 bank files changed, and every field that asks for another kind of answer moved its familyVersion;
+  - `audit:grading-parity`: identical to CHECKER-FIXES's (`ms` aside);
+  - the family-version check (base `4eb095344`): 2 bank files changed, every field that asks for another kind of answer moved its familyVersion;
   - `npm run ledger:switches` passes;
   - `test:grade-authority` 14/14, `test:callable-boundaries:emulator` 80/80 and `test:challenge-finish` 664/664.
-- **The first load grows** by 1,783 raw bytes (711 gzip) for a student and by the same for a teacher: the rule module rides with the lesson shape guard and `answerUtils`. It is within the baseline.
-- Applied to `4eb095344` with `git apply --binary` in a separate index, the patch gives tree `d7749aeef`.
 
-### PATH-SHAPE-GUARD.patch (Q53), screen only
+  An earlier run of these gates, before `342bc3eb3`, failed 2 tests in `multiAnswerKeystrokeWork.test.mjs`. The form step copied the question once more, so a key graded the answers twice. The step now reads only the fields, and that test is unchanged.
+- Applied with `git apply --binary` in a separate index, the patch gives tree `9b65bcc0b` on `4eb095344`, and the same tree on `b7edad65c`.
 
-6 files: 160 lines added, 13 removed. Work branch `work/path-shape-guard`, 5 commits `b4f41054e`..`ed033fffa`. No grading file is changed.
+### PATH-SHAPE-GUARD.patch (Q53), screen only, unchanged
 
-- **The guard.** `answerShapeGuard.js` exports `equalsSignProblemForResponse`, the lesson guard's own equals-sign checks, which `formatProblemForResponse` now calls. `pathResponseEntry.js` calls it too. So a Path expression or number box holds `f(x)=…`, `g(t)=…` and `y=…` back with the lesson sentence ("Write only the expression, without an equals sign. Leave out the part before "=".") and no try is spent.
-- **It reads the field profile** as the lesson guard does. An equation box, a line-form box or an inequality is never held for its equals sign, and `<=`, `>=` and `!=` do not count. The Path screen has no keys, so it holds a bare `=` only where the box's format is expression or number. No Path key or accepted answer has one: 0 of 14,343 would be held. `f(x)=key` is held on 714 expression boxes and 3,801 number boxes.
+6 files: 160 lines added, 13 removed. Work branch `work/path-shape-guard`, 5 commits `b4f41054e`..`ed033fffa`. It changes no grading file.
+
+- **The guard.** `answerShapeGuard.js` exports `equalsSignProblemForResponse`, the lesson guard's own equals-sign checks, which `formatProblemForResponse` now calls. `pathResponseEntry.js` calls it too. So a Path expression or number box holds `f(x)=…`, `g(t)=…` and `y=…` back with the lesson sentence, and no try is spent.
+- **It reads the field profile** as the lesson guard does:
+  - an equation box, a line-form box and an inequality are never held for their equals sign;
+  - `<=`, `>=` and `!=` do not count;
+  - the Path screen has no keys, so only a bare `=` counts.
+
+  0 of 14,343 Path keys and accepted answers would be held. `f(x)=key` is held on 714 expression boxes and 3,801 number boxes.
 - **Not touched.** Test Cycle `a2h_pr_build_polynomial`, whose keys carry a bare `=`, uses another runtime and is unchanged.
-- **Tests.** `tests/platform/pathShapeGuard.test.mjs` is new: 5 tests, including a real Path item (`mm_A_10A_v2_add-quadratics`, key `11x^2- 8x+ 19`). They show that `f(x)=key` and `y=key` are held, that the grader marks `f(x)=key` wrong, and that the key is right. All 6 mutations go red. Two parts no verdict depended on were dropped in `95768c1b3`.
-- **The ledger.** 6 hunks are box (a) and 33 box (d) (CHECKER-FIXES's, kept). Commit `6cfa2e036` left three hunks without a box, so the ledger check failed at that commit; `ed033fffa` boxes them and the check passes. The notes are `docs/plans/switch-ledger/notes/answer-checker-path-shape-guard.md`.
-
-**Proofs, PATH-SHAPE-GUARD**
-
-- **A browser check on a real Path item** (`mm_A_10A_v2_add-quadratics`, the Vite dev server, a scratch harness since deleted):
+- **Tests.** `tests/platform/pathShapeGuard.test.mjs`: 5 tests, including a real Path item (`mm_A_10A_v2_add-quadratics`). All 6 mutations are red.
+- **The ledger.** 6 hunks are box (a). Commit `6cfa2e036` left three hunks without a box, so the ledger check failed at that commit; `ed033fffa` boxes them, with no amend.
+- **A browser check on a real Path item** (`mm_A_10A_v2_add-quadratics`):
   - `f(x)=11x^2-8x+19` and `y=…` show the sentence, Check is disabled, and nothing is sent;
-  - the plain key shows no notice and is sent once.
-- **The first load is unchanged.** The student first load is 2,174,054 raw bytes, the same as CHECKER-FIXES; the gzip sizes move by a few bytes with the build stamp. `PathSessionPlayer` stays out of the first load.
+  - the plain key is sent once.
+- **The first load is unchanged.** Same raw bytes as CHECKER-FIXES (student 2,174,054 in the `build:firebase` build).
 - **Gates on `ed033fffa`.** All green:
-  - lint, `build` and `build:firebase` (no tracked file written), and the budget within baseline;
-  - `npm run test:platform`, four shards: 5,057, 5,418, 5,439 and 5,670 passed, 0 failed;
-  - `audit:answer-acceptance`: 0 false negatives;
-  - `audit:grading-parity`: identical to CHECKER-FIXES's;
-  - the family-version check: no bank file changed;
-  - `npm run ledger:switches` passes;
-  - `test:grade-authority` 14/14, `test:callable-boundaries:emulator` 80/80 and `test:challenge-finish` 664/664.
-- Applied to `4eb095344` with `git apply --binary` in a separate index, the patch gives tree `40a1a225e`.
+  - lint, `build` and `build:firebase`, and the budget;
+  - four shards: 5,057, 5,418, 5,439 and 5,670 passed, 0 failed;
+  - acceptance: 0 false negatives;
+  - parity: identical to CHECKER-FIXES's;
+  - famver and the ledger pass;
+  - 14/14, 80/80 and 664/664.
+- Applied with `git apply --binary` in a separate index, the patch gives tree `40a1a225e` on `4eb095344`, and the same tree on `b7edad65c`.
+
+### FORM-AND-PATH-SHAPE-GUARD.patch (Q51 to Q53 together), the one to take
+
+62 files: 1,250 lines added, 123 removed. Work branch `work/form-and-path-guard` on `b7edad65c`, 15 commits `0e30307ac`..`2d6e34ede`:
+- FORM-RULES's 11 commits, picked;
+- PATH-SHAPE-GUARD's two code commits, picked (its three ledger commits are replaced by the recut);
+- one test of the two together;
+- the ledger recut.
+
+- **The merged line.** In `pathResponseEntry.js`: `typedEntryNotice(value, …) || equalsSignProblemForResponse(field, value, { noKeys: true }) || answerFormHold(field, withoutTrailingFullStop(value))`.
+  - An equals sign is held first, by its own sentence.
+  - Then come an entry not in its box's form, and every entry in such a box until the rule is in.
+  - `answerFormRules.test.mjs` tests the two together (`f(x)=1/4` and `y=0.25` get the equals sentence, `0.25` the fraction one, `1/4` and `1/4.` nothing). Each of the three operands is mutation-checked.
+- **The ledger, recut by the tool on the pair:**
+  - the four `answerShapeGuard.js` hunks keep PATH-SHAPE-GUARD's keys and records;
+  - the two `pathResponseEntry.js` hunks are new keys, box (a), and cover both rules;
+  - FORM-RULES's records are kept;
+  - the check passes.
+- **The survey and the probe** give the same results as FORM-RULES alone: the same 12 verdict changes row for row, and 0 problems in 729 entries.
+- **First load.** Measured as for FORM-RULES, against `b7edad65c`:
+  - gzip with names normalised is the same on every page (135,690; 703,041; 814,391);
+  - raw bytes are the same except `graphing`'s −1 (the same import reorder);
+  - PATH-SHAPE-GUARD alone has the same raw bytes on every page.
+- **Gates on `2d6e34ede`.** All green:
+  - lint, `build` and `build:firebase` (neither writes a tracked file), and the budget, within baseline;
+  - four shards: 5,352, 5,649, 5,156 and 5,442 passed, 0 failed;
+  - acceptance: 0 false negatives;
+  - parity: identical to CHECKER-FIXES's;
+  - the family-version check (base `b7edad65c`) and the ledger pass;
+  - 14/14, 80/80 and 664/664.
+- Applied to `b7edad65c` with `git apply --binary` in a separate index, the patch gives tree `038521531`.
 
 ## CHECKER-FIXES.patch, third cut (after #848)
 

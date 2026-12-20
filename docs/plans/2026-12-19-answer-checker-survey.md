@@ -119,7 +119,7 @@ They are ordered by how wrong the mark is and how many students meet it. "Sees" 
 
 Question patch Q30d left three questions on `main`. Content alone could not fix them without loosening a test or losing a behaviour. The integrator asked for each to be written up as a proposed rule in the answer checker.
 
-The integrator put them to the owner as Q51 to Q53, each in its smallest form (given under each rule). The owner accepted all three on 2026-12-20. They are built as two patches on top of CHECKER-FIXES, `FORM-RULES.patch` (Q51, Q52) and `PATH-SHAPE-GUARD.patch` (Q53), for the audit and then the owner (`slice-patches/README.md`). Nothing is on `main`.
+The integrator put them to the owner as Q51 to Q53, each in its smallest form (given under each rule). The owner accepted all three on 2026-12-20. They are built on top of CHECKER-FIXES (pull request #852), for the audit and then the owner (`slice-patches/README.md`): `FORM-RULES.patch` (Q51, Q52; recut so that nothing is added to the first load), `PATH-SHAPE-GUARD.patch` (Q53), and the two together, `FORM-AND-PATH-SHAPE-GUARD.patch`, the one to take. Nothing is on `main`.
 
 Each was measured on today's bank and lessons with the real graders (scratch harness on `main` `0d9823305`):
 
