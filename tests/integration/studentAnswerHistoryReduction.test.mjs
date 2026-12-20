@@ -3,7 +3,7 @@
  * against the Firestore emulator: the job's own query, with a clock.
  *
  * - The scheduled job, on the real clock, reduces only a year that has ended
- *   by then (before 2027-05-22: nothing).
+ *   by today: its own 2001-02, nothing of another file's.
  * - Up to and including the year's last day, nothing is reduced.
  * - The day after, each of that year's records keeps its first attempt only;
  *   a later year's record and an already-reduced one are left alone.
@@ -60,20 +60,19 @@ after(async () => {
   await Promise.all(IDS.map((id) => HISTORY.doc(id).delete()));
 });
 
-test('the scheduled job, run on the real clock, reduces only a year that has ended by today (none before 2027-05-22)', async () => {
+test('the scheduled job, run on the real clock, reduces only a year that has ended by today: its own 2001-02, nothing of another file\'s', async () => {
   const restore = history.standInSchoolYearEndsForTest(JOB_YEAR_ENDS);
   const jobRecord = HISTORY.doc('ahreduce-job-year');
   try {
     await jobRecord.set(record('ahreduce-job-year', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }));
     const before = await snapshot();
-    const ended = history.endedSchoolYears({ now: Date.now() }).includes('2026-27');
     await fns.reduceStudentAnswerHistory.run({});
     const after = await snapshot();
     assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
     assert.deepEqual(after['ahreduce-done'], before['ahreduce-done']);
-    if (ended) assert.equal(after['ahreduce-ended'].attempts.length, 1);
-    else assert.deepEqual(after['ahreduce-ended'], before['ahreduce-ended'], 'the year has not ended: untouched');
-    // The year that has ended, on the real clock: its record keeps its first attempt only.
+    // 2026-27 is not in the stand-in table, so on any day its record is left as it is.
+    assert.deepEqual(after['ahreduce-ended'], before['ahreduce-ended'], '2026-27 is unknown to the stand-in table: untouched');
+    // 2001-02, ended on any real clock: its record keeps its first attempt only.
     assert.deepEqual((await jobRecord.get()).data().attempts.map((entry) => entry.attemptNumber), [1]);
   } finally {
     restore();
