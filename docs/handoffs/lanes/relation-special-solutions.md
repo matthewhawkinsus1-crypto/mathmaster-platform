@@ -153,3 +153,37 @@ On the local branch `work-special-4` at `37a11121` (tree `4054cfb78bf6fe6e54830f
 - `npm run test:rules`: not run (no rules file changes), as agreed.
 
 Standing by for the audit's verdict.
+
+## The audit's two additions to -4: RELATION-SPECIAL-SOLUTIONS-4b (written 2026-12-20T14:16:05Z)
+
+The lanes lead's audit took -4 with one change (two items). Both are done as new commits on top of the -4 head `37a11121`, with no rebase. The recut patch carries all seven commits.
+
+### The row
+- **Patch:** `slice-patches/RELATION-SPECIAL-SOLUTIONS-4b.patch` (`git format-patch`, 7 commits, `git am`). `-4.patch` is kept as audited.
+- **Base:** `8aaa2e6d9758`.
+- **The two new commits:**
+  - `d2d78af9` pins the pole of a power, tree `98b2441efdf3d916eb987d72d54f48abcd760dde`;
+  - `0f3b693e` OR-only coverage, tree `23d6286bebd926060feaaec3fde8026bc716def4`.
+- **The ledger commit:** `eef9552d` recut, box d, notes section E. **Final tree:** `bb966d29a216aa9af20bb1cb002d70bc9547160c`.
+- **Checked:** `git am` on 8aaa2e6d9 in a clean worktree gives `bb966d29…`.
+- **sha256:** `23e8cdddbb7c2d935c81a7a2787d2f09e3271530c03d7f3836e0191be7a148e4`.
+- **Addition 1:**
+  - `x^(-2) - x^(-2) = 0`, `(x-3)^(-1) - (x-3)^(-1) = 0` and `x^(-2) * x^2 = 1` are asserted refused (test 3 of `relationHoleReview`).
+  - The audit's mutation (a power's infinity never a pole) is red: 2 pass, 1 fail.
+- **Addition 2:**
+  - Branches cover each other only when `connective === 'OR'`.
+  - Test 2b: a hand-built `x/x = 1 AND x + 1 > x` is refused, and `x/x = 1 OR x = 0` is still accepted.
+  - The test was red before the guard; removing the guard makes it red.
+- **Unchanged from the -4 head:** 1,118 hole/defined, 178 finite and 612 constant-difference verdicts; `fuzz:graders` and `audit:grading-parity` identical; 1,061 relation tests identical; the other relation test files green with no assertion changed.
+- **Lint:** exit 0, 0 errors. **Ledger:** passes (recut).
+- **Build checks** (the module is not server-only: `checkpointEngine.js` and `typedSide.js` import it):
+  - `npm run build` exit 0 (13:13:41 UTC);
+  - first-load "within baseline", signIn 133.7, studentHome 690.6, teacherHome 801.6 KB gzip, unchanged;
+  - `npm run build:firebase` exit 0 (13:13:46 UTC).
+- **Whole suite:** `npm run test:platform`, 21,586 tests, 21,583 pass, 0 fail, 3 skipped, exit 0, finished 14:12:17 UTC.
+- **Not run:** `test:rules` (no rules changes).
+
+### Residual recorded for later (not this cut)
+9. **Complex-middle cases the patch accepts as main does:** `sqrt(((E)^(1/3))^(1/3)) - sqrt(((E)^(1/3))^(1/3)) = 0` for seven inner expressions E, and `10^(sqrt(x^3)) - 10^(sqrt(x^3)) = 0` (the audit's 8 cases).
+   - The pull request head refused them only by accident: a complex value read as a hole at the top.
+   - The patch reads them as main does. The same family as residual 7: a part that is complex but does not make the top value undefined is not seen.

@@ -1,0 +1,534 @@
+From 4131c20fed1b1f33db829b88c2dabf813262db84 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 11:16:23 +0000
+Subject: [PATCH 1/7] Step algebra grading: nested odd roots are real roots all
+ the way in
+
+The real-root rewrite works bottom-up, so (x^(1/3))^(1/3) = x^(1/9) and
+((x^3)^(1/3))^(1/3) = cbrt(x) are All real numbers again (main accepted them;
+the hole check refused them because mathjs's transform did not walk into the
+node it returned). Review finding 1 on #856.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../serverGrading/stepAlgebraEquivalence.mjs  | 26 ++++++++++-------
+ tests/platform/relationHoleReview.test.mjs    | 28 +++++++++++++++++++
+ 2 files changed, 44 insertions(+), 10 deletions(-)
+ create mode 100644 tests/platform/relationHoleReview.test.mjs
+
+diff --git a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+index a3773687..f33395e7 100644
+--- a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
++++ b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+@@ -776,19 +776,25 @@ const oddRootPower = (node) => {
+   return { base: node.args[0], numerator: rational.n, index: rational.d };
+ };
+ 
++// Bottom-up: a power's base and exponent are rewritten before the power itself, so a power
++// inside a power ((x^(1/3))^(1/3)) is read as a real root too (mathjs's transform does not walk
++// into the node it returns).
++const realOddRootNode = (node) => {
++  const inner = node.map((child) => realOddRootNode(child));
++  const power = oddRootPower(inner);
++  if (!power) return inner;
++  return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
++};
++
+ const withRealOddRoots = (expression) => {
+   const node = parseNode(expression);
+   if (!node) return expression;
+-  let changed = false;
+-  const rewritten = node.transform((child) => {
+-    const power = oddRootPower(child);
+-    if (!power) return child;
+-    const base = parseNode(power.base.toString());
+-    if (!base) return child;
+-    changed = true;
+-    return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
+-  });
+-  return changed ? rewritten.toString() : expression;
++  try {
++    const rewritten = realOddRootNode(node).toString();
++    return rewritten === node.toString() ? expression : rewritten;
++  } catch {
++    return expression;
++  }
+ };
+ 
+ const withRealOddRootsState = (state) => ({
+diff --git a/tests/platform/relationHoleReview.test.mjs b/tests/platform/relationHoleReview.test.mjs
+new file mode 100644
+index 00000000..ea8b2fb6
+--- /dev/null
++++ b/tests/platform/relationHoleReview.test.mjs
+@@ -0,0 +1,28 @@
++/*
++ * THE PULL REQUEST'S REVIEW FINDINGS ON THE HOLE CHECK (#856), each a right "All real numbers"
++ * that main accepted and the hole check refused. Each test was red on 8aaa2e6d9 (the pull
++ * request's head) and on nothing of main's: main accepted every one of these.
++ *
++ *   1. Nested odd roots: (x^(1/3))^(1/3) = x^(1/9). The real-root rewrite did not reach a power
++ *      inside a power it had rewritten, so the inner x^(1/3) went complex over the negatives.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { relationMatchesOriginal } from '../../functions/shared/serverGrading/stepAlgebraEquivalence.mjs';
++import { parseRelationSource } from '../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++
++const allReals = (source) => {
++  const original = parseRelationSource(source, 'x');
++  const final = { ...original, branches: [], connective: null, special: 'allReals' };
++  return relationMatchesOriginal({ original, final, summary: { kind: 'special', special: 'allReals', solved: true } });
++};
++
++test('1. nested odd roots are read as real roots all the way in', () => {
++  for (const source of [
++    '(x^(1/3))^(1/3) = x^(1/9)', '\\left(x^{\\frac{1}{3}}\\right)^{\\frac{1}{3}} = x^{\\frac{1}{9}}',
++    '((x^3)^(1/3))^(1/3) = cbrt(x)', '\\left(\\left(x^{3}\\right)^{\\frac{1}{3}}\\right)^{\\frac{1}{3}} = \\sqrt[3]{x}',
++  ]) assert.equal(allReals(source), true, `All real numbers refused for ${source}`);
++  // Still refused: an even root inside, or a false identity.
++  assert.equal(allReals('(x^(1/2))^(1/3) = x^(1/6)'), false);
++  assert.equal(allReals('((x^3)^(1/3))^(1/3) = abs(x)^(1/3)'), false);
++});
+-- 
+2.43.0
+
+
+From b3671996738577b6eed413c780704899c08b8093 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 11:17:24 +0000
+Subject: [PATCH 2/7] Step algebra grading: a hole in one OR branch is covered
+ where another branch is true
+
+A point is a hole only when some branch is undefined there and no defined
+branch holds there: x/x = 1 OR x = 0 is All real numbers (as main judged it),
+while x/x = 1 alone and x/x = 1 OR x = 1 stay refused (main accepted the
+latter wrongly). Review finding 2 on #856.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../serverGrading/stepAlgebraEquivalence.mjs  | 36 +++++++++++++------
+ tests/platform/relationHoleReview.test.mjs    | 18 ++++++++++
+ 2 files changed, 44 insertions(+), 10 deletions(-)
+
+diff --git a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+index f33395e7..fbcda68e 100644
+--- a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
++++ b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+@@ -817,19 +817,35 @@ const pointKind = (code, scope) => {
+   return Number.isFinite(value) ? 'finite' : 'infinite';
+ };
+ 
++// One branch alone, judged at one point: true, false, or null where it is undefined.
++const branchHoldsAt = (branch, variable, value) => verifyRelationCandidate(
++  { kind: 'relation', variable, branches: [branch], connective: null, special: null }, value, variable,
++);
++
++/*
++ * A HOLE IS A POINT NO BRANCH COVERS. For an OR, x/x = 1 OR x = 0 holds at 0 through its second
++ * branch, so the first branch's hole there is covered. A point is a hole when some branch is
++ * undefined there (a value that is not a number, or an isolated infinite one) and no defined
++ * branch is TRUE there; a single branch undefined anywhere is a hole, as before.
++ */
+ const originalHasHole = (original, variable) => {
+-  const codes = (original?.branches || []).flatMap((branch) => (branch?.expressions || []).map((expression) => compiled(parseNode(expression))));
+-  if (!codes.length || codes.some((code) => !code)) return false;
++  const branches = original?.branches || [];
++  const codes = branches.map((branch) => (branch?.expressions || []).map((expression) => compiled(parseNode(expression))));
++  if (!codes.length || codes.some((list) => !list.length || list.some((code) => !code))) return false;
+   const { range, steps } = FINE_WINDOW;
+-  return codes.some((code) => {
+-    const kinds = [];
+-    for (let index = 0; index <= steps; index += 1) {
+-      kinds.push(pointKind(code, { [variable]: -range + (2 * range * index) / steps }));
+-    }
+-    return kinds.some((kind, index) => kind === 'undefined' || (
+-      kind === 'infinite' && kinds[index - 1] === 'finite' && kinds[index + 1] === 'finite'
+-    ));
++  const points = Array.from({ length: steps + 1 }, (_, index) => -range + (2 * range * index) / steps);
++  const undefinedAt = codes.map((list) => {
++    const flags = points.map(() => false);
++    list.forEach((code) => {
++      const kinds = points.map((point) => pointKind(code, { [variable]: point }));
++      kinds.forEach((kind, index) => {
++        if (kind === 'undefined' || (kind === 'infinite' && kinds[index - 1] === 'finite' && kinds[index + 1] === 'finite')) flags[index] = true;
++      });
++    });
++    return flags;
+   });
++  return points.some((point, index) => undefinedAt.some((flags) => flags[index])
++    && !branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true));
+ };
+ 
+ /**
+diff --git a/tests/platform/relationHoleReview.test.mjs b/tests/platform/relationHoleReview.test.mjs
+index ea8b2fb6..00a3c709 100644
+--- a/tests/platform/relationHoleReview.test.mjs
++++ b/tests/platform/relationHoleReview.test.mjs
+@@ -26,3 +26,21 @@ test('1. nested odd roots are read as real roots all the way in', () => {
+   assert.equal(allReals('(x^(1/2))^(1/3) = x^(1/6)'), false);
+   assert.equal(allReals('((x^3)^(1/3))^(1/3) = abs(x)^(1/3)'), false);
+ });
++
++/*
++ *   2. An OR whose other branch covers the hole: x/x = 1 OR x = 0 holds at every real number (at 0
++ *      the second branch is true). The hole check flattened the branches and refused it. The rule:
++ *      a point is a hole only when some branch is undefined there AND no defined branch is TRUE
++ *      there. (The looser "no branch is defined there" would accept x/x = 1 OR x = 1, which fails
++ *      at 0: main accepted that wrongly, and it stays refused.)
++ */
++test('2. a hole in one branch is covered when another branch is true there', () => {
++  // (sqrt(x)^2 = x OR x < 0 is also true everywhere, but main refuses it too: the far scan's
++  // rounding of sqrt(x)^2 against x near 1e12, the known residual family, not the hole check.)
++  for (const source of ['x/x = 1 OR x = 0', 'x/x = 1 or x = 0', '(1/x)*x = 1 OR x = 0', '\\frac{x}{x} = 1 OR x = 0']) {
++    assert.equal(allReals(source), true, `All real numbers refused for ${source}`);
++  }
++  for (const source of ['x/x = 1', 'x/x = 1 OR x = 1', 'x/x = 1 OR x > 0', 'sqrt(x)^2 = x OR x < -1']) {
++    assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
++  }
++});
+-- 
+2.43.0
+
+
+From fdfbc835eca2758b78e5351126224d1fc419fa8e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 11:18:54 +0000
+Subject: [PATCH 3/7] Step algebra grading: overflow is not a hole
+
+Where an expression is not finite at a point of the fine window, its parts are
+evaluated bottom-up: the point is a hole only when a part is not a number, or
+infinite at a pole, although its inputs are finite. Infinity from overflow, and
+what inherits it (Infinity - Infinity), is not: 10^(x^2) - 10^(x^2) = 0 and
+0 * 10^(x^2) = 0 are All real numbers again, as main judged them. Review
+finding 3 on #856.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../serverGrading/stepAlgebraEquivalence.mjs  | 72 +++++++++++++------
+ tests/platform/relationHoleReview.test.mjs    | 22 ++++++
+ 2 files changed, 73 insertions(+), 21 deletions(-)
+
+diff --git a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+index fbcda68e..adddc36c 100644
+--- a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
++++ b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+@@ -805,16 +805,54 @@ const withRealOddRootsState = (state) => ({
+   })),
+ });
+ 
+-const pointKind = (code, scope) => {
+-  let raw;
++/*
++ * OVERFLOW IS NOT A HOLE. 10^(x^2) - 10^(x^2) is 0 everywhere, but past |x| = 17.56 10^(x^2) is
++ * Infinity in floating point and Infinity - Infinity is not a number. Where an expression is not
++ * finite at a point, its parts are evaluated bottom-up and the point is a hole only when some
++ * part is not finite although every input to that part is finite:
++ *   - not a number from finite inputs (0/0, sqrt(-1), an even root of a negative, an error);
++ *   - infinite from finite inputs at a POLE: a division by 0, 0 to a negative power, and any
++ *     function but exp, sinh and cosh (log(0), ...).
++ * An infinite value born of + - * or a power of a nonzero base, or of exp, sinh, cosh, is
++ * overflow, and a value that is not finite only because an input to it was (Infinity - Infinity,
++ * 0 * Infinity) inherits it: neither is a hole.
++ */
++const OVERFLOWING_FUNCTIONS = new Set(['exp', 'sinh', 'cosh']);
++const partsOf = (node) => (node.isParenthesisNode ? [node.content] : (node.args || []));
++const numericValueAt = (code, scope) => {
++  if (!code) return Number.NaN;
+   try {
+-    raw = code.evaluate({ ...scope });
++    const raw = code.evaluate({ ...scope });
++    return typeof raw === 'number' ? raw : Number(raw);
+   } catch {
+-    return 'undefined';
++    return Number.NaN;
+   }
+-  const value = typeof raw === 'number' ? raw : Number(raw);
+-  if (Number.isNaN(value)) return 'undefined';
+-  return Number.isFinite(value) ? 'finite' : 'infinite';
++};
++
++/** An expression, ready to be asked "is this point a hole?". */
++const holeReader = (expression) => {
++  const node = parseNode(expression);
++  const code = compiled(node);
++  if (!node || !code) return null;
++  const codes = new Map();
++  node.traverse((part) => codes.set(part, compiled(part)));
++  return (scope) => {
++    if (Number.isFinite(numericValueAt(code, scope))) return false;
++    let hole = false;
++    const visit = (part) => {
++      const inputs = partsOf(part).map(visit);
++      const value = numericValueAt(codes.get(part), scope);
++      if (hole || Number.isFinite(value) || !inputs.every(Number.isFinite)) return value;
++      if (Number.isNaN(value)) hole = true;
++      else if (part.isOperatorNode && part.fn === 'divide') hole = inputs[1] === 0;
++      else if (part.isOperatorNode && part.fn === 'pow') hole = inputs[0] === 0;
++      else if (part.isOperatorNode) hole = false;
++      else hole = !(part.isFunctionNode && OVERFLOWING_FUNCTIONS.has(part.fn?.name));
++      return value;
++    };
++    visit(node);
++    return hole;
++  };
+ };
+ 
+ // One branch alone, judged at one point: true, false, or null where it is undefined.
+@@ -825,25 +863,17 @@ const branchHoldsAt = (branch, variable, value) => verifyRelationCandidate(
+ /*
+  * A HOLE IS A POINT NO BRANCH COVERS. For an OR, x/x = 1 OR x = 0 holds at 0 through its second
+  * branch, so the first branch's hole there is covered. A point is a hole when some branch is
+- * undefined there (a value that is not a number, or an isolated infinite one) and no defined
+- * branch is TRUE there; a single branch undefined anywhere is a hole, as before.
++ * undefined there (holeReader: not a number, or infinite at a pole; overflow is not) and no defined
++ * branch is TRUE there; a single branch undefined anywhere is a hole, as before. "Undefined" is
++ * holeReader's: overflow is not.
+  */
+ const originalHasHole = (original, variable) => {
+   const branches = original?.branches || [];
+-  const codes = branches.map((branch) => (branch?.expressions || []).map((expression) => compiled(parseNode(expression))));
+-  if (!codes.length || codes.some((list) => !list.length || list.some((code) => !code))) return false;
++  const readers = branches.map((branch) => (branch?.expressions || []).map(holeReader));
++  if (!readers.length || readers.some((list) => !list.length || list.some((reader) => !reader))) return false;
+   const { range, steps } = FINE_WINDOW;
+   const points = Array.from({ length: steps + 1 }, (_, index) => -range + (2 * range * index) / steps);
+-  const undefinedAt = codes.map((list) => {
+-    const flags = points.map(() => false);
+-    list.forEach((code) => {
+-      const kinds = points.map((point) => pointKind(code, { [variable]: point }));
+-      kinds.forEach((kind, index) => {
+-        if (kind === 'undefined' || (kind === 'infinite' && kinds[index - 1] === 'finite' && kinds[index + 1] === 'finite')) flags[index] = true;
+-      });
+-    });
+-    return flags;
+-  });
++  const undefinedAt = readers.map((list) => points.map((point) => list.some((reader) => reader({ [variable]: point }))));
+   return points.some((point, index) => undefinedAt.some((flags) => flags[index])
+     && !branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true));
+ };
+diff --git a/tests/platform/relationHoleReview.test.mjs b/tests/platform/relationHoleReview.test.mjs
+index 00a3c709..4677076a 100644
+--- a/tests/platform/relationHoleReview.test.mjs
++++ b/tests/platform/relationHoleReview.test.mjs
+@@ -44,3 +44,25 @@ test('2. a hole in one branch is covered when another branch is true there', ()
+     assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
+   }
+ });
++
++/*
++ *   3. Overflow is not a hole: 10^(x^2) - 10^(x^2) = 0 holds everywhere, but for |x| > 17.56
++ *      10^(x^2) is Infinity in floating point and Infinity - Infinity is not a number. The rule:
++ *      a point is a hole when some part of the expression is undefined or infinite although
++ *      every input to that part is finite (0/0, sqrt(-1), 1/0, log(0), 0^(-1)); a value that is
++ *      not a number only because an input to it overflowed (Infinity - Infinity, 0 * Infinity)
++ *      is not. Where overflow starts for the shapes we author: 10^(x^2) at |x| > 17.557,
++ *      e^(x^2) at 26.642, 2^(x^2) at 32; 10^x, e^x and 2^x never inside ±50.
++ */
++test('3. a value that is not a number only because something overflowed is not a hole', () => {
++  for (const source of [
++    '10^(x^2) - 10^(x^2) = 0', '0 * 10^(x^2) = 0', '2^(x^2) - 2^(x^2) = 0', 'e^(x^2) - e^(x^2) = 0',
++    '10^{x^{2}} - 10^{x^{2}} = 0', '10^(x^2) = 10^(x^2)', '10^(x^2)/10^(x^2) = 1',
++  ]) assert.equal(allReals(source), true, `All real numbers refused for ${source}`);
++  // A real hole stays a hole, overflow or not around it.
++  // (Not caught, before or after, and not by this rule: sqrt(x)^2 = sqrt(x)^2, whose complex
++  // middle comes back real at the top, -4 + 0i; a known residual.)
++  for (const source of ['x/x = 1', '1/x * x = 1', 'x^(-1) = 1/x', 'log(x^2) = 2*log(abs(x))', '(10^(x^2)*x)/x = 10^(x^2)']) {
++    assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
++  }
++});
+-- 
+2.43.0
+
+
+From 37a11121e3dbba868e53e43daf5d98e0bf729b02 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 11:19:32 +0000
+Subject: [PATCH 4/7] Review fixes: switch-ledger box d and lane notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../shared/serverGrading/stepAlgebraEquivalence.mjs.json | 4 ++--
+ .../switch-ledger/notes/relation-special-solutions.md    | 9 +++++++++
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+index 957c1bb5..da76b736 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+@@ -2,6 +2,6 @@
+ {"key":"66da6fc34a38e720","at":"+845,4","box":"d","what":"Step algebra grading: All real numbers judged with odd roots as real roots (C); relation-special-solutions notes"},
+ {"key":"a32a7e3119dc9522","at":"+648,5","box":"d","what":"Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"},
+ {"key":"aa5c5f94b4a3b9fe","at":"+41","box":"d","what":"Step algebra grading: exact rationals for the constant-difference check; relation-special-solutions notes, section A"},
+-{"key":"e030350bf3d6e1f1","at":"+680,149","box":"d","what":"Step algebra grading: the exact constant-difference check (A), the hole check of the fine window (B) and real odd roots (C); relation-special-solutions notes"},
+-{"key":"ea3901f1bcf33bba","at":"+850,9","box":"d","what":"Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"}
++{"key":"ea3901f1bcf33bba","at":"+850,9","box":"d","what":"Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"},
++{"key":"f67000331943df64","at":"+680,201","box":"d","what":"Step algebra grading: the exact constant-difference check (A), the hole check (B), real odd roots (C), and the review fixes: nested roots, OR coverage, overflow (D); relation-special-solutions notes"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/relation-special-solutions.md b/docs/plans/switch-ledger/notes/relation-special-solutions.md
+index 5136b5aa..ca6960ec 100644
+--- a/docs/plans/switch-ledger/notes/relation-special-solutions.md
++++ b/docs/plans/switch-ledger/notes/relation-special-solutions.md
+@@ -25,3 +25,12 @@ Proof: `tests/platform/relationRealOddRoots.test.mjs` (red at B; (x^3)^(1/3) = x
+ - A hole off the fine window's 0.025 grid (1/(x - 0.3)*(x - 0.3) = 1) or beyond ±50 is not seen: "All real numbers" is still accepted for it.
+ - The far scan's fixed tolerance (1e-8) against large values: "All real numbers" is still refused for (x^2+1)^6 > x^12, 2^x > 0, exp(x) > 0, and for two spellings of one root that round apart (x^{2/3} = \sqrt[3]{x^2}, cbrt(x)^2 = cbrt(x^2)). Pre-existing, the same family; pinned where tested.
+ - A relation source taken from the PROMPT (extractPromptRelationSource) is not rewritten by explicitRelationGivenProducts, so x(x+2) written in a prompt stays a call of x (finding 5); the Pre-Flight advisory proposed in the lane status lists it.
++
++## D. The review findings on #856 (three commits on 8aaa2e6d9)
++
++Box d (the same go-ahead; fixes to B and C). Each was a right "All real numbers" that main accepted and the hole check refused; each test was red on 8aaa2e6d9.
++1. Nested odd roots: the real-root rewrite is bottom-up (`realOddRootNode`), so `(x^(1/3))^(1/3) = x^(1/9)` and `((x^3)^(1/3))^(1/3) = cbrt(x)` are right again.
++2. An OR whose other branch covers the hole: a point is a hole only when some branch is undefined there AND no defined branch holds there. `x/x = 1 OR x = 0` is right; `x/x = 1` and `x/x = 1 OR x = 1` stay refused (the looser "no branch defined" rule would have accepted the latter, wrongly, as main did).
++3. Overflow is not a hole: where an expression is not finite, its parts are read bottom-up (`holeReader`): not a number from finite inputs, or infinite at a pole (division by 0, 0 to a negative power, a function other than exp/sinh/cosh), is a hole; infinity from overflow, and what inherits it, is not. `10^(x^2) - 10^(x^2) = 0`, `0 * 10^(x^2) = 0` are right again.
++
++Proof: `tests/platform/relationHoleReview.test.mjs`; mutations red for each; every verdict of B's, the finite and the constant-difference sets unchanged from 8aaa2e6d9. Residual (not this rule, before and after): a complex middle that comes back real at the top (`sqrt(x)^2 = sqrt(x)^2`) is not seen.
+-- 
+2.43.0
+
+
+From d2d78af93b2fc4113bb85171c9be45362aa13536 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:12:58 +0000
+Subject: [PATCH 5/7] Pin the pole of a power: 0 to a negative power is a hole
+
+x^(-2) - x^(-2) = 0, (x-3)^(-1) - (x-3)^(-1) = 0 and x^(-2) * x^2 = 1 are not
+All real numbers. The audit's mutation (a power's infinity never a pole)
+survived every test before this; it is red now.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ tests/platform/relationHoleReview.test.mjs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/tests/platform/relationHoleReview.test.mjs b/tests/platform/relationHoleReview.test.mjs
+index 4677076a..43309230 100644
+--- a/tests/platform/relationHoleReview.test.mjs
++++ b/tests/platform/relationHoleReview.test.mjs
+@@ -62,7 +62,9 @@ test('3. a value that is not a number only because something overflowed is not a
+   // A real hole stays a hole, overflow or not around it.
+   // (Not caught, before or after, and not by this rule: sqrt(x)^2 = sqrt(x)^2, whose complex
+   // middle comes back real at the top, -4 + 0i; a known residual.)
+-  for (const source of ['x/x = 1', '1/x * x = 1', 'x^(-1) = 1/x', 'log(x^2) = 2*log(abs(x))', '(10^(x^2)*x)/x = 10^(x^2)']) {
++  // A pole of a power: 0 to a negative power is infinite from finite inputs, a hole.
++  for (const source of ['x/x = 1', '1/x * x = 1', 'x^(-1) = 1/x', 'log(x^2) = 2*log(abs(x))', '(10^(x^2)*x)/x = 10^(x^2)',
++    'x^(-2) - x^(-2) = 0', '(x-3)^(-1) - (x-3)^(-1) = 0', 'x^(-2) * x^2 = 1']) {
+     assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
+   }
+ });
+-- 
+2.43.0
+
+
+From 0f3b693e0b34cfe0a38fc7bf81ec4700ba6dff23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:13:21 +0000
+Subject: [PATCH 6/7] Step algebra grading: holes are covered across branches
+ only in an OR
+
+For any other connective every branch's hole counts, as on 8aaa2e6d9: a
+hand-built x/x = 1 AND x + 1 > x is refused (wrong at 0); x/x = 1 OR x = 0 is
+still All real numbers. Not reachable (the workspace builds OR or no
+connective); a guard, on the audit's recommendation and the lanes lead's
+ruling.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../serverGrading/stepAlgebraEquivalence.mjs    |  6 ++++--
+ tests/platform/relationHoleReview.test.mjs      | 17 +++++++++++++++++
+ 2 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+index adddc36c..72f17744 100644
+--- a/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
++++ b/functions/shared/serverGrading/stepAlgebraEquivalence.mjs
+@@ -861,7 +861,7 @@ const branchHoldsAt = (branch, variable, value) => verifyRelationCandidate(
+ );
+ 
+ /*
+- * A HOLE IS A POINT NO BRANCH COVERS. For an OR, x/x = 1 OR x = 0 holds at 0 through its second
++ * A HOLE IS A POINT NO BRANCH COVERS (an OR only). For an OR, x/x = 1 OR x = 0 holds at 0 through its second
+  * branch, so the first branch's hole there is covered. A point is a hole when some branch is
+  * undefined there (holeReader: not a number, or infinite at a pole; overflow is not) and no defined
+  * branch is TRUE there; a single branch undefined anywhere is a hole, as before. "Undefined" is
+@@ -874,8 +874,10 @@ const originalHasHole = (original, variable) => {
+   const { range, steps } = FINE_WINDOW;
+   const points = Array.from({ length: steps + 1 }, (_, index) => -range + (2 * range * index) / steps);
+   const undefinedAt = readers.map((list) => points.map((point) => list.some((reader) => reader({ [variable]: point }))));
++  // Only an OR's branches cover one another; otherwise every branch's hole counts.
++  const covers = original?.connective === 'OR';
+   return points.some((point, index) => undefinedAt.some((flags) => flags[index])
+-    && !branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true));
++    && !(covers && branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true)));
+ };
+ 
+ /**
+diff --git a/tests/platform/relationHoleReview.test.mjs b/tests/platform/relationHoleReview.test.mjs
+index 43309230..8edc281d 100644
+--- a/tests/platform/relationHoleReview.test.mjs
++++ b/tests/platform/relationHoleReview.test.mjs
+@@ -68,3 +68,20 @@ test('3. a value that is not a number only because something overflowed is not a
+     assert.equal(allReals(source), false, `All real numbers accepted for ${source}`);
+   }
+ });
++
++/*
++ * Coverage across branches is for an OR only (the lanes lead's ruling on the audit). For any other
++ * connective every branch's hole counts, as before: x/x = 1 AND x + 1 > x fails at 0. The
++ * workspace never builds an AND original (parseRelationSource sets OR or none), so this is a guard,
++ * built here by hand.
++ */
++test('2b. a hole is covered only across the branches of an OR', () => {
++  const judge = (original) => relationMatchesOriginal({
++    original, final: { ...original, branches: [], connective: null, special: 'allReals' },
++    summary: { kind: 'special', special: 'allReals', solved: true },
++  });
++  const left = parseRelationSource('x/x = 1', 'x');
++  const right = parseRelationSource('x + 1 > x', 'x');
++  assert.equal(judge({ ...left, branches: [...left.branches, ...right.branches], connective: 'AND' }), false, 'x/x = 1 AND x + 1 > x');
++  assert.equal(allReals('x/x = 1 OR x = 0'), true);
++});
+-- 
+2.43.0
+
+
+From eef9552d43ac40327c092e69bcf4cac1a55fdfd0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:13:29 +0000
+Subject: [PATCH 7/7] Audit additions: switch-ledger recut, box d, and lane
+ notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpoTtau3YSHSQ8yLY
+---
+ .../shared/serverGrading/stepAlgebraEquivalence.mjs.json      | 4 ++--
+ docs/plans/switch-ledger/notes/relation-special-solutions.md  | 4 ++++
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+index da76b736..ea3b51a0 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+@@ -1,7 +1,7 @@
+ [
++{"key":"3ba6e7115981dcc7","at":"+680,203","box":"d","what":"Step algebra grading: the exact constant-difference check (A), the hole check (B), real odd roots (C), the review fixes (D: nested roots, OR coverage, overflow) and the OR-only guard; relation-special-solutions notes"},
+ {"key":"66da6fc34a38e720","at":"+845,4","box":"d","what":"Step algebra grading: All real numbers judged with odd roots as real roots (C); relation-special-solutions notes"},
+ {"key":"a32a7e3119dc9522","at":"+648,5","box":"d","what":"Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"},
+ {"key":"aa5c5f94b4a3b9fe","at":"+41","box":"d","what":"Step algebra grading: exact rationals for the constant-difference check; relation-special-solutions notes, section A"},
+-{"key":"ea3901f1bcf33bba","at":"+850,9","box":"d","what":"Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"},
+-{"key":"f67000331943df64","at":"+680,201","box":"d","what":"Step algebra grading: the exact constant-difference check (A), the hole check (B), real odd roots (C), and the review fixes: nested roots, OR coverage, overflow (D); relation-special-solutions notes"}
++{"key":"ea3901f1bcf33bba","at":"+850,9","box":"d","what":"Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/relation-special-solutions.md b/docs/plans/switch-ledger/notes/relation-special-solutions.md
+index ca6960ec..940babec 100644
+--- a/docs/plans/switch-ledger/notes/relation-special-solutions.md
++++ b/docs/plans/switch-ledger/notes/relation-special-solutions.md
+@@ -34,3 +34,7 @@ Box d (the same go-ahead; fixes to B and C). Each was a right "All real numbers"
+ 3. Overflow is not a hole: where an expression is not finite, its parts are read bottom-up (`holeReader`): not a number from finite inputs, or infinite at a pole (division by 0, 0 to a negative power, a function other than exp/sinh/cosh), is a hole; infinity from overflow, and what inherits it, is not. `10^(x^2) - 10^(x^2) = 0`, `0 * 10^(x^2) = 0` are right again.
+ 
+ Proof: `tests/platform/relationHoleReview.test.mjs`; mutations red for each; every verdict of B's, the finite and the constant-difference sets unchanged from 8aaa2e6d9. Residual (not this rule, before and after): a complex middle that comes back real at the top (`sqrt(x)^2 = sqrt(x)^2`) is not seen.
++
++## E. The audit's two additions to D
++
++Box d. (1) A test pins the pole of a power (0 to a negative power is a hole): `x^(-2) - x^(-2) = 0`, `(x-3)^(-1) - (x-3)^(-1) = 0`, `x^(-2) * x^2 = 1` refused; the audit's surviving mutation (a power's infinity never a pole) is red now. (2) Coverage across branches applies only when the original's connective is OR; otherwise every branch's hole counts, as on 8aaa2e6d9 (a hand-built `x/x = 1 AND x + 1 > x` is refused). Not reachable (the workspace builds OR or no connective); a guard, on the lanes lead's ruling. Test: `relationHoleReview.test.mjs` 2b; the mutation (guard removed) is red.
+-- 
+2.43.0
+
