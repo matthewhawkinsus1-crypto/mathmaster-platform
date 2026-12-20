@@ -7,6 +7,38 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 2 READY FOR AUDIT: SOLVER-SUPPORT-2-SETUP-CHECK (2026-12-20 17:46 UTC)
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-2-SETUP-CHECK.patch` on this branch, 4 commits, sha256 `de05d99ef3984a1755de0c881c9af27d8d7edeb36b72e01ac4288bd25cf7ea77` |
+| Base | `main` `e281c2f33` (cut alone; slice 1's patch applies cleanly on top of it, tree `4db9881ede5d`) |
+| Head | `a6cc098d7336ed91f731c708b3af96ebb8c36aaf` (local `build/solver-support-setup`) |
+| Tree | `2831b017c1cda592556515c21188220f89355f90` (reproduced by `git am` on a fresh `e281c2f33`) |
+| Files | `src/platform/algebra/solverSupport/setupCheck.js` (new, 267 lines), `tests/platform/solverSupportSetupCheck.test.mjs` (new, 17 tests), `docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json` (one entry, box b), `docs/plans/switch-ledger/notes/solver-support-slice2.md` (its own file, so it never collides with slice 1's notes) |
+| Imported by | nothing (a test pins it) |
+| lint | exit 0; no finding in either new file |
+| ledger | exit 0: 1 hunk, (b), none unexplained |
+| test:platform | on this head: exit 0, **21,580 tests, 21,577 pass, 0 fail, 3 skipped** |
+| build | `vite build` (that is `npm run build`) with the fixed stamp, exit 0, inside the comparison |
+| First load, byte-exact | same tool and method as slice 1, against a clean `e281c2f33`: signIn, studentHome and teacherHome identical in raw and gzip (431525 / 2172516 / 2519070 raw), **0 files differ** |
+| Mutations | each of the 15 refusal and readability lines removed in turn turns a test red (this includes the step-solver reader line and the linear net, each with its own case) |
+| Server functions | none |
+| Integrator territory | none changed. It **reads** `functions/shared/algebra/latexToExpression.mjs`, `safeMath.mjs`, `serverGrading/stepAlgebraRouting.mjs` and `src/platform/algebra/typedSide.js` (which reads `serverGrading/stepAlgebraEquivalence.mjs`); nothing under `serverGrading` changes |
+
+**What it does.** `checkSolverSetup(typed, letter)` gives exactly one of four outcomes for what the student typed (MathInput's LaTeX or plain text):
+
+- **unreadable**, in the step solver's own words (`unreadableSidesMessage`, naming the side);
+- **refused**, with a named reason: no or several `=`; an inequality or an absolute value (S5); no letter (never evaluated); the letter not in the equation; squared (S11, until LATEX-EXPONENT; `b^2`, `(b)^2` and `b^2` all refused); a cube or higher power (S6); under a root; in an exponent; inside a function; in a denominator; times itself (`x·x`, `(x−2)(x−3)`, `x(x+1)`); not linear (the last net);
+- **choose**, when there are several letters and none is picked for the student;
+- **ready**, with the equation the board will open on (single letters, a product written before a bracket) and the workspace the router picks.
+
+No sentence ever says right, wrong or correct (a test reads every sentence). A side the hardened parser reads but the step solver could not hold (`3!`) is unreadable, never refused. An entry past 4,000 characters is unreadable, and is not slow.
+
+**Known limit, on purpose:** `f(x) = 2x + 3` reads as f times x. Function notation is not on any solving item, and the student sees the equation drawn as the board holds it before they start.
+
+**Next:** I wait for your audit of slices 1 and 2. Then slice 4 (the Pre-Flight setting) on `main`, kept small in the files #852 is changing, as you ruled. Slices 0 and 3 wait for the integrator's go-ahead.
+
 ## SLICE 1 READY FOR AUDIT: SOLVER-SUPPORT-1-RESOLVER (2026-12-20 17:09 UTC)
 
 | | |
@@ -72,6 +104,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-20 17:46 UTC: slice 2 (SOLVER-SUPPORT-2-SETUP-CHECK) ready for audit, row above. Waiting for the audit of 1 and 2.
 - 2026-12-20 17:09 UTC: slice 1 (SOLVER-SUPPORT-1-RESOLVER) ready for audit, row above. Slice 2 built, gates running.
 - 2026-12-20 16:14 UTC: build plan sent to the lanes lead (above); waiting for the go. Nothing built.
 - 2026-12-20: **support page revised for the audit (CHANGES)**, section 9 of that page: the real cost said to student and teacher (0.75 mastery credit, no independent success, Practice answers do not count toward the Recovery gate; practiceMastery MATH_SUPPORT_KEYS in slice 5); flag set at the first submitted move, not at Start (T9); exclusion rule for named-error and property-revealing items (A.8A error-pm, A.5B error-negative-division, A.7B check-factor, A.3F classify-parallel, plus 8.8C special-case and flawed-step); counts 16 / 1 / 4 / 14; set-up warning lines; slice 3 no longer waits for SOLVER-PARSE-MEMO, has a 100 ms interaction budget at 4x CPU on 390 px; T7 a test gate. Mock-ups 12-14 updated. Next: the integrator takes it to the owner.

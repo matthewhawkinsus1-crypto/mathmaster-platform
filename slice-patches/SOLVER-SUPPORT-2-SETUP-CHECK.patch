@@ -1,0 +1,527 @@
+From 052171a55c7ccc24c66cc57fd50d7098175f262b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:23:32 +0000
+Subject: [PATCH 1/3] Solver as a support, slice 2: the set-up check (pure,
+ imported by nothing)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../algebra/solverSupport/setupCheck.js       | 267 ++++++++++++++++++
+ .../platform/solverSupportSetupCheck.test.mjs | 172 +++++++++++
+ 2 files changed, 439 insertions(+)
+ create mode 100644 src/platform/algebra/solverSupport/setupCheck.js
+ create mode 100644 tests/platform/solverSupportSetupCheck.test.mjs
+
+diff --git a/src/platform/algebra/solverSupport/setupCheck.js b/src/platform/algebra/solverSupport/setupCheck.js
+new file mode 100644
+index 00000000..0476d375
+--- /dev/null
++++ b/src/platform/algebra/solverSupport/setupCheck.js
+@@ -0,0 +1,267 @@
++/*
++ * THE SOLVER AS A SUPPORT: CAN THE SOLVER CARRY THE EQUATION THE STUDENT WROTE?
++ *
++ * Design: docs/plans/2026-12-20-solver-on-any-question-design.md, section
++ * 4(b) and 4(c), and docs/plans/2026-12-20-solver-as-a-support-on-solving-
++ * questions.md (branch claude/lane-solver-anywhere-design; owner Q65). Slice 2
++ * of the build plan: pure, and nothing imports it yet.
++ *
++ * The student types an equation and picks the letter to solve for. Before the
++ * solver opens, this says one of four things, and never that the equation is
++ * right or wrong for the question (it is not given the question):
++ *
++ *   unreadable  "I can't read this yet": an entry the step solver could not
++ *               read, told in the step solver's own words (typedSide.js, the
++ *               same reader as the #841 guard). Not a mistake: no shake.
++ *   refused     readable, but the solver cannot carry it, with a named reason
++ *               and what to do instead. Never a dead end after the board
++ *               opens. Not a mistake: no shake.
++ *   choose      readable and carried, but there are several letters and the
++ *               student has not chosen one. None is chosen for them.
++ *   ready       the solver can carry it: `equation` is what the board opens on.
++ *
++ * It reads the engine (latexToExpression, the hardened parser, the router)
++ * and changes none of it. An equation with no letter is never evaluated: the
++ * panel must not become a calculator.
++ */
++import { latexToExpression } from '../../../../functions/shared/algebra/latexToExpression.mjs';
++import { parse } from '../../../../functions/shared/algebra/safeMath.mjs';
++import { usesRelationWorkspace } from '../../../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
++import { typedSideReadable, unreadableSidesMessage } from '../typedSide.js';
++
++export const SETUP_STATUS = Object.freeze({
++  UNREADABLE: 'unreadable',
++  REFUSED: 'refused',
++  CHOOSE: 'choose',
++  READY: 'ready',
++});
++
++export const SETUP_REASONS = Object.freeze({
++  EMPTY: 'empty',
++  UNREADABLE: 'unreadable',
++  NO_EQUALS: 'noEquals',
++  INEQUALITY: 'inequality',
++  ABSOLUTE_VALUE: 'absoluteValue',
++  NO_LETTER: 'noLetter',
++  LETTER_MISSING: 'letterMissing',
++  CHOOSE_LETTER: 'chooseLetter',
++  SQUARED: 'squared',
++  HIGHER_POWER: 'higherPower',
++  UNDER_ROOT: 'underRoot',
++  IN_EXPONENT: 'inExponent',
++  IN_FUNCTION: 'inFunction',
++  IN_DENOMINATOR: 'inDenominator',
++  TIMES_ITSELF: 'timesItself',
++  NOT_LINEAR: 'notLinear',
++  READY: 'ready',
++});
++
++const R = SETUP_REASONS;
++const CONSTANTS = new Set(['pi', 'e']);
++const ROOT_FUNCTIONS = new Set(['sqrt', 'cbrt', 'nthRoot', 'nthroot']);
++const SAMPLE_VALUES = [1.7, 2.3, 3.1, 4.9, 5.3, 6.7, 7.1, 8.3, 9.7, 1.1, 2.9, 3.7];
++
++/** The sentence a student reads for each reason. `v` is the letter. */
++export const setupMessage = (reason, v = '', sides = []) => {
++  switch (reason) {
++    case R.EMPTY: return 'Type an equation with one = sign. Then choose the letter to solve for.';
++    case R.UNREADABLE: return unreadableSidesMessage(sides);
++    case R.NO_EQUALS: return 'Write an equation with one = sign.';
++    case R.INEQUALITY: return 'The solver here takes an equation with one = sign. It does not take an inequality yet.';
++    case R.ABSOLUTE_VALUE: return 'The solver here does not take an absolute value yet.';
++    case R.NO_LETTER: return 'Your equation needs a letter to solve for.';
++    case R.LETTER_MISSING: return `${v} is not in your equation. Choose one of its letters.`;
++    case R.CHOOSE_LETTER: return 'Choose the letter to solve for.';
++    case R.SQUARED: return `The solver can't take the square root of ${v} yet.`;
++    case R.HIGHER_POWER: return `The solver can't undo a power of ${v}, such as a cube.`;
++    case R.UNDER_ROOT: return `The solver can't solve when ${v} is under a root.`;
++    case R.IN_EXPONENT: return `The solver can't solve when ${v} is in an exponent.`;
++    case R.IN_FUNCTION: return `The solver can't solve when ${v} is inside a function such as sin, log or an absolute value.`;
++    case R.IN_DENOMINATOR: return `The solver can't solve when ${v} is in a denominator yet.`;
++    case R.TIMES_ITSELF: return `The solver can't solve when ${v} is multiplied by itself.`;
++    case R.NOT_LINEAR: return `The solver can't solve this equation for ${v} yet.`;
++    case R.READY: return `Ready: solve for ${v}.`;
++    default: return '';
++  }
++};
++
++const result = (status, reason, extra = {}) => Object.freeze({
++  status,
++  reason,
++  message: setupMessage(reason, extra.letter || '', extra.sides || []),
++  letters: Object.freeze([...(extra.letters || [])]),
++  letter: extra.letter || null,
++  equation: extra.equation ? Object.freeze({ ...extra.equation }) : null,
++  workspace: extra.workspace || null,
++});
++
++// `\le`, `\geq`, `<`, `≥` and their like: an inequality, refused by name.
++const INEQUALITY = /\\(?:le|ge|leq|geq|lt|gt|neq|ne)(?![A-Za-z])|[<>≤≥≠]/;
++// Bars, `\lvert`, `\left|`: an absolute value, refused by name.
++const ABSOLUTE = /\||\\[lr]vert|\\mid/;
++// A function name MathLive writes as a command (`\sin`, `\log`): read as the name.
++const COMMAND_FUNCTIONS = /\\(sin|cos|tan|sec|csc|cot|log|ln|exp)(?![A-Za-z])/g;
++
++/*
++ * The student's own letters, each a single letter: in written algebra `bh`
++ * is b times h, and a letter before a bracket multiplies it, `a(b + 1)`.
++ * Names that are never split (pi, sqrt, sin, …) stay whole.
++ */
++const NEVER_SPLIT = /^(?:pi|sqrt|cbrt|abs|exp|log|ln|sin|cos|tan|sec|csc|cot|nthRoot|nthroot)$/;
++const asSingleLetters = (text) => String(text)
++  .replace(/(?<![A-Za-z_\\])[A-Za-z]{2,}(?![A-Za-z0-9_])/g, (run, offset, whole) => {
++    if (NEVER_SPLIT.test(run) && whole[offset + run.length] === '(') return run;
++    if (run === 'pi') return run;
++    return [...run].join(' ');
++  })
++  .replace(/(?<![A-Za-z_\\])([A-Za-z]|pi)\s*\(/g, (match, letter) => `${letter}*(`)
++  .replace(/\)\s*\(/g, ')*(');
++
++// The letters: symbols that are not the name of a call (`sqrt` in sqrt(x)).
++const symbolNames = (node) => node.filter((child, path) => child.isSymbolNode && path !== 'fn').map((child) => child.name);
++const isConstantName = (name) => CONSTANTS.has(name);
++
++const numericConstant = (node) => {
++  let current = node;
++  while (current?.type === 'ParenthesisNode') current = current.content;
++  if (current?.type === 'ConstantNode') return Number(current.value);
++  if (current?.type === 'OperatorNode' && current.fn === 'unaryMinus') {
++    const inner = numericConstant(current.args[0]);
++    return inner === null ? null : -inner;
++  }
++  return null;
++};
++
++const contains = (node, v) => node.filter((child) => child.isSymbolNode && child.name === v).length > 0;
++
++/*
++ * Where the letter stands, from the parse tree (never from the text). The
++ * first structural reason found is returned; null when every occurrence is
++ * one the solver can work with.
++ */
++const structuralReason = (node, v) => {
++  if (!contains(node, v)) return null;
++  if (node.type === 'ParenthesisNode') return structuralReason(node.content, v);
++  if (node.type === 'FunctionNode') {
++    const name = node.fn?.name || String(node.name || '');
++    if (ROOT_FUNCTIONS.has(name)) return R.UNDER_ROOT;
++    return R.IN_FUNCTION;
++  }
++  if (node.type === 'OperatorNode') {
++    if (node.fn === 'pow') {
++      const [base, exponent] = node.args;
++      if (contains(exponent, v)) return R.IN_EXPONENT;
++      const power = numericConstant(exponent);
++      if (power === 2) return R.SQUARED;
++      if (power !== null && Number.isInteger(power) && power >= 3) return R.HIGHER_POWER;
++      if (power === 0.5) return R.UNDER_ROOT;
++      // Any other power (1, 2 − 1, a letter, 1.5): the base is looked at, and
++      // the linear test below decides.
++      return structuralReason(base, v);
++    }
++    if (node.fn === 'divide') {
++      const [numerator, denominator] = node.args;
++      if (contains(denominator, v)) return R.IN_DENOMINATOR;
++      return structuralReason(numerator, v);
++    }
++    if (node.fn === 'multiply') {
++      const holding = node.args.filter((arg) => contains(arg, v));
++      if (holding.length > 1) return R.TIMES_ITSELF;
++    }
++    for (const arg of node.args) {
++      const reason = structuralReason(arg, v);
++      if (reason) return reason;
++    }
++    return null;
++  }
++  return null;
++};
++
++/*
++ * Linear in v, every other letter held at a fixed sample value: the second
++ * and third differences of (left − right) at v = 0, 1, 2, 3 vanish. A last
++ * net under the structural reasons, never the first word.
++ */
++const linearIn = (left, right, v, others) => {
++  const scope = Object.fromEntries(others.map((name, index) => [name, SAMPLE_VALUES[index % SAMPLE_VALUES.length]]));
++  try {
++    const leftCode = left.compile();
++    const rightCode = right.compile();
++    const g = (value) => Number(leftCode.evaluate({ ...scope, [v]: value })) - Number(rightCode.evaluate({ ...scope, [v]: value }));
++    const values = [0, 1, 2, 3].map(g);
++    if (!values.every(Number.isFinite)) return false;
++    const scale = Math.max(1, ...values.map(Math.abs));
++    const second = values[2] - 2 * values[1] + values[0];
++    const third = values[3] - 3 * values[2] + 3 * values[1] - values[0];
++    return Math.abs(second) <= 1e-9 * scale && Math.abs(third) <= 1e-9 * scale;
++  } catch {
++    return false;
++  }
++};
++
++/**
++ * Check what the student typed (MathInput's LaTeX, or plain text) and the
++ * letter they chose (or none yet).
++ */
++export const checkSolverSetup = (typed, chosenLetter = null) => {
++  const raw = String(typed ?? '').trim();
++  if (!raw) return result(SETUP_STATUS.UNREADABLE, R.EMPTY);
++  if (INEQUALITY.test(raw)) return result(SETUP_STATUS.REFUSED, R.INEQUALITY);
++  if (ABSOLUTE.test(raw)) return result(SETUP_STATUS.REFUSED, R.ABSOLUTE_VALUE);
++
++  const pieces = raw.split('=');
++  if (pieces.length !== 2) {
++    if (pieces.length === 1 || pieces.length > 2) return result(SETUP_STATUS.REFUSED, R.NO_EQUALS);
++  }
++  const SIDES = ['left', 'right'];
++  const unreadableSides = (names) => result(SETUP_STATUS.UNREADABLE, R.UNREADABLE, { sides: names.map((side) => `${side} side`) });
++  const blank = SIDES.filter((side, index) => !pieces[index].trim());
++  if (blank.length) return unreadableSides(blank);
++
++  // Read each side as the board will hold it: LaTeX converted, single
++  // letters, a product written out before a bracket.
++  const texts = pieces.map((piece) => {
++    try {
++      return asSingleLetters(latexToExpression(piece.replace(COMMAND_FUNCTIONS, '$1')));
++    } catch {
++      return null;
++    }
++  });
++  const trees = texts.map((text) => {
++    if (text === null) return null;
++    try {
++      return parse(text);
++    } catch {
++      return null;
++    }
++  });
++  const unparsed = SIDES.filter((side, index) => !trees[index]);
++  if (unparsed.length) return unreadableSides(unparsed);
++  const [leftText, rightText] = texts;
++  const [left, right] = trees;
++
++  const letters = [...new Set([...symbolNames(left), ...symbolNames(right)])].filter((name) => !isConstantName(name)).sort();
++  if (!letters.length) return result(SETUP_STATUS.REFUSED, R.NO_LETTER);
++
++  const asked = String(chosenLetter ?? '').trim();
++  let letter = asked;
++  if (!letter) {
++    if (letters.length > 1) return result(SETUP_STATUS.CHOOSE, R.CHOOSE_LETTER, { letters });
++    [letter] = letters;
++  }
++  if (!letters.includes(letter)) return result(SETUP_STATUS.REFUSED, R.LETTER_MISSING, { letters, letter });
++
++  const reason = structuralReason(left, letter) || structuralReason(right, letter);
++  if (reason) return result(SETUP_STATUS.REFUSED, reason, { letters, letter });
++  const others = letters.filter((name) => name !== letter);
++  if (!linearIn(left, right, letter, others)) return result(SETUP_STATUS.REFUSED, R.NOT_LINEAR, { letters, letter });
++
++  // Last, the step solver's own reader (typedSide.js, the #841 guard): a side
++  // it could not hold is unreadable, never a mistake.
++  const unheld = SIDES.filter((side, index) => !typedSideReadable(texts[index]));
++  if (unheld.length) return unreadableSides(unheld);
++
++  const equation = { left: leftText, right: rightText };
++  const workspace = usesRelationWorkspace({ equation: `${leftText}=${rightText}` }) ? 'relation' : 'step';
++  return result(SETUP_STATUS.READY, R.READY, { letters, letter, equation, workspace });
++};
+diff --git a/tests/platform/solverSupportSetupCheck.test.mjs b/tests/platform/solverSupportSetupCheck.test.mjs
+new file mode 100644
+index 00000000..3c87d019
+--- /dev/null
++++ b/tests/platform/solverSupportSetupCheck.test.mjs
+@@ -0,0 +1,172 @@
++// The solver as a support: can the solver carry the equation the student
++// wrote? (slice 2 of the build plan; design
++// docs/plans/2026-12-20-solver-on-any-question-design.md 4(b)-(c) and
++// docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md on
++// claude/lane-solver-anywhere-design; owner Q65, S5, S6, S11.)
++//
++// Four outcomes and never a fifth: unreadable, refused (with a named reason),
++// choose (several letters, none picked), ready. Nothing here says a set-up is
++// right or wrong for a question, and nothing evaluates an equation.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import { join } from 'node:path';
++import {
++  SETUP_REASONS as R,
++  SETUP_STATUS as S,
++  checkSolverSetup,
++  setupMessage,
++} from '../../src/platform/algebra/solverSupport/setupCheck.js';
++
++const ROOT = new URL('../../', import.meta.url);
++const check = (typed, letter = null) => checkSolverSetup(typed, letter);
++const expectStatus = (typed, letter, status, reason) => {
++  const got = check(typed, letter);
++  assert.equal(got.status, status, `${typed} (${letter}): status`);
++  assert.equal(got.reason, reason, `${typed} (${letter}): reason`);
++  assert.ok(got.message.length > 0, `${typed}: a sentence for the student`);
++  return got;
++};
++
++test('carried: linear in the chosen letter, numbers only (the Algebra I and grade 6 to 8 solving items)', () => {
++  for (const [typed, letter] of [
++    ['15+4u=63', null], ['2x+5=11', 'x'], ['3(x-2)=2x+4', 'x'], ['\\frac{x}{3}+\\frac{x}{4}=7', null],
++    ['0.5x=3.25', null], ['25+50x=40+45x', 'x'], ['180=50+60+x', null], ['x+7=12', null], ['4s=36', null],
++  ]) {
++    const got = expectStatus(typed, letter, S.READY, R.READY);
++    assert.equal(got.workspace, 'step', typed);
++    assert.ok(got.equation.left && got.equation.right, typed);
++  }
++});
++
++test('carried: literal equations, other letters standing as numbers (A.12E)', () => {
++  for (const [typed, letter] of [
++    ['P=2l+2w', 'w'], ['A=\\frac{1}{2}bh', 'h'], ['C=2\\pi r', 'r'], ['y=mx+b', 'x'], ['d=art', 't'],
++    ['C=\\frac{F-32}{1.8}', 'F'], ['Y=aX+bX', 'X'], ['2x+c=180', 'x'], ['2a(b+1)=10', 'b'],
++  ]) expectStatus(typed, letter, S.READY, R.READY);
++});
++
++test('a run of letters is a product of single letters, and a letter before a bracket multiplies it', () => {
++  assert.deepEqual([...check('A=\\frac{1}{2}bh', 'h').letters], ['A', 'b', 'h']);
++  assert.deepEqual([...check('d=art', 't').letters], ['a', 'd', 'r', 't']);
++  assert.match(check('2a(b+1)=10', 'b').equation.left, /a\*\(b\+1\)/);
++  assert.match(check('150\\pi=\\pi(5)^{2}h', 'h').equation.right, /pi\*\(5\)/);
++});
++
++test('pi and e are constants, never a letter to solve for', () => {
++  assert.deepEqual([...check('C=2\\pi r', 'r').letters], ['C', 'r']);
++  expectStatus('150\\pi=\\pi(5)^{2}h', 'h', S.READY, R.READY);
++  expectStatus('150\\pi=\\pi(5)^{2}(6)', null, S.REFUSED, R.NO_LETTER);
++});
++
++test('no letter: refused by name and never evaluated (the panel is not a calculator)', () => {
++  for (const typed of ['150\\pi=\\pi(5)^{2}(6)', '2(3)+5=11', '7=7', '1=2']) {
++    const got = expectStatus(typed, null, S.REFUSED, R.NO_LETTER);
++    assert.equal(got.equation, null, typed);
++    assert.doesNotMatch(got.message, /true|false|correct|equal/i, typed);
++  }
++});
++
++test('one letter is chosen for the student; with several, none is, until they choose', () => {
++  assert.equal(check('15+4u=63').letter, 'u');
++  const several = expectStatus('A=\\frac{1}{2}bh', null, S.CHOOSE, R.CHOOSE_LETTER);
++  assert.equal(several.letter, null);
++  assert.deepEqual([...several.letters], ['A', 'b', 'h']);
++  expectStatus('2x+5=11', 'y', S.REFUSED, R.LETTER_MISSING);
++});
++
++test('the letter leaving both sides is still carried: the solver itself says what is left (x = x + 1)', () => {
++  expectStatus('x=x+1', 'x', S.READY, R.READY);
++  expectStatus('2(x+1)=2x+2', 'x', S.READY, R.READY);
++});
++
++test('refused before the board opens, each with its own reason (never a dead end after it opens)', () => {
++  const cases = [
++    ['6^{2}+b^{2}=10^{2}', 'b', R.SQUARED], // S11: until the square-root fix
++    ['b^{2}=64', 'b', R.SQUARED],
++    ['(b)^{2}=64', 'b', R.SQUARED],
++    ['b^2=64', 'b', R.SQUARED],
++    ['V=\\pi r^{2}h', 'r', R.SQUARED], // S6
++    ['x^3=27', 'x', R.HIGHER_POWER], // S6: cubes
++    ['V=\\frac{4}{3}\\pi r^{3}', 'r', R.HIGHER_POWER],
++    ['\\sqrt{x}=4', 'x', R.UNDER_ROOT],
++    ['x^{0.5}=4', 'x', R.UNDER_ROOT],
++    ['2^{x}=8', 'x', R.IN_EXPONENT],
++    ['\\sin(x)=1', 'x', R.IN_FUNCTION],
++    ['\\log(x)=2', 'x', R.IN_FUNCTION],
++    ['12/h=4', 'h', R.IN_DENOMINATOR],
++    ['\\frac{12}{h}=4', 'h', R.IN_DENOMINATOR],
++    ['x\\cdot x=9', 'x', R.TIMES_ITSELF],
++    ['(x-2)(x-3)=0', 'x', R.TIMES_ITSELF],
++    ['x(x+1)=6', 'x', R.TIMES_ITSELF],
++  ];
++  for (const [typed, letter, reason] of cases) {
++    const got = expectStatus(typed, letter, S.REFUSED, reason);
++    assert.equal(got.equation, null, typed);
++    assert.ok(got.message.includes(letter), `${typed}: the sentence names the letter`);
++  }
++});
++
++test('the squared letter is refused only for the letter that is squared', () => {
++  expectStatus('V=\\pi r^{2}h', 'h', S.READY, R.READY);
++  expectStatus('A=s^{2}+3t', 't', S.READY, R.READY);
++});
++
++test('one equation only: no =, several =, an inequality or an absolute value is refused by name (S5)', () => {
++  for (const typed of ['3x+2', 'h', '2x=4=2x']) expectStatus(typed, null, S.REFUSED, R.NO_EQUALS);
++  for (const typed of ['x\\le5', '2x+1<7', 'x\\geq 3', '3x>9', 'x≤4']) expectStatus(typed, 'x', S.REFUSED, R.INEQUALITY);
++  for (const typed of ['|x-3|=5', '\\lvert x\\rvert=2']) expectStatus(typed, 'x', S.REFUSED, R.ABSOLUTE_VALUE);
++});
++
++test('unreadable is told apart from refused, in the step solver\'s own words, and is never a mistake', () => {
++  expectStatus('', null, S.UNREADABLE, R.EMPTY);
++  expectStatus('   ', null, S.UNREADABLE, R.EMPTY);
++  for (const [typed, side] of [['2x+=7', 'left'], ['x=', 'right'], ['=5', 'left'], ['(3x=2', 'left'], ['2x=(3', 'right']]) {
++    const got = expectStatus(typed, 'x', S.UNREADABLE, R.UNREADABLE);
++    assert.match(got.message, new RegExp(`${side} side`), typed);
++    assert.doesNotMatch(got.message, /wrong|mistake|incorrect/i, typed);
++  }
++});
++
++test('a side the hardened parser reads but the step solver could not hold is unreadable, not refused', () => {
++  for (const typed of ['2x=3!', 'x+1=4!']) expectStatus(typed, 'x', S.UNREADABLE, R.UNREADABLE);
++});
++
++test('the linear test is the last net: a power the tree cannot name is decided by it', () => {
++  expectStatus('x^{2-1}=4', 'x', S.READY, R.READY);
++  expectStatus('x^{a}=4', 'x', S.REFUSED, R.NOT_LINEAR);
++  expectStatus('x^{1.5}=8', 'x', S.REFUSED, R.NOT_LINEAR);
++});
++
++test('the #841 case: a backslash left at the end is not an equation (no = sign), and a side ending in one is unreadable', () => {
++  expectStatus('x\\', 'x', S.REFUSED, R.NO_EQUALS);
++  expectStatus('x=5\\', 'x', S.UNREADABLE, R.UNREADABLE);
++});
++
++test('no sentence ever judges the set-up right or wrong for a question', () => {
++  for (const reason of Object.values(R)) {
++    assert.doesNotMatch(setupMessage(reason, 'x', ['left side']), /\b(wrong|incorrect|correct|right answer|mistake)\b/i, reason);
++  }
++});
++
++test('the hardened parser\'s length cap holds: an equation past 4,000 characters is unreadable, not slow', () => {
++  const long = `${'x+'.repeat(2100)}1=5`;
++  const started = Date.now();
++  assert.equal(check(long, 'x').status, S.UNREADABLE);
++  assert.ok(Date.now() - started < 2000);
++});
++
++test('slice 2 ships nothing: no file under src/ or functions/ imports the set-up check yet', () => {
++  const importers = [];
++  const walk = (dir) => {
++    for (const name of readdirSync(dir)) {
++      if (name === 'node_modules') continue;
++      const path = join(dir, name);
++      if (statSync(path).isDirectory()) walk(path);
++      else if (/\.(m?js|jsx)$/.test(name) && !path.endsWith('setupCheck.js') && readFileSync(path, 'utf8').includes('solverSupport/setupCheck')) importers.push(path);
++    }
++  };
++  walk(new URL('src', ROOT).pathname);
++  walk(new URL('functions', ROOT).pathname);
++  assert.deepEqual(importers, []);
++});
+-- 
+2.43.0
+
+
+From cc2bbb254baf236c58349f56bde6f5e9d2e9a689 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:23:39 +0000
+Subject: [PATCH 2/3] Solver as a support, slice 2: ledger box and notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ docs/plans/switch-ledger/notes/solver-support.md           | 7 +++++++
+ .../src/platform/algebra/solverSupport/setupCheck.js.json  | 3 +++
+ 2 files changed, 10 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support.md b/docs/plans/switch-ledger/notes/solver-support.md
+new file mode 100644
+index 00000000..a30c8217
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support.md
+@@ -0,0 +1,7 @@
++# Solver as a support on solving questions (lane `claude/lane-solver-anywhere-design`)
++
++Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on that branch; owner Q44 and Q65 (decisions page, 2026-12-20).
++
++## Slice 2: the set-up check
++
++- `src/platform/algebra/solverSupport/setupCheck.js`, a new file: **(b) loaded by nothing**. No file under `src/` or `functions/` imports it; `tests/platform/solverSupportSetupCheck.test.mjs` ("slice 2 ships nothing") fails the day one does. It reads the engine (`latexToExpression`, the hardened parser, the router, `typedSide.js`) and changes none of them.
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+new file mode 100644
+index 00000000..35940bf5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/algebra/solverSupport/setupCheck.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d589b0335a8fc812","at":"+1,267 (added)","box":"b","what":"New file src/platform/algebra/solverSupport/setupCheck.js (the solver-as-a-support set-up check, slice 2): loaded by nothing. Pinned by tests/platform/solverSupportSetupCheck.test.mjs (no file under src/ or functions/ imports it)."}
++]
+-- 
+2.43.0
+
+
+From a6cc098d7336ed91f731c708b3af96ebb8c36aaf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:23:46 +0000
+Subject: [PATCH 3/3] Solver as a support, slice 2: its own ledger notes file,
+ so slice 1's does not collide
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/{solver-support.md => solver-support-slice2.md}         | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+ rename docs/plans/switch-ledger/notes/{solver-support.md => solver-support-slice2.md} (100%)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support.md b/docs/plans/switch-ledger/notes/solver-support-slice2.md
+similarity index 100%
+rename from docs/plans/switch-ledger/notes/solver-support.md
+rename to docs/plans/switch-ledger/notes/solver-support-slice2.md
+-- 
+2.43.0
+
