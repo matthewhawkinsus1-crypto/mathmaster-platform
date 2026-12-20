@@ -5,7 +5,10 @@ Lane `claude/lane-student-view-build`. The design check is
 the integrator's BUILD for slices 0 to 1c is in
 `docs/handoffs/district-platform-lead.md` on `claude/district-platform-phase2`
 ("State, 19:35 UTC on 2026-12-19"). No server function is new or changed, and
-no Firestore record is written.
+the view writes no Firestore record of its own. With the switch on, a chrome
+render error goes through `recordClientDiagnostic` to the existing
+`reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`),
+which adds to the platform-wide crash count when crash reporting is on.
 
 ## The switch
 
