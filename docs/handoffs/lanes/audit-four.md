@@ -7,7 +7,7 @@ Open verdicts (patch, the head I read, what is owed, by which lane):
 - R2's grades-create gap: DRAFTROSTER (readiness lane), tree `0cabc61f9` on `main` `e281c2f33`: TAKE WITH CHANGES. The rule is right and is tested, closing the gap with the switch on. Owed: (1) a re-cut onto `firestore.rules` if RULESPROMO-2 lands first (both touch the draft); (2) the switch-off window: R2 reads `classId` server-side whatever the rules switch says, so either R2's server check (option b, which the lane says is coming) lands with R2, or R2's switch waits for the rules switch; (3) the owner rules on rows with no `classId`. The original R2 re-cut row stays TAKE WITH CHANGES until (2) is settled.
 - R3/R4 restacked, R4 tree `a99a9f1b6` (readiness lane): TAKE. Release conditions: readiness line 3 READY, and the row 7 and 8 indexes built.
 - DISTRICT-SWITCHES-ON re-cut, tree `67634e5f9` (restroom lane): TAKE. Nothing owed.
-- Not yet sent to me: calculator-techniques.
+- The queue (the lead, 2026-12-20). Order to land: GOALS-0 (#858), then DRAFTROSTER, then the promotion as RULESPROMO-2-ON-GOALS0-DRAFTROSTER (tree `4a8953993` on a base with tree `ff5b4516e`, the district tests on top). I check it by its delta once the lane reports its gate. Then: R5-PRE (last-three-switches lane), when gated; R2 to R4 from the readiness lane, when gated; calculator techniques, when it arrives.
 
 # Lane: audit four (independent verification, one named head at a time)
 
