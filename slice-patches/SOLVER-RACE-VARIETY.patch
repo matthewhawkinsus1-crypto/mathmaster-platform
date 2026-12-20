@@ -726,3 +726,266 @@ index 7fdf46fa..7b1168f8 100644
 -- 
 2.43.0
 
+From f064ea309dd520458a363fccf354a4247dd7536e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 07:59:20 +0000
+Subject: [PATCH] Solver Race variety, recut: no race opens on a trick item;
+ Foundation divide is whole numbers
+
+The integrator's rulings of 20 Dec on SOLVER-RACE-VARIETY:
+- The seeded rotation opened half of the Advanced absolute-value
+  inequality races on all_real. Round 1 is never a fixed-answer item
+  ("No solution", "All real numbers") while the band has another
+  structure; it still comes later, once.
+- Foundation divide is dealt with a whole-number right side (a divisor
+  of x: x/6 = 3), so there is no giveaway and no new fraction step;
+  Advanced keeps its lowest-terms fraction. 42 distinct divide equations;
+  Foundation races stay 10/10 and 20/20 distinct.
+- Every fraction a worked solution's steps show is in lowest terms.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/solverRace.mjs           | 18 ++++++--
+ functions/shared/solverRaceSolutions.mjs  |  6 +--
+ tests/platform/solverRaceVariety.test.mjs | 56 +++++++++++++++++++++--
+ 3 files changed, 69 insertions(+), 11 deletions(-)
+
+diff --git a/functions/shared/solverRace.mjs b/functions/shared/solverRace.mjs
+index ed2d6f90..a168d8fc 100644
+--- a/functions/shared/solverRace.mjs
++++ b/functions/shared/solverRace.mjs
+@@ -195,10 +195,11 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+     if (key === 'subtract') { const c = draw.int(2, 12); equation = `x-${c} = ${x - c}`; params = { x, c: -c }; }
+     if (key === 'multiply') { const a = draw.int(2, 9); equation = `${a}*x = ${a * x}`; params = { x, a }; }
+     if (key === 'divide') {
+-      // The right side in lowest terms, from a divisor that shares a factor with
+-      // x, so it is never x over the divisor (x/6 = 9/6 reads off x = 9):
+-      // x/6 = 3/2. |x| = 11 shares none with 2..9: x/11 = 1.
+-      const divisors = [2, 3, 4, 5, 6, 7, 8, 9].filter((value) => gcdOf(x, value) > 1);
++      // A Foundation one-step: a divisor of x, so the right side is a whole
++      // number (x/6 = 3), never x over the divisor (x/6 = 9/6 reads off x = 9)
++      // and never a new fraction step (x/6 = 3/2: the integrator's ruling of
++      // 20 Dec). |x| = 11 has no divisor in 2..9: x/11 = 1.
++      const divisors = [2, 3, 4, 5, 6, 7, 8, 9].filter((value) => x % value === 0);
+       const d = draw.pick(divisors.length ? divisors : [Math.abs(x)]);
+       equation = `x/${d} = ${lowestTerms(x, d)}`;
+       params = { x, d };
+@@ -442,8 +443,15 @@ const compressedSequence = (pool, count) => Array.from({ length: count }, (_, in
+  * neighbouring band is the owner's question L7). A band with one structure
+  * (linear inequalities, Challenge) still deals that one.
+  */
++const FIXED_ANSWER = /^(?:no solution|all real numbers)$/i;
+ const bandRotation = (pool, count, seed) => {
+-  const start = pool.length ? hash(`${seed}|rotation`) % pool.length : 0;
++  let start = pool.length ? hash(`${seed}|rotation`) % pool.length : 0;
++  // Round 1 is never a fixed-answer item ("No solution", "All real numbers")
++  // while the band has another structure: nobody chose to open a race on the
++  // trick question (the integrator's ruling of 20 Dec). It comes later, once.
++  if (pool.some((entry) => !FIXED_ANSWER.test(entry.expectedFinalRelation))) {
++    while (FIXED_ANSWER.test(pool[start].expectedFinalRelation)) start = (start + 1) % pool.length;
++  }
+   return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
+ };
+ 
+diff --git a/functions/shared/solverRaceSolutions.mjs b/functions/shared/solverRaceSolutions.mjs
+index 9c4afb64..d9678ca1 100644
+--- a/functions/shared/solverRaceSolutions.mjs
++++ b/functions/shared/solverRaceSolutions.mjs
+@@ -138,10 +138,10 @@ const linearEquation = (key, p) => {
+       return done([
+         // The right side as the round deals it: one number, in lowest terms.
+         start(`\\frac{${shifted('x', h)}}{${d}}${plus(b)} = ${frac(X - h + b * d, d)}`),
+-        `${removeConstant(b)}: $\\frac{${shifted('x', h)}}{${d}} = \\frac{${num(X - h)}}{${d}}$.`,
++        `${removeConstant(b)}: $\\frac{${shifted('x', h)}}{${d}} = ${frac(X - h, d)}$.`,
+         `Multiply both sides by $${d}$: $${shifted('x', h)} = ${num(X - h)}$.`,
+         `${removeConstant(-h)}: $x = ${num(X)}$.`,
+-      ], `\\frac{${num(X)}${plus(-h)}}{${d}} = \\frac{${num(X - h)}}{${d}}`);
++      ], `\\frac{${num(X)}${plus(-h)}}{${d}} = ${frac(X - h, d)}`);
+     }
+     case 'multi_operation': {
+       const { outer, inner, h, b, right, constant } = p;
+@@ -280,7 +280,7 @@ const absoluteValueEquation = (key, p) => {
+     case 'fraction':
+       return done([
+         start(`\\left|\\frac{${shifted('x', c)}}{${k}}\\right| = ${frac(r, k)}`),
+-        `Split into two equations: $\\frac{${shifted('x', c)}}{${k}} = \\frac{${num(r)}}{${k}}$ or $\\frac{${shifted('x', c)}}{${k}} = -\\frac{${num(r)}}{${k}}$.`,
++        `Split into two equations: $\\frac{${shifted('x', c)}}{${k}} = ${frac(r, k)}$ or $\\frac{${shifted('x', c)}}{${k}} = ${frac(-r, k)}$.`,
+         `Multiply each by $${k}$: $${shifted('x', c)} = ${num(r)}$ or $${shifted('x', c)} = ${num(-r)}$.`,
+         `${removeConstant(-c, 'both sides of each')}: ${pairOf(high, low)}.`,
+       ]);
+diff --git a/tests/platform/solverRaceVariety.test.mjs b/tests/platform/solverRaceVariety.test.mjs
+index 3b0275f9..e318c9e9 100644
+--- a/tests/platform/solverRaceVariety.test.mjs
++++ b/tests/platform/solverRaceVariety.test.mjs
+@@ -134,10 +134,10 @@ test('part 3: no right side gives the answer away; each is one number in lowest
+     const key = keyOf(question.familyId);
+     const [left, right] = question.equation.split(' = ');
+     if (question.challengeFamily === 'linearEquation' && key === 'divide') {
+-      const divisor = Number(left.match(/^x\/(\d+)$/)[1]);
++      // Foundation: a whole number, no giveaway and no new fraction step (the integrator's ruling of 20 Dec).
+       const value = lowest(right);
+-      if (!value || !value.inLowestTerms) problems.push(`${question.equation}: not one number in lowest terms`);
+-      else if (value.denominator === divisor) problems.push(`${question.equation}: the divisor copied, x is read off`);
++      if (!value || value.denominator !== 1) problems.push(`${question.equation}: the Foundation right side is not a whole number`);
++      if (Number(left.match(/^x\/(\d+)$/)[1]) * (value?.numerator ?? NaN) !== Number(question.expectedFinalRelation.split('=')[1])) problems.push(`${question.equation}: does not solve to ${question.expectedFinalRelation}`);
+     }
+     if (question.challengeFamily === 'linearEquation' && key === 'fraction') {
+       const value = lowest(right);
+@@ -168,3 +168,53 @@ test('every generated form resolves to its worked solution, which starts from th
+   }
+   assert.deepEqual([...new Set(problems)].slice(0, 10), []);
+ });
++
++const FIXED_ANSWER = /^(?:no solution|all real numbers)$/i;
++
++test('no race opens on a fixed-answer item ("No solution", "All real numbers") while its band has another structure', () => {
++  const opened = [];
++  let fixedLater = 0;
++  for (const focus of SOLVER_RACE_FOCUS) {
++    for (const difficulty of SOLVER_RACE_DIFFICULTIES) {
++      for (const roundCount of [3, 10, 20]) {
++        for (let seed = 0; seed < 40; seed += 1) {
++          const race = planSolverRace({ roundCount, focus, difficulty, seed: `opener-${seed}` });
++          const [first] = race;
++          const band = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === first.challengeFamily && entry.difficultyBand === first.difficultyBand);
++          if (FIXED_ANSWER.test(first.expectedFinalRelation) && band.some((entry) => !FIXED_ANSWER.test(entry.expectedFinalRelation))) {
++            opened.push(`${focus}/${difficulty}/${roundCount}/opener-${seed}: ${first.equation}`);
++          }
++          fixedLater += race.slice(1).filter((question) => FIXED_ANSWER.test(question.expectedFinalRelation)).length;
++        }
++      }
++    }
++  }
++  assert.deepEqual(opened.slice(0, 10), [], `${opened.length} races open on a fixed-answer item`);
++  assert.ok(fixedLater > 100, `fixed-answer items are still dealt later in a race (${fixedLater})`);
++  // Absolute-value inequalities at Advanced: all_real is dealt, never first.
++  const advanced = Array.from({ length: 40 }, (_, seed) => planSolverRace({ roundCount: 10, focus: 'absoluteValueInequality', difficulty: 'advanced', seed: `opener-${seed}` }));
++  assert.ok(advanced.every((race) => !FIXED_ANSWER.test(race[0].expectedFinalRelation)));
++  assert.ok(advanced.every((race) => race.some((question) => FIXED_ANSWER.test(question.expectedFinalRelation))), 'all_real still comes, once');
++});
++
++test('Foundation linear races keep every equation distinct inside a race with the whole-number divide (10/10, 20/20)', () => {
++  for (const roundCount of [10, 20]) {
++    for (let seed = 0; seed < 200; seed += 1) {
++      const race = planSolverRace({ roundCount, focus: 'linearEquation', difficulty: 'foundation', seed: `distinct-${seed}` });
++      assert.equal(new Set(race.map((question) => question.equation.replace(/\s+/g, ''))).size, roundCount, `distinct-${seed}, ${roundCount} rounds`);
++    }
++  }
++});
++
++test('every fraction a worked solution\'s steps show is in lowest terms', () => {
++  // The steps only: the answer's check substitutes the value (x = 12 into x/4
++  // is \\frac{12}{4} = 3), which is meant to be written out.
++  const problems = [];
++  for (const question of everyDeal()) {
++    const text = (question.solutionReview?.reasoning || []).join(' ');
++    for (const [, numerator, denominator] of text.matchAll(/\\frac\{(-?\d+)\}\{(\d+)\}/g)) {
++      if (gcd(Number(numerator), Number(denominator)) !== 1 || Number(denominator) === 1) problems.push(`${question.equation}: \\frac{${numerator}}{${denominator}}`);
++    }
++  }
++  assert.deepEqual([...new Set(problems)].slice(0, 10), []);
++});
+-- 
+2.43.0
+
+From 62f179a7f7f99184d92239998f490d777e4c422c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 07:59:48 +0000
+Subject: [PATCH] Switch ledger: SOLVER-RACE-VARIETY recut, box d; the
+ band-leaving fallback written down
+
+The recut's five hunks boxed (the four entries the recut replaced pruned),
+the notes' recut section with its measurements and proofs, and, for the
+owner, the fallback on main that leaves a chosen band when it runs out,
+with the audit's numbers and three options.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../functions/shared/solverRace.mjs.json      |  4 +--
+ .../shared/solverRaceSolutions.mjs.json       |  5 +--
+ .../switch-ledger/notes/solver-race-fixes.md  | 36 +++++++++++++++++++
+ 3 files changed, 41 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+index 7a89664d..2595742a 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -1,8 +1,8 @@
+ [
+ {"key":"12f8ad821a4d2576","at":"+210","box":"d","what":"linear both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"12f8ad821a4d2576#2","at":"+218","box":"d","what":"linear signed both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"39be6e70a55fc40d","at":"+437,22","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another; round 1 never a fixed-answer item while the band has another structure (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
+ {"key":"584eb7f23937e03a","at":"+226,7","box":"d","what":"linear fraction: the right side one number in lowest terms, never the left pattern copied (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+-{"key":"5b95b59aafa29f6e","at":"+436,15","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"5c4744fb39f7e231","at":"+246","box":"d","what":"distributed both-sides: (x+k) with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"630026b6b980a54b","at":"+137,19","box":"d","what":"times, gcdOf, lowestTerms: a coefficient as a student writes it; a number in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
+@@ -13,6 +13,6 @@
+ {"key":"8d873d7943b3d164","at":"+303","box":"d","what":"absolute-value no-solution: |x+9| with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"955e5fecc704b46a","at":"+279","box":"d","what":"linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"b9267ca386075b20","at":"+495,4","box":"d","what":"mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+-{"key":"df069700f9c7a980","at":"+197,9","box":"d","what":"linear divide: a divisor sharing a factor with x, the right side in lowest terms (never x/d) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"d99acf7594756b4d","at":"+197,10","box":"d","what":"linear divide (Foundation): a divisor of x, so the right side is a whole number (never x/d, never a new fraction step) (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
+ {"key":"fd44354c00f6bfaa","at":"+468,8","box":"d","what":"single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+index eb4461ee..4dbbc636 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+@@ -1,6 +1,7 @@
+ [
++{"key":"423912f58584ff7d","at":"+139,3","box":"d","what":"worked solution, linear fraction: starts from the equation as dealt, and the next step in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
+ {"key":"525c6271f361a43b","at":"+109","box":"d","what":"worked solution, divide: the check written with the dealt right side (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+-{"key":"59b987aa65d09c61","at":"+139,2","box":"d","what":"worked solution, linear fraction: starts from the equation as dealt (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+-{"key":"9df439007d38f595","at":"+282","box":"d","what":"worked solution, absolute-value fraction: starts from the equation as dealt (solver-race-fixes, SOLVER-RACE-VARIETY)"},
++{"key":"7d57293e8fbfc5f7","at":"+282,2","box":"d","what":"worked solution, absolute-value fraction: starts from the equation as dealt, and the split in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
++{"key":"8e54ea35cadbd499","at":"+144","box":"d","what":"worked solution, linear fraction: the check written with the reduced value (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
+ {"key":"f6ae5007e8050ac3","at":"+106,2","box":"d","what":"worked solution, divide: starts from the equation as dealt (solver-race-fixes, SOLVER-RACE-VARIETY)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index 7b1168f8..a4c79786 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -152,3 +152,39 @@ Box d, 19 hunks in two files: `functions/shared/solverRace.mjs` (15: the generat
+   - the solution's old start.
+   - Removing the within-band ramp helper turned nothing red: the per-round check covers it, so the helper was removed.
+ - `tests/platform/solverRace.test.mjs`: one shape pin (signed both-sides, multi-operation) now accepts the bare `x`. It also gained the "nonzero variable term" check its message promised: the old regex let `0*x` through (mutation `b = 0`: red now, green before).
++
++### B1 recut: the integrator's rulings of 20 Dec (they supersede the B1 text above where it differs)
++
++Two more commits on top of B1, the same box (d).
++
++1. **No race opens on a trick item.** With the seeded rotation start, all_real was round 1 of 50% of the Advanced absolute-value inequality races (0% on main, where it came mid-race). Now round 1 is never a fixed-answer item ("No solution", "All real numbers") while its band has another structure. Measured over 1,000 seeds × every focus and band: no race opens on one. The exceptions are the bands that hold nothing else: absolute-value equations at Challenge and absolute-value inequalities at Challenge, at 100% on main too. The item still comes later in the race, once, as before. Absolute-value inequality Advanced, same structure as the round before: 10 rounds 83.3% → 77.8% (longest run 9 → 8); 20 rounds 92.1% → 89.5% (longest 19 → 18).
++2. **Foundation divide is dealt with a whole-number right side.** It is drawn with a divisor of x (`x/6 = 3`), so there is no giveaway and no new fraction-times-whole step at Foundation. Advanced keeps its lowest-terms fraction (`(x-1)/6+6 = 23/3`), where the step is fair. |x| = 11 has no divisor in 2 to 9 and is dealt as `x/11 = 1`.
++   - **Distinct divide equations:** 42. Main had 176, all giving the answer away; the first cut had 76, with 34 fractions.
++   - **Inside a race:** every Foundation linear race stays fully distinct, 10/10 and 20/20, with 0 exact repeats over 1,000 races of each length (about 2.5 and 5 divide rounds per race).
++   - **Across a class's 200 draws:** linear Foundation 178.5 on main, 169.3 in the first cut, 163.6 now. Mixed Foundation 143.8 → 143.1.
++   - **Widening:** no larger x range is needed to stay distinct inside a race. If the owner wants more variety across races, the smallest widening is x from ±2..12 to ±2..18 at Foundation divide only. It is not built.
++3. **Lowest terms throughout.** The later lines of a worked solution showed the unreduced fraction after a reduced one (`= \frac{10}{6}` after `= \frac{23}{3}`). Every fraction in the steps is now in lowest terms. The answer's check still writes the substitution out (`\frac{12}{4} = 3`), which is the check itself.
++
++Proof: `tests/platform/solverRaceVariety.test.mjs` gains three tests (10 in all):
++- no race opens on a fixed-answer item while its band has another, over every focus × difficulty × 3, 10 and 20 rounds × 40 seeds, and the item still comes later;
++- Foundation linear races are 10/10 and 20/20 distinct over 200 seeds;
++- every fraction in the steps is in lowest terms.
++
++The divide case of the part-3 test now requires a whole number. Mutations, each red: the opener allowed; divide back to fractions; the unreduced step back.
++
++### Written down for the owner (no change): the band-leaving fallback already on main
++
++When a chosen band runs out of equations it may still deal, the distinct-draw fallback (`generateDistinctSolverRaceQuestion`, on main before this lane) takes the nearest band. A band runs out when its few structures are used, or a fixed answer is spent. The integrator's audit measured the share of rounds dealt outside the chosen band at 10 rounds:
++
++| Focus and band | Rounds outside the chosen band |
++| --- | --- |
++| Literal equations | 60–90% |
++| Absolute-value equation, Challenge | 90–95% |
++| Absolute-value inequality, Challenge | 90–95% |
++| Mixed, Challenge | 30% |
++| Every other focus and band | 0% |
++
++The lane changes none of this; within the borrowed band the rounds now take turns. Three ways the owner could choose (question L7):
++- **(a) Fewer rounds when a band is thin.** The setup screen offers at most as many rounds as the band can deal; this tells the teacher before the race.
++- **(b) Repeat a structure with fresh numbers when its answers allow.** Keep the band and deal its one structure again. For "No solution" or "All real numbers" this means relaxing the one-answer-a-race rule (#464 B1) for those two answers, whose worked solution does not answer a different equation.
++- **(c) More structures in those bands.** Author new Challenge structures, and literal equations with numbers (the later literal slice); the band then rarely runs out.
+-- 
+2.43.0
+

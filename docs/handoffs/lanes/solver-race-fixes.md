@@ -9,8 +9,10 @@
 
 - **B1 SOLVER-RACE-VARIETY: delivered** as `slice-patches/SOLVER-RACE-VARIETY.patch`, 2 commits on the branch (`41fc02a7` code and tests, `ee1543ef` ledger and notes). `git am` of A1, C1 and B1 on a clean main gives trees `ec3cc429b`, `190d12d3e` and `4c07a3f0eafdffd027e64bd625808871e1a144e8`. sha256 `b3601ff8062cb9d097692cdba7c778e9d89ceb0b95b522dda0a43f529ffe2454`. What ran: `slice-patches/README.md`. Sent to the integrator.
 
+- **Audit: A1 TAKE, C1 TAKE, B1 TAKE** (the integrator, 20 Dec). **B1 recut** on its rulings: no race opens on a fixed-answer item; Foundation divide with a whole-number right side; lowest terms throughout the solutions. The band-leaving fallback is written down for the owner. Two commits, `f064ea30` and `62f179a7`. The stack applies on main `e281c2f33`: trees A1 `9775b88d6`, C1 `ad8b9fb8b`, B1 `cd5a2a23d`. All gates pass there (see `slice-patches/README.md`). B1's patch sha256 is `c54b8363…633a`.
+
 ## Next
-- All three slices are delivered; they wait for the integrator's audit and the owner. Nothing else is owed. The literal pool widening and per-class memory are a later slice, not started.
+- Nothing owed. The slices wait for the owner through the integrator. The literal pool and per-class memory are a later slice, not started. The owner's L7 (leaving a thin band) is written down with three options.
 
 ## Out of scope, recorded (the integrator's ruling of 20 Dec)
 - **toTex runs digits together.** The equation workspace's LaTeX writes a product of three bare numbers by juxtaposition, so `2 * 3 * 4` is drawn `24\left(3\right)` and `5 * 1 * 4` as `54\left(1\right)` (`algebraAstEngine.mjs`, the traditional-multiplication rewrite). No board reached by moves carries it: every balanced move brackets its operand (`(3) * (4)` is drawn `\left(3\right)\left(4\right)`), and the 13,248-board differential, the engine's own roads included, met none. A typed simplification might. Not in scope.

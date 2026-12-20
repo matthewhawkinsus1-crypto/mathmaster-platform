@@ -6,7 +6,7 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 SOLVER-RACE-LATEX | `SOLVER-RACE-LATEX.patch` | main `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `962615ddf0786ba767a844c032f79d4e498fb64f` | `ec3cc429b147e5dcc88c5927cc85de95d22524a2` | 3 | `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583` |
 | C1 SOLVER-RACE-DONE-AT-ISOLATION | `SOLVER-RACE-DONE-AT-ISOLATION.patch` | A1 (tree `ec3cc429b`) | branch commits `41f4ab03`, `33921b4b`, `0d414ee1` (`git am` writes new commit ids; the tree is the identity) | `190d12d3e43c503554d711e61b80620842599fd7` | 3 | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` |
-| B1 SOLVER-RACE-VARIETY | `SOLVER-RACE-VARIETY.patch` | C1 (tree `190d12d3e`) | branch commits `41fc02a7`, `ee1543ef` | `4c07a3f0eafdffd027e64bd625808871e1a144e8` | 2 | `b3601ff8062cb9d097692cdba7c778e9d89ceb0b95b522dda0a43f529ffe2454` |
+| B1 SOLVER-RACE-VARIETY (recut) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`, then the recut `f064ea30`, `62f179a7` | `cd5a2a23def1d458ba482facae5c40c51a7b4293` (on main `e281c2f33`) | 4 | `c54b8363d934d248460143a5066e895084f7ef7ac35a081218d7e0ab8246633a` |
 
 ## A1 SOLVER-RACE-LATEX
 
@@ -131,3 +131,33 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
   - the solution's old start.
 - `tests/integration/solverRaceStoredPlan.test.mjs`: red when a round is re-dealt instead of read from the stored plan.
 - `solverRace.test.mjs`: one shape pin accepts the bare `x` and gained the nonzero-term check its message promised (`b = 0` is red now; the old regex let `0*x` through).
+
+## The stack on main e281c2f33 (after the B1 recut)
+
+Apply on main `e281c2f33c483529aae51ee86dcca6b5aaa9e33f` with `git am`, in order. The patches are unchanged for A1 and C1; main's changes touch none of their files.
+
+| After | Head (git am, this run) | Tree |
+| --- | --- | --- |
+| A1 | `8d18e4a52069` | `9775b88d67f69a2909af43796cc2117e78a03bd8` |
+| C1 | `a312a13cc35f` | `ad8b9fb8be7470adfe66675cea5bd05e3af7821b` |
+| B1 (recut) | `4d3b00df4d03` | `cd5a2a23def1d458ba482facae5c40c51a7b4293` |
+
+**The recut** (the audit reads these two commits only: `f064ea30` code and tests, `62f179a7` ledger and notes):
+- **Openers.** No race opens on a "No solution" or "All real numbers" item while its band has another structure (was 50% of Advanced absolute-value inequality races); it still comes later, once.
+- **Foundation divide.** It is dealt with a whole-number right side, a divisor of x: 42 distinct equations, against 76 in the first cut and 176 on main, all of which gave the answer away. Foundation races stay 10/10 and 20/20 distinct, with 0 exact repeats over 1,000 races. Distinct equations per 200 draws, linear Foundation: 178.5 on main, 169.3 in the first cut, 163.6 now.
+- **Lowest terms.** Every fraction in a worked solution's steps is in lowest terms.
+- **Written down.** The band-leaving fallback on main, with the audit's numbers and three options for the owner (notes, end of the B1 section).
+- **Tests.** Three new tests; mutations, each red: the opener allowed; divide back to fractions; the unreduced step back.
+
+**What ran on tree `cd5a2a23d`** (a worktree of main `e281c2f33` with the three patches applied by `git am`, with its own `npm ci` at the root and in `functions/`):
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| First-load budget | within baseline |
+| `npm run build:firebase` | exit 0 |
+| `npm run ledger:switches` | exit 0 |
+| `npm run test:platform` | 21,603 tests, 21,600 passed, 0 failed, 3 skipped (pre-existing) |
+| `npm run test:challenge-finish` | 665/665 |
+| `npm run test:live-challenge-launch:emulator` | 10/10 |
