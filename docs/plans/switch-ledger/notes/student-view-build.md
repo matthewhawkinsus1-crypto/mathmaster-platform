@@ -55,3 +55,6 @@ imports).
   (`tests/platform/newStudentViewFrameModels.test.mjs`, its last test, holds
   that the shell, the slot and App never name them). Off, they are not
   emitted.
+- **`src/app/student/next/StudentFrameParts.jsx`**: a new later file, the
+  frame's drawn parts. Only `StudentFrameChrome.js` imports it, and that is
+  fetched by the slot's folded `lazy()`. Off, it is not emitted.
