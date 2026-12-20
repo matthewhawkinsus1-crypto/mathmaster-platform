@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 08:30 UTC on 2026-12-20. Builder board read at `83448e61b`.
+Last refreshed: 08:45 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 ## Waiting on you now
 
@@ -27,6 +27,7 @@ Last refreshed: 08:30 UTC on 2026-12-20. Builder board read at `83448e61b`.
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q67 | **ACTION.** Open a pull request for the first two Solver Race fixes (your Q46: L1 and L4), no switch, so shown to you first. (1) Scoring: a correct final board with arithmetic left unfinished, such as `x = (20-5)/3`, is credited in full; before, the server could not read the form the solver sends and marked it wrong with no speed points and the streak broken. On 13,248 generated boards 1,658 verdicts change, every one from wrong to right on a board the student's screen already called correct; nothing wrong becomes right. Changes `functions/shared/solverRaceEquivalence.mjs`. (2) In Live Challenge, inequality and absolute-value rounds are sent the moment the variable is alone and right, with no graph, interval or candidate stage; "No solution" and "All real numbers" are one press away. Lessons and My Math Path are unchanged (18,084 verdicts and payloads compared, none differ). A room created before the release plays out as before. Audited TAKE, both; rebuilt by me; whole suite 21,590 passed, 0 failed; the Live Challenge launch suite 10 of 10; first load within baseline; merges cleanly on `main` `e281c2f33`. | **Yes, open it** (its merge after the release). |
 | Q62 | **ACTION.** Open a pull request for the first half of the Step Algebra speed-up: a worked example is prepared only when it is wanted (opened by the student, opening by itself, or once the question is closed), not on every arrival; and the test that measures this is repaired. No grading code. On an ordinary Step Algebra question the page's busy stretch falls from 200 to 275 ms to 95 to 157 ms; all 922 worked examples come out byte for byte the same. "Try a similar one" shows its content about 25 ms later inside the loading state it already shows. The question where the example opens by itself stays slow; that waits for the profile. Audited TAKE; rebuilt by me; whole suite 21,567 passed, 0 failed; first load within baseline; merges cleanly on `main` `e281c2f33`. | **Yes, open it** (its merge, like the others, after the release). |
 | Q61 | **ACTION, four merges, each its own yes by number, each when its checks are green, none before the release (you chose to release first).** (a) #853, the test fixes; (b) #850, the solver no-shake slice; (c) #851, the deleted-student fixes; (d) #852, the answer-checker fixes. | **Yes to each when green, after the release; #853 first.** |
 
