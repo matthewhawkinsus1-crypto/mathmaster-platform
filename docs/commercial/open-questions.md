@@ -6,12 +6,20 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 01:15 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
+Last refreshed: 02:10 UTC on 2026-12-20. Builder board read at `4bd06cdeb`.
 
 ## Waiting on you now
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q42 | Integrator (solver-on-any-question design, `claude/lane-solver-anywhere-design` at `2f4b7af15`, audited) | **The rules for a free solver, if one is built** (the design's S1, S2, S4 to S7, S11): in grade 8 only where the calculator is available to that student on that question; the result is shown beside the answer box and never copied in, the student types the answer; using it does not count against "worked independently", like the calculator; first version one equation only (no inequalities, absolute value or systems); a squared letter among other letters, or any cube, is refused before the student starts; no district switch at first, it is set per assignment; squared set-ups refused until the square-root fix is on `main`. | **Yes to all seven.** | Nothing is built on them until Q43. |
+| Q43 | Integrator | **Whether to build the first version now.** What the design found: we do not have this today. Built safely, the first version reaches 17 grade 8 questions (and 32 grade 6 and 7 questions for students with a calculator accommodation) and **no Algebra I question**, because every Algebra I question that needs an equation solved is itself measuring solving. The one widening found ("Solve my equation" after the student's own equation is marked, design's S9 and S10) helps scored work on a single question unless new question parts are written. | **Do not build it yet.** No grade 6 to 8 student uses the platform today, so the first version would reach nobody. Answer Q44 first; the design is kept and loses nothing by waiting. (The lane's own view differs: build the four small slices switched off, since every answer to Q44 except "never" needs them. Both are reasonable.) | The four build slices; they also wait for the Step Algebra speed-up and the square-root fix. |
+
+## Waiting on you, with no recommendation (yours alone)
+
+| # | From | Question | What I can tell you | What waits on it |
+| --- | --- | --- | --- | --- |
+| Q44 | Integrator | **What you meant the free solver for.** Your words: "allow the solving to a question that is not even asking the student to use the solver. The student could set it up themselves and then use the tools to solve." In Algebra I, the questions where a student would do that are the ones that measure solving. Should a teacher be able to turn the solver on for those, per assignment, as a support (the student still makes every move; the solver refuses a wrong one), never on tests? Or should it stay off wherever solving is what is measured? | This is a teaching decision, not a technical one. If yes, it needs its own short design (which assignments, what the teacher sees, what is recorded as "solved with the solver"). If no, the free solver is a grade 8 tool for now and Q43 stands. | Q43 and the whole direction of this feature. |
 
 ## ACTION
 

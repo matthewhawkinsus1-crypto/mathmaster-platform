@@ -326,6 +326,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 02:10 UTC on 2026-12-20: the solver-on-any-question design is finished and audited; Q42 to Q44 asked
+
+- `claude/lane-solver-anywhere-design` at `2f4b7af15`, page `docs/plans/2026-12-20-solver-on-any-question-design.md`. Three audit rounds (TAKE AS A DESIGN WITH CHANGES each time; the last round's changes were exactly my rulings: "Solve my equation" only once the field is final, because 15 of its 34 questions demand a form the solver would otherwise convert on a retry; the Algebra I claim narrowed to single-number items; the value said plainly). The final revision was not sent back to the audit a fourth time: it applies those rulings only.
+- **Nothing is built from it.** Q42 (the seven rules), Q43 (build now or wait: my recommendation is wait; the lane's is build the four slices switched off) and Q44 (the owner's alone: may a teacher turn the solver on for questions that measure solving) are on the questions list. The design's S3 and S8 are deferred with Q44.
+
 ### State, 02:00 UTC on 2026-12-20: `main` green on `0d9823305`; four audit verdicts; findings from the Live Challenge lane; a new fix lane
 
 - **`main`'s own checks on `0d98233056b03db7fdeea55a601d1b518bde6fb8`: 97 passed, 3 skipped, none failed.**
