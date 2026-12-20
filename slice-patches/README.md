@@ -7,6 +7,7 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | A1 SOLVER-RACE-LATEX | `SOLVER-RACE-LATEX.patch` | main `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `962615ddf0786ba767a844c032f79d4e498fb64f` | `ec3cc429b147e5dcc88c5927cc85de95d22524a2` | 3 | `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583` |
 | C1 SOLVER-RACE-DONE-AT-ISOLATION | `SOLVER-RACE-DONE-AT-ISOLATION.patch` | A1 (tree `ec3cc429b`) | branch commits `41f4ab03`, `33921b4b`, `0d414ee1` (`git am` writes new commit ids; the tree is the identity) | `190d12d3e43c503554d711e61b80620842599fd7` | 3 | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` |
 | B1 SOLVER-RACE-VARIETY (recut 2) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`; recut `f064ea30`, `62f179a7`; recut 2 `cec94067`, `5dfb2e43` | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` (on main `e281c2f33`) | 6 | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` |
+| DEPTH SOLVER-RACE-DEPTH | `SOLVER-RACE-DEPTH.patch` | #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934` (A1 + C1 + B1) | branch commits `de664417`, `743a501f`, `72f09fb7`, `47e1b514` (`git am` head `17e88b3320f6`) | `3fa2d4a4189a9fbbc0c2e44cde3ddb526fc6fef2` | 4 | `acb586af7911b3ab463ae1e8584117aed123a98824ea7c352d54165f38f49abd` |
 
 ## A1 SOLVER-RACE-LATEX
 
@@ -182,3 +183,49 @@ Foundation divide draws its divisor and quotient: d in 2..9, k in ±2..9, x = d�
 | `npm run build:firebase` | exit 0 |
 | `npm run test:challenge-finish` | 665/665 |
 | `npm run test:live-challenge-launch:emulator` | 10/10 |
+
+## SOLVER-RACE-DEPTH (the owner's Q63: the thin levels get more equations)
+
+Apply with `git am` on #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934`: tree `3fa2d4a4189a9fbbc0c2e44cde3ddb526fc6fef2`. Box d, 15 hunks. The full section, with the table, the spelling table and the per-structure level reasons, is in `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
+
+**Files.** `functions/shared/solverRace.mjs`, `functions/shared/solverRaceSolutions.mjs`, `tests/platform/solverRace.test.mjs`, `tests/platform/solverRaceDepth.test.mjs` (new), and the ledger records and notes. No grading file is touched, and the literal grader is unchanged.
+
+**What changes.**
+- **Literal equations, every level:** each structure is also dealt with one parameter a whole number 2..9 (A.12E). The levels now hold 36, 34, 35 and 89 distinct equations, against 4, 2, 3 and 1 before.
+- **Linear inequalities, Challenge:** a new structure, `distributed_flip` (A.5B), built from the answer, so it always flips to one ray.
+- **Left out:** absolute-value structures. The repository's TEKS mapping places them in Algebra II (A2.6E, A2.6F), so those two Challenge levels still deal one equation a race and borrowing covers the rest.
+
+**Measured** (400 seeds, races that borrow from a neighbouring level, before → after):
+
+| Focus | Level | 10 rounds | 20 rounds |
+| --- | --- | --- | --- |
+| Literal | every level | 100% → 0% | 100% → 0% |
+| Linear inequality | Challenge | 0% → 0% | 3.8% → 0% |
+| Mixed | Developing | 0% → 0% | 100% → 0% |
+| Mixed | Advanced | 0% → 0% | 100% → 0% |
+| Mixed | Challenge | 100% → 100% | 100% → 100% |
+| Absolute-value equation | Challenge | 100% (from round 2), unchanged | 100% (from round 2), unchanged |
+| Absolute-value inequality | Challenge | 100% (from round 2), unchanged | 100% (from round 2), unchanged |
+| Every other single focus and level | | 0% | 0% |
+
+A mixed Challenge race still borrows, for its absolute-value rounds only.
+
+**Proofs.**
+- **Verification run:** 14,700 questions (49 structures × 300 seeds), 0 problems. Every question is issuable, the server credits its own answer, the answer satisfies the dealt relation, every fraction is in lowest terms, and the worked solution runs from the equation as dealt to the answer.
+- **Spellings:** a table of every reasonable spelling for each numbered form. All are credited by the server and called done by the screen; a flipped sign or order is refused.
+- **Tests:** `solverRaceDepth.test.mjs` has 5 tests, red under five mutations. `solverRaceVariety.test.mjs` still passes 10 of 10, so the B1 rules hold.
+
+**What ran on tree `3fa2d4a41`** (a worktree of `9c0d950c` with the patch applied by `git am`, its own `npm ci` at the root and in `functions/`):
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npm run build` | exit 0 |
+| First-load budget | within baseline |
+| `npm run ledger:switches` | exit 0 |
+| `npm run test:platform` | 21,608 tests, 21,605 passed, 0 failed, 3 skipped (pre-existing) |
+| `npm run build:firebase` | exit 0 |
+| `npm run test:challenge-finish` | 665/665 |
+| `npm run test:live-challenge-launch:emulator` | 10/10 |
+
+**About the commits.** The second commit (`743a501f`) left `solverRaceDepth.test.mjs` unparseable, and the third (`72f09fb7`) repairs it. The patch is applied whole, and every gate above ran on the final tree.
