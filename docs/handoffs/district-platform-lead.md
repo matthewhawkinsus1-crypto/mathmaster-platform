@@ -326,6 +326,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - The demo-district page was corrected for the owner's word that the purge is planned and not approved to run, with the latest day for his yes in each path (daa78b5b4).
 - `main`'s run on dc69e97c5 has one failed job, `student-runtime-2` (`graphingCalculatorDesmos.mjs`, phone dark: the first key of "y≥-x+4" was dropped); its one re-run is to be used when the run completes. The run on 883f57fd6 is on attempt 2. Three different browser jobs have failed once each tonight; a fourth starts a lane on the cause, not another re-run.
 
+### State, 00:31 UTC on 2026-12-20: the owner accepted Q29, Q30 and Q32 to Q39; two lanes now build; Q31 is still to be asked by number
+
+**Nothing was opened, merged, deployed or written to production.** `main` is `870565b4e`.
+
+- **"I accept your recommendations on open questions."** Recorded on the decisions page item by item. Not taken as a yes to Q31 (opening the ledger filing): asked again by number.
+- **The survey lane now builds the checker and question fixes** (`claude/lane-answer-checker-survey`, session `session_01L3q7PQnqR4hmJ3yyHDLQYC`): `CHECKER-FIXES.patch` (one trailing full stop ignored; swapped absolute-value inequalities; the four line questions; typed numbers on graph questions compared as typed numbers; plotted-point tolerance NOT changed) and `QUESTION-FIXES.patch` (the 5 other-letter and 8 expression questions, content only). Each must show, from the survey re-run, exactly which verdicts change and no others.
+- **The solver lane now builds** (`claude/lane-solver-substitution-design`, session `session_01L3q7PPVe2zC7HoRq8wGCJU`): slice 1 `SOLVER-NO-SHAKE.patch` first and alone (a fix to live behaviour, not behind a switch), then slice 2 (the engine, grading-side, pure, imported by nothing). **Slice 3 (the server) is not started until the integrator says so.**
+- **The deleted-student lane:** `ROSTER-LINK-EXISTS.patch` (`claude/lane-roster-link-deleted-students` at `fadd64c`, tree `bd5b97b4` on `fb879ab89`) is with the audit; `LINK-GOOGLE-DELETED.patch` (the live `linkGoogleAccount` sibling) is being built.
+- **For the builder lead (or whoever holds that side):** Q29 is yes: the 25 first-batch grade 6 to 8 questions may be written once `CHECKER-FIXES` is on `main`, under the seven authoring rules; a DESIGN READY row first, as the two-leads page says.
+
 ### State, 00:20 UTC on 2026-12-20: the solver design is audited and with the owner; the owner's list holds Q29 to Q39
 
 **Documents only.** `main` is `870565b4e`; no pull request of this lead's is open.
