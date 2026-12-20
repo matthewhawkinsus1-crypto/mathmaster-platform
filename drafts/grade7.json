@@ -1412,7 +1412,7 @@
         "m": "{{r}}",
         "b": 0
       },
-      "prompt": "Graph the constant-rate relationship $y={{r}}x$ by plotting two points on the line.",
+      "prompt": "Graph the constant-rate relationship $y={{r}}x$. Plot the point where $x={{x}}$ and one more point on the line.",
       "graphBounds": {
         "xMin": -1,
         "xMax": 10,
