@@ -1,0 +1,10 @@
+ok 1 - claimRequired ON, a staff record that names no district: the sign-in is refused, labelled or not, and the record is NOT stamped: nothing is written
+ok 2 - claimRequired ON, a staff record that names its district: every sign-in is served, the record keeps its district, and an unlabelled account is given the label from it
+ok 3 - claimRequired ON, a teacher the administrator adds now: the staff record is created with the administrator's district, and the teacher's first sign-in is served
+ok 4 - claimRequired ON, the root administrator: with no staff record, or one that names no district, an unlabelled sign-in is refused (KG13: the record is what says their district)
+ok 5 - the control, claimRequired OFF with the same earlier switches: every one of those sign-ins is served, and a staff record that names no district is left without one, labelled or not (finding A2)
+ok 6 - where the stamp rule's claimRequired branch does stamp: claimRequired on with issueDistrictClaim OFF (no release order has it), a labelled sign-in over a staff record that names no district
+# MEASURED {"claimRequiredUnstamped":{"first":{"refused":true,"recordDistrict":null},"returning":{"refused":true,"recordDistrict":null},"labelled":{"refused":true,"recordDistrict":null}},"claimOff":{"first":{"refusal":null,"recordDistrict":null,"accountDistrict":"tx-desoto"},"returning":{"refusal":null,"recordDistrict":null,"accountDistrict":"tx-desoto"},"labelled":{"refusal":null,"recordDistrict":null,"accountDistrict":"tx-desoto"}},"claimRequiredWithoutIssuing":{"refusal":null,"recordDistrict":"tx-desoto"}}
+# tests 6
+# pass 6
+# fail 0
