@@ -1,0 +1,1190 @@
+From 41f4ab03a16b3ac3a16731bf5fea65739ca7a416 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 04:19:57 +0000
+Subject: [PATCH] Solver Race: a round is finished when the variable is
+ isolated and right
+
+For an inequality or absolute-value round as issued, the relation
+workspace still asked for a graph and interval notation, or for a check
+of each candidate, after x was alone: stages the round's grade never
+reads, which held back auto-submit. Every Solver Race question now
+carries representSolution: false and verifyCandidates: false
+(solverRace.mjs); the step algebra public payload passes the two for a
+Solver Race question only (pathToolContracts.mjs); the stage policy
+reads the candidate flag (candidateChecksAsked); the relation workspace
+shows no candidate panel where it is not asked; and gradeRelationWorkspace,
+the screen's check, grades the relation itself as the answer when no
+candidate checks are asked, so a value that does not solve the original
+is not right and a no-solution round is finished by "No solution".
+
+With the flag absent every verdict and payload is byte-identical (17,457
+records, scripts/solver-race-done-at-isolation-differential.mjs). The
+browser driver now deals each round from the issued payload, never a
+hand-set flag.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/pathToolContracts.mjs        |  19 +-
+ .../stepAlgebraWorkspaceGrading.mjs           |  18 +-
+ functions/shared/solverRace.mjs               |   6 +
+ .../inequalityRepresentationPolicy.mjs        |  13 ++
+ ...er-race-done-at-isolation-differential.mjs | 121 ++++++++++
+ src/MultiRelationAlgebraCore.jsx              |   8 +-
+ tests/browser/liveChallengeAutoSubmit.mjs     | 212 ++++++++++++++++-
+ tests/browser/liveChallengeAutoSubmitMain.jsx |  23 +-
+ tests/platform/helpers/solverRaceBoards.mjs   |  43 +++-
+ .../solverRaceDoneAtIsolation.test.mjs        | 213 ++++++++++++++++++
+ 10 files changed, 649 insertions(+), 27 deletions(-)
+ create mode 100644 scripts/solver-race-done-at-isolation-differential.mjs
+ create mode 100644 tests/platform/solverRaceDoneAtIsolation.test.mjs
+
+diff --git a/functions/shared/pathToolContracts.mjs b/functions/shared/pathToolContracts.mjs
+index a5ecda25..dee09795 100644
+--- a/functions/shared/pathToolContracts.mjs
++++ b/functions/shared/pathToolContracts.mjs
+@@ -940,11 +940,20 @@ const CONTRACTS = {
+   stepAlgebra: {
+     serverGradingVersion: 2,
+     responseShape: 'finalEquationOrRelation',
+-    sanitizePublicQuestion: (question) => pick(question, [
+-      'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
+-      'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
+-      'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
+-    ]),
++    sanitizePublicQuestion: (question) => ({
++      ...pick(question, [
++        'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
++        'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
++        'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
++      ]),
++      // A Solver Race round is finished the moment the variable is isolated and
++      // right (Live Challenge sends it by itself then), so its question tells
++      // the relation workspace to ask for no graph, interval notation or
++      // candidate check: stages the round's grade never reads. Only a Solver
++      // Race question (the only one with a `solverGrader`, solverRace.mjs) passes
++      // these two fields; every other question's payload is exactly as before.
++      ...(question?.solverGrader ? pick(question, ['representSolution', 'verifyCandidates']) : {}),
++    }),
+     buildPrivateGradingDefinition: (question) => ({
+       expected: question.answer ?? question.solution ?? question.expected ?? null,
+       accepted: list(question.acceptedAnswers),
+diff --git a/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs b/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs
+index c45f1f32..dac65d33 100644
+--- a/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs
++++ b/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs
+@@ -69,7 +69,7 @@ import {
+   restorableRelationState,
+   verifyRelationCandidates,
+ } from '../toolMath/algebra-relations/algebraRelationFoundation.mjs';
+-import { inequalitySolutionRepresentationStages } from '../toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
++import { candidateChecksAsked, inequalitySolutionRepresentationStages } from '../toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
+ import {
+   LITERAL_WORKSPACE_SURFACE,
+   buildLiteralWorkspaceQuestion,
+@@ -366,13 +366,21 @@ export const gradeRelationWorkspace = (question = {}, work = {}) => {
+       relationText: final ? relationStateToText(final) : '',
+     }));
+   }
+-  const sameSolutions = summary.solved && relationMatchesOriginal({ original: pristine, final, summary });
++  // A question that does not ask for candidate checks (a Solver Race round,
++  // `verifyCandidates: false`: candidateChecksAsked) grades the relation itself
++  // as the answer: a split's extraneous candidate is not a right value there,
++  // so "x = 1 OR x = -11" for 2|x + 5| + 5 = -7 is not finished work; the
++  // student concludes "No solution". The flag absent, this is exactly as before.
++  const checksAsked = candidateChecksAsked(relationQuestion);
++  const absoluteCandidates = summary.kind === 'values' && relationStateContainsAbsoluteValue(pristine)
++    ? verifyRelationCandidates(pristine, summary.values, pristine.variable)
++    : [];
++  const sameSolutions = summary.solved && relationMatchesOriginal({ original: pristine, final, summary })
++    && (checksAsked || absoluteCandidates.every(({ valid }) => valid));
+ 
+   // Candidate verification: the workspace's own rule, recomputed on the
+   // ORIGINAL relation the server holds.
+-  const candidates = summary.kind === 'values' && relationStateContainsAbsoluteValue(pristine)
+-    ? verifyRelationCandidates(pristine, summary.values, pristine.variable)
+-    : [];
++  const candidates = checksAsked ? absoluteCandidates : [];
+   const choices = new Map((Array.isArray(work?.candidateChecks) ? work.candidateChecks : [])
+     .filter(isObject)
+     .map((entry) => [text(entry.candidate), typed(entry.choice)]));
+diff --git a/functions/shared/solverRace.mjs b/functions/shared/solverRace.mjs
+index 1245a463..fade816a 100644
+--- a/functions/shared/solverRace.mjs
++++ b/functions/shared/solverRace.mjs
+@@ -22,6 +22,12 @@ const q = (id, family, band, depth, equation, solveFor, expectedFinalRelation, o
+   challengeFamily: family, difficultyBand: band, solutionDepth: depth,
+   operationTags, complexityTags, expectedFinalRelation,
+   solverGrader: family,
++  // Done at isolation: the round grades only the final relation, so the
++  // relation workspace asks for no graph or interval notation and no candidate
++  // check (inequalityRepresentationPolicy.mjs); the public payload carries
++  // both (pathToolContracts.mjs stepAlgebra.sanitizePublicQuestion).
++  representSolution: false,
++  verifyCandidates: false,
+ });
+ 
+ // These are instructional structures, not a question bank.  The concrete relation is a
+diff --git a/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs b/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs
+index b2987228..6cff8991 100644
+--- a/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs
++++ b/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs
+@@ -66,6 +66,19 @@ export const inequalitySolutionRepresentationStages = (question = {}) => {
+   return requested.length ? [...new Set(requested)] : ['graph', 'interval'];
+ };
+ 
++/*
++ * WHETHER A SOLVED ABSOLUTE-VALUE EQUATION ASKS THE STUDENT TO CHECK EACH
++ * CANDIDATE in the original equation. It does, unless the question says
++ * `verifyCandidates: false`, which only Solver Race questions carry
++ * (functions/shared/solverRace.mjs; Live Challenge, where the work is sent the
++ * moment the variable is isolated and right). Such a question grades the
++ * relation itself as the answer: a value that does not solve the original is
++ * not right (stepAlgebraWorkspaceGrading.mjs gradeRelationWorkspace), so a
++ * round with no solution is finished by concluding "No solution".
++ * Any other question, the flag absent, checks its candidates exactly as before.
++ */
++export const candidateChecksAsked = (question = {}) => question.verifyCandidates !== false;
++
+ /*
+  * WHEN THE "GRAPH YOUR SOLUTION" STAGE IS DONE, AND WHAT IT IS GRADED AS.
+  *
+diff --git a/scripts/solver-race-done-at-isolation-differential.mjs b/scripts/solver-race-done-at-isolation-differential.mjs
+new file mode 100644
+index 00000000..0e9df447
+--- /dev/null
++++ b/scripts/solver-race-done-at-isolation-differential.mjs
+@@ -0,0 +1,121 @@
++#!/usr/bin/env node
++import './lib/operatorLoadGuard.mjs';
++/**
++ * SLICE SOLVER-RACE-DONE-AT-ISOLATION: WHAT MUST NOT CHANGE, RUN BEFORE AND AFTER.
++ *
++ *   node scripts/solver-race-done-at-isolation-differential.mjs --out after.json [--compare before.json] [--seeds 12]
++ *
++ * Records, in this checkout, three things the slice must leave byte for byte
++ * as they are, and with --compare reports every difference from an earlier
++ * run (made the same way on main: check main's files out, run with --out):
++ *
++ *   relation    the relation workspace's whole verdict (gradeRelationWorkspace
++ *               through the step algebra work grader, JSON) for every relation
++ *               board of the generated Solver Race set, on the question WITHOUT
++ *               the slice's two flags, with no candidate checks and with the
++ *               checks a careful student records: the flag absent, the grader
++ *               answers exactly as before;
++ *   lessons     the same grader on every step algebra question in
++ *               teacher-import-jsons (assignments, quizzes and tests compile
++ *               from these), with the grading parity audit's generated work;
++ *   payloads    the public payload (buildPublicToolPayload, JSON) of every
++ *               Path bank document and every lesson question: no question but
++ *               a Solver Race one carries the two flags, and none changes.
++ *
++ * Exit 1 when --compare finds any difference, or the two runs covered
++ * different cases. Read only: writes only --out.
++ */
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { buildPublicToolPayload } from '../functions/shared/pathToolContracts.mjs';
++import { stepAlgebraWorkGrader, relationWorkspaceWork } from '../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { generateSolverRaceBoards, RELATION_FAMILIES, issuedScreenQuestion } from '../tests/platform/helpers/solverRaceBoards.mjs';
++import { realItems } from './lib/gradingParityAudit/realItems.mjs';
++import { toolWorkCasesFor } from './lib/gradingParityAudit/audit.mjs';
++import { createRng } from './lib/graderFuzz/prng.mjs';
++
++const argOf = (name, fallback = null) => {
++  const index = process.argv.indexOf(name);
++  return index >= 0 ? process.argv[index + 1] : fallback;
++};
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
++const seeds = Math.max(1, Number(argOf('--seeds', '12')) || 12);
++const out = argOf('--out', null);
++const compare = argOf('--compare', null);
++
++const record = {};
++const put = (key, value) => { record[key] = JSON.stringify(value ?? null); };
++const withoutFlags = (question) => {
++  const rest = { ...question };
++  delete rest.representSolution;
++  delete rest.verifyCandidates;
++  return rest;
++};
++
++// 1. Solver Race relation boards, the question as issued but without the flags.
++const boards = generateSolverRaceBoards({ seeds, prefix: 'done-at-isolation' })
++  .filter((board) => RELATION_FAMILIES.includes(board.family));
++boards.forEach((board, index) => {
++  const question = withoutFlags(issuedScreenQuestion(board.question));
++  const key = `relation|${index}|${board.structure}|${board.seed}|${board.label}`;
++  put(`${key}|plain`, stepAlgebraWorkGrader.grade(question, relationWorkspaceWork({ relationState: board.relationState })));
++  put(`${key}|checked`, stepAlgebraWorkGrader.grade(question, relationWorkspaceWork({ relationState: board.relationState, candidateChecks: board.candidateChecks })));
++});
++
++// 2. Every step algebra lesson question, with the parity audit's generated work.
++const { items } = realItems({ seats: 2 });
++const rng = createRng('solver-race-done-at-isolation/lessons');
++let lessonCases = 0;
++for (const item of items) {
++  if (!['stepAlgebra', 'algebra'].includes(item.surface) && item.question.type !== 'stepAlgebra') continue;
++  toolWorkCasesFor(item, rng, 8).forEach((fuzzCase, index) => {
++    lessonCases += 1;
++    put(`lesson|${item.id}|${index}`, stepAlgebraWorkGrader.grade(fuzzCase.question, fuzzCase.work));
++  });
++}
++
++// 3. Public payloads of every other source.
++const seedDir = path.join(repoRoot, 'seed/pathQuestionBank');
++const pathDocuments = fs.readdirSync(seedDir).filter((name) => name.endsWith('_pathQuestionBank_seed.json')).sort()
++  .flatMap((name) => {
++    const parsed = JSON.parse(fs.readFileSync(path.join(seedDir, name), 'utf8'));
++    return (parsed.documents || parsed.items || parsed.questions || []).map((document, index) => ({ id: `${name}#${document.id || index}`, question: document }));
++  });
++let flagged = 0;
++for (const { id, question } of [...pathDocuments, ...items.map((item) => ({ id: item.id, question: item.question }))]) {
++  let payload;
++  try {
++    payload = buildPublicToolPayload(question);
++  } catch (error) {
++    payload = { threw: String(error?.message || error) };
++  }
++  if (payload?.tool && ('representSolution' in payload.tool || 'verifyCandidates' in payload.tool)) flagged += 1;
++  put(`payload|${id}`, payload);
++}
++
++const keys = Object.keys(record);
++console.log(`relation verdicts: ${boards.length * 2} (${boards.length} Solver Race relation boards, flags removed, with and without candidate checks)`);
++console.log(`lesson verdicts: ${lessonCases} (step algebra questions in teacher-import-jsons, generated work)`);
++console.log(`payloads: ${pathDocuments.length} Path bank documents and ${items.length} lesson questions; carrying a Solver Race flag: ${flagged}`);
++
++const problems = [];
++if (flagged) problems.push(`${flagged} payloads of other sources carry representSolution or verifyCandidates`);
++if (compare) {
++  const before = JSON.parse(fs.readFileSync(compare, 'utf8')).record;
++  const beforeKeys = Object.keys(before);
++  const missing = beforeKeys.filter((key) => !(key in record));
++  const added = keys.filter((key) => !(key in before));
++  if (missing.length || added.length) problems.push(`the runs covered different cases: ${missing.length} only before, ${added.length} only after`);
++  const changed = keys.filter((key) => key in before && before[key] !== record[key]);
++  const byKind = {};
++  changed.forEach((key) => { byKind[key.split('|')[0]] = (byKind[key.split('|')[0]] || 0) + 1; });
++  console.log(`\ncompared with ${compare}: ${keys.length} records, ${changed.length} differ ${JSON.stringify(byKind)}`);
++  for (const key of changed.slice(0, 10)) console.log(`  ${key}\n    before ${before[key].slice(0, 300)}\n    after  ${record[key].slice(0, 300)}`);
++  if (changed.length) problems.push(`${changed.length} records differ`);
++}
++console.log(`\nproblems: ${problems.length}`);
++problems.forEach((problem) => console.log(`  ${problem}`));
++if (out) fs.writeFileSync(out, `${JSON.stringify({ seeds, counts: { relation: boards.length * 2, lessons: lessonCases, payloads: pathDocuments.length + items.length }, record })}\n`);
++process.exitCode = problems.length ? 1 : 0;
+diff --git a/src/MultiRelationAlgebraCore.jsx b/src/MultiRelationAlgebraCore.jsx
+index a41a2914..ea30f01c 100644
+--- a/src/MultiRelationAlgebraCore.jsx
++++ b/src/MultiRelationAlgebraCore.jsx
+@@ -5,7 +5,7 @@ import MathInput from './MathInput';
+ import QuestionPrompt from './QuestionPrompt';
+ import IntervalNumberLine from './tools/intervalNumberLine/IntervalNumberLine';
+ import { NoTryCostScope, useHostSubmitLabel, useToolRuntimeContext } from './tools/shared/ToolRuntimeContext';
+-import { inequalitySolutionRepresentationStages, solutionRepresentationStageStatus } from './platform/curriculum/inequalityRepresentationPolicy.js';
++import { candidateChecksAsked, inequalitySolutionRepresentationStages, solutionRepresentationStageStatus } from './platform/curriculum/inequalityRepresentationPolicy.js';
+ import { writeQuestionDraft } from './questionDraftStorage';
+ import { readCheckedQuestionDraft } from './platform/persistence/checkedQuestionDraft.js';
+ import { draftNormalizer, draftShape } from './tools/shared/toolDraftShape.js';
+@@ -890,11 +890,15 @@ export default function MultiRelationAlgebra({
+       }));
+     }
+     if (!relationStateContainsAbsoluteValue(pristine)) return [];
++    // A question that asks for no candidate checks (a Solver Race round) is
++    // finished at the isolated, right values: the shared grader then reads the
++    // relation itself as the answer (candidateChecksAsked).
++    if (!candidateChecksAsked(question)) return [];
+     return verifyRelationCandidates(pristine, summary.values, pristine.variable).map((candidate, index) => ({
+       ...candidate,
+       expression: summary.valueExpressions?.[index] || String(candidate.value),
+     }));
+-  }, [pristine, summary, radicalContext]);
++  }, [pristine, summary, radicalContext, question]);
+   const requireCandidateVerification = candidateVerification.length > 0;
+ 
+   /*
+diff --git a/tests/browser/liveChallengeAutoSubmit.mjs b/tests/browser/liveChallengeAutoSubmit.mjs
+index 876de982..a9749e27 100644
+--- a/tests/browser/liveChallengeAutoSubmit.mjs
++++ b/tests/browser/liveChallengeAutoSubmit.mjs
+@@ -15,12 +15,33 @@
+ //                   and the Submit button is there
+ //   failed-send     the server refuses: Submit is still on screen and nothing
+ //                   is sent again by itself
+-//   inequality      a Solver Race catalogue question (3x <= 18): not sent at the start,
+-//                   nor with the division recorded but x not yet alone, sent once x is alone
++//   inequality      a Solver Race round AS ISSUED (the server's public payload,
++//                   rebuilt as the round screen rebuilds it; nothing set by
++//                   hand): 3x > 21 is not sent at the start, nor with the division
++//                   recorded but x not yet alone, and is sent once x is alone,
++//                   with no graph or interval notation asked
+ //   undo-cancels    Undo in the moment the note is shown: nothing is sent, the note goes
+ //
++// Done at isolation (slice SOLVER-RACE-DONE-AT-ISOLATION), every round as issued,
++// every send graded by the real server contract (it must count):
++//   two-step-inequality  3x + 8 > 29: subtract, cancel, divide, cancel: sent at x > …
++//   absolute-values      |x| = 4: Reverse absolute value, OR, 4 and -4: sent at once,
++//                        no candidate checks asked
++//   no-solution          3|x + 5| + 3 = -5: subtract, cancel, divide, cancel, then
++//                        Other operations > No solution: sent "No solution"
++//   split-anyway         the same round, the student splits |x + 5| = -8/3 anyway:
++//                        a refusal message that says what to reconsider, no shake,
++//                        nothing sent; then No solution is sent
++//   no-solution-inequality  |4x + 20| < -7: No solution, sent
++//   all-reals            |x + 5| >= -7: All real numbers, sent
++//   phone                no-solution and all-reals again on a phone (iPhone 13):
++//                        the conclusion buttons are on screen, at least 32 px tall
++//
+ // Screenshots (for the owner) land in tests/browser/artifacts/liveChallengeAutoSubmit/:
+-// note-shown.png, sent.png, undo-cancelled.png.
++// note-shown.png, sent.png, undo-cancelled.png, inequality-sent.png,
++// absolute-values-sent.png, no-solution-before.png, no-solution-sent.png,
++// split-refused.png, all-reals-sent.png, phone-no-solution-before.png,
++// phone-no-solution-sent.png, phone-all-reals-sent.png.
+ //
+ // Exit code 1 on any finding.
+ 
+@@ -28,8 +49,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import path from 'node:path';
+ import { balancedMove, simplifySide } from './stepAlgebraDriver.mjs';
++import { balanced, cancelPair, declareOutcome, relationState, relationStatus } from './relationWorkspaceDriver.mjs';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { getPathToolContract } from '../../functions/shared/pathToolContracts.mjs';
+ 
+-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const { chromium, devices } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const ARTIFACTS = path.join(path.resolve(here, '../..'), 'tests/browser/artifacts/liveChallengeAutoSubmit');
+ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
+@@ -138,15 +162,41 @@ async function failedSend(context) {
+ }
+ 
+ 
++// The round as the room issues it, the server's verdict on what was sent.
++const SEED = 'auto-submit-0';
++const issued = (structureName) => generateSolverRaceQuestion(SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_${structureName}`), SEED);
++const stepAlgebra = getPathToolContract('stepAlgebra');
++const serverCounts = (structureName, final) => {
++  const result = stepAlgebra.gradeStudentResponse(stepAlgebra.buildPrivateGradingDefinition(issued(structureName)), { finalRelation: final, finalEquation: final });
++  return result.isCorrect === true && result.score === 1;
++};
++const roundQuery = (structureName) => `?q=${structureName}&seed=${SEED}`;
++// The stages a round no longer asks for: the number line (graph, notation) and the candidate checks.
++const noStage = async (page) => (await page.locator('.absolute-candidate-verification').count()) === 0
++  && (await page.locator('text=/Number Line and Intervals|Build the graph|Write it in notation|Check each candidate in the original equation/').count()) === 0;
++const sentOnceAndCounted = async (page, journey, structureName) => {
++  await page.waitForFunction(() => window.__mmAuto.calls().length >= 1, null, { timeout: 5000 }).catch(() => {});
++  await settle(page, 1500);
++  const sent = await calls(page);
++  expect(journey, sent.length === 1, `sent exactly once (${sent.length})`);
++  expect(journey, sent[0] && serverCounts(structureName, sent[0].final), `the server credits what was sent (${JSON.stringify(sent[0]?.final)})`);
++  report.push({ journey, round: issued(structureName).equation, final: sent[0]?.final ?? null, serverCounts: Boolean(sent[0] && serverCounts(structureName, sent[0].final)) });
++  return sent;
++};
++
+ async function inequality(context) {
+   const journey = 'inequality';
+-  const page = await open(context, '?q=inequality');
++  const page = await open(context, roundQuery('linearInequality_positive_coefficient'));
+   const host = page.locator('body');
+   await settle(page, 1500);
+-  expect(journey, (await calls(page)).length === 0, '3x <= 18 is not sent');
++  const question = await page.evaluate(() => window.__mmAuto.question());
++  expect(journey, question.equation === issued('linearInequality_positive_coefficient').equation, `the issued round is on screen (${question.equation})`);
++  expect(journey, !('courseId' in question), 'the public payload, not the catalogue entry');
++  const coefficient = String(question.equation).match(/^(\d+)\*x/)?.[1] || '3';
++  expect(journey, (await calls(page)).length === 0, `${question.equation} is not sent`);
+   await page.locator('button:has-text("Divide by")').first().click();
+   await settle(page, 300);
+-  await page.locator('math-field').first().evaluate((element) => { element.setValue('3'); element.dispatchEvent(new Event('input', { bubbles: true })); });
++  await page.locator('math-field').first().evaluate((element, value) => { element.setValue(value); element.dispatchEvent(new Event('input', { bubbles: true })); }, coefficient);
+   await settle(page, 400);
+   const place = page.locator('button[title="Place the divisor beneath this expression"]');
+   await place.nth(0).click();
+@@ -161,11 +211,145 @@ async function inequality(context) {
+   await settle(page, 300);
+   await cancel.nth(2).click();
+   await page.waitForFunction(() => window.__mmAuto.calls().length >= 1, null, { timeout: 4000 }).catch(() => {});
++  expect(journey, await noStage(page), 'no graph or interval notation stage on screen');
+   const sent = await calls(page);
+-  expect(journey, sent.length === 1, `x <= 18/3 (x alone, arithmetic left) is sent once (${sent.length})`);
++  expect(journey, sent.length === 1, `x alone, arithmetic left, is sent once (${sent.length}), with no graph or interval stage first`);
+   await settle(page, 1500);
+   expect(journey, (await calls(page)).length === 1, 'and not again');
+-  report.push({ journey, final: sent[0]?.final ?? null });
++  expect(journey, sent[0] && serverCounts('linearInequality_positive_coefficient', sent[0].final), `the server credits ${JSON.stringify(sent[0]?.final)}`);
++  report.push({ journey, round: question.equation, final: sent[0]?.final ?? null });
++  await page.screenshot({ path: path.join(ARTIFACTS, 'inequality-sent.png') });
++  await page.close();
++}
++
++async function twoStepInequality(context) {
++  const journey = 'two-step-inequality';
++  const name = 'linearInequality_two_step';
++  const page = await open(context, roundQuery(name));
++  const [, a, b] = issued(name).equation.match(/^(\d+)\*x([+-]\d+)/).map(Number);
++  await balanced(page, b > 0 ? 'subtract' : 'add', String(Math.abs(b)));
++  await cancelPair(page, 'left', 1, 2);
++  expect(journey, (await calls(page)).length === 0, `${await relationState(page)}: not alone, not sent`);
++  await balanced(page, 'divide', String(a));
++  await cancelPair(page, 'left', 0, 2);
++  expect(journey, await noStage(page), 'no graph, interval or candidate stage on screen');
++  await sentOnceAndCounted(page, journey, name);
++  await page.close();
++}
++
++async function absoluteValues(context) {
++  const journey = 'absolute-values';
++  const name = 'absoluteValueEquation_basic';
++  const page = await open(context, roundQuery(name));
++  const radius = issued(name).equation.match(/= (\d+)$/)[1];
++  await reverseAbsolute(page, 'Two branches (OR)', [radius, `-${radius}`]);
++  expect(journey, await noStage(page), 'no candidate checks asked');
++  await sentOnceAndCounted(page, journey, name);
++  await page.screenshot({ path: path.join(ARTIFACTS, 'absolute-values-sent.png') });
++  await page.close();
++}
++
++const reverseAbsolute = async (page, structure, values) => {
++  if (!(await page.locator('button:visible', { hasText: /^Reverse absolute value$/ }).count())) {
++    await page.locator('button:visible', { hasText: /^Other operations/ }).first().click();
++    await settle(page, 400);
++  }
++  await page.locator('button:visible', { hasText: /^Reverse absolute value$/ }).first().click();
++  await settle(page, 500);
++  await page.locator('button:visible', { hasText: structure }).first().click();
++  await settle(page, 500);
++  const fields = page.locator('math-field:visible');
++  for (const [index, value] of values.entries()) {
++    await fields.nth(index).evaluate((element, typed) => { element.setValue(typed); element.dispatchEvent(new Event('input', { bubbles: true })); }, value);
++    await settle(page, 200);
++  }
++  await page.locator('button:visible', { hasText: 'Check split' }).first().click();
++  await settle(page, 1200);
++};
++
++// 3|x + 5| + 3 = -5 down to |x + 5| = (-(5) - (3))/(3), as a student does it.
++const isolateAbsolute = async (page) => {
++  const [, outside, shift] = issued('absoluteValueEquation_no_solution').equation.match(/^(\d+)\*\|[^|]+\|\+(\d+)/);
++  await balanced(page, 'subtract', shift);
++  await cancelPair(page, 'left', 1, 2);
++  await balanced(page, 'divide', outside);
++  await cancelPair(page, 'left', 0, 2);
++};
++
++const conclusionButtonOnScreen = async (page, label) => {
++  if (!(await page.locator('button:visible').filter({ hasText: new RegExp(`^${label}$`) }).count())) {
++    await page.locator('button:visible').filter({ hasText: /^Other operations/ }).first().click();
++    await settle(page, 300);
++  }
++  const button = page.locator('button:visible').filter({ hasText: new RegExp(`^${label}$`) }).first();
++  await button.scrollIntoViewIfNeeded();
++  const box = await button.boundingBox();
++  const viewport = page.viewportSize();
++  return Boolean(box && box.height >= 32 && box.y >= 0 && box.y + box.height <= viewport.height && box.x >= 0 && box.x + box.width <= viewport.width);
++};
++
++async function noSolution(context, { prefix = '', journey = 'no-solution' } = {}) {
++  const name = 'absoluteValueEquation_no_solution';
++  const page = await open(context, roundQuery(name));
++  await isolateAbsolute(page);
++  expect(journey, (await calls(page)).length === 0, `${await relationState(page)} is not sent`);
++  expect(journey, await conclusionButtonOnScreen(page, 'No solution'), '"No solution" is on screen and at least 32 px tall');
++  await page.screenshot({ path: path.join(ARTIFACTS, `${prefix}no-solution-before.png`) });
++  await declareOutcome(page, 'noSolution');
++  await sentOnceAndCounted(page, journey, name);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${prefix}no-solution-sent.png`) });
++  await page.close();
++}
++
++async function splitAnyway(context) {
++  const journey = 'split-anyway';
++  const name = 'absoluteValueEquation_no_solution';
++  const page = await open(context, roundQuery(name));
++  await isolateAbsolute(page);
++  const shakes = [];
++  await page.exposeFunction('__mmShake', (name) => shakes.push(name));
++  await page.evaluate(() => {
++    new MutationObserver((mutations) => mutations.forEach((mutation) => {
++      const name = String(mutation.target.className?.baseVal ?? mutation.target.className ?? '');
++      if (/shake/i.test(name)) window.__mmShake(name);
++    })).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
++    document.addEventListener('animationstart', (event) => { if (/shake/i.test(event.animationName)) window.__mmShake(event.animationName); }, true);
++  });
++  const before = await relationState(page);
++  await reverseAbsolute(page, 'Two branches (OR)', ['-8/3', '8/3']);
++  const status = await relationStatus(page);
++  expect(journey, /not equivalent to the original absolute-value relation/.test(status), `a refusal message (${status})`);
++  expect(journey, (await relationState(page)) === before, 'the board is unchanged');
++  expect(journey, shakes.length === 0, `no shake (${shakes.join(', ')})`);
++  await settle(page, 1200);
++  expect(journey, (await calls(page)).length === 0, 'nothing is sent');
++  report.push({ journey, refusal: status });
++  await page.screenshot({ path: path.join(ARTIFACTS, 'split-refused.png') });
++  const close = page.locator('button:visible', { hasText: /^×$/ });
++  if (await close.count()) await close.first().click();
++  await settle(page, 300);
++  await declareOutcome(page, 'noSolution');
++  await sentOnceAndCounted(page, journey, name);
++  await page.close();
++}
++
++async function noSolutionInequality(context) {
++  const journey = 'no-solution-inequality';
++  const name = 'absoluteValueInequality_none';
++  const page = await open(context, roundQuery(name));
++  expect(journey, await conclusionButtonOnScreen(page, 'No solution'), '"No solution" is on screen');
++  await declareOutcome(page, 'noSolution');
++  await sentOnceAndCounted(page, journey, name);
++  await page.close();
++}
++
++async function allReals(context, { prefix = '', journey = 'all-reals' } = {}) {
++  const name = 'absoluteValueInequality_all_real';
++  const page = await open(context, roundQuery(name));
++  expect(journey, await conclusionButtonOnScreen(page, 'All real numbers'), '"All real numbers" is on screen and at least 32 px tall');
++  await declareOutcome(page, 'allReals');
++  await sentOnceAndCounted(page, journey, name);
++  await page.screenshot({ path: path.join(ARTIFACTS, `${prefix}all-reals-sent.png`) });
+   await page.close();
+ }
+ 
+@@ -186,13 +370,21 @@ async function undoCancels(context) {
+ }
+ 
+ const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+-for (const run of [sendsOnce, unsolved, offByDefault, failedSend, inequality, undoCancels]) {
++for (const run of [sendsOnce, unsolved, offByDefault, failedSend, inequality, undoCancels, twoStepInequality, absoluteValues, noSolution, splitAnyway, noSolutionInequality, allReals]) {
+   try {
+     await run(context);
+   } catch (error) {
+     findings.push({ journey: run.name, detail: `threw: ${error.message.split('\n').slice(0, 3).join(' | ')}` });
+   }
+ }
++const phone = await browser.newContext({ ...devices['iPhone 13'] });
++for (const [name, run] of [['phone: no-solution', () => noSolution(phone, { prefix: 'phone-', journey: 'phone: no-solution' })], ['phone: all-reals', () => allReals(phone, { prefix: 'phone-', journey: 'phone: all-reals' })]]) {
++  try {
++    await run();
++  } catch (error) {
++    findings.push({ journey: name, detail: `threw: ${error.message.split('\n').slice(0, 3).join(' | ')}` });
++  }
++}
+ await browser.close();
+ writeFileSync(path.join(ARTIFACTS, 'report.json'), JSON.stringify({ findings, report }, null, 2));
+ console.log(JSON.stringify({ findings, report }, null, 2));
+diff --git a/tests/browser/liveChallengeAutoSubmitMain.jsx b/tests/browser/liveChallengeAutoSubmitMain.jsx
+index 429b4195..c2bb3dca 100644
+--- a/tests/browser/liveChallengeAutoSubmitMain.jsx
++++ b/tests/browser/liveChallengeAutoSubmitMain.jsx
+@@ -9,12 +9,20 @@
+  *
+  *   ?auto=0   the host does not ask for auto-submit (every other screen)
+  *   ?fail=1   the server refuses the send (a blocked result)
++ *   ?q=<structure>&seed=<seed>   a Solver Race round AS ISSUED: the catalogue
++ *             structure (`linearInequality_positive_coefficient`, …;
++ *             `inequality` names that one) drawn from the seed exactly as the
++ *             room draws it, then put through the server's public payload
++ *             (buildPublicToolPayload) and rebuilt the way the round screen
++ *             rebuilds it (questionFromToolPayload). Nothing is set by hand.
+  */
+ import React, { useMemo } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import QuestionEngine from '../../src/QuestionEngine.jsx';
+ import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
+-import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { buildPublicToolPayload } from '../../functions/shared/pathToolContracts.mjs';
++import { questionFromToolPayload } from '../../src/platform/path/pathToolResponses.js';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+@@ -22,9 +30,13 @@ const params = new URLSearchParams(window.location.search);
+ const auto = params.get('auto') !== '0';
+ const fail = params.get('fail') === '1';
+ const PLAIN = Object.freeze({ questionId: 'lc-auto-1', type: 'stepAlgebra', pathToolId: 'stepAlgebra', prompt: 'Solve for x.', equation: 'x + 6 = 21', solveFor: 'x' });
+-// ?q=inequality: a Solver Race catalogue question, as the round deals it (3x <= 18, to solve for x).
+-const CATALOGUE = SOLVER_RACE_CATALOG.find((entry) => entry.id === 'solverRace_linearInequality_positive_coefficient');
+-const QUESTION = params.get('q') === 'inequality' ? Object.freeze({ ...CATALOGUE, questionId: 'lc-auto-ineq', pathToolId: 'stepAlgebra', representSolution: false }) : PLAIN;
++// ?q=…: a Solver Race round as issued (see above).
++const structureName = params.get('q') === 'inequality' ? 'linearInequality_positive_coefficient' : params.get('q');
++const STRUCTURE = structureName ? SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_${structureName}`) : null;
++const ISSUED = STRUCTURE ? generateSolverRaceQuestion(STRUCTURE, params.get('seed') || 'auto-submit-0') : null;
++const QUESTION = ISSUED
++  ? Object.freeze({ ...questionFromToolPayload(buildPublicToolPayload(ISSUED)), questionId: `lc-auto-${structureName}` })
++  : PLAIN;
+ const calls = [];
+ const t0 = performance.now();
+ 
+@@ -64,6 +76,9 @@ function Harness() {
+ 
+ window.__mmAuto = {
+   calls: () => calls.map((call) => ({ ...call })),
++  // The round as the browser holds it, and the room's own answer, for the driver to read.
++  question: () => ({ ...QUESTION }),
++  expected: () => ISSUED?.expectedFinalRelation ?? null,
+   now: () => Math.round(performance.now() - t0),
+   clearStorage: () => { window.localStorage.clear(); return true; },
+ };
+diff --git a/tests/platform/helpers/solverRaceBoards.mjs b/tests/platform/helpers/solverRaceBoards.mjs
+index 43028e28..3ee76e1d 100644
+--- a/tests/platform/helpers/solverRaceBoards.mjs
++++ b/tests/platform/helpers/solverRaceBoards.mjs
+@@ -44,7 +44,13 @@ import {
+   relationWorkspaceWork,
+ } from '../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
+ import { equationLatexOrText } from '../../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
+-import { relationStateToText } from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
++import {
++  parseRelationSource,
++  relationSolutionSummary,
++  relationStateContainsAbsoluteValue,
++  relationStateToText,
++  verifyRelationCandidates,
++} from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
+ import { applyBalancedOperation, getLinearForm } from '../../../functions/shared/algebra/algebraAstEngine.mjs';
+ import { resolveEquationAfterKeepingMove } from '../../../functions/shared/algebra/algebraSupportLevels.mjs';
+ import { questionFromToolPayload } from '../../../src/platform/path/pathToolResponses.js';
+@@ -215,10 +221,29 @@ const literalEquationBoards = (question, screenQuestion) => {
+ 
+ // ---- Relation workspace ----------------------------------------------------------
+ 
++/*
++ * The candidate checks a careful student records for this board, where the
++ * question asks for them: each candidate marked valid or extraneous exactly as
++ * it is in the original equation. (A question that asks for none ignores them.)
++ */
++const carefulChecks = (question, relationState) => {
++  try {
++    const pristine = parseRelationSource(question.equation, question.variable || 'x');
++    const summary = relationSolutionSummary(relationState);
++    if (summary.kind !== 'values' || !relationStateContainsAbsoluteValue(pristine)) return {};
++    return Object.fromEntries(verifyRelationCandidates(pristine, summary.values, pristine.variable)
++      .map(({ value, valid }) => [String(value), { choice: valid ? 'valid' : 'extraneous' }]));
++  } catch {
++    return {};
++  }
++};
++
+ const relationBoard = (question, screenQuestion, cls, label, state) => {
+   const relationState = { kind: 'relation', variable: question.variable || 'x', special: null, connective: null, ...state };
+   const result = gradeRelationWorkspace(screenQuestion, relationWorkspaceWork({ relationState }));
+   const part = result?.parts?.find((entry) => entry.id === 'relation-work');
++  const candidateChecks = carefulChecks(question, relationState);
++  const full = gradeRelationWorkspace(screenQuestion, relationWorkspaceWork({ relationState, candidateChecks }));
+   const sent = relationStateToText(relationState);
+   return {
+     family: question.challengeFamily,
+@@ -231,6 +256,11 @@ const relationBoard = (question, screenQuestion, cls, label, state) => {
+     raw: { finalRelation: sent, candidateVerification: '' },
+     sent,
+     screen: Boolean(part?.isComplete && part?.isCorrect === true),
++    // The whole question's verdict on the round screen (what auto-submit
++    // reads), with the candidate checks a careful student records; no graph.
++    screenFull: Boolean(full?.isComplete && full?.isCorrect === true),
++    relationState,
++    candidateChecks,
+   };
+ };
+ 
+@@ -316,6 +346,17 @@ const absoluteValueEquationBoards = (question, screenQuestion) => {
+     // Not one of the split's candidates: a candidate the student checks as
+     // extraneous is the workspace's own road to "No solution" (see the notes).
+     add('wrong', 'a made-up value', { branches: [branch(['x', '1000'], ['='])] });
++    // The split's two candidates, each checked extraneous: complete and correct
++    // on the screen of main 0d9823305 while the server wants "No solution"
++    // (SOLVER-RACE-DONE-AT-ISOLATION). The workspace refuses this split
++    // (|x - c| = -k), so it is reached only by a forged or stored state.
++    const parts = String(question.equation).match(/^(\d+)\*\|x([+-]\d+)\|\+(\d+) = -(\d+)$/);
++    if (parts) {
++      const [, outside, shift, lift, target] = parts.map(Number);
++      const k = (target + lift) / outside;
++      const c = -shift;
++      add('wrong', 'the split\'s candidates, each checked extraneous', { connective: 'OR', branches: [branch(['x', `${c + k}`], ['=']), branch(['x', `${c - k}`], ['='])] });
++    }
+     add('unfinished', 'the opening board', { branches: [branch(...openingBranch(question.equation))] });
+     return boards;
+   }
+diff --git a/tests/platform/solverRaceDoneAtIsolation.test.mjs b/tests/platform/solverRaceDoneAtIsolation.test.mjs
+new file mode 100644
+index 00000000..068f9c43
+--- /dev/null
++++ b/tests/platform/solverRaceDoneAtIsolation.test.mjs
+@@ -0,0 +1,213 @@
++/*
++ * A SOLVER RACE ROUND IS FINISHED WHEN THE VARIABLE IS ISOLATED AND RIGHT.
++ *
++ * The owner: "the solver in challenge should auto submit when the variable is
++ * isolated so the student can get more speed". Auto-submit (Live Challenge
++ * step algebra) waits for the workspace to call the work complete and correct.
++ * For an inequality or absolute-value round AS ISSUED, the relation workspace
++ * still asked for a graph and interval notation (an inequality: the public
++ * payload kept neither the course nor `representSolution`), or for a check of
++ * each candidate (an absolute-value equation), after x was alone: stages the
++ * round's grade never reads, which only cost time.
++ *
++ * Now every Solver Race question carries `representSolution: false` and
++ * `verifyCandidates: false` (solverRace.mjs), the public payload passes the
++ * two for a Solver Race question only (pathToolContracts.mjs), and a question
++ * without candidate checks grades the relation itself as the answer, so a
++ * no-solution round is finished by concluding "No solution"
++ * (stepAlgebraWorkspaceGrading.mjs gradeRelationWorkspace, the screen's check).
++ * These tests prove:
++ *   - the lane's proof (challenge-step-algebra-design: 3 red on main): an
++ *     issued round is finished once the variable is isolated;
++ *   - over generated boards of the three relation families, the round screen's
++ *     whole verdict (what auto-submit reads) and the server agree, board for
++ *     board, and auto-submit never sends a board the server marks wrong
++ *     (no-solution and all-real-numbers rounds included);
++ *   - the split that was complete and correct on main's screen but wrong on
++ *     the server (both candidates of a no-solution round checked extraneous)
++ *     is no longer right on the screen;
++ *   - no other question source carries either flag, and a question without
++ *     them is graded exactly as before.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++
++import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
++import { buildPublicToolPayload, getPathToolContract, pick } from '../../functions/shared/pathToolContracts.mjs';
++import { gradeRelationWorkspace, relationWorkspaceWork } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { candidateChecksAsked, inequalitySolutionRepresentationStages } from '../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
++import { shouldAutoSubmitWhenSolved } from '../../src/platform/interaction/autoSubmitWhenSolved.js';
++import { componentSource, executableSource } from './helpers/sourceContract.mjs';
++import {
++  RELATION_FAMILIES,
++  generateSolverRaceBoards,
++  issuedScreenQuestion,
++  serverGrade,
++} from './helpers/solverRaceBoards.mjs';
++
++const ROOT = new URL('../../', import.meta.url);
++const stepAlgebra = getPathToolContract('stepAlgebra');
++const structure = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_${suffix}`);
++const relation = (state) => ({ kind: 'relation', variable: 'x', special: null, connective: null, ...state });
++
++// ---- The lane's proof, now a real test --------------------------------------------
++
++const ISOLATED = [
++  ['linearInequality_two_step', { branches: [{ expressions: ['x', '4'], relations: ['>'] }] }],
++  ['absoluteValueEquation_translated', { connective: 'OR', branches: [{ expressions: ['x', '8'], relations: ['='] }, { expressions: ['x', '-2'], relations: ['='] }] }],
++  ['absoluteValueInequality_or_open', { connective: 'OR', branches: [{ expressions: ['x', '-4'], relations: ['<'] }, { expressions: ['x', '2'], relations: ['>'] }] }],
++  ['linearInequality_compound', { branches: [{ expressions: ['-2', 'x', '4'], relations: ['<', '<='] }] }],
++  ['absoluteValueInequality_and_closed', { branches: [{ expressions: ['-2', 'x', '6'], relations: ['<=', '<='] }] }],
++  ['absoluteValueEquation_no_solution', { special: 'noSolution', branches: [] }],
++  ['absoluteValueInequality_all_real', { special: 'allReals', branches: [] }],
++];
++for (const [suffix, state] of ISOLATED) {
++  test(`an issued Solver Race round is finished once the variable is isolated and right: ${structure(suffix).equation}`, () => {
++    const result = gradeRelationWorkspace(issuedScreenQuestion(structure(suffix)), relationWorkspaceWork({ relationState: relation(state) }));
++    assert.equal(result.isComplete && result.isCorrect, true,
++      `still owed: ${result.parts.filter((part) => !part.isComplete).map((part) => part.label).join('; ')}`);
++    assert.deepEqual(result.parts.map((part) => part.id), ['relation-work'], 'no graph, interval notation or candidate stage');
++  });
++}
++
++test('every Solver Race question, issued, carries the two flags; the browser rebuilds them', () => {
++  for (const entry of SOLVER_RACE_CATALOG) {
++    const issued = generateSolverRaceQuestion(entry, 'flags-0');
++    const payload = buildPublicToolPayload(issued);
++    assert.equal(payload.tool.representSolution, false, entry.id);
++    assert.equal(payload.tool.verifyCandidates, false, entry.id);
++    const screen = issuedScreenQuestion(issued);
++    assert.deepEqual(inequalitySolutionRepresentationStages(screen), [], `${entry.id}: no graph or interval stage`);
++    assert.equal(candidateChecksAsked(screen), false, `${entry.id}: no candidate stage`);
++  }
++});
++
++// ---- The screen and the server agree; auto-submit sends only what counts ----------------
++
++const boards = generateSolverRaceBoards({ seeds: 3, prefix: 'isolation' }).filter((board) => RELATION_FAMILIES.includes(board.family));
++
++test('over generated boards of the three relation families, the round screen\'s whole verdict is the server\'s', () => {
++  const disagreements = [];
++  const counts = {};
++  for (const board of boards) {
++    counts[`${board.family}/${board.cls}`] = (counts[`${board.family}/${board.cls}`] || 0) + 1;
++    const server = serverGrade(board.question, board.raw).isCorrect === true;
++    if (board.screenFull !== server) disagreements.push(`${board.family} ${board.cls} [${board.label}] ${board.equation} sent ${JSON.stringify(board.sent)}: screen ${board.screenFull}, server ${server}`);
++    if (board.screenFull !== (board.cls === 'right')) disagreements.push(`screen vs class: ${board.family} ${board.cls} [${board.label}] ${board.sent}`);
++  }
++  for (const family of RELATION_FAMILIES) {
++    for (const cls of ['right', 'wrong', 'unfinished', 'notAnswer']) assert.ok(counts[`${family}/${cls}`] > 0, `${family} has ${cls} boards`);
++  }
++  assert.ok(boards.some((board) => board.label === 'no solution' && board.family === 'absoluteValueEquation'), 'the no-solution rounds are in the set');
++  assert.ok(boards.some((board) => board.label === 'allReals'), 'the all-real-numbers rounds are in the set');
++  assert.deepEqual(disagreements.slice(0, 10), [], `${disagreements.length} disagreements over ${boards.length} boards`);
++});
++
++test('auto-submit never sends a board the server marks wrong, and sends every right one (no-solution and all-reals rounds included)', () => {
++  const sentWrong = [];
++  const heldRight = [];
++  let noSolutionOrAllRealsSent = 0;
++  for (const board of boards) {
++    const screen = issuedScreenQuestion(board.question);
++    const verdict = gradeRelationWorkspace(screen, relationWorkspaceWork({ relationState: board.relationState, candidateChecks: board.candidateChecks }));
++    const sends = shouldAutoSubmitWhenSolved({
++      enabled: true,
++      toolId: 'stepAlgebra',
++      isComplete: verdict.isComplete,
++      isCorrect: verdict.isCorrect,
++      responseKey: verdict.isComplete ? board.sent : '',
++      submittedKey: null,
++    });
++    const server = serverGrade(board.question, board.raw).isCorrect === true;
++    if (sends && !server) sentWrong.push(`${board.equation} sent ${JSON.stringify(board.sent)} [${board.label}]`);
++    if (!sends && board.cls === 'right') heldRight.push(`${board.equation} held ${JSON.stringify(board.sent)} [${board.label}]`);
++    if (sends && /^(?:No solution|All real numbers)$/.test(board.sent)) noSolutionOrAllRealsSent += 1;
++  }
++  assert.deepEqual(sentWrong, [], 'sent, and marked wrong');
++  assert.deepEqual(heldRight.slice(0, 10), [], `${heldRight.length} right boards not sent`);
++  assert.ok(noSolutionOrAllRealsSent >= 9, `the no-solution and all-reals conclusions are sent (${noSolutionOrAllRealsSent})`);
++});
++
++test('a no-solution round: the split\'s candidates, each checked extraneous, are no longer right on the screen (they were on main, and the server marked them wrong)', () => {
++  // The round of the report: 2*|x+5|+5 = -7, issued as the catalogue issues it.
++  const question = { ...generateSolverRaceQuestion(structure('absoluteValueEquation_no_solution'), 'isolation-1'), equation: '2*|x+5|+5 = -7', equationLatex: '2*|x+5|+5 = -7' };
++  assert.equal(question.expectedFinalRelation, 'no solution');
++  const split = relation({ connective: 'OR', branches: [{ expressions: ['x', '1'], relations: ['='] }, { expressions: ['x', '-11'], relations: ['='] }] });
++  const checks = { 1: { choice: 'extraneous' }, '-11': { choice: 'extraneous' } };
++  const screen = gradeRelationWorkspace(issuedScreenQuestion(question), relationWorkspaceWork({ relationState: split, candidateChecks: checks }));
++  assert.equal(screen.isComplete && screen.isCorrect, false, 'the screen no longer calls it complete and correct');
++  assert.equal(serverGrade(question, { finalRelation: 'x = 1 OR x = -11' }).isCorrect, false, 'the server never did');
++  const concluded = gradeRelationWorkspace(issuedScreenQuestion(question), relationWorkspaceWork({ relationState: relation({ special: 'noSolution', branches: [] }) }));
++  assert.equal(concluded.isComplete && concluded.isCorrect, true, '"No solution" is the finished answer');
++  assert.equal(serverGrade(question, { finalRelation: 'No solution' }).isCorrect, true);
++});
++
++test('the relation workspace reads the candidate flag; the shared grader is its only verdict', () => {
++  const source = executableSource(componentSource('src/MultiRelationAlgebraCore.jsx'));
++  assert.match(source, /if \(!candidateChecksAsked\(question\)\) return \[\];/, 'no candidate panel where the question asks for none');
++  assert.match(source, /gradeToolCheck\(workGraderForQuestion\(question\), question, gradingWork\)/);
++});
++
++// ---- Every other question exactly as before -------------------------------------------
++
++// The step algebra allowlist on main 0d9823305, before this slice.
++const MAIN_STEP_ALGEBRA_FIELDS = [
++  'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
++  'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
++  'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
++];
++
++const pathBankDocuments = () => {
++  const dir = new URL('seed/pathQuestionBank/', ROOT);
++  return readdirSync(dir).filter((name) => name.endsWith('_pathQuestionBank_seed.json')).sort().flatMap((name) => {
++    const parsed = JSON.parse(readFileSync(new URL(name, dir), 'utf8'));
++    return parsed.documents || parsed.items || parsed.questions || [];
++  });
++};
++
++test('no other question source carries either flag: a Path, assignment or test question is issued as before', () => {
++  // A step algebra inequality that is not Solver Race, even one authored with representSolution: false.
++  const authored = { type: 'stepAlgebra', courseId: 'algebra1', prompt: 'Solve.', equation: '2*x+3 > 11', variable: 'x', answer: 'x > 4', representSolution: false, verifyCandidates: false };
++  const tool = stepAlgebra.sanitizePublicQuestion(authored);
++  assert.deepEqual(tool, pick(authored, MAIN_STEP_ALGEBRA_FIELDS), 'only a Solver Race question passes the flags');
++  // And so it still asks for its graph and interval notation, as today.
++  const screen = { type: 'stepAlgebra', ...tool };
++  const isolated = gradeRelationWorkspace(screen, relationWorkspaceWork({ relationState: relation({ branches: [{ expressions: ['x', '4'], relations: ['>'] }] }) }));
++  assert.equal(isolated.isComplete, false, 'the graph and interval stage is still owed');
++  assert.ok(isolated.parts.some((part) => part.id === 'solution-representations'));
++  // An absolute-value question outside Solver Race still checks its candidates.
++  const absolute = { type: 'stepAlgebra', prompt: 'Solve.', equation: '|x-3| = 5', variable: 'x', answer: 'x = 8 OR x = -2' };
++  const values = gradeRelationWorkspace({ type: 'stepAlgebra', ...stepAlgebra.sanitizePublicQuestion(absolute) }, relationWorkspaceWork({ relationState: relation({ connective: 'OR', branches: [{ expressions: ['x', '8'], relations: ['='] }, { expressions: ['x', '-2'], relations: ['='] }] }) }));
++  assert.equal(values.isComplete, false, 'the candidate checks are still owed');
++  assert.ok(values.parts.some((part) => part.id === 'candidate-verification'));
++  // Every Path bank document: no payload carries either flag.
++  let payloads = 0;
++  for (const document of pathBankDocuments()) {
++    const issued = buildPublicToolPayload(document);
++    if (!issued) continue;
++    payloads += 1;
++    assert.ok(!('representSolution' in issued.tool) && !('verifyCandidates' in issued.tool), document.id);
++  }
++  assert.ok(payloads > 0, 'Path bank payloads were built');
++});
++
++test('only the Solver Race catalogue sets the flags (and the solverGrader that lets them through)', () => {
++  const files = [];
++  const walk = (url, relative) => {
++    for (const entry of readdirSync(url, { withFileTypes: true })) {
++      if (['node_modules', 'vendor', 'dist', 'lib'].includes(entry.name) && relative.startsWith('functions')) continue;
++      if (entry.name === 'node_modules') continue;
++      const next = `${relative}/${entry.name}`;
++      if (entry.isDirectory()) walk(new URL(`${entry.name}/`, url), next);
++      else if (/\.(?:m?js|jsx|json)$/.test(entry.name)) files.push(next.slice(1));
++    }
++  };
++  for (const top of ['functions', 'src', 'seed', 'teacher-import-jsons']) walk(new URL(`${top}/`, ROOT), `/${top}`);
++  const setting = (pattern) => files.filter((file) => pattern.test(executableSource(readFileSync(new URL(file, ROOT), 'utf8'))));
++  assert.deepEqual(setting(/verifyCandidates\s*:\s*false|"verifyCandidates"\s*:\s*false/), ['functions/shared/solverRace.mjs']);
++  // (pathToolContracts.mjs only copies it into the private grading definition: `solverGrader: String(question.solverGrader || '')`.)
++  assert.deepEqual(setting(/solverGrader\s*:(?!\s*String\(question\.solverGrader)/), ['functions/shared/solverRace.mjs']);
++  // representSolution: false in code: Solver Race alone (two authored lessons set it in their JSON; neither is a Solver Race question, so their payload does not pass it).
++  assert.deepEqual(setting(/representSolution\s*:\s*false/).filter((file) => !file.startsWith('teacher-import-jsons/')), ['functions/shared/solverRace.mjs']);
++});
+-- 
+2.43.0
+
+From 33921b4b3b73425fe9951eba4bf5acba59e9f2f1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 04:20:35 +0000
+Subject: [PATCH] Switch ledger: SOLVER-RACE-DONE-AT-ISOLATION, nine hunks, box
+ d
+
+Records for the five files C1 changes and the lane's notes: the fault,
+the fix, the byte-identical proof with the flag absent, how a student
+finishes a no-solution or all-real-numbers round without the candidate
+stage (shown in a browser on the issued payload, desktop and phone), what
+a student who splits anyway sees, and the proofs with their mutations.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../shared/pathToolContracts.mjs.json         |  3 ++
+ .../stepAlgebraWorkspaceGrading.mjs.json      |  5 +++
+ .../functions/shared/solverRace.mjs.json      |  3 ++
+ .../inequalityRepresentationPolicy.mjs.json   |  3 ++
+ .../switch-ledger/notes/solver-race-fixes.md  | 42 +++++++++++++++++++
+ .../src/MultiRelationAlgebraCore.jsx.json     |  5 +++
+ 6 files changed, 61 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+new file mode 100644
+index 00000000..1fc4dc6e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bff696838c8dda17","at":"+943,14","box":"d","what":"stepAlgebra.sanitizePublicQuestion passes representSolution and verifyCandidates for a Solver Race question only (it alone has a solverGrader); every other payload byte-identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs.json
+new file mode 100644
+index 00000000..e93c4a53
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"0bf72caab5a9b1cb","at":"+369,11","box":"d","what":"gradeRelationWorkspace (the screen's check) reads candidateChecksAsked: with verifyCandidates false a value that does not solve the original is not right; the flag absent, identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
++{"key":"45b831c34ab0e980","at":"+72","box":"d","what":"import candidateChecksAsked (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
++{"key":"63ea43771b3a7a93","at":"+383","box":"d","what":"no candidate stage where candidateChecksAsked is false; the flag absent, identical (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+new file mode 100644
+index 00000000..fd57a041
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs.json
+new file mode 100644
+index 00000000..24bf4e20
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ccc3e44a8a268951","at":"+69,13","box":"d","what":"candidateChecksAsked(question): the one read of verifyCandidates, for the grader and the relation workspace (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index 82a4b51f..5330c379 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -24,3 +24,45 @@ Box d, three hunks, one file: `functions/shared/solverRaceEquivalence.mjs` (the
+ 1. *No-solution absolute-value rounds: the screen and the server disagree on a road the workspace itself offers.* On `2*|x+5|+5 = -7` the relation workspace calls the split's candidates (`x = 1`, or `x = 1 OR x = -11`) a correct relation, and once the student marks each candidate extraneous the whole question is complete and correct on screen; the server, which grades only the sent relation against `no solution`, marks it wrong. Pre-existing (the relation path is untouched by A1). It matters for C1: a Solver Race question with no candidate stage would let auto-submit send `x = 1 OR x = -11` on a no-solution round.
+ 2. *A display defect in the equation workspace's LaTeX:* a product of three bare numbers, `2 * 3 * 4`, is written `24\left(3\right)` (and `5 * 1 * 4` as `54\left(1\right)`): the juxtaposition rule runs two digits together. The engine's own moves always bracket their operand (`(3) * (4)`), so no board a student reaches by moves was found that carries it; a typed simplification might. Not in A1's scope (it is the board's drawing, `algebraAstEngine.mjs`).
+ 3. The findings page's example of a wrong value, `x = \frac{20}{4}` for `3x + 5 = 20`, is in fact right (20/4 = 5); the test uses `\frac{20}{3}`.
++
++## C1. SOLVER-RACE-DONE-AT-ISOLATION: a round is finished when the variable is isolated and right
++
++Box d, 9 hunks in five files: `functions/shared/solverRace.mjs` (1), `functions/shared/pathToolContracts.mjs` (1), `functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs` (1), `functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs` (3: the flag read in `gradeRelationWorkspace`, the screen's check, on the integrator's written go-ahead of 20 Dec for that function and this slice), `src/MultiRelationAlgebraCore.jsx` (3). It is a visible change in Live Challenge only (no graph, interval notation or candidate checks in a Solver Race round), the owner's own report ("auto submit when the variable is isolated"; his question L4): shown to him before any pull request. No switch: the flags travel on the round's question. No server function added or changed by name (`gradeSolverRaceRelation`, the server's verdict, is untouched by C1). Past results are not rewritten. A room created before the release keeps its stored questions, which do not carry the flags, and plays exactly as before.
++
++**The fault.** Auto-submit waits for the round screen's check to call the work complete and correct. For an inequality or absolute-value round as issued, the relation workspace asked, after x was alone, for a graph and interval notation (an inequality; the public payload kept neither the course nor `representSolution`, so the Algebra I rule could not apply) or for a check of each candidate (an absolute-value equation). The server never grades either.
++
++**The fix.**
++- Every Solver Race question carries `representSolution: false` and `verifyCandidates: false` (`solverRace.mjs` `q()`).
++- The step algebra public payload passes the two fields **for a Solver Race question only**: the only question with a `solverGrader`. Two authored lessons set `representSolution: false` in their JSON; their payloads do not change.
++- `candidateChecksAsked(question)` (`inequalityRepresentationPolicy.mjs`) is the one read of the new flag, by the grader and the workspace. `representSolution: false` was already read there.
++- `gradeRelationWorkspace`: where no candidate checks are asked there is no candidate stage. A split's extraneous candidate is then not a right value: the relation itself is the answer. Without this, the screen would call `x = 1 OR x = -11` correct on `2|x + 5| + 5 = -7`, a no-solution round.
++- `MultiRelationAlgebraCore`: no candidate panel where none is asked.
++
++**With the flag absent, byte-identical.** Run `scripts/solver-race-done-at-isolation-differential.mjs` before (the five product files at C1's base) and after. It compared 17,457 records and found 0 differences:
++- 10,608 whole relation-workspace verdicts on every generated Solver Race relation board with the flags removed, with and without candidate checks;
++- 1,296 verdicts on every step algebra question in `teacher-import-jsons` (assignments, quizzes and tests are compiled from these), using the grading parity audit's generated work;
++- the public payloads of 3,337 Path bank documents and 2,216 lesson questions. No payload of another source carries either flag.
++
++**How a student finishes a no-solution or all-real-numbers round without the candidate stage** (shown in a real browser, on the issued payload, desktop and iPhone 13; `tests/browser/liveChallengeAutoSubmit.mjs`, screenshots under `tests/browser/artifacts/liveChallengeAutoSubmit/`):
++- **The control.** "Other operations" lists "Reverse absolute value", "No solution" and "All real numbers" (the "Algebra tools" row above the board). On an absolute-value round the row starts open; the first move closes it, so after isolating the absolute value it is one press away ("Other operations ▾"). On the phone both buttons are on screen and at least 32 px tall.
++- **The road.** `3|x + 5| + 3 = -5`: subtract 3, cancel, divide by 3, cancel → `|x + 5| = (-(5) - (3))/3`, then "No solution". The workspace accepts it only once the claim is justified (`obviousSpecialClaim`: the absolute value alone, a negative bound), says "No-solution conclusion accepted.", and auto-submit sends "No solution" once; the server credits it.
++- **Other rounds.** `|4x + 20| < -7` and `|x + 5| >= -7` are concluded from the opening board ("No solution", "All real numbers"), each sent once and credited.
++- **What a student who splits anyway sees.** On `|x + 5| = -8/3`, "Reverse absolute value" → "Two branches (OR)" → `-8/3`, `8/3` → "Check split" is refused with the message "That split is not equivalent to the original absolute-value relation. Reconsider the bound and relation symbols before choosing your next step." There is no shake, the board is unchanged and nothing is sent; "No solution" then sends. The split was refused in the same way on main. The workspace refuses a negative-bound split by design ("do not reveal it simply because the student attempted a split", `algebraRelationFoundation.mjs`), so the board `x = 1 OR x = -11` is not reachable by moves. It was a live screen/server split only for a stored or forged state. **For the owner:** the message says what to reconsider, not why (an absolute value is never negative). At 1366 × 768 the floating tool bar covers the start of it until the student scrolls. Neither is changed here: the message is shared by every absolute-value lesson.
++
++**Proof.**
++- `tests/platform/solverRaceDoneAtIsolation.test.mjs`: 14 tests. The lane's three red proofs, renamed and widened, are green; 11 of the 14 are red on C1's base. It covers:
++  - every catalogue structure issued with both flags;
++  - the screen's whole verdict equal to the server's on every generated relation board (3 seeds);
++  - auto-submit (`shouldAutoSubmitWhenSolved` on the shared verdict) never sending a board the server marks wrong, and sending every right one, no-solution and all-reals included;
++  - the split board red on the base;
++  - a non-Solver-Race inequality still asking for its graph and interval notation, and an absolute-value question still asking for its candidate checks;
++  - only `solverRace.mjs` setting the flags or a `solverGrader`.
++- Mutations, each red:
++  - the grader ignores the flag: 4 tests;
++  - extraneous values allowed without checks: 3;
++  - the allowlist passes the flags for every question: 1;
++  - the catalogue without `verifyCandidates`: 6;
++  - the component ignores the flag: 1.
++- The browser driver deals each round from the issued payload (`questionFromToolPayload(buildPublicToolPayload(...))`), never a hand-set flag, and grades every send with the real server contract.
++  - On C1's base: 10 findings in the three journeys the slice fixes (inequality, two-step inequality, absolute-value values: not sent, stage on screen).
++  - With C1: 0 findings over 11 journeys, the phone included.
+diff --git a/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
+new file mode 100644
+index 00000000..0e7e9d67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"69c4ef1cae07b9cb","at":"+8","box":"d","what":"import candidateChecksAsked (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
++{"key":"9571dde0f406d275","at":"+901","box":"d","what":"the candidate memo depends on the question (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
++{"key":"c240f376a2749365","at":"+893,4","box":"d","what":"no candidate panel where the question asks for no candidate checks (Solver Race) (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
++]
+-- 
+2.43.0
+
+From 0d414ee19f5a4dd4084a8a3507a748b4e645a4cb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 05:13:58 +0000
+Subject: [PATCH] C1 differential: compile the lessons with static imports, no
+ computed loader
+
+The differential reached a loader by computed name through the grading
+parity audit's realItems (tests/platform/operatorToolsOneOpener.test.mjs).
+It now compiles teacher-import-jsons itself, with parseAssignmentBlueprintText
+and resolveFamilyPreviewInstance imported by name, and builds its own
+finished boards. 18,084 records, identical before and after; with the
+flag read mutated it reports 2,736 changes. Notes updated with the numbers.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../switch-ledger/notes/solver-race-fixes.md  |  8 ++-
+ ...er-race-done-at-isolation-differential.mjs | 60 +++++++++++++++----
+ 2 files changed, 53 insertions(+), 15 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index 5330c379..7fdf46fa 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -38,10 +38,12 @@ Box d, 9 hunks in five files: `functions/shared/solverRace.mjs` (1), `functions/
+ - `gradeRelationWorkspace`: where no candidate checks are asked there is no candidate stage. A split's extraneous candidate is then not a right value: the relation itself is the answer. Without this, the screen would call `x = 1 OR x = -11` correct on `2|x + 5| + 5 = -7`, a no-solution round.
+ - `MultiRelationAlgebraCore`: no candidate panel where none is asked.
+ 
+-**With the flag absent, byte-identical.** Run `scripts/solver-race-done-at-isolation-differential.mjs` before (the five product files at C1's base) and after. It compared 17,457 records and found 0 differences:
++**With the flag absent, byte-identical.** Run `scripts/solver-race-done-at-isolation-differential.mjs` before (the five product files at C1's base) and after. It compared 18,084 records and found 0 differences:
+ - 10,608 whole relation-workspace verdicts on every generated Solver Race relation board with the flags removed, with and without candidate checks;
+-- 1,296 verdicts on every step algebra question in `teacher-import-jsons` (assignments, quizzes and tests are compiled from these), using the grading parity audit's generated work;
+-- the public payloads of 3,337 Path bank documents and 2,216 lesson questions. No payload of another source carries either flag.
++- 1,908 verdicts on every step algebra question in `teacher-import-jsons` (assignments, quizzes and tests are compiled from these; each lesson compiled as a teacher's import compiles it), on its opening board and on finished boards for each relation symbol and each number the question holds;
++- the public payloads of 3,337 Path bank documents and 2,231 lesson questions. No payload of another source carries either flag.
++
++The differential can fail: with the flag read mutated to "never ask for candidates", it reports 2,736 relation records changed and exits 1.
+ 
+ **How a student finishes a no-solution or all-real-numbers round without the candidate stage** (shown in a real browser, on the issued payload, desktop and iPhone 13; `tests/browser/liveChallengeAutoSubmit.mjs`, screenshots under `tests/browser/artifacts/liveChallengeAutoSubmit/`):
+ - **The control.** "Other operations" lists "Reverse absolute value", "No solution" and "All real numbers" (the "Algebra tools" row above the board). On an absolute-value round the row starts open; the first move closes it, so after isolating the absolute value it is one press away ("Other operations ▾"). On the phone both buttons are on screen and at least 32 px tall.
+diff --git a/scripts/solver-race-done-at-isolation-differential.mjs b/scripts/solver-race-done-at-isolation-differential.mjs
+index 0e9df447..a56d0a85 100644
+--- a/scripts/solver-race-done-at-isolation-differential.mjs
++++ b/scripts/solver-race-done-at-isolation-differential.mjs
+@@ -17,7 +17,10 @@ import './lib/operatorLoadGuard.mjs';
+  *               answers exactly as before;
+  *   lessons     the same grader on every step algebra question in
+  *               teacher-import-jsons (assignments, quizzes and tests compile
+- *               from these), with the grading parity audit's generated work;
++ *               from these; each lesson compiled as a teacher's import
++ *               compiles it, a Question Family slot drawn on two seats), on
++ *               its opening board and on finished boards: the variable alone,
++ *               each relation symbol, each number the question holds;
+  *   payloads    the public payload (buildPublicToolPayload, JSON) of every
+  *               Path bank document and every lesson question: no question but
+  *               a Solver Race one carries the two flags, and none changes.
+@@ -30,11 +33,10 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { buildPublicToolPayload } from '../functions/shared/pathToolContracts.mjs';
+-import { stepAlgebraWorkGrader, relationWorkspaceWork } from '../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { stepAlgebraWorkGrader, equationWorkspaceWork, relationWorkspaceWork } from '../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { resolveFamilyPreviewInstance } from '../functions/shared/questionFamilyInstance.mjs';
++import { parseAssignmentBlueprintText } from '../src/assignmentBlueprint.js';
+ import { generateSolverRaceBoards, RELATION_FAMILIES, issuedScreenQuestion } from '../tests/platform/helpers/solverRaceBoards.mjs';
+-import { realItems } from './lib/gradingParityAudit/realItems.mjs';
+-import { toolWorkCasesFor } from './lib/gradingParityAudit/audit.mjs';
+-import { createRng } from './lib/graderFuzz/prng.mjs';
+ 
+ const argOf = (name, fallback = null) => {
+   const index = process.argv.indexOf(name);
+@@ -64,15 +66,49 @@ boards.forEach((board, index) => {
+   put(`${key}|checked`, stepAlgebraWorkGrader.grade(question, relationWorkspaceWork({ relationState: board.relationState, candidateChecks: board.candidateChecks })));
+ });
+ 
+-// 2. Every step algebra lesson question, with the parity audit's generated work.
+-const { items } = realItems({ seats: 2 });
+-const rng = createRng('solver-race-done-at-isolation/lessons');
++// 2. Every step algebra lesson question, compiled as a teacher's import compiles it.
++const lessonFiles = [];
++const walk = (directory) => {
++  for (const name of fs.readdirSync(directory).sort()) {
++    const full = path.join(directory, name);
++    if (fs.statSync(full).isDirectory()) walk(full);
++    else if (name.endsWith('.json')) lessonFiles.push(full);
++  }
++};
++walk(path.join(repoRoot, 'teacher-import-jsons'));
++const items = [];
++for (const file of lessonFiles) {
++  let questions;
++  try {
++    ({ questions } = parseAssignmentBlueprintText(fs.readFileSync(file, 'utf8')));
++  } catch {
++    continue;
++  }
++  for (const authored of questions) {
++    const seats = authored.questionFamily ? [0, 1] : [null];
++    for (const seat of seats) {
++      const question = seat === null ? authored : resolveFamilyPreviewInstance(authored, { index: seat })?.question;
++      if (question) items.push({ id: `${path.relative(repoRoot, file)}#${authored.sectionId || ''}/${authored.questionId || ''}${seat === null ? '' : `@${seat}`}`, question: JSON.parse(JSON.stringify(question)) });
++    }
++  }
++}
+ let lessonCases = 0;
+-for (const item of items) {
+-  if (!['stepAlgebra', 'algebra'].includes(item.surface) && item.question.type !== 'stepAlgebra') continue;
+-  toolWorkCasesFor(item, rng, 8).forEach((fuzzCase, index) => {
++for (const { id, question } of items) {
++  if (!['stepAlgebra', 'algebra'].includes(question.type)) continue;
++  const variable = String(question.objective?.variable || question.solveFor || question.variable || 'x');
++  const numbers = [...new Set((JSON.stringify([question.answer, question.equation, question.acceptedAnswers]).match(/-?\d+(?:\.\d+)?/g) || []).slice(0, 6))];
++  const works = [
++    relationWorkspaceWork({ relationState: null }),
++    ...numbers.flatMap((value) => [
++      equationWorkspaceWork({ equation: { left: variable, right: value } }),
++      ...['=', '<', '<=', '>', '>='].map((relationSymbol) => relationWorkspaceWork({ relationState: { connective: null, branches: [{ expressions: [variable, value], relations: [relationSymbol] }] } })),
++    ]),
++    relationWorkspaceWork({ relationState: { special: 'noSolution', branches: [] } }),
++    relationWorkspaceWork({ relationState: { special: 'allReals', branches: [] } }),
++  ];
++  works.forEach((work, index) => {
+     lessonCases += 1;
+-    put(`lesson|${item.id}|${index}`, stepAlgebraWorkGrader.grade(fuzzCase.question, fuzzCase.work));
++    put(`lesson|${id}|${index}`, stepAlgebraWorkGrader.grade(question, work));
+   });
+ }
+ 
+-- 
+2.43.0
+
