@@ -22,6 +22,12 @@ const q = (id, family, band, depth, equation, solveFor, expectedFinalRelation, o
   challengeFamily: family, difficultyBand: band, solutionDepth: depth,
   operationTags, complexityTags, expectedFinalRelation,
   solverGrader: family,
+  // Done at isolation: the round grades only the final relation, so the
+  // relation workspace asks for no graph or interval notation and no candidate
+  // check (inequalityRepresentationPolicy.mjs); the public payload carries
+  // both (pathToolContracts.mjs stepAlgebra.sanitizePublicQuestion).
+  representSolution: false,
+  verifyCandidates: false,
 });
 
 // These are instructional structures, not a question bank.  The concrete relation is a

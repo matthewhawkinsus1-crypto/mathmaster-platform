@@ -44,7 +44,13 @@ import {
   relationWorkspaceWork,
 } from '../../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
 import { equationLatexOrText } from '../../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
-import { relationStateToText } from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
+import {
+  parseRelationSource,
+  relationSolutionSummary,
+  relationStateContainsAbsoluteValue,
+  relationStateToText,
+  verifyRelationCandidates,
+} from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
 import { applyBalancedOperation, getLinearForm } from '../../../functions/shared/algebra/algebraAstEngine.mjs';
 import { resolveEquationAfterKeepingMove } from '../../../functions/shared/algebra/algebraSupportLevels.mjs';
 import { questionFromToolPayload } from '../../../src/platform/path/pathToolResponses.js';
@@ -215,10 +221,29 @@ const literalEquationBoards = (question, screenQuestion) => {
 
 // ---- Relation workspace ----------------------------------------------------------
 
+/*
+ * The candidate checks a careful student records for this board, where the
+ * question asks for them: each candidate marked valid or extraneous exactly as
+ * it is in the original equation. (A question that asks for none ignores them.)
+ */
+const carefulChecks = (question, relationState) => {
+  try {
+    const pristine = parseRelationSource(question.equation, question.variable || 'x');
+    const summary = relationSolutionSummary(relationState);
+    if (summary.kind !== 'values' || !relationStateContainsAbsoluteValue(pristine)) return {};
+    return Object.fromEntries(verifyRelationCandidates(pristine, summary.values, pristine.variable)
+      .map(({ value, valid }) => [String(value), { choice: valid ? 'valid' : 'extraneous' }]));
+  } catch {
+    return {};
+  }
+};
+
 const relationBoard = (question, screenQuestion, cls, label, state) => {
   const relationState = { kind: 'relation', variable: question.variable || 'x', special: null, connective: null, ...state };
   const result = gradeRelationWorkspace(screenQuestion, relationWorkspaceWork({ relationState }));
   const part = result?.parts?.find((entry) => entry.id === 'relation-work');
+  const candidateChecks = carefulChecks(question, relationState);
+  const full = gradeRelationWorkspace(screenQuestion, relationWorkspaceWork({ relationState, candidateChecks }));
   const sent = relationStateToText(relationState);
   return {
     family: question.challengeFamily,
@@ -231,6 +256,11 @@ const relationBoard = (question, screenQuestion, cls, label, state) => {
     raw: { finalRelation: sent, candidateVerification: '' },
     sent,
     screen: Boolean(part?.isComplete && part?.isCorrect === true),
+    // The whole question's verdict on the round screen (what auto-submit
+    // reads), with the candidate checks a careful student records; no graph.
+    screenFull: Boolean(full?.isComplete && full?.isCorrect === true),
+    relationState,
+    candidateChecks,
   };
 };
 
@@ -316,6 +346,17 @@ const absoluteValueEquationBoards = (question, screenQuestion) => {
     // Not one of the split's candidates: a candidate the student checks as
     // extraneous is the workspace's own road to "No solution" (see the notes).
     add('wrong', 'a made-up value', { branches: [branch(['x', '1000'], ['='])] });
+    // The split's two candidates, each checked extraneous: complete and correct
+    // on the screen of main 0d9823305 while the server wants "No solution"
+    // (SOLVER-RACE-DONE-AT-ISOLATION). The workspace refuses this split
+    // (|x - c| = -k), so it is reached only by a forged or stored state.
+    const parts = String(question.equation).match(/^(\d+)\*\|x([+-]\d+)\|\+(\d+) = -(\d+)$/);
+    if (parts) {
+      const [, outside, shift, lift, target] = parts.map(Number);
+      const k = (target + lift) / outside;
+      const c = -shift;
+      add('wrong', 'the split\'s candidates, each checked extraneous', { connective: 'OR', branches: [branch(['x', `${c + k}`], ['=']), branch(['x', `${c - k}`], ['='])] });
+    }
     add('unfinished', 'the opening board', { branches: [branch(...openingBranch(question.equation))] });
     return boards;
   }
