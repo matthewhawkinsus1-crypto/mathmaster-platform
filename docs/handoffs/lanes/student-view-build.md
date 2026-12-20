@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 22:40 UTC)
+## Where it stands (20 December, 23:59 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -56,7 +56,14 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
 - **The whole run** was stopped at 19:20 UTC during a `test:platform` on the stale `e66d9a1e`. It was resumed on the run worktree's `e81f0956` (the branch's source at `1c6d6e4d`), with the off build identical (781 files).
 - **The whole run ended at 22:28 UTC** (`slice-patches/runs/wt-SV-1b-849/summary.txt`; Playwright 1.63 here, 1.55 in CI). `test:platform` on the final source: 21,603 pass, 1 fail. The failure is the run's own: two emulator debug logs left in `tests/browser/emulator/`, which `deploymentVouches.test.mjs` flags; with them removed it is 13 pass, 0 fail. Of the 25 jobs, 23 pass. `pass3-secure-screens` (secureExamNavigation backtrackJourney) and `pass3-graph-feature-rush` (inequality-phones) fail the same way main does, as in 1a. The 16 district steps run directly all pass. 41 jobs (66 planned) are NOT RUN LOCALLY; they run on GitHub when the integrator opens the pull request.
 - **1b is delivered** (`slice-patches/SV-1b-delivery.md`) to the lead and the audit. The audit is asked to attack the `NOT_A_DRAWING` entry first, then what of App.jsx's statement survives with the switch off.
-- **Now: the lane stops until 1b's audit.** Then slice 1c, whose first item is the toast under the identity bar on a phone; then N1 (the Grades mechanism) before slice 2b.
+- **The builder audit: TAKE WITH ONE CHANGE (C1);** the integrator ruled to fix it in 1b. With the switch on, the phone's bottom bar was a fixed 64px and broke from 125% browser text. At 200% on a 360 phone the labels overlapped and "My Path" fell off the screen. **Fixed:**
+  - the bar has a minimum height, wraps, and gives each place at least its label's width;
+  - the chrome measures the bar and writes `--sv-bar-height`, which the page's bottom padding reads.
+  - Measured by the new `tests/browser/newStudentViewBarText.mjs` (harness config `tests/browser/teacherWorkflow/newStudentView.vite.config.mjs`, the switch defined on) at 100/125/150/200% on 360 and 430: all pass. It was broken twice, red each time. Styles test 7 pins it in the platform suite.
+  - Pictures: `slice-patches/pictures/SV-1b/large-text/`. No workflow runs the browser check yet; that is `.github`, the integrator's.
+  - `test:platform`: 21,605 pass, 0 fail.
+  - The patch, re-cut: 31 files, sha256 `75919440…`, tree `b085a8f2…`. The off build is still main's; switch on: signIn +172, studentHome +1,195, teacherHome +1,210, no file added.
+- **Now: the lane stops until the builder audit checks C1 by delta.** Then slice 1c, whose first item is the toast under the identity bar on a phone; then N1 (the Grades mechanism) before slice 2b.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 

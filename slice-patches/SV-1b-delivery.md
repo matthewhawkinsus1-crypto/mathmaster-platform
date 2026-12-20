@@ -9,10 +9,10 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 | | |
 | --- | --- |
 | File | `slice-patches/SV-1b-on-SV-1a-e281c2f33.patch` (`git format-patch --base=07e81fff`) |
-| sha256 | `70fae28d034fcbc9d061e8b849bc9d9452ede9c46a71870f3c52cecbbc2adf5d` |
+| sha256 | `759194401f031290b16cface0b355273b6baf9829ff0d399584c08072c2282f8` (re-cut for the builder audit's C1; it was `70fae28d…2adf5d`) |
 | Applies on | `main` `e281c2f33` (#849) with SV-1a applied (`git am slice-patches/SV-1a-on-48dc73cc1.patch`): commit `07e81fff`, tree `346528ad01d5aef702965842cfd334e0a65cf9c2`, the tree 1a's delivery names |
-| Tree after `git am` | `1fe90d3a2d8710cd43dee280e557a122e699baff` (commit `f26fb39f` in the cut's worktree; checked by `git am` on `07e81fff` in a fresh worktree) |
-| Files | 29. Each is byte-identical to this branch at `1c6d6e4d` (every `src/` file, `vite.config.js`, `package.json`, `functions/` and `scripts/` match the branch). They are listed below |
+| Tree after `git am` | `b085a8f2cc2e532bd5dbcba52eccb3f5d49caf1d` (commit `ebf80147` in the cut's worktree; checked by `git am` on `07e81fff` in a fresh worktree). It was `1fe90d3a…` before C1 |
+| Files | 31: the 29 before, and C1's new browser check and its harness config. Each is byte-identical to this branch at the commit that delivers C1 (every `src/` file, `vite.config.js`, `package.json`, `functions/` and `scripts/` match the branch). They are listed below |
 | Cut on | `main` `e281c2f33`, merged into this branch with `-m` (merge `35b3e599`) |
 | New server functions | none. No `functions/` file is touched. No new read: the frame reads only what App and the shell already hold |
 | `NEW_STUDENT_VIEW` | `false` (`src/platform/student/newStudentViewSwitch.js:18`), pinned by `tests/platform/newStudentViewFold.test.mjs` test 1 |
@@ -27,7 +27,7 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 - `src/app/student/next/StudentFrameParts.jsx`: the drawn parts (the places, the Up place, the breadcrumb, and the account part, which 1b does not draw; it is kept for 1c's More).
 - `src/platform/student/nextView/studentFramePlaces.js`, `studentFrameLayout.js`, `studentFrameSupport.js`, `studentFrameLevel.js`: the places and the Up place (from `resolveBack`), the layout by width in em, the accommodation rows, and App's screen state as a navigation level.
 - `src/components/student/next/studentNext.css`: the frame's stylesheet. Every rule is an `sv-` class or sits under `html[data-student-view='new']`; the grid applies only where the top bar is drawn.
-- Tests: `newStudentViewFold.test.mjs` (rewritten), `studentFrameSlot.test.mjs` (loads the chrome through Vite), `newStudentViewFrameModels.test.mjs`, `newStudentViewFrameParts.test.mjs`, `newStudentViewFrameStyles.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; and one entry in `forcedColorsStylesheet.test.mjs`'s list of icons (below, "Found by the whole run").
+- Tests: `tests/browser/newStudentViewBarText.mjs` with `tests/browser/teacherWorkflow/newStudentView.vite.config.mjs` (C1, below); `newStudentViewFold.test.mjs` (rewritten), `studentFrameSlot.test.mjs` (loads the chrome through Vite), `newStudentViewFrameModels.test.mjs`, `newStudentViewFrameParts.test.mjs`, `newStudentViewFrameStyles.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; and one entry in `forcedColorsStylesheet.test.mjs`'s list of icons (below, "Found by the whole run").
 - `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: the switch's row; `docs/plans/switch-ledger/notes/student-view-build.md` and the ledger records under `docs/plans/switch-ledger/src/…`.
 
 ## The rulings this slice was built on
@@ -68,11 +68,11 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 
 | Path | `main` `e281c2f33` | SV-1b, switch on | Change | Files |
 | --- | --- | --- | --- | --- |
-| `signIn` | 136,889 | 137,063 | +174 | 19 → 19 |
-| `studentHome` | 707,116 | 708,306 | **+1,190** | 193 → 193 |
-| `teacherHome` | 820,793 | 822,005 | **+1,212** | 232 → 232 |
+| `signIn` | 136,889 | 137,061 | +172 | 19 → 19 |
+| `studentHome` | 707,116 | 708,311 | **+1,195** | 193 → 193 |
+| `teacherHome` | 820,793 | 822,003 | **+1,210** | 232 → 232 |
 
-Measured on this branch at `f47e4a36` (the icon and `appUrl` fixes; a scratch copy with the switch flipped, then restored). **No path gains a file.** No new module is on the first load; the chrome, its parts and its stylesheet are later files. `npm run budget:exact` is within baseline with the switch off and on. **Stated cost, for the owner before the switch is ever turned on: with the switch on, sign-in's first load is 173 gzip bytes larger, because 1a's boundary fetches `clientDiagnostics.js` by `import()` so that a chrome which fails to download is still recorded on the device, and that forces the build to add the module's namespace object to its file, which sign-in already loads.** The remaining 1 byte of sign-in's +174 is the renamed later files the entry lists. The figures sent at 16:47 UTC (+191, +1,346, +1,375, with `appUrl` as one extra file) are superseded.
+Measured after C1, on the patch's own source (a scratch copy with the switch flipped, then restored). Before C1 they were +174, +1,190 and +1,212; C1 changes only the chrome and its stylesheet, both later files, so the first load moves only by the names of those files in the entry. **No path gains a file.** No new module is on the first load; the chrome, its parts and its stylesheet are later files. `npm run budget:exact` is within baseline with the switch off and on. **Stated cost, for the owner before the switch is ever turned on: with the switch on, sign-in's first load is 173 gzip bytes larger, because 1a's boundary fetches `clientDiagnostics.js` by `import()` so that a chrome which fails to download is still recorded on the device, and that forces the build to add the module's namespace object to its file, which sign-in already loads.** Sign-in's total is +172: the 173 bytes in `clientDiagnostics.js`, and −1 in the entry, `index.js`, from the renamed later files it lists. The figures sent at 16:47 UTC (+191, +1,346, +1,375, with `appUrl` as one extra file) are superseded.
 
 ## The pictures, with the switch on
 
@@ -116,7 +116,43 @@ The pictures showed one fault of mine, now fixed: the laptop rail split "Assignm
 - **+16, now gone:** the chrome's parts imported `studentPathFor` from `src/app/routes/appUrl.js`. So the build split `appUrl` out of the StudentGlobalNav chunk into a file of its own and named it in the entry's preload list, on every page. That was also studentHome's and teacherHome's one extra file. **Fixed** (`545d8dda`): the shell's fold hands the chrome the same `studentPathFor` that today's StudentGlobalNav uses, as `frame.pathFor`, and the frame's own files import nothing from `appUrl`. A new test holds it: `newStudentViewFrameModels.test.mjs` test 14, broken once, red.
 - **+173, kept, the lead's ruling:** 1a's boundary fetches `clientDiagnostics.js` by `import()` (`studentFrameSlot.js:76`, the N1 path). That module is already on sign-in's first load, so the build has to make its namespace object (nine exports) in its file. A tried alternative brings sign-in to zero: the boundary would `import()` a two-line module that calls `recordClientDiagnostic`. Then sign-in's code is main's byte for byte, and only the names of later files differ (136,888 against 136,889). But a chrome that fails to download (offline, or a tab that outlived a deploy) would then usually not be recorded on the device, because the small module would not download either. 1a's TAKE and the switch row promise that record. **The lead ruled (19:04 and 19:12 UTC): (a) is not taken.** 1a's record of a chrome that fails to download is kept, and the 173 bytes are a stated cost (below, beside the table).
 
-## What ran, and the results
+## The builder audit's change C1, and the integrator's ruling (20 December)
+
+**The fault, found by the builder audit with the switch on:** the phone's bottom bar was a fixed 64px (`--sv-bar: 64px`; `.sv-bar { height: … }`), while its icons and labels grow with the browser's text size. From 125% on 360 and 430 wide phones the places left the bar. At 200% on a 360 phone the labels overlapped and "My Path" fell off the screen. The page's bottom padding was the same fixed 64px, so the page's last lines were under the bar. The integrator ruled: fix it in 1b.
+
+**The fix** (the chrome and its stylesheet, both reached only with the switch on):
+- `studentNext.css`: the bar has a minimum height, not a height (`min-height: calc(var(--sv-bar) + env(safe-area-inset-bottom))`), and wraps (`flex-wrap: wrap`). A place in the bar is never narrower than its label (`min-width: max-content`), so the places go onto a second row rather than overlap, cut or split a word. At 100% nothing changes: the bar is 64px and the four places are in one row, as in the earlier pictures.
+- `StudentFrameChrome.js`: while it draws the bar, the chrome measures it (a `ResizeObserver`) and writes its height as `--sv-bar-height` on the page. The page's bottom padding and its scroll padding read it, so nothing of the page is under the bar at any size.
+
+**Measured in Chromium** (Playwright 1.63.0 here; CI uses 1.55.0), the real app in the in-memory harness with the switch on, at the browser text size set as the large-text checks set it (`Page.setFontSizes`). Every case passes: every place is on the screen and inside the bar, no label is cut or overlaps another, the bottom padding is at least the bar's height, and the page does not scroll sideways.
+
+| Student | Phone | 100% | 125% | 150% | 200% |
+| --- | --- | --- | --- | --- | --- |
+| no accommodation | 360 × 740 | bar 64.0 px, padding 64 | 67.0, 67 | 72.8, 73 | 167.8, 168 (two rows) |
+| no accommodation | 430 × 932 | 64.0, 64 | 67.0, 67 | 72.8, 73 | 84.4, 85 |
+| large-text accommodation | 360 × 740 | | | 144.6, 145 (two rows) | 167.8, 168 (two rows) |
+| large-text accommodation | 430 × 932 | | | 72.8, 73 | 167.8, 168 (two rows) |
+
+The same figures with CI's fonts (`FONTCONFIG_FILE=tests/browser/support/ciFonts.conf`). Pictures, at deviceScaleFactor 2: `slice-patches/pictures/SV-1b/large-text/bar-{default,large-text}-phone{360,430}-{100,125,150,200}.png`.
+
+**Held by:**
+- `tests/browser/newStudentViewBarText.mjs`: the measurement above, at 100, 125, 150 and 200 percent on both widths, and for the large-text accommodation at 150 and 200 percent. It runs on `tests/browser/teacherWorkflow/newStudentView.vite.config.mjs`, the harness with the switch defined on; the app's own switch stays false. Broken twice, red each time:
+  - the old fixed 64px bar put back: 10 of 12 cases fail (only the 100% cases pass);
+  - the chrome not writing the bar's height: every case above 100% fails on the bottom padding.
+- `tests/platform/newStudentViewFrameStyles.test.mjs` test 7, in the platform suite. No bar rule sets a height or a maximum height, the bar wraps, a place in it has `min-width: max-content`, the page's bottom padding reads `--sv-bar-height`, and the chrome writes that name from the bar's measured height. Broken once (the old stylesheet put back): red.
+- **No workflow runs the browser check yet.** Wiring it into CI is a `.github` change, which is the integrator's. The command is in its header: start the harness with the new config on port 5289, then `node tests/browser/newStudentViewBarText.mjs`.
+
+**Constraints, checked after C1:**
+- The off build of the patch's tree `b085a8f2` against `main` `e281c2f33`, by `diff -r`: every asset is identical, in the same 781 files; the manifest is the same once its `node_modules` paths (the linked `node_modules` of the cut's worktree) are written short. The branch's own off build is identical by `diff -r` outright (781 files).
+- Nothing is added to the first load with the switch off.
+- The switch-on bytes are restated above: +172, +1,195, +1,210, with no file added. `npm run budget:exact` is within baseline with the switch off and on.
+- The ledger is clean. The two re-keyed records (the chrome, the stylesheet) stay in box (b), and the lane's notes say why.
+- `npm run test:platform` on this source: 21,605 pass, 0 fail.
+- `npm run lint` is clean on the changed files. The frame's tests and the platform tests that scan browser drivers and harness configs pass: `harnessSchoolClock` made the new driver use the school clock, as every harness driver must.
+
+## What ran before C1, and the results
+
+**Not re-run after C1.** The whole run below ran before C1. C1 changes only the chrome, its stylesheet and tests, and with the switch off neither file is in the build (the off build is identical by `diff -r`, above). The switch is off in every CI job, so none of the 25 jobs draws the frame. After C1, the frame's tests, the platform tests named in C1's section, lint, the ledger, `budget:exact` and the exact builds were run again.
 
 The whole run is `slice-patches/runner/wholerun.sh` with `BASE=e281c2f33`, in a scratch worktree of `main` `e281c2f33` + SV-1a + SV-1b (`wt-SV-1b-849`). Its record is `slice-patches/runs/wt-SV-1b-849/summary.txt` (start 16:52 UTC, end 22:28 UTC). **Browser results are on Playwright 1.63.0 here; CI uses 1.55.0** (`.github/actions/setup/action.yml:76`).
 
@@ -190,6 +226,8 @@ The whole run is `slice-patches/runner/wholerun.sh` with `BASE=e281c2f33`, in a 
 **Found and kept to its rule:** `singleClassGuard.test.mjs` keeps `classPeriod` to its list of files. The chrome named it, so the shell, which is on the list, handed the period over. The list is unchanged; after ruling A the frame no longer needs the period at all.
 
 ## NOT RUN LOCALLY
+
+**Run locally, but in no CI job yet:** `tests/browser/newStudentViewBarText.mjs` (C1). Adding a step for it is a `.github` change, the integrator's.
 
 `scripts/lib/ciAreas.mjs` plans **66 jobs** (91 job runs, counting each matrix entry) for this patch on `e281c2f33`, because any `src/**` file selects every browser workflow (`node scripts/run-ci-plan-locally.mjs --base e281c2f33 --list`). 25 were run (above), `radical-step-algebra` with its 3 shards. **These 41 jobs were NOT RUN LOCALLY. They run on GitHub when the integrator opens the pull request.** None of them is counted as passed. The list is also in `runs/wt-SV-1b-849/not-run-locally.txt`.
 

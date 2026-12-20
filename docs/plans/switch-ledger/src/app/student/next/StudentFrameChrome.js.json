@@ -1,3 +1,3 @@
 [
-{"key":"9d95ded86615f85b","at":"+1,115 (added)","box":"b","what":"The chrome draws the frame from the shell's `frame` (slice 1b). A later file fetched only by the slot's folded lazy(); off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs"}
+{"key":"de2ab4cc87fc7f77","at":"+1,132 (added)","box":"b","what":"The chrome draws the frame from the shell's `frame` (slice 1b), and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"}
 ]

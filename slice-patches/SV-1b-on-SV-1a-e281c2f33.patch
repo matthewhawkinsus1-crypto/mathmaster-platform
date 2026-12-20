@@ -1,6 +1,6 @@
-From f26fb39f978f7faa0f7d548d62bfa3d4f598ced2 Mon Sep 17 00:00:00 2001
+From ebf80147bec094b7e427ea336cd1178acafb5951 Mon Sep 17 00:00:00 2001
 From: MathMaster student view lane <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 19:18:45 +0000
+Date: Sun, 20 Dec 2026 22:56:37 +0000
 Subject: [PATCH] Student view slice 1b: the frame's first part, behind
  NEW_STUDENT_VIEW (off)
 
@@ -9,13 +9,15 @@ pinned, with the one Up place, the breadcrumb and the save status; today's
 identity bar stays the one pinned bar (the integrator lead's ruling A). App
 hands the frame its routes in one folded statement after
 createStudentShellViews; the shell's fold gains one prop, `frame`. Off, the
-build is byte for byte main's (diff -r of two exact builds). Not to be turned
+build is byte for byte main's (diff -r of two exact builds). On a phone the
+bottom bar follows its content at any browser text size, and the page's
+bottom padding follows the bar (the builder audit's C1). Not to be turned
 on for any student before slice 1c.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
- .../switch-ledger/notes/student-view-build.md |  47 +++
+ .../switch-ledger/notes/student-view-build.md |  59 ++++
  docs/plans/switch-ledger/src/App.jsx.json     |   3 +
  .../student/next/StudentFrameChrome.js.json   |   2 +-
  .../student/next/StudentFrameParts.jsx.json   |   3 +
@@ -27,23 +29,25 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
  .../nextView/studentFramePlaces.js.json       |   3 +
  .../nextView/studentFrameSupport.js.json      |   3 +
  src/App.jsx                                   |   4 +
- src/app/student/next/StudentFrameChrome.js    | 108 ++++++-
+ src/app/student/next/StudentFrameChrome.js    | 125 +++++++-
  src/app/student/next/StudentFrameParts.jsx    | 200 +++++++++++++
  src/app/student/next/studentFrameSlot.js      |  10 +-
  src/app/student/studentShellViews.jsx         |  21 +-
- src/components/student/next/studentNext.css   | 157 ++++++++++
+ src/components/student/next/studentNext.css   | 160 +++++++++++
  .../student/nextView/studentFrameLayout.js    |  76 +++++
  .../student/nextView/studentFrameLevel.js     |  49 ++++
  .../student/nextView/studentFramePlaces.js    |  93 ++++++
  .../student/nextView/studentFrameSupport.js   |  54 ++++
+ tests/browser/newStudentViewBarText.mjs       | 123 ++++++++
+ .../newStudentView.vite.config.mjs            |  18 ++
  .../platform/forcedColorsStylesheet.test.mjs  |   1 +
  tests/platform/newStudentViewFold.test.mjs    |  55 +++-
  .../newStudentViewFrameModels.test.mjs        | 202 +++++++++++++
  .../newStudentViewFrameParts.test.mjs         | 147 ++++++++++
  .../newStudentViewFrameRoutes.test.mjs        | 267 ++++++++++++++++++
- .../newStudentViewFrameStyles.test.mjs        |  79 ++++++
+ .../newStudentViewFrameStyles.test.mjs        | 106 +++++++
  tests/platform/studentFrameSlot.test.mjs      |  14 +-
- 29 files changed, 1591 insertions(+), 26 deletions(-)
+ 31 files changed, 1791 insertions(+), 26 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
@@ -57,6 +61,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
  create mode 100644 src/platform/student/nextView/studentFrameLevel.js
  create mode 100644 src/platform/student/nextView/studentFramePlaces.js
  create mode 100644 src/platform/student/nextView/studentFrameSupport.js
+ create mode 100644 tests/browser/newStudentViewBarText.mjs
+ create mode 100644 tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
  create mode 100644 tests/platform/newStudentViewFrameModels.test.mjs
  create mode 100644 tests/platform/newStudentViewFrameParts.test.mjs
  create mode 100644 tests/platform/newStudentViewFrameRoutes.test.mjs
@@ -76,10 +82,10 @@ index cc4b5a5a..787eac0c 100644
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
-index 6e62b175..b5acfc0d 100644
+index 6e62b175..78b90d91 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
 +++ b/docs/plans/switch-ledger/notes/student-view-build.md
-@@ -45,3 +45,50 @@ module with side effects of its own (`clientDiagnostics.js`: App gained an
+@@ -45,3 +45,62 @@ module with side effects of its own (`clientDiagnostics.js`: App gained an
  `import "./clientDiagnostics-…js"`); and an unfolded `import()` of it (the
  JavaScript was identical, but the manifest listed it among App's dynamic
  imports).
@@ -130,6 +136,18 @@ index 6e62b175..b5acfc0d 100644
 +  `clientDiagnostics.js` by `import()`, which makes the build add that
 +  module's namespace object. The integrator lead kept that cost (19:04 UTC),
 +  because the device record of a chrome that fails to download depends on it.
++- **The phone's bottom bar at large text (SV-1b, the builder audit's C1, the
++  integrator's ruling of 20 December).** The bar was a fixed 64px while its
++  labels grew with the browser's text size, so from 125% they left the bar
++  and at 200% on a 360 phone they overlapped. The bar now has a minimum
++  height, not a fixed one; it wraps its places onto a second row, and a place
++  is never narrower than its label. The chrome measures the bar (a
++  ResizeObserver) and writes `--sv-bar-height`, which the page's bottom
++  padding and scroll padding read. Both hunks stay in box (b): they are in
++  the chrome and its stylesheet, which are not emitted while the switch is
++  off. The off build is still `main` `e281c2f33`'s by `diff -r`.
++  Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
++  browser by `tests/browser/newStudentViewBarText.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
 new file mode 100644
 index 00000000..1351e181
@@ -140,13 +158,13 @@ index 00000000..1351e181
 +{"key":"81f80fda11c07b95","at":"+3926,4","box":"b","what":"The new student view's one statement in App (slice 1b, the lead's ruling A with V2): `if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin }`, straight after createStudentShellViews. NEW_STUDENT_VIEW is false: the build drops the statement whole, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-index 9c62cab2..6b3e4f44 100644
+index 9c62cab2..920d500b 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"2e334199be16b6bf","at":"+1,21 (added)","box":"b","what":"New later file, fetched only by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on: off, it is not emitted (two exact builds, diff -r: identical). tests/platform/studentFrameSlot.test.mjs"}
-+{"key":"9d95ded86615f85b","at":"+1,115 (added)","box":"b","what":"The chrome draws the frame from the shell's `frame` (slice 1b). A later file fetched only by the slot's folded lazy(); off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs"}
++{"key":"de2ab4cc87fc7f77","at":"+1,132 (added)","box":"b","what":"The chrome draws the frame from the shell's `frame` (slice 1b), and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted. tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
 new file mode 100644
@@ -181,12 +199,12 @@ index 894a82da..2dba36b3 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 new file mode 100644
-index 00000000..cd673c38
+index 00000000..8e0a6ab9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"19393b2bd79f1998","at":"+1,157 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn. tests/platform/newStudentViewFrameStyles.test.mjs"}
++{"key":"b63f561594616c8b","at":"+1,160 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn; the phone's bottom bar follows its content at any text size (the builder audit's C1). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json
 new file mode 100644
@@ -240,10 +258,10 @@ index 310d092c..990036f0 100644
      user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
      activeClassroomSectionKey, setActiveClassroomSectionKey, setActiveView, setTeacherTab, liveTeachingSession,
 diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
-index 45adb17e..f739613f 100644
+index 45adb17e..4bc96289 100644
 --- a/src/app/student/next/StudentFrameChrome.js
 +++ b/src/app/student/next/StudentFrameChrome.js
-@@ -2,20 +2,114 @@
+@@ -2,20 +2,131 @@
   * THE NEW STUDENT VIEW'S CHROME: a later file, fetched only on a device opted
   * in while the build's switch is on (studentFrameSlot.js).
   *
@@ -290,6 +308,10 @@ index 45adb17e..f739613f 100644
 +import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
 +import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
 +import '../../../components/student/next/studentNext.css';
+ 
+-export default function StudentFrameChrome() {
++/** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
++export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
 +
 +/** What the frame draws for what the shell handed it, or null when it draws nothing. */
 +export const studentFrameView = (frame, layout) => {
@@ -318,8 +340,7 @@ index 45adb17e..f739613f 100644
 +    save: save && (!phone || save.tone !== 'saved') ? save : null,
 +  };
 +};
- 
--export default function StudentFrameChrome() {
++
 +export default function StudentFrameChrome({ frame = null }) {
 +  const layout = useStudentFrameLayout();
    useEffect(() => {
@@ -337,6 +358,20 @@ index 45adb17e..f739613f 100644
 +  }, [layout]);
 +
 +  const view = studentFrameView(frame, layout);
++  const drawsBar = Boolean(view && view.phone);
++  // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
++  // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
++  useEffect(() => {
++    const root = typeof document !== 'undefined' ? document.documentElement : null;
++    const bar = drawsBar && root ? document.querySelector('[data-student-frame-places="bar"]') : null;
++    if (!bar) return undefined;
++    const write = () => root.style.setProperty(STUDENT_BAR_HEIGHT, `${Math.ceil(bar.getBoundingClientRect().height)}px`);
++    write();
++    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(write) : null;
++    observer?.observe(bar);
++    return () => { observer?.disconnect(); root.style.removeProperty(STUDENT_BAR_HEIGHT); };
++  }, [drawsBar]);
++
 +  if (!view) return null;
 +  const { routes } = frame;
 +  const go = (level) => {
@@ -636,10 +671,10 @@ index 91ef8642..b110c4de 100644
    // A student screen with no main landmark of its own (NAV-15).
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
 new file mode 100644
-index 00000000..07f4611a
+index 00000000..123f6836
 --- /dev/null
 +++ b/src/components/student/next/studentNext.css
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,160 @@
 +/*
 + * THE NEW STUDENT VIEW'S FRAME (docs/plans/2026-12-14-student-view-design.md;
 + * the design check, sections 2 and 5; the build's slice 1b).
@@ -672,10 +707,10 @@ index 00000000..07f4611a
 +html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
 +html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 +html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
-+  grid-column: 1; padding-bottom: calc(var(--sv-bar) + env(safe-area-inset-bottom));
++  grid-column: 1; padding-bottom: var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom)));
 +}
 +html[data-student-view='new'][data-student-layout='phone'] {
-+  --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar) + 12px + env(safe-area-inset-bottom));
++  --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom))) + 12px);
 +}
 +
 +/* The one empty place above the top bar, for a pass that stays on screen on every page (the design check, section 4). */
@@ -771,11 +806,14 @@ index 00000000..07f4611a
 +/* ------------------------------------------------------------ Bottom bar (phone) */
 +.sv-bar {
 +  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box;
-+  height: calc(var(--sv-bar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-+  display: flex; justify-content: space-around; align-items: center;
++  min-height: calc(var(--sv-bar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
++  display: flex; flex-wrap: wrap; justify-content: space-around; align-items: stretch; align-content: center;
 +  background: var(--mm-surface); border-top: 1px solid var(--mm-border-soft);
 +}
-+.sv-bar .sv-place { width: auto; flex: 1 1 0; min-width: 44px; min-height: 56px; }
++/* The bar's height follows its content: at a large browser text size a place is never narrower than its label's
++   widest line, so the places wrap onto a second row rather than overlap, cut or split a word ("Assignmen|ts"). The
++   chrome measures the bar, and the page's bottom padding follows it (--sv-bar-height). */
++.sv-bar .sv-place { width: auto; flex: 1 1 0; min-width: max-content; min-height: 56px; }
 +
 +/* ------------------------------------------------------------ The frame with an accommodation (studentFrameSupport.js) */
 +/*
@@ -1092,6 +1130,159 @@ index 00000000..2302935f
 +    // Never: the frame has no idle overlay for anyone (the design check, section 5).
 +    idleOverlay: false,
 +  });
++};
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+new file mode 100644
+index 00000000..f9c27721
+--- /dev/null
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -0,0 +1,123 @@
++/*
++ * THE NEW STUDENT VIEW'S PHONE BOTTOM BAR AT LARGE BROWSER TEXT (slice 1b; the
++ * builder audit's C1, the integrator's ruling of 20 December).
++ *
++ * With the build switch on (the harness config below defines it; the app's own
++ * switch stays false), a phone student on the new view, at the browser text
++ * sizes 100, 125, 150 and 200 percent (Chromium's default font size, what the
++ * text-size setting changes: Page.setFontSizes), on 360 and 430 wide phones:
++ *   - every place is on the screen and inside the bar's box;
++ *   - no label is cut (wider than its own box or its place) and no two labels
++ *     overlap;
++ *   - the page's bottom padding is at least the bar's real height, so nothing
++ *     of the page is hidden behind the bar;
++ *   - the page does not scroll sideways.
++ * Also for a student with the large-text accommodation (the frame's own 120%
++ * labels), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort &
++ *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
++ *
++ * Fonts: CI draws system-ui in DejaVu Sans, wider than Inter. Where system-ui is Inter, run with
++ * FONTCONFIG_FILE="$PWD/tests/browser/support/ciFonts.conf" (an absolute path) to measure what CI measures.
++ */
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const ORIGIN = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || 'http://127.0.0.1:5289';
++const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++const SHOTS = arg('shots');
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++// The harness's synthetic students: 910002 has no accommodation; 910005 has all six (large text among them).
++const STUDENTS = [['default', '910002', [1, 1.25, 1.5, 2]], ['large-text', '910005', [1.5, 2]]];
++const PHONES = [[360, 740], [430, 932]];
++const failures = [];
++
++const measure = () => {
++  const bar = document.querySelector('[data-student-frame-places="bar"]');
++  const shell = document.querySelector('[data-authenticated-student-shell]');
++  if (!bar || !shell) return { missing: !bar ? 'the bottom bar' : "today's screen" };
++  const b = bar.getBoundingClientRect();
++  const inside = (r, o) => r.left >= o.left - 0.5 && r.right <= o.right + 0.5 && r.top >= o.top - 0.5 && r.bottom <= o.bottom + 0.5;
++  const screen = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
++  const places = [...bar.querySelectorAll('.sv-place')].map((place) => {
++    const r = place.getBoundingClientRect();
++    const label = place.querySelector('.sv-place__label');
++    const l = label.getBoundingClientRect();
++    return {
++      label: label.textContent,
++      inBar: inside(r, b),
++      onScreen: inside(r, screen),
++      labelInPlace: inside(l, r),
++      cut: label.scrollWidth > label.clientWidth + 0.5 || place.scrollWidth > place.clientWidth + 0.5,
++      box: [l.left, l.right, l.top, l.bottom],
++    };
++  });
++  const overlaps = [];
++  places.forEach((one, i) => places.slice(i + 1).forEach((two) => {
++    const [a, c] = [one.box, two.box];
++    if (a[0] < c[1] - 0.5 && c[0] < a[1] - 0.5 && a[2] < c[3] - 0.5 && c[2] < a[3] - 0.5) overlaps.push(`${one.label} / ${two.label}`);
++  }));
++  return {
++    root: getComputedStyle(document.documentElement).fontSize,
++    barHeight: b.height,
++    padding: parseFloat(getComputedStyle(shell).paddingBottom),
++    places,
++    overlaps,
++    sideways: document.documentElement.scrollWidth > window.innerWidth,
++  };
++};
++
++for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of PHONES) for (const scale of scales) {
++  const name = `${who} ${width}x${height} at ${scale * 100}%`;
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: true, hasTouch: true, colorScheme: 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  await context.route('**/*', (route) => {
++    const url = route.request().url();
++    if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
++    return route.abort();
++  });
++  const page = await context.newPage();
++  if (scale !== 1) {
++    const cdp = await context.newCDPSession(page);
++    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: Math.round(13 * scale) } });
++  }
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${studentId}&studentView=new`, { waitUntil: 'load' });
++  await page.waitForSelector('[data-student-frame-places="bar"] .sv-place', { timeout: 90000 });
++  await page.evaluate(() => document.fonts.ready);
++  await page.waitForTimeout(500);
++  const m = await page.evaluate(measure);
++  const problems = [];
++  if (m.missing) problems.push(`no ${m.missing}`);
++  else {
++    if (m.root !== `${16 * scale}px`) problems.push(`the root font size is ${m.root}, not ${16 * scale}px: the text size did not apply`);
++    if (m.places.length < 4) problems.push(`${m.places.length} places in the bar`);
++    for (const p of m.places) {
++      if (!p.onScreen) problems.push(`"${p.label}" is off the screen`);
++      if (!p.inBar) problems.push(`"${p.label}" is outside the bar`);
++      if (!p.labelInPlace) problems.push(`"${p.label}"'s label is outside its place`);
++      if (p.cut) problems.push(`"${p.label}" is cut`);
++    }
++    if (m.overlaps.length) problems.push(`labels overlap: ${m.overlaps.join(', ')}`);
++    if (m.padding < m.barHeight - 0.5) problems.push(`the page's bottom padding ${m.padding}px is less than the bar's ${m.barHeight}px`);
++    if (m.sideways) problems.push('the page scrolls sideways');
++  }
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `bar-${who}-phone${width}-${scale * 100}.png`) });
++  console.log(`${problems.length ? '✗' : '✓'} ${name}: bar ${m.barHeight?.toFixed(1)}px, bottom padding ${m.padding?.toFixed(1)}px${problems.length ? ` — ${problems.join('; ')}` : ''}`);
++  if (problems.length) failures.push(`${name}: ${problems.join('; ')}`);
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n${failures.map((f) => `  ${f}`).join('\n')}`);
++  process.exit(1);
++}
++console.log('\nThe bottom bar holds at every text size measured.');
+diff --git a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+new file mode 100644
+index 00000000..f892b506
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+@@ -0,0 +1,18 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs, the real app with in-memory
++ * fakes) with the new student view's build switch defined ON, for the browser
++ * checks of the frame (tests/browser/newStudentViewBarText.mjs). Test only:
++ * the app's own vite.config.js defines the switch from
++ * src/platform/student/newStudentViewSwitch.js, which stays false
++ * (tests/platform/newStudentViewFold.test.mjs, test 1).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__NEW_STUDENT_VIEW__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-new-student-view`,
 +};
 diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
 index 82a84016..4ac9bbb6 100644
@@ -1833,10 +2024,10 @@ index 00000000..42329640
 +});
 diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
 new file mode 100644
-index 00000000..b958d190
+index 00000000..a719cea6
 --- /dev/null
 +++ b/tests/platform/newStudentViewFrameStyles.test.mjs
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,106 @@
 +// THE NEW STUDENT VIEW'S STYLESHEET (the student view build, slice 1b:
 +// src/components/student/next/studentNext.css). Nothing here lays a page out,
 +// so the sheet is held by its rules (helpers/cssRules.mjs):
@@ -1916,6 +2107,33 @@ index 00000000..b958d190
 +    for (const name of ['color', 'stroke', 'fill', 'forced-color-adjust']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')} ${rule.atRules.join(' ')}: ${name}`);
 +  }
 +});
++
++test('the phone\'s bottom bar follows its content, and the page\'s bottom padding follows the bar (the builder audit\'s C1)', () => {
++  // At 125% browser text and above a 64px bar held labels that grew past it: at 200% on a 360 phone they overlapped and
++  // "My Path" fell off the screen. The measurement in a browser is tests/browser/newStudentViewBarText.mjs.
++  const of = (pattern) => rules.filter((rule) => rule.selectors.some((selector) => pattern.test(selector)));
++  const barRules = of(/^\.sv-bar(\.[a-z-]+)?$/);
++  assert.ok(barRules.length > 0);
++  for (const rule of barRules) {
++    assert.equal(rule.declarations.height, undefined, `${rule.selectors.join(', ')}: a fixed height`);
++    assert.equal(rule.declarations['max-height'], undefined, `${rule.selectors.join(', ')}: a maximum height`);
++  }
++  const bar = of(/^\.sv-bar$/).find((rule) => rule.declarations.display);
++  assert.match(bar.declarations['flex-wrap']?.value || '', /^wrap$/, 'the bar wraps its places onto a second row');
++  const barPlace = of(/^\.sv-bar \.sv-place$/);
++  assert.ok(barPlace.length > 0);
++  for (const rule of barPlace) {
++    assert.equal(rule.declarations['min-width']?.value, 'max-content', 'a place in the bar is never narrower than its label');
++    for (const name of ['height', 'max-height', 'max-width', 'overflow']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')}: ${name}`);
++  }
++  const padded = of(/data-student-layout='phone'\] \[data-student-frame-slot\]:has\(> \.sv-top\) > \[data-authenticated-student-shell\]$/);
++  assert.ok(padded.some((rule) => (rule.declarations['padding-bottom']?.value || '').startsWith('var(--sv-bar-height,')), 'the page\'s bottom padding is the bar\'s measured height');
++  // The chrome is what measures the bar and writes that height, under the same name.
++  const chrome = readFileSync(new URL('../../src/app/student/next/StudentFrameChrome.js', import.meta.url), 'utf8');
++  assert.match(chrome, /^export const STUDENT_BAR_HEIGHT = '--sv-bar-height';$/m);
++  assert.match(chrome, /new ResizeObserver\(write\)/);
++  assert.match(chrome, /root\.style\.setProperty\(STUDENT_BAR_HEIGHT, `\$\{Math\.ceil\(bar\.getBoundingClientRect\(\)\.height\)\}px`\)/);
++});
 diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
 index 0847db34..30c61291 100644
 --- a/tests/platform/studentFrameSlot.test.mjs
@@ -1948,6 +2166,8 @@ index 0847db34..30c61291 100644
    const { act, createElement, lazy, useEffect, useState } = React;
    const settle = async () => {
      for (let round = 0; round < 6; round += 1) await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); });
+
+base-commit: 07e81ffff1eaee3480b95b12f12e66d173b8749f
 -- 
 2.43.0
 

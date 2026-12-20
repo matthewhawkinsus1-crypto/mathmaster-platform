@@ -92,3 +92,15 @@ imports).
   `clientDiagnostics.js` by `import()`, which makes the build add that
   module's namespace object. The integrator lead kept that cost (19:04 UTC),
   because the device record of a chrome that fails to download depends on it.
+- **The phone's bottom bar at large text (SV-1b, the builder audit's C1, the
+  integrator's ruling of 20 December).** The bar was a fixed 64px while its
+  labels grew with the browser's text size, so from 125% they left the bar
+  and at 200% on a 360 phone they overlapped. The bar now has a minimum
+  height, not a fixed one; it wraps its places onto a second row, and a place
+  is never narrower than its label. The chrome measures the bar (a
+  ResizeObserver) and writes `--sv-bar-height`, which the page's bottom
+  padding and scroll padding read. Both hunks stay in box (b): they are in
+  the chrome and its stylesheet, which are not emitted while the switch is
+  off. The off build is still `main` `e281c2f33`'s by `diff -r`.
+  Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
+  browser by `tests/browser/newStudentViewBarText.mjs`.

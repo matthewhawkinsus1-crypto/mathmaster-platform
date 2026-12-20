@@ -30,10 +30,10 @@ html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
 html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
 html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
-  grid-column: 1; padding-bottom: calc(var(--sv-bar) + env(safe-area-inset-bottom));
+  grid-column: 1; padding-bottom: var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom)));
 }
 html[data-student-view='new'][data-student-layout='phone'] {
-  --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar) + 12px + env(safe-area-inset-bottom));
+  --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom))) + 12px);
 }
 
 /* The one empty place above the top bar, for a pass that stays on screen on every page (the design check, section 4). */
@@ -129,11 +129,14 @@ html[data-student-layout='phone'] .sv-crumbs { display: none; }
 /* ------------------------------------------------------------ Bottom bar (phone) */
 .sv-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box;
-  height: calc(var(--sv-bar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-  display: flex; justify-content: space-around; align-items: center;
+  min-height: calc(var(--sv-bar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  display: flex; flex-wrap: wrap; justify-content: space-around; align-items: stretch; align-content: center;
   background: var(--mm-surface); border-top: 1px solid var(--mm-border-soft);
 }
-.sv-bar .sv-place { width: auto; flex: 1 1 0; min-width: 44px; min-height: 56px; }
+/* The bar's height follows its content: at a large browser text size a place is never narrower than its label's
+   widest line, so the places wrap onto a second row rather than overlap, cut or split a word ("Assignmen|ts"). The
+   chrome measures the bar, and the page's bottom padding follows it (--sv-bar-height). */
+.sv-bar .sv-place { width: auto; flex: 1 1 0; min-width: max-content; min-height: 56px; }
 
 /* ------------------------------------------------------------ The frame with an accommodation (studentFrameSupport.js) */
 /*

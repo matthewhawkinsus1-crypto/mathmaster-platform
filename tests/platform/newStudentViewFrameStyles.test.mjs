@@ -77,3 +77,30 @@ test('an icon has no colour of its own: it takes its words\' colour, so under fo
     for (const name of ['color', 'stroke', 'fill', 'forced-color-adjust']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')} ${rule.atRules.join(' ')}: ${name}`);
   }
 });
+
+test('the phone\'s bottom bar follows its content, and the page\'s bottom padding follows the bar (the builder audit\'s C1)', () => {
+  // At 125% browser text and above a 64px bar held labels that grew past it: at 200% on a 360 phone they overlapped and
+  // "My Path" fell off the screen. The measurement in a browser is tests/browser/newStudentViewBarText.mjs.
+  const of = (pattern) => rules.filter((rule) => rule.selectors.some((selector) => pattern.test(selector)));
+  const barRules = of(/^\.sv-bar(\.[a-z-]+)?$/);
+  assert.ok(barRules.length > 0);
+  for (const rule of barRules) {
+    assert.equal(rule.declarations.height, undefined, `${rule.selectors.join(', ')}: a fixed height`);
+    assert.equal(rule.declarations['max-height'], undefined, `${rule.selectors.join(', ')}: a maximum height`);
+  }
+  const bar = of(/^\.sv-bar$/).find((rule) => rule.declarations.display);
+  assert.match(bar.declarations['flex-wrap']?.value || '', /^wrap$/, 'the bar wraps its places onto a second row');
+  const barPlace = of(/^\.sv-bar \.sv-place$/);
+  assert.ok(barPlace.length > 0);
+  for (const rule of barPlace) {
+    assert.equal(rule.declarations['min-width']?.value, 'max-content', 'a place in the bar is never narrower than its label');
+    for (const name of ['height', 'max-height', 'max-width', 'overflow']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')}: ${name}`);
+  }
+  const padded = of(/data-student-layout='phone'\] \[data-student-frame-slot\]:has\(> \.sv-top\) > \[data-authenticated-student-shell\]$/);
+  assert.ok(padded.some((rule) => (rule.declarations['padding-bottom']?.value || '').startsWith('var(--sv-bar-height,')), 'the page\'s bottom padding is the bar\'s measured height');
+  // The chrome is what measures the bar and writes that height, under the same name.
+  const chrome = readFileSync(new URL('../../src/app/student/next/StudentFrameChrome.js', import.meta.url), 'utf8');
+  assert.match(chrome, /^export const STUDENT_BAR_HEIGHT = '--sv-bar-height';$/m);
+  assert.match(chrome, /new ResizeObserver\(write\)/);
+  assert.match(chrome, /root\.style\.setProperty\(STUDENT_BAR_HEIGHT, `\$\{Math\.ceil\(bar\.getBoundingClientRect\(\)\.height\)\}px`\)/);
+});

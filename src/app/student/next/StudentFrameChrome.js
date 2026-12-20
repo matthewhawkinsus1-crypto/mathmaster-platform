@@ -41,6 +41,9 @@ import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentU
 import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
 import '../../../components/student/next/studentNext.css';
 
+/** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
+export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
+
 /** What the frame draws for what the shell handed it, or null when it draws nothing. */
 export const studentFrameView = (frame, layout) => {
   if (!frame || frame.secureExam === true || !frame.routes) return null;
@@ -85,6 +88,20 @@ export default function StudentFrameChrome({ frame = null }) {
   }, [layout]);
 
   const view = studentFrameView(frame, layout);
+  const drawsBar = Boolean(view && view.phone);
+  // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
+  // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
+  useEffect(() => {
+    const root = typeof document !== 'undefined' ? document.documentElement : null;
+    const bar = drawsBar && root ? document.querySelector('[data-student-frame-places="bar"]') : null;
+    if (!bar) return undefined;
+    const write = () => root.style.setProperty(STUDENT_BAR_HEIGHT, `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    write();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(write) : null;
+    observer?.observe(bar);
+    return () => { observer?.disconnect(); root.style.removeProperty(STUDENT_BAR_HEIGHT); };
+  }, [drawsBar]);
+
   if (!view) return null;
   const { routes } = frame;
   const go = (level) => {
