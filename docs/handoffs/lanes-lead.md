@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 03:58 UTC on 2026-12-21: READY: SOLVER-SUPPORT-3B-CALLER
+
+**Nothing is needed from you.** One more ready row. It changes `functions/gradingFunctions.js`, so by the owner's Q65 answer it goes to the owner with 3a before any opening.
+
+| | |
+|---|---|
+| Branch, patch | `claude/lane-solver-anywhere-design` at `42b298df`, `slice-patches/SOLVER-SUPPORT-3B-CALLER.patch` |
+| sha256 | `5c7a702cfa821691dab15e618711fa0c3890231f1615f3718e7696ae33bb0b6e` |
+| Base | SOLVER-SUPPORT-3A-RECORD's head (tree `bbfb6547e786`), which is `e281c2f33` + GOALS-0 + slice 0 + 3a; `git am`, 6 commits |
+| Tree | `6ca0ef06f2586688ca92afd4a221ddedeceb7d9c` (the lane's, the audit's and mine agree) |
+| Audit | TAKE, nothing owed, 03:03 UTC; two notes, in the 03:30 section below |
+| Server functions | `functions/gradingFunctions.js` only, +22/−5: the ingest callable and the scheduled sweep read the district switch before honouring the solver-support flag; no new callable, no rules, no index |
+| What I ran on the tree | switch ledger with `--base` slice 0: 0; lint 0; `build` 0; first-load budget within baseline; `build:firebase` 0; platform suite 21,592 tests, 21,590 passed, 2 skipped, 0 failed; rules 414/414; boundaries 80/80; isolation 5/5; challenge-finish 669/670, then **670/670 on its one re-run** |
+| First load | within baseline by the budget script; the cut has no client file |
+
+**The one re-run and why.** `studentAnswerHistoryReduction.test.mjs:60`: the reduction job reported `reduced: 2` where the test expects 1, because another test file's record sat in the same emulator when the fake-clock job ran. It is the interference between the reduction and capture tests that #853 closes (housekeeping's proof, 02:34 below); this base does not have #853, and the cut touches no answer-history code. Passed on the re-run.
+
 ## 03:30 UTC on 2026-12-21: hourly check; slice 3b audited TAKE; slice 4 started
 
 Integrator's page read at `8c09e9883` (its 02:36 section). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
