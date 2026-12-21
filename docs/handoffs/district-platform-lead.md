@@ -205,6 +205,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 18:12 UTC on 2026-12-21: the break calendar delivered; Q102, Q103, Q104 answered; my 11 to 12 January estimate withdrawn
+
+- **The break calendar** is `docs/plans/2026-12-21-break-calendar.md` on `claude/lane-break-calendar` at `61196b0` (its commit's session link carries a stray letter; not amended). Earliest / comfortable: training accounts Thursday 24 December / Monday 28 December; R7 on Thursday 14 January / Thursday 21 January; the demo district Friday 15 January / Saturday 23 January. **My "11 to 12 January" was wrong:** it left out the demo page's two school-day waits before R7. Not yet copied to the spine; I read sections 1 and 6 only.
+- **The owner's words:** "I accept your recommendations on Q102, Q103 and Q104". Whole-day freeze 5 to 8 January; the company account is not required for the demo district on two conditions, and is required before a real second district; the school-day waits before R7 stay. On the decisions page.
+- **Checked for Q103:** the two items I ruled into the January order (the company-owned master account; no platform support for a second district's data until `enterDistrict` is built) are on the page as the district draft #873 carries it (lines 54 to 55 of `docs/plans/2026-12-14-january-switch-order.md` on `claude/pr-district-claims`), not yet on the spine's copy, which is why the calendar lane did not find the second. Neither blocks loading the demo district: its people are written by the people writer, as a connector would. The consequence to tell the owner: until `enterDistrict` exists nobody at the platform, the root administrator included, can look inside the demo district through the browser.
+- **The calendar's questions for the lead (A to F), not yet ruled:** pasted-list switch in an existing release; two releases in one day; R5 before the flag; R4 and R6 on one evening; re-rostering right after the purge; what the night after R2 gates. And its owner question 4: R6's first scoped weekly publish on Monday 11 January.
+- **Demo video lane:** first takes of all four shots recorded (headed Chromium at 2x on a virtual display, 1920x1080 H.264, drawn pointer, the flagged move held about 2.2 s); nothing pushed yet.
+
 ### State, 17:50 UTC on 2026-12-21: three lanes opened on the owner's yes; #862's merge of `main` delivered
 
 - **The owner's words:** "Yes open the calendar, rules promotion and timeout lanes". On the decisions page.
