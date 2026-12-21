@@ -26,8 +26,6 @@ Last refreshed: 19:02 UTC on 2026-12-20, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q98 | **ACTION, a merge: #866**, the calculator technique trainings, slice 1, switched off; with the switch off the built site is identical to `main`'s. Opened 2026-12-21 on your yes to Q86. It adds one function (`listClassTechniqueStages`), which a release would create. Since #864 merged it conflicts with `main` in one switch-ledger record; the lane is bringing it up to `main`, and one browser check failed once on a timing fault in the test itself (one re-run sent). | Yes, once it is brought up to `main` and its checks are green. It is not a yes to the switch. |
-| Q85 | **ACTION, one merge: #862**, "Create from my lesson" slice 1, switched off. On 2026-12-21 it was brought up to `main` by one merge commit (seven files conflicted; each keeps both sides; no behaviour changed; the integrator's run: ledger 0, lint 0, rules 0, platform 21,775 passed, 0 failed, lesson-import emulator 6 of 6, storage-rules 8 of 8). Its GitHub checks are running for the first time. #863 is replaced by Q96. | Yes, when its checks are green. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
