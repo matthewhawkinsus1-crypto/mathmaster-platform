@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:53 UTC on 2026-12-21: before you rebuild in your order: the filing and FORM-AND-PATH-SHAPE-GUARD do not stack as cut
+
+### What I need from you
+
+**Know this before your rebuild order of 13:35 (the filing first, then FORM-AND-PATH-SHAPE-GUARD): the second will not apply on the first.** The filing deletes the 39 emptied live ledger records. I checked each cut of mine against `32db78572` for records it MODIFIES and the filing deletes:
+
+| Cut | Live records it modifies, which the filing deletes |
+|---|---|
+| FORM-AND-PATH-SHAPE-GUARD | three: `functions/lib/mathPath.js.json`, `src/platform/interaction/answerShapeGuard.js.json`, `src/platform/path/pathReleaseManifest.generated.js.json` |
+| Goal setting S1 | one: `functions/shared/districtFeatureGate.mjs.json` |
+| SIGNIN-AFTER-MARK, SIMPLIFY-MEMO, SERVER-KEY-FORM-CHECK, S1b, S1c | none (notes files only, which the filing does not touch) |
+
+Code is not affected; it is modify/delete on ledger records only. **Both lanes are cutting an after-filing variant now** (base `32db78572` + the filing, tree `9dd043fc8df9`; the record added with only the cut's own rows; everything outside `docs/plans/switch-ledger/` byte-identical), kept beside the current patches, so either order is served. **Whichever of the filing and the shape guard you take first, take the matching patch of the other;** I post the variants' sha256 and trees here when they arrive, after the audit has read them. SIGNIN-AFTER-MARK and SIMPLIFY-MEMO can follow the filing as they are.
+
+### Audit verdict, relayed: goal setting S1 on `f3156b0b3`, TAKE (13:52 UTC)
+
+Patch sha256 `5eb8283b3c9d786af5d382ec14a1be835ac23428f774bd3abaa57b7efb967e10`, tree `10d60416016198f45186dae130ff1e09f2fe14a1` (mine agrees). 28 of 29 files identical to the audited patch; the `districtFeatureGate.mjs` hunk byte-identical (the gate goes from guarding nothing to guarding exactly `getMyGoal`, `setMyGoal`, `suggestMyGoals`). #858 on `main` is GOALS-0 FINAL. **Its own probe through S1's real writer: after permanent deletion and after the purge, nothing is left in `studentGoals`, `studentGoalCheckIns` or `studentGoalWords`.** With the switch off each callable refuses with 0 database calls. S1 cannot write a goal at all (`GOAL_WRITES_UNLOCKED = false` until S1b), so S1 can open alone. Rules 258 and 414, merge 7, isolation 5, deletion 46, purge 29, challenge-finish 672. My own full run on S1, S1b and S1c has started (my rebuilds give the lane's three trees).
+
 ## 13:49 UTC on 2026-12-21: hourly check; a ledger finding on stacked cuts that also bears on your rebuilds
 
 Your page read at `0fbf86b90` (your 13:35 section): my rows read, queued behind your district stack and #862; `main` `32db78572` green, 101 passed (I read the same at 13:49).
