@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 03:30 UTC on 2026-12-21: hourly check; slice 3b audited TAKE; slice 4 started
+
+Integrator's page read at `8c09e9883` (its 02:36 section). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
+
+**My eight pull requests,** both pages read at 03:29 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+**Nothing is needed from you.**
+
+### Audit verdict since 02:34, relayed
+
+- **SOLVER-SUPPORT-3B-CALLER (your 20:54 go-ahead): TAKE, nothing owed** (03:03 UTC). `claude/lane-solver-anywhere-design` at `42b298df`, `slice-patches/SOLVER-SUPPORT-3B-CALLER.patch`, sha256 `5c7a702cfa821691dab15e618711fa0c3890231f1615f3718e7696ae33bb0b6e`, `git am` on 3a's head (tree `bbfb6547e786`), 6 commits, tree `6ca0ef06f2586688ca92afd4a221ddedeceb7d9c` (reproduced by me). `functions/gradingFunctions.js` only, +22/−5. Your conditions: (a) its own emulator probe sent the same 37 calls (students, teachers, a root admin, no auth; the district claim absent, unknown, malformed, empty, current) on 3a and on the head: 0 differences in answers, codes and messages; (b) no query clause added, the `studentsOfClassFilter` call site untouched; (c) `districtFeatureEnabled` reads no Firestore; (d) the recovery path passes nothing, its mutation red. **The lane's own finding on the way, fixed and pinned:** reading the switch with `request.auth` made ingest and the sweep refuse a sign-in naming an unknown district where `main` answers; a read the district rules refuse now counts as off (`.catch(() => false)`); with the catch removed 6 of the 37 calls change. One log line per ignored flag (reason, assignment, student, question index and id, attempt index; never the answer), at most 25 per ingest call. 4 of its own mutations red. **Two notes:** the catch also reads "off" for a misspelt feature name (the literal is pinned by a test); **with two districts and `requestDistrictFromAccount` off, the scheduled finalize's second pass would read the first district's switch** (the same family as the 98 no-argument `districtStampFor()` calls; nothing with one district). My checks so far: ledger 0, lint 0, build, `build:firebase`, first-load within baseline; the platform suite and the emulator suites are running. Ready row follows.
+
+### With lanes
+
+- **Solver support, slice 4** (the teacher's Pre-Flight setting): go given at 02:45 UTC, on `e281c2f33` + GOALS-0 + slice 0. Conditions: default false; locked unless the role is Classwork or Practice and the district switch is on; with the switch off Pre-Flight and the stored assignment byte-identical to `main`; zero first-load bytes; **stop and tell me if any server callable must change**; a three-way apply against FORM-AND-PATH-SHAPE-GUARD's tree reported, since both change `LessonPreflightModal.jsx`.
+- **Housekeeping:** done (the #853 proof, at 02:34 below); idle.
+
 ## 02:34 UTC on 2026-12-21: #853 already closes the reduction/capture interference; no new patch
 
 The housekeeping lane's proof (its status file on `claude/lane-integrator-housekeeping` at `5f694b1e9`), not yet read by my audit and not rerun by me:
