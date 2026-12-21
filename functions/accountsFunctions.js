@@ -52,6 +52,7 @@ const {
   callerEmail,
   classModel,
   classPoints,
+  districtFeatureEnabled,
   joinCodeMatchesRoster,
   liveChallengeClassPoints,
   liveChallengeEngine,
@@ -3755,7 +3756,11 @@ async function buildAccountMergePlan({ db, transaction = null, keepId, retireId,
   return { plan, keepRef, retireRef, keepData, retireData };
 }
 
-const accountMergeDigest = (plan) => crypto.createHash("sha256").update(plan.decisionKey).digest("hex").slice(0, 32);
+// The reviewed plan. When the retired account has goal words to delete (the owner's condition on Q76), their number is
+// part of it, so words that appear after the dry run, never shown, refuse the merge; with none, the digest is as before.
+const accountMergeDigest = (plan, goalWords = 0) => crypto.createHash("sha256")
+  .update(goalWords > 0 ? `${plan.decisionKey}|goalWords:${goalWords}` : plan.decisionKey).digest("hex").slice(0, 32);
+const GOAL_WORDS_TOO_MANY = "The retired account has words the student typed on 50 or more goals, more than one combine can delete. Nothing can be combined.";
 
 /* The name the kept account is given because it has none, as the dry run, the merge record and the result show it. */
 const nameCarriedSummary = (plan) => (plan.carriedName ? {
@@ -3899,11 +3904,15 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
 
   if (dryRun) {
     const { plan, keepData, retireData } = await buildAccountMergePlan({ db, keepId, retireId, districtId });
+    // The retired account's goal words, which the merge deletes (the owner's condition on Q76): read whatever the
+    // switch; in the answer only when there are some, so with none the answer is as before.
+    const goalWords = await require("./lib/studentGoalStore").goalWordsAtMerge(db, retireId);
+    const goalWordsShown = goalWords.tooMany ? 0 : goalWords.count;
     return {
       dryRun: true,
-      planDigest: accountMergeDigest(plan),
-      ok: plan.ok,
-      blocking: plan.blocking,
+      planDigest: accountMergeDigest(plan, goalWordsShown),
+      ok: plan.ok && !goalWords.tooMany,
+      blocking: goalWords.tooMany ? [...plan.blocking, GOAL_WORDS_TOO_MANY] : plan.blocking,
       warnings: plan.warnings,
       keep: accountSummary(keepId, keepData, identity),
       retire: accountSummary(retireId, retireData, identity),
@@ -3920,10 +3929,11 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
           `Marked as combined into ${keepId}. It no longer holds its district number, or its account ID as one.`,
           "Kept, never deleted. Its records are not rewritten; its old teacher stops seeing them, as when a student leaves a class.",
         ],
-        stays: await retiredAccountFacts(db, retireId),
+        stays: { ...(await retiredAccountFacts(db, retireId)), ...(goalWordsShown > 0 ? { goalWords: goalWordsShown } : {}) },
       },
       subcollectionsThatStay: merge.ACCOUNT_SUBCOLLECTIONS_THAT_STAY,
-      collectionsThatStay: merge.COLLECTIONS_THAT_STAY,
+      // Goals (S1b): their entry is shown only when goals are on for the caller's district; off, today's list.
+      collectionsThatStay: merge.collectionsThatStayFor({ goalsOn: await districtFeatureEnabled("studentGoals", request.auth) }),
     };
   }
 
@@ -3935,7 +3945,11 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
     committed = await db.runTransaction(async (transaction) => {
       const { plan, keepRef, retireRef, keepData, retireData } = await buildAccountMergePlan({ db, transaction, keepId, retireId, districtId });
       if (!plan.ok) throw new HttpsError("failed-precondition", `${plan.blocking.join(" ")} Nothing was changed.`);
-      const planDigest = accountMergeDigest(plan);
+      // The retired account's goals (S1b): read now, before the first write; written below, in this transaction.
+      const goalsAtMerge = await require("./lib/studentGoalStore").goalsAtMerge(db, transaction, { retireId, now: Date.now() })
+        .catch((error) => { throw error?.code === "failed-precondition" ? new HttpsError("failed-precondition", `${error.message} Nothing was changed.`) : error; });
+      // The words this merge deletes are part of the reviewed plan (the owner's condition on Q76).
+      const planDigest = accountMergeDigest(plan, goalsAtMerge.goalWordsDeleted);
       if (planDigest !== expectedDigest) {
         throw new HttpsError(
           "failed-precondition",
@@ -3951,7 +3965,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
 
       // One commit: refused, not split, when Firestore could not take it.
       const docSets = plan.writes.keepDocs.filter((write) => !write.delete);
-      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 3;
+      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 3 + goalsAtMerge.writeCount;
       const writeBytes = firestoreDocumentBytes(keepRef.path, plan.keepAfter)
         + parts.reduce((total, part) => total + Buffer.byteLength(part, "utf8") + 200, 0)
         + docSets.reduce((total, write) => total + firestoreDocumentBytes(`${keepRef.path}/${write.collection}/${write.id}`, write.data), 0);
@@ -3992,7 +4006,10 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
         createdBy: actor.email,
         createdByUid: actor.uid,
         afterCommit: null,
+        // Only when the retired account had goals, so a merge without any records what it did before.
+        ...(goalsAtMerge.writeCount ? { goalsAtMerge: { goalsSwitched: goalsAtMerge.goalsSwitched, goalWordsDeleted: goalsAtMerge.goalWordsDeleted } } : {}),
       }));
+      goalsAtMerge.apply();
       parts.forEach((text, index) => {
         transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), stamp(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text }));
       });

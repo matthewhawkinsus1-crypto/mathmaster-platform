@@ -156,6 +156,11 @@ const PREPRODUCTION_RESET_COLLECTIONS = Object.freeze([
   // in-class "Seen" / "On my way" acknowledgements.
   "askTeacherQuestions",
   "helpAcknowledgements",
+  // Student goals (the goal-setting build, S1b): goals, weekly look-backs and the words typed on a goal. Root-only
+  // test data like the rest: listed unconditionally, so the preview shows three more lines (zero while no goal exists).
+  "studentGoals",
+  "studentGoalCheckIns",
+  "studentGoalWords",
 ]);
 
 const PREPRODUCTION_PRESERVED_COLLECTIONS = Object.freeze([
