@@ -52,9 +52,30 @@ const splitCommaLine = (line) => {
 export const splitPastedLine = (line) => (String(line).includes('\t') ? String(line).split('\t') : splitCommaLine(String(line)))
   .map((cell) => cell.trim());
 
+// What a cell of a header row can name. Case, spaces and punctuation do not
+// count, nor do the words "student", "legal" and "preferred".
+const HEADINGS = [
+  ['id', /^(district|sis|local)*(id|idnumber|number|no|num|#)$/],
+  ['first', /^(first|firstname|fname|given|givenname|forename)$/],
+  ['last', /^(last|lastname|lname|surname|family|familyname)$/],
+  ['name', /^name$/],
+];
+const headingOf = (cell) => {
+  const word = String(cell).toLowerCase().replace(/[^a-z#]/g, '').replace(/students?|legal|preferred/g, '');
+  return HEADINGS.find(([, pattern]) => pattern.test(word))?.[0] || null;
+};
+// A row of column headings, not a student: it names the ID column first, or at
+// least two columns. A row with a number for an ID is always a student.
+const readsAsHeadings = (cells) => !/^\d+$/.test(cells[0] || '')
+  && (headingOf(cells[0] || '') === 'id' || cells.filter((cell) => headingOf(cell)).length >= 2);
+const COLUMN_ORDER = 'id,first,last';
+
 /**
- * The paste as rows. Blank lines are skipped; a first line whose ID cell has
- * no digit is a header and is ignored (`header` holds it). Over
+ * The paste as rows. Blank lines are skipped. A first line that reads as
+ * column headings is a header (`header` holds it): it must name the ID, first
+ * name and last name in that order, or the whole paste is refused. Any other
+ * first line is a row, so one with a blank or wrong ID is shown and counted,
+ * never dropped. Over
  * PASTED_ROSTER_MAX_ROWS rows is refused as a whole (`error`), before any
  * preview. Each row keeps its line number in the paste, so the person can
  * find it.
@@ -66,12 +87,15 @@ export const parsePastedRoster = (text) => {
   lines.forEach((line, index) => {
     if (!line.trim()) return;
     const cells = splitPastedLine(line);
-    if (!rows.length && header === null && !/\d/.test(cells[0] || '')) {
+    if (!rows.length && header === null && readsAsHeadings(cells)) {
       header = { line: index + 1, cells };
       return;
     }
     rows.push({ key: `line-${index + 1}`, line: index + 1, cells });
   });
+  if (header && header.cells.map(headingOf).join() !== COLUMN_ORDER) {
+    return { rows: [], header, error: `The header row reads "${header.cells.join(' · ')}". The columns must be ${PASTED_ROSTER_COLUMNS.join(', ')}, in that order. Put the columns in that order and paste again, or delete the header row if the rows are already in it.` };
+  }
   if (!rows.length) return { rows: [], header, error: 'Paste at least one row: District/SIS student ID, first name, last name.' };
   if (rows.length > PASTED_ROSTER_MAX_ROWS) {
     return { rows: [], header, error: `Paste at most ${PASTED_ROSTER_MAX_ROWS} rows at a time (this paste has ${rows.length}). Each row is checked against the whole roster on the server, so a long list is sent in parts.` };

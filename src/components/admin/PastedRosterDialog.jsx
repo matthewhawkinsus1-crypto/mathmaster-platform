@@ -181,7 +181,7 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
           <div>
             <p style={{ margin: 0, lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
               Copy three columns from a spreadsheet — <strong>{PASTED_ROSTER_COLUMNS.join(', ')}</strong>, in that order — and paste them below.
-              Tab- or comma-separated. A first row with no digit in its ID column is taken as a header and ignored. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
+              Tab- or comma-separated. A header row is optional; if there is one, it must name the columns in that order. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
             </p>
             <label style={field}>Class for every student in the list
               <select value={classId} onChange={(event) => setClassId(event.target.value)} style={input} data-field="class">
@@ -202,7 +202,7 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
         {phase !== 'paste' && (
           <div>
             {parsed.error && <p role="alert" style={notice('error')}>{parsed.error}</p>}
-            {parsed.header && <p style={{ margin: '0 0 8px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Header row ignored (line {parsed.header.line}): {parsed.header.cells.join(' · ')}</p>}
+            {parsed.header && <p style={{ margin: '0 0 8px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Header row (line {parsed.header.line}), not sent: {parsed.header.cells.join(' · ')}</p>}
             {!parsed.error && (
               <p role="status" data-pasted-roster-counts style={{ margin: '0 0 8px', fontWeight: 700 }}>
                 {running && `Sending ${position} of ${counts.ready}${phase === 'stopping' ? ' — stopping after this row' : ''}. `}

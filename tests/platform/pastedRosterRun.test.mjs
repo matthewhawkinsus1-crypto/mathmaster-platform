@@ -216,6 +216,19 @@ test('duplicates: rows blocked in the preview never reach the server; the confir
   assert.match(counts(view), /1 account created, 0 refused, 0 with an unknown outcome, 3 rows not sent/);
 });
 
+test('a header in another order: the screen says so, shows no row and offers no way to create', () => {
+  const view = open('Student ID\tLast name\tFirst name\n1500001\tWilliams\tJordan');
+  assert.match(textOf(view.output), /The header row reads "Student ID · Last name · First name"\. The columns must be/);
+  assert.deepEqual(rowStates(view), {});
+  assert.equal(action(view, 'review')?.props.disabled, true);
+});
+
+test('with no header row, the preview heads its columns with what each is read as', () => {
+  const view = open('1500001\tWilliams\tJordan');
+  const headings = all(view.output, (node) => node.type === 'th').map(textOf);
+  assert.deepEqual(headings, ['Line', 'District/SIS student ID', 'First name', 'Last name', 'Result']);
+});
+
 test('a paste with no ready row cannot be confirmed', () => {
   const view = open('1500001\tJordan\n15-002\tAvery\tLee');
   assert.equal(action(view, 'review').props.disabled, true);

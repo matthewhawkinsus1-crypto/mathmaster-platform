@@ -93,8 +93,11 @@ this second check becomes a warning instead of a block.*
 - **Three columns, in this order: District/SIS student ID, First name, Last
   name.** Fewer or more cells on a row is a row error ("expected 3 columns,
   found 4"), never a guess.
-- A first row whose ID cell holds no digit (e.g. `Student ID`) is taken as a
-  header and shown as "header row, ignored".
+- A first row that reads as column headings is a header and is not sent. It must
+  name the ID, first name and last name in that order, or the whole paste is
+  refused. Any other first row is a row: a blank or wrong ID is shown, counted
+  and listed, never dropped (changed 2026-12-21, audit four; at first, any first
+  row with no digit in its ID cell was ignored).
 - **The class is chosen once** for the whole list, from the same active-class
   list the single form offers (`activeClasses`, from the `listSignInAccess`
   result `SignInAccess` already holds; no new read).
