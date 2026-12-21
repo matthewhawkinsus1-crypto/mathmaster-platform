@@ -31,7 +31,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | `SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch` | 3 | `568ac536` | `ba30acaa` | `b54ee7a72ada` | `be92f83c60c6c08a120d86dbc66b06ce303d7677d1a5725b078d95b97fa521b3` |
 | `SOLVER-SUPPORT-1B-V5-QUESTIONS.patch` (whole, through delta 3) | 14 | `ba30acaa` | `f40c6906` | `5f5a5ff7f3f3` | `3552f89f37b06c237c50681c40a053aeeee9bf15c7c2b86e2d4dc5ca4f5f2d03` |
 
-Full hashes: base/head/tree in `slice-patches/recut-f3156b0b/` (each reproduced by `git am` on a fresh base).
+Full hashes: base, head and tree in `slice-patches/recut-f3156b0b/RECUT-ROWS.txt` (each reproduced by `git am` on a fresh base).
 
 **What changed against each old patch, hunk by hunk.** The comparison is per file, with hunk headers and index lines stripped.
 - **Every cut applies unchanged** (the same hunks, line numbers aside, in every file) **except slice 2's notes.**
