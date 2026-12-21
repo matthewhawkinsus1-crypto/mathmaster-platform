@@ -1,0 +1,20 @@
+--- a/tests/integration/support/deviceFarmWorker.mjs
++++ b/tests/integration/support/deviceFarmWorker.mjs
+@@ -16,6 +16,17 @@
+ import v8 from 'node:v8';
+ import vm from 'node:vm';
+ 
++// EXPERIMENT B (measurement only, never for main): one connection per device.
++// grpc-js shares a subchannel (one HTTP/2 connection) among channels with the
++// same target and options unless 'grpc.use_local_subchannel_pool' is set, and
++// the client SDK does not set it, so all of a worker's devices share one
++// connection. With ONE_CONNECTION_PER_DEVICE=1 every channel gets its own pool.
++if (process.env.ONE_CONNECTION_PER_DEVICE === '1') {
++  const { createRequire: requireFrom } = await import('node:module');
++  const pool = requireFrom(new URL('../../../package.json', import.meta.url))('@grpc/grpc-js/build/src/subchannel-pool.js');
++  const original = pool.getSubchannelPool;
++  pool.getSubchannelPool = () => original(false);
++}
+ // Emulator-only client Firebase for this worker's devices (registerClientFirebase.mjs).
+ const { registerClientFirebaseHooks } = await import('./registerClientFirebase.mjs');
+ registerClientFirebaseHooks();

@@ -316,7 +316,35 @@ Mutations (scratch-only, restored):
 
 ## B, measured: one connection per device
 
-Measurement in progress; this section is filled in with the counts when it ends.
+**Result: inconclusive. The events were too rare to show anything either way.** Nothing of B is in any
+patch.
+
+What was measured:
+
+- **Setup.** In a separate scratch worktree (main `ac74496` plus both patches), the device workers took one
+  extra, env-gated block. With `ONE_CONNECTION_PER_DEVICE=1` it replaces grpc-js's
+  `subchannel-pool.getSubchannelPool` with its local form, so every device channel gets its own pool and so
+  its own HTTP/2 connection. It touches only the worker thread's copy of `@grpc/grpc-js`, the one the client
+  SDK uses; the server copy under `functions/node_modules` is separate.
+- **Check that it does what it says.** Client TCP connections to the emulator, counted from `/proc/net/tcp`
+  25 s into a Classic run: **10 with the shared pool, 41 with one per device** (35 devices plus about 6 for
+  the server copies and the host).
+- **Runs.** Classic only, three suites at once on 4 cores, the load where the error showed before (1 in 24).
+  Each slot alternated the arms run by run, so both saw the same conditions: **45 runs per arm, 90 in all,
+  19:46 to 20:16 UTC.**
+
+| Arm | Runs | Failed | `RESOURCE_EXHAUSTED` | `ca9` | #867 shape (finish wait) | Quiet-round failure | Classic median (min to max) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shared connection (as today) | 45 | 0 | 0 | 0 | 0 | 0 | 41.6 s (38.3 to 46.9) |
+| One connection per device | 45 | 0 | 0 | 0 | 0 | 0 | 41.7 s (36.2 to 46.8) |
+
+Zero events in both arms says nothing about whether B helps. The shared arm's own rate under this load is
+now 1 in 69 runs (the earlier 1 in 24 plus these 0 in 45). Telling a halving of a rate of about 1.5 % from no
+change would take on the order of a thousand runs per arm. What the numbers do show is that B costs nothing
+measurable: the same durations, and no new failure in 45 runs. If the lead wants B for main, the case for it
+is fidelity (no classroom shares one connection), not a measured reduction. The experiment's block is kept in
+`docs/handoffs/lanes/line-graph-launch-timeout-B-experiment.diff` (against the worker with both patches
+applied), for reference, not for applying.
 
 ## What I did not establish
 
