@@ -11,6 +11,61 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 5: BUILDING ON WAY (D), and HELD on a finding in the resolver's question gate (2026-12-21 04:59 UTC)
+
+**Base** (for the audit to reproduce): start at `3519ab57` (= `d708b75e` + 3a + 3b). Apply with `git am -3`: `SOLVER-SUPPORT-1-RESOLVER.patch`, then `SOLVER-SUPPORT-2-SETUP-CHECK.patch` (one add/add conflict in `docs/plans/switch-ledger/notes/solver-support.md`, which both slices create; resolved by keeping both sections), then `SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch`, then #850's one commit (`git format-patch -1 eaa98027d24d`). Result: `9e95cae0`, tree **`dc6c894e3e0f`**. The focused solver tests (67) pass on it.
+
+**Commit 1 (way D), done** (branch `build/solver-support-panel`: `829635d0` code and tests, `433a125f` its ledger records; two commits because nothing is amended):
+- the screen passes `assignmentToolPolicy={assignment?.toolPolicy}`; QuestionEngine reads the calculator through `assignmentCalculatorModeFrom` (`src/platform/policies/assignmentToolPolicy.js`);
+- **byte-exact against the base's build: signIn raw +0 (gzip +1); studentHome raw −22 (gzip −6); teacherHome raw −22 (gzip +10, from hash names); one file differs, `App-HASH.js` 298,243 → 298,221**;
+- the five calculator test files pass, 37 of them in the two re-pinned files;
+- ledger 5 hunks, all (c).
+
+The two re-pinned assertions, before and after:
+
+| File | Before | After |
+| --- | --- | --- |
+| `assignmentCalculatorSetting.test.mjs` | `assert.match(engineElement, /assignmentCalculatorMode=\{assignment\?\.toolPolicy\?\.calculator \|\| null\}/);` | `assert.match(engineElement, /assignmentToolPolicy=\{assignment\?\.toolPolicy\}/);` + added `assert.doesNotMatch(engineElement, /assignmentCalculatorMode=/, …)` |
+| `assignmentCalculatorSetting.test.mjs` | `assert.match(engine, /^\s*assignmentCalculatorMode = null,$/m, 'QuestionEngine takes the prop');` | `assert.match(engine, /^\s*assignmentCalculatorMode: assignmentCalculatorModeProp = null,$/m, 'QuestionEngine takes the prop');` + added `assert.match(engine, /^\s*assignmentToolPolicy = null,$/m, …)` |
+| `graphingCalculatorPromptPreflight.test.mjs` | `assert.match(engine, /assignmentCalculatorMode=\{assignment\?\.toolPolicy\?\.calculator \|\| null\}/);` | `assert.match(engine, /assignmentToolPolicy=\{assignment\?\.toolPolicy\}/);` + added `assert.doesNotMatch(engine, /assignmentCalculatorMode=/, …)` |
+
+The memo assertions (`assignmentCalculatorMode,` in the memo, and its dependency list) are untouched and still hold.
+
+Strictness (condition 1). Each mutation was applied to the base and run against the OLD assertions, then to the head and run against the NEW ones. Every mutation that turns the old red turns the re-pinned assertions alone red:
+
+| Mutation | Old assertions on the base | New re-pinned assertions alone on the head |
+| --- | --- | --- |
+| the screen passes another value | red | red |
+| the screen passes nothing | red | red |
+| a non-null default at the screen | red | red |
+| a second calculator input at the screen | red | red |
+| a non-null default in the engine | red | red |
+| the memo stops re-resolving on it | red | red |
+
+Head-only seams, all red with the new tests: both props at the screen; a non-null toolPolicy default; the engine bypassing the helper; the helper reading another key; the old prop winning over the toolPolicy; an empty toolPolicy falling back to the old prop.
+
+The new file `tests/platform/assignmentToolPolicyProp.test.mjs` holds:
+- the behaviour test: `resolveCalculatorPolicy` gives the same result for absent, null and `{}` toolPolicy, a toolPolicy with no calculator key, and every stored mode, through both props, over 5 roles and 3 question shapes;
+- the precedence (the toolPolicy wins);
+- that the Recovery runner's three sites and the harness still pass the old prop.
+
+**The wiring is written (held, committed on the branch as work in progress, not cut):**
+- `solverSupportCandidate.js`: the cheap checks (the setting is a plain `true`, the student scope, no assessment context, the role and activity policy Classwork or Practice and not secure, a course);
+- `solverSupportEntry.js`, fetched by dynamic `import()` only when they pass; it imports `SOLVER_SUPPORT_STUDENT_OFFERED` from `assignmentAiService.js`, the resolver and the panel;
+- `SolverSupportPanel.jsx`: the two sentences first, the set-up, Start, the board at level 5 with no hint and no grading, and the result shown, not copied;
+- the flag rides on the attempt's `supportUsage` at the first submitted move (`onWorkStepsChange` with a step, or `onSlip`), keyed to the attempt count;
+- `2f(x)` is now refused as function notation in `setupCheck.js`, with its test moved to the notation list.
+
+**THE FINDING (why it is held).** The resolver's question gates (slice 1, accepted) read the path bank's item shape. `solvingStandardOf` reads `assessedConstruct` and `alignmentKeys`. `isTypedResponseQuestion` wants `type` `response` (or none) with `responseFields`. QuestionEngine's assignment questions are the V5 shape: `standard` and `alignments`; types `multiAnswer` (with `answerFields`), `stepAlgebra`, `systemsWorkspace` and others. Measured on all 57 built-in lessons (1,729 questions, through the import, Pre-Flight and `getStoredAssignmentQuestions`, as an assignment holds them): **the resolver finds a solving standard on 3 questions, and 0 pass its typed-response gate. So on every built-in lesson the button would never appear.** Read by the V5 fields, **353** of those questions carry a solving standard (319 in Classwork or Practice). By type: `multiAnswer` 148, `stepAlgebra` 93 (already a solver), `systemsWorkspace` 62, `responseFormats` 14, `system` 10, `figureMatch` 10, `intervalNumberLine` 10, `contextInterpretation` 5, `expressionMeaning` 1. The design's counts (16 / 1 / 4 / 14) came from the bank, where this shape holds; QuestionEngine does not render the bank's `response` type (My Math Path and secure exams do, through `RichQuestionRuntime`).
+
+**Needs the lead's ruling** (slice 1 is accepted, "do not touch"). The resolver would have to read the V5 assignment shape too:
+- the standard from `standard` and `alignments`;
+- a typed response as `multiAnswer` with an `answerFields` entry whose `inputProfile` is number, expression, equation, set or orderedPair;
+- types that are already a solver or a workspace (`stepAlgebra`, `systemsWorkspace`, `system`, `algebra`, …) still refused;
+- the excluded and not-carried-yet lists keyed to the V5 family ids as well.
+
+The reach on real assignments, and so what the owner was told, would then need recounting.
+
 ## SLICE 5, WAY (D) MEASURED: replace the calculator prop with the whole `toolPolicy` (2026-12-21 04:48 UTC). HELD: condition 2 needs a ruling
 
 The lead's (D): at `assignmentWorkspaceView.jsx:1545`, `assignmentCalculatorMode={assignment?.toolPolicy?.calculator || null}` becomes `assignmentToolPolicy={assignment?.toolPolicy}`, and lazy QuestionEngine derives both values. The prototype (the base `92198d63`, 2 files, +4/−2):
@@ -457,6 +512,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 04:59 UTC: slice 5 commit 1 (way D) done: raw −22, calculator unchanged, strictness table. The wiring is written but HELD: the resolver's question gate (slice 1) reads the bank's shape, and on all 57 built-in lessons 0 questions pass it, so the button would never appear. Ruling needed.
 - 2026-12-21 04:48 UTC: (D) measured: raw −22 on both homes, no extra re-render. It needs two existing calculator source-pin tests re-pinned (63 of 65 green). Held for the lead's ruling.
 - 2026-12-21 04:46 UTC: slice 5 stopped on ruling A. Nothing lazy holds the setting. Smallest first-load change measured: one prop, +58 raw / +18 gzip in the App chunk; the cache read is +868 / +153. To the owner through the integrator; nothing built.
 - 2026-12-21 04:44 UTC: slice 4 TAKE recorded, with the audit's six facts (row corrected: 9 tests; merge order; key-order join). Slice 5 design notes written (files, territory, two open points on bytes and the gate); no code. Waiting for the lead's read.
