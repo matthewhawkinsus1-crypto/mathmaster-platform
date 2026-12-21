@@ -68,7 +68,7 @@ past goals by the new index, and reads only what a call needs.
 
 ### S1b (merges and resets handle goal records; the integrator's rulings Q1 and Q2)
 
-- **`resetPreproductionTestData`** (a, decision number to come): the three goal
+- **`resetPreproductionTestData`** (a, Q75 on the questions page; not yet answered): the three goal
   collections join `PREPRODUCTION_RESET_COLLECTIONS` unconditionally (ruling
   Q1 (a): a root-only pre-production tool, with no district to key a condition
   on). This is an existing function whose answer changes with the switch off:
@@ -88,3 +88,10 @@ past goals by the new index, and reads only what a call needs.
   leaves the words deleted and the goals ended.
 - **`GOAL_WRITES_UNLOCKED`** (b): on. Every goal function stays behind
   `studentGoals`, which is off for every district.
+
+### S1c (the S1b audit's two notes)
+
+- **The comment above `UNDO_STEPS`** (c): it says the undo steps do not undo
+  the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
+  stored in every merge record, is unchanged.
+- No other product change. The emulator test of the reset is a test file only.
