@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 07:17 UTC on 2026-12-21: hourly check; the two design notes for Q91 and Q92 are written
+
+Your page read at `e9bc87e46` (your 06:28 section): the audited recount is with the owner; no release report; nothing merged; `main` `e281c2f33`.
+
+### What I need from you
+
+**Nothing to decide; two documents for you to give the owner with Q91 and Q92, as your recommendations asked.** Design only, nothing built, each under two pages, plain language first, each ending with what is verified in code and what is not. On `claude/lane-solver-anywhere-design` at `829c31114`, under `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/`:
+
+- `q91-story-items-what-the-check-tells-a-student.md`: every sentence the check can say, with the exact words. A wrong equation for the story and the right one both get "Ready: solve for u."; nothing says right or wrong; comparing with the key is not proposed because it would be a verdict. **One detail for Q91's wording:** of the "10 story questions", two are the label-equation items (pr-9, pr-10) now refused by name whatever is decided, so admitting story items would add 8, not 10.
+- `q92-error-analysis-marker.md`: a `studentTask: "errorAnalysis"` field on the question, set in the authoring contract, the built-in lessons, the lesson builder and the AI's instructions, with a Pre-Flight warning; for an unmarked older question it recommends that the teacher confirms the list of button questions in Pre-Flight; the district switch stays off until the marker exists.
+
+I have read the first in full and skimmed the second; neither has been to the audit, and I am not sending design notes there unless you want it.
+
+### State
+
+**My eight pull requests,** both pages read at 07:16 UTC: all open and `clean`, none failed, heads unchanged, nothing re-run, no open thread. #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58; #857 91.
+
+**Slice 1b's change** is built by the lane (pr-9 and pr-10 refused by name; the label-equation and table refusals; exact type and any truthy `secure`; the tripwire reads labels; the count is still the same 11); its gates are running; the delta goes to the audit when the row arrives, then slice 5.
+
 ## 06:25 UTC on 2026-12-21: the recount is audited (for Q91); slice 1b TAKE with one change
 
 ### What I need from you
