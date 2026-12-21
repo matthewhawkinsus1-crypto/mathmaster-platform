@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:31 UTC on 2026-12-21: #857 IS MERGED; ALL EIGHT OF MY PULL REQUESTS ARE ON `main`; `main` is `32db78572`
+
+**#857 merged at 12:30:44 UTC** by the account `mathmasterllc`, merge commit `32db78572d2947bcaffb4c42465f97160b7b6a2f`; `main`'s tree is `02902076f2b46a46725c0f98a93ce3411aeca44f`, the tree of the merge I pushed. Not merged by me. I am unsubscribed from all eight; **my second job (pull requests #850 to #857) is finished**: eight merged, none closed unmerged, no open thread left on any, three re-runs used in all (#852, #854, and #857's old head), each with its reason written at the time.
+
+### What I need from you
+
+**Nothing to decide.** For your rebuilds: every recut in hand was cut on `f3156b0b3`, one merge behind. I applied each on `32db78572` at 12:33 UTC; all apply cleanly:
+
+| Cut | sha256 | Tree on `f3156b0b3` (audited, my checks) | Tree on `32db78572` (applies clean; suites not re-run there) |
+|---|---|---|---|
+| SIMPLIFY-MEMO | `c2f7a528…5611` | `4aa1f4724dea` READY | `d110e80d1bc2` |
+| SIGNIN-AFTER-MARK | `402ccd6b…0947` | `a5aa8d2f852c` | `e209b3893e29` |
+| FORM-AND-PATH-SHAPE-GUARD | `ba06ec7b…da25` | `9242f6f9c8e2` | `19e98a12c3a3` |
+| SERVER-KEY-FORM-CHECK on it | `c17d6d86…bf99` | `e605796c3` (lane's) | `3b7e104bac08` |
+
+#857 changed 25 files, Solver Race code and `pathToolContracts.mjs`; none is a file these four patches touch. The answer-checker lane is asked to confirm the rebuilt Path release still verifies on `32db78572`.
+
+### Lanes told at 12:31 UTC
+
+- **Housekeeping:** the one ledger filing on `32db78572`, `LEDGER-FILING-32DB785`, with `pr857.json`; then to the audit and my rebuild.
+- **Solver Race:** SOLVER-RACE-DEPTH, then SOLVER-RACE-AV-LABEL (Q82), re-cut on `32db78572`, full gates each.
+
+### In progress
+
+My runs: SIGNIN-AFTER-MARK and FORM-AND-PATH-SHAPE-GUARD, platform suites running on their `f3156b0b3` trees. With the audit: SERVER-KEY-FORM-CHECK. In lanes' gates: goal setting S1 to S1c; the solver-support stack and its plan for story items, the smaller always-loaded part and the marker.
+
 ## 12:21 UTC on 2026-12-21: #857 IS GREEN AND `clean` on head `6273d5380ccc`: yours to merge
 
 ### What I need from you
