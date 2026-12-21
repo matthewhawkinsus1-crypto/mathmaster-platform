@@ -748,3 +748,75 @@ test('an assignment in no class (the lead\'s ruling of 2026-12-21): with knownDi
     restoreReader();
   }
 });
+
+test('an assignment in no class under knownDistrictsFromRecords (the owner\'s choice (C), 2026-12-21): with the two-district rules enforced, every assignment trigger runs as the record\'s own district; not enforced, carrying none, or naming a district the server does not know, refused; a teacher of another district still refuses; the flag read fresh, and only for such an assignment', async () => {
+  const { standInRecordAnchorReaderForTest, standInAccountEmailReaderForTest, standInStampFromAnchorForTest, standInRulesEnforcedForTest } = require('../../functions/lib/districtRequest.js');
+  const anchors = {
+    'classes/c-a1': { [DISTRICT_FIELD]: 'district-a' },
+    'teacherDirectory/t-a@example.test': { [DISTRICT_FIELD]: 'district-a' },
+    'teacherDirectory/t-b@example.test': { [DISTRICT_FIELD]: 'district-b' },
+  };
+  const stamped = [];
+  let enforced = true;
+  let flagReads = 0;
+  const restoreReader = standInRecordAnchorReaderForTest(async (where) => anchors[where] ?? null);
+  const restoreEmails = standInAccountEmailReaderForTest(async () => null);
+  const restoreStamp = standInStampFromAnchorForTest(async (where, district) => { stamped.push([where, district]); return true; });
+  const restoreFlag = standInRulesEnforcedForTest(async () => { flagReads += 1; return enforced; });
+  const restoreProfiles = standInDistrictRecordProfilesForTest(async () => ({ 'district-a': {}, 'district-b': {} }));
+  const TRIGGERS = ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'];
+  const event = (data) => ({ document: 'assignments/lib1', data: { before: snapshot(null), after: snapshot(data) } });
+  const runs = (name) => withRecordDistrict(name, async () => currentDistrictRequest().district);
+  const NONE = (name) => `${name}: nothing the browser cannot write gives this record's district (no class); the trigger did not run.`;
+  const refusedAs = async (name, data, message) => {
+    const logged = await loggedErrors(async () => assert.equal(await runs(name)(event(data)), undefined, `${name} refused`));
+    assert.deepEqual(logged.map(([text]) => text), [message]);
+  };
+  const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true, knownDistrictsFromRecords: true });
+  try {
+    for (const name of TRIGGERS) {
+      // Enforced: a library item, a content release, one whose classes were all removed, each carrying its district;
+      // a named teacher of that district, or one giving none, does not change it.
+      for (const data of [publishedAssignment([], { [DISTRICT_FIELD]: 'district-b' }), publishedAssignment([], { [DISTRICT_FIELD]: 'district-a', ownerEmail: 't-a@example.test' }), publishedAssignment([], { [DISTRICT_FIELD]: 'district-a', archivedBy: 'u-gone' })]) {
+        // eslint-disable-next-line no-await-in-loop
+        assert.equal(await runs(name)(event(data)), data[DISTRICT_FIELD], `${name}: in no class, enforced: its own district`);
+      }
+      // A teacher of another district refuses, as in a class.
+      // eslint-disable-next-line no-await-in-loop
+      await refusedAs(name, publishedAssignment([], { [DISTRICT_FIELD]: 'district-a', unpublishedBy: 't-b@example.test' }), `${name}: nothing the browser cannot write gives this record's district (teacherDirectory/t-b@example.test); the trigger did not run.`);
+      // Carrying none: refused (line 22 holds R7 for it), and the flag is not read for it.
+      const readsBefore = flagReads;
+      // eslint-disable-next-line no-await-in-loop
+      await refusedAs(name, publishedAssignment([]), NONE(name));
+      assert.equal(flagReads, readsBefore, 'no district of its own: nothing to prove, the flag is not read');
+      // A district the server does not know: refused before anything (the record's own value is checked first).
+      // eslint-disable-next-line no-await-in-loop
+      await refusedAs(name, publishedAssignment([], { [DISTRICT_FIELD]: 'district-zz' }), `${name}: the record names "district-zz", which is not a known active district; the trigger did not run.`);
+    }
+    assert.deepEqual(stamped, [], 'each carried its district: nothing to stamp');
+    // In a class, the class decides, enforced or not: the flag is never read.
+    const before = flagReads;
+    for (const name of TRIGGERS) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await runs(name)(event(publishedAssignment(['c-a1'], { [DISTRICT_FIELD]: 'district-a' }))), 'district-a');
+    }
+    assert.equal(flagReads, before, 'an assignment in a class never reads the flag');
+    // Not enforced (never on, or turned off): refused, and the read is fresh each time.
+    enforced = false;
+    for (const name of TRIGGERS) {
+      const reads = flagReads;
+      // eslint-disable-next-line no-await-in-loop
+      await refusedAs(name, publishedAssignment([], { [DISTRICT_FIELD]: 'district-a' }), NONE(name));
+      assert.equal(flagReads, reads + 1, 'read fresh, once');
+    }
+    enforced = true;
+    assert.equal(await runs('shadowAssignmentKeys')(event(publishedAssignment([], { [DISTRICT_FIELD]: 'district-a' }))), 'district-a', 'enforced again: runs at once');
+  } finally {
+    restore();
+    restoreProfiles();
+    restoreFlag();
+    restoreStamp();
+    restoreEmails();
+    restoreReader();
+  }
+});
