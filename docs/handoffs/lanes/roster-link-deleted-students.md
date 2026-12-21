@@ -464,7 +464,7 @@ four files are #851's. The tree differs from `fb7d6d208d29` only by the other me
 per-commit patches `.1` (A), `.2` (B) and `.3` (C) are unchanged.
 
 **Gates at `d8766b6`. Everything passed.**
-- Lint and `npm run ledger:switches` (4 hunks in `functions/accountsFunctions.js`, all (d)).
+- Lint and `npm run ledger:switches` (5 hunks in `functions/accountsFunctions.js`, all (d), none unexplained).
 - `build`, the first-load budget, and `build:firebase`.
 - The platform suite in four shards, two at a time: 5403, 5461, 5330 and 5465. No test failed in any
   shard, the answer-history tests (`studentAnswerHistory.test.mjs`) included.
