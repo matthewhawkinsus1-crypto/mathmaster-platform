@@ -7,6 +7,84 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-21T22:02Z: DELIVERED, SERVER-KEY-FORM-CHECK recut on main `09b0271d9` + the shape guard; #862 and #866 audited
+
+**Recorded (the lanes lead, 20:41 UTC).** On `ac7449653`, the lead's full run passed for the pair:
+- the shape guard's ledger exit 0, and the server-key ledger `--base` exit 0;
+- lint, the builds, the first load within baseline;
+- boundaries 101/101, isolation 5/5, platform 21,789 passed and 0 failed.
+
+The integrator accepted the two as cuts 3 and 4 of its order. Since then main has moved three times: #867, #866, and #862 at 20:32 UTC. Main is now `09b0271d9281757a3d7f59d4f1fd5f1f524a7c13` (tree `b1eb76fef`).
+
+**1. The shape guard on `09b0271d9`.** `FORM-AND-PATH-SHAPE-GUARD.after-filing.patch` applies unchanged.
+- Local head `515a5efd8` (branch `work/pair-on-09b0271d9`, not pushed), tree `037ee028d`: the lanes lead's tree.
+
+**2. The row: `slice-patches/SERVER-KEY-FORM-CHECK.on-09b0271d9.patch`.**
+- **Base:** `515a5efd8` (tree `037ee028d`). **Head:** `3b27cf41a` (branch `work/server-key-on-09b0271d9`, 2 commits). **Tree:** `2f8662e80`.
+- **sha256:** `90c3140b930b1db8ee09632fa0adf88a01fcfe2f9c1bedf9d86990489c838510`.
+- **Size:** 19 files, +6,360/−2. Applied in a separate index, it gives exactly that tree.
+- **Why it no longer applied as it was:** #862 changed `functions/authoringFunctions.js`, so the plain patch's context no longer matched. With `git apply --3way` the code merged with no conflict. Only the record `docs/plans/switch-ledger/functions/authoringFunctions.js.json` conflicted, with #862's rows. That record is taken as on main, and this cut's seven rows are added back: the same keys and the same boxes and text, with only their positions moved.
+- **Code byte-identical (item 4):**
+  - Outside `authoringFunctions.js` and the ledger, the diff equals the old after-filing patch's, index lines included.
+  - In `authoringFunctions.js`, the lines this cut adds and removes are identical, in order. The hunk compare flags no code hunk; only the record differs.
+- **Ledger,** `--check --base 515a5efd8` (the shape guard): **exit 0**, 6 files, 14 hunks, every hunk boxed and none gone. 224 "ON THE BASE" notes: main's 135 unfiled rows plus the shape guard's own 89.
+
+**3. What #862 changed in `authoringFunctions.js`, against the gate (item 1).**
+- 57 lines added and 3 removed, all in the AI authoring path: AI spend metering (`assertAiAllowed`, `reserveAiSpend`, `settleAiSpend` from `lib/aiSpend.js`) inside `runAssignmentAiRequest`, which only `authorAssignmentWithAI` and `repairAssignmentQuestionWithAI` call. Two audit records no longer keep the teacher's email.
+- Those two callables return content to the browser. They write only usage, spend and audit records, never a question.
+- None of the four callables changed. The order of checks in each is as before:
+  - `commitTeacherQuestionRepair`: `withCallerDistrict` → `requireTeacher` → the key-form check's load → `districtStampFor` → the transaction → the key-form refusal → first write.
+  - `commitFullAssignmentRepair` and `createAssignmentContentVersion`: the same, with `requireRepairAuthority`.
+  - `seedPathQuestionBank`: `requireRootAdmin` → the check's load and the bank read → the `answer_form_key` rejection → the all-or-nothing return → `districtStampFor` → first write.
+- #862 adds no new caller of the save helpers (`prepareCommit`, `buildTeacherRepairPlan`, `processPathSeedImport`). `lib/assignmentAi.js` only exports `requestOpenAi` as well.
+
+**4. The new save paths of lesson import (item 2): no fifth door today.**
+- **The callables** (`functions/lessonImportFunctions.js`): `startLessonImport`, `draftAssignmentFromLesson`, `discardLessonImport`, and `purgeExpiredLessonImports` (scheduled).
+- **What they write:**
+  - `aiLessonImports` (`lib/lessonImportStore.js`, `lib/lessonDraftRun.js`): the import, its status, and the draft;
+  - the AI spend ledger (`lib/aiSpend.js`);
+  - the uploaded file in Storage.
+- **Nothing writes an assignment, a lesson question or the Path bank.** The file's own words: "It saves, publishes and assigns nothing"; "Nothing here saves, publishes or assigns an assignment". A search of these files for writes to `assignments` or `pathQuestionBank` finds none.
+- **What a draft is:** rows stored on the import, `{ index, sourcePage, actions, prompt, fields: { equation, equations, answer, note }, status, reason, engine }`.
+  - The model's answer is held to a strict schema (`lessonDraftSchema`, `additionalProperties: false`) with exactly those fields. A draft row cannot carry `answerForm`, `answerFields` or `responseFields`, so no row is a box that asks for a form.
+  - `aiLessonImports` is closed to the browser (`firestore.rules`: `allow read, write: if false`).
+  - Nothing in `src/` calls these callables yet.
+- **Typed keys written, and whether the check covers each:**
+  - the draft's `answer` field (`aiLessonImports/{id}.draft.rows[].fields.answer`): **not covered, and needs no form check today.** It is a draft, not a question a student is given, and has no form setting.
+- **The switch:** `aiLessonImport` (`functions/shared/districtServerFeatures.mjs`), checked by `requireDistrictFeature("aiLessonImport", …)`. **It is off for every district** until the owner turns it on in that district's record (`lessonImportFunctions.js`). The platform's AI kill switch (`assertAiAllowed`) sits behind it too.
+- **Proposed, nothing built:** the next slice will turn a draft into a lesson or assignment. If that write goes through Pre-Flight and Create in the browser, it is already guarded (Create waits for the form rule, and `ensurePreflightAnswerForms` runs). If it is a new server write, it must call `answerFormKeyGate` before its first write, the same as the four callables. That would be a fifth door, and it should be named in that slice's audit.
+- **`lessonKeyChecks.mjs` against `answerFormKeyCheck.mjs`: neither duplicates nor contradicts the other.**
+  - `lessonKeyChecks` judges a drafted key's **value**: it substitutes the key into the equation or system, and leaves anything it cannot judge "unchecked". It has no notion of form, and its `readNumber` accepts a decimal or a fraction alike.
+  - `answerFormKeyCheck` judges only the **form** a key is written in, for a box that asks for one, and never its value.
+  - They complement each other. A future box made from a draft with `answerForm: 'fraction'` and a decimal key would pass `lessonKeyChecks` and be refused by the form check, which is correct.
+
+**5. The shape guard against #862 and #866 (item 3): nothing draws a form box the guard does not see.**
+- **#866 (calculator technique trainings):**
+  - It adds the `calculatorTechnique` tool, its grader (`serverGrading/tools/calculatorTechnique.mjs`, graded through `toolGraders`, not the ordinary dispatch), and a Pre-Flight audit (`calculatorTechniquePreflight.js`).
+  - The compiler builds such an item from its own `calculatorTechnique` config. Its work is `{ answer, techniqueRecord }`, with no `answerFields` and no `responseFields`.
+  - None of its files mention `answerForm`.
+  - Its switch, `CALCULATOR_TECHNIQUES` in `learningDesignSwitches.mjs`, is `false`. The Pre-Flight audit and the compiler branch run only with it on.
+  - The guard's boxes (answerFields and responseFields with the setting) are untouched by it.
+- **#862:** it adds no screen and no field kind; its only `src/` change is `App.jsx`.
+- **#867 (student view 1b):** frame and layout files only.
+
+**6. Gates on both heads on `09b0271d9`, all green.** Functions dependencies were reinstalled (`npm ci` in `functions/`, for #862's `pdfjs-dist`).
+
+| Check | Shape guard `515a5efd8` | Server-key check `3b27cf41a` |
+| --- | --- | --- |
+| Lint | 0 errors | 0 errors |
+| Switch ledger | `--base 09b0271d9`: exit 0 (24 files, 89 hunks) | `--base 515a5efd8`: exit 0 (6 files, 14 hunks) |
+| "ON THE BASE" notes | 135: main's unfiled rows from #862, #864, #866, #867 | 224: the same 135 plus the shape guard's 89 |
+| `build`, `build:firebase`, budget | pass | pass |
+| Boundaries | 80 passed | 101 passed |
+| Isolation | 5 passed | 5 passed |
+| `test:platform` | 5,530 / 5,697 / 5,334 / 5,425 = 21,986, 0 failed | 5,401 / 5,569 / 5,534 / 5,494 = 21,998, 0 failed |
+| Release `--verify` | matches: still `course-path-v2-ae29536d56d74986` | matches |
+
+- **First load against main `09b0271d9`, built the same way:** with names normalised, identical on every page (signIn 135,690, studentHome 703,048, teacherHome 814,398). Raw is the same except `graphing`'s −1, the known import reorder.
+- **The server-key head against the shape guard:** raw and normalised identical on every page.
+- **The working tree** is clean after the builds and the gates.
+
 ### 2026-12-21T16:53Z: Both after-filing variants hold on #868's head (main `c451f27ec` with #864, #865); verdicts recorded
 
 **Verdicts (the lanes lead, 16:45 UTC).**
