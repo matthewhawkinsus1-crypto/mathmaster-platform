@@ -1,5 +1,7 @@
 STATE: the district stack is open as five draft pull requests marked HOLD (#869–#873, the lead's). Main merged into each head in order, twice (c451f27ec1bf, then ac74496531, the ledger filing): ten merge commits in slice-patches/merges-ac74496/district-stack-merges.bundle, ledger exit 0 on each, the tip's lint, rules and platform green. Rehearsed against #867, #866 and #862; waiting for the lead's word that all three are on main
 
+Also: the break calendar's lead questions E and F are answered from the code in [first-release-readiness-questions-e-f.md](first-release-readiness-questions-e-f.md). E: re-rostering may start before R2 once R1 is live; only a first sign-in needs R2 or the claims backfill. F: the night after R2 is R2's own check; R3 does not depend on it in the code. Read only; no test run.
+
 ## 2026-12-21, evening: rehearsal against the three coming merges, and the lead's rulings for the real merge
 
 Rehearsed in a throwaway worktree, nothing pushed:
