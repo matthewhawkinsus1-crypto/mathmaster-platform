@@ -6,7 +6,7 @@
 
 const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
-const { districtStampFor } = require("./lib/districtStamp");
+const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { isDeepStrictEqual } = require("util");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -5040,6 +5040,8 @@ exports.updateTestCycleAudience = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
   });
 
   // --- write: the classes in one update, then each student's own record ----
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
   if (classesToAdd.length) {
     const periods = [...new Set(classesToAdd.map((entry) => entry.period).filter(Boolean))];
     await assignmentSnapshot.ref.update({

@@ -114,13 +114,34 @@ const callersOf = (source) => {
 const BACKEND = readdirSync(new URL('../../functions/', import.meta.url))
   .filter((name) => /\.js$/.test(name));
 
-test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each', () => {
+test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each; and, only once claimRequired is on, from the six administrator callables that write before their first stamp and the three that wrote and then failed quietly', () => {
   const all = BACKEND.flatMap((file) => callersOf(readFunction(file)).map((name) => `${file}: ${name}`)).sort();
   assert.deepEqual(all, [
+    // R5-PRE2: combineStudentAccounts (finishing a merge already committed), ingestStudentSubmissions and
+    // updateTestCycleAudience ask with onlyWhenClaimRequired too; their own proof is
+    // tests/platform/callerWithoutDistrictWritesNothing.test.mjs.
+    'accountsFunctions.js: combineStudentAccounts',
     'accountsFunctions.js: migrateStudentAssignmentOverrides',
+    // R5-PRE: these six ask with onlyWhenClaimRequired, before their first write; their own proof is
+    // tests/platform/adminWithoutDistrictWritesNothing.test.mjs. With claimRequired off they decide nothing.
+    'accountsFunctions.js: permanentlyDeleteStudent',
+    'accountsFunctions.js: resetPreproductionTestData',
+    'accountsFunctions.js: setAssignmentRepairerAccess',
+    'accountsFunctions.js: setClassStatus',
+    'accountsFunctions.js: setStudentAccountStatus',
+    'accountsFunctions.js: setTeacherAccess',
     'authoringFunctions.js: manageAssignmentLifecycle',
+    'gradingFunctions.js: ingestStudentSubmissions',
     'platformFunctions.js: managePlatformHealthReporting',
+    'testCycleFunctions.js: updateTestCycleAudience',
   ]);
+  // Which of them ask only once claimRequired is on: exactly those nine.
+  const conditional = BACKEND.flatMap((file) => {
+    const source = readFunction(file);
+    return [...source.matchAll(/^[ \t]*await refuseUnissuedDistrict\(request\.auth, \{ onlyWhenClaimRequired: true \}\);/gm)]
+      .map((match) => [...source.slice(0, match.index).matchAll(/withCallerDistrict\("([A-Za-z]+)"/g)].at(-1)[1]);
+  }).sort();
+  assert.deepEqual(conditional, ['combineStudentAccounts', 'ingestStudentSubmissions', 'permanentlyDeleteStudent', 'resetPreproductionTestData', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setTeacherAccess', 'updateTestCycleAudience']);
   // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it).
   for (const folder of ['lib', 'shared']) {
     for (const file of readdirSync(new URL(`../../functions/${folder}/`, import.meta.url)).filter((name) => /\.(c?js|mjs)$/.test(name))) {

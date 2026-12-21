@@ -330,15 +330,17 @@ test('procedural structures preserve their actual algebra, not just their privat
     assert.equal(andQuestion.expectedFinalRelation, `${-andRadius} < x < ${andRadius}`);
 
     const signedQuestion = generateSolverRaceQuestion(signedBoth, `semantic-signed-${sample}`);
-    const signedMatch = /^(-\d+)\*x[+-]\d+ = (\d+)\*x[+-]\d+$/.exec(signedQuestion.equation);
+    // A coefficient of 1 is written as the bare term (x, never 1*x: SOLVER-RACE-VARIETY).
+    const signedMatch = /^(-\d+)\*x[+-]\d+ = (?:(\d+)\*)?x[+-]\d+$/.exec(signedQuestion.equation);
     assert.ok(signedMatch, `signed-both-sides must keep a nonzero variable term on both sides: ${signedQuestion.equation}`);
+    assert.notEqual(Number(signedMatch[2] ?? 1), 0, `signed-both-sides must keep a nonzero variable term on both sides: ${signedQuestion.equation}`);
 
     const multiQuestion = generateSolverRaceQuestion(multi, `semantic-multi-${sample}`);
-    const multiMatch = /^(\d+)\*\((\d+)\*x[+-]\d+\)[+-]\d+ = (\d+)\*x[+-]\d+$/.exec(multiQuestion.equation);
+    const multiMatch = /^(\d+)\*\((\d+)\*x[+-]\d+\)[+-]\d+ = (?:(\d+)\*)?x[+-]\d+$/.exec(multiQuestion.equation);
     assert.ok(multiMatch, multiQuestion.equation);
     assert.notEqual(
       Number(multiMatch[1]) * Number(multiMatch[2]),
-      Number(multiMatch[3]),
+      Number(multiMatch[3] ?? 1),
       `multi-operation equation must not collapse to an identity: ${multiQuestion.equation}`,
     );
 
@@ -437,9 +439,11 @@ test('literal equations are never folded: arithmetic inside one is compared as t
   const { expectedFinalRelation } = literal;
   assert.equal(grade(literal, expectedFinalRelation).isCorrect, true);
   assert.equal(grade(literal, 'x = (y-2*3)/a').isCorrect, false, 'a different literal answer is wrong whatever its arithmetic');
-  // Source-level: the fold is skipped for the literal family.
+  // Source-level: the fold is skipped for the literal family. Every other
+  // family's board is read from the LaTeX the workspace sends before it is
+  // folded (SOLVER-RACE-LATEX); a literal board is neither read nor folded.
   const source = readFileSync(new URL('../../functions/shared/solverRaceEquivalence.mjs', import.meta.url), 'utf8');
-  assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(submitted\)/);
+  assert.match(source, /family === 'literalEquation' \? submitted : foldNumericArithmetic\(readSentRelation\(submitted\)\)/);
 });
 
 // One student never sees the same equation twice in a row. A long literal-
