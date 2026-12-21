@@ -1,0 +1,19 @@
+[
+{"key":"12f8ad821a4d2576","at":"+210","box":"d","what":"linear both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"12f8ad821a4d2576#2","at":"+218","box":"d","what":"linear signed both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"2a31d2e0a5ae6fbb","at":"+185,3","box":"d","what":"the solution drawn as before; let, so Foundation divide alone can redraw it from its divisor and quotient (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"},
+{"key":"39be6e70a55fc40d","at":"+437,22","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another; round 1 never a fixed-answer item while the band has another structure (solver-race-fixes, SOLVER-RACE-VARIETY recut)"},
+{"key":"584eb7f23937e03a","at":"+226,7","box":"d","what":"linear fraction: the right side one number in lowest terms, never the left pattern copied (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"5c4744fb39f7e231","at":"+246","box":"d","what":"distributed both-sides: (x+k) with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"630026b6b980a54b","at":"+137,19","box":"d","what":"times, gcdOf, lowestTerms: a coefficient as a student writes it; a number in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
+{"key":"7522c96d5bf9b466","at":"+311","box":"d","what":"absolute-value fraction: the right side in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"78b91f86adcc5794","at":"+240","box":"d","what":"multi-operation: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"7ff637f5d8445d0e","at":"+404,14","box":"d","what":"distinct-draw fallback: same-band structures re-drawn as often as the planned one, the round before's structure last within a band (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"80b2123d7afbc19d","at":"+463,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp as before (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"8d873d7943b3d164","at":"+303","box":"d","what":"absolute-value no-solution: |x+9| with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"955e5fecc704b46a","at":"+279","box":"d","what":"linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"9a2720912a8faaa8","at":"+199,11","box":"d","what":"linear divide (Foundation): d in 2..9 and k in ±2..9, x = d·k, right side k: a whole number, never x/d, never ±1 (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"},
+{"key":"b9267ca386075b20","at":"+495,4","box":"d","what":"mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+{"key":"fd44354c00f6bfaa","at":"+468,8","box":"d","what":"single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"}
+]
