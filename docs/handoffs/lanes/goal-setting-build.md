@@ -38,7 +38,7 @@ as before.) It still changes combineStudentAccounts and resetPreproductionTestDa
   `studentGoals` is in the BROWSER's table (`DISTRICT_FEATURES`, GOALS-0), so it is read exactly as before. The gate's
   shape is unchanged: a feature name and a frozen list of function names. So S1's line keeps its shape:
   `studentGoals: Object.freeze(['getMyGoal', 'setMyGoal', 'suggestMyGoals'])`. It is joined after #862's `aiLessonImport`
-  line, replacing GOALS-0's empty list. `districtFeatureGate.test.mjs` passes, 19 of 19 with the coverage test.
+  line, replacing GOALS-0's empty list. `districtFeatureGate.test.mjs` and `districtRequestCoverage.test.mjs` pass together, 23 of 23.
 - **The gate's ledger record**, `docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json`. #862 added five
   rows there. S1's row is joined among them in key order, and #862's rows are untouched.
 - **The callable registration.** #862 adds `require("./lessonImportFunctions")` to `functions/index.js`. `entry.js` loses
