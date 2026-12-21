@@ -8,7 +8,7 @@ b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/res
 870c59e29b3e073342adb4a25d9653d9070e18aac5ca2e6ee737145943479ec3  ./r5-measurement/claimRequiredStaffRecord.test.mjs
 1e52d6c3cc3fdbc860f8ad995dda8e052fb736757c28076391b122d83fc5596c  ./r5-measurement/result.txt
 babf587968f2fd4beb2dbd7fbfcbcfe09c26bcad56da2bfef1983e6e965c2fd9  ./r5-pre/R5-PRE.patch
-61d02fe82974abfd06f86a9dc48c691ebca7d0c81062a725773a7afd92872349  ./r5-pre/README.md
+64d661f023d6cbf6ff5c28a290765506de4fe3fae27c04f2d4c21af3beed4ae8  ./r5-pre/README.md
 92b9d37cbad498a7d3f9752475807c7de523538ba914b74803057faed832d28f  ./r5-pre/as-shipped-on-stack.txt
 156164c32bcf9f8ff9beab12acd3b359866aaebcb7c1edbddcc45ea88fda9854  ./r5-pre/compare.py
 74f4653a128f3cb1f3921866c4838dd755db7486e35af1f348db889a69ef7067  ./r5-pre/compare.txt
@@ -18,7 +18,7 @@ d920404b6c1b573a15aa049e41dbb653124bdbe582c28b7021d20ed0403e2f4d  ./r5-pre/pairP
 90e4c3f7db91665588dcde5e4755fec753e1ff44caf20c27dfcb65a418b15f33  ./r5-pre/signInRuns.mjs
 1854fd7d66e1ab37574e5f864c71bde15168e3a7a67d5273f06953a6f4e7ba33  ./r5-pre/sweep-static.md
 c1adaf5b05e60e764354dce47a98c5bbeddca0428417fecba326a4cb5fa36268  ./r5-pre2/R5-PRE2.patch
-c88757cce89f759ecfa6171c042412fe46dad68f0ddde44451fab44ced9ba114  ./r5-pre2/README.md
+4e7794c9fa34b5559ae31fa397646d769a2634b8a23164a04d017130e9b68cd0  ./r5-pre2/README.md
 1cd925f470f1fb15a6cbce751bbbf5e59f142c4c7a9848411cda00f4e023a27a  ./r5-pre2/compare.py
 1f96a582e2be080fd55afa83af885f21eda163ec1e0087928592f802cbeeb926  ./r5-pre2/compare.txt
 57221d564722090df44ea3525ebbd8631a41b416969fbb4c14b00b656334bc98  ./r5-pre2/ledger-on-main.txt

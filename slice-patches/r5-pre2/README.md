@@ -1,6 +1,6 @@
 # R5-PRE2: three more callables refuse a caller with no district before they write
 
-**Status: GATED GREEN on 2026-12-21 (tree `94b10c42c29889dd64d3d4f5cd813a92d94e126b`); sent to audit four for its own read. Re-cut on the re-cut R5-PRE, and cut once more the same day for one test fixture (see "The fixture re-cut" below; no line outside one test file changed).**
+**Status: GATED GREEN on 2026-12-21 (tree `94b10c42c29889dd64d3d4f5cd813a92d94e126b`); audit four: TAKE, nothing owed (its row `04f31ed6b`). Re-cut on the re-cut R5-PRE, and cut once more the same day for one test fixture (see "The fixture re-cut" below; no line outside one test file changed).**
 
 One commit on R5-PRE. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes after R5-PRE and before R5. It must not be merged without R5-PRE: it calls the option R5-PRE adds (`onlyWhenClaimRequired`).
 

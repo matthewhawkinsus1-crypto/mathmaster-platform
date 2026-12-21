@@ -1,6 +1,6 @@
 # R5-PRE: a student ID that is not on the roster is told what it is told today
 
-**Status: RE-CUT on 2026-12-21 after audit four's read, and GATED GREEN on the new tree (`2beccb705a80e4b2237d5fb43316962082a0c9ce`, sha256 `babf5879…2fd9`); sent back to audit four for its read by delta. The first cut (tree `dea0160e…`, sha256 `b567fa98…`) was gated green and delivered; audit four returned it TAKE WITH CHANGES; the integrator ruled the change, set out under "The re-cut".**
+**Status: RE-CUT on 2026-12-21 after audit four's read, and GATED GREEN on the new tree (`2beccb705a80e4b2237d5fb43316962082a0c9ce`, sha256 `babf5879…2fd9`); audit four read it by delta: TAKE, nothing owed (its row `ee30a89ee`). The first cut (tree `dea0160e…`, sha256 `b567fa98…`) was gated green and delivered; audit four returned it TAKE WITH CHANGES; the integrator ruled the change, set out under "The re-cut".**
 
 One commit on bare `main` `e281c2f33`. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes before R5, and stands alone: it needs none of R1 to R4.
 
