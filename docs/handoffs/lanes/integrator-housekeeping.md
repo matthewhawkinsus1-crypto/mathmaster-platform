@@ -11,6 +11,37 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 ## Log (newest first, UTC)
 
+### 2026-12-21 02:34 UTC: #853 already closes the reduction/capture interference; nothing built
+
+The lanes lead asked whether #853 (ANSWER-HISTORY-TEST-ISOLATION, `claude/pr-answer-history-test-isolation` at `9cdef842e`) closes the chance failure its audit saw on main `e281c2f33`. In that failure, `studentAnswerHistoryReduction.test.mjs` cuts the record that `studentAnswerHistoryCapture.test.mjs` writes when the two run in parallel on one emulator.
+
+**Answer: yes, #853 closes it. Nothing was built.**
+
+**(1) Why, from the code on #853's head.** #853's tree is `021dac0e…`, the same as my final cut's (checked).
+- **Every store call in the reduction file walks this file's own district only.** The five `reduceEndedAnswerHistory` calls all pass `...own` = `{ walkDistrict: 'answer-history-reduction-test' }`. In `functions/lib/studentAnswerHistoryStore.js`, `walkDistrict` adds `where('district', '==', …)` to both the per-year query and the no-year query. The capture test's record carries another district (it stamps with `standInDistrictTenancyForTest({ stampNewWrites: true })`).
+- **The one unscoped call cannot reach a 2026-27 record either.** That is test 1's `fns.reduceStudentAnswerHistory.run({})`, the real job on the real clock. It runs under `standInSchoolYearEndsForTest({ '2001-02': '2002-05-24' })`, which is process-local (each file is its own process under `node --test`).
+  - Its ended years are `['2001-02']` only, so it never queries `schoolYear == '2026-27'`.
+  - On its no-year path, a 2026 record lies past the table's last end, so `schoolYearForRecord` gives none and the record is left whole. The file's own test "a record made after the last known year end: left whole while no year covers it" holds exactly that.
+- **No other caller.** No other integration file calls the reduction (grep for `reduceEndedAnswerHistory` and `reduceStudentAnswerHistory`), and the capture file never changes the year table.
+
+**(2) Runs.** The two files together, `--test-concurrency=2`, on one emulator (`tests/browser/emulator/firebase.json`):
+- **Natural race, 30 runs each:**
+  - main `e281c2f`: 0 failures of 30;
+  - #853's tree: 0 failures of 30;
+  - every run ran all 8 tests.
+  - The natural window is too narrow to show in 30 runs, so the race was made deterministic below.
+- **Deterministic (scratch copies, never committed, deleted after):**
+  - The capture copy writes a marker after its two attempts and waits for a second marker before reading.
+  - The reduction copy waits for the first marker before its 2027-05-22 call and sets the second after its 2027-05-23 call.
+  - Each trial ran on a fresh emulator.
+  - **main: red 5 of 5.** Both of the audit's tests fail together each time:
+    - the capture test: `[2, true, '9', 'submission']` missing, only the first attempt left;
+    - the reduction test's "with a clock" test: the first night counts 2 where it expects 1. Here the capture record lands before the first night, not between the nights.
+  - **#853: green 5 of 5** (8/8 each).
+- **`npm run test:challenge-finish` on #853's tree, 5 runs:** 664/664 each time.
+
+**(3)** No other path can cut the capture test's record, so ANSWER-HISTORY-CAPTURE-ISOLATION is not needed. **Not run:** the whole platform suite (nothing changed).
+
 ### 2026-12-20 15:21 UTC: LEDGER-849 delivered (stacked on LEDGER-848); LEDGER-848 TAKE; SIMPLIFY-MEMO first load byte for byte
 
 - **LEDGER-848.** Audit TAKE: every field equal, and one changed byte turns the test red. The integrator gave its written go-ahead on its lead page (15:09 UTC section), since `on-main/` is its territory.
@@ -84,6 +115,7 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 | 9 SIMPLIFY-MEMO | built ready, NOT opened (the owner has not answered Q68a); 9 commits (WORKED-EXAMPLE-LAZY's 6, then 3) |
 | 10 LEDGER-848 | audit TAKE (lanes lead); the integrator's written go-ahead (its lead page, 15:09 UTC); a ready row for it to take | `slice-patches/LEDGER-848.patch` | `slice-patches/SIMPLIFY-MEMO.patch` |
 | 11 LEDGER-849 | done, 1 commit, STACKED on LEDGER-848's commit 5a6bc64d7 | `slice-patches/LEDGER-849.patch` |
+| 12 CAPTURE-INTERFERENCE (read-only check) | done: #853 already closes it; nothing built (ANSWER-HISTORY-CAPTURE-ISOLATION not needed) | log entry below |
 
 ## Patches
 
