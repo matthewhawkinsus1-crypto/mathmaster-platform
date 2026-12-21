@@ -53,6 +53,25 @@
     - launch emulator: 10/10 each;
     - lint: 0.
   - **Ledger `--base` parent on #868.** DEPTH against `9899965b` and AV-LABEL against `5c3fd364`: exit 0, all hunks box d (17 and 10), none gone, none unboxed. Each prints 20 "ON THE BASE" notes for #864's and #865's rows: accountsFunctions 7, districtStamp 8, gradingFunctions 2, testCycleFunctions 2, districtTenancy 1. All 20 are keys added between `32db7857` and `c451f27e`, with 0 from any other pull request. AV-LABEL also prints DEPTH's own 17 rows (solverRace 7, solverRaceSolutions 10).
+- **21 Dec 22:08 UTC: SOLVER-RACE-DEPTH IS ON MAIN** as pull request #875, opened on the owner's yes (Q109), with checks 55 passed and 0 failed. It merged on the owner's yes (Q111). main is `d65260fb4b86cd62c34f55a128e2282b074ec09a`, tree `36e8cfa94363`.
+- **SOLVER-RACE-AV-LABEL on that main.** The integrator has asked the owner to open it (Q115).
+  - **Tree confirmed.** The after-filing patch (sha256 `c5621f14…9670`, plain `git am`) gives tree `bef20c070ceeb6b9f94b9f097720926502ada5ac`, the same as the integrator's and the lead's. Nothing to recut.
+  - **Ledger against main:** exit 0; 10 hunks, all box d; none gone, none unboxed.
+  - **The "ON THE BASE" notes (152)** are all rows of merged pull requests awaiting a filing, with none unattributed:
+
+    | Pull request | Rows |
+    | --- | --- |
+    | #875 (DEPTH's own) | 17 |
+    | #862 | 44 |
+    | #866 | 56 |
+    | #867 | 16 |
+    | #864/#865 | 19 |
+
+  - **Tests** (`functions/` re-installed with `npm ci`, because main changed its lock):
+    - Solver Race files: 102/102;
+    - 100-seed verify: 6/6;
+    - launch emulator: 10/10.
+- **State: idle.** The lead's thanks are noted.
 - **Next.** The lead's audit and rebuild of each cut. The worktrees `wtd` and `wtr` stay in the scratchpad until then.
 
 ## 21 Dec: after the second release (main `f3156b0b3927`), #857 in conflict; this lane's read-only answer
