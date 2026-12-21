@@ -11,6 +11,32 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 5: HELD FOR A RULING ON THE FIRST LOAD (2026-12-21 08:29 UTC). Sent to the lanes lead at 08:27 and 08:29
+
+Slice 5 is rebased on 1b's delta head `37d413ac`. The local branch `build/solver-support-panel-4` (scratch worktree wt8, never pushed) is at head `037d8ca1`.
+
+**What the gates found at `c51bc89e`:**
+- lint 0; build:firebase 0; functions manifest identical (272).
+- test:platform 21,680 pass, **1 fail**: the architecture guard's list of step-solver hosts. The panel is now added there on purpose, with its comment (`037d8ca1`).
+- First load against `37d413ac`: **NOT byte-exact**. studentHome +1,078 raw, teacherHome +1,081, signIn +92, and 2 new files.
+- Cause: the bundler (rolldown) gives each module the set of entries that reach it. The new dynamic entry reached the step solver's whole graph through the panel, so shared modules were split out of first-load chunks.
+
+**Fix 1 (`cbe5aa65`).** The host hands the panel its board, as it already does for ShowTheStep (`QuestionEngine.jsx:187`).
+
+**The options, measured.** (b) and (e) were built in scratch only, and nothing in them is committed. Each is raw / gzip, against `37d413ac`.
+
+| Option | studentHome first load | teacherHome first load | signIn | New first-load files | QuestionEngine chunk (lazy) |
+| --- | --- | --- | --- | --- | --- |
+| (a) fix 1, all behind the dynamic entry | +520 / +391 | +571 / +435 | +47 / +19 | 1 (`questionRuntimePolicy` split out of `testCyclePreflight`) | +1,921 / +412 |
+| (b) one codeSplitting pin in the build config (not my territory) | +386 / +116 | +434 / +149 | +0 / +0 | 0 (but `algebraAstEngine`, `stepAlgebraEquivalence` and `typedSide` split instead) | about +1.9 KB |
+| (e) only the district flag behind a dynamic import of `assignmentAiService.js`; resolver, set-up check and panel static in QuestionEngine | −15 / +27 | −15 / +52 | +0 / +3 | 0 (way D's −22, +7 in `testCyclePreflight`, renamed exports) | **+19,981 / +6,878, for every student, switch on or off** |
+
+In (a), the entry chunk (fetched only after the cheap checks pass) is 18,189 / 7,147.
+
+**Recommendation:** (e) if "the first load gains zero bytes" binds; otherwise (a).
+
+**The cut is held for the lead's ruling.** The gates are re-running on `037d8ca1`. The diff for (e) is kept at `scratchpad/cfg/variant-e.diff` (scratch only).
+
 ## SLICE 1b DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA (2026-12-21 07:44 UTC)
 
 | | |
@@ -565,6 +591,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 08:29 UTC: slice 5 held for a ruling on the first load (section above); the gates are re-running on `037d8ca1`.
 - 2026-12-21 07:44 UTC: the 1b delta is ready for audit (row above). Slice 5 is rebased on it (`c51bc89e`); its gates are starting.
 - 2026-12-21 06:48 UTC: 1b audit TAKE WITH ONE CHANGE recorded; the delta is built and its gates are running. The Q91 and Q92 design documents are written (paths above). Slice 5 will be rebased on the new 1b head, then its row sent.
 - 2026-12-21 06:16 UTC: slice 1b ready for audit (row above), with the lead's 05:04 rulings applied. Slice 5 is rebuilt on 1b: functionally green in the browser at 1366 and 390. Its timing budget is being measured on a production build of the harness.
