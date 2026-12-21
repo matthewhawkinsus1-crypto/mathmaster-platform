@@ -1,0 +1,58 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #858 changed (merged as 8696fe538, its head cc568423c), against the main it was merged into (8e3fc52d1): its 7 entries still in the live records on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "cc568423c",
+ "base": "8e3fc52d1",
+ "files": {
+  "functions/shared/districtFeatureGate.mjs": [
+   {
+    "key": "a693be9129307480",
+    "at": "+80,3",
+    "box": "c",
+    "what": "studentGoals guards no function yet (an empty list): S1 adds its callables"
+   }
+  ],
+  "functions/shared/districtFeatures.mjs": [
+   {
+    "key": "68e02ed4f7f2a8e0",
+    "at": "+45,6",
+    "box": "c",
+    "what": "the studentGoals switch, off for every district, the current one too (the owner's Q48: built switched off)"
+   }
+  ],
+  "functions/shared/districtProfile.mjs": [
+   {
+    "key": "3b3e4dea1b180406",
+    "at": "+297",
+    "box": "c",
+    "what": "studentGoalOwnWords must be true or false: the default is false and no profile or record stores it, so every district profile and record stays valid (districtProfile.test, districtRecord.test)"
+   },
+   {
+    "key": "557274d415c8697a",
+    "at": "+309,2",
+    "box": "c",
+    "what": "studentGoalOwnWords on needs studentGoals on: refuses only a profile that turns the words on; none does"
+   },
+   {
+    "key": "93bc3975070598c2",
+    "at": "+118,6",
+    "box": "c",
+    "what": "the setting studentGoalOwnWords, default false for every district (the goal-setting design 4.1; the owner's Q48)"
+   }
+  ],
+  "src/platform/district/districtLaterScreens.js": [
+   {
+    "key": "5bca80c4466bd274",
+    "at": "+31,2",
+    "box": "c",
+    "what": "the later screens' copy of studentGoals: false, as the profile has it"
+   },
+   {
+    "key": "9a91c6069ded509b",
+    "at": "+50,6",
+    "box": "b",
+    "what": "the student.goals and teacher.goals screens, asked of studentGoals (off); nothing imports or asks them yet"
+   }
+  ]
+ }
+}
