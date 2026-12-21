@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (21 December, 12:30 UTC)
+## Where it stands (21 December, 16:30 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -70,7 +70,15 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - **The re-cut changes three ledger records only.** The ledger re-keys 1b's hunks against main's 1a; each gets box (b) (`docs/plans/switch-ledger/src/app/student/...`). No code line differs from the old patch.
   - The patch: `slice-patches/SV-1b-on-f3156b0b3.patch`, sha256 `46a2c377…`, tree `1ee16d21…`.
   - The gate: ledger exit 0; lint exit 0; off build identical to `f3156b0b3`'s own by `diff -r` (782 files); switch on, signIn +175, studentHome +1,168, teacherHome +1,168, no file added; the browser step passes; `test:platform` 21,690 pass, 0 fail; both builds exit 0.
-- **Now: the lane stops until the builder audit checks the re-cut's delta** (three ledger records).
+- **Slice 1b is open as #867** (the lead, 15:56 UTC): branch `claude/pr-student-view-1b`, head `b0761547865e`, my patch on main `c451f27ec1bf`. The owner said yes to merging it when green, after **#868**, the switch-ledger filing (`claude/pr-switch-ledger-filing`, head `9899965b3f63`).
+  - **The conflict:** the filing moves main's rows of three ledger files into `docs/plans/switch-ledger/on-main/pr861.json` and deletes the live files. #867 adds 1b's rows to the same files: `src/app/student/next/StudentFrameChrome.js.json`, `studentFrameSlot.js.json` and `src/app/student/studentShellViews.jsx.json`, all under `docs/plans/switch-ledger/`.
+  - **The job, when the lead says #868 is on main:** fetch with full history (the clone is unshallowed). Make ONE merge commit of the new main into `b0761547865e` (parents `b0761547865e`, then main), in a scratch worktree at `b0761547865e`. Resolve with `slice-patches/runner/resolve-filed-ledger-conflicts.py`:
+    - each live file keeps #867's rows that are not filed in `on-main/`;
+    - a row that is filed must equal #867's copy byte for byte (the script asserts it).
+    - Here that drops only `87856c8981506c37` (1a's, filed whole in `pr861.json`): 5, 2 and 2 rows stay.
+  - Then run `ledger:switches`, lint and `test:platform`, and push the merge to this lane branch only. Report sha, tree and counts.
+  - **Rehearsed against `origin/claude/pr-switch-ledger-filing`:** 3 modify/delete conflicts, as expected; ledger (`--base` the filing) exit 0; lint exit 0; `test:platform` running.
+- **Now:** wait for the lead's word that #868 is on main.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
