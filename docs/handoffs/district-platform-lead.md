@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 17:40 UTC on 2026-12-21: Q76, Q75 and Q101 answered; the district drafts held for one last merge
+
+- **The owner's words:** "I accept your recommendations on Q76, Q75 and Q101". On the decisions page. **To the lanes lead:** Q76 is accepted on condition the combine screen says, before the teacher confirms, that the retired account's goal words are deleted and do not come back; Q75 is accepted as it is. Both free goal setting S1b.
+- **Q101: R6's clean count is held over a real school day**, not a break day with a made-up class. R6 therefore lands no earlier than the first school days of January.
+- **District drafts:** the readiness lane delivered ten merge commits in a bundle (`slice-patches/merges-ac74496/district-stack-merges.bundle`, sha256 `80f3f8cf…`; tips R1 `5c6bed9be39c`, R2 `d1eab474110b`, R3 `1eb5290039c2`, R4 `2e2cfb7e1eec`, claims `63acf18e0328` tree `c52e6026c8db`; its checks at the tip: lint 0, rules 416/416, platform 21,828/0/2, ledger 0 on all ten). **Not pushed and not run by me:** #867 adds rows to `studentShellViews.jsx.json`, which R4 keeps live rows in, so one more merge follows after #867, #866 and #862 are on `main`; I check once, on that final set.
+- **Switches lane:** restacked R5, R6, R7 on `63acf18e0328` (R5 tree `1a17349c6e76`) and runs one discovery pass on the R7 tip; the delivered gates wait for the final tip, because #862 touches `functions/shared/districtRecord.mjs`, R7's ground.
+
 ### State, 17:30 UTC on 2026-12-21: a lane opened for the demo video's clips; #867 brought up to `main`; #862's fix TAKE
 
 - **New lane, on the owner's request (his words on the decisions page):** demo video clips, `session_01CM3eFioUZoKdawFcgE6rce`, from the spine, pushing only to `claude/demo-video-clips` (`demo-video/clips/`, a README, its script). Demo school only; no product code; never merged. Wanted by 23 December.
