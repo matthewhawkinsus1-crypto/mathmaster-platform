@@ -1,0 +1,199 @@
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index bf69ef5..1f007d8 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -104,6 +104,20 @@ const closeScenario = async ({ host = null, farm, label }) => {
+     await farm.close();
+   }
+ };
++// A scenario runs while the test's own transport holds. When a device's Listen
++// stream dies on a mis-framed gRPC message (isTransportFault in
++// ../support/deviceFarm.mjs: seen in CI on 20 and 21 Dec 2026), that device
++// hears nothing through the SDK's maximum backoff, about 60 s, and the
++// scenario used to fail a minute later at whatever wait came next, looking
++// like the product. Now it fails at once, quoting the SDK, and says whose
++// fault it is. Nothing passes that did not: a fault is always a failure.
++const whileTransportHolds = (farm, label, body) => new Promise((resolve, reject) => {
++  const stop = farm.onTransportFault((fault) => reject(new Error(
++    `${label}: test transport fault, not the product — a simulated device's Firestore Listen stream died in the test's own gRPC transport `
++    + `(worker ${fault.worker}, ${new Date(fault.at).toISOString()}): ${fault.message}`,
++  )));
++  body().then(resolve, reject).finally(stop);
++});
+ // The room reads closed as soon as a close commits; the host's own call
+ // returns a moment later (about 0.2 s once release 2's Live Challenge changes
+ // are in). A close is read once its call has returned, never while it is in
+@@ -364,6 +378,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+   const farm = await createDeviceFarm({ workers: WORKERS });
+   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
+   try {
++    await whileTransportHolds(farm, 'sprint', async () => {
+     await openLobby({ entry, roomId, farm, plans, late });
+     await teacherCall(entry, 'startLiveChallenge', { roomId });
+     const started = await roomOf(roomId);
+@@ -406,6 +421,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+     };
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
++    });
+   } finally {
+     await closeScenario({ host, farm, label: 'sprint' });
+   }
+@@ -425,6 +441,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+   const statesByRound = [];
+   const reveals = [];
+   try {
++    await whileTransportHolds(farm, 'classic', async () => {
+     await openLobby({ entry, roomId, farm, plans });
+     await teacherCall(entry, 'startLiveChallenge', { roomId });
+     for (let roundIndex = 0; roundIndex < 3; roundIndex += 1) {
+@@ -491,6 +508,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+     report.classic = { students: CLASSIC_CLASS, rounds: reveals };
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
++    });
+   } finally {
+     await closeScenario({ host, farm, label: 'classic' });
+   }
+@@ -506,6 +524,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+   const farm = await createDeviceFarm({ workers: WORKERS });
+   const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
+   try {
++    await whileTransportHolds(farm, 'rush', async () => {
+     await openLobby({ entry, roomId, farm, plans });
+     await teacherCall(entry, 'startLiveChallenge', { roomId });
+     const started = await roomOf(roomId);
+@@ -541,6 +560,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+     };
+     await teacherCall(entry, 'finishLiveChallenge', { roomId });
+     await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });
++    });
+   } finally {
+     await closeScenario({ host, farm, label: 'rush' });
+   }
+diff --git a/tests/integration/support/deviceFarm.mjs b/tests/integration/support/deviceFarm.mjs
+index d8aaa4b..b7fd41f 100644
+--- a/tests/integration/support/deviceFarm.mjs
++++ b/tests/integration/support/deviceFarm.mjs
+@@ -11,13 +11,39 @@ import os from 'node:os';
+ 
+ const WORKER_URL = new URL('./deviceFarmWorker.mjs', import.meta.url);
+ 
++/**
++ * A TRANSPORT FAULT: the SDK's report of a Listen stream that died on a
++ * mis-framed gRPC message — "RESOURCE_EXHAUSTED: Received message larger than
++ * max (N vs 17825792)", where N is four bytes from inside a message read as
++ * its length (CI, 20 and 21 Dec 2026: 1970168680 is ASCII "unch"). The device
++ * is then deaf through the SDK's maximum backoff, about 60 s. That is this
++ * harness's own transport (grpc-js in Node; a screen in a browser uses
++ * WebChannel), so it is reported as the test's fault, never the product's.
++ * Any other SDK warning (a refused connection, an offline device) is not one.
++ */
++export const isTransportFault = (message) => /RPC 'Listen' stream/.test(String(message))
++  && /RESOURCE_EXHAUSTED: Received message larger than max/.test(String(message));
++
+ export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.availableParallelism?.() || os.cpus().length)) } = {}) {
++  // Transport faults the workers reported (deviceFarmWorker.mjs), and who is
++  // waiting to hear of one (onTransportFault).
++  const transportFaults = [];
++  const faultListeners = new Set();
++  let workerSeq = 0;
+   const pool = await Promise.all(Array.from({ length: workers }, () => new Promise((resolve, reject) => {
+     const worker = new Worker(WORKER_URL, { env: process.env });
++    const workerIndex = workerSeq;
++    workerSeq += 1;
+     const pending = new Map();
+     let seq = 0;
+     worker.on('message', (message) => {
+       if (message.ready) { resolve(handle); return; }
++      if (message.transportFault) {
++        const fault = { worker: workerIndex, ...message.transportFault };
++        transportFaults.push(fault);
++        faultListeners.forEach((listener) => listener(fault));
++        return;
++      }
+       const waiter = pending.get(message.id);
+       if (!waiter) return;
+       pending.delete(message.id);
+@@ -96,6 +122,17 @@ export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.av
+     async load() {
+       return everyWorker('load', {});
+     },
++    /** Transport faults reported so far: a device's Listen stream that died on a mis-framed message. */
++    transportFaults: () => transportFaults.slice(),
++    /**
++     * Call `listener(fault)` on a transport fault — at once for one already
++     * reported. Returns the function that stops listening.
++     */
++    onTransportFault(listener) {
++      transportFaults.forEach((fault) => listener(fault));
++      faultListeners.add(listener);
++      return () => faultListeners.delete(listener);
++    },
+     /** The client SDK's own warnings and errors in each worker, with when (the last few per worker). */
+     async sdkLog() {
+       return (await everyWorker('sdkLog', {})).flatMap((entries, worker) => entries.map((entry) => ({ worker, ...entry })));
+diff --git a/tests/integration/support/deviceFarmWorker.mjs b/tests/integration/support/deviceFarmWorker.mjs
+index 6b7d6d3..c86adbb 100644
+--- a/tests/integration/support/deviceFarmWorker.mjs
++++ b/tests/integration/support/deviceFarmWorker.mjs
+@@ -43,10 +43,19 @@ const SDK_LOG_KEEP = 20;
+ // SDK (the copy every device here imports) is loaded first.
+ await import('firebase/firestore');
+ const { onLog } = await import('firebase/app');
+-onLog((entry) => {
+-  sdkLog.push({ at: Date.now(), level: entry.level, message: String(entry.message ?? entry.args?.[0] ?? '').slice(0, 300) });
++const { isTransportFault } = await import('./deviceFarm.mjs');
++const heardFromSdk = (entry) => {
++  const logged = { at: Date.now(), level: entry.level, message: String(entry.message ?? entry.args?.[0] ?? '').slice(0, 300) };
++  sdkLog.push(logged);
+   if (sdkLog.length > SDK_LOG_KEEP) sdkLog.shift();
+-}, { level: 'warn' });
++  // A Listen stream that died on a mis-framed gRPC message (a length read from
++  // inside a message: CI, 20 and 21 Dec 2026) leaves its device deaf through
++  // the SDK's maximum backoff, about 60 s. That is this harness's transport —
++  // grpc-js in Node; a browser's screen uses WebChannel — so the farm is told
++  // at once, and the scenario fails at once, saying so (deviceFarm.mjs).
++  if (isTransportFault(logged.message)) parentPort.postMessage({ transportFault: logged });
++};
++onLog(heardFromSdk, { level: 'warn' });
+ const db = admin.firestore();
+ 
+ // HOW BUSY THIS WORKER IS. Its devices and its copy of the server share one
+diff --git a/tests/platform/launchCertTransportFault.test.mjs b/tests/platform/launchCertTransportFault.test.mjs
+new file mode 100644
+index 0000000..8be343b
+--- /dev/null
++++ b/tests/platform/launchCertTransportFault.test.mjs
+@@ -0,0 +1,31 @@
++// What the launch certifications' device farm calls a TRANSPORT FAULT
++// (tests/integration/support/deviceFarm.mjs, isTransportFault): the client
++// SDK's report of a Listen stream that died on a mis-framed gRPC message. A
++// scenario that sees one fails at once as the test's fault, so the pattern is
++// held here to the lines CI printed, and to the warnings that must not count
++// (an offline or refused device is a scenario, not a broken transport).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { isTransportFault } from '../integration/support/deviceFarm.mjs';
++
++// Verbatim from CI: job 156039385881 (20 Dec 2026) and job 156997612934 (21 Dec 2026).
++const SEEN_IN_CI = [
++  "Firestore (12.17.0): GrpcConnection RPC 'Listen' stream 0x39275bc8 error. Code: 8 Message: 8 RESOURCE_EXHAUSTED: Received message larger than max (1970168680 vs 17825792)",
++  "Firestore (12.17.0): GrpcConnection RPC 'Listen' stream 0x8542406c error. Code: 8 Message: 8 RESOURCE_EXHAUSTED: Received message larger than max (3641053336 vs 17825792)",
++];
++
++test('a Listen stream that died on a mis-framed message is a transport fault', () => {
++  SEEN_IN_CI.forEach((line) => assert.equal(isTransportFault(line), true, line));
++});
++
++test('other SDK warnings are not: a refused or offline connection, the follow-up lines, another RPC', () => {
++  [
++    "Firestore (12.17.0): GrpcConnection RPC 'Listen' stream 0x1ac07ecd error. Code: 14 Message: 14 UNAVAILABLE: No connection established. Last error: connect ECONNREFUSED 127.0.0.1:1",
++    'Firestore (12.17.0): Could not reach Cloud Firestore backend. Connection failed 1 times.',
++    'Firestore (12.17.0): Using maximum backoff delay to prevent overloading the backend.',
++    "Firestore (12.17.0): GrpcConnection RPC 'Write' stream 0x1 error. Code: 8 Message: 8 RESOURCE_EXHAUSTED: Received message larger than max (3641053336 vs 17825792)",
++    'Firestore (12.17.0): INTERNAL ASSERTION FAILED: Unexpected state (ID: ca9)',
++    '',
++    undefined,
++  ].forEach((line) => assert.equal(isTransportFault(line), false, String(line)));
++});

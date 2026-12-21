@@ -7,12 +7,17 @@ Branch `claude/lane-line-graph-launch-timeout`. The job: find the root cause of 
 the test's waits: a simulated device's Firestore Listen stream dies with a garbage gRPC frame length, and
 the client SDK then waits its maximum backoff (about 60 s) before it listens again. That device is deaf for
 longer than any wait in the suite. A CI log ties it to this suite for the second sighting (#866, Sprint, 21
-Dec 18:31 UTC). For the first sighting (#867, Classic's finish wait), the log has no SDK line at all, so that
-one is consistent with a lost delivery but **its cause is not established**. 78 local runs did not reproduce
-it. The patch I deliver is **diagnostics only**. It changes no wait, no condition, no tolerance, and adds no
+Dec 18:31 UTC). For the first sighting (#867, Classic's finish wait), the log has no SDK line at all. It
+**reproduced here once** (run 1 of a sequential ten-in-a-row, about 1 in 90 runs overall), and the new
+diagnostics name its shape. One screen opened its standings and self listeners when round 3 closed, but their
+first data arrived only at the finish commit, already stale (`roundClosed`), and the finish's update never
+followed, while the server held `final`. That is a lost delivery in the emulator and client-SDK watch path,
+with no error logged. Whether the emulator or the SDK drops it is **not established**. The patch I deliver is **diagnostics only**. It changes no wait, no condition, no tolerance, and adds no
 retry. When a failing wait or check fires, it now says which screens, what each showed, when each listener
 last delivered, what the server held, and what the client SDK reported, with times. The next sighting will
-name its cause.
+name its cause. On the lead's ruling there is a **second patch on top**: a scenario fails at once on a
+dead Listen stream, saying "test transport fault, not the product". One connection per device (B) was
+measured only, and is not in any patch.
 
 ## The two sightings
 
@@ -50,6 +55,35 @@ inside the SDK's backoff. The lobby wait had passed before that, because joining
 through callables, not the listener. The old message did not say which device; the patch's message does.
 Test 4 (`certification report`) then failed only because `report.sprint` was never filled. Classic and Rush
 passed: each scenario starts a new device farm, so new workers and new connections.
+
+### 3. Reproduced here: the #867 shape, named (sequential, unloaded, both patches applied)
+
+`timed out after 25000 ms: classic: finished on every screen, with its final standings — 1 of 35 screens not:
+ll-classic-s06 {"room":{"status":"finished","currentRound":2,"roundState":"closed","roundVersion":3,
+"phase":"finished"},"standings":{"kind":"roundClosed","phase":"closed","roundVersion":3},
+"standingsDeliveries":{"live":3,"roundClosed":5},"roomSnapshots":8,
+"msSinceHeard":{"room":26765,"standings":26762,"self":26762,"summary":26765},"online":true,"errors":[]};
+the server holds room finished/closed round 2 v3, standings final/final v3; listeners {35 of each};
+worker load [utilization 0.06 to 0.07]; client SDK said: none`
+
+Reading it:
+
+- **The product did its part:** the server holds `final`.
+- **The harness was not starved:** worker utilization was about 7 %.
+- **No transport error was logged,** so fail-fast (the second patch) rightly does not fire.
+- **s06 heard round 3 close:** it had all 8 room snapshots, the same count as every healthy screen, so it
+  opened its standings and self listeners at that close.
+- **Those two listeners last delivered 3 ms after the room's finish arrived,** i.e. at the finish commit,
+  about 1 s after they were opened. Their delivery counts equal a healthy screen's (`roundClosed: 5`), so this
+  was not an extra delivery: their first data after opening came late, at the next commit, with the
+  pre-commit value.
+- **The finish's change to the standings document never followed** (no `final` in `standingsDeliveries`).
+
+So a watch target added just before a commit got its initial state late and stale, then missed the commit.
+That is a lost delivery between the emulator and that device's SDK. It is not the product, whose finish is
+one transaction, and not the test, whose condition reads current state. Whether the emulator or the SDK
+drops it is not established; my earlier scratch probe for "pending" targets did not cover this shape. Log
+kept as `REPRO-867.log` in the lane's scratch (not committed).
 
 ### The same mechanism elsewhere
 
@@ -148,6 +182,9 @@ play. The only hits were clients being shut down at the end of a test.
   `2a3987a9273ef912032446c9726c34f8ea34f098`). It also applies unchanged on `ac74496`: the four files are the
   same in both.
 - **Tree after applying it on f95d1ea:** `37b4e98288aacfef614627d1ff34db5022007327`.
+- **On main `ce4c0e42b415c4ef851f377fac42bb851d34177a`** (after #866; base tree
+  `f3f825c69fc0e76aa5f95c5671d54d2e757c3dcd`): it applies unchanged, and the tree after applying is
+  `aa22600c4856bb45e657667052b4df0c3e2fa5f9`.
 - **sha256 of the patch file:** `06fd168b557229eaf360cf961be065ec691e0dd35af705f7b46920b68a30435e`.
 
 It changes four files, all under `tests/`:
@@ -211,29 +248,84 @@ How to read the next sighting:
 - `npm run test:line-graph-launch:emulator` ten times in a row with the patch applied: **10 of 10 green**, 4 of 4 tests each time; Classic 28.8 to 30.0 s; no `@firebase/firestore` line logged.
 - `npm run test:live-challenge-launch:emulator` (it shares the device farm): 10 of 10 tests pass (4 min 16 s).
 - `npm run -s ledger:switches`: exit 0, no rows added. Nothing under `functions/` or `src/` changes.
+- With **both** patches applied: `npm run lint` exit 0; `tests/platform/ci*.test.mjs` 73 of 73, and the
+  mirror, teardown and transport-fault platform tests 19 of 19; `npm run test:line-graph-launch:emulator` ten
+  times in a row: run 1 **failed** with the reproduction above (the #867 shape; no SDK line); runs 2 to 11, **ten in a row, green**.
 
-## Remedies beyond diagnostics: proposed, NOT applied (awaiting the lead)
+## Remedies beyond diagnostics: the lead's rulings
 
-1. **Fail at once on a dead stream.** When a worker's SDK log records a Listen stream error
-   (`RESOURCE_EXHAUSTED`, or the `ca9` assertion), fail the scenario immediately and quote it, instead of
-   waiting out a 25 or 90 s wait or the 240 s test timeout. This loosens nothing (still red), saves minutes,
-   and names the cause. Recommended.
-2. **One connection per simulated device,** as real Chromebooks have. Set `grpc.use_local_subchannel_pool`
-   for the device clients, so a worker's devices stop sharing one HTTP/2 session. The SDK does not expose its
-   gRPC options, so the harness would have to wrap grpc-js's client constructor in the worker. That is honest:
-   it removes a topology no classroom has. It changes the harness's shape, though, so first measure whether
-   the `RESOURCE_EXHAUSTED` rate falls, under the 3-at-once load where it shows. Not proven.
-3. **Re-attach a device's listeners at once on a stream error: not recommended.** It is not what a real tab
+1. **A, fail at once on a dead stream:** built, as the second patch below.
+2. **B, one connection per simulated device:** measured only, on this lane. It is not in any patch for main
+   until the lead rules on the numbers (below).
+3. **C, re-attach a device's listeners at once on a stream error: rejected.** It is not what a real tab
    does. The browser SDK runs the same persistent-stream logic over WebChannel, and on `RESOURCE_EXHAUSTED` it
    also jumps to its maximum backoff; only a page reload starts it fresh. A harness that reconnects at once
-   would be more forgiving than a real device. That is a retry around the check, and it would also hide a real
-   delivery loss. The honest answer to an artifact a browser never sees (a mis-framed gRPC message) is to remove
-   its cause (2) or to flag it at once (1), not to absorb it.
+   would be more forgiving than a real device. It would be a retry around the check that could also hide a real
+   lost delivery.
+
+## The second patch: a transport fault fails the scenario at once
+
+`slice-patches/LINE-GRAPH-LAUNCH-TRANSPORT-FAULT.patch`, applied **after** the diagnostics patch:
+
+- **Base:** main `ce4c0e42b415c4ef851f377fac42bb851d34177a` with the diagnostics patch applied (tree
+  `aa22600c4856bb45e657667052b4df0c3e2fa5f9`).
+- **Tree after both:** `8d252a3ab9730e1ad203762712f3072cca702d59`.
+- **sha256 of the patch file:** `b6a82614a59c55f8b97cb31c506ffb780fba9c4ca75e2847c7040ad6846c6d52`.
+
+It changes four files, all under `tests/`:
+
+- `tests/integration/support/deviceFarm.mjs`:
+  - `isTransportFault(message)` is true only for the SDK's `RPC 'Listen' stream … RESOURCE_EXHAUSTED:
+    Received message larger than max`. That is the mis-framed message: a length read from inside a message.
+  - The farm records every fault a worker reports and offers `onTransportFault(listener)`, which also
+    replays faults already reported, and `transportFaults()`.
+- `tests/integration/support/deviceFarmWorker.mjs`: the SDK log handler (now named `heardFromSdk`) posts a
+  matching line to the farm at once.
+- `tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs`: each scenario's body runs inside
+  `whileTransportHolds(farm, label, body)`, which rejects on the first fault with:
+
+  `<label>: test transport fault, not the product — a simulated device's Firestore Listen stream died in the
+  test's own gRPC transport (worker N, <time>): <the SDK's line>`
+
+  `closeScenario` still runs in `finally`, and the bodies are unchanged.
+- `tests/platform/launchCertTransportFault.test.mjs` (new; CI globs `tests/platform`) holds the pattern to the
+  two lines CI printed. It also holds that these are **not** faults: a refused connection (`UNAVAILABLE`),
+  "Could not reach Cloud Firestore backend", the backoff line, the same error on the `Write` stream, and the
+  `ca9` assertion. The `ca9` assertion is in the SDK's watch bookkeeping, code a browser runs too, so it is not
+  the harness's transport.
+
+What it does **not** do:
+
+- No wait, timeout or condition changes, and there is no retry.
+- A fault never lets a test pass: it can only make the test fail sooner. It can also fail a run that would
+  have passed by luck (a device that went deaf at a moment nothing waited on it). That is stricter, not looser.
+- The Live Challenge launch certification shares the farm but does not use `whileTransportHolds` (its patch
+  would be the same three lines a scenario). It only gains the farm's new message handling, and its suite is
+  green.
+
+Mutations (scratch-only, restored):
+
+- **A1:** a worker feeds the exact #866 SDK line into its log handler 15 s after the farm starts. Classic
+  goes red **3.4 s after the fault**, at 18.4 s instead of a later wait, with `classic: test transport fault,
+  not the product — … (worker 3, …): Firestore (12.17.0): GrpcConnection RPC 'Listen' stream 0x8542406c
+  error. Code: 8 … RESOURCE_EXHAUSTED: Received message larger than max (3641053336 vs 17825792)`. The process
+  exits at 22.8 s, with no stray activity after the test and no unhandled rejection.
+- **A2:** the same with an `UNAVAILABLE` line instead. Classic stays green (37.2 s): an ordinary connection
+  warning is not a fault.
+- The diagnostics mutations M1 to M3 above are unaffected: their checks are unchanged.
+
+## B, measured: one connection per device
+
+Measurement in progress; this section is filled in with the counts when it ends.
 
 ## What I did not establish
 
-- **What happened on 21 Dec at 16:09 (#867).** Which screens were stuck, and whether the room delivery, the
-  standings delivery or both were lost. Its log has no SDK line, and 78 runs did not reproduce it.
+- **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
+  reproduction matches its shape (one Classic finish wait, no SDK line), but its screens were never named,
+  so the match is likely, not proven.
+- **Whether the emulator or the client SDK** loses a watch target's update when the target is added just
+  before a commit. Next step, proposed: record when each listener was opened (`openedAt` beside `heardAt`),
+  and, scratch-only, read the stuck document through that device's own client from the server at timeout.
 - **Where the gRPC framing desync happens:** grpc-js 1.9.16, Node's HTTP/2, or the emulator. And whether the
   shared HTTP/2 connection makes it more likely.
 - **Whether a silent stall** (no SDK line) exists. It is plausible, given the `ca9` assertion is the loud
