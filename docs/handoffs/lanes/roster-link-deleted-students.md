@@ -447,11 +447,39 @@ that carries a deleted id into this function is a `classroomRosterLinks` doc, an
     imported nowhere, so reaching it needs a direct request.
   - **Fix:** the same transactional check, or retire the callable.
 
+## Row 3 recut on main `f3156b0b3927023562dc2a7988ade0728235befc` (#851 merged; 21 Dec)
+
+**This is the current row 3.** Rows 1 and 2 are on main through #851. Main was merged into this branch
+at `d8766b6`. Its two conflicts, in the suite and the notes, were resolved as main's version plus
+SIGNIN-AFTER-MARK's own hunks. After the merge, this branch differs from main only in row 3's four
+files.
+
+| Patch | Base | Head (lane) | Tree (base + patch) | sha256 | Size |
+| --- | --- | --- | --- | --- | --- |
+| `slice-patches/SIGNIN-AFTER-MARK.patch` (commits A, B and C) | `f3156b0b3927023562dc2a7988ade0728235befc` (tree `ec1bd18a0933896b65bb5e1d8304ce6a936a8dc6`) | `d8766b6` | `a5aa8d2f852c97c44808a7fff9bc685f21a459d3` | `402ccd6bd5c643f903fafde50fc21359a6203f26126c4f4b7445b1bf86be0947` | 4 files, +205 −21 |
+
+**Against the old patch:** it applies unchanged. The patch cut on `f3156b0` is byte-identical to the
+one on #851's head (sha256 `402ccd6b…0947`), down to its `index` lines, because main's versions of the
+four files are #851's. The tree differs from `fb7d6d208d29` only by the other merges on main. The
+per-commit patches `.1` (A), `.2` (B) and `.3` (C) are unchanged.
+
+**Gates at `d8766b6`. Everything passed.**
+- Lint and `npm run ledger:switches` (4 hunks in `functions/accountsFunctions.js`, all (d)).
+- `build`, the first-load budget, and `build:firebase`.
+- The platform suite in four shards, two at a time: 5403, 5461, 5330 and 5465. No test failed in any
+  shard, the answer-history tests (`studentAnswerHistory.test.mjs`) included.
+- Emulator suites, one at a time:
+  - `test:roster-link-deleted-student:emulator` 20;
+  - `test:student-deletion:emulator` 46;
+  - `test:student-purge:emulator` 29;
+  - `test:challenge-finish` 664.
+- No test was touched in this recut, so there was nothing new to mutation-check. The mutations for A,
+  B and C were done when each was written (see row 3 above).
+
 ## Status
 
-- Rows 1 and 2 are open as pull request #851, which the integrator opened on the owner's yes; it is
-  not merged.
-- Row 3 (SIGNIN-AFTER-MARK, commits A, B and C) is ready for the integrator. It applies on #851's head
-  and on main plus rows 1 and 2.
+- Rows 1 and 2 are on main (#851).
+- Row 3 (SIGNIN-AFTER-MARK) is recut on `f3156b0`, with its gates above, for the audit and then the
+  integrator's rebuild.
 - One question for the owner: retiring `linkStudentToClassroom`.
-- Known residual 2 is described above and not built.
+- Known residual 2 is described and not built.
