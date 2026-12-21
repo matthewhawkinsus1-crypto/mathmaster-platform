@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 21:45 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 21:55 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,11 +24,6 @@ Last refreshed: 21:45 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q111 | **ACTION, a merge: #875**, the Solver Race depth fix (two server files, no new callable, no rules, first load unchanged). Opened 2026-12-21 on your yes to Q109. | Yes, when its checks are green. |
-| Q112 | **ACTION, open a pull request: R5-PRE3**, a fix needed before the R5 switch: the permanent-delete batch refuses a run started for no district before anything is read or written, once `claimRequired` is on (today such a run would mark a student deleted and then fail, leaving the sign-in accounts alive). One call in `functions/lib/studentDeletionBatch.js`; it does nothing while the switch is off. Fourth audit TAKE; rebuilt by the integrator on `main` `09b0271d9281` as tree `9ad569fd584c`: ledger 0, lint 0, platform 21,955 passed, 0 failed, 2 skipped; the lane's deletion 47 of 47 and purge 29 of 29 emulator suites. Merging would be asked separately. | Yes. |
-| Q113 | **ACTION, open a pull request: the Graph the Line launch test's diagnostics**, tests only, 5 files under `tests/`: a failure now names the stuck screen, what the server holds and what the client library said; and the test fails at once, saying "test transport fault, not the product", when its own transport breaks. No wait, condition or limit changed. Rebuilt and read by the integrator on `main` `8edb98547a18` as tree `58efbaaeddf8`: ledger 0, lint 0. Merging would be asked separately. | Yes. |
-| Q107 | From the break calendar: with R6 going on Saturday 9 January, the weekly Path grades job first runs with district-scoped walks on Monday 11 January at 07:00 Chicago, over a real school week. Accept that first run as first seen, or run it once by hand before? | Run it once by hand against the made-up class on Sunday 10 January (I will ask you for that run by number that day), then read Monday's run as soon as it ends, before school. |
-| Q108 | **ACTION, build only:** cut the one-line change that turns the pasted-list rostering screen on (`PASTED_LIST_ROSTERING`), audited, to go out in R2's release, so every real student can be created again from pasted lists instead of one at a time before Tuesday 5 January. Opening and merging it would each be asked by number. | Yes. Re-rostering by hand is the step most likely to break the January dates. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 

@@ -205,6 +205,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 21:55 UTC on 2026-12-21: #876 and #877 OPENED (Q112, Q113); #875 to merge when green (Q111); the pasted-list lane opened (Q108)
+
+- **The owner at about 21:50 UTC:** "Yes to Q111, Q112, Q113, Q107 and Q108" (decisions page).
+- **#876** R5-PRE3: `claude/pr-r5-pre3-batch-deletion` at `531bdab4bcb5`, tree `9ad569fd584c` on `09b0271d9281` (`git am` of the lane's patch, sha256 `32b9a680…`). Subscribed. Its merge is to be asked by number.
+- **#877** launch diagnostics: `claude/pr-line-graph-launch-diagnostics` at `36bc74581f57`, tree `58efbaaeddf8` on `8edb98547a18`; one commit of mine holding the lane's two patches (sha256 `535d5b25…`, `2e5bf063…`). Subscribed. Its merge is to be asked by number.
+- **#875**: merge when clean and both check pages show no failure (Q111). At 21:50: 33 passed, 21 running.
+- **Q108 lane:** `session_01CM3eFjGLqwjdHMUss5pRjX`, branch `claude/lane-pasted-list-switch-on`: `PASTED_LIST_ROSTERING` to true, pins updated not loosened, first-load measured, who sees the button proved, patch `slice-patches/PASTED-LIST-ON.patch`; then the fourth audit; then the owner by number.
+- **Q107 answered:** a by-hand run of the weekly Path grades job against the made-up class on Sunday 10 January 2027 (asked by number that day), then Monday's run read before school. To be written into R6's operator steps.
+- No question is waiting on the owner but Q66, Q49 (his alone) and the purge yes (Q3, after his backup and rehearsal run).
+
 ### State, 21:45 UTC on 2026-12-21: my runs of R5-PRE3 and the launch diagnostics (Q112, Q113); the rules promotion's final cut; the guard's read re-ruled
 
 - **R5-PRE3** on `09b0271d9281`, tree `9ad569fd584c`: my run ledger 0, lint 0, platform 21,957 tests, 21,955 passed, 0 failed, 2 skipped. Put to the owner as **Q112** (open it).
