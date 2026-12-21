@@ -5,7 +5,8 @@
  *
  * The only reader and writer of studentGoals and studentGoalWords; the rules refuse every browser
  * (firestore.rules: three deny-all blocks). Called by the studentGoals callables in mathPathFunctions.js,
- * which check the switch, the student and that the district is KNOWN before anything here runs.
+ * which check the switch, the student and that the district is KNOWN before anything here runs, and by
+ * combineStudentAccounts (accountsFunctions.js) inside its own transaction (goalsAtMerge).
  *
  * Bounded reads (the design, 5.4): one mastery profile; at most GOAL_RULES.recentEventLimit of the student's
  * evidence events from the last GOAL_RULES.recentWeeks weeks (a range on `occurredAt` of one student's
@@ -193,4 +194,35 @@ async function goalsFor(db, { studentId, classId, now }) {
 }
 
 
-module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor };
+// The retired account's words still held at a merge: one per running goal (words go when a goal ends), so a few.
+const MERGE_WORDS_LIMIT = 50;
+
+/**
+ * A merge (combineStudentAccounts, slice S1b; the integrator's ruling Q2): the retired account's goals STAY with it and
+ * are never re-keyed to the kept account. In the merge's own transaction, a goal still running is ended as switched,
+ * and every studentGoalWords document of the retired id is deleted. Reads only (call it before the transaction's first
+ * write); returns the counts and `apply()`, which makes the writes. Nothing is read or written for an account with no
+ * goals beyond two empty queries. The merge's snapshot does not hold goals or words, so undoing a merge leaves the
+ * words deleted and the goals ended. A retired account holding MERGE_WORDS_LIMIT words or more is refused: the
+ * merge must leave none.
+ */
+async function goalsAtMerge(db, transaction, { retireId, now }) {
+  const { goals } = await load();
+  const running = await runningGoals(db, retireId, transaction);
+  const words = await transaction.get(db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION)
+    .where("studentId", "==", retireId).limit(MERGE_WORDS_LIMIT));
+  if (words.size >= MERGE_WORDS_LIMIT) {
+    throw Object.assign(new Error("The retired account holds more goal words than one merge step deletes."), { code: "failed-precondition" });
+  }
+  return {
+    goalsSwitched: running.length,
+    goalWordsDeleted: words.size,
+    writeCount: running.length + words.size,
+    apply: () => {
+      running.forEach(({ ref }) => transaction.update(ref, { status: goals.GOAL_STATUS.SWITCHED, verdictWeek: null, updatedAt: now }));
+      words.docs.forEach((doc) => transaction.delete(doc.ref));
+    },
+  };
+}
+
+module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor, goalsAtMerge };

@@ -1,0 +1,8 @@
+[
+{"key":"10641f24ec2aaf58","at":"+3957","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+{"key":"15944e0a5a2c3b7c","at":"+3913","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
+{"key":"8d12c7ce261feb3a","at":"+3881,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+{"key":"90ed3d09c936642b","at":"+3901,4","box":"c","what":"combineStudentAccounts reads the retired account's running goals and goal words in its transaction, before its first write: two empty queries with no goal records, as today (studentGoalsMerge.test.mjs)"},
+{"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
+{"key":"ec5d3b494813a161","at":"+3954,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"}
+]
