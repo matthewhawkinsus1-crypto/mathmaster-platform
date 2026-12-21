@@ -25,8 +25,8 @@ SV-1a is merged (#861), so 1b is re-cut on `main` `f3156b0b3927023562dc2a7988ade
 **The gate, on the patch's own tree (`main` `f3156b0b3` + this patch):**
 - `npm run ledger:switches` against `origin/main`: **exit 0**, "Every hunk has a box, none is unexplained" (on the patch tree and on the branch).
 - `npm run lint`: exit 0. No warning is on a line of 1b's; `src/App.jsx`'s six warnings are main's own, also six on `f3156b0b3`.
-- `npm run test:platform`: PLATFORM RESULT TO COME.
-- `npm run build` and `npm run build:firebase`: BUILDS RESULT TO COME.
+- `npm run test:platform`: **21,690 pass, 0 fail** (exit 0).
+- `npm run build`: exit 0 (4 s). `npm run build:firebase`: exit 0 (4 s).
 - **Off build against `f3156b0b3`'s own exact build: `diff -r` IDENTICAL, 782 files**, the manifest included (`VITE_MATHMASTER_GIT_SHA=000000000000`, `VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, `slice-patches/runner/exactbuild.sh`). Nothing is added to the first load with the switch off.
 - **First-load bytes with the switch on** (flipped in a scratch copy only), exact gzip against `f3156b0b3`'s own build:
 

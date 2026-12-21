@@ -69,7 +69,7 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - Main is merged into this branch (`2a87ee3a`, `-m`). The 10 add/add conflicts were all 1b's own files, resolved to main plus the patch.
   - **The re-cut changes three ledger records only.** The ledger re-keys 1b's hunks against main's 1a; each gets box (b) (`docs/plans/switch-ledger/src/app/student/...`). No code line differs from the old patch.
   - The patch: `slice-patches/SV-1b-on-f3156b0b3.patch`, sha256 `46a2c377…`, tree `1ee16d21…`.
-  - The gate: ledger exit 0; lint exit 0; off build identical to `f3156b0b3`'s own by `diff -r` (782 files); switch on, signIn +175, studentHome +1,168, teacherHome +1,168, no file added; the browser step passes. `test:platform` and the builds are in the delivery.
+  - The gate: ledger exit 0; lint exit 0; off build identical to `f3156b0b3`'s own by `diff -r` (782 files); switch on, signIn +175, studentHome +1,168, teacherHome +1,168, no file added; the browser step passes; `test:platform` 21,690 pass, 0 fail; both builds exit 0.
 - **Now: the lane stops until the builder audit checks the re-cut's delta** (three ledger records).
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
