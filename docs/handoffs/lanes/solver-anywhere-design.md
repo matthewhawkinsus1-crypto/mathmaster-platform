@@ -654,7 +654,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
-- 2026-12-21 09:50 UTC: slice 5 PARKED as work in progress (section above; not a ready patch); the 1b second delta is with the audit. HOLDING: no slice 6.
+- 2026-12-21 09:49 UTC: slice 5 PARKED as work in progress (section above; not a ready patch); the 1b second delta is with the audit. HOLDING: no slice 6.
 - 2026-12-21 09:48 UTC: the 1b second delta is ready for audit (row above). Slice 5 is rebased on it (local `e914d7e6`) and held for the ruling on option (e).
 - 2026-12-21 08:29 UTC: slice 5 held for a ruling on the first load (section above); the gates are re-running on `037d8ca1`.
 - 2026-12-21 07:44 UTC: the 1b delta is ready for audit (row above). Slice 5 is rebased on it (`c51bc89e`); its gates are starting.
