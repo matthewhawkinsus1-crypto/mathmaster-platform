@@ -1,0 +1,80 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #850 changed (merged as 52c577b2e, its head eaa98027d), against the main it was merged into (7e25ff96a): its 11 entries still in the live records on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "eaa98027d",
+ "base": "7e25ff96a",
+ "files": {
+  "src/StepByStepAlgebraCore.jsx": [
+   {
+    "key": "1d2444448b437041",
+    "at": "+2963",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "5d97600e5d55042c",
+    "at": "+1130,9",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "64a295b3a10153e1",
+    "at": "+39",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "6b08c2a818302093",
+    "at": "+1115,6",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "b89c832a78812be4",
+    "at": "+1122,2",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "b9b3ea88b938568c",
+    "at": "+1557,4",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "ed6ac5c38e7883cd",
+    "at": "+1917,3",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   }
+  ],
+  "src/platform/algebra/refusalShake.js": [
+   {
+    "key": "a01689e2a4c4bfaa",
+    "at": "+1,44 (added)",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   }
+  ],
+  "src/platform/algebra/simplify/SimplifyPanel.jsx": [
+   {
+    "key": "3d36af6b19edb27f",
+    "at": "+193,3",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "e76eba4aa2437205",
+    "at": "+214",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   },
+   {
+    "key": "eb942055b50ab1b8",
+    "at": "+47",
+    "box": "d",
+    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
+   }
+  ]
+ }
+}

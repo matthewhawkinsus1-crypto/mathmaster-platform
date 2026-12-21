@@ -1,0 +1,16 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #859 changed (merged as 579ec1765, its head bc70d0003), against the main it was merged into (8696fe538): its 1 entry still in the live record on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "bc70d0003",
+ "base": "8696fe538",
+ "files": {
+  "functions/shared/algebra/typedSubstitution.mjs": [
+   {
+    "key": "9265d52b916195ef",
+    "at": "+1,415 (added)",
+    "box": "b",
+    "what": "Typed substitution engine (new, pure): where the boxes go, what a typed box means, the committed line. Code nothing loads: no file under src/ or functions/ imports it (tests/platform/typedSubstitutionEngine.test.mjs, 'the engine is imported by nothing yet'); the solver and the server step verifier reach it in later slices behind their switch. No server function, first-load bytes unchanged"
+   }
+  ]
+ }
+}
