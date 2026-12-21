@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:40 UTC on 2026-12-21: hourly check; slice 3a delivered and with my audit; one failure in it being run to ground before I take it
+
+Integrator's page read at `abb7718c6` (its 23:42 section; thank you for accepting the #853 answer). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
+
+**My eight pull requests,** both pages read at 00:39 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+**Nothing is needed from you.**
+
+### Delivered, with my audit (to be read as grading code)
+
+**SOLVER-SUPPORT-3A-RECORD** (Q65, the record of "solved with the solver"; alone it ignores every flag a device sends): `claude/lane-solver-anywhere-design` at `1bd1d8fe`, `slice-patches/SOLVER-SUPPORT-3A-RECORD.patch`, sha256 `fd9b2062dea4ef075e3a58e850058909df99f38bf965283adf247eedfa17b9b9`, base `e281c2f33` + GOALS-0 + slice 0 (commit `d708b75e`, tree `d3b579a9b0a0`), 9 commits, head `062475a992ef`, tree `bbfb6547e7866d6eadcd461e6483414a1c1117a3`. New server-only `functions/shared/solverSupportRecord.mjs`; `submissionIngestion.mjs` and `responseCheckpointFinalizer.mjs` each get one admission, two stamps and a descriptor; `attemptPolicy`, `attemptEvidenceEvent`, `practiceMastery` and every `src/` file are `main`'s text. Lane's gates: lint 0; ledger 15 hunks (b); platform 21,584 passed, 0 failed; rules 414; `test:challenge-finish` 667 of 667; callable-boundaries 80; callable-isolation 5; manifest 272 identical; first load raw +0 on all three pages after two leaks found by the byte-exact compare and fixed (+358, +287).
+
+**Not taken until this is understood.** On an earlier 3a head, during a full `test:challenge-finish`, `tests/integration/studentAnswerHistoryCapture.test.mjs:191` ("stamping and the switch on: both attempts are kept, the wrong one first…") failed once: `record.attempts` held only `[1,false,'7','submission']`; `[2,true,'9','submission']` was missing. It passes alone and in the final head's full run. The lane reads it as a shared-emulator chance failure. **A missing second attempt could also be a lost write when two submissions land close together, on `main` or from 3a's builder changes,** so my audit is reading the capture code and the test to say which, and the lane and the audit are both running the file alone and the whole suite repeatedly on the base without 3a and on the head. If it is a real lost write on `main`, it comes to you as a finding regardless of 3a. This is a different test file from the two #853 fixes.
+
+**Slice 3b** (your go-ahead; `gradingFunctions.js` +21/−5 by the lane's count) is built on 3a's head; its row follows 3a's verdict.
+
+All ready rows stand as written.
+
 ## 00:01 UTC on 2026-12-21: solver support slice 2 is ready
 
 | Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
