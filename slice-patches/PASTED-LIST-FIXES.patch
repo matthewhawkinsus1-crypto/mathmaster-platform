@@ -1,0 +1,261 @@
+From e30db2098eef525a7c2b0bfd1ac3fc2125c32607 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 23:41:44 +0000
+Subject: [PATCH 1/2] Pasted list: read the header row, and never drop a
+ student as one
+
+A header naming the columns in another order refuses the whole paste, so
+swapped names are never previewed as ready. A first row is a header only when
+its cells read as column headings; a blank or wrong ID there is a bad row,
+shown, counted and listed. (Audit four, on the integrator's ruling.)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ ...2026-12-17-pasted-list-rostering-design.md |  7 ++--
+ src/components/admin/PastedRosterDialog.jsx   |  4 +--
+ src/platform/admin/pastedRosterModel.js       | 30 +++++++++++++++--
+ tests/platform/pastedRosterParse.test.mjs     | 32 ++++++++++++++++++-
+ tests/platform/pastedRosterRun.test.mjs       | 13 ++++++++
+ 5 files changed, 78 insertions(+), 8 deletions(-)
+
+diff --git a/docs/plans/2026-12-17-pasted-list-rostering-design.md b/docs/plans/2026-12-17-pasted-list-rostering-design.md
+index c185bf2a8..245f887f8 100644
+--- a/docs/plans/2026-12-17-pasted-list-rostering-design.md
++++ b/docs/plans/2026-12-17-pasted-list-rostering-design.md
+@@ -93,8 +93,11 @@ this second check becomes a warning instead of a block.*
+ - **Three columns, in this order: District/SIS student ID, First name, Last
+   name.** Fewer or more cells on a row is a row error ("expected 3 columns,
+   found 4"), never a guess.
+-- A first row whose ID cell holds no digit (e.g. `Student ID`) is taken as a
+-  header and shown as "header row, ignored".
++- A first row that reads as column headings is a header and is not sent. It must
++  name the ID, first name and last name in that order, or the whole paste is
++  refused. Any other first row is a row: a blank or wrong ID is shown, counted
++  and listed, never dropped (changed 2026-12-21, audit four; at first, any first
++  row with no digit in its ID cell was ignored).
+ - **The class is chosen once** for the whole list, from the same active-class
+   list the single form offers (`activeClasses`, from the `listSignInAccess`
+   result `SignInAccess` already holds; no new read).
+diff --git a/src/components/admin/PastedRosterDialog.jsx b/src/components/admin/PastedRosterDialog.jsx
+index c009e4aaf..b1cc5f790 100644
+--- a/src/components/admin/PastedRosterDialog.jsx
++++ b/src/components/admin/PastedRosterDialog.jsx
+@@ -181,7 +181,7 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
+           <div>
+             <p style={{ margin: 0, lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
+               Copy three columns from a spreadsheet — <strong>{PASTED_ROSTER_COLUMNS.join(', ')}</strong>, in that order — and paste them below.
+-              Tab- or comma-separated. A first row with no digit in its ID column is taken as a header and ignored. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
++              Tab- or comma-separated. A header row is optional; if there is one, it must name the columns in that order. Up to {PASTED_ROSTER_MAX_ROWS} rows. Nothing is sent until you confirm.
+             </p>
+             <label style={field}>Class for every student in the list
+               <select value={classId} onChange={(event) => setClassId(event.target.value)} style={input} data-field="class">
+@@ -202,7 +202,7 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
+         {phase !== 'paste' && (
+           <div>
+             {parsed.error && <p role="alert" style={notice('error')}>{parsed.error}</p>}
+-            {parsed.header && <p style={{ margin: '0 0 8px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Header row ignored (line {parsed.header.line}): {parsed.header.cells.join(' · ')}</p>}
++            {parsed.header && <p style={{ margin: '0 0 8px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Header row (line {parsed.header.line}), not sent: {parsed.header.cells.join(' · ')}</p>}
+             {!parsed.error && (
+               <p role="status" data-pasted-roster-counts style={{ margin: '0 0 8px', fontWeight: 700 }}>
+                 {running && `Sending ${position} of ${counts.ready}${phase === 'stopping' ? ' — stopping after this row' : ''}. `}
+diff --git a/src/platform/admin/pastedRosterModel.js b/src/platform/admin/pastedRosterModel.js
+index 551237f1b..ede68bdef 100644
+--- a/src/platform/admin/pastedRosterModel.js
++++ b/src/platform/admin/pastedRosterModel.js
+@@ -52,9 +52,30 @@ const splitCommaLine = (line) => {
+ export const splitPastedLine = (line) => (String(line).includes('\t') ? String(line).split('\t') : splitCommaLine(String(line)))
+   .map((cell) => cell.trim());
+ 
++// What a cell of a header row can name. Case, spaces and punctuation do not
++// count, nor do the words "student", "legal" and "preferred".
++const HEADINGS = [
++  ['id', /^(district|sis|local)*(id|idnumber|number|no|num|#)$/],
++  ['first', /^(first|firstname|fname|given|givenname|forename)$/],
++  ['last', /^(last|lastname|lname|surname|family|familyname)$/],
++  ['name', /^name$/],
++];
++const headingOf = (cell) => {
++  const word = String(cell).toLowerCase().replace(/[^a-z#]/g, '').replace(/students?|legal|preferred/g, '');
++  return HEADINGS.find(([, pattern]) => pattern.test(word))?.[0] || null;
++};
++// A row of column headings, not a student: it names the ID column first, or at
++// least two columns. A row with a number for an ID is always a student.
++const readsAsHeadings = (cells) => !/^\d+$/.test(cells[0] || '')
++  && (headingOf(cells[0] || '') === 'id' || cells.filter((cell) => headingOf(cell)).length >= 2);
++const COLUMN_ORDER = 'id,first,last';
++
+ /**
+- * The paste as rows. Blank lines are skipped; a first line whose ID cell has
+- * no digit is a header and is ignored (`header` holds it). Over
++ * The paste as rows. Blank lines are skipped. A first line that reads as
++ * column headings is a header (`header` holds it): it must name the ID, first
++ * name and last name in that order, or the whole paste is refused. Any other
++ * first line is a row, so one with a blank or wrong ID is shown and counted,
++ * never dropped. Over
+  * PASTED_ROSTER_MAX_ROWS rows is refused as a whole (`error`), before any
+  * preview. Each row keeps its line number in the paste, so the person can
+  * find it.
+@@ -66,12 +87,15 @@ export const parsePastedRoster = (text) => {
+   lines.forEach((line, index) => {
+     if (!line.trim()) return;
+     const cells = splitPastedLine(line);
+-    if (!rows.length && header === null && !/\d/.test(cells[0] || '')) {
++    if (!rows.length && header === null && readsAsHeadings(cells)) {
+       header = { line: index + 1, cells };
+       return;
+     }
+     rows.push({ key: `line-${index + 1}`, line: index + 1, cells });
+   });
++  if (header && header.cells.map(headingOf).join() !== COLUMN_ORDER) {
++    return { rows: [], header, error: `The header row reads "${header.cells.join(' · ')}". The columns must be ${PASTED_ROSTER_COLUMNS.join(', ')}, in that order. Put the columns in that order and paste again, or delete the header row if the rows are already in it.` };
++  }
+   if (!rows.length) return { rows: [], header, error: 'Paste at least one row: District/SIS student ID, first name, last name.' };
+   if (rows.length > PASTED_ROSTER_MAX_ROWS) {
+     return { rows: [], header, error: `Paste at most ${PASTED_ROSTER_MAX_ROWS} rows at a time (this paste has ${rows.length}). Each row is checked against the whole roster on the server, so a long list is sent in parts.` };
+diff --git a/tests/platform/pastedRosterParse.test.mjs b/tests/platform/pastedRosterParse.test.mjs
+index 82543cf15..33c6724f9 100644
+--- a/tests/platform/pastedRosterParse.test.mjs
++++ b/tests/platform/pastedRosterParse.test.mjs
+@@ -13,6 +13,7 @@ import {
+   rowsNotCreated,
+   rowsNotCreatedCsv,
+   splitPastedLine,
++  summarizePastedRoster,
+ } from '../../src/platform/admin/pastedRosterModel.js';
+ import { checkNewStudentAccount } from '../../src/platform/admin/newStudentAccountInput.js';
+ 
+@@ -41,16 +42,45 @@ test('\\r\\n and blank lines are accepted; line numbers are the paste\'s own', (
+   assert.deepEqual(rows.map((row) => row.line), [2, 5]);
+ });
+ 
+-test('a first row with no digit in its ID cell is a header, shown and ignored; a numeric first row is kept', () => {
++test('a first row of column headings is a header, shown and not sent; a numeric first row is kept', () => {
+   const withHeader = parsePastedRoster('Student ID\tFirst name\tLast name\n1500123\tJordan\tWilliams');
+   assert.deepEqual(withHeader.header, { line: 1, cells: ['Student ID', 'First name', 'Last name'] });
+   assert.equal(withHeader.rows.length, 1);
+   const without = parsePastedRoster('1500123\tJordan\tWilliams\nStudent ID\tFirst\tLast');
+   assert.equal(without.header, null);
++  assert.equal(parsePastedRoster('1500123\tFirst\tLast').header, null, 'a row with a number for an ID is a student, whatever its names say');
+   assert.equal(without.rows.length, 2, 'only the FIRST row can be a header');
+   assert.equal(byLine(preview('1500123\tJordan\tWilliams\nStudent ID\tFirst\tLast'))[2].status, 'blocked', 'a later word row is a bad row, not a header');
+ });
+ 
++test('headings are read however a school system words them, when they are in the screen\'s order', () => {
++  for (const line of ['ID\tFirst\tLast', 'Student ID,First Name,Last Name', 'Student Number\tGiven name\tSurname', 'SIS ID\tLegal First Name\tLegal Last Name', 'District/SIS student ID\tFirst name\tLast name', 'student_id\tfname\tlname', 'Student #\tPreferred First Name\tFamily Name']) {
++    const parsed = parsePastedRoster(`${line}\n1500123\tJordan\tWilliams`);
++    assert.equal(parsed.error, null, line);
++    assert.equal(parsed.header?.line, 1, line);
++    assert.equal(parsed.rows.length, 1, line);
++  }
++});
++
++test('a header naming the columns in another order refuses the whole paste: swapped names are never previewed as ready', () => {
++  for (const line of ['Student ID\tLast name\tFirst name', 'ID,Last,First', 'Last Name\tFirst Name\tStudent ID', 'First name\tLast name\tID', 'Student ID\tSurname\tGiven name', 'Student ID\tStudent Name', 'Student ID\tFirst name\tLast name\tGrade', 'Student ID\tApellido\tNombre', 'Code\tLast name\tFirst name']) {
++    const parsed = parsePastedRoster(`${line}\n1500123\tWilliams\tJordan`);
++    assert.deepEqual(parsed.rows, [], `no row to preview or send: ${line}`);
++    assert.match(parsed.error, /The header row reads ".+"\. The columns must be District\/SIS student ID, First name, Last name, in that order\./, line);
++  }
++});
++
++test('a first row with a blank or wrong ID that carries names is a bad row, counted and listed as not created', () => {
++  for (const id of ['', 'N/A', 'n/a', 'TBD', 'none', 'pending', '-', 'new student']) {
++    const text = `${id}\tJordan\tWilliams\n1500124\tAvery\tLee`;
++    assert.equal(parsePastedRoster(text).header, null, `"${id}" is not a header`);
++    const rows = preview(text);
++    assert.deepEqual(rows.map((row) => [row.line, row.firstName, row.status]), [[1, 'Jordan', 'blocked'], [2, 'Avery', 'ready']], `"${id}"`);
++    assert.equal(summarizePastedRoster(rows).blocked, 1);
++    assert.deepEqual(rowsNotCreated(rows).map((row) => row.line), [1, 2], 'listed among the rows not created (nothing is sent yet)');
++  }
++});
++
+ test('an empty paste, or only a header, is refused before any preview', () => {
+   for (const text of ['', '   \n\n', 'Student ID\tFirst\tLast']) {
+     const parsed = parsePastedRoster(text);
+diff --git a/tests/platform/pastedRosterRun.test.mjs b/tests/platform/pastedRosterRun.test.mjs
+index 0bf31ebce..5d1e573d1 100644
+--- a/tests/platform/pastedRosterRun.test.mjs
++++ b/tests/platform/pastedRosterRun.test.mjs
+@@ -216,6 +216,19 @@ test('duplicates: rows blocked in the preview never reach the server; the confir
+   assert.match(counts(view), /1 account created, 0 refused, 0 with an unknown outcome, 3 rows not sent/);
+ });
+ 
++test('a header in another order: the screen says so, shows no row and offers no way to create', () => {
++  const view = open('Student ID\tLast name\tFirst name\n1500001\tWilliams\tJordan');
++  assert.match(textOf(view.output), /The header row reads "Student ID · Last name · First name"\. The columns must be/);
++  assert.deepEqual(rowStates(view), {});
++  assert.equal(action(view, 'review')?.props.disabled, true);
++});
++
++test('with no header row, the preview heads its columns with what each is read as', () => {
++  const view = open('1500001\tWilliams\tJordan');
++  const headings = all(view.output, (node) => node.type === 'th').map(textOf);
++  assert.deepEqual(headings, ['Line', 'District/SIS student ID', 'First name', 'Last name', 'Result']);
++});
++
+ test('a paste with no ready row cannot be confirmed', () => {
+   const view = open('1500001\tJordan\n15-002\tAvery\tLee');
+   assert.equal(action(view, 'review').props.disabled, true);
+-- 
+2.43.0
+
+
+From 4ef58a3643d3731f312e21dc37a2ee7bfe81aeeb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 23:42:51 +0000
+Subject: [PATCH 2/2] Switch ledger: box the pasted-list parser fixes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjGLqwjdHMUss5pRjX
+---
+ .../notes/pasted-list-parser-fixes.md              | 14 ++++++++++++++
+ .../components/admin/PastedRosterDialog.jsx.json   |  4 ++++
+ .../src/platform/admin/pastedRosterModel.js.json   |  6 ++++++
+ 3 files changed, 24 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+ create mode 100644 docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+new file mode 100644
+index 000000000..f511d12ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pasted-list-parser-fixes.md
+@@ -0,0 +1,14 @@
++# Pasted list: the header row, and a first row that is a student
++
++Lane `claude/lane-pasted-list-switch-on`, on `main` at `d65260fb4` with the switch-on patch. Audit four's two findings,
++fixed on the integrator's ruling of 2026-12-21. Both are in `parsePastedRoster`; the dialog's two sentences about the
++header say the new rule. No file under `functions/` changes.
++
++- **(d)** A header naming the columns in another order refuses the whole paste (refused rather than remapped: the
++  smaller change, and no names are moved by a guess). A first row is a header only when it reads as headings; a blank
++  or wrong ID there is a bad row. Held by `pastedRosterParse.test.mjs` and `pastedRosterRun.test.mjs`.
++- **(c)** The parser's comment.
++
++A limit, not closed: headings the screen does not know, in a row that names no ID column (for example another
++language), are shown as a bad row, and the rows under it are read in the screen's column order. The preview heads the
++columns "First name" and "Last name".
+diff --git a/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+new file mode 100644
+index 000000000..9c51fe6b8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/PastedRosterDialog.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5082110bc0483ba7","at":"+205","box":"d","what":"the line above the table says 'Header row (line n), not sent'; audit four, the integrator's ruling; pastedRosterRun.test.mjs (the screen with a header in another order)"},
++{"key":"d57559a49b6e8dcd","at":"+184","box":"d","what":"the paste step's sentence now says what a header must say; audit four, the integrator's ruling"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+new file mode 100644
+index 000000000..2c5487cd5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/admin/pastedRosterModel.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3642dbc92553636a","at":"+96,3","box":"d","what":"a header naming the columns in another order refuses the whole paste, so swapped names are never previewed as ready; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
++{"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
++{"key":"6e20de26ddd5ceb4","at":"+55,18","box":"d","what":"the column headings recognised, and when a row reads as headings; pastedRosterParse.test.mjs"},
++{"key":"c989aec034a0513c","at":"+74,5","box":"c","what":"comment only: what the parser does with a first row"}
++]
+-- 
+2.43.0
+
