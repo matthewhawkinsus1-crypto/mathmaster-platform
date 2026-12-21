@@ -101,6 +101,10 @@ The worktree was clean and at the same commit when the run ended.
 
 **`main` moved during the run, to `ce4c0e42` (#866, calculator techniques; it touches none of this patch's files).** The patch applies there unchanged (same sha256); the tree after it is `34d6284c1dcd23b339107459540a12d560ce7795`. Run again there: the ledger against `main`, exit 0 ([`ledger-against-main-ce4c0e42.txt`](ledger-against-main-ce4c0e42.txt)), and the caller-list test with the ledger's own tests, 25 of 25.
 
+## On `main` `09b0271d` (#862 merged, 2026-12-21 20:32 UTC): the main it is offered on
+
+The patch applies unchanged (same sha256). Tree after it: `9ad569fd584c66334178d447f9117f634686a4d1` (commit as built here `ba4da029…`). Run there: the ledger against `main`, exit 0 ([`ledger-against-main-09b0271d.txt`](ledger-against-main-09b0271d.txt)); `test:student-deletion:emulator` 47 of 47 and `test:student-purge:emulator` 29 of 29 ([`emulators-on-09b0271d.txt`](emulators-on-09b0271d.txt)); the caller-list test 11 of 11. The full gate was not repeated there (the lead's word).
+
 ## NOT RUN
 
 - The full gate on `main` `ce4c0e42` (only the two checks above were run there).

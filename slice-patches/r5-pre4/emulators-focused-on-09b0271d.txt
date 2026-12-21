@@ -1,0 +1,3 @@
+test:district-messaging-switches:emulator exit=0 tests=17 pass=17 fail=0 secs=7
+DONE
+latePassBonusAndStep.test.mjs on the Firestore emulator: # tests 3 # pass 3 # fail 0 

@@ -52,6 +52,10 @@ Seven mutations, each red ([`mutations.txt`](mutations.txt)): the payment ignore
 - The bonus tool knows the districts of the program's own list only, so after R7 a district known only from its record cannot be named to it.
 - **A "pending" receipt of the messaging tool** (from a run before this patch with `claimRequired` on, or from any first write that fails): nothing was written for the current district, as measured above. The operator runs the dry run again to read the stored values, keeps the folder as the record of the refused run, and gives the next run a new `--out` folder (a folder that is not empty is refused). The way back refuses a pending receipt. One caution: a run that asks for both settings writes them one after the other, so a failure of the second, from any other cause, leaves the first written and the receipt pending; the dry run shows which.
 
+## On `main` `09b0271d` (#862 merged, 2026-12-21 20:32 UTC): the main it is offered on
+
+The patch applies unchanged (same sha256). Tree after it: `86fdd8a41a60925548d2f3c5fea1bdf36a08aed1` (commit as built here `29f9a368…`). Run there: the ledger against `main`, exit 0 ([`ledger-against-main-09b0271d.txt`](ledger-against-main-09b0271d.txt)); `test:district-messaging-switches:emulator` 17 of 17 and the bonus's emulator file 3 of 3 ([`emulators-focused-on-09b0271d.txt`](emulators-focused-on-09b0271d.txt)); the eight platform files that pin these tools and the ledger, 66 of 66. **The full gate is running on this main** (the one started on `ce4c0e42` was stopped when `main` moved, unfinished, and counts for nothing).
+
 ## Checks so far, on `main` `ce4c0e42` + this patch
 
 | Check | Result |
