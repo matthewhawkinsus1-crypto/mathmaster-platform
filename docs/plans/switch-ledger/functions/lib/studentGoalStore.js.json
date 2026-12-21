@@ -1,3 +1,4 @@
 [
-{"key":"ec273c18092bcd60","at":"+1,226 (added)","box":"c","what":"the goals' store: suggest, set and read are loaded only by the three goal callables, past the studentGoals switch (off) and the known-district check; goalsAtMerge runs in every real combineStudentAccounts transaction, switch or not, and with no goal records (as today: nothing writes them while studentGoals is off) it is two empty queries, no write, and the merge's record and answer are unchanged (studentGoalsMerge.test.mjs, 'a merge of accounts with no goals records nothing about goals')"}
+{"key":"7210f942c961fa85","at":"+195,32","box":"c","what":"goalsAtMerge (S1b): runs in every real combineStudentAccounts transaction, switch or not; with no goal records (as today: nothing writes them while studentGoals is off) it is two empty queries, no write, and the merge's record and answer are unchanged (studentGoalsMerge.test.mjs, 'a merge of accounts with no goals records nothing about goals')"},
+{"key":"9777fb389f73d3b8","at":"+8,2","box":"c","what":"a comment: the store is also called by combineStudentAccounts, inside its transaction (goalsAtMerge)"}
 ]
