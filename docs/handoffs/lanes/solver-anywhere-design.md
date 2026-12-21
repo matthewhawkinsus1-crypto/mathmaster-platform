@@ -11,6 +11,34 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## THE FINAL RECUT: ON MAIN `d65260fb4b86` (the lead's word, 22:34 UTC). Built at 22:36; GATES RUNNING, reported per cut
+
+Main moved under the 9899965b chain. In order:
+- #868 merged at 16:49 (main `ac744965`, tree identical to `9899965b`'s);
+- #867 at 18:05;
+- #866 at 19:11 (`ce4c0e42`);
+- #862 at 20:32 (`09b0271d`);
+- then #874 and #875: main `d65260fb4b86cd62c34f55a128e2282b074ec09a`, tree `36e8cfa94363`. **This is the final base for tonight.**
+
+The 9899965b chain's green gates stand as proof of the code on that base. Functions dependencies were reinstalled for `d65260fb` (`npm ci`; `pdfjs-dist` 4.10.38 is new with #862).
+
+**The chain:** in `slice-patches/final-d65260fb/`; base, head, tree and sha256 for each are in `FINAL-ROWS.txt`. Each patch is on the previous head and reproduces its tree. Heads:
+- 0 `c39fdf15`, 1 `f397154e`, 2 `90ca2f51`, 3a `ada70f8a`, 3b `8e5a99f9`, 4 `f2ea4ee3`, 1b `204575e6`.
+
+**Per cut:**
+- **1, 2, 3b, 4, 1b** apply unchanged: the same patch-id as the 9899965b chain outside `docs/plans/switch-ledger/`.
+- **0:** the code applies plainly. Its added and removed lines are identical; only the context changed under #862. The ledger record `districtFeatureGate.mjs.json` is joined: #862's 5 rows + ours = 6.
+- **3a:** the added and removed lines are identical. Three import-line conflicts with #866 (`learningDesignSwitches.mjs` and `testTheAnswerChoices.mjs` imports on the same lines) were resolved by keeping #866's lines, then 3a's. `attemptPolicy.mjs` ends identical to main, as 3a intends. Ledger records joined: `attemptPolicy.mjs.json` is main's own again; `submissionIngestion.mjs.json` holds #866's rows + ours.
+- **3b:** `gradingFunctions.js.json` holds main's 3 rows (#864's 2, #866's 1) + our 18.
+- **Ledger:** `--check --base <parent's head>` exits 0 for all seven, each in its own checkout.
+
+**Semantics** (the full answers are in the 22:37 message):
+- Slice 0's `solverSupport` belongs in `DISTRICT_FEATURES` (it has screens), not #862's `SERVER_ONLY_FEATURES`.
+- #866's `listClassTechniqueStages` is off the ingest path.
+- #866's technique hold returns before 3a's stamps.
+- 3a's byte-for-byte golden holds unchanged (16/16), so the switch-off output equals the new main's.
+- Slice 4's files are untouched by main; #866's technique Pre-Flight only reads `toolPolicy.calculator`.
+
 ## THE CHAIN TO BE OPENED: ON #868's HEAD `9899965b3f63` (the switch-ledger filing, on main `c451f27e`). Built at 17:01 UTC; EVERY GATE GREEN at 22:31 UTC
 
 | Patch (`slice-patches/chain-9899965b/`) | Commits | Base | Head | Tree | sha256 |
@@ -809,6 +837,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 22:47 UTC: the FINAL recut on main `d65260fb` is built (section above); its gates are running, reported per cut. Slice 5 is parked.
 - 2026-12-21 22:31 UTC: the chain on `9899965b` has every gate green (section above). Main is now `d65260fb`, where slice 0 meets one ledger add/add. Not rebuilt; holding.
 - 2026-12-21 17:02 UTC: the chain on #868's head `9899965b` is built (section above); its gates are running, one cut at a time. Slice 5 is parked.
 - 2026-12-21 16:13 UTC: the audited stack is recut on main `f3156b0b` (section above; every gate green). Slice 5 is parked. HOLDING.
