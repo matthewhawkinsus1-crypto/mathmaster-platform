@@ -1,6 +1,6 @@
 # R5-PRE3: the batch deletion started for no district is refused before the deletion mark
 
-**Status: GATED GREEN on `main` `f95d1ea51` (2026-12-21, section "The full gate"). Delivered to audit four and the lead; not yet read by audit four.** One commit on bare `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`. It turns no switch on. With every switch as shipped it changes no run. It goes before R5. Nothing is merged, deployed or run against any Firebase project.
+**Status: GATED GREEN on `main` `f95d1ea51` (2026-12-21, section "The full gate"). Audit four: TAKE, nothing owed (its row `eb1bc0c7f`). The integrator opened it as pull request #876 (tree `9ad569fd584c` on `main` `09b0271d`) on the owner's yes; this lane pushes nothing to that branch.** One commit on bare `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`. It turns no switch on. With every switch as shipped it changes no run. It goes before R5. Nothing is merged, deployed or run against any Firebase project.
 
 Made on the lead's order of 2026-12-21, from the lanes lead's audit finding ("A FINDING FOR R5", `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`).
 

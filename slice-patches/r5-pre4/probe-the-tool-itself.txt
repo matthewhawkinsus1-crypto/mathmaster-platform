@@ -1,0 +1,9 @@
+# By hand, on the Firestore emulator (project mathmaster-finish-harness), main 09b0271d + the reworked patch,
+# every switch as shipped: the tool itself, run as a command, with --district.
+# Seeded: one class, one student, two ended passes of campaign probe-campaign (no district on any record).
+#   node scripts/pay-late-pass-bonus.mjs --project mathmaster-finish-harness --campaign probe-campaign --district nowhere --execute --yes
+#     exit 2: "--district nowhere is not a district the program has. Nothing has been read."
+#   ... --district tx-desoto            (dry run): passesToPay 2, students 1, points 50; nothing written
+#   ... --district tx-desoto --execute --yes : written: paid 2
+#     ledger: two credits of 25, no district field (stampNewWrites is off, as shipped); account balance 50, no district field
+#   ... --district tx-desoto --execute --yes  (again): written: alreadyPaid 2

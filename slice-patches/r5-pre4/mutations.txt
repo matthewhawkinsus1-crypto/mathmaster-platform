@@ -1,32 +1,54 @@
-== P4-M1: the payment ignores the district named (the stamp of a writer handed no caller, as before)
+== P4-M1: a run that names a district is not checked to be running as it
  1 file changed, 1 insertion(+), 1 deletion(-)
-not ok 9 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
-not ok 10 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
-# pass 9
+not ok 22 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+not ok 23 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 22
 # fail 2
 == P4-M2: a run for a district pays every district's students (the class is not asked)
  1 file changed, 1 insertion(+), 1 deletion(-)
-not ok 10 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
-# pass 10
+not ok 23 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 23
 # fail 1
 == P4-M3: the tool does not ask for --district when claimRequired is on
  1 file changed, 1 insertion(+), 1 deletion(-)
-not ok 8 - R5-PRE4, the script: --district names the run's district; with claimRequired on a run for no district is refused before anything is read
-# pass 10
+not ok 21 - R5-PRE4, the script: --district names the run's district; with claimRequired on a run for no district is refused before anything is read
+# pass 23
 # fail 1
-== P4-M4: a district the program does not have is not refused by the run
+== P4-M4: a district the program does not have is not refused as unknown by the run
  1 file changed, 1 insertion(+), 1 deletion(-)
-not ok 9 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
-# pass 10
+not ok 22 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+# pass 23
 # fail 1
 == P4-M5: a class naming no district is the run's district even with claimRequired on
  1 file changed, 1 insertion(+), 1 deletion(-)
-not ok 10 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
-# pass 10
+not ok 23 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 23
 # fail 1
-== P4-M6: the current district's writes are not started for the district named (the helper is not used)
+== P4-M6: the run is not started inside the district's pass (startBonusRun runs it bare)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 22 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+not ok 23 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 22
+# fail 2
+== P4-M7: the script runs the bonus bare, not through startBonusRun
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 22 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+# pass 23
+# fail 1
+== P4-M8: the stamp is built in the file from the district named (the first cut, withdrawn)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 12 - with the stamp taken out a wired file names no stamp, and loses nothing else
+not ok 22 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+not ok 23 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+not ok 24 - R5-PRE4, nothing changes while claimRequired is off: a run for no district, and a run for the current district, write the same records as before
+# pass 20
+# fail 4
+
+# The messaging tool's two mutations, run on the Firestore emulator on the first cut (main ce4c0e42). The messaging tool's three files
+# are byte for byte the same in this cut (git diff of the two commits over them is empty). There numbered P4-M6 and P4-M7; here P4-M9 and P4-M10.
+== P4-M9: the current district's writes are not started for the district named (the helper is not used)
 test:district-messaging-switches:emulator exit=1 tests=17 pass=16 fail=1 secs=7
 not ok 15 - R5-PRE4: with claimRequired on, the current district's run is started for the district it names, and writes exactly what it writes with claimRequired off
-== P4-M7: a run handed no district helper is not refused first
+== P4-M10: a run handed no district helper is not refused first
 test:district-messaging-switches:emulator exit=1 tests=17 pass=16 fail=1 secs=7
 not ok 17 - R5-PRE4: the current district's run handed no district helper is refused before the receipt's folder is made or anything is written; another district's run needs none

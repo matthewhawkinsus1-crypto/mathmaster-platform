@@ -1,6 +1,6 @@
-From 446b0bb20aa94abe6ea6a30d190c8476d514adc7 Mon Sep 17 00:00:00 2001
+From 44288774878efae3c864cad8b9365e0e3adeb115 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 21 Dec 2026 21:00:00 +0000
+Date: Mon, 21 Dec 2026 22:00:00 +0000
 Subject: [PATCH] R5-PRE4: two operator tools start their writes for the
  district they name
 
@@ -9,53 +9,56 @@ outside any run it is the current district until claimRequired is on, and a
 refusal after. Two operator tools reached such a writer outside any run: the
 unused-Late-Pass bonus (every payment "failed", nothing written) and the
 messaging switches tool for the current district (refused before any database
-write, its receipt left pending). The bonus tool now takes --district: its
-students only are paid and each credit carries it; left out, the run is as
-before, and with claimRequired on it is refused before anything is read. The
+write, its receipt left pending). The bonus tool now takes --district: the
+script starts the run inside that district's pass, the library refuses a run
+that names a district it is not running as, its students only are paid and
+each credit carries it; left out, the run is as before, and with
+claimRequired on it is refused before anything is read. The stamp line of
+the payment is not changed. The
 messaging tool's current-district run goes through the library inside a run
 of the district it names. It turns no switch on. With claimRequired off (as
 shipped) a run of either tool with the same arguments writes what it wrote.
 
 https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
 ---
- .../functions/shared/latePassBonus.mjs.json   |  12 +++
- ...pre4-operator-tools-name-their-district.md |  28 +++++
- functions/shared/latePassBonus.mjs            |  34 ++++--
- scripts/lib/districtMessagingSwitches.mjs     |  21 ++--
- scripts/lib/latePassBonus.mjs                 |  24 ++++-
- scripts/pay-late-pass-bonus.mjs               |   7 +-
+ .../functions/shared/latePassBonus.mjs.json   |  12 ++
+ ...pre4-operator-tools-name-their-district.md |  29 +++++
+ functions/shared/latePassBonus.mjs            |  51 +++++++-
+ scripts/lib/districtMessagingSwitches.mjs     |  21 ++-
+ scripts/lib/latePassBonus.mjs                 |  33 ++++-
+ scripts/pay-late-pass-bonus.mjs               |  11 +-
  scripts/set-district-messaging-switches.mjs   |   9 +-
- .../districtMessagingSwitches.test.mjs        |  71 +++++++++++-
- .../integration/latePassBonusAndStep.test.mjs |  38 +++++++
- tests/platform/latePassBonus.test.mjs         | 101 +++++++++++++++++-
- 10 files changed, 326 insertions(+), 19 deletions(-)
+ .../districtMessagingSwitches.test.mjs        |  71 +++++++++-
+ .../integration/latePassBonusAndStep.test.mjs |  44 +++++++
+ tests/platform/latePassBonus.test.mjs         | 123 +++++++++++++++++-
+ 10 files changed, 385 insertions(+), 19 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md
 
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
 new file mode 100644
-index 00000000..7b7f03bd
+index 00000000..e4bc10f4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
 @@ -0,0 +1,12 @@
 +[
-+{"key":"0a1e06ab5dcb70d6","at":"+117,9","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): classIsOfDistrict, a helper asked only when a run names a district; no run does unless the operator types --district, so nothing asks it for today's runs"},
-+{"key":"10920b691e14eeed","at":"+192","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus takes an optional `district` (default null); left out, every line below runs as before"},
-+{"key":"217d246befd58532","at":"+196,2","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the stamp: with no district named, districtStamper() exactly as before; named, stampDistrict with that district, which for the current district is the same stamp (tests/platform/latePassBonus.test.mjs, the last case: the same records byte for byte)"},
-+{"key":"253aaf02dee5168b","at":"+215,3","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a run that names a district skips a student whose class is not that district's; with no district named the line decides nothing"},
-+{"key":"4c555c9d2c1aff58","at":"+53","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the import gains accountDistrictId, districtProfileOf and stampDistrict for the lines below; loading the names changes nothing"},
-+{"key":"6ff7a4f04378a81b","at":"+270,4","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): runLatePassBonus takes an optional `district` (default null) and checks it is one the program has before anything is read; left out, nothing is checked"},
-+{"key":"70c53a878ba67369","at":"+289","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run's report names the district only when one was named; with none the report has exactly the keys it had"},
-+{"key":"96516c2ebccb9fa7","at":"+186,5","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): comment lines on payLatePassBonus saying what `district` does"},
-+{"key":"a3182c169162ae61","at":"+296","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run hands its district (null when none was named) to each payment"},
-+{"key":"b5291cfab7baeb46","at":"+86","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): one more skip reason, given only by a run that names a district"}
++{"key":"10920b691e14eeed","at":"+213","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus takes an optional `district` (default null); left out, every line below runs as before"},
++{"key":"253aaf02dee5168b","at":"+236,3","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a run that names a district skips a student whose class is not that district's; with no district named the line decides nothing"},
++{"key":"3fabf338895bc1aa","at":"+205,6","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): comment lines on payLatePassBonus saying what `district` does"},
++{"key":"558a91898b36e833","at":"+216","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): payLatePassBonus asks districtOfRun for the district it was handed: null when none was named, and then nothing is checked; the stamp line below it is main's own, untouched"},
++{"key":"695285ce9617081e","at":"+53","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): a second import from districtTenancy.mjs (accountDistrictId, districtProfileOf, requestDistrict) for the lines below; loading the names changes nothing, and the stamp's own import line stays as it was"},
++{"key":"70c53a878ba67369","at":"+310","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run's report names the district only when one was named; with none the report has exactly the keys it had"},
++{"key":"a3182c169162ae61","at":"+317","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): the run hands its district (null when none was named) to each payment"},
++{"key":"b5291cfab7baeb46","at":"+87","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): one more skip reason, given only by a run that names a district"},
++{"key":"c1763f2b8836e32f","at":"+289,4","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): runLatePassBonus takes an optional `district` (default null) and, when one is named, checks before anything is read that the program has it and that the run was started for it; left out, nothing is checked"},
++{"key":"c3b76cab201b922a","at":"+117,28","box":"c","what":"R5-PRE4 (docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md): classIsOfDistrict and districtOfRun, two helpers that decide something only when a run names a district; no run does unless the operator types --district, so for today's runs districtOfRun returns null at once and classIsOfDistrict is not asked"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md b/docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md
 new file mode 100644
-index 00000000..3bf4c550
+index 00000000..a8a43947
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,29 @@
 +# R5-PRE4, two operator tools that wrote for no district: why each box
 +
 +## What was found (this lane's sweep for R5-PRE3, 2026-12-21; the lead's ruling the same day)
@@ -71,33 +74,33 @@ index 00000000..3bf4c550
 +
 +## The fix
 +
-+- The bonus tool takes `--district <id>`. Named, the run pays that district's students only (the class says whose a student is) and each credit and balance carries it. Left out, the run is as before; with `claimRequired` on it is refused before anything is read, with the words that say why.
++- The bonus tool takes `--district <id>`. Named, the script starts the run inside that district's pass (`withEachDistrict`, as the messaging tool below and the scheduled jobs do), so the stamp line of `payLatePassBonus` is main's own, untouched, and stamps for the district the run is running as. The library checks, before anything is read, that the run is running as the district it names (`districtOfRun`): a run that names one district while running as another, or as none, is refused with "This run names X but was not started for it. Nothing was read or written.". The run pays that district's students only (the class says whose a student is) and each credit and balance carries it. Left out, the run is as before; with `claimRequired` on it is refused before anything is read, with the words that say why.
 +- The messaging tool's current-district run goes through the library inside a run of the district it names (`withEachDistrict`, as `scripts/purge-students.mjs` starts the deletion rule). A run handed no district helper is refused before the receipt's folder is made.
 +
 +## The boxes (`functions/shared/latePassBonus.mjs`, the only file under `functions/` or `src/`)
 +
-+All ten are **c**, no behaviour change for today's district. The module is loaded by the tool and its tests only (`functions/shared/latePass.mjs` names it in a comment; no function imports it). Every changed line decides something only when a run names a district, and no run does unless the operator types `--district`. For the current district, named, the stamp is the same stamp: `tests/platform/latePassBonus.test.mjs`, the last case, holds the same records byte for byte with every switch as shipped and with releases R1 and R2 on.
++All ten are **c**, no behaviour change for today's district. The module is loaded by the tool and its tests only (`functions/shared/latePass.mjs` names it in a comment; no function imports it). Every changed line decides something only when a run names a district, and no run does unless the operator types `--district`. The stamp line itself (`const stamp = districtStamper();`) and its import are not changed, which `tests/platform/districtStamping.test.mjs` holds (a first cut that built the stamp from `stampDistrict` in this file failed two of its cases in the full gate, and was withdrawn). For the current district, named, the stamp is the same stamp: `tests/platform/latePassBonus.test.mjs`, the last case, holds the same records byte for byte with every switch as shipped and with releases R1 and R2 on.
 +
 +## What it does not change, and what it leaves
 +
 +- With `claimRequired` off, a run of either tool with the same arguments writes exactly what it wrote.
 +- The bonus tool's dry-run counts are not filtered by district: a student of another district is counted in the dry run and skipped, by name, at the payment. With one district the two are the same.
-+- The bonus tool knows the districts of the program's own list only (it does not read the district records), so after release R7 a district known only from its record cannot be named to it.
++- The bonus tool knows the districts of the program's own list only: `parseBonusArgs` asks the list, and the script's named app is not the one the district records are read through, so after release R7 a district known only from its record cannot be named to it.
++- Before release R2 (`requestDistrictFromAccount` off) the stamp does not follow the run's district, so only the current district can be named: any other is refused by `districtOfRun`, having read nothing.
 +- A "pending" receipt of the messaging tool, from a run before this patch or from any write that fails: nothing was written for the current district (the library refuses before its write). The operator reads the dry run again to see the stored values, keeps the folder as the record of the refused run, and gives the next run a new `--out` folder. The way back refuses a pending receipt, as before.
 diff --git a/functions/shared/latePassBonus.mjs b/functions/shared/latePassBonus.mjs
-index 59f10422..5d88edb7 100644
+index 59f10422..b7648c45 100644
 --- a/functions/shared/latePassBonus.mjs
 +++ b/functions/shared/latePassBonus.mjs
-@@ -50,7 +50,7 @@ import {
- import { REWARD_GRANTS_COLLECTION, REWARD_GRANT_STATUS, REWARD_SOURCE, effectiveGrantStatus } from './rewardGrants.mjs';
+@@ -51,6 +51,7 @@ import { REWARD_GRANTS_COLLECTION, REWARD_GRANT_STATUS, REWARD_SOURCE, effective
  import { LATE_PASS_GRANT_DEFAULTS, LATE_PASS_REWARD_CODE, LATE_PASS_UNUSED_BONUS_POINTS } from './latePass.mjs';
  import { rosterAuthorizationFromRecords } from './liveChallengeClassPoints.mjs';
--import { districtStamper } from './districtTenancy.mjs';
-+import { accountDistrictId, districtProfileOf, districtStamper, stampDistrict } from './districtTenancy.mjs';
+ import { districtStamper } from './districtTenancy.mjs';
++import { accountDistrictId, districtProfileOf, requestDistrict } from './districtTenancy.mjs';
  
  export const LATE_PASS_BONUS_RULE_ID = 'late-pass-unused';
  export const LATE_PASS_BONUS_RULE_VERSION = 1;
-@@ -83,6 +83,7 @@ export const LATE_PASS_BONUS_SKIP = Object.freeze({
+@@ -83,6 +84,7 @@ export const LATE_PASS_BONUS_SKIP = Object.freeze({
    NOT_ENDED: 'not-ended-yet',
    NO_END: 'no-end-date',
    NOT_ON_ROSTER: 'student-not-on-a-roster',
@@ -105,7 +108,7 @@ index 59f10422..5d88edb7 100644
  });
  
  /** Does this pass earn the bonus at `nowMs`? `{ pay, reason }`. */
-@@ -113,6 +114,15 @@ export const latePassBonusRoster = ({ gradeData = null, classRecord = null } = {
+@@ -113,6 +115,34 @@ export const latePassBonusRoster = ({ gradeData = null, classRecord = null } = {
    return { ...rosterAuthorizationFromRecords({ classId, classExists: Boolean(classRecord), classRecord, gradeExists: true, gradeData }), classId };
  };
  
@@ -118,31 +121,49 @@ index 59f10422..5d88edb7 100644
 +  }
 +};
 +
++/**
++ * The district a run names (R5-PRE4), or null when it names none. One the program does not have is refused. A run
++ * that names a district must have been STARTED for it (scripts/pay-late-pass-bonus.mjs starts it inside
++ * withEachDistrict, as a scheduled job's pass is): the stamp below is the running request's, so a run that named
++ * one district while running as another, or as none, is refused before anything is read or written.
++ */
++const districtOfRun = (district) => {
++  if (district === null || district === undefined) return null;
++  const named = districtProfileOf(district).id;
++  let running = null;
++  try {
++    running = requestDistrict();
++  } catch {
++    running = null;
++  }
++  if (running !== named) throw new Error(`This run names ${named} but was not started for it. Nothing was read or written.`);
++  return named;
++};
++
  const bump = (counts, key, by = 1) => { counts[key] = (counts[key] || 0) + by; };
  
  /**
-@@ -173,12 +183,18 @@ export const planLatePassBonus = ({ grants = [], students = new Map(), classes =
+@@ -173,11 +203,18 @@ export const planLatePassBonus = ({ grants = [], students = new Map(), classes =
   * Pay one pass's credit, once. Its own transaction: the credit's id, the pass
   * and the roster are all read again first. `{ outcome: 'paid' |
   * 'alreadyPaid' | 'skipped', reason }`.
 + *
-+ * `district` (R5-PRE4): the district the run was started for, by the operator's own word. Named, the credit and
-+ * the balance are stamped with it, and a student whose class is not that district's is skipped, not paid. Not
-+ * named (as before): the stamp of a writer handed no caller, which is the current district until `claimRequired`
-+ * is on and a refusal after (so a run for no district pays nothing once it is).
++ * `district` (R5-PRE4): the district the run was started for, by the operator's own word. Named, the run must be
++ * running as that district (districtOfRun above), so the credit and the balance are stamped with it, and a student
++ * whose class is not that district's is skipped, not paid. Not named (as before): the stamp of a writer handed no
++ * caller, which is the current district until `claimRequired` is on and a refusal after (so a run for no district
++ * pays nothing once it is).
   */
 -export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT_DEFAULTS.campaign, nowMs = Date.now() } = {}) {
 +export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT_DEFAULTS.campaign, nowMs = Date.now(), district = null } = {}) {
    const ledgerRef = db.collection(LEDGER).doc(payment.id);
    const grantRef = db.collection(REWARD_GRANTS_COLLECTION).doc(payment.grantId);
    const gradeRef = db.collection('grades').doc(payment.studentId);
--  const stamp = districtStamper();
-+  const runDistrict = district === null || district === undefined ? null : districtProfileOf(district).id;
-+  const stamp = runDistrict ? (place, record, options) => stampDistrict(place, record, runDistrict, options) : districtStamper();
++  const runDistrict = districtOfRun(district);
+   const stamp = districtStamper();
    return db.runTransaction(async (transaction) => {
      const [ledgerSnap, grantSnap, gradeSnap] = await Promise.all([transaction.get(ledgerRef), transaction.get(grantRef), transaction.get(gradeRef)]);
-     if (ledgerSnap.exists) return { outcome: 'alreadyPaid' };
-@@ -196,6 +212,9 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
+@@ -196,6 +233,9 @@ export async function payLatePassBonus(db, payment, { campaign = LATE_PASS_GRANT
      const classSnap = await transaction.get(db.collection('classes').doc(payment.classId));
      const roster = latePassBonusRoster({ gradeData, classRecord: classSnap.exists ? classSnap.data() || {} : null });
      if (!roster.valid) return { outcome: 'skipped', reason: `${LATE_PASS_BONUS_SKIP.NOT_ON_ROSTER}:${roster.reason}` };
@@ -152,19 +173,19 @@ index 59f10422..5d88edb7 100644
  
      const accountRef = db.collection(ACCOUNTS).doc(accountId(payment.studentId, payment.classId));
      const accountSnap = await transaction.get(accountRef);
-@@ -248,7 +267,10 @@ const chunk = (values, size) => {
+@@ -248,7 +288,10 @@ const chunk = (values, size) => {
   * A dry run (the default) writes nothing. `confirm(totals)` is asked before
   * the first write; false stops the run.
   */
 -export async function runLatePassBonus(db, { campaign = LATE_PASS_GRANT_DEFAULTS.campaign, nowMs = Date.now(), execute = false, confirm = null } = {}) {
 +export async function runLatePassBonus(db, { campaign = LATE_PASS_GRANT_DEFAULTS.campaign, nowMs = Date.now(), execute = false, confirm = null, district = null } = {}) {
 +  // The district the run is started for (R5-PRE4), checked before anything is read: one the program does not
-+  // have is refused here. Not named: as before.
-+  const runDistrict = district === null || district === undefined ? null : districtProfileOf(district).id;
++  // have, or one the run is not running as, is refused here. Not named: as before.
++  const runDistrict = districtOfRun(district);
    const snapshot = await db.collection(REWARD_GRANTS_COLLECTION).where('rewardCode', '==', LATE_PASS_REWARD_CODE).get();
    const grants = snapshot.docs.map((entry) => ({ grantId: entry.id, ...entry.data() }));
    const studentIds = [...new Set(grants.filter((grant) => latePassBonusDecision(grant, { campaign, nowMs }).pay).map((grant) => text(grant.studentId)).filter(Boolean))];
-@@ -264,14 +286,14 @@ export async function runLatePassBonus(db, { campaign = LATE_PASS_GRANT_DEFAULTS
+@@ -264,14 +307,14 @@ export async function runLatePassBonus(db, { campaign = LATE_PASS_GRANT_DEFAULTS
      (await db.getAll(...group.map((id) => db.collection('classes').doc(id)))).forEach((entry) => classes.set(entry.id, entry.exists ? entry.data() || {} : null));
    }
    const plan = planLatePassBonus({ grants, students, classes, campaign, nowMs });
@@ -221,7 +242,7 @@ index 2c2a5c0c..1a6d4bc3 100644
    const receipt = await applyPlan({ db, plan, libraries, serverTime, outDir, operator, tool, nowMs });
    return { written: true, plan, report, receipt };
 diff --git a/scripts/lib/latePassBonus.mjs b/scripts/lib/latePassBonus.mjs
-index 15a2c07a..68dcbc4a 100644
+index 15a2c07a..9e82e6d9 100644
 --- a/scripts/lib/latePassBonus.mjs
 +++ b/scripts/lib/latePassBonus.mjs
 @@ -3,11 +3,15 @@
@@ -241,11 +262,20 @@ index 15a2c07a..68dcbc4a 100644
    --campaign <id>    the grant whose unused passes are paid (default ${LATE_PASS_GRANT_DEFAULTS.campaign})
    --execute          pay (default: a dry run that reads and prints counts only)
    --yes              skip the typed project id; refused unless FIRESTORE_EMULATOR_HOST is set
-@@ -16,14 +20,14 @@ export const BONUS_USAGE = `Usage:
+@@ -16,14 +20,23 @@ export const BONUS_USAGE = `Usage:
  Each unused pass of the campaign pays 25 Class Points once, and only after the
  pass has ended (Fri Dec 18, 2026, 11:59 pm America/Chicago for ${LATE_PASS_GRANT_DEFAULTS.campaign}).`;
  
 -export const parseBonusArgs = (argv = [], env = process.env) => {
++/**
++ * Start the run (R5-PRE4). For the district named: inside that district's pass (withEachDistrict,
++ * functions/lib/districtRequest.js), as the scheduled jobs' are, so every write the run makes is stamped as that
++ * district's. For none: as before, and the helper is not loaded.
++ */
++export const startBonusRun = ({ district = null, loadWithEachDistrict }, run) => (district
++  ? loadWithEachDistrict()('pay-late-pass-bonus', async () => [district], () => run())()
++  : run());
++
 +export const parseBonusArgs = (argv = [], env = process.env, switches = districtTenancy()) => {
    const options = {};
    for (let index = 0; index < argv.length; index += 1) {
@@ -258,7 +288,7 @@ index 15a2c07a..68dcbc4a 100644
        const value = argv[index + 1];
        if (!value || value.startsWith('--')) throw new Error(`--${name} needs a value.`);
        options[name] = value;
-@@ -34,6 +38,19 @@ export const parseBonusArgs = (argv = [], env = process.env) => {
+@@ -34,6 +47,19 @@ export const parseBonusArgs = (argv = [], env = process.env) => {
    if (!options.project) throw new Error('--project <id> is required. Nothing has been read.');
    const campaign = String(options.campaign ?? LATE_PASS_GRANT_DEFAULTS.campaign).trim();
    if (!/^[a-z0-9][a-z0-9-]{2,60}$/.test(campaign)) throw new Error('--campaign is 3 to 61 lowercase letters, digits and dashes.');
@@ -278,7 +308,7 @@ index 15a2c07a..68dcbc4a 100644
    if (options.yes && !options.execute) throw new Error('--yes only makes sense with --execute.');
    if (options.yes && !env.FIRESTORE_EMULATOR_HOST) {
      throw new Error('refusing --yes: it skips the typed project id, which is allowed only against the Firestore emulator (FIRESTORE_EMULATOR_HOST). Against a real project, type the id.');
-@@ -41,6 +58,7 @@ export const parseBonusArgs = (argv = [], env = process.env) => {
+@@ -41,6 +67,7 @@ export const parseBonusArgs = (argv = [], env = process.env) => {
    return {
      help: false,
      project: options.project,
@@ -287,7 +317,7 @@ index 15a2c07a..68dcbc4a 100644
      execute: Boolean(options.execute),
      yes: Boolean(options.yes),
 diff --git a/scripts/pay-late-pass-bonus.mjs b/scripts/pay-late-pass-bonus.mjs
-index 566c3abc..2023142a 100644
+index 566c3abc..173ce092 100644
 --- a/scripts/pay-late-pass-bonus.mjs
 +++ b/scripts/pay-late-pass-bonus.mjs
 @@ -17,6 +17,10 @@
@@ -301,6 +331,15 @@ index 566c3abc..2023142a 100644
   * WHAT IT READS. Every Late Pass grant (one equality query on rewardGrants),
   * the grades/{id} record of each student with a pass to pay, and their
   * classes. A run on 500 students reads about 2,000 passes and 500 records.
+@@ -44,7 +48,7 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import readline from 'node:readline/promises';
+ import { fileURLToPath } from 'node:url';
+-import { BONUS_USAGE, parseBonusArgs, studentsByPassCount } from './lib/latePassBonus.mjs';
++import { BONUS_USAGE, parseBonusArgs, startBonusRun, studentsByPassCount } from './lib/latePassBonus.mjs';
+ import { runLatePassBonus } from '../functions/shared/latePassBonus.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 @@ -73,6 +77,7 @@ const main = async () => {
    const app = admin.initializeApp({ projectId: options.project }, 'pay-late-pass-bonus');
    console.log(`Unused Late Pass bonus: ${options.execute ? 'EXECUTE' : 'DRY RUN (nothing is written)'}`);
@@ -309,12 +348,14 @@ index 566c3abc..2023142a 100644
    console.log(`  campaign ${options.campaign}: 25 Class Points for each unused pass that has ended`);
    const confirm = options.execute && !options.yes
      ? async (totals) => {
-@@ -84,7 +89,7 @@ const main = async () => {
+@@ -84,7 +89,9 @@ const main = async () => {
    const startedAt = new Date();
    let report;
    try {
 -    report = await runLatePassBonus(app.firestore(), { campaign: options.campaign, execute: options.execute, confirm, nowMs: startedAt.getTime() });
-+    report = await runLatePassBonus(app.firestore(), { campaign: options.campaign, district: options.district, execute: options.execute, confirm, nowMs: startedAt.getTime() });
++    const run = () => runLatePassBonus(app.firestore(), { campaign: options.campaign, district: options.district, execute: options.execute, confirm, nowMs: startedAt.getTime() });
++    // A run for a district is started inside that district's pass; a run that names none, as before.
++    report = await startBonusRun({ district: options.district, loadWithEachDistrict: () => functionsRequire('./lib/districtRequest.js').withEachDistrict }, run);
    } finally {
      await app.delete().catch(() => {});
    }
@@ -425,10 +466,10 @@ index bb2513ab..73d70d35 100644
 +  });
 +});
 diff --git a/tests/integration/latePassBonusAndStep.test.mjs b/tests/integration/latePassBonusAndStep.test.mjs
-index 56a3804d..094bef21 100644
+index 56a3804d..d61715ec 100644
 --- a/tests/integration/latePassBonusAndStep.test.mjs
 +++ b/tests/integration/latePassBonusAndStep.test.mjs
-@@ -23,6 +23,8 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+@@ -23,9 +23,13 @@ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
  if (!admin.apps.length) admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'mathmaster-finish-harness' });
  const db = admin.firestore();
  const { runLatePassBonus } = await import(path.join(repo, 'functions/shared/latePassBonus.mjs'));
@@ -437,7 +478,12 @@ index 56a3804d..094bef21 100644
  const { rankLatePassProspects } = await import(path.join(repo, 'functions/shared/myTeamsLatePass.mjs'));
  const { latePassIsAssessment } = await import(path.join(repo, 'functions/shared/latePassStore.mjs'));
  const { addLatePassSteps } = require(path.join(repo, 'functions/lib/latePassSteps.js'));
-@@ -100,3 +102,39 @@ test('the bonus: two runs at once pay each unused pass once, and never a used on
++const { withEachDistrict } = require(path.join(repo, 'functions/lib/districtRequest.js'));
++const { startBonusRun } = await import(path.join(repo, 'scripts/lib/latePassBonus.mjs'));
+ 
+ const TEACHER = 'lpb-teacher@example.com';
+ const END = '2026-12-19T05:59:59.999Z';
+@@ -100,3 +104,43 @@ test('the bonus: two runs at once pay each unused pass once, and never a used on
    const balances = Object.fromEntries(accounts.docs.map((entry) => [entry.data().studentId, entry.data().balance]));
    assert.deepEqual(balances, { [students[0]]: 75, [students[1]]: 25 });
  });
@@ -467,7 +513,11 @@ index 56a3804d..094bef21 100644
 +    assert.ok(refused.failures.every((failure) => failure.message === 'This account is not assigned to a district.'), JSON.stringify(refused.failures));
 +    assert.deepEqual(await written(), { ledger: [], accounts: [] }, 'refused before any database write');
 +
-+    const paid = await runLatePassBonus(db, { campaign, nowMs: after, execute: true, district: CURRENT_DISTRICT_ID });
++    // Named but not started for it: refused before anything is read.
++    await assert.rejects(runLatePassBonus(db, { campaign, nowMs: after, execute: true, district: CURRENT_DISTRICT_ID }), /names tx-desoto but was not started for it/);
++    assert.deepEqual(await written(), { ledger: [], accounts: [] });
++    // Started for its district, as scripts/pay-late-pass-bonus.mjs starts it.
++    const paid = await startBonusRun({ district: CURRENT_DISTRICT_ID, loadWithEachDistrict: () => withEachDistrict }, () => runLatePassBonus(db, { campaign, nowMs: after, execute: true, district: CURRENT_DISTRICT_ID }));
 +    assert.deepEqual(paid.outcomes, { paid: 2 });
 +    const now = await written();
 +    assert.equal(now.ledger.length, 2);
@@ -478,19 +528,31 @@ index 56a3804d..094bef21 100644
 +  }
 +});
 diff --git a/tests/platform/latePassBonus.test.mjs b/tests/platform/latePassBonus.test.mjs
-index ed322faa..7bbfa84b 100644
+index ed322faa..7f903361 100644
 --- a/tests/platform/latePassBonus.test.mjs
 +++ b/tests/platform/latePassBonus.test.mjs
-@@ -16,6 +16,8 @@ import { LATE_PASS_UNUSED_BONUS_POINTS } from '../../functions/shared/latePass.m
+@@ -3,6 +3,8 @@
+ // scripts/lib/latePassBonus.mjs (the script's arguments). The bonus is NOT
+ // announced to students (owner 2026-12-05): latePassBonusNotAnnounced.test.mjs.
+ import test from 'node:test';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
+ import assert from 'node:assert/strict';
+ import {
+   LATE_PASS_BONUS_SKIP,
+@@ -14,8 +16,10 @@ import {
+ } from '../../functions/shared/latePassBonus.mjs';
+ import { LATE_PASS_UNUSED_BONUS_POINTS } from '../../functions/shared/latePass.mjs';
  import { accountId } from '../../functions/shared/classPoints.mjs';
- import { parseBonusArgs, studentsByPassCount } from '../../scripts/lib/latePassBonus.mjs';
+-import { parseBonusArgs, studentsByPassCount } from '../../scripts/lib/latePassBonus.mjs';
++import { parseBonusArgs, startBonusRun, studentsByPassCount } from '../../scripts/lib/latePassBonus.mjs';
  import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 +import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 +import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
  
  const HOUR = 3_600_000;
  const CAMPAIGN = 'late-pass-2026-27-mp3';
-@@ -162,9 +164,106 @@ test('an archived class or a student with no record is counted, not paid', async
+@@ -162,9 +166,124 @@ test('an archived class or a student with no record is counted, not paid', async
  
  test('the script: a dry run unless --execute, a project always named, --yes only against the emulator', () => {
    assert.throws(() => parseBonusArgs([]), /--project/);
@@ -504,6 +566,9 @@ index ed322faa..7bbfa84b 100644
 +
 +// R5-PRE4. The stamp of a writer handed no caller is the current district until claimRequired is on, and a
 +// refusal after: so a run for no district would then pay nothing. The run is started for the district it names.
++// A run for a district is started inside that district's pass, as scripts/pay-late-pass-bonus.mjs starts it.
++const { withEachDistrict } = createRequire(import.meta.url)('../../functions/lib/districtRequest.js');
++const startedFor = (district, work) => startBonusRun({ district, loadWithEachDistrict: () => withEachDistrict }, work);
 +const R2_ON = Object.freeze({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
 +const standing = async (switches, work) => {
 +  const restore = standInDistrictTenancyForTest(switches);
@@ -536,7 +601,11 @@ index ed322faa..7bbfa84b 100644
 +    assert.equal(Object.hasOwn(refused, 'district'), false);
 +
 +    const named = memoryDb(world5());
-+    const paid = await runLatePassBonus(named, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID });
++    // Named but not started for it: refused before anything is read, in its own words.
++    await assert.rejects(runLatePassBonus(named, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }), /This run names tx-desoto but was not started for it\. Nothing was read or written\./);
++    assert.equal(named.log.writes.length, 0);
++    assert.equal(named.log.reads, 0, 'refused before anything is read');
++    const paid = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(named, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
 +    assert.deepEqual(paid.outcomes, { paid: 8 });
 +    assert.equal(paid.district, CURRENT_DISTRICT_ID);
 +    assert.equal(ledger(named).length, 8);
@@ -546,8 +615,16 @@ index ed322faa..7bbfa84b 100644
 +
 +    // A district the program does not have is refused before anything is read.
 +    const unknown = memoryDb(world5());
-+    await assert.rejects(runLatePassBonus(unknown, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'no-such-district' }));
++    await assert.rejects(runLatePassBonus(unknown, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'no-such-district' }), (error) => !/was not started for it/.test(error.message) && /no-such-district/.test(error.message));
 +    assert.equal(unknown.log.writes.length, 0);
++    assert.equal(unknown.log.reads, 0);
++
++    // The script starts the run through startBonusRun, and a run that names no district loads no helper.
++    assert.equal(await startBonusRun({ district: null, loadWithEachDistrict: () => { throw new Error('not loaded for a run that names none'); } }, async () => 'as before'), 'as before');
++    const script = readFileSync(new URL('../../scripts/pay-late-pass-bonus.mjs', import.meta.url), 'utf8');
++    assert.match(script, /const run = \(\) => runLatePassBonus\(app\.firestore\(\), \{ campaign: options\.campaign, district: options\.district, /);
++    assert.match(script, /report = await startBonusRun\(\{ district: options\.district, loadWithEachDistrict: \(\) => functionsRequire\('\.\/lib\/districtRequest\.js'\)\.withEachDistrict \}, run\);/);
++    assert.equal(script.match(/runLatePassBonus\(/g).length, 1, 'the run is started in one place');
 +  });
 +});
 +
@@ -558,26 +635,29 @@ index ed322faa..7bbfa84b 100644
 +    const twoDistricts = () => world({ 'classes/c1': { teacherOfRecord: T1, status: 'active', [DISTRICT_FIELD]: CURRENT_DISTRICT_ID }, 'classes/c2': { teacherOfRecord: T2, status: 'active', [DISTRICT_FIELD]: 'district-b' } });
 +    await standing({ ...R2_ON, claimRequired: true }, async () => {
 +      const db = memoryDb(twoDistricts());
-+      const run = await runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID });
++      const run = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
 +      assert.deepEqual(run.outcomes, { paid: 6, [`skipped:${LATE_PASS_BONUS_SKIP.ANOTHER_DISTRICT}`]: 2 });
 +      assert.equal(account(db, 'di', 'c2'), undefined, 'B\'s student is not paid by the current district\'s run');
 +      assert.ok(ledger(db).every(([, entry]) => entry.classId === 'c1' && entry[DISTRICT_FIELD] === CURRENT_DISTRICT_ID));
-+      const forB = await runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' });
++      // A run that names B while running as the current district is refused: the stamp would not be B's.
++      await assert.rejects(startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' })), /names district-b but was not started for it/);
++      assert.equal(account(db, 'di', 'c2'), undefined);
++      const forB = await startedFor('district-b', () => runLatePassBonus(db, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' }));
 +      assert.deepEqual(forB.outcomes, { alreadyPaid: 6, paid: 2 });
 +      assert.equal(account(db, 'di', 'c2')[DISTRICT_FIELD], 'district-b');
 +      // A class naming no district: nobody's, once claimRequired is on.
 +      const unlabelled = memoryDb(world());
-+      const skipped = await runLatePassBonus(unlabelled, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID });
++      const skipped = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(unlabelled, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
 +      assert.deepEqual(skipped.outcomes, { [`skipped:${LATE_PASS_BONUS_SKIP.ANOTHER_DISTRICT}`]: 8 });
 +      assert.equal(unlabelled.log.writes.length, 0);
 +    });
 +    // claimRequired off: a class naming no district is the current district's, as an account naming none is.
 +    await standing({ ...R2_ON }, async () => {
 +      const unlabelled = memoryDb(world());
-+      const run = await runLatePassBonus(unlabelled, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID });
++      const run = await startedFor(CURRENT_DISTRICT_ID, () => runLatePassBonus(unlabelled, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: CURRENT_DISTRICT_ID }));
 +      assert.deepEqual(run.outcomes, { paid: 8 });
 +      const forB = memoryDb(world());
-+      assert.deepEqual((await runLatePassBonus(forB, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' })).outcomes, { [`skipped:${LATE_PASS_BONUS_SKIP.ANOTHER_DISTRICT}`]: 8 });
++      assert.deepEqual((await startedFor('district-b', () => runLatePassBonus(forB, { campaign: CAMPAIGN, nowMs: AFTER, execute: true, district: 'district-b' }))).outcomes, { [`skipped:${LATE_PASS_BONUS_SKIP.ANOTHER_DISTRICT}`]: 8 });
 +      assert.equal(forB.log.writes.length, 0);
 +    });
 +  } finally {
