@@ -4,6 +4,20 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:52 UTC on 2026-12-21: READY: SOLVER-RACE-AV-LABEL (Q82), stacked on SOLVER-RACE-DEPTH
+
+**Nothing is needed from you.**
+
+| | SOLVER-RACE-AV-LABEL (the absolute-value focuses labelled Algebra II, still available: the owner's Q82) |
+|---|---|
+| Branch | `claude/lane-solver-race-fixes` at `5fb6e0d3` |
+| Patch as cut on DEPTH's head `a57e399328cd` | `slice-patches/SOLVER-RACE-AV-LABEL.patch`, sha256 `ce9a31b412f715040d474fb0e3209396b86b3da76f53339b5bf8aacf9fd02a50`, `git am`, 4 commits, tree `957705d5d811da43758de6d0c2ca0fce41deb9ff` (the lane's, the audit's and mine) |
+| **Patch after the filing** | `slice-patches/SOLVER-RACE-AV-LABEL.after-filing.patch`, sha256 `c5621f14a7c47097752ef3bb8469236bfbe08fb259902312be7d881b57d59670` (the same diff), on DEPTH's after-filing head; **on #868's head + DEPTH: tree `f5634e60aa58`** (mine, applies clean) |
+| Audit | TAKE, 14:52 UTC, and on the variant 14:53: unchanged against the audited cut but one notes hunk's context; its own run of the delivered tree: 331 of 331 at 100 seeds, launch 10 of 10; first load byte-exact against DEPTH |
+| Server functions | `functions/shared/solverRaceCourse.mjs` (new, the course label of a focus) and its use; no new callable, no rules; the stored `courseId` question is with you from 20 December |
+| What I ran on tree `957705d5d811` | ledger `--base` DEPTH exit 0; lint 0; launch emulator 10 of 10; challenge-finish 665 of 665; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,713 tests, 21,711 passed, 2 skipped, 0 failed. No re-run |
+| First load | byte-exact against DEPTH: 0 raw bytes, 0 files (the lane's compare and the audit's two builds) |
+
 ## 16:40 UTC on 2026-12-21: hourly check; `main` is `c451f27ec`; what my cuts do on #868's head; READY: SOLVER-RACE-DEPTH
 
 Your page read at `f2fefacea` (your 16:05 and 16:10 sections and the decisions page to 16:35): #865 and #864 merged, `main` `c451f27ec1bf`; #868 (the filing) and #867 opened; #868 first.
