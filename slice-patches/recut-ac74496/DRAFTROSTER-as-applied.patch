@@ -1,0 +1,373 @@
+From b1ecbbdaee1af5733c42c90359b571f349faa0ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 13:46:57 +0000
+Subject: [PATCH] Draft rules: a teacher's roster row may name only a class
+ they teach, in their district
+
+The lead's ruling of 2026-12-20, option (a), in firestore.rules.district-draft
+only (firestore.rules is untouched; it changes only through the promotion, on
+the owner's yes). With the district switch on, a browser-created grades row
+that carries a classId must name an existing class whose teacherOfRecord is
+the caller, in the caller's district (rosterCreateClassIsCallersOwn). One more
+read (classes/{classId}) per such create. A row without classId is NOT decided
+here: that needs the owner's ruling. With the switch off the draft decides as
+today's rules. The root administrator's browser create is bound too (one
+enforced-matrix cell, allowed -> refused).
+
+Tests: tests/rules/rosterCreateClassDistrictRules.test.mjs, 8 tests; one
+fixture in rosterDistrictServerOnly; the enforced matrix regenerated (one
+cell) and listed among the cells the switch moves.
+---
+ firestore.rules.district-draft                |  46 +++-
+ ...rictIsolationMatrix.enforced.expected.json |   2 +-
+ .../districtIsolationMatrixEnforced.test.mjs  |   4 +
+ .../rosterCreateClassDistrictRules.test.mjs   | 219 ++++++++++++++++++
+ tests/rules/rosterDistrictServerOnly.test.mjs |   6 +-
+ 5 files changed, 274 insertions(+), 3 deletions(-)
+ create mode 100644 tests/rules/rosterCreateClassDistrictRules.test.mjs
+
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index 5dbb7c540..ebac60e9c 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -678,6 +678,47 @@ service cloud.firestore {
+         || request.resource.data.assignedTeacherEmail == verifiedEmail();
+     }
+ 
++    // THE CLASS A BROWSER'S NEW ROSTER ROW NAMES (the lead's ruling, option
++    // (a), on audit four's finding, 2026-12-20; this draft only). With the
++    // district switch on, a teacher's new row that carries a `classId` must
++    // name a class that exists, that the caller teaches, and that is in the
++    // caller's district. Without this, a district-A teacher could create a
++    // row placing a student in district B's class, whatever district the row
++    // itself says.
++    //
++    //   - "The caller teaches it": the class's `teacherOfRecord` is the
++    //     caller's verified address, as classRewardClassTeacher and
++    //     spotlightClassTeacher decide it. A class has no other teacher field.
++    //   - "In the caller's district": the class's own `district` is the
++    //     caller's district claim (isCallerDistrict, so no claim refuses).
++    //
++    // Every teacher's sign-in is bound by it, the root administrator's too:
++    // the app never creates a roster row in the browser (the server does,
++    // through the Admin SDK), so this refuses nothing the app does. With the
++    // switch absent or off, nothing is read and the decision is today's.
++    //
++    // NOT DECIDED HERE: a new row with no `classId` (absent, or null) is
++    // decided exactly as before this change. Whether a browser may create a
++    // row with no class at all needs the owner's ruling.
++    //
++    // READ COST: one get() of classes/{classId} per teacher create that
++    // carries a classId, with the switch on (exists() and get() of the same
++    // document are one read). With platformFlags/districtTenancy, that is
++    // two documents on this path, within the rules' limit of ten.
++    function rosterCreateClassIsCallersOwn() {
++      return !districtEnforced()
++        || request.resource.data.get('classId', null) == null
++        || (request.resource.data.classId is string
++          && callerTeachesClassInTheirDistrict(request.resource.data.classId));
++    }
++
++    function callerTeachesClassInTheirDistrict(classId) {
++      let classPath = /databases/$(database)/documents/classes/$(classId);
++      return exists(classPath)
++        && get(classPath).data.get('teacherOfRecord', null) == verifiedEmail()
++        && isCallerDistrict(get(classPath).data.get('district', ''));
++    }
++
+     function rosterAuthorizationUnchanged() {
+       return request.resource.data.get('classId', null) == resource.data.get('classId', null)
+         && request.resource.data.get('classPeriod', null) == resource.data.get('classPeriod', null)
+@@ -1138,7 +1179,10 @@ service cloud.firestore {
+       // "No work yet" is enforced, not assumed, for the one field that is
+       // server-derived — otherwise the update rule's guarantee lasts only until
+       // someone deletes and recreates the row, or creates it for the first time.
+-      allow create: if (((teacher() && rosterCreateNamesOnlyItsCreator())
++      // With the switch on, a teacher's row that names a class names their own,
++      // in their district (rosterCreateClassIsCallersOwn); a row with no class
++      // is not decided by that change and waits for the owner's ruling.
++      allow create: if (((teacher() && rosterCreateNamesOnlyItsCreator() && rosterCreateClassIsCallersOwn())
+           || (ownsStudent(studentId) && supportProfileAbsentOnStudentCreate() && serverOwnedGradeStateAbsentOnStudentCreate()))
+         && sisIdentityAbsentOnClientCreate()
+         && studentIdentityAbsentOnClientCreate()
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index 30e8079b1..5470b8c44 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -2266,7 +2266,7 @@
+         "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+         "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+         "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+-        "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       },
+       "update": {
+diff --git a/tests/rules/districtIsolationMatrixEnforced.test.mjs b/tests/rules/districtIsolationMatrixEnforced.test.mjs
+index de973f9f7..bf52b00aa 100644
+--- a/tests/rules/districtIsolationMatrixEnforced.test.mjs
++++ b/tests/rules/districtIsolationMatrixEnforced.test.mjs
+@@ -147,6 +147,10 @@ const DISTRICT_A_MOVES = Object.freeze({
+   'gradeTransferSnapshots list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
+   'grades create administrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator',
+   'grades create districtAdministrator districtA: allowed -> refused': 'a roster row created in the browser names only its creator (slice R keeps rosterCreateNamesOnlyItsCreator for the root administrator alone)',
++  // The lead, 2026-12-20 (option (a), on audit four's finding): a teacher's browser create of a roster row that names
++  // a class names one they teach, in their district (rosterCreateClassIsCallersOwn), the root administrator's sign-in
++  // included. The matrix's row names class-a, whose teacher of record is teacher.a.
++  'grades create rootAdministrator districtA: allowed -> refused': 'a roster row created in the browser names only a class its creator teaches, in their district',
+   'helpAcknowledgements list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
+   'latePassClassPolicies list districtAdministrator districtA: refused -> allowed': 'slice R: a district administrator\'s list asks by district',
+   'liveChallengeTeacherActive list districtAdministrator districtA: refused -> allowedWithoutTheRecord': 'slice R: a district administrator\'s list asks by district',
+diff --git a/tests/rules/rosterCreateClassDistrictRules.test.mjs b/tests/rules/rosterCreateClassDistrictRules.test.mjs
+new file mode 100644
+index 000000000..e5a21177e
+--- /dev/null
++++ b/tests/rules/rosterCreateClassDistrictRules.test.mjs
+@@ -0,0 +1,219 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { doc, setDoc, setLogLevel } from 'firebase/firestore';
++
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++
++// A TEACHER'S NEW ROSTER ROW NAMES ONLY THEIR OWN CLASS, IN THEIR OWN DISTRICT
++// (the lead's ruling, option (a), on audit four's finding, 2026-12-20; in
++// firestore.rules.district-draft only, as its own patch).
++//
++// The gap: the grades create rule did not look at `classId`, so a district A
++// teacher could create a roster row placing a student in district B's class,
++// whatever district the row itself said. In the draft, with the district
++// switch on, rosterCreateClassIsCallersOwn() now asks that a teacher's new row
++// carrying a `classId` name a class that exists, whose teacher of record is
++// the caller's verified address, and whose own `district` is the caller's
++// district claim. Proven here, by the database:
++//
++//   - with the switch on: another district's class refused (the row's
++//     district absent, the caller's, or the other); another teacher's class in
++//     the caller's district refused; the caller's own class in another
++//     district, or in none, refused; a class that does not exist refused, and
++//     a classId that is not a usable id; the caller's own class allowed;
++//   - a row with NO classId: decided as before. That case is not decided by
++//     this change; it needs the owner's ruling;
++//   - the student's own create is unchanged: it may never carry a classId;
++//   - with the switch absent or off, the draft decides every one of these
++//     creates exactly as today's firestore.rules does (nothing is read).
++//
++// firestore.rules is not changed by this patch: it changes only through the
++// rules promotion.
++//
++// Synthetic identities only. Each rules file gets its own projectId: rules
++// suites run in parallel against one emulator.
++
++const PROJECT = 'mathmaster-roster-create-class-district';
++const A = 'district-a';
++const B = 'district-b';
++const T_A = 'teacher.a@example.test';
++const T_A2 = 'teacher.a2@example.test';
++const T_B = 'teacher.b@example.test';
++
++const CASES = [
++  { name: 'today\'s rules', file: 'firestore.rules', flag: undefined },
++  { name: 'the draft, switch absent', file: 'firestore.rules.district-draft', flag: undefined },
++  { name: 'the draft, switch off', file: 'firestore.rules.district-draft', flag: false },
++  { name: 'the draft, switch on', file: 'firestore.rules.district-draft', flag: true },
++];
++
++const CLASSES = {
++  'class-a': { name: 'Algebra I', period: '1', teacherOfRecord: T_A, [DISTRICT_FIELD]: A },
++  'class-a2': { name: 'Geometry', period: '2', teacherOfRecord: T_A2, [DISTRICT_FIELD]: A },
++  'class-b': { name: 'Algebra I', period: '1', teacherOfRecord: T_B, [DISTRICT_FIELD]: B },
++  // The caller's own address as teacher of record, but in another district, or in none: the district half alone.
++  'class-a-teacher-in-b': { name: 'Algebra II', period: '3', teacherOfRecord: T_A, [DISTRICT_FIELD]: B },
++  'class-a-unstamped': { name: 'Algebra II', period: '4', teacherOfRecord: T_A },
++};
++
++// A roster row as a browser could create one (the isolation matrix's shape).
++const row = ({ classId, district, teacherEmail = T_A }) => ({
++  status: 'active',
++  ...(classId === undefined ? {} : { classId }),
++  classPeriod: '1',
++  assignedTeacherEmail: teacherEmail,
++  profile: { accommodations: [], modifications: [] },
++  gradesByAssignment: {},
++  assignmentActivity: {},
++  ...(district === undefined ? {} : { [DISTRICT_FIELD]: district }),
++});
++
++let envs = [];
++
++before(async () => {
++  setLogLevel('silent');
++  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++  for (const [index, rulesCase] of CASES.entries()) {
++    // eslint-disable-next-line no-await-in-loop
++    const env = await initializeTestEnvironment({
++      projectId: `${PROJECT}-${index}`,
++      firestore: { rules: await readFile(new URL(`../../${rulesCase.file}`, import.meta.url), 'utf8'), host, port: Number(port) },
++    });
++    envs.push({ ...rulesCase, env });
++  }
++});
++
++after(async () => { await Promise.all(envs.map(({ env }) => env.cleanup())); envs = []; });
++
++const reset = async ({ env, flag }) => {
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    if (flag !== undefined) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: flag });
++    for (const [id, data] of Object.entries(CLASSES)) {
++      // eslint-disable-next-line no-await-in-loop
++      await setDoc(doc(db, `classes/${id}`), data);
++    }
++  });
++};
++
++// District A's teacher, with the district claim the server gives once districts are kept apart.
++const teacherA = (env) => env.authenticatedContext('uid-ta', { role: 'teacher', email: T_A, [DISTRICT_FIELD]: A }).firestore();
++const student = (env, studentId) => env.authenticatedContext(`uid-${studentId}`, { role: 'student', studentId, [DISTRICT_FIELD]: A }).firestore();
++
++const outcome = async (write) => {
++  try {
++    await write;
++    return 'allowed';
++  } catch (error) {
++    if (error?.code === 'permission-denied') return 'refused';
++    throw error;
++  }
++};
++
++const draftOn = () => envs.find(({ flag }) => flag === true);
++
++// Every teacher create this file asks about, with what the draft decides with the switch on.
++const TEACHER_CREATES = [
++  { what: 'district B\'s class, the row naming no district', data: { classId: 'class-b' }, on: 'refused' },
++  { what: 'district B\'s class, the row naming district A', data: { classId: 'class-b', district: A }, on: 'refused' },
++  { what: 'district B\'s class, the row naming district B', data: { classId: 'class-b', district: B }, on: 'refused' },
++  { what: 'district B\'s class, the row naming district B\'s teacher', data: { classId: 'class-b', district: A, teacherEmail: T_B }, on: 'refused' },
++  { what: 'another district A teacher\'s class', data: { classId: 'class-a2', district: A }, on: 'refused' },
++  { what: 'another district A teacher\'s class, naming that teacher', data: { classId: 'class-a2', district: A, teacherEmail: T_A2 }, on: 'refused' },
++  { what: 'their own address\'s class in district B', data: { classId: 'class-a-teacher-in-b', district: A }, on: 'refused' },
++  { what: 'their own address\'s class with no district', data: { classId: 'class-a-unstamped', district: A }, on: 'refused' },
++  { what: 'a class that does not exist', data: { classId: 'class-missing', district: A }, on: 'refused' },
++  { what: 'an empty classId', data: { classId: '', district: A }, on: 'refused' },
++  { what: 'a classId that is not a string', data: { classId: 42, district: A }, on: 'refused' },
++  { what: 'their own class in district A', data: { classId: 'class-a', district: A }, on: 'allowed' },
++];
++
++test('the draft, switch on: a district A teacher\'s new row naming district B\'s class is refused, whatever district the row names', async () => {
++  const rules = draftOn();
++  await reset(rules);
++  for (const district of [undefined, A, B]) {
++    const id = `grades/NEW_B_${district ?? 'none'}`;
++    // eslint-disable-next-line no-await-in-loop
++    await assertFails(setDoc(doc(teacherA(rules.env), id), row({ classId: 'class-b', district })), `row district ${district ?? 'absent'}`);
++  }
++});
++
++test('the draft, switch on: a row naming another district A teacher\'s class is refused', async () => {
++  const rules = draftOn();
++  await reset(rules);
++  await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_A2'), row({ classId: 'class-a2', district: A })));
++  await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_A2_NAMED'), row({ classId: 'class-a2', district: A, teacherEmail: T_A2 })));
++});
++
++test('the draft, switch on: a row naming the teacher\'s own class in district A is allowed', async () => {
++  const rules = draftOn();
++  await reset(rules);
++  await assertSucceeds(setDoc(doc(teacherA(rules.env), 'grades/NEW_OWN'), row({ classId: 'class-a', district: A })));
++});
++
++test('the draft, switch on: a row naming a class that does not exist, or no usable class id, is refused', async () => {
++  const rules = draftOn();
++  await reset(rules);
++  await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_MISSING'), row({ classId: 'class-missing', district: A })));
++  await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_EMPTY'), row({ classId: '', district: A })));
++  await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_NUMBER'), row({ classId: 42, district: A })));
++});
++
++test('the draft, switch on: the teacher\'s own address on a class in another district, or in none, is refused', async () => {
++  const rules = draftOn();
++  await reset(rules);
++  await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_OWN_IN_B'), row({ classId: 'class-a-teacher-in-b', district: A })));
++  await assertFails(setDoc(doc(teacherA(rules.env), 'grades/NEW_OWN_UNSTAMPED'), row({ classId: 'class-a-unstamped', district: A })));
++});
++
++test('UNDECIDED, pending the owner\'s ruling: a teacher\'s new row with no classId is decided as before this change (allowed)', async () => {
++  // Not decided by this change (the lead, 2026-12-20). This records what the draft does today, so the day the owner
++  // rules, the change is seen here; it is not a ruling that such rows should be allowed.
++  for (const rules of envs) {
++    // eslint-disable-next-line no-await-in-loop
++    await reset(rules);
++    const district = rules.flag === true ? A : undefined;
++    // eslint-disable-next-line no-await-in-loop
++    await assertSucceeds(setDoc(doc(teacherA(rules.env), 'grades/NEW_NO_CLASS'), row({ district })), `${rules.name}: no classId`);
++    // eslint-disable-next-line no-await-in-loop
++    await assertSucceeds(setDoc(doc(teacherA(rules.env), 'grades/NEW_NULL_CLASS'), row({ classId: null, district })), `${rules.name}: classId null`);
++  }
++});
++
++test('the student\'s own create is unchanged: never with a classId; without one, today\'s rules and the switch off allow it, the switch on refuses it', async () => {
++  // studentCreateFields() lists no classId and no district, so with the switch on (which asks a create to carry the
++  // caller's district) a student's own create is refused whatever it carries, as it was before this change.
++  const bare = { status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {} };
++  for (const rules of envs) {
++    // eslint-disable-next-line no-await-in-loop
++    await reset(rules);
++    const withoutClass = rules.flag === true ? assertFails : assertSucceeds;
++    // eslint-disable-next-line no-await-in-loop
++    await withoutClass(setDoc(doc(student(rules.env, 'S_BARE'), 'grades/S_BARE'), bare), `${rules.name}: bare`);
++    // eslint-disable-next-line no-await-in-loop
++    await assertFails(setDoc(doc(student(rules.env, 'S_OWN'), 'grades/S_OWN'), { ...bare, classId: 'class-a' }), `${rules.name}: own district's class`);
++    // eslint-disable-next-line no-await-in-loop
++    await assertFails(setDoc(doc(student(rules.env, 'S_OTHER'), 'grades/S_OTHER'), { ...bare, classId: 'class-b' }), `${rules.name}: another district's class`);
++    // eslint-disable-next-line no-await-in-loop
++    await assertFails(setDoc(doc(student(rules.env, 'S_DISTRICT'), 'grades/S_DISTRICT'), { ...bare, [DISTRICT_FIELD]: A }), `${rules.name}: carrying a district`);
++  }
++});
++
++test('every teacher create here: the switch on decides as listed; the switch absent or off decides exactly as today\'s rules', async () => {
++  const decided = {};
++  for (const rules of envs) {
++    // eslint-disable-next-line no-await-in-loop
++    await reset(rules);
++    decided[rules.name] = [];
++    for (const [index, { what, data }] of TEACHER_CREATES.entries()) {
++      // eslint-disable-next-line no-await-in-loop
++      decided[rules.name].push(`${what}: ${await outcome(setDoc(doc(teacherA(rules.env), `grades/NEW_${index}`), row(data)))}`);
++    }
++  }
++  assert.deepEqual(decided['the draft, switch on'], TEACHER_CREATES.map(({ what, on }) => `${what}: ${on}`));
++  assert.deepEqual(decided['the draft, switch absent'], decided['today\'s rules']);
++  assert.deepEqual(decided['the draft, switch off'], decided['today\'s rules']);
++});
+diff --git a/tests/rules/rosterDistrictServerOnly.test.mjs b/tests/rules/rosterDistrictServerOnly.test.mjs
+index b3afb3260..8567a1f3d 100644
+--- a/tests/rules/rosterDistrictServerOnly.test.mjs
++++ b/tests/rules/rosterDistrictServerOnly.test.mjs
+@@ -79,6 +79,9 @@ const withRules = async (rulesCase, run) => {
+     };
+     if (rulesCase.flag !== undefined) await seed('platformFlags/districtTenancy', { enforced: rulesCase.flag });
+     await seed('classes/class-a', { name: 'Algebra 1', teacherOfRecord: TEACHER_A, status: 'active', [DISTRICT_FIELD]: HERE });
++    // The root administrator's own class: in the draft with the switch on, a teacher's new row names only a class
++    // they teach, in their district (rosterCreateClassIsCallersOwn), the root administrator's sign-in included.
++    await seed('classes/class-root', { name: 'Geometry', teacherOfRecord: ROOT, status: 'active', [DISTRICT_FIELD]: HERE });
+     await seed('grades/STUDENT_A', stampedRow());
+     // With the switch on, a sign-in reaches its district by its claim; today none carries one.
+     const claim = rulesCase.flag === true ? { [DISTRICT_FIELD]: HERE } : {};
+@@ -165,8 +168,9 @@ for (const rulesCase of CASES) {
+         for (const district of [HERE, ELSEWHERE]) {
+           const path = `grades/NEW_BY_${who}_${district}`;
+           const expect = rulesCase.flag === true && district !== HERE ? assertFails : assertSucceeds;
++          const ownClass = who === 'rootAdministrator' ? { classId: 'class-root', assignedTeacherEmail: ROOT } : {};
+           // eslint-disable-next-line no-await-in-loop
+-          await expect(setDoc(doc(as[who](), path), { ...rosterCreate(), [DISTRICT_FIELD]: district }), `${who} creates with ${district}`);
++          await expect(setDoc(doc(as[who](), path), { ...rosterCreate(), ...ownClass, [DISTRICT_FIELD]: district }), `${who} creates with ${district}`);
+           // eslint-disable-next-line no-await-in-loop
+           if (expect === assertSucceeds) assert.equal((await stored(path))[DISTRICT_FIELD], district);
+         }
+-- 
+2.43.0
+
