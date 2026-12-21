@@ -476,6 +476,20 @@ per-commit patches `.1` (A), `.2` (B) and `.3` (C) are unchanged.
 - No test was touched in this recut, so there was nothing new to mutation-check. The mutations for A,
   B and C were done when each was written (see row 3 above).
 
+## Row 3: its base is now main `ac74496531210f8be47bc076e6a3bfba617af900` (#868 merged 16:49 UTC, 21 Dec)
+
+#868 merged without changes. Main `ac74496` has tree `616132513d75c6eca0c03f102e434268c0ba4302`, the same
+as #868's head `9899965`. So the row below stands, with its base named **main `ac74496`**:
+- `SIGNIN-AFTER-MARK.patch`, sha256 `6e76ac1150576c913183ac8da6a62d799f4fb5fda171928f2b685b7055afcd05`,
+  applies on main `ac74496` and gives tree `c09fbf950d17db1172564fdd212931c1c4b345aa` (re-checked by
+  `git apply` on `ac74496`).
+- The gates below ran on exactly that tree.
+
+Main was merged into this branch; the merge needed no changes.
+
+**Note from the lead:** the goal-setting lane will add four rows to the same ledger record
+(`accountsFunctions.js.json`) with S1b. Whichever lands second re-joins its rows.
+
 ## Row 3 recut on #868's head `9899965b3f63e39105e57310b94f172ce4555433` (21 Dec, after #857, #864, #865)
 
 **This is the current row 3.** The cut on `f3156b0` no longer applied: #864 added
@@ -546,7 +560,6 @@ Everything passed.
 ## Status
 
 - Rows 1 and 2 are on main (#851).
-- Row 3 (SIGNIN-AFTER-MARK) is recut on #868's head, with its gates above. It also applies on bare
-  `c451f27`.
+- Row 3 (SIGNIN-AFTER-MARK) is recut on main `ac74496` (#868's head, now merged), with its gates above.
 - One question for the owner: retiring `linkStudentToClassroom`.
 - Known residual 2 is described and not built.
