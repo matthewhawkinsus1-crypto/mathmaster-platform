@@ -1,4 +1,4 @@
-STATE: half done (re-cut on main f3156b0b3 for the owner's approved pull request, conflicts only; gates running)
+STATE: finished (re-cut on main f3156b0b3 for the owner's approved pull request, conflicts only; every gate green; switched off)
 
 # Lane: calculator techniques
 
@@ -20,7 +20,13 @@ Everything sits behind `CALCULATOR_TECHNIQUES` (`functions/shared/learningDesign
 
 The commits exist only as these patch files: the branch carries the files, not the commits. Applying the five with `git am` on `f3156b0b3` gives tree `ebe113abc3fa0526c95810605f0d7edc6ed49439` (checked).
 
-## What changed in the re-cut (from `51c80e807`)
+## What changed in the re-cut on `f3156b0b3` (from `e281c2f33`)
+
+Conflicts only; no behaviour changed. T1, T2, T4 and T5 add exactly the same lines as on `e281c2f33`.
+- T1, `vite.config.js`: `main` added the `NEW_STUDENT_VIEW` switch's import and define in the same two places. Both are kept, `main`'s first.
+- T3: `main` now has its own `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`. T3's two entries join `main`'s seven, in key order.
+
+## What changed in the cut before (from `51c80e807`)
 
 - **The index test** (T5). The integrator ruled option (a), on four conditions:
   - `gradesIndexExemptions.test.mjs` follows only `studentsOfClassFilter`, imported by that name from `functions/shared/rosterMembership.mjs`;
@@ -43,19 +49,19 @@ One full gate per head, each in its own worktree checked out at that commit. The
 
 The results:
 - **Every step passed on every head.** The manifest compare exits 1 on T5 and T3 by design: its one difference is `listClassTechniqueStages` added, the function the owner approved.
-- The build is byte for byte `main`'s on every head: 780 files, list sha256 `751715baf7dafe3b586d5910ac6a0c53a1559fca7cbf72dedd2cbb89ff51cdaa`.
-- The first load on T3 is the same exact bytes as `main`'s: signIn 136,887, studentHome 707,134, teacherHome 820,815.
+- The build is byte for byte `main`'s on every head: 781 files, list sha256 `bb6c9d731199d6bbc696c3a5789816b2b115733a79f458f2ac3ffc7529ba5f7a`.
+- The first load on T3 is the same exact bytes as `main`'s: signIn 136,888, studentHome 707,580, teacherHome 821,294.
 - `test:platform`, 0 failures on each, with 2 skipped on each (those 2 are skipped on `main` too):
 
   | Head | Pass |
   | --- | --- |
-  | T1 | 21,584 |
-  | T2 | 21,626 |
-  | T4 | 21,631 |
-  | T5 | 21,653 |
-  | T3 | 21,663 |
+  | T1 | 21,683 |
+  | T2 | 21,725 |
+  | T4 | 21,730 |
+  | T5 | 21,752 |
+  | T3 | 21,762 |
 
-  T4's gate hit a 2-hour limit in its last step, so its `test:platform` was run again alone, on the same head.
+- `test:rules`: 414 pass, 0 fail on each head. The ledger on T3: 55 hunks, none unexplained, exit 0.
 - **Not repeated on this cut:**
   - the callable isolation emulator suite (5 of 5 on the earlier cut);
   - the browser journeys (run on `0e2ed7cd5`).

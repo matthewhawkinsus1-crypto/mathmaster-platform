@@ -2,11 +2,11 @@
 
 Design: `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19, with the design's own recommendations on decisions D1 to D9. These are five patches on `main` at `f3156b0b3927023562dc2a7988ade0728235befc`, to apply in this order: **T1, T2, T4, T5, T3**. Each one is a single commit made with `git format-patch`. Apply them with `git am`. Applied in order on `f3156b0b3`, each gives exactly the tree listed below.
 
-> **State: re-cut on `main` `f3156b0b3` (2026-12-21), for the pull request the owner approved (Q86, Q87 and Q90), switched off. The gates are running.**
+> **State: re-cut on `main` `f3156b0b3` (2026-12-21), for the pull request the owner approved (Q86, Q87 and Q90), switched off. Every gate is green on all five heads.**
 > - The re-cut is conflicts only; no behaviour changed. T1, T2, T4 and T5 add exactly the same lines as on `e281c2f33`.
 > - T1, `vite.config.js`: `main` added the `NEW_STUDENT_VIEW` switch's import and define in the same two places. Both are kept, `main`'s first.
 > - T3: `main` now has its own `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`. T3's two entries join `main`'s, in key order, instead of opening a new file.
-> - The gate table and byte numbers below are still those of the `e281c2f33` cut, until this file says otherwise.
+> - The gate table and byte numbers below are this cut's.
 >
 > Audit four's verdict: TAKE WITH CHANGES on the first cut; then, on this cut, **TAKE, nothing owed** (its row at `c92adcdac` on `claude/lane-audit-four`). Noted, not owed: a shadowed filter replacing the one listed clause inside `gradingFunctions.js` itself would still pass the index test.
 
@@ -44,18 +44,18 @@ Each tree was built with a fixed build identity:
 VITE_MATHMASTER_GIT_SHA=fixed VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z npx vite build
 ```
 
-Then every file of `dist/` was hashed. That is 780 files: all of them except `.vite/manifest.json`, which records the local `node_modules` path.
+Then every file of `dist/` was hashed. That is 781 files: all of them except `.vite/manifest.json`, which records the local `node_modules` path.
 
-- **For each of the five trees, every file has the same name and the same sha256 as in `main`'s build.** The list compared against is `main-build.sha256`, in this folder: `main` `f3156b0b3`'s build, 780 lines, sha256 of the list `751715baf7dafe3b586d5910ac6a0c53a1559fca7cbf72dedd2cbb89ff51cdaa`. The gate step `build-fixed` below runs `diff` against it.
+- **For each of the five trees, every file has the same name and the same sha256 as in `main`'s build.** The list compared against is `main-build.sha256`, in this folder: `main` `f3156b0b3`'s build, 781 lines, sha256 of the list `bb6c9d731199d6bbc696c3a5789816b2b115733a79f458f2ac3ffc7529ba5f7a`. The gate step `build-fixed` below runs `diff` against it.
 - That includes the graphing calculator panel's chunk. While off, the observer calls and their import are folded away.
 
 **First load.** The exact bytes, measured with `scripts/lib/firstLoadBudget.mjs`, are the same on `main` and on the final tree (T3):
 
 | Entry | Bytes, gzip | Files |
 | --- | --- | --- |
-| signIn | 136,887 | 19 |
-| studentHome | 707,134 | 193 |
-| teacherHome | 820,815 | 232 |
+| signIn | 136,888 | 19 |
+| studentHome | 707,580 | 193 |
+| teacherHome | 821,294 | 232 |
 
 `check:first-load` passes on every head ("within baseline").
 
@@ -180,13 +180,13 @@ Results on the final heads (`main` `f3156b0b3`), one full gate each:
 
 | Head | Steps | test:platform |
 | --- | --- | --- |
-| T1 `57dcd1140` | all green | 21,584 pass, 0 fail, 2 skipped (on `main` too: they need the emulator) |
-| T2 `fe3d751c8` | all green | 21,626 pass, 0 fail, 2 skipped |
-| T4 `a497ae9b6` | all green (the run hit a 2-hour limit in its last step; `test:platform` was then run again alone, on the same head) | 21,631 pass, 0 fail, 2 skipped |
-| T5 `a2917eff9` | all green; the manifest step exits 1 by design: its one difference is `listClassTechniqueStages` added | 21,653 pass, 0 fail, 2 skipped |
-| T3 `21433cb7e` | all green; the manifest step as T5 | 21,663 pass, 0 fail, 2 skipped |
+| T1 `306ffc00b` | all green | 21,683 pass, 0 fail, 2 skipped (on `main` too: they need the emulator) |
+| T2 `60d7bb67d` | all green | 21,725 pass, 0 fail, 2 skipped |
+| T4 `4ce1c2e87` | all green | 21,730 pass, 0 fail, 2 skipped |
+| T5 `df141918f` | all green; the manifest step exits 1 by design: its one difference is `listClassTechniqueStages` added (272 functions on `main`, 273 here) | 21,752 pass, 0 fail, 2 skipped |
+| T3 `69e1c3d84` | all green; the manifest step as T5 | 21,762 pass, 0 fail, 2 skipped |
 
-`build-fixed`: all five builds are 780 files, identical to `main`'s list. The callable isolation emulator suite passed (5 of 5) on the earlier cut's T3 (`51c80e807`) and was not run again on this cut.
+`build-fixed`: all five builds are 781 files, identical to `main`'s list. `test:rules`: 414 pass, 0 fail on each head. The ledger on T3: 55 hunks, none unexplained, exit 0. The callable isolation emulator suite passed (5 of 5) on the earlier cut's T3 (`51c80e807`) and was not run again on this cut.
 
 ### The index test (T5), on the integrator's ruling (a), as amended after the third audit
 
@@ -256,7 +256,7 @@ Mutations of the callable, each turning the test red:
 
 ### Browser journeys
 
-Run against the stack on an earlier base (`0e2ed7cd5`), and not repeated on `51c80e807` or `e281c2f33`. With the switch off: `everyQuestionRenders`, `closedQuestionEnter`, `afterLastMiss`, `calculatorKeyboard`, `assignmentMobile`, `hintsThatFit`, `closedVerdictChip`, `phoneToolPanelReach`, `gradeCenterMobile`, `assignmentGraphingCalculator`, `graphingCalculatorDesmos`: all pass. With the switch on: `calculatorTechnique`, `classTechniqueStages`, `calculatorTechniqueAnswerChoices`: all pass. A switch-on build was checked too: the gradebook's chunk loads the class panel's chunk.
+Run against the stack on an earlier base (`0e2ed7cd5`), and not repeated on `51c80e807`, `e281c2f33` or `f3156b0b3`. With the switch off: `everyQuestionRenders`, `closedQuestionEnter`, `afterLastMiss`, `calculatorKeyboard`, `assignmentMobile`, `hintsThatFit`, `closedVerdictChip`, `phoneToolPanelReach`, `gradeCenterMobile`, `assignmentGraphingCalculator`, `graphingCalculatorDesmos`: all pass. With the switch on: `calculatorTechnique`, `classTechniqueStages`, `calculatorTechniqueAnswerChoices`: all pass. A switch-on build was checked too: the gradebook's chunk loads the class panel's chunk.
 
 ### Mutations: each change below turns at least one test red
 
