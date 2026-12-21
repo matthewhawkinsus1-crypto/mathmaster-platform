@@ -1,0 +1,19 @@
+# The base alone (tree 0860830418a1a185b431d3a27d2c641c8ea8aada), nothing of R5, 2026-12-21
+test:challenge-finish exit=1 tests=672 pass=671 fail=1 secs=366
+
+not ok 504 - with a clock: nothing before the year has ended; the day after, that year keeps its first attempt only
+  ---
+  duration_ms: 41.182807
+  type: 'test'
+  location: 'wt-base5/tests/integration/studentAnswerHistoryReduction.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 6
+  operator: 'strictEqual'

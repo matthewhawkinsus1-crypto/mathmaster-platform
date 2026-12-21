@@ -1,0 +1,34 @@
+# node scripts/switch-ledger.mjs --base <base, tree 08608304> --head <R5, tree 92003085>   (2026-12-21)
+Off-means-off ledger: 593e2e90 against the merge base dc320eb1 (dc320eb16244c70bfb391d27cd92eaf83f9da02a), stamp call and request wrapper taken out.
+1 files, 2 hunks.
+  (a) owner-approved visible change: 1
+  (b) behind a switch that is off, or loaded by nothing: 0
+  (c) no behaviour change for today's district: 1
+  (d) a fix: 0
+  (e) unexplained: 0
+  without a box: 0
+
+### The answer: `593e2e90` against the merge base `dc320eb1` (dc320eb16244c70bfb391d27cd92eaf83f9da02a)
+
+**2 hunks in 1 file under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 1 |
+| (b) behind a switch that is off, or loaded by nothing | 0 |
+| (c) no behaviour change for today's district | 1 |
+| (d) a fix | 0 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 2 |
+
+### Per file
+
+| File | (a) | (b) | (c) | (d) | (e) |
+| --- | --- | --- | --- | --- | --- |
+| `functions/shared/districtTenancy.mjs` | 1 |  | 1 |  |  |
+
+99 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
+
+Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone.
+exit 0
+(99 'ON THE BASE' lines left out: entries of R1 to R4, R5-PRE and R5-PRE2, which are this patch's base.)

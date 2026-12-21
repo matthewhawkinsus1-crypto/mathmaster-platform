@@ -1,15 +1,18 @@
-STATE (2026-12-21, 03:45 UTC). **R5-PRE** (`slice-patches/r5-pre/`, one commit on bare `main`, tree `2beccb70…`, sha256 `babf5879…`): GATED GREEN; audit four: TAKE, nothing owed (its row `ee30a89ee`). **R5-PRE2** (`slice-patches/r5-pre2/`, one commit on R5-PRE, tree `94b10c42…`, sha256 `c1adaf5b…`): GATED GREEN at 02:44 UTC (platform 23,638 with 0 failing; 35 of 35 emulator suites, 1,488 of 1,488; 15 of 15 mutations red); audit four: TAKE, nothing owed (its row `04f31ed6b`). **R5, R6, R7**: candidates on the readiness lane's re-cut of 19:10, NOT YET GATED, superseded as a base: that lane's new re-cut is gated (R4 `82d074fd68`, tree `7738836b…`), and the one restack on it, over R5-PRE and R5-PRE2, HAS STARTED: the base (main + R1 to R4 + R5-PRE + R5-PRE2) builds by script with only ledger records to union, ledger exit 0; R5's switch and its platform-test changes are ported (828 tests in the 63 touched files green); the integration tests and the gates are still to do. Question 4 is ruled (count unstamped; conditions answered in the R5-PRE record). WAITING ON THE READINESS LANE: its R2 is changing again (new heads announced not yet gated; readiness lines 21 and 22 and line 3's `authThrottle` exemption come with it; line 22, assignments in no class, becomes a hard precondition of R7); the restack is replayed on its final heads when it says "gated". OPEN WITH THE LEAD: Question 3 (`refuseInactiveDistrict`; recommendation: not now); and a named gap: the readiness report has no line for `claimRequired` on while `requestDistrictFromAccount` is off.
+STATE (2026-12-21, 07:55 UTC). **R5** (`slice-patches/r5/R5.patch`, one commit on the final base, tree `92003085…`, sha256 `242319e6…`): GATED and DELIVERED to audit four and the lead. 23,724 platform tests with 0 failing; 34 of 35 emulator suites green; the one red case (`test:challenge-finish` 504) fails the same way on the base alone and is R1′'s to fix by the lead's ruling. **R5-PRE** and **R5-PRE2**: gated green, both taken by audit four. **R6**, then **R7**: restacked on the final base, NOT YET GATED; R6's gate is running. **Open for the owner, through the lead:** question 3 (`refuseInactiveDistrict`: not now) and question 4 (R7 is blocked for the current district by readiness line 22). The final base is `main` `e281c2f33` + the first-release lane's R1′ to R4 (`9b10d8032a`, R4 tree `7be9430d…`) + R5-PRE + R5-PRE2, tree `08608304…`.
 
 # Lane: the last three switches (R5, R6, R7)
 
-Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. The owner, 20 December 2026: "Start lanes on the rules promotion and last three switches". This lane cuts three release patches, one switch each. Nothing here is merged, deployed or run against any Firebase project. Emulators only. No pull request.
+Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. The owner, 20 December 2026: "Start lanes on the rules promotion and last three switches". This lane cuts three release patches, one switch each, and the two fixes R5 needed beneath it. Nothing here is merged, deployed or run against any Firebase project. Emulators only. No pull request.
 
 ## What to read
 
-- `slice-patches/README.md`: the candidates (files, sha256, trees, how to rebuild), the gate with numbers, what is NOT RUN, the mutations, what a person sees change for each switch, and the operator's steps.
-- `slice-patches/candidates/`: the three patches.
-- `slice-patches/r5-fault/`: the failing test for the fault, with its red runs.
-- `slice-patches/r5-measurement/`: the measurement that settled R5's open question.
+- `slice-patches/README.md`: where each patch stands; for R5 the base, tree, sha256, how to rebuild, what a person sees change, the gate with numbers, what is NOT RUN, the mutations and the operator's steps; the questions.
+- `slice-patches/r5/`: the R5 patch and its proofs.
+- `slice-patches/r5-pre/`, `slice-patches/r5-pre2/`: the two fixes, each with its record.
+- `slice-patches/rebuild/`: the script that builds the base and R5 on it.
+- `slice-patches/r5-fault/`, `slice-patches/r5-measurement/`: the fault's failing test; the measurement that settled R5's open question.
+
+Everything below "What happened, in order" is the lane's history as it was written at the time. Where it speaks of R5 as stopped, or of the candidates, it describes the state before R5-PRE; the STATE line and `slice-patches/README.md` are current.
 
 ## What happened, in order
 
