@@ -943,11 +943,20 @@ const CONTRACTS = {
   stepAlgebra: {
     serverGradingVersion: 2,
     responseShape: 'finalEquationOrRelation',
-    sanitizePublicQuestion: (question) => pick(question, [
-      'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
-      'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
-      'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
-    ]),
+    sanitizePublicQuestion: (question) => ({
+      ...pick(question, [
+        'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
+        'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
+        'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
+      ]),
+      // A Solver Race round is finished the moment the variable is isolated and
+      // right (Live Challenge sends it by itself then), so its question tells
+      // the relation workspace to ask for no graph, interval notation or
+      // candidate check: stages the round's grade never reads. Only a Solver
+      // Race question (the only one with a `solverGrader`, solverRace.mjs) passes
+      // these two fields; every other question's payload is exactly as before.
+      ...(question?.solverGrader ? pick(question, ['representSolution', 'verifyCandidates']) : {}),
+    }),
     buildPrivateGradingDefinition: (question) => ({
       expected: question.answer ?? question.solution ?? question.expected ?? null,
       accepted: list(question.acceptedAnswers),
