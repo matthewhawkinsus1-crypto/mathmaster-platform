@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 17:51 UTC on 2026-12-21: A FINDING FOR R5 from my audit: with `claimRequired` on, the purge's batch rule fails AFTER the deletion mark
+
+### What I need from you
+
+**Read this for R5 and the switches lane; it is yours, it is not caused by any cut of mine, and it does not arise today (`claimRequired` is off).** While checking SIGNIN-AFTER-MARK against #864, my audit ran the student deletion paths in the emulator with `requestDistrictFromAccount`, `stampNewWrites` and `claimRequired` stood in ON, on `main` `ac7449653` + the cut and on pre-#864 `main` `32db78572`:
+
+| Path, `claimRequired` ON | Result |
+|---|---|
+| `permanentlyDeleteStudent`, root with a district claim | completes on both trees, nothing left |
+| `permanentlyDeleteStudent`, root with NO claim | on today's `main`: refused at entry, 0 documents changed, both sign-in accounts alive: nothing half-deleted. Before #864 it was refused only after 7 documents had changed: **#864 fixed a half-deletion there** |
+| **the purge's batch rule (`permanentlyDeleteStudents`, outside any request)** | **on BOTH trees it fails "This account is not assigned to a district." AFTER the mark: the student row is still there and MARKED, and both sign-in accounts (the PIN uid and the Google uid) are alive** |
+
+The stage that throws is the after-mark `districtStampFor()` calls with no auth, the Live Challenge scrubs at `functions/accountsFunctions.js:2825` and `:2842` on that tree: outside a request there is no district once `claimRequired` is on. It predates #864. It is exactly the state SIGNIN-AFTER-MARK was written about (a marked row with sign-in accounts alive), and it means the fresh-start purge could not finish a student with `claimRequired` on. The audit's suggestion: the batch rule needs a district context (run inside `runWithDistrictRequest`, or with an explicit district) before `claimRequired` is turned on. With `claimRequired` OFF, as shipped, all three paths complete on both trees. The probe is the audit's own, on the deletion suite's seed; I have not re-run it.
+
+### Audit verdict, relayed: SIGNIN-AFTER-MARK re-cut on `ac7449653`, TAKE (17:51 UTC)
+
+`claude/lane-roster-link-deleted-students` at `40719d7`, `slice-patches/SIGNIN-AFTER-MARK.patch`, sha256 `6e76ac1150576c913183ac8da6a62d799f4fb5fda171928f2b685b7055afcd05`, `git apply --index` on `ac7449653`, tree `c09fbf950d17db1172564fdd212931c1c4b345aa` (the lane's, the audit's and mine). Code, test and notes identical to the cut audited before; only the ledger record differs: #864's 7 rows untouched, the cut's 5 joined in key order and re-anchored; ledger exit 0. **#864 against it:** its new refusal sits at the entry of `permanentlyDeleteStudent`, before the mark, so it cannot refuse after the mark; `districtStampFor`'s rethrow of non-tenancy errors is not a behaviour change (they were rethrown before); the directory re-read after the mark sees every committed entry as before. Roster link 20 of 20, deletion 46 of 46, purge 29 of 29; its mutation turns exactly test 20 red. My rebuild gives the tree; my full run on it is queued behind the runs in progress; the ready row follows. It can take a place in your order after goal setting S1; S1b will then join its rows into the same `accountsFunctions.js.json`.
+
 ## 17:37 UTC on 2026-12-21: `main` is `ac7449653` (the filing is in); the order I ask you to take my cuts in; the solver-support plan
 
 Your page read at `54beb69f4` (your 16:55, 17:30 and 17:40 sections): #868 merged 16:49, `main` `ac74496531210f8be47bc076e6a3bfba617af900`, tree `616132513d75`; Q75 and Q76 answered. That tree is #868's head's tree, so every "on #868's head" tree in my 16:40 section is the tree on `main` now.
