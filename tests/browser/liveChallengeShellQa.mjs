@@ -774,19 +774,27 @@ await run('classic', async (S) => {
   note(S, 'countdown lead at first look (ms)', leadMs);
   check(S, leadMs > 1_500, `the round started almost at once (${leadMs} ms of countdown left)`);
   const steps = [];
+  // Whether the question shows, read with each sample. A read counts only if
+  // it finished before GO: the last sample can land up to 150 ms before GO, so
+  // a single check after the loop could run after GO and see the question.
+  const questionBeforeGo = [];
   for (let index = 0; index < 6 && Date.now() < ms(r0.startsAt) - 150; index += 1) {
-    const [arena, student] = await Promise.all([
+    const [arena, student, questionShown] = await Promise.all([
       attr(teacher, '[data-mm-countdown]', 'data-mm-countdown'),
       attr(s1, '[data-mm-round-countdown] [data-mm-countdown]', 'data-mm-countdown'),
+      s1.page.locator('[data-mm-game] [role="radio"]').first().isVisible().catch(() => false),
     ]);
     steps.push([arena, student]);
-    await wait(420);
+    if (Date.now() < ms(r0.startsAt)) questionBeforeGo.push(questionShown);
+    await wait(Math.min(420, Math.max(0, ms(r0.startsAt) - 150 - Date.now())));
   }
   note(S, 'countdown samples [projector, student]', steps);
   check(S, steps.length >= 2 && steps.every(([arena, student]) => arena && student), 'a countdown is missing on the projector or a student');
   check(S, steps.every(([arena, student]) => !arena || !student || Math.abs(Number(arena) - Number(student)) <= 1), 'projector and student countdowns disagree by more than a step');
   check(S, steps.filter(([arena, student]) => arena === student).length >= Math.ceil(steps.length / 2), 'projector and student countdowns are mostly out of step');
-  check(S, (await s1.page.locator('[data-mm-game] [role="radio"]').first().isVisible().catch(() => false)) === false, 'the question is visible before GO');
+  note(S, 'question visible at each sample before GO', questionBeforeGo);
+  check(S, questionBeforeGo.length >= 1, 'no look at the question was finished before GO');
+  check(S, questionBeforeGo.every((shown) => shown === false), 'the question is visible before GO');
   await shot(teacher, 'A03-projector-countdown');
   await shot(s1, 'A03-student-countdown');
   await wait(Math.max(0, ms(r0.startsAt) - Date.now()) + 300);
