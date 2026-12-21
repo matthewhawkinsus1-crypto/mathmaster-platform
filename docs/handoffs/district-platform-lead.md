@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 16:05 UTC on 2026-12-21 (after the 16:10 section was written): the owner's yes to Q99 and Q100 "when green"
+
+- **The owner's words:** "Yes to Q99 and Q100 when green". Recorded on the decisions page.
+- **Order: #868 first, then #867.** They conflict with each other: the filing deletes `docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json`, `…/studentFrameSlot.js.json` and `…/student/studentShellViews.jsx.json` (moved to `on-main/`) and slice 1b modifies them. After #868 is on `main` the student-view lane makes one merge commit of `main` into `b0761547865e` on its own branch; I rebuild, run ledger, lint and platform, push it to `claude/pr-student-view-1b`, and merge when green.
+- At 16:02 both had checks queued; nothing merged yet.
+
 ### State, 16:10 UTC on 2026-12-21: #865 and #864 MERGED (Q95, Q94); #867, #868 and the five district drafts #869 to #873 OPENED (Q89, Q96, Q97); #830 and #863 closed
 
 - **The owner's words (about 15:45 UTC):** "Yes to Q95, Q94, Q89, Q96 and Q97". Recorded on the decisions page.
