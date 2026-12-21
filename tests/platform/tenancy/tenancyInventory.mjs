@@ -169,6 +169,11 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   studentAnswerHistory: 'district',
   studentAssignmentOverrides: 'district',
   studentCcmrPlans: 'district',
+  // A student's goal, its weekly look-backs and their own words on it: written only by the studentGoals functions,
+  // stamped at the first write (the goal-setting design, 5.1; behind studentGoals, off).
+  studentGoalCheckIns: 'district',
+  studentGoalWords: 'district',
+  studentGoals: 'district',
   studentCredentials: 'district',
   studentDevicePersistenceReports: 'district',
   studentDirectory: 'district',
