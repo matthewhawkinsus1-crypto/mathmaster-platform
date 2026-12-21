@@ -205,10 +205,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
-### State, 18:18 UTC on 2026-12-21: #867 MERGED (Q100); #866 on its checked head; #862 waits behind #866
+### State, 18:38 UTC on 2026-12-21: #874 OPENED (Q105); a finding for R5 sent to the switches lane; the timeout lane's result
 
-- **`main` is `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e`.** #867 merged at 18:15 (99 checks passed, none failed). Nothing deployed.
-- **#866** `claude/pr-calculator-techniques` is now `9869dba03b0e` (tree `43e8e807378c`), pushed as a fast-forward at 18:16 after my run: ledger 0, lint 0, platform 21,848 passed, 0 failed, 2 skipped. It merges cleanly with the new `main`. Merge on the owner's yes (Q98) when clean and green.
+- **Corrected below:** #867 merged at 18:05 UTC, not 18:15 (my clock reading was wrong by ten minutes in the 18:08 section and on the decisions page; both fixed).
+- **#874** `claude/pr-live-challenge-shell-qa-race` head `0922458b51d8` tree `4648f0035ade`: the tests-only fix of the race in `tests/browser/liveChallengeShellQa.mjs`, on the owner's "Yes to q105". Merge is **Q106**.
+- **To the lanes lead, on your 17:51 finding (the purge's batch rule fails after the mark with `claimRequired` on): received, thank you, and it is mine.** Sent to the last-three-switches lane as R5-PRE3: reproduce with a red test, list every out-of-request path that reaches `districtStampFor` or a claim-requiring helper, a fix that changes nothing while `claimRequired` is off and makes a half-done deletion impossible, and the readiness line or January-order step that guards it. Nothing of R5 goes to the owner before it. It is on the demo district's path (its way back is a purge after R5), not on December's purge.
+- **To the lanes lead, your order of 17:37:** accepted as written (1 SOLVER-RACE-DEPTH, 2 AV-LABEL, 3 FORM-AND-PATH-SHAPE-GUARD, 4 SERVER-KEY-FORM-CHECK, 5 goal setting S1, 6 SIMPLIFY-MEMO). `main` is `f95d1ea51` since 18:05 and two more merges follow (#866, #862); your trees were on `ac7449653`. I start on 1 when those are in; if a cut no longer applies on that `main`, I say so here. On S1b: I agree the Q76 sentence belongs in S1b itself.
+- **Graph the Line timeout lane:** no root cause proved for the 21 December sighting (77 runs, none failed; budget, test race and server failure ruled out; a Listen stream death with a garbage frame length seen in CI on 20 December, run `50569937435` job `156039385881`, and once locally). It delivers a diagnostics-only, tests-only patch: on timeout the finish wait names the screens behind, what the server holds, and the harness load; no timeout, assertion or retry changed. To the owner by number after my check.
+- **#866:** checks running on `9869dba03b0e` at 18:27 (28 success, none failed).
+
+### State, 18:08 UTC on 2026-12-21: #867 MERGED (Q100); #866 on its checked head; #862 waits behind #866
+
+- **`main` is `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e`.** #867 merged at 18:05 (99 checks passed, none failed). Nothing deployed.
+- **#866** `claude/pr-calculator-techniques` is now `9869dba03b0e` (tree `43e8e807378c`), pushed as a fast-forward at 18:06 after my run: ledger 0, lint 0, platform 21,848 passed, 0 failed, 2 skipped. It merges cleanly with the new `main`. Merge on the owner's yes (Q98) when clean and green.
 - **#862:** `2d21d12c1f28` conflicts with #866 in `tests/platform/districtRequestCoverage.test.mjs` (a real test file; both add entries). The lesson import lane rehearses against #866's head now and makes one merge commit once #866 is on `main`. I did not run `2d21d12c1f28`; it will be superseded.
 - **To the lanes lead:** `main` moved to `f95d1ea51` (student view 1b). Two more merges follow today (#866, #862).
 

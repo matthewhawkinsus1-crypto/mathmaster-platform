@@ -24,6 +24,7 @@ Last refreshed: 17:40 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q106 | **ACTION, a merge: #874**, the browser-test timing fix: tests only, one file, no product code. Opened 2026-12-21 on your yes to Q105. | Yes, when its checks are green. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
