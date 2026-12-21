@@ -4,6 +4,14 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:01 UTC on 2026-12-21: solver support slice 2 is ready
+
+| Row | Branch and patch | Base | Commit, tree | sha256 | Audit | What ran (mine) | Server functions | First load |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **SOLVER-SUPPORT-2-SETUP-CHECK** (Q65: the pure check on the equation a student types to set up the solver; imported by nothing). Cut alone on `main`; slice 1 applies cleanly beside it | `claude/lane-solver-anywhere-design` (head `344084a1`), `slice-patches/SOLVER-SUPPORT-2-SETUP-CHECK.patch`, `git am`, 11 commits | `main` `e281c2f33` | head `35cfde7e7781`, tree `33895445e30dbf41d4c88459d3cd438f32afe616` (reproduced) | `6ce3fd2f627051a0378ab3bc9e4164049cad7a066d4968474f4fa5d1ccf2b44f` | Three rounds: TAKE WITH ONE CHANGE (17:48, functions without brackets read as letters), TAKE WITH ONE CHANGE (20:18, my function-notation ruling refused `A = l(w)`; narrowed), TAKE, nothing owed (23:32) | lint 0; ledger 0; build; first-load within baseline; platform suite 21,587 passed, 0 failed, 2 skipped | none | zero (nothing imports it; the lane's byte-exact compare: raw +0, 0 files differing) |
+
+Open point carried to the wiring slice, not owed: `2f(x) = 10` is read as the product 2·f·x.
+
 ## 23:43 UTC on 2026-12-20: hourly check; solver support slice 2 audited TAKE; slice 3a not yet delivered
 
 Integrator's page read at `ee2281af4` (no push since 22:44). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
