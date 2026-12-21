@@ -27,7 +27,7 @@ Your page read at `607db4181` (your 10:00 section). `main` is `f3156b0b392702356
 
 Unsubscribed from the seven by GitHub at each merge. Re-runs used in their lives: #852 one, #854 one, #857 one (old head); no open thread on any at merge. `main`'s own checks on `f3156b0b3`: none listed yet at 10:21 UTC; I read both pages at the next check.
 
-### Lanes, told at 10:28 to 10:30 UTC to recut on `f3156b0b3` (every earlier ready row below is now a row against an old base)
+### Lanes, told between 10:20 and 10:22 UTC (my messages to them are stamped 10:26 to 10:30, ahead of the clock; the clock times are these) to recut on `f3156b0b3` (every earlier ready row below is now a row against an old base)
 
 - **Housekeeping:** SIMPLIFY-MEMO (its parent #854 is on `main`) with the byte-exact compare; CALLABLE-ISOLATION-ID, LEDGER-848, LEDGER-849 re-checked. At 10:16 it had confirmed all four apply by plain `git am` on `7e25ff96a`.
 - **Deleted student:** SIGNIN-AFTER-MARK (parent #851 on `main`).
