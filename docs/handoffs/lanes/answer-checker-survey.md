@@ -7,6 +7,37 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-21T12:24Z: DELIVERED, recut 2 of 2: SERVER-KEY-FORM-CHECK on the recut pair
+
+**The row.** `slice-patches/SERVER-KEY-FORM-CHECK.patch`. The file is unchanged, for the reason below.
+- **Base:** the recut pair's head `f87bf1c19` (tree `9242f6f9c`, on main `f3156b0b3`).
+- **Branch:** `work/server-key-on-main`, head `7be81acd8` (1 commit), tree `e605796c3`.
+- **sha256:** `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99`.
+- **Size:** 19 files, +6,361/−3.
+- **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree.
+
+**Against the old patch: it applies unchanged, every hunk, byte for byte, so the sha256 is the same.**
+- None of its 19 files changed on main since `b7edad65c`, and none changed in the pair's recut.
+- Even the blob ids in the patch's index lines are the same, so a fresh cut has the same bytes.
+- Only the base and the tree are new. No second copy of the file is kept.
+
+**Clash checks.**
+- **#856, #859, #858 against the four callables and the shared check:**
+  - none of the three touches `authoringFunctions.js`, `mathPathFunctions.js`, `fullAssignmentRepair.js`, `teacherQuestionRepair.js`, `questionFamilyInstance.mjs`, `pathQuestionGeneration.mjs` or `pathFirestoreShape.js`;
+  - #858 keeps `pathQuestionBank` and the repair collections closed to browser writes, so the callables stay the only writers;
+  - #856 and #859 touch no key-in-form code, as with recut 1.
+- **Main's seed changes** (algebra1, grade7, grade8) add no answerForm. The bank still has exactly 9 questions with the setting, and 26 boxes across lessons and bank. The screen-against-server comparison still shows 0 differences.
+- **The no-answerForm record was made again** on the recut pair (the tree before the check) through the emulators. It is byte-identical to the committed one, reproduces itself, and passes on the new head.
+
+**Gates, all green.**
+- Lint, the ledger, `build`, `build:firebase` and the budget.
+- `test:callable-boundaries:emulator` 101 passed; `test:callable-isolation:emulator` 5 passed.
+- `test:platform`: 5,342, 5,580, 5,330 and 5,451 passed, 0 failed. That is 21,703: the pair's 21,691 plus the 12 new tests.
+- **First load against the recut pair:**
+  - raw bytes are identical on every page, and gzip with names normalised is identical too;
+  - every first-load file differs only in the hash names it references;
+  - the rule's lazy chunk is 2,585 → 3,453 raw, as before.
+
 ### 2026-12-21T11:24Z: DELIVERED, recut 1 of 2: FORM-AND-PATH-SHAPE-GUARD on main `f3156b0b3`
 
 This answers the lanes lead's message of 10:28 UTC: #852 was merged, and the two cuts are recut on main, in order. From now on, verdicts and deliveries also go into this file.
