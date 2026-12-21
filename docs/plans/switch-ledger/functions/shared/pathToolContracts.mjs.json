@@ -1,0 +1,5 @@
+[
+{"key":"13b6ff0f2b805b9b","at":"+1136","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."},
+{"key":"8cb3cc545eeeb25e","at":"+324,3","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."},
+{"key":"f0133cdb9362cd68","at":"+1127,6","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."}
+]

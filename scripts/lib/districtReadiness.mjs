@@ -53,6 +53,15 @@
  *                                  its class code's class (a period-only code: by the code itself), so one with
  *                                  no district is refused. READY at none in either; otherwise NOT READY once
  *                                  claimRequired is to go on or is on, else NOTED
+ *  14. typed goal words: deletion  the time-to-live policy on studentGoalWords.expireAt (the platform's first:
+ *                                  firestore.indexes.json), read from the database's own field settings (its
+ *                                  ttlConfig state: ACTIVE, CREATING, NEEDS_REPAIR, or none), and whether the
+ *                                  district's record turns a student's own words on (settings.studentGoalOwnWords).
+ *                                  The words are deleted by that policy when a goal ends even if nobody reads it
+ *                                  again, so with the words on the line is NOT READY until the policy is ACTIVE
+ *                                  (the goal-setting design, 4.1); READY with them on and the policy ACTIVE; NOTED
+ *                                  with them off, saying the policy's state. The emulator has no such policies:
+ *                                  there the state is not known, and so not ACTIVE
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -149,7 +158,27 @@ const accountsWithRole = (auth, role) => ({
  * READS ONLY: the facts each line is made from. `completeness` is a report handed in, or null to count now.
  * `profileProblems` are a profile file's problems, when the district was named by one.
  */
-export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date() }) => {
+/** The database path of the time-to-live field that deletes a student's own words on a goal (line 14). */
+export const GOAL_WORDS_TTL = Object.freeze({ collection: 'studentGoalWords', field: 'expireAt' });
+export const goalWordsTtlFieldName = (project) => `projects/${project}/databases/(default)/collectionGroups/${GOAL_WORDS_TTL.collection}/fields/${GOAL_WORDS_TTL.field}`;
+
+/**
+ * Line 14's reader: the field's time-to-live state from the database's own settings. `readField` is the one
+ * opener's reader (scripts/lib/districtDataCli.mjs openServices: readFirestoreField, through the Firestore admin
+ * API; null against the emulator, which has no such settings). Reads only. With no reader, or when the read
+ * fails, the state is not known: { state: null, reason }.
+ */
+export const readGoalWordsTtl = async ({ project, readField = null } = {}) => {
+  if (!readField) return { state: null, reason: 'the Firestore emulator has no time-to-live policies' };
+  try {
+    const field = await readField(goalWordsTtlFieldName(project));
+    return { state: field?.ttlConfig?.state ?? 'NONE', reason: '' };
+  } catch (error) {
+    return { state: null, reason: `the field's settings could not be read: ${String(error?.message ?? error)}` };
+  }
+};
+
+export const gatherReadiness = async ({ db, auth, district, project, completeness = null, profileProblems = null, expect = {}, now = () => new Date(), readField = null }) => {
   const reader = districtRecords.districtRecordsFor(db, { ttlMs: 0 });
   const recordFacts = async (id) => {
     const found = await reader.readDistrictRecord(id);
@@ -158,6 +187,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
       id, found: true, status: found.record?.status ?? null,
       problems: districtRecordProblems({ record: found.record, settings: found.settings }),
       unstoredFeatures: unstoredDistrictFeatures(found.record),
+      // Line 14: whether the record turns a student's own words on a goal on (a record that does not store the
+      // setting reads it as off).
+      goalOwnWords: found.settings?.values?.studentGoalOwnWords === true,
     };
   };
   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
@@ -200,6 +232,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     known,
     unwalked,
     gradesInNoClass,
+    goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
   };
 };
 
@@ -410,6 +443,20 @@ export const readinessLines = (facts) => {
     ];
     lines.push(line(13, 'first links: classes and class codes', requiring ? READINESS.NOT_READY : READINESS.NOTED,
       `${parts.join('; ')}. Under claimRequired a student's first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused`));
+  }
+
+  // 14. Typed goal words: deletion. A student's own words on a goal are deleted when the goal ends by a
+  // time-to-live policy even if nobody reads the goal again; with the words on, nothing else covers that.
+  const goalWords = facts.goalWords ?? { ownWords: false, ttl: { state: null, reason: 'not read' } };
+  const ttlSays = goalWords.ttl?.state
+    ? `the time-to-live policy on ${GOAL_WORDS_TTL.collection}.${GOAL_WORDS_TTL.field} is ${goalWords.ttl.state}`
+    : `the time-to-live policy on ${GOAL_WORDS_TTL.collection}.${GOAL_WORDS_TTL.field} is not known (${goalWords.ttl?.reason || 'not read'})`;
+  if (!goalWords.ownWords) {
+    lines.push(line(14, 'typed goal words: deletion', READINESS.NOTED, `a student's own words on a goal are off for this district; ${ttlSays}. They may be turned on only once it is ACTIVE`));
+  } else if (goalWords.ttl?.state === 'ACTIVE') {
+    lines.push(line(14, 'typed goal words: deletion', READINESS.READY, `a student's own words on a goal are on, and ${ttlSays}: they are deleted when the goal ends even if it is never read again`));
+  } else {
+    lines.push(line(14, 'typed goal words: deletion', READINESS.NOT_READY, `a student's own words on a goal are on, but ${ttlSays}: words on a goal nobody reads again would never be deleted. Turn the words off, or deploy the indexes (firestore.indexes.json) and wait for ACTIVE`));
   }
   return lines;
 };

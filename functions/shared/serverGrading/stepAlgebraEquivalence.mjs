@@ -38,6 +38,7 @@
  */
 import { ParenthesisNode, parse } from '../algebra/safeMath.mjs';
 import { simplifyExpression } from '../algebra/algebraAstEngine.mjs';
+import { exactRationalFromNode } from '../algebra/algebraExactRational.mjs';
 import {
   relationStateContainsAbsoluteValue,
   verifyRelationCandidate,
@@ -645,7 +646,11 @@ const isPolynomialIn = (node, variable) => {
     else if (child.isOperatorNode && POLYNOMIAL_OPERATORS.has(child.fn)) polynomial = true;
     else if (child.isOperatorNode && child.fn === 'divide') polynomial = freeSymbols(child.args[1]).length === 0;
     else if (child.isOperatorNode && child.fn === 'pow') {
-      const exponent = child.args[1]?.isConstantNode ? child.args[1].value : null;
+      // Read through brackets, as isNaturalExponent does: LaTeX x^{2}
+      // arrives as x ^ (2), the same power as x ^ 2.
+      let power = child.args[1];
+      while (power?.isParenthesisNode) power = power.content;
+      const exponent = power?.isConstantNode ? power.value : null;
       polynomial = Number.isInteger(exponent) && exponent >= 0 && exponent <= MAX_POLYNOMIAL_EXPONENT;
     } else polynomial = false;
   });
@@ -672,6 +677,209 @@ const polynomialIdentity = (original, variable) => {
   return verdicts.every((verdict) => verdict === IDENTITY.EQUAL);
 };
 
+/*
+ * A RELATION WHOSE SIDES DIFFER BY A CONSTANT. (x + 1)^2 > x^2 + 2x is 1 > 0 for every x, and
+ * (x + 1)^2 < x^2 + 2x + 1 is 0 < 0 for none: once the squares cancel, the relation is a fixed
+ * statement, true for all real numbers or for none. The region scan cannot see that: at ±1e12
+ * both sides are about 1e24 and their rounding difference (±1e8) reads as crossings. So for one
+ * relation between two polynomials (isPolynomialIn) whose difference is identically a constant
+ * k, judged EXACTLY: the difference has degree at most D (a bound from the expression), and is
+ * evaluated in exact rationals at D + 1 small integers; equal values there mean a constant.
+ * Anything else (a non-polynomial side, a degree over the bound, a literal or a value the exact
+ * arithmetic cannot hold) returns null and the region scan judges it, as before.
+ */
+const MAX_CONSTANT_CHECK_DEGREE = 12;
+const CONSTANT_RELATIONS = new Set(['=', '<', '<=', '>', '>=']);
+
+/** An upper bound on the degree in `variable` of a node isPolynomialIn accepted, or null. */
+const degreeBound = (node, variable) => {
+  if (!node) return null;
+  if (node.isParenthesisNode) return degreeBound(node.content, variable);
+  if (node.isConstantNode) return 0;
+  if (node.isSymbolNode) return node.name === variable ? 1 : null;
+  if (!node.isOperatorNode) return null;
+  const [left, right] = node.args || [];
+  if ((node.fn === 'unaryMinus' || node.fn === 'unaryPlus') && node.args.length === 1) return degreeBound(left, variable);
+  const a = degreeBound(left, variable);
+  if (a === null) return null;
+  if (node.fn === 'divide') return a;
+  if (node.fn === 'pow') {
+    let power = right;
+    while (power?.isParenthesisNode) power = power.content;
+    return power?.isConstantNode && Number.isInteger(power.value) && power.value >= 0 ? a * power.value : null;
+  }
+  const b = degreeBound(right, variable);
+  if (b === null) return null;
+  if (node.fn === 'add' || node.fn === 'subtract') return Math.max(a, b);
+  if (node.fn === 'multiply') return a + b;
+  return null;
+};
+
+/** The exact constant left - right, as a rational {n, d}, or null (not a constant, or not provable). */
+const constantDifferenceOf = (original, variable) => {
+  const branches = original?.branches || [];
+  if (branches.length !== 1) return null;
+  const [branch] = branches;
+  if ((branch.expressions || []).length !== 2 || (branch.relations || []).length !== 1) return null;
+  if (!CONSTANT_RELATIONS.has(branch.relations[0])) return null;
+  const nodes = branch.expressions.map(parseNode);
+  if (nodes.some((node) => !node || !isPolynomialIn(node, variable))) return null;
+  const difference = parseNode(`(${branch.expressions[0]}) - (${branch.expressions[1]})`);
+  const degree = degreeBound(difference, variable);
+  if (difference === null || degree === null || degree > MAX_CONSTANT_CHECK_DEGREE) return null;
+  let constant = null;
+  for (let index = 0; index <= degree; index += 1) {
+    const point = index % 2 ? (index + 1) / 2 : -index / 2; // 0, 1, -1, 2, -2, ...
+    const value = exactRationalFromNode(substitute(difference, variable, parse(String(point))));
+    if (!value) return null;
+    if (constant && (value.n !== constant.n || value.d !== constant.d)) return null;
+    constant = value;
+  }
+  return constant ? { k: constant, relation: branch.relations[0] } : null;
+};
+
+/** "k relation 0", exactly. */
+const constantRelationHolds = ({ k, relation }) => {
+  const sign = Math.sign(k.n);
+  return { '=': sign === 0, '<': sign < 0, '<=': sign <= 0, '>': sign > 0, '>=': sign >= 0 }[relation];
+};
+
+/*
+ * "ALL REAL NUMBERS" NEEDS THE ORIGINAL DEFINED AT EVERY REAL NUMBER. x/x = 1 holds wherever it
+ * means anything, but not at 0, where neither side exists; x^(1/2) = sqrt(x) means nothing for a
+ * negative x. The region scan skips such points, so it accepted "All real numbers" for these. A
+ * hole is looked for in the scan's FINE window only (±50, its 4,001 points): never the far
+ * windows, whose large values overflow (2^x at 1e12). A value that is not a number (0/0, the
+ * square root of a negative, an error) is a hole; an infinite value is a hole only when both its
+ * neighbours are finite (1/x at 0), so a run of overflow reaching the window's edge (10^(x^2)) is
+ * not. A hole off the grid (between its points) or beyond ±50 is not seen.
+ */
+const FINE_WINDOW = SCAN_WINDOWS.find((window) => window.fine);
+
+/*
+ * A REAL ROOT IS NOT A HOLE. In school mathematics (x^3)^(1/3) is the real cube root, -2 at
+ * x = -8; mathjs takes a negative base to a fractional power as the complex principal root
+ * (4 + 6.93i), which is not a real number and would read as a hole. For "All real numbers" the
+ * original is therefore judged with every power whose exponent is a constant rational p/q in
+ * lowest terms with q ODD (q > 1) written as nthRoot(base, q)^p, which mathjs evaluates as the
+ * real root, so both the hole check and the region scan see its real VALUE (and (x^3)^(1/3) = |x|
+ * is still refused on the negatives). An even q (x^(1/2)) is left as it is: no real root of a
+ * negative, a hole.
+ */
+const oddRootPower = (node) => {
+  if (!node?.isOperatorNode || node.fn !== 'pow' || node.args?.length !== 2) return null;
+  let exponent = node.args[1];
+  while (exponent?.isParenthesisNode) exponent = exponent.content;
+  if (!exponent || exponent.isConstantNode || freeSymbols(exponent).length) return null;
+  const rational = exactRationalFromNode(exponent);
+  if (!rational || rational.d === 1 || rational.d % 2 === 0) return null;
+  return { base: node.args[0], numerator: rational.n, index: rational.d };
+};
+
+// Bottom-up: a power's base and exponent are rewritten before the power itself, so a power
+// inside a power ((x^(1/3))^(1/3)) is read as a real root too (mathjs's transform does not walk
+// into the node it returns).
+const realOddRootNode = (node) => {
+  const inner = node.map((child) => realOddRootNode(child));
+  const power = oddRootPower(inner);
+  if (!power) return inner;
+  return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
+};
+
+const withRealOddRoots = (expression) => {
+  const node = parseNode(expression);
+  if (!node) return expression;
+  try {
+    const rewritten = realOddRootNode(node).toString();
+    return rewritten === node.toString() ? expression : rewritten;
+  } catch {
+    return expression;
+  }
+};
+
+const withRealOddRootsState = (state) => ({
+  ...state,
+  branches: (state?.branches || []).map((branch) => ({
+    ...branch,
+    expressions: (branch?.expressions || []).map(withRealOddRoots),
+  })),
+});
+
+/*
+ * OVERFLOW IS NOT A HOLE. 10^(x^2) - 10^(x^2) is 0 everywhere, but past |x| = 17.56 10^(x^2) is
+ * Infinity in floating point and Infinity - Infinity is not a number. Where an expression is not
+ * finite at a point, its parts are evaluated bottom-up and the point is a hole only when some
+ * part is not finite although every input to that part is finite:
+ *   - not a number from finite inputs (0/0, sqrt(-1), an even root of a negative, an error);
+ *   - infinite from finite inputs at a POLE: a division by 0, 0 to a negative power, and any
+ *     function but exp, sinh and cosh (log(0), ...).
+ * An infinite value born of + - * or a power of a nonzero base, or of exp, sinh, cosh, is
+ * overflow, and a value that is not finite only because an input to it was (Infinity - Infinity,
+ * 0 * Infinity) inherits it: neither is a hole.
+ */
+const OVERFLOWING_FUNCTIONS = new Set(['exp', 'sinh', 'cosh']);
+const partsOf = (node) => (node.isParenthesisNode ? [node.content] : (node.args || []));
+const numericValueAt = (code, scope) => {
+  if (!code) return Number.NaN;
+  try {
+    const raw = code.evaluate({ ...scope });
+    return typeof raw === 'number' ? raw : Number(raw);
+  } catch {
+    return Number.NaN;
+  }
+};
+
+/** An expression, ready to be asked "is this point a hole?". */
+const holeReader = (expression) => {
+  const node = parseNode(expression);
+  const code = compiled(node);
+  if (!node || !code) return null;
+  const codes = new Map();
+  node.traverse((part) => codes.set(part, compiled(part)));
+  return (scope) => {
+    if (Number.isFinite(numericValueAt(code, scope))) return false;
+    let hole = false;
+    const visit = (part) => {
+      const inputs = partsOf(part).map(visit);
+      const value = numericValueAt(codes.get(part), scope);
+      if (hole || Number.isFinite(value) || !inputs.every(Number.isFinite)) return value;
+      if (Number.isNaN(value)) hole = true;
+      else if (part.isOperatorNode && part.fn === 'divide') hole = inputs[1] === 0;
+      else if (part.isOperatorNode && part.fn === 'pow') hole = inputs[0] === 0;
+      else if (part.isOperatorNode) hole = false;
+      else hole = !(part.isFunctionNode && OVERFLOWING_FUNCTIONS.has(part.fn?.name));
+      return value;
+    };
+    visit(node);
+    return hole;
+  };
+};
+
+// One branch alone, judged at one point: true, false, or null where it is undefined.
+const branchHoldsAt = (branch, variable, value) => verifyRelationCandidate(
+  { kind: 'relation', variable, branches: [branch], connective: null, special: null }, value, variable,
+);
+
+/*
+ * A HOLE IS A POINT NO BRANCH COVERS (an OR only). For an OR, x/x = 1 OR x = 0 holds at 0 through its second
+ * branch, so the first branch's hole there is covered. A point is a hole when some branch is
+ * undefined there (holeReader: not a number, or infinite at a pole; overflow is not) and no defined
+ * branch is TRUE there; a single branch undefined anywhere is a hole, as before. "Undefined" is
+ * holeReader's: overflow is not.
+ */
+const originalHasHole = (original, variable) => {
+  const branches = original?.branches || [];
+  const readers = branches.map((branch) => (branch?.expressions || []).map(holeReader));
+  if (!readers.length || readers.some((list) => !list.length || list.some((reader) => !reader))) return false;
+  const { range, steps } = FINE_WINDOW;
+  const points = Array.from({ length: steps + 1 }, (_, index) => -range + (2 * range * index) / steps);
+  const undefinedAt = readers.map((list) => points.map((point) => list.some((reader) => reader({ [variable]: point }))));
+  // Only an OR's branches cover one another; otherwise every branch's hole counts.
+  const covers = original?.connective === 'OR';
+  return points.some((point, index) => undefinedAt.some((flags) => flags[index])
+    && !(covers && branches.some((branch, which) => !undefinedAt[which][index] && branchHoldsAt(branch, variable, point) === true)));
+};
+
 /**
  * Does the final relation state have exactly the original relation's solution
  * set? `summary` is relationSolutionSummary(final).
@@ -688,8 +896,10 @@ const polynomialIdentity = (original, variable) => {
  *
  * A value or endpoint beyond MAX_SOLUTION_MAGNITUDE is not confirmed.
  */
-export const relationMatchesOriginal = ({ original, final, summary } = {}) => {
-  if (!original || !final || !summary?.solved) return false;
+export const relationMatchesOriginal = ({ original: given, final, summary } = {}) => {
+  if (!given || !final || !summary?.solved) return false;
+  // "All real numbers" is judged with odd roots as real roots (withRealOddRoots).
+  const original = summary.kind === 'special' && summary.special === 'allReals' ? withRealOddRootsState(given) : given;
   const variable = String(original.variable || 'x');
   const hasAbsolute = relationStateContainsAbsoluteValue(original);
 
@@ -735,6 +945,15 @@ export const relationMatchesOriginal = ({ original, final, summary } = {}) => {
     // Isolated values: the original must hold nowhere between them.
     return probesAround(mergedPoints([...points, ...values])).every((probe) => verifyRelationCandidate(original, probe, variable) !== true);
   }
+
+  if (summary.kind === 'special' && !hasAbsolute) {
+    // Sides that differ by a constant: true for every x or for none, decided exactly.
+    const constant = constantDifferenceOf(original, variable);
+    if (constant) return summary.special === 'allReals' ? constantRelationHolds(constant) : !constantRelationHolds(constant);
+  }
+
+  // Defined everywhere, or not every real number is a solution.
+  if (summary.kind === 'special' && summary.special === 'allReals' && originalHasHole(original, variable)) return false;
 
   if (summary.kind === 'special' && summary.special === 'allReals' && !hasAbsolute) {
     const identity = polynomialIdentity(original, variable);

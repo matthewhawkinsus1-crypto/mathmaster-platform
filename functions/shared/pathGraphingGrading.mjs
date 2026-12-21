@@ -9,6 +9,8 @@
 // importing browser code into Cloud Functions. Parity tests lock the two copies
 // together.
 
+import { graphing2SnapStep, targetReachableOnGrid } from './toolMath/graphing2/graphingMath.mjs';
+
 const finite = (value) => Number.isFinite(Number(value));
 const list = (value) => (Array.isArray(value) ? value : []);
 const nearlyEqual = (left, right, tolerance = 1e-9) => (
@@ -83,6 +85,11 @@ export const buildGraphingPrivateDefinition = (question = {}) => ({
   mode: String(question.mode || 'slopeIntercept'),
   target: pathTargetLineFromQuestion(question),
   tolerance: finite(question.tolerance) ? Math.abs(Number(question.tolerance)) : 0.12,
+  // The grid the student's points snap to and the window they are placed in
+  // (both public), so the grader knows whether the line can be drawn through
+  // two points exactly on it (Q30e, gradeGraphingResponse).
+  ...(finite(question.snapStep) && Number(question.snapStep) > 0 ? { snapStep: Number(question.snapStep) } : {}),
+  ...(question.graphBounds && typeof question.graphBounds === 'object' ? { graphBounds: question.graphBounds } : {}),
 });
 
 export const graphingDefinitionIsGradable = (definition = {}) => (
@@ -104,6 +111,9 @@ export const validateGraphingResponse = (raw = {}) => {
   return { valid: true, reason: null };
 };
 
+// A snapped point on the key line, read back from floating point (Q30e).
+const ON_LINE = 1e-6;
+
 export const gradeGraphingResponse = (definition = {}, raw = {}) => {
   if (!graphingDefinitionIsGradable(definition)) {
     return { isCorrect: false, score: 0, parts: [], rejected: true, reason: 'ungradable_graphing_definition' };
@@ -116,7 +126,27 @@ export const gradeGraphingResponse = (definition = {}, raw = {}) => {
   const points = raw.points.slice(0, 2);
   const studentLine = pathLineFromPoints(points[0], points[1]);
   const pointChecks = points.map((point) => pathPointOnLine(definition.target, point, definition.tolerance));
-  const lineCorrect = pathLinesEquivalent(studentLine, definition.target, definition.tolerance);
+  // Q30e (the owner, 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md
+  // B8). The line comparison alone allows 0.12 on the slope and 0.24 on the
+  // intercept, so (-2,-4) and (7,-5) passed for y = -4: slope -1/9 and
+  // intercept -4.22, both inside. The student's points snap to the grid, and
+  // when the key line passes through two grid points in the window
+  // (targetReachableOnGrid, the rule the lesson grader already keeps,
+  // constructionPolicy.mjs), every right construction has both points ON the
+  // line, exactly: a snapped point on the line is on it to the last digit. So
+  // both must be on it (to ON_LINE, which only absorbs floating point). Not
+  // the point tolerance: on a fractional slope a grid point can be 0.1 from
+  // the line without being on it ((-4, 2.5) for 3x+5y=0). A line no two grid
+  // points lie on keeps the line comparison alone, or it would have no right
+  // answer.
+  const snapStep = graphing2SnapStep({ snapStep: definition.snapStep }, definition.target);
+  // Reachable means two grid points EXACTLY on the line (to ON_LINE), the
+  // same precision the rule below asks of the student's points: y = 2.1 on a
+  // 0.5 grid is within 0.12 of a grid point but has none on it, so it keeps
+  // the line comparison (the audit of Q30e).
+  const requirePointsOnLine = targetReachableOnGrid(definition.target, snapStep, ON_LINE, definition.graphBounds);
+  const lineCorrect = pathLinesEquivalent(studentLine, definition.target, definition.tolerance)
+    && (!requirePointsOnLine || points.every((point) => pathPointOnLine(definition.target, point, ON_LINE)));
   const parts = [
     { id: 'point-1', isCorrect: pointChecks[0] },
     { id: 'point-2', isCorrect: pointChecks[1] },

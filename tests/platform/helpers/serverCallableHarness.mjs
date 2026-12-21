@@ -396,6 +396,8 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     getAuth: () => auth,
     logger: { info() {}, warn() {}, error() {} },
     studentIdentity: async () => import('../../../functions/shared/studentIdentity.mjs'),
+    // The deletion mark's rule (a row gone or marked for deletion gets no write): linkGoogleAccount reads it.
+    studentDeletionMark: async () => import('../../../functions/shared/studentDeletionMark.mjs'),
     studentDistrictIds: async () => import('../../../functions/shared/studentDistrictId.mjs'),
     classModel: async () => import('../../../functions/shared/classModel.mjs'),
     rolePolicy: async () => import('../../../functions/shared/rolePolicy.mjs'),

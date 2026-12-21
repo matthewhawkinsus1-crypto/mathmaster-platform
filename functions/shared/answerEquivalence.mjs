@@ -22,10 +22,10 @@ import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
 import { LINE_FORMS, LINE_FORM_ANY, pointSlopeParts, sameLine, wholeMultipleOfLine, writtenLineForm } from './linearEquationForm.mjs';
 import { sameNonnegativeRadicalExpression as sameNonnegativeRadicalExpressionAsTyped } from './nonnegativeRadicalExpressionEquivalence.mjs';
 import { sameRationalExpression as sameRationalExpressionAsTyped } from './rationalExpressionEquivalence.mjs';
-import { refusesTypedEntry } from './typedEntryGuard.mjs';
+import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 
 // The entry rule, for the graders that load this module on demand (functions/lib/mathPath.js).
-export { MAX_TYPED_ANSWER_LENGTH, hasDanglingOperator, isOverLongAnswer, refusesTypedEntry } from './typedEntryGuard.mjs';
+export { MAX_TYPED_ANSWER_LENGTH, hasDanglingOperator, isOverLongAnswer, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 
 const UNICODE_MINUS = /[−–—]/g;
 
@@ -2331,6 +2331,26 @@ const sameEquationSideBySide = (left, right, tolerance) => (
 );
 
 /*
+ * An inequality with an absolute value in it and exactly one relation, written
+ * the other way round with the relation reversed: `15\ge|5x+10|` ->
+ * `|5x+10|\le15`. Null for anything else (no absolute value, no inequality,
+ * a chain or two relations). Q30b.
+ */
+const INEQUALITY_RELATION = /<=|>=|≤|≥|<|>|\\(?:leq|geq|le|ge|lt|gt)(?![A-Za-z])/g;
+const REVERSED_RELATION = { '<=': '>=', '>=': '<=', '≤': '≥', '≥': '≤', '<': '>', '>': '<', '\\le': '\\ge', '\\ge': '\\le', '\\leq': '\\geq', '\\geq': '\\leq', '\\lt': '\\gt', '\\gt': '\\lt' };
+const turnedAbsoluteValueInequality = (value) => {
+  const text = String(value ?? '');
+  if (!/\||\\[lr]?vert|abs\(/.test(text)) return null;
+  const relations = [...text.matchAll(INEQUALITY_RELATION)];
+  if (relations.length !== 1 || /=|≠|\\neq?(?![A-Za-z])/.test(text.replace(/<=|>=/g, ''))) return null;
+  const [match] = relations;
+  const leftSide = text.slice(0, match.index).trim();
+  const rightSide = text.slice(match.index + match[0].length).trim();
+  if (!leftSide || !rightSide) return null;
+  return `${rightSide} ${REVERSED_RELATION[match[0]]} ${leftSide}`;
+};
+
+/*
  * `sidesAsKeyed` (GR17): an equation's sides must stand as the key's do. Off
  * by default: everywhere else `2x + 1 = y` is right for `y = 2x + 1` (Job P).
  * A field opts in with gradingMode 'sidesAsKeyed' (answerUtils.mjs), for a
@@ -2338,7 +2358,9 @@ const sameEquationSideBySide = (left, right, tolerance) => (
  * equation, a point-slope answer or standard-form multiple written the other
  * way round, and the any-form reading (GR03) are not taken.
  */
-export const sameValue = (studentValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false } = {}) => {
+export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
+  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+  const studentValue = withoutTrailingFullStop(typedValue, [right]);
   // A typed field's answer, read as the editor writes it (fieldValueOptions
   // `typed`): `(x-2)²` is `(x-2)^{2}`, `4·y` is `4\cdot y`.
   // An entry that is not graded (typedEntryGuard.mjs): longer than an answer
@@ -2401,6 +2423,13 @@ export const sameValue = (studentValue, right, tolerance = 1e-6, { thousandsSepa
   if (sameCompoundInequality(left, right, tolerance)) return true;
   // A field that keeps the key's sides (GR17) stops here.
   if (sidesAsKeyed) return false;
+  // Q30b: an absolute-value inequality with its sides swapped and its
+  // direction reversed, `15 \ge |5x+10|` for `|5x+10| \le 15`, is the same
+  // statement. It is read again the right way round, by every comparison
+  // above, so it is right exactly where the unswapped one is; a wrong
+  // direction, or strict for non-strict, stays wrong.
+  const turned = !swappedAbsoluteInequality ? turnedAbsoluteValueInequality(left) : null;
+  if (turned && sameValue(turned, right, tolerance, { thousandsSeparators, exactNumber, arithmetic, anyLineForm, sidesAsKeyed, typed: false, orderedPair, swappedAbsoluteInequality: true })) return true;
   // The same equation with its sides swapped, `5 = x` for `x = 5` and
   // `2x + 1 = y` for `y = 2x + 1` (Job P). Each side is still compared with
   // the comparisons above, so the form a question asks for is kept.

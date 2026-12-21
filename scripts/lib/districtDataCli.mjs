@@ -181,6 +181,19 @@ export const openServices = (project, services, { bucketName = '' } = {}) => {
     });
   }
   if (declared.has('firestore')) opened.db = functionsRequire('firebase-admin/firestore').getFirestore(app);
+  // A field's own settings (its time-to-live policy; readiness line 14), read through the Firestore admin API with
+  // the same credential the tool's database uses. READS ONLY. None against the emulator, which has no such settings.
+  if (declared.has('firestore')) {
+    opened.readFirestoreField = decision.backend === 'emulator' ? null : async (name) => {
+      const client = new (functionsRequire('@google-cloud/firestore').v1.FirestoreAdminClient)({ projectId: project });
+      try {
+        const [field] = await client.getField({ name });
+        return field;
+      } finally {
+        await client.close();
+      }
+    };
+  }
   if (declared.has('auth')) opened.auth = functionsRequire('firebase-admin/auth').getAuth(app);
   if (declared.has('storage')) opened.bucket = functionsRequire('firebase-admin/storage').getStorage(app).bucket(bucketName);
   return opened;

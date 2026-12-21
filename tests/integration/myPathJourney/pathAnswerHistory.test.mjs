@@ -35,11 +35,19 @@ const WORK = [false, true, true, true, true, true];
 
 // What differs between two runs by design: the clock, and ids the server makes up.
 const CLOCK_KEY = /(At|Ms|Time|time|timestamp|Seconds|Key)$/;
-const canonical = () => {
+// A document id Firestore makes up: 20 letters and digits.
+const AUTO_ID = /^[A-Za-z0-9]{20}$/;
+// `madeUp`: the ids Firestore made up in the run (madeUpIds). Each is masked
+// wherever it stands, whatever its letters: one with no digit (about 3 in 100)
+// was missed by the pattern below, so that run's session id differed from the
+// other's (main's run on fb879ab89). The pattern still masks the ids the code
+// makes up itself (ev_…, qi_…, submission_…, pathlock_…: hex, never a fixed word).
+const canonical = (madeUp = new Set()) => {
   // Every made-up id reads the same: their random order would otherwise decide
   // the numbering. The documents are then compared as sorted lists.
   const id = () => '<id>';
   const MADE_UP = /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[a-z])[A-Za-z0-9_-]{16,}\b/g;
+  const FIRESTORE_MADE_UP = madeUp.size ? new RegExp(`\\b(?:${[...madeUp].join('|')})\\b`, 'g') : null;
   const fix = (value, key = '') => {
     if (value === null || value === undefined) return value;
     if (typeof value?.toMillis === 'function' || value instanceof Date) return '<time>';
@@ -49,7 +57,7 @@ const canonical = () => {
         // A document's stored JSON (a recap entry): its clock values too.
         try { return JSON.stringify(fix(JSON.parse(value))); } catch { /* not JSON */ }
       }
-      return value.replace(MADE_UP, id);
+      return (FIRESTORE_MADE_UP ? value.replace(FIRESTORE_MADE_UP, id) : value).replace(MADE_UP, id);
     }
     if (typeof value === 'number' && CLOCK_KEY.test(key)) return '<time>';
     if (typeof value === 'number' && value > 1_600_000_000_000) return '<time>';
@@ -112,12 +120,22 @@ const workSession = async (answers, prefix) => {
   return { sessionId, results };
 };
 
+// The ids Firestore made up in a run: every document id of Firestore's shape
+// that was not in the world before the run. A fixed id (a class, a student)
+// was there before, so it is never masked.
+const madeUpIds = (before, now) => {
+  const seeded = new Set(before.flatMap(([docPath]) => docPath.split('/')));
+  return new Set(now.flatMap(([docPath]) => docPath.split('/')).filter((segment) => AUTO_ID.test(segment) && !seeded.has(segment)));
+};
+
 const run = async () => {
   await world();
+  const seeded = await everything();
   const worked = await workSession(WORK, 'ah-sub');
-  const fix = canonical();
+  const all = await everything();
+  const fix = canonical(madeUpIds(seeded, all));
   const answers = fix(worked.results.map((entry) => entry.submitted));
-  const docs = (await everything()).map(([docPath, data]) => [fix(docPath), fix(data)])
+  const docs = all.map(([docPath, data]) => [fix(docPath), fix(data)])
     .sort((a, b) => a[0].localeCompare(b[0]) || JSON.stringify(a[1]).localeCompare(JSON.stringify(b[1])));
   return { answers, docs, worked };
 };

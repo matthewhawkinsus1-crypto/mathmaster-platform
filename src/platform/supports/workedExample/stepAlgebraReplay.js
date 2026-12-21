@@ -101,6 +101,18 @@ const applyReplayMove = (equation, operation, operand) => {
 };
 const PLAYED_MOVES_KEPT = 128;
 const playedMoves = new Map();
+// The last few answers kept, so each is worked out once: whether an equation
+// is solved and how an equation reads depend only on what is given, and
+// writing the built-in moves asks both before the replay asks them again.
+const keptAnswer = (kept, key, work) => {
+  if (kept.has(key)) return kept.get(key);
+  const answer = work();
+  if (kept.size >= PLAYED_MOVES_KEPT) kept.delete(kept.keys().next().value);
+  kept.set(key, answer);
+  return answer;
+};
+const solvedAnswers = new Map();
+const solved = (equation) => keptAnswer(solvedAnswers, JSON.stringify([equation.left, equation.right, equation.variable, equation.objective ?? null]), () => isSolvedEquation(equation));
 const playReplayMove = (equation, operation, operand) => {
   const move = applyBalancedOperation({ equationState: equation, operation, operand: String(operand) });
   if (move.preservesSolution === false) throw new Error('that move would change the solutions');
@@ -175,15 +187,20 @@ const checkBoard = (first, variable, value) => {
 
 /* ------------------------------------------------------------- the replay */
 
+const readEquations = new Map();
 const readEquation = (source) => {
   const equation = text(isObject(source) ? source.equation : source);
   if (!equation) return null;
-  try {
-    const variable = text(isObject(source) ? source.variable : '');
-    return parseEquationInput(variable ? { equation, variable } : { equation });
-  } catch {
-    return null;
-  }
+  const variable = text(isObject(source) ? source.variable : '');
+  // Kept as read; each caller is given its own copy.
+  const read = keptAnswer(readEquations, JSON.stringify([equation, variable]), () => {
+    try {
+      return parseEquationInput(variable ? { equation, variable } : { equation });
+    } catch {
+      return null;
+    }
+  });
+  return read === null ? null : JSON.parse(JSON.stringify(read));
 };
 
 /**
@@ -216,7 +233,7 @@ export const replayStepAlgebra = ({ sibling = null, equation: equationText = '',
     if (!isObject(move)) return refused(`${at} is not a move.`);
     const why = text(move.why);
     if (move.check !== undefined && move.op === undefined) {
-      if (!isSolvedEquation(equation)) {
+      if (!solved(equation)) {
         return refused(`${at} checks the answer, but the equation is not solved there: it reads ${equationToLatex(equation)}.`);
       }
       const value = solvedValue(equation);
@@ -244,7 +261,7 @@ export const replayStepAlgebra = ({ sibling = null, equation: equationText = '',
       return refused(`${at} needs an operand: what to ${operation}, for example "2x" or 3.`);
     }
     if (checked) return refused(`${at} comes after the check. The check is the last move.`);
-    if (isSolvedEquation(equation)) return refused(`${at} comes after the equation is solved: it already reads ${equationToLatex(equation)}.`);
+    if (solved(equation)) return refused(`${at} comes after the equation is solved: it already reads ${equationToLatex(equation)}.`);
     let applied;
     try {
       applied = applyReplayMove(equation, operation, move.operand);
@@ -257,10 +274,10 @@ export const replayStepAlgebra = ({ sibling = null, equation: equationText = '',
       board: { ...applied.board, label: applied.label },
     });
     equation = applied.next;
-    if (fadeLimit === null && isSolvedEquation(equation)) fadeLimit = steps.length - 1;
+    if (fadeLimit === null && solved(equation)) fadeLimit = steps.length - 1;
   }
 
-  if (!isSolvedEquation(equation)) {
+  if (!solved(equation)) {
     return refused(`its moves end at ${equationToLatex(equation)}, which is not solved for ${variable}. Add the moves that finish it.`);
   }
   const value = solvedValue(equation);
@@ -309,7 +326,7 @@ export const stepAlgebraMovesFor = (source) => {
   if (!plainSide(first.left) || !plainSide(first.right)) return null;
   const moves = [];
   let equation = first;
-  for (let guard = 0; guard < 6 && !isSolvedEquation(equation); guard += 1) {
+  for (let guard = 0; guard < 6 && !solved(equation); guard += 1) {
     let analysis;
     try {
       analysis = getEquationAnalysis(equation);
@@ -339,7 +356,7 @@ export const stepAlgebraMovesFor = (source) => {
     }
     moves.push(move);
   }
-  if (!moves.length || !isSolvedEquation(equation)) return null;
+  if (!moves.length || !solved(equation)) return null;
   return [...moves, { check: true, why: REPLAY_WHY.check }];
 };
 
