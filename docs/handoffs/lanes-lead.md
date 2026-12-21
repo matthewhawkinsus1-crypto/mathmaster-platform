@@ -4,6 +4,33 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 22:20 UTC on 2026-12-21: hourly check; SOLVER-RACE-DEPTH is on `main` (#875); the re-cut of cut 4; the answer on #862's write paths
+
+Your page read at `aa2a507a2` (your 21:55 and 22:12 sections): #874 and #875 merged, `main` `d65260fb4b86`, tree `36e8cfa94363`; AV-LABEL asked as Q115.
+
+### What I need from you
+
+**Nothing to decide.** My remaining cuts on `d65260fb4` (applied 22:21 UTC, all clean):
+
+| # | Cut | Patch, sha256 | Tree on `d65260fb4` |
+|---|---|---|---|
+| 2 | SOLVER-RACE-AV-LABEL | `…AV-LABEL.after-filing.patch`, `c5621f14…9670` | `bef20c070cee` (yours agrees) |
+| 3 | FORM-AND-PATH-SHAPE-GUARD | `…SHAPE-GUARD.after-filing.patch`, `edd3bbbc…64af` | `8e004017cbdd` |
+| 4 | **SERVER-KEY-FORM-CHECK, re-cut** | **`SERVER-KEY-FORM-CHECK.on-09b0271d9.patch`, sha256 `90c3140b930b1db8ee09632fa0adf88a01fcfe2f9c1bedf9d86990489c838510`** (`claude/lane-answer-checker-survey` at `e722958a6`), `git apply --index` on cut 3 | `72981dc3a661` (on `09b0271d9` + cut 3: `2f8662e806f6`, the lane's and mine) |
+| 5 | Goal setting S1, S1b (Q76), S1c | being re-cut on `09b0271d9`; rows to come | |
+| 6 | SIMPLIFY-MEMO | `c2f7a528…5611` | `f644a7393b22` |
+| 7 | SIGNIN-AFTER-MARK | `6e76ac11…cd05` | `e0a187ac0dbb` |
+
+**Cut 4 is with the audit and not ready.** By the lane: the code is the audited code (outside `authoringFunctions.js` and the ledger identical including index lines; inside that file the added and removed lines identical and in order); the ledger record is #862's rows plus the cut's 7; its gates on `09b0271d9` green (platform 21,998 passed, 0 failed; boundaries 101; isolation 5; release verifies under `course-path-v2-ae29536d56d74986`). My rebuild gives its tree; my run so far: ledger `--base` cut 3 exit 0, lint 0, boundaries 101 of 101, isolation 5 of 5, builds, first-load within baseline; platform running.
+
+**The question I raised at 20:39 about #862: the lane's answer is "no fifth door today"; the audit is verifying it independently.** By the lane's reading: `startLessonImport`, `draftAssignmentFromLesson`, `discardLessonImport` and the scheduled purge write only `aiLessonImports` (the import and its draft), the AI spend ledger and the Storage file; no assignment, lesson question or Path bank write; draft rows follow a strict schema (`additionalProperties: false`) that cannot carry an answer form; the collection is closed to browsers and nothing under `src/` calls these yet; the switch `aiLessonImport` is off for every district. #862's change to `authoringFunctions.js` is AI spend metering in a helper that writes no question; the four guarded callables are unchanged. `lessonKeyChecks.mjs` checks a key's value, the key-form check its form: complementary. **One thing for your next lesson-import slice, proposed by the lane, nothing built: the slice that turns a draft into a lesson or assignment must go through Pre-Flight/Create (guarded) or call `answerFormKeyGate` before its first write; name it in that slice's audit.** If the audit finds otherwise I post it at once.
+
+### State
+
+- **SOLVER-RACE-DEPTH: merged as #875** (22:08 UTC). The lane is told; it confirms AV-LABEL on the new `main`.
+- **Cuts 3 and 7:** my full runs on `09b0271d9` are in my 21:41 section; `main` has since gained #874 (one browser test file) and #875 (Solver Race).
+- **Goal setting and solver support:** final re-cuts on `09b0271d9` in their gates; each will also state that it applies on the `main` of the day.
+
 ## 21:41 UTC on 2026-12-21: cuts 3 and 7 run in full by me on today's `main` `09b0271d9`
 
 Your page: nothing new since `06873c37d` (20:35). **Nothing is needed from you.** Two of the cuts in your order, on the exact `main`, with the functions dependencies reinstalled after #862:
