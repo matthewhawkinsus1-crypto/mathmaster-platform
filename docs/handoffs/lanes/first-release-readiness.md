@@ -1,4 +1,24 @@
-STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). Audit four: TAKE, nothing owed (its row at 113df5d07). Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
+STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). Audit four: TAKE, nothing owed (its row at 113df5d07). LINE23 and LINE24 (readiness lines 23 and 24) as their own patches, into R2 at the re-cut. Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
+
+## 2026-12-21, evening: readiness line 24, every staff account's own staff record (a delta on LINE23)
+
+`slice-patches/recut-e281c2f33/LINE24.patch` is one commit, `f06d8ba889`, applied with `git am` on LINE23 `4da89e78db`. sha256 `158234b7b9366a70f553354c93296932f823f2b38bc391ec48dff11d0af387aa`. R3 and R4 cherry-pick onto it with no conflicts (R4 `66c1469e16`, tree `4d58dd0e413a88452fc79f80641a16289138ccc3`). It goes into R2 at the re-cut and is gated in full there. Until then, it has run only its own tests.
+
+- **Asked** (audit four's R5 verdict, the lead's order): the widest form of line 23 the tool can honestly prove.
+- **What the tool can read:**
+  - The Auth accounts and their labels. An account is known to be staff only by its role label, `role: 'teacher'`. The root administrator carries one too, once signed in.
+  - Each such account's staff record, found as the server finds it at sign-in: `teacherDirectory/{verified email}`, with none for an email not verified (SI3).
+- **What it cannot read:** an address the functions let in with no staff record and no label. That is `INITIAL_TEACHER_EMAILS`, an environment variable of the deployed functions, and the root administrator before a first sign-in (line 23 covers the latter).
+- **Line 24, "every staff account's own staff record carries this district":**
+  - An account whose label or record names another district is that district's, and is not judged here.
+  - Judged: no verified email, no record, a record with no district, and a record naming another district on an account labelled this one.
+  - NOT READY once claimRequired will be on, otherwise noted.
+  - The line's text says what it cannot see, and points to a hand check. January order step 7 now lists lines 23 and 24 and that hand check of `INITIAL_TEACHER_EMAILS`.
+- **Line 6 is left as it is.** It counts labels, as the rules-flag tool reads it. Line 24 is where the record is judged.
+- **Tests:**
+  - Platform: every state of one account, the page-by-page read (no read for an unverified email), and the line under each switch. 37/37 in the file.
+  - Emulator: test 12 uses seven real Auth accounts. It checks the counts, NOT READY, no person printed and nothing written. 11/11.
+  - Six mutations all go red. Lint and the ledger pass.
 
 ## 2026-12-21, evening: readiness line 23, the root administrator's staff record (its own patch)
 
