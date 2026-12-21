@@ -11,6 +11,33 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 13:53 UTC: S1 audit TAKE on main; the ledger filing heads-up
+
+- **S1 recut on `f3156b0b`: audit TAKE (13:52 UTC).** Tree `10d60416` was reproduced by the audit and by the lanes lead.
+  28 of 29 files are identical to the audited patch, and the gate hunk is byte-identical. The audit's own probe through
+  the real writer found that permanent deletion and the purge leave nothing in the three goal collections. With the switch
+  off, each callable refuses with 0 database calls. S1 cannot write a goal anyway (`GOAL_WRITES_UNLOCKED` is false until
+  S1b), so **S1 can open alone**. Purge 29 of 29 confirmed. S1b and S1c are with the audit, and the lanes lead's own full
+  run on all three has started.
+- **Heads-up, no action yet.** A ledger filing patch (LEDGER-FILING-32DB785, with the integrator) moves every merged pull
+  request's ledger rows into `on-main/` and deletes the emptied live records. Among them is
+  `docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json`: #858's row goes to `pr858.json`. S1 modifies
+  that record. When the filing is on main, S1 needs a one-record recut that ADDS the record with only S1's own row. The
+  lanes lead will say when it lands; nothing is prepared until then.
+- **Ledger records that S1, S1b or S1c MODIFY and that already exist on `main` `32db7857`** (checked with
+  `git diff --name-status` per slice, and `git cat-file -e 32db7857:<path>`):
+  - Records (`docs/plans/switch-ledger/functions/**.json`): **only `functions/shared/districtFeatureGate.mjs.json`**,
+    modified by S1. Every other record the stack touches is ADDED by S1 or S1b, and is not on main:
+    - `functions/lib/admin.js.json`, `functions/lib/studentGoalStore.js.json`, `functions/mathPathFunctions.js.json` and
+      `functions/shared/studentGoals.mjs.json` (S1);
+    - `functions/accountsFunctions.js.json` and `functions/shared/studentAccountMerge.mjs.json` (S1b).
+    S1b and S1c modify only records S1 or S1b added.
+  - Not a record, but on main and modified by all three: the lane notes,
+    `docs/plans/switch-ledger/notes/goal-setting-build.md`. Each slice appends its own section. If the filing moves or
+    empties notes files too, each slice meets it.
+
+S2 does not start.
+
 ## 2026-12-21 13:47 UTC: S1b and S1c recut (Q75 moved into S1b); deletion and purge coverage per slice; the browser journeys
 
 **Main.** #857 merged at 12:30:44 UTC; `main` is now `32db78572d2947bcaffb4c42465f97160b7b6a2f` (Solver Race files and one
