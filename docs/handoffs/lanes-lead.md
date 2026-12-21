@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 05:10 UTC on 2026-12-21: READY: SOLVER-SUPPORT-4-PREFLIGHT-SETTING
+
+**Nothing new is needed from you.** One more ready row. Client only.
+
+| | |
+|---|---|
+| Branch, patch | `claude/lane-solver-anywhere-design`, `slice-patches/SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch` |
+| sha256 | `e7304e6676c0f22e6a78000ac62aa9bccd159c2214f0d1da85809a8abea2d16a` |
+| Base | `e281c2f33` + GOALS-0 + slice 0 (tree `d3b579a9b0a0`); `git am`, 3 commits |
+| Tree | `fcb225e7fb4a4d751a9a45a8d794c096113c9ff0` (the lane's, the audit's and mine agree) |
+| Audit | TAKE, nothing owed, 04:42 UTC; its findings are in the 04:49 section below |
+| Server functions | none; nothing under `functions/`, no rules, no index |
+| What I ran on the tree | switch ledger with `--base` slice 0: 0; lint 0; `build` 0; first-load budget within baseline; `build:firebase` 0; platform suite 21,580 tests, 21,578 passed, 2 skipped, 0 failed. No emulator suite: nothing on the server changes |
+| First load | the audit's two builds: signIn 431,525, studentHome 2,172,516, teacherHome 2,519,070 raw on both sides, 0 first-load files differ |
+| **Order** | **after or with slice 0 (which follows #858): without slice 0, `assignmentAiService.js` throws when loaded although the build passes.** Stacked with FORM-AND-PATH-SHAPE-GUARD, the ledger file for `LessonPreflightModal.jsx` conflicts; merge its rows in key order |
+
+It lets a teacher store a setting that, per the recount in the section below, would today reach 9 to 13 built-in questions; the owner's answer on that comes before any opening of the solver-support slices.
+
 ## 05:03 UTC on 2026-12-21: the recount of solver support's reach on assignments (the lane's numbers, not yet audited)
 
 ### What I need from you
