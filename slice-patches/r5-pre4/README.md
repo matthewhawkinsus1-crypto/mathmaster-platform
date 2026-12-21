@@ -1,6 +1,6 @@
 # R5-PRE4: two operator tools start their writes for the district they name
 
-**Status: RE-CUT, NOT YET GATED (the full gate of this cut is running on `main` `8edb9854`). Not delivered to audit four.** One commit on bare `main`. It turns no switch on. With `claimRequired` off (as shipped) a run of either tool with the same arguments writes exactly what it wrote. It must be on `main` before R5 is released; until then R5's operator step says neither tool is run while `claimRequired` is on.
+**Status: GATED GREEN on `main` `8edb9854` (2026-12-21, section "The full gate"). Delivered to audit four and the lead.** One commit on bare `main`. It turns no switch on. With `claimRequired` off (as shipped) a run of either tool with the same arguments writes exactly what it wrote. It must be on `main` before R5 is released; until then R5's operator step says neither tool is run while `claimRequired` is on.
 
 **The first cut failed its full gate and is withdrawn** (sha256 `1ed054d4…b39f`, tree `86fdd8a4…` on `09b0271d`). Two of its 18 platform failures were its own: `tests/platform/districtStamping.test.mjs`, "in a wired file every create and set goes through the stamp" and "with the stamp taken out a wired file names no stamp". That cut built the bonus's stamp inside `functions/shared/latePassBonus.mjs` from the district named, which the two cases forbid: a wired file's stamp line is `const stamp = districtStamper();` and nothing else. I had run the files that pin the tools, not that one. The other 16 platform failures and the three in `test:lesson-import:emulator` were this machine's: `pdfjs-dist`, which #862 added to `functions/package.json`, was not installed in the checkout the gate ran from ([`first-cut-gate-failures.txt`](first-cut-gate-failures.txt)). It is installed now, from `main`'s own lock file, and those files pass.
 
@@ -59,14 +59,21 @@ The tool itself, run as a command with `--district` on the Firestore emulator wi
 - Before R2 (`requestDistrictFromAccount` off) the stamp does not follow the run's district, so only the current district can be named to the bonus tool; any other is refused, having read nothing.
 - **A "pending" receipt of the messaging tool** (from a run before this patch with `claimRequired` on, or from any first write that fails): nothing was written for the current district, as measured above. The operator runs the dry run again to read the stored values, keeps the folder as the record of the refused run, and gives the next run a new `--out` folder (a folder that is not empty is refused). The way back refuses a pending receipt. One caution: a run that asks for both settings writes them one after the other, so a failure of the second, from any other cause, leaves the first written and the receipt pending; the dry run shows which.
 
-## Checks so far, on this cut
+## The full gate, on `main` `8edb9854` + this patch (tree `e4e34714…`), 2026-12-21 21:59 to 23:07 UTC
 
 | Check | Result |
 | --- | --- |
-| `tests/platform/latePassBonus.test.mjs` and `tests/platform/districtStamping.test.mjs` (`09b0271d` + patch) | 24 of 24 |
-| `test:district-messaging-switches:emulator` (`09b0271d` + patch) | 17 of 17 |
-| `tests/integration/latePassBonusAndStep.test.mjs` on the Firestore emulator (`09b0271d` + patch) | 3 of 3 |
-| Ledger against `main` `09b0271d` | exit 0, 10 hunks, all box c |
-| Mutations | ten, each red |
+| Platform and tools tests (`tests/platform`, `tests/tools`) | 23,990: 23,986 pass, 0 fail, 4 skipped (the same 4 `main` skips) |
+| Lint | exit 0; 699 warnings, `main` has 699 |
+| Build | exit 0; 782 files, byte for byte `main`'s |
+| First-load budget | exit 0, within baseline: signIn 133.7 KB, studentHome 691.0 KB, teacherHome 802.0 KB (gzip) |
+| `build:firebase` | exit 0 |
+| Functions manifest | 277 functions, every definition identical to `main`'s |
+| Ledger against `main` | exit 0; 10 hunks, all box c ([`ledger-against-main-8edb9854.txt`](ledger-against-main-8edb9854.txt)) |
+| Emulator suites | 38 of 38 exit 0; 1,527 of 1,527 ([`emulators.txt`](emulators.txt)): rules 414, messaging switches 17, challenge-finish (with the bonus's file) 666, lesson-import 6 |
+| Worktree at the end | clean, same head and tree |
+| Mutations | ten, each red (eight on `09b0271d` + this patch; the messaging tool's two on the first cut, same files) |
 
-**NOT RUN yet:** the full gate of this cut (platform and tools, lint, both builds, manifest, ledger, the emulator suites): running on `8edb9854`. Nothing against a real project.
+Run on `09b0271d` + this patch before the gate, by hand: the two focused emulator files (17 of 17, 3 of 3) and the tool itself as a command.
+
+**NOT RUN:** anything against a real project; the browser suites; the two patches R5-PRE3 and R5-PRE4 applied together (they share no file); the messaging tool's two mutations on this cut (run on the first cut, whose three messaging files are identical).

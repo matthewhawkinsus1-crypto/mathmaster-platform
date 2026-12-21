@@ -1,0 +1,167 @@
+Off-means-off ledger: d60373a5 against the merge base 8edb9854 (8edb98547a1837cf3e145c23588888f4e04d8ec9), stamp call and request wrapper taken out.
+1 files, 10 hunks.
+  (a) owner-approved visible change: 0
+  (b) behind a switch that is off, or loaded by nothing: 0
+  (c) no behaviour change for today's district: 10
+  (d) a fix: 0
+  (e) unexplained: 0
+  without a box: 0
+ON THE BASE: functions/accountsFunctions.js +3861,2 [09b7b4d3ba0b5490] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/accountsFunctions.js +1236,2 [2a3fa28a8c2ace1f] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/accountsFunctions.js +2061,2 [7369ff7f867625f8] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/accountsFunctions.js +2242,2 [7369ff7f867625f8#2] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/accountsFunctions.js +2470,2 [7369ff7f867625f8#3] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/accountsFunctions.js +3167,2 [7369ff7f867625f8#4] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/accountsFunctions.js +2199,2 [d076e57f7181e5f4] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +346,0 [27fe16c3236cda44] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +294,2 [730e77468265ec01] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +10 [8ce859cd8c857bf2] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +336,4 [93bdde64f7d6a6f9] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +318,0 [9671af0e114b657a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +297,9 [c89bfc24129f6690] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +325,5 [ce135e4eee3e10b0] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/authoringFunctions.js +242,36 [ea3174a980e05e00] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/entry.js +309,0 [0ef91f36f393206d] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/entry.js +205,0 [11c84b651ebd1038] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/entry.js +182 [c247c5e4ca93af8c] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/entry.js +249,0 [e493edf244d70a2c] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/gradingFunctions.js +9 [1efb86fcdcaa4f09] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/gradingFunctions.js +1086,2 [92fdfc90b6030f4e] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/gradingFunctions.js +3477,68 [fd34caf1798b845b] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/index.js +82 [90d42611ad83e751] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lessonImportFunctions.js +1,114 (added) [4ae73ae747bd595a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/aiSpend.js +1,153 (added) [b852cff2633b6d56] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/assignmentAi.js +603 [e21cacc5fcf03fef] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +60,7 [362084eb280b632c] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +122 [69e0042abfb18efc] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +88,6 [87ca2f4dc22d89e0] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +49,6 [95f36e44bcba8525] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +112,6 [ad37bd3f03251375] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +23,10 [b773da7d699ee79e] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +86 [bf616ea4b26d0696] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/districtStamp.js +119 [ec3cff5198c88317] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/lessonDraftRun.js +1,166 (added) [5d3b0f8ebedf0110] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/lessonImportFiles.js +1,48 (added) [a2700625bb2f9672] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/lessonImportStore.js +1,136 (added) [46fbb04a590075d7] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/lessonModelClient.js +1,59 (added) [c2c91ed6ff5aff07] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/lessonPdfText.js +1,267 (added) [b32112bd00fdd3dd] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/lib/lessonPdfWorker.js +1,26 (added) [8abe7df2f3c7585a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/package-lock.json +12,2 [4cf2195a2bbfb531] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/package-lock.json +2425,12 [7f6255301af483ad] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/package-lock.json +259,250 [fb479651b4e24880] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/package.json +20,2 [e821871350c3e93f] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/aiLessonImportPolicy.mjs +1,122 (added) [96eadda67903e2b9] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/attemptPolicy.mjs +2,2 [38d97980a5b4ba53] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/attemptPolicy.mjs +344 [67aaae9491020b3e] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/attemptPolicy.mjs +400,5 [6a88bbbe068eb105] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/attemptPolicy.mjs +652,2 [a8fc312e83407302] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/calculatorTechniques/catalog.mjs +1,113 (added) [064b4578da504610] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/calculatorTechniques/classStageCounts.mjs +1,93 (added) [5803f69d3fbce6c8] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/calculatorTechniques/solveByGraphingEachSide.mjs +1,232 (added) [e353484def5be280] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/calculatorTechniques/techniqueRecord.mjs +1,260 (added) [15fa1fe0c308b0e6] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/calculatorTechniques/testTheAnswerChoices.mjs +1,113 (added) [b7191f2c42c524ae] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtFeatureGate.mjs +81,3 [346abb1b376d3025] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtFeatureGate.mjs +154 [364f75c77f14d69f] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtFeatureGate.mjs +32 [9b7cb06c3484578b] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtFeatureGate.mjs +89,2 [ba74aa36a7fa610e] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtFeatureGate.mjs +139,4 [d1ca66e05caa0dd2] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtProfile.mjs +120,2 [06cb33bff6061ace] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtProfile.mjs +365 [1c0c4ba764877ebc] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtProfile.mjs +294,4 [22cf2ab0d4c5217a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtProfile.mjs +31 [f58f733702d03bc8] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtRecord.mjs +105,7 [03438f22017b8ecc] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtRecord.mjs +35,2 [6384712c81fdf7aa] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtRecord.mjs +158 [72fa7e1cc4c1bb79] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtRecord.mjs +162 [a9ef7a63547c7212] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtServerFeatures.mjs +1,20 (added) [2209a6d973615fd8] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/districtTenancy.mjs +466,3 [721892c69d481bb1] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/learningDesignSwitches.mjs +1,43 (added) [cca3aee16d8de08e] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/lessonDraft.mjs +1,130 (added) [1e651b6e376b091f] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/lessonKeyChecks.mjs +1,143 (added) [ea6db6ced09a1aa1] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/lessonRedaction.mjs +1,39 (added) [e9b8698557e08970] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/rosterMembership.mjs +32,10 [8ff8243dc32c6b81] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/serverGrading/declarations/calculatorTechnique.mjs +1,43 (added) [4c4d1d71bdabaae9] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/serverGrading/gradingManifest.mjs +100,4 [3f8591b6a16239d9] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/serverGrading/gradingManifest.mjs +65,2 [c994034a7bd557db] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/serverGrading/toolGraders.mjs +48,2 [a940cbbedca4e708] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/serverGrading/toolGraders.mjs +93,2 [f3f79cdc2d6c0b59] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/serverGrading/tools/calculatorTechnique.mjs +1,59 (added) [d70cff39c7cc55a2] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/submissionIngestion.mjs +661,11 [48600e910bb6741b] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/shared/submissionIngestion.mjs +90 [5b108acc3f6e1c57] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/testCycleFunctions.js +5016,2 [53bd539b330e2f37] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: functions/testCycleFunctions.js +9 [d4300184d3c45046] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/App.jsx +3926,4 [81f80fda11c07b95] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/QuestionEngine.jsx +170,8 [10fb74536e334ec3] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/QuestionEngine.jsx +1462,9 [8e6c9a92574741d3] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/StudentFrameChrome.js +44,33 [1582f036c7acf994] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/StudentFrameChrome.js +35,8 [b102e6e944e7b8d5] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/StudentFrameChrome.js +83,49 [cbdf781a6e831748] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/StudentFrameChrome.js +5,14 [da49a565006d2038] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/StudentFrameChrome.js +20,14 [db5430cdfd08c84c] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/StudentFrameParts.jsx +1,200 (added) [1249973724b661fa] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/studentFrameSlot.js +86,6 [13d8b2dabbd3b8d9] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/next/studentFrameSlot.js +95 [236cd57902fcd6cd] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/studentShellViews.jsx +30 [62b82e29723356a6] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/student/studentShellViews.jsx +382,18 [ef3ef2d2521d1f36] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/teacher/gradebookTabView.jsx +28 [34e8b77bb1a73793] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/teacher/gradebookTabView.jsx +243,4 [c022659c46886632] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/app/teacher/gradebookTabView.jsx +39,9 [ca7f46fe95245da7] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +932 [421a7583009d56ec] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +949 [5637e4087cc426b4] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +861 [581ae6c80e4337b6] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +27,4 [58555a7bbb1f051a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +1647,3 [7a6745b960e6eb2a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +396,4 [9954e402599695d5] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +1614,2 [b2ea94f9710a057d] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +840,2 [bb8732a48db6b98d] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/assessment/GraphingCalculatorPanel.jsx +346,3 [ed5951eff9393a7a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/student/next/studentNext.css +1,160 (added) [b63f561594616c8b] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/components/teacher/ClassTechniqueStages.jsx +1,94 (added) [0447b9d5087f34cf] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/calculatorTechnique/techniqueObserverBus.js +1,86 (added) [18b98cf3c85b2877] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/contract/authoringIntentV5Core.js +2451,4 [27d973053e24ad53] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/contract/authoringIntentV5Core.js +26,2 [b421ef0d845b0d05] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/contract/authoringIntentV5Core.js +1201,3 [fb6d3c8f1cb1df0b] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/preflight/assignmentV5PreflightModel.js +316,3 [981619eafb732ee0] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/preflight/assignmentV5PreflightModel.js +32,3 [bd4836b1dc3c79d2] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/preflight/calculatorTechniquePreflight.js +1,110 (added) [d7621cedbc5e5d4d] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/student/nextView/studentFrameLayout.js +1,76 (added) [4c223c2feae6fb69] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/student/nextView/studentFrameLevel.js +1,49 (added) [0be6c29ef44a9025] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/student/nextView/studentFramePlaces.js +1,93 (added) [1538cba05b0d334e] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/platform/student/nextView/studentFrameSupport.js +1,54 (added) [6e8ef1bc2c81f01e] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/calculatorTechnique/CalculatorTechnique.jsx +1,136 (added) [11a3dc2b99e5d92c] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/calculatorTechnique/techniqueToolLoader.js +1,14 (added) [ff92665e098615c1] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolCapabilities.js +15 [27e7a9d74aecf714] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolCapabilities.js +51,3 [66d307def5e70c98] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolCatalog.js +39,2 [938b96ba15ccade7] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolCatalog.js +5 [ecaf8adf16b8fe3f] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolRegistry.js +8,2 [70466ee669a539b0] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolRegistry.js +43,2 [b1b86f341c8c58f8] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolSchemas.js +23,2 [26738dad364583e7] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolSchemas.js +185,6 [b1622e27f4213b1d] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolSchemas.js +32,2 [dabd80cdb9a46580] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolStatePersistence.js +202,3 [286fc8fdea80754a] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+ON THE BASE: src/tools/toolStatePersistence.js +28 [c74357f343df4848] is the merge base's entry, not this branch's: it boxes nothing here. Move it to docs/plans/switch-ledger/on-main/ with its pull request's other records.
+
+### The answer: `d60373a5` against the merge base `8edb9854` (8edb98547a1837cf3e145c23588888f4e04d8ec9)
+
+**10 hunks in 1 file under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
+
+| | Hunks |
+| --- | --- |
+| (a) owner-approved visible change | 0 |
+| (b) behind a switch that is off, or loaded by nothing | 0 |
+| (c) no behaviour change for today's district | 10 |
+| (d) a fix | 0 |
+| **(e) unexplained** | **0** |
+| Total, `functions/` and `src/` | 10 |
+
+### Per file
+
+| File | (a) | (b) | (c) | (d) | (e) |
+| --- | --- | --- | --- | --- | --- |
+| `functions/shared/latePassBonus.mjs` |  |  | 10 |  |  |
+
+135 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
+
+Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone.
+exit 0
