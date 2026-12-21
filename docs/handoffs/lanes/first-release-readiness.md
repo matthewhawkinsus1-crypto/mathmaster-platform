@@ -1,4 +1,22 @@
-STATE: the stack stands as R1′–R4 (re-cut on main f3156b0b3), C1–C3 (design (C), Q93) and LINE23B, every one audit four TAKE with nothing owed. Waiting for the lead's word. No pull request; each slice is to be asked of the owner by number first
+STATE: the district stack is open as five draft pull requests marked HOLD (#869–#873, the lead's). Main merged into each head in order, twice (c451f27ec1bf, then ac74496531, the ledger filing): ten merge commits in slice-patches/merges-ac74496/district-stack-merges.bundle, ledger exit 0 on each, the tip's lint, rules and platform green. Waiting for the lead's checks
+
+## 2026-12-21, evening: main merged into the five draft pull requests' heads (the lead's order)
+
+The heads (#869 `claude/pr-district-r1` `1fa582942fbb`, #870 r2 `fb7600a53471`, #871 r3 `6e2c8fa433fd`, #872 r4 `6ecc092ec6bf`, #873 claims `20a6a8ea7cad`) have exactly this stack's trees. With full history, main was merged into each in order: first `c451f27ec1bf` (R5-PRE and R5-PRE2), then, when main moved, `ac74496531` (#868, the switch-ledger filing) on top of each, as the lead asked (one more merge, not a redo). No rebase, amend or force.
+
+| | merge with c451f27ec1bf | tree | merge with ac74496531 | tree |
+| --- | --- | --- | --- | --- |
+| R1 | `710cf7315909a29f13fafb41e8b6abb9e8cdf5fa` | `4bc91197c426` | `5c6bed9be39cdb1f2721884269c059f9b9b86915` | `663a75ba977a5ba7e12c00603fbadac2b4cf1b8d` |
+| R2 | `b3ae43aceb428836d479f5899732a0ee3fd1b115` | `9f15a38ebb5b` | `d1eab474110b0f7cd261c5dbea86cf97a8577c74` | `603bc4178fe534f1df20f72282f33e57673f7b90` |
+| R3 | `39fb064a185d0dc137022dc9cb1b1e7718589997` | `ba08bc995c4e` | `1eb5290039c2ce5452aabb409ba2c2dcfc5afbaf` | `f9b6fe331b3db0dd263f928191d1ee60d3ea23e4` |
+| R4 | `52b04012ec55f1cefbb39a3a5d1962bece54e612` | `727ffb5bdc21` | `2e2cfb7e1eec5f7dda981992adcb1ea7e7c89b59` | `0c34f40ded968d6c2d4f14eb7f17cbcd33368782` |
+| claims | `124b3779ad142ec2e0a330ab70a599241ce7dd80` | `004a2567ee26` | `63acf18e0328eb2a8b54b10b1f9dffaef58303c1` | `c52e6026c8db36b8aabfc7e05aa133711d07b50d` |
+
+Each merge's first parent is the head (or the merge below it is its second). Each "ac744" merge's parents are the "c451" merge and the merge below it (main, for R1).
+
+- **How they are delivered.** This lane branch is cut from an old main and holds only notes and patches, so the ten commits cannot sit on it as five heads, and merging them in would mix the stack into it. They are in `slice-patches/merges-ac74496/district-stack-merges.bundle` (sha256 `80f3f8cf68434779397eb079480679f8623a6f69b677d279994120589fcf9590`; `git bundle verify` passes). It needs the five heads and main from origin: `git fetch <bundle> district-stack-merges` gives the ten commits with the shas above.
+- **Conflicts, ledger records only.** Against c451f27ec1bf: `functions/lib/districtStamp.js.json` (R1), `functions/shared/districtTenancy.mjs.json` (R1), `functions/accountsFunctions.js.json` (R2), each the union of both sides' rows, no key differing between the sides. Against ac74496531 (the filing): `functions/classroomFunctions.js.json` (R2: 3 kept live, 13 already filed) and `src/app/student/studentShellViews.jsx.json` (R4: 2 kept, 3 filed). The live file keeps only rows not yet filed; every filed row equals the branch's copy; every kept row whole. After the ten merges, no live row repeats a filed one. Five code files were changed by both main (c451f27ec1bf) and the stack and merged with no conflict (`functions/accountsFunctions.js`, `functions/lib/districtStamp.js`, `functions/shared/districtTenancy.mjs`, `tests/platform/helpers/serverCallableHarness.mjs`, `tests/platform/unissuedDistrictRefusedFirst.test.mjs`). Main's change from c451f27ec1bf to ac74496531 touches no district code file.
+- **Checks.** `ledger:switches` exits 0 on all ten (on the ac744 ones it notes main's own 20 live rows as the merge base's). At the tip `63acf18e03`: lint exit 0; `test:rules` 416/416; platform tests 21,830, 21,828 pass, 0 fail, 2 skipped (they run only under an emulator); the functions manifest against main, 272, every definition identical. The tip differs from main only in the stack's own files.
 
 ## 2026-12-21, afternoon: LINE23B built (the lead accepted the proposal below as written)
 
