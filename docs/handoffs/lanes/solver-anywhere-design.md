@@ -11,7 +11,36 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## THE CHAIN TO BE OPENED: ON #868's HEAD `9899965b3f63` (the switch-ledger filing, on main `c451f27e`). Built at 17:01 UTC; GATES RUNNING
+## THE CHAIN TO BE OPENED: ON #868's HEAD `9899965b3f63` (the switch-ledger filing, on main `c451f27e`). Built at 17:01 UTC; EVERY GATE GREEN at 22:31 UTC
+
+| Patch (`slice-patches/chain-9899965b/`) | Commits | Base | Head | Tree | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| 0 district switch | 3 | `9899965b` | `69f56143` | `1d75b876c561` | `9da68a8c44137624e5ae804a57019afaf1ee7b390c02ceb89b16acaaa287e9e0` |
+| 1 resolver | 7 | `69f56143` | `36aa0a2f` | `ce7549a018a2` | `1c3667fc77ef3ecb9b80b3f77ecc88c48a407fb559b541175f3742ee3fda3ef3` |
+| 2 set-up check | 11 | `36aa0a2f` | `7e08e080` | `91565e426633` | `9f5bd296df2f831f6aaded64e4f9fd16d0d2cac13fcd91349bf6a3376adbf3d1` |
+| 3a record | 9 | `7e08e080` | `a75bb7eb` | `b401b26f75ec` | `de61e4457a7f30f9f9af53a1d51480e6e64dbdf66bc98ba6bd39cd17a25a26c3` |
+| 3b caller | 6 | `a75bb7eb` | `70ddc653` | `58e91d5f1f32` | `5e2f4787b9067687288832a6c31579507b065e0f81ffce9479cde8aa57dc4b59` |
+| 4 Pre-Flight setting | 3 | `70ddc653` | `33375f3b` | `6adc01484555` | `8c2f1d59de0fc6497b79a0dee757623fff597740f927d974c36ed7f726beabf2` |
+| 1b (with (a)(b)(c)) | 19 | `33375f3b` | `b162b99f` | `37e132d8976c` | `785829ae6c9741b053c069163a092f93bc579bd034ab53c4a142dd999763c066` |
+
+**Gates per cut** (lint 0; build:firebase 0; first-load budget within baseline; functions manifest identical to `9899965b`; first load against its parent raw +0 on all three pages with 0 files differing in content; ledger `--check --base <parent's head>` exit 0):
+
+| Cut | test:platform | Emulator suites |
+| --- | --- | --- |
+| 0 | 21,746 / 0 fail | |
+| 1 | 21,766 / 0 | |
+| 2 | 21,792 / 0 | |
+| 3a | 21,808 / 0 | rules 414/0; challenge-finish 668/0; callable-boundaries 80/0; callable-isolation 5/0 |
+| 3b | 21,813 / 0 | rules 414/0; challenge-finish 671/0; callable-boundaries 80/0; callable-isolation 5/0 |
+| 4 | 21,822 / 0 | |
+| 1b | 21,851 / 0 | |
+
+No answer-history failure in any run.
+
+**Main moved again while the gates ran: `d65260fb`** (seen at 22:31 UTC).
+- #868 is merged.
+- Also merged: #862 (lesson import), #866, #874, #875 and others.
+- On `d65260fb`, slice 0's second commit does not apply plainly. ONE add/add: `docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json`, which main re-added (#862's merge, `2d21d12c`). Joining the rows in key order would settle it, as for `gradingFunctions.js.json`. **Not rebuilt: awaiting the lead's word.**
 
 The lanes lead's 16:16 and 16:45 messages (received at 16:58):
 - #865 and #864 (R5-PRE) merged at about 15:50 UTC: main `c451f27ec1bf1a0a81fcde3cc6d143cdc4362b54`.
@@ -780,6 +809,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 22:31 UTC: the chain on `9899965b` has every gate green (section above). Main is now `d65260fb`, where slice 0 meets one ledger add/add. Not rebuilt; holding.
 - 2026-12-21 17:02 UTC: the chain on #868's head `9899965b` is built (section above); its gates are running, one cut at a time. Slice 5 is parked.
 - 2026-12-21 16:13 UTC: the audited stack is recut on main `f3156b0b` (section above; every gate green). Slice 5 is parked. HOLDING.
 - 2026-12-21 10:38 UTC: the 1b third delta is ready for audit (row above). Slice 5 is parked. HOLDING.
