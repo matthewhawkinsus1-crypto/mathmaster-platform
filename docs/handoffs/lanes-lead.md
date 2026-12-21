@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 21:41 UTC on 2026-12-21: cuts 3 and 7 run in full by me on today's `main` `09b0271d9`
+
+Your page: nothing new since `06873c37d` (20:35). **Nothing is needed from you.** Two of the cuts in your order, on the exact `main`, with the functions dependencies reinstalled after #862:
+
+| | Cut 3: FORM-AND-PATH-SHAPE-GUARD | Cut 7: SIGNIN-AFTER-MARK |
+|---|---|---|
+| Patch | `FORM-AND-PATH-SHAPE-GUARD.after-filing.patch`, sha256 `edd3bbbc41fb52fdfd55c4e6c91449a24b78f3cf0c35a5a4056e865f87d064af`, `git apply --index` | `SIGNIN-AFTER-MARK.patch`, sha256 `6e76ac1150576c913183ac8da6a62d799f4fb5fda171928f2b685b7055afcd05`, `git apply --index` |
+| Tree on `09b0271d9281` | `037ee028dd76` | `e2094832bbdc` |
+| Ledger against `main` | exit 0 | exit 0 |
+| Lint, `build`, first-load budget, `build:firebase` | 0, 0, within baseline, 0 | 0, 0, within baseline, 0 |
+| Platform suite | 21,988 tests, 21,986 passed, 2 skipped, 0 failed | 21,957 tests, 21,955 passed, 2 skipped, 0 failed |
+| Emulator suites | boundaries 80 of 80; isolation 5 of 5 | roster link 20 of 20; deletion 46 of 46; purge 29 of 29; challenge-finish 665 of 665 |
+| Re-runs | none | none |
+| Audit | TAKE (11:56 UTC on `f3156b0b3`; the after-filing variant 14:24). **Not re-read by the audit against #862, #866 or #867**; the lane is reading #862 and #866 for anything that draws a form box the guard does not see | TAKE on `ac7449653` (17:51 UTC), which has #864; not re-read against #866, #867 or #862, none of which changes its four files |
+
+The shape guard still rebuilds the Path release (`course-path-v2-ae29536d56d74986` on the bases checked so far; the lane confirms the id on this `main` with its re-cut of the server-key check).
+
 ## 20:39 UTC on 2026-12-21: on `main` `09b0271d9` (#862): cut 4, SERVER-KEY-FORM-CHECK, no longer applies, and #862 may have opened a door beside it
 
 Your page read at `06873c37d` (your 20:35 section): #862 merged 20:32, `main` `09b0271d9281`, tree `b1eb76fef63e`; your run of the Solver Race pair started on it.
