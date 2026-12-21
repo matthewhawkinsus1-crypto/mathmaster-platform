@@ -346,6 +346,84 @@ is fidelity (no classroom shares one connection), not a measured reduction. The 
 `docs/handoffs/lanes/line-graph-launch-timeout-B-experiment.diff` (against the worker with both patches
 applied), for reference, not for applying.
 
+## If a real student's screen had the #867 shape (read-only; the lead's question)
+
+The question: in production, a student's standings listener is attached just before the finish commit, its
+first snapshot is stale, and the final one never arrives. What does that student see, for how long, and can
+the product recover without a reload? Every citation is main `ce4c0e42b415`. The three product files are the
+same on this branch as on main.
+
+**What the student sees.**
+
+- The room listener delivers `finished`, so the screen switches to the finish view
+  (`src/components/liveChallenge/LiveChallengeStudent.jsx:1530-1552`).
+- That view shows final standings only from a `final` snapshot
+  (`LiveChallengeStudent.jsx:1407`). A `roundClosed` snapshot gives `finalStandings = null`, so `finalRows`
+  is empty (`:1409`) and `finalLoading` is true (`:1421`).
+- So the card reads "Challenge complete", then **"Loading your final place…"**, then the heading "Final
+  Standings" over an **empty board** (`src/components/liveChallenge/ChallengeStudentShell.jsx:264`, `:296-301`
+  and `:308`, which gets `rows=[]`).
+- No place, score line, podium or confetti appears, because each needs `finalSelf`, which comes from
+  `finalRows`. The recap and the exit button still show.
+- The screen never shows the stale board as final, which is correct (`:1404-1407`). It just never stops
+  loading.
+
+**For how long.** Until something re-creates the standings listener, or the SDK delivers the document again.
+Nothing in the finished view does either:
+
+- The listener's effect depends only on `roomId` and `questionSetRoundOpen` (`LiveChallengeStudent.jsx:1127-1138`).
+  After the finish, `questionSetRoundOpen` is false and stays false (`:1102`), so the effect never runs again.
+- The two `online` handlers retry a pending answer (`:568-581`) or record a launch event (`:1031-1044`).
+  Neither touches the listeners.
+- There is no timer on the finished view other than the repair below.
+- So it lasts until the student reloads, leaves and re-opens the room, or the SDK itself happens to
+  redeliver. In the reproduction it lasted at least 26.8 s, until the test ended.
+
+**The recovery the product has, and why it does not help this shape.** There is one guard
+(`LiveChallengeStudent.jsx:1193-1209`):
+
+- When the room is finished, the standings and the summary have both delivered (`projectionFresh &&
+  summaryFresh`), and the standings are not `final`, the screen calls `ensureLiveChallengeFinalStandings`
+  **once per room, after 2.5 s**.
+- This shape meets that condition, so the call is made. But the callable reads the server's standings, finds
+  them already final and current, and returns `{ ensured: true, existing: true }` **without writing anything**
+  (`functions/liveChallengeFunctions.js:3671`, and again inside its transaction at `:3681`).
+- With no write there is no new snapshot, so a listener that missed the final update gets nothing new.
+- The screen ignores the callable's result (`.catch(() => {})` at `:1206`) and never asks again
+  (`finalRepairAskedRef`).
+- So the guard repairs a final that is **missing on the server**. It does not repair a final the **client
+  missed**.
+
+So, plainly: **the product has no way to recover from this shape without a reload.**
+
+Two notes on the test side:
+
+- The simulator does not model the 2.5 s repair call at all (`tests/integration/support/liveChallengeSimStudent.mjs`
+  has no `ensureLiveChallengeFinalStandings`). That is a gap in how faithful it is. Modelling it would not
+  have rescued `ll-classic-s06`, because the server already held `final`.
+- Whether this shape can happen in production is **not established**. The reproduction is the Node SDK over
+  grpc-js against the emulator. Browsers use WebChannel against the real backend. Real snapshot listeners
+  are meant to be eventually consistent, so a lost update there would be an SDK or backend bug. The point is
+  that the product would not mask it if it happened.
+
+**The smallest product-side guard (a sketch, not built; a question for the owner).** It goes in the same
+`finalMissing` effect (`LiveChallengeStudent.jsx:1202-1209`):
+
+1. Keep the 2.5 s `ensureLiveChallengeFinalStandings` call as it is.
+2. If the screen is still `finalMissing` N seconds later (say 5 s after the call settles, whatever its
+   result), do **one** server read: `getDocFromServer(doc(db, 'liveChallengeRooms', roomId, 'standings', 'current'))`,
+   and the student's own `playerSummaries/{studentId}` if their own final is also missing. Then
+   `setProjection(data)` / `setOwnSummary(data)` only when the read is `final` (a final snapshot is terminal,
+   so this cannot go backwards).
+3. Once per room, behind a ref like `finalRepairAskedRef`. In a normal finish it costs nothing, since the
+   effect never arms. On a stuck screen it costs one or two document reads, with no listener churn, no loop
+   and no new callable.
+
+The alternative is to re-create the standings listener once (a key bumped in the effect's dependencies). That
+also sends the document again, but it closes and re-opens a watch target, and one read is smaller.
+
+The scratch probe below tests exactly this read against the reproduction.
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
