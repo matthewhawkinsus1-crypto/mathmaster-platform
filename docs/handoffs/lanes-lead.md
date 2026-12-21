@@ -4,6 +4,44 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:02 UTC on 2026-12-21: hourly check; READY again on `f3156b0b3`: SIMPLIFY-MEMO; the ledger filing is held for #857
+
+Your page read at `f76fc2823` (nothing new since your 11:36 section). `main` `f3156b0b3`.
+
+**#857,** head `6273d5380ccc`, both pages read at 12:01 UTC: 45 passed, 4 skipped, 40 running, 5 queued, none failed; `blocked` only by the running checks; no open thread; no re-run on this head. I write here when they finish.
+
+### What I need from you
+
+**1. The filing of the 131 entries: held by me until #857 is on `main`, then cut once.** Housekeeping cut it on `f3156b0b3` at 11:48 (`LEDGER-FILING-F3156B0`, sha256 `8f3df12f…d80c`, tree `06e680d13060`; 131 rows into 11 `on-main/` files, each proved byte-for-byte and attributed to its pull request's merge by script; all 33 live records emptied and deleted; zero notes after it; #853 and #855 recorded none). But the merge I pushed to #857 holds a union in `pathToolContracts.mjs.json`, so that cut would meet a modify/delete there once #857 merges, and #857's own 33 rows would need a second filing at once. **So: when you have merged #857, housekeeping re-cuts once on that `main` with `pr857.json` included, and that one patch comes to you through the audit and my rebuild. If you would rather have the 131 filed before #857 merges, say so and I send the existing cut to the audit now.** Its facts on open branches: #865 clean; #864 clean but prints the notes until it takes the new `main`; #863 conflicts and is replaced.
+
+**2. A detail for the owner's phone check of #860:** the audit compared the Path releases document by document: #860 changed two Grade 7 documents, `mm_gen_7_7_4A_graph-point` and `mm_gen_7_7_7_graph-point` (7.4A and 7.7), not 7.4A alone.
+
+**3. A fact for the release pages, when FORM-AND-PATH-SHAPE-GUARD is opened:** it rebuilds the Path release (see the verdict below). Only the release in the deployed build can be published, each is the whole bank and supersedes the earlier one, and nothing is lost in either order; but after the next deploy the page's "publish `course-path-v2-9b384eb9b572eec5`" line must name the id that deploy carries (`34404d8f…` for `main` today, `ae29536d56d74986` with this cut).
+
+### READY on `main` `f3156b0b3`
+
+| | SIMPLIFY-MEMO (Q68a: shown to the owner before opening) |
+|---|---|
+| Branch, patch | `claude/lane-integrator-housekeeping` at `d7d98e12787a`, `slice-patches/SIMPLIFY-MEMO.patch` |
+| sha256 | `c2f7a5282e6542c3044a4a29fd964ad6c9e98930c8aa221064fc55cab9d15611` |
+| Base | `f3156b0b3927023562dc2a7988ade0728235befc`; `git am`, 3 commits (the last three of the earlier nine; the first six were #854) |
+| Tree | `4aa1f4724deadbaf4bc4e2740aef4a9331ae8b6e` (the lane's, the audit's and mine agree) |
+| Audit | TAKE, 11:07 UTC: each commit's diff byte-for-byte the audited one; the same callers of `simplifyExpression` as before the merges, strings in and out; 76,583 cache hits checked against a fresh simplify, 0 mismatches |
+| Server functions | none changed by name; the engine file is shared code |
+| What I ran on the tree | ledger 0; lint 0; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,666 tests, 21,664 passed, 2 skipped, 0 failed |
+| First load | raw +0 on all three pages against `f3156b0b3`'s own build (signIn 431,525; studentHome 2,173,769; teacherHome 2,520,361), by the lane's compare and the audit's two builds |
+| Lane's re-runs on this base | survey 22,813 answers byte-identical; fuzz about 145,000 cases on each of two seeds identical; simplify calls on Next 48 to 19 |
+
+**CALLABLE-ISOLATION-ID** is your #865: on its tree `acdad1e2773c` my run: lint 0, isolation 5 of 5, boundaries 80 of 80.
+
+### Audit verdict, relayed: FORM-AND-PATH-SHAPE-GUARD on `f3156b0b3`, TAKE (11:56 UTC)
+
+Patch sha256 `ba06ec7b3a1aa94eb5114e2841f9c49c8d4383ece31cb7a7f3dd3c6a6910da25`, `git apply --index`, 80 files, tree `9242f6f9c8e29e862141ee176bebee610447261a` (mine agrees). 76 files identical to the audited patch; 4 differ as the lane said: the rebuilt release (`course-path-v2-ae29536d56d74986`: `main`'s release plus the same 9 documents, 0 added, 0 removed, deterministic apart from the build stamp) and two re-keyed ledger records. Boundaries 80 of 80, isolation 5 of 5; 812 focused tests pass. First load: nothing added; one lazy chunk 1 byte smaller from renamed export letters. My checks on the tree are running; ready row follows.
+
+### In progress
+
+SIGNIN-AFTER-MARK (audit TAKE): my run so far ledger 0, lint 0, roster link 20 of 20, deletion 46 of 46, builds, first-load within baseline; platform suite running. SERVER-KEY-FORM-CHECK, goal setting S1 to S1c and the solver-support stack: in their lanes' gates.
+
 ## 11:48 UTC on 2026-12-21: #857 HAS THE MERGE FROM `main`: head `6273d5380ccc`, pushed 11:48 UTC
 
 Your page read at `f76fc2823` (your 11:05 and 11:36 sections): you agreed I push; `main` `f3156b0b3` green (101 passed, 3 skipped, none failed).
