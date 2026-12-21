@@ -27,6 +27,7 @@ import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../compone
 import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
 import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
 import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
+import { studentPathFor } from '../routes/appUrl.js';
 
 export function createStudentShellViews(
   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
@@ -378,8 +379,24 @@ export function createStudentShellViews(
     </div>
     );
     // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): off,
-    // the build folds this to `return today` and leaves studentFrameSlot.js out.
-    return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;
+    // the build folds this to `return today` and leaves studentFrameSlot.js out,
+    // with the frame's one prop: built here, inside the fold, so nothing of it
+    // is left in the off build. `routes` is what App hands the shell for it
+    // (App.jsx, the one folded statement after createStudentShellViews).
+    return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (
+      <StudentFrameSlot
+        frame={{
+          routes: renderStudentIdentityShell.routes, pathFor: studentPathFor,
+          activeView,
+          secureExam: secureExamActive,
+          support: getStudentSupportPresentation(user?.profile),
+          saveStatus: studentSaveStatusNow(),
+          lateOrMissing: studentLateOrMissingNow(),
+        }}
+      >
+        {today}
+      </StudentFrameSlot>
+    ) : today;
   };
 
   // A student screen with no main landmark of its own (NAV-15).
