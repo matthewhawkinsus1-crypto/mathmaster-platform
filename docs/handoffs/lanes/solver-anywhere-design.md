@@ -7,6 +7,24 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 3b READY FOR AUDIT: SOLVER-SUPPORT-3B-CALLER (2026-12-21 02:43 UTC)
+
+The caller, in `functions/gradingFunctions.js` (the integrator's file, go-ahead 20:54 UTC). A patch on 3a's head `062475a9`.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-3B-CALLER.patch`, 6 commits, sha256 **`5c7a702cfa821691dab15e618711fa0c3890231f1615f3718e7696ae33bb0b6e`** |
+| Head / tree | `3519ab57fd204ff04771ec24a80c5041240c7547` / **`6ca0ef06f2586688ca92afd4a221ddedeceb7d9c`** (reproduced by `git am` on a fresh `062475a9`) |
+| Code | `gradingFunctions.js` +22/−5, nothing else under `functions/` or `src/`. `ingestStudentSubmissions` and `sweepStudentResponseCheckpoints` read `districtFeatureEnabled("solverSupport", request.auth).catch(() => false)` once per request. The scheduled `finalizeStudentResponseCheckpoints` reads it once per run with no caller, inside `withEachDistrict` (the district is read as the stamp reads it; two districts: every no-argument read is the walked district's, the known issue of the no-argument stamp calls). `ingestOneSubmission` and `finalizeOneResponseCheckpoint` take `solverSupportDistrictOn = false` and hand it only to their builder. An ignored flag is logged once, after the transaction commits: `logger.info("solver-support-flag-ignored", descriptor)`. The descriptor is reset at the top of the transaction body, so a retry logs its own last attempt only |
+| (a) switch off = `main` | The switch is off for every district, so the builders store `main`'s documents (3a's golden, 639 scenarios). In the emulator, through the real callers, every flag variant stores its control's documents. Functions manifest against `e281c2f33`: 272/272, every definition identical. `districtWrappedGrading` (41 callables, every caller, the whole database compared) unchanged |
+| A refusal found and fixed | The first gate run caught a behaviour change. Reading the switch with `request.auth` made a sign-in naming an unknown district refused (permission-denied) by ingest and the sweep, where `main` answers it; ingest's no-input case also changed from invalid-argument to permission-denied for that student. Now a read the district rules refuse is off, never a refusal of the call. `districtWrappedGrading` passes again, and its earlier failure is the mutation |
+| (b) no query clause | The diff adds no `.where(`, `.collection(`, `.doc(` or `.get(` (pinned: no line naming the solver support reads anything). The `studentsOfClassFilter` clause is not in this base; 3b's hunks are the argument pass-through and the log call only |
+| (c) the cost of the read | **None.** `districtFeatureEnabled` reads the district profile in memory: 0 Firestore read calls, counted in the emulator by wrapping the read methods. An ingest of one submission makes **6 read calls with the switch off and 6 with it on**. Limit, stated: a read added on both sides would not show in that parity count, so the source test pins the three read lines character for character |
+| (d) recovery | `applyWorkspaceDraftRecovery` passes nothing; pinned by a source test, and 3a's golden shows the recovered draft stores `main`'s documents with the switch and the setting on |
+| S4 in the emulator | Switch on (the gate's test stand-in), setting on: a Classwork right answer with the plain flag stores exactly `supportUsage.solverSupportUsed: true` and `isMathematicallyIndependent: false` on the grade record beyond its control. On the evidence event it stores exactly those two plus `performance.isMathematicallyIndependent` and the telemetry row. Status, attempts, credit and score are unchanged. Setting off, or a malformed flag: the control's documents, and one log line each with reason (`assignmentOff`, `malformed`), assignment, student, question index, question id and attempt index, never the answer |
+| Tests / mutations | `tests/platform/solverSupportCaller.test.mjs` (5) and 3 new emulator tests (6 in the suite). Unit mutations 8/8 red: ingest reads with no auth, ingest does not pass, builder not given, finalizer forced on, no reset, log removed, sweep from the request, recovery passes it. Emulator mutations 3/3 red: switch not passed, log removed, a read behind the switch (8 reads against 6) |
+| Gates on this head | lint 0; ledger 18 hunks, all (b) (`--base 062475a9`); test:platform **21,589 pass, 0 fail, 3 skipped**; build:firebase 0; test:rules 414/0; test:challenge-finish **670 pass, 0 fail**; callable-boundaries 80/0; callable-isolation 5/0; manifest 272/272 identical; first load byte-exact against 3a: all three pages raw +0, gzip +0, 0 files differ |
+
 ## SLICE 3a READY FOR AUDIT: SOLVER-SUPPORT-3A-RECORD (2026-12-21 00:27 UTC)
 
 The record of an attempt made with the solver as a support. **It stores nothing new today:** no caller passes the district switch until 3b, and the switch is off. Cut on `main` `e281c2f33` + GOALS-0 + slice 0 (`d708b75e`); it does not apply on bare `main`.
@@ -324,6 +342,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 02:43 UTC: slice 3b ready for audit (row above), all gates green on the final head. Next: slice 4 (the Pre-Flight setting), after the audits of 3a and 3b.
 - 2026-12-21 00:52 UTC: the lead's flake runs done (in the 3a row). 3b's emulator suite green (6/6; 3 emulator mutations red); 3b full gates running on its final head.
 - 2026-12-21 00:27 UTC: slice 3a ready for audit (row above), all gates green on the final head, first load byte-identical. The flake runs (base without 3a) and 3b's emulator run are under way.
 - 2026-12-20 23:40 UTC: slice 2 audit TAKE recorded, with two open points for slice 5 (above). Asked for the studentAnswerHistoryCapture failure: exact case and three runs each on the base without 3a; queued after the 3a gates.
