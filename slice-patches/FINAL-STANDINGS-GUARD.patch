@@ -1,0 +1,1178 @@
+diff --git a/docs/plans/switch-ledger/notes/final-standings-guard.md b/docs/plans/switch-ledger/notes/final-standings-guard.md
+new file mode 100644
+index 0000000..fb51d3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/final-standings-guard.md
+@@ -0,0 +1,124 @@
++# Final Standings guard (lane line-graph-launch-timeout)
++
++Slice `slice-patches/FINAL-STANDINGS-GUARD.patch`, on main `8edb985`. Owner's yes of 2026-12-21, 21:22 UTC
++("Yes to q106 109 and 110", relayed by the integrator; the lead's Q110, build only).
++
++All five hunks are box **(d) a fix**.
++
++**The fault.** A student's screen pauses its standings listener while a question-set round is open, and opens it
++again when the round closes. In the Graph the Line launch certification, one screen opened it at the last
++round's close, about 150 ms before the finish:
++
++- its first snapshot was the round's close;
++- the finish's update never reached it, while the server held the final;
++- so the finished view said "Loading your final place…" over an empty board until a reload.
++
++The one repair the screen had, `ensureLiveChallengeFinalStandings` after 2.5 s, finds the server's final
++current and writes nothing (`functions/liveChallengeFunctions.js`, `existing: true`), so nothing new arrived.
++See `docs/handoffs/lanes/line-graph-launch-timeout.md`.
++
++**The fix.** `src/platform/liveChallenge/challengeFinalRepair.js`, with the same condition as before
++(`finalMissing`: finished, both listeners heard since attached, no final):
++
++1. The same call, after the same 2.5 s.
++2. If the screen still waits 5 s after the call answers, whatever it answered, one read of the final from
++   the server. The screen takes it only if it is final.
++
++Each step runs at most once per room. A final that arrives meanwhile stops both steps. Leaving the screen ends
++them.
++
++**Why the read is a query, not `getDocFromServer`.**
++
++- In `@firebase/firestore`, a one-time read of a document is answered from the view of a listener already
++  open on that same document (the event manager shares the query), with no request to the server. The
++  screen's standings listener is open on `standings/current`, so `getDocFromServer` would hand back the same
++  stale snapshot.
++- The read (`challengeFinalStandingsRead.js`) is the query `standings where kind == 'final'`. The SDK opens a
++  new watch target for it, and the server sends the document as it is now.
++- Measured against the emulator with a listener open on `standings/current`:
++  - `getDocFromServer`: 0 new watch targets, 2 ms;
++  - the query: 1 new target (`structuredQuery` on `standings`, `kind == 'final'`), 72 ms, returning the final.
++- This is held by `tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs`. With the listener open, the
++  screen's read must send exactly one watch target of its own, a query on `standings`, and return the final.
++  `getDocFromServer` is the control there: it sends none, which shows the count can see a read that never
++  reaches the server.
++- The integrator's ruling (B1) named the query `documentId() == 'current'`. This slice filters
++  `kind == 'final'` instead, then takes only the `current` document. Either way it is a query on `standings`,
++  which opens its own target. The reason is the first load. `documentId` is a Firestore export nothing in `src`
++  uses today. Built both ways (`vite build`, same tree otherwise):
++  - with `kind == 'final'`, the Firestore SDK chunk on every first-load path (`index.esm-KB94E4I5.js`,
++    380 KB) is byte for byte main's, with the same hash;
++  - with `documentId()`, that chunk changes (+3 bytes, a new export, a new hash), and 16 first-load files
++    change with it;
++  - so every returning user would download the 380 KB SDK chunk again after the deploy.
++
++**What B1 still rides on.** The read is a query, so the SDK answers it through the same watch stream as every
++listener: it opens a watch target, waits for the server to say the target is current, then closes it. It does
++not share the stale listener's view, and the test above proves that. But if the watch stream itself is what
++lost the finish (a stream that is stuck, not a single dropped update), the read waits on that same stream.
++Then it either answers late or never answers, and the screen keeps "Loading your final place…" as it does
++today. No sighting of that is known. Only B3, below, avoids the watch path.
++
++**B3, a proposal (not built).** The call the screen already makes, `ensureLiveChallengeFinalStandings`, already
++reads the final snapshot and the student's own summary (`existing`, `existingSummary`) before it decides there
++is nothing to write. B3 returns what it read, and the screen applies it:
++
++- **Server** (`functions/liveChallengeFunctions.js`): on `existing: true` (both paths) and on `repaired: true`,
++  add the final standings and, for a student, their own final summary to the result.
++  - These are the same two documents the rules already let that caller read, so nothing is widened.
++  - `publishedAt` is a server Timestamp. It goes out as `publishedAtMs` only (the field already exists) so the
++    callable's JSON is plain.
++  - The district stamp fields stay out.
++  - Rank privacy is unchanged. Only a current-version snapshot is ever returned, the one with the top rows
++    and never every seat's rank, because an older snapshot is rewritten first. The returned summary is the
++    caller's own.
++  - About 15 lines. The callable's integration tests (`tests/integration/liveChallengeStandings.test.mjs`)
++    gain the returned payload, about 40 lines. `tests/platform/liveChallengeRankPrivacy.test.mjs` gains a
++    source assertion that only those two documents are returned.
++- **Client:** in `challengeFinalRepair.js`, if `ensure` answers with a final, hand it to `onFinal` at once
++  and skip step 2. The screen applies the summary too, which B1 cannot, because students may not list
++  summaries. About 15 lines, and about 5 unit tests.
++- **Rollout:** an old screen ignores the new fields. A new screen with an old server gets no final from the
++  call and falls back to B1's read. Functions deploy first.
++- **Cost:** the call's answer grows by one standings snapshot (the top rows, a few KB at most). There is no
++  new read, because the server reads both documents today.
++- **Size:** about 75 lines with tests, and a functions deploy. No rules change, no new callable, nothing on the
++  first load.
++
++**What does not change.**
++
++- **A normal finish:** no timer, no call, no read. Held by the unit tests, and by every launch scenario's new
++  assertion that no screen needed the repair.
++- **The first load:** every first-load file is byte for byte main's apart from hashed chunk names and the build
++  time. The two modules load only with LiveChallengeStudent's lazy chunk.
++- **The rules:** `firestore.rules` is unchanged. The standings rule is `allow read` for the room's audience,
++  which covers the query (`list`). This is held by `tests/rules/liveChallengeFinalStandingsReadRules.test.mjs`,
++  which also shows the read is no wider than the listener's `get`.
++- **No callable is added or changed.**
++
++**Tests.**
++
++- `tests/platform/liveChallengeFinalStandingsRepair.test.mjs`, 12 tests:
++  - the two steps with a held clock;
++  - the #867 shape with and without step 2;
++  - at most once;
++  - none on a normal finish;
++  - the query's shape;
++  - the screen's wiring.
++- Mutations, each restored, each red:
++  - step 2 removed;
++  - the once-only guard removed;
++  - reading after the final arrived.
++- `tests/rules/liveChallengeFinalStandingsReadRules.test.mjs`, 5 tests. Red when the standings rule is narrowed
++  to `get`.
++- `tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs`: the read is a real round trip with the
++  listener open. Red when the read is `getDocFromServer` of `standings/current`.
++- `tests/integration/liveChallengeLaunch`: a new scenario, "a screen that never hears the final standings".
++  One device's profile keeps the final from its screen. Its screen shows it from one call and one read, at
++  least 7.5 s after the finish, and no other screen asks for anything. It goes red with step 2 removed, or with
++  the simulator not running the repair.
++- **The simulator** (`tests/integration/support/liveChallengeSimStudent.mjs`) runs the screen's own repair on
++  each device's own connection. So a real lost delivery would now be repaired inside the finish waits. Every
++  finish in both launch certifications therefore asserts that no screen needed the repair, and fails, naming
++  the screen, when one did. A planted lost final turns the quiet-host scenario and Graph the Line Classic red
++  with that message. No assertion or wait was loosened.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+new file mode 100644
+index 0000000..8cbd18f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"a21d40b28d75aa7a","at":"+30,3","box":"d","what":"a fix: the imports of the final standings repair (challengeFinalRepair.js), its one server read (challengeFinalStandingsRead.js) and the app's database it reads with; owner's yes of 2026-12-21 (the lead's Q110, build only); tests/platform/liveChallengeFinalStandingsRepair.test.mjs"},
++{"key":"a2ad42ce341f7d19","at":"+1208,14","box":"d","what":"a fix: the 2.5 s ensureLiveChallengeFinalStandings call moved into the repair unchanged, then one server read of the final 5 s after it answers, only while finalMissing; nothing in a normal finish (no timer, no read); tests/platform/liveChallengeFinalStandingsRepair.test.mjs; tests/integration/liveChallengeLaunch (a screen that never hears the final standings)"},
++{"key":"dcafd7943cb538a1","at":"+1199,6","box":"d","what":"a fix: the comment on the repair now names the screen whose listener missed the final the server holds; the one-step timer's ref replaced by the repair's; finalMissing is unchanged (held by tests/platform/liveChallengeFinalStandingsRepair.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalRepair.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalRepair.js.json
+new file mode 100644
+index 0000000..c172353
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalRepair.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2c9913d63fbd44ec","at":"+1,107 (added)","box":"d","what":"a fix: new, loaded only by LiveChallengeStudent.jsx (a lazy chunk; the first load is byte for byte main's apart from hashed names): the two-step repair, each step at most once per room, nothing when the room's final arrives; tests/platform/liveChallengeFinalStandingsRepair.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalStandingsRead.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalStandingsRead.js.json
+new file mode 100644
+index 0000000..9319705
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeFinalStandingsRead.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4fb8aa6ab8c72c80","at":"+1,39 (added)","box":"d","what":"a fix: new, loaded only by LiveChallengeStudent.jsx: one query for the room's final standings snapshot (a new watch target, so not answered from the stale listener's view), allowed by the standings rule's existing `allow read`; tests/rules/liveChallengeFinalStandingsReadRules.test.mjs; tests/platform/liveChallengeFinalStandingsRepair.test.mjs"}
++]
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index f6e8a8e..2ed299f 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -27,6 +27,9 @@ import { timerFromRoom } from '../../../functions/shared/liveChallengeTimer.mjs'
+ import LiveChallengeFieldQuestion from './LiveChallengeFieldQuestion.jsx';
+ import { ChallengeCountdown, ChallengeShellStyles, Confetti, ConnectionPill } from './ChallengeShellParts.jsx';
+ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
++import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
++import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
++import { db } from '../../firebase.js';
+ import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard } from './ChallengeStudentShell.jsx';
+ import { GP_RACE_CSS } from './grandPrixTheme.js';
+ import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
+@@ -1193,19 +1196,29 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+ 
+   // A FINISHED ROOM WITHOUT ITS FINAL SNAPSHOT, OR WITHOUT THIS STUDENT'S OWN
+   // FINAL PLACE (it finished before either existed, or its final snapshot
+-  // could not be written or is of an older version): ask once for both to be
+-  // rebuilt from the match result. The finishing commit writes them with the
+-  // room, so a normal finish never gets here.
+-  const finalRepairAskedRef = useRef(null);
++  // could not be written or is of an older version, or this screen's listener
++  // missed the final the server holds): ask once for both to be rebuilt from
++  // the match result, and if the screen still waits after that, read the final
++  // snapshot from the server once (challengeFinalRepair.js). The finishing
++  // commit writes them with the room, so a normal finish never gets here.
++  const finalRepairRef = useRef(null);
+   const finalMissing = room?.status === 'finished' && projectionFresh && summaryFresh
+     && (standings?.kind !== PROJECTION_KIND.FINAL || (selfRow?.joined === true && !ownFinal));
+   useEffect(() => {
+-    if (!finalMissing || !roomId || finalRepairAskedRef.current === roomId) return undefined;
+-    const timer = window.setTimeout(() => {
+-      finalRepairAskedRef.current = roomId;
+-      ensureLiveChallengeFinalStandings({ roomId }).catch(() => {});
+-    }, 2_500);
+-    return () => window.clearTimeout(timer);
++    const repair = createFinalStandingsRepair({
++      ensure: (payload) => ensureLiveChallengeFinalStandings(payload),
++      readFinal: (forRoom) => readFinalStandingsFromServer(db, forRoom),
++      // Only a final snapshot is ever handed over, and a final is the last.
++      onFinal: (_forRoom, snapshot) => setProjection(snapshot),
++    });
++    finalRepairRef.current = repair;
++    return () => {
++      repair.dispose();
++      if (finalRepairRef.current === repair) finalRepairRef.current = null;
++    };
++  }, []);
++  useEffect(() => {
++    finalRepairRef.current?.update({ roomId, missing: finalMissing });
+   }, [finalMissing, roomId]);
+ 
+   useEffect(() => {
+diff --git a/src/platform/liveChallenge/challengeFinalRepair.js b/src/platform/liveChallenge/challengeFinalRepair.js
+new file mode 100644
+index 0000000..26dd8a0
+--- /dev/null
++++ b/src/platform/liveChallenge/challengeFinalRepair.js
+@@ -0,0 +1,107 @@
++/*
++ * A FINISHED ROOM WHOSE SCREEN HAS NO FINAL STANDINGS: WHAT THE SCREEN DOES.
++ *
++ * The commit that finishes a match writes the room's `finished` and the final
++ * standings snapshot together, so a normal finish never gets here: the screen
++ * hears both, and this does nothing at all.
++ *
++ * When the room says finished and the screen's standings are not the final
++ * snapshot (or a student who played has no final place of their own), two
++ * steps, each at most once per room:
++ *
++ *   1. After FINAL_REPAIR_ASK_MS, ask the server to make sure the final
++ *      snapshot exists (`ensure`, the ensureLiveChallengeFinalStandings call):
++ *      it rebuilds one that is missing or out of date from the match result.
++ *   2. If the screen is still waiting FINAL_READ_AFTER_MS after that call has
++ *      answered (whatever it answered), read the final snapshot from the
++ *      server once (`readFinal`), and hand it to the screen (`onFinal`) only
++ *      if there is one.
++ *
++ * Step 2 is for the screen that missed a final the server already holds: its
++ * standings listener was opened at the last round's close, its first snapshot
++ * came from just before the finish, and the finish's update never reached it.
++ * Step 1 answers "already final" and writes nothing, so nothing new arrives;
++ * without step 2 the screen says "Loading your final place…" until a reload.
++ *
++ * A screen that gets its final in the meantime (`update` with missing false)
++ * stops waiting and reads nothing. Leaving the screen (`dispose`) ends every
++ * timer, and an answer that comes back after it, or for another room, is
++ * dropped. The timer functions are parameters so a test can hold the clock.
++ */
++export const FINAL_REPAIR_ASK_MS = 2_500;
++export const FINAL_READ_AFTER_MS = 5_000;
++
++export const createFinalStandingsRepair = ({
++  ensure,
++  readFinal,
++  onFinal,
++  setTimer = (callback, milliseconds) => setTimeout(callback, milliseconds),
++  clearTimer = (timer) => clearTimeout(timer),
++} = {}) => {
++  let roomId = null;
++  let missing = false;
++  let disposed = false;
++  let timer = null;
++  // Per room: the server was asked, it answered, the snapshot was read.
++  const asked = new Set();
++  const answered = new Set();
++  const read = new Set();
++  const stopTimer = () => {
++    if (timer !== null) clearTimer(timer);
++    timer = null;
++  };
++  const stillWaitingIn = (room) => !disposed && room === roomId && missing;
++
++  const arm = () => {
++    stopTimer();
++    if (disposed || !roomId || !missing) return;
++    const room = roomId;
++    if (!asked.has(room)) {
++      timer = setTimer(() => {
++        timer = null;
++        if (!stillWaitingIn(room)) return;
++        asked.add(room);
++        Promise.resolve()
++          .then(() => ensure?.({ roomId: room }))
++          .catch(() => {})
++          .then(() => {
++            answered.add(room);
++            if (stillWaitingIn(room)) arm();
++          });
++      }, FINAL_REPAIR_ASK_MS);
++      return;
++    }
++    if (!answered.has(room) || read.has(room)) return;
++    timer = setTimer(() => {
++      timer = null;
++      if (!stillWaitingIn(room)) return;
++      read.add(room);
++      Promise.resolve()
++        .then(() => readFinal?.(room))
++        .then((snapshot) => {
++          if (snapshot && !disposed && room === roomId) onFinal?.(room, snapshot);
++        }, () => {});
++    }, FINAL_READ_AFTER_MS);
++  };
++
++  return {
++    /** What the screen shows now: its room, and whether it is still waiting for a final. */
++    update(next = {}) {
++      const nextRoom = next.roomId ? String(next.roomId) : null;
++      const nextMissing = Boolean(next.missing);
++      if (nextRoom === roomId && nextMissing === missing) return;
++      roomId = nextRoom;
++      missing = nextMissing;
++      arm();
++    },
++    dispose() {
++      disposed = true;
++      stopTimer();
++    },
++    /** For a test: which steps have run for a room. */
++    stepsFor(room) {
++      const key = String(room);
++      return { asked: asked.has(key), answered: answered.has(key), read: read.has(key) };
++    },
++  };
++};
+diff --git a/src/platform/liveChallenge/challengeFinalStandingsRead.js b/src/platform/liveChallenge/challengeFinalStandingsRead.js
+new file mode 100644
+index 0000000..24504f4
+--- /dev/null
++++ b/src/platform/liveChallenge/challengeFinalStandingsRead.js
+@@ -0,0 +1,39 @@
++import { collection, getDocsFromServer, query, where } from 'firebase/firestore';
++import { PROJECTION_KIND } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
++
++/*
++ * THE ROOM'S FINAL STANDINGS SNAPSHOT, READ FROM THE SERVER ONCE
++ * (challengeFinalRepair.js, step 2): for a screen whose standings listener
++ * missed the final the server already holds.
++ *
++ * Why a query and not getDocFromServer(standings/current): the Firestore SDK
++ * answers a one-time read of a document from the view of a listener already
++ * open on that same document (its event manager shares the query), without
++ * asking the server. The screen's standings listener is open on
++ * standings/current, so that read would hand back the same stale snapshot.
++ * This query is a different one: the SDK opens a new watch target for it, and
++ * the server sends the document as it is now. That also updates the SDK's
++ * cache, so the open listener catches up as well.
++ *
++ * One document at most: the standings collection holds only `current`, and
++ * the query asks only for a final snapshot. The rule that lets the room's
++ * students read standings/current lets them run it (firestore.rules,
++ * `match /standings/{snapshotId}`, `allow read`; held by
++ * tests/rules/liveChallengeFinalStandingsReadRules.test.mjs). `firestore` is
++ * the app's database (src/firebase.js), a parameter so the rules test runs the
++ * same query. Null when there is no final snapshot.
++ */
++export const FINAL_STANDINGS_DOC_ID = 'current';
++
++export const finalStandingsQuery = (firestore, roomId) => query(
++  collection(firestore, 'liveChallengeRooms', String(roomId), 'standings'),
++  where('kind', '==', PROJECTION_KIND.FINAL),
++);
++
++export const readFinalStandingsFromServer = async (firestore, roomId) => {
++  if (!roomId) return null;
++  const result = await getDocsFromServer(finalStandingsQuery(firestore, roomId));
++  const current = result.docs.find((snapshot) => snapshot.id === FINAL_STANDINGS_DOC_ID);
++  const data = current ? current.data() : null;
++  return data?.kind === PROJECTION_KIND.FINAL ? data : null;
++};
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index e3043de..b525f9b 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -252,6 +252,12 @@ const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
+   const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
+   const ranks = new Map(result.standings.filter((row) => row.rank !== null).map((row) => [row.playerKey, row.rank]));
+   for (const view of finished.values()) assert.equal(view.standings.self?.rank, ranks.get(view.invite.playerKey), `${label}: ${view.studentId}'s final place is the match result's`);
++  // A normal finish needs no repair: the finishing commit writes the room's
++  // finished and its final standings together, so a screen that asked for them
++  // or read them from the server (challengeFinalRepair.js) missed a delivery,
++  // which this certification reports rather than lets the repair hide.
++  const repaired = [...finished.values()].filter((view) => view.stats?.finalRepair?.asked > 0 || view.stats?.finalRepair?.read > 0);
++  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+   const lineReport = await waitUntil(`${label}: the report`, async () => (await db.collection('liveChallengeReports').doc(roomId).get()).data()?.lineGraph || null, 15_000);
+   assert.equal(lineReport.players.length, entry.students.length, `${label}: the report has every student`);
+   assert.equal(lineReport.itemsCompleted, totals.completed, `${label}: the report's lines right are the receipts'`);
+diff --git a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+index 95f4cf9..4a97744 100644
+--- a/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
++++ b/tests/integration/liveChallengeLaunch/liveChallengeLaunchCertification.test.mjs
+@@ -68,6 +68,7 @@ const { createDeviceFarm } = await import('../support/deviceFarm.mjs');
+ const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
+ const { STANDINGS_MIN_PUBLISH_INTERVAL_MS, STANDINGS_TOP_ROWS } = await import(path.join(repo, 'functions/shared/liveChallengeStandingsProjection.mjs'));
+ const { classStandingsRows } = await import(path.join(repo, 'functions/shared/liveChallengePrivacy.mjs'));
++const { FINAL_READ_AFTER_MS, FINAL_REPAIR_ASK_MS } = await import(path.join(repo, 'src/platform/liveChallenge/challengeFinalRepair.js'));
+ const db = admin.firestore();
+ 
+ const SIZES = (process.env.LAUNCH_CERT_SIZES || '5,15,25,35,45,64').split(',').map(Number).filter((size) => size >= 5);
+@@ -127,6 +128,20 @@ const describeScreens = (views) => views.map((view) => [
+   ...(view.errors?.length ? [`errors: ${view.errors.join(' | ')}`] : []),
+ ].join(', ')).join('; ') || 'none';
+ 
++// A NORMAL FINISH NEEDS NO REPAIR. The finishing commit writes the room's
++// `finished` and its final standings together, so a screen that asked for
++// them (ensureLiveChallengeFinalStandings) or read them from the server (the
++// screen's repair, challengeFinalRepair.js) missed a delivery: a fault this
++// certification reports, not one the repair may hide. The scenario that keeps
++// a screen's final from it on purpose checks the repair itself.
++const repairOf = (view) => view.stats?.finalRepair || { asked: 0, read: 0, applied: 0, lostFinals: 0 };
++const assertNoFinalRepair = (views, label, { except = [] } = {}) => {
++  const repaired = [...views.values()]
++    .filter((view) => !except.includes(view.studentId) && (repairOf(view).asked > 0 || repairOf(view).read > 0))
++    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))}`);
++  assert.deepEqual(repaired, [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
++};
++
+ /* ------------------------- classes, roster, bank ------------------------- */
+ 
+ // The integration suites share one emulator and run in parallel; these rooms
+@@ -526,6 +541,7 @@ for (const size of SIZES) {
+       const gameMs = Date.now() - gameStartedAt;
+ 
+       assertEveryDevicePlayed(views, roomId, label);
++      assertNoFinalRepair(views, label);
+       const totals = await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
+       const standings = assertBoundedStandings(views, { label, gameMs, host, size });
+       // A constant listener set per screen — room, standings snapshot, own row,
+@@ -648,6 +664,7 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
+       return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
+     }, 30_000, 250);
+     assertEveryDevicePlayed(views, roomId, label);
++    assertNoFinalRepair(views, label);
+     await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
+     // The scenario did what it says: the console published in round 1 and
+     // asked for nothing once it went quiet; only the closes and the finish
+@@ -659,6 +676,51 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
+   }
+ });
+ 
++// THE SCREEN THAT NEVER HEARS THE FINAL. One device's profile keeps every
++// final standings snapshot from its screen, as the lost delivery in the Graph
++// the Line launch did (#867: the room's finished arrived, the final never
++// did, and the server held it). The screen's repair asks the server after
++// 2.5 s (it answers "already final" and writes nothing), then reads the final
++// from the server once, 5 s after that answer, on the device's own
++// connection, through the real rules. Every other screen does nothing at all.
++test('a screen that never hears the final standings shows them from one server read, 7.5 s after the finish; no other screen asks for anything', { timeout: 120_000 }, async () => {
++  const size = 5;
++  const entry = await seedClass(classFor('lostfinal', size));
++  const label = 'a lost final';
++  const roomId = await createGame(entry);
++  const farm = await createDeviceFarm({ workers: WORKERS });
++  const lost = entry.students[0];
++  let host = null;
++  try {
++    host = await openHost(entry, roomId);
++    await Promise.all(entry.students.map((studentId) => farm.add(studentId, {
++      deliveryJitterMs: 150, rttMs: Math.round(random() * 40), answerJitterMs: 1_200, loseFinalStandings: studentId === lost,
++    })));
++    await Promise.all(entry.students.map(async (studentId) => farm.device(studentId).open(await inviteOf(studentId))));
++    await waitUntil(`${label}: lobby`, async () => (await publicPlayers(roomId)).filter((row) => row.joined).length === size
++      && [...(await farm.views()).values()].every((view) => view.clockReady), 30_000, 250);
++    await teacherCall(entry, 'startLiveChallenge', { roomId });
++    await playRounds(entry, farm, roomId);
++    const privateAtLastClose = await privatePlayers(roomId);
++    const finishSentAt = Date.now();
++    await teacherCall(entry, 'finishLiveChallenge', { roomId });
++    const views = await waitUntil(`${label}: finished on every screen`, async () => {
++      const all = await farm.views();
++      return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
++    }, 30_000, 250);
++    const shownAfterMs = Date.now() - finishSentAt;
++    assertEveryDevicePlayed(views, roomId, label);
++    await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
++    const repair = repairOf(views.get(lost));
++    assert.ok(repair.lostFinals >= 1, `${label}: the profile kept the final from the screen (${JSON.stringify(repair)})`);
++    assert.deepEqual([repair.asked, repair.read, repair.applied], [1, 1, 1], `${label}: one call, one read, handed to the screen (${JSON.stringify(repair)})`);
++    assert.ok(shownAfterMs >= FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS, `${label}: the final reached the screen through the repair, ${shownAfterMs} ms after the finish`);
++    assertNoFinalRepair(views, label, { except: [lost] });
++  } finally {
++    await closeScenario({ host, farm, label });
++  }
++});
++
+ /* ========== A GRAPH-RICH LAUNCH: Graph Feature Rush, graphs per player ========== */
+ 
+ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own graphs at launch, offline-at-zero and late listener included`, { timeout: 120_000 }, async () => {
+@@ -706,6 +768,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
+       const all = await farm.views();
+       return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
+     }, 20_000);
++    assertNoFinalRepair(finished, 'rush');
+     assert.equal((await publicPlayers(roomId)).length, RUSH_CLASS, 'one player per student');
+     // The rush's final standings are its match result's, on every screen.
+     const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
+@@ -804,6 +867,7 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
+       await host.close();
+       host = null;
+       assertEveryDevicePlayed(views, roomId, label);
++      assertNoFinalRepair(views, label);
+       // eslint-disable-next-line no-await-in-loop
+       const totals = await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
+       answerMs.push(...totals.answerMs);
+diff --git a/tests/integration/support/liveChallengeSimStudent.mjs b/tests/integration/support/liveChallengeSimStudent.mjs
+index c9452b6..4abee14 100644
+--- a/tests/integration/support/liveChallengeSimStudent.mjs
++++ b/tests/integration/support/liveChallengeSimStudent.mjs
+@@ -15,7 +15,13 @@
+  *     "is this round's answer on the server?"), studentConnectionState (the
+  *     connection pill);
+  *   - every server call: the real callables, under this student's identity,
+- *     against the emulator (the caller supplies `call`).
++ *     against the emulator (the caller supplies `call`);
++ *   - a finished room whose screen has no final standings: the screen's own
++ *     repair (challengeFinalRepair.js: ensureLiveChallengeFinalStandings after
++ *     2.5 s, then one read of the final from the server 5 s after it answers,
++ *     challengeFinalStandingsRead.js) on this device's own connection, from
++ *     the screen's own condition (finished, both listeners heard since they
++ *     were attached, and no final).
+  *
+  * What is MIRRORED from LiveChallengeStudent.jsx, because a React component
+  * cannot run in node: when it joins, when it calibrates (five samples, then a
+@@ -45,8 +51,10 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
+ import { timestampToMillis } from '../../../functions/shared/liveChallengeTimer.mjs';
+ import { studentConnectionState } from '../../../src/platform/liveChallenge/challengePresenceModel.js';
+ import { projectionBoardRows, standingsRows, standingsWindow } from '../../../src/platform/liveChallenge/challengeStandingsModel.js';
+-import { standingsFromProjection } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
++import { PROJECTION_KIND, standingsFromProjection } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
+ import { summaryFinal } from '../../../functions/shared/liveChallengePlayerSummary.mjs';
++import { createFinalStandingsRepair } from '../../../src/platform/liveChallenge/challengeFinalRepair.js';
++import { readFinalStandingsFromServer } from '../../../src/platform/liveChallenge/challengeFinalStandingsRead.js';
+ import { documentWireBytes, SNAPSHOT_OVERHEAD_BYTES } from './firestoreWireBytes.mjs';
+ import { importClientService } from './registerClientFirebase.mjs';
+ import { createSimLineRound } from './liveChallengeSimLineRound.mjs';
+@@ -147,6 +155,10 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+   tally.standings ||= { callbacks: 0, docs: 0, bytes: 0, rankMs: 0, renderMs: 0, instrumentationMs: 0 };
+   // With `trace`: one entry per standings callback, per changed row, and per answer.
+   tally.trace ||= { callbacks: [], rows: [], answers: [], roomSnapshots: [], projections: [] };
++  // The final standings repair: how often it asked the server, read the final
++  // from the server and handed one to the screen, and how many final
++  // snapshots a `loseFinalStandings` profile kept from the screen.
++  tally.finalRepair ||= { asked: 0, read: 0, applied: 0, lostFinals: 0 };
+   const device = {
+     studentId,
+     profile,
+@@ -697,6 +709,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+ 
+   const render = () => {
+     if (device.closed || device.frozen || !device.room || device.room.roomId !== device.roomId) return;
++    syncFinalRepair();
+     const { room } = device;
+     maybeJoin();
+     const current = stage();
+@@ -728,14 +741,77 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     tickTimer = later(tick, profile.tickMs);
+   };
+ 
++  /* ------------------------ the final standings repair ------------------------ */
++
++  // Whether the standings and summary listeners have delivered since they were
++  // (re)attached: projectionFresh and summaryFresh in LiveChallengeStudent.jsx.
++  // A `loseFinalStandings` profile keeps every final standings snapshot from
++  // the screen, as a lost delivery would: the screen that heard the room
++  // finish and never heard its final (the Graph the Line launch, #867).
++  const listenerFresh = { standings: false, summary: false };
++  const withScreenListeners = (service) => ({
++    ...service,
++    watchLiveChallengeStandings: (roomId, onValue, onError) => {
++      listenerFresh.standings = false;
++      return service.watchLiveChallengeStandings(roomId, (snapshot) => {
++        if (profile.loseFinalStandings && snapshot?.kind === PROJECTION_KIND.FINAL) {
++          tally.finalRepair.lostFinals += 1;
++          return;
++        }
++        listenerFresh.standings = true;
++        onValue?.(snapshot);
++      }, onError);
++    },
++    watchLiveChallengePlayerSummary: (roomId, ownStudentId, onValue, onError) => {
++      listenerFresh.summary = false;
++      return service.watchLiveChallengePlayerSummary(roomId, ownStudentId, (summary) => {
++        listenerFresh.summary = true;
++        onValue?.(summary);
++      }, onError);
++    },
++  });
++  // One repair per page, as the screen makes one when it mounts; its timers
++  // are the page's (a refresh or close clears them, a frozen tab runs them
++  // when it wakes).
++  let finalRepair = null;
++  const startFinalRepair = () => {
++    finalRepair?.dispose();
++    finalRepair = createFinalStandingsRepair({
++      ensure: (payload) => {
++        tally.finalRepair.asked += 1;
++        return request('ensureLiveChallengeFinalStandings', payload);
++      },
++      readFinal: (forRoom) => {
++        tally.finalRepair.read += 1;
++        return readFinalStandingsFromServer(device.firebase.db, forRoom);
++      },
++      onFinal: (forRoom, snapshot) => {
++        if (device.closed || forRoom !== device.roomId) return;
++        tally.finalRepair.applied += 1;
++        device.projection = snapshot;
++        deriveStandings();
++        render();
++      },
++      setTimer: (callback, milliseconds) => later(callback, milliseconds),
++      clearTimer: (timer) => { clearTimeout(timer); device.timers.delete(timer); },
++    });
++  };
++  // The screen's condition, as finalMissing in LiveChallengeStudent.jsx.
++  const syncFinalRepair = () => {
++    const missing = device.room?.status === 'finished' && listenerFresh.standings && listenerFresh.summary
++      && (device.standingsView?.kind !== PROJECTION_KIND.FINAL || (device.selfRow?.joined === true && !device.ownFinal));
++    finalRepair?.update({ roomId: device.roomId, missing });
++  };
++
+   /* ----------------------------- the lifecycle ----------------------------- */
+ 
+   const loadDevice = async () => {
+     deviceSeq += 1;
+     device.deviceId = `${studentId}-${deviceSeq}`;
+     const client = await importClientService(device.deviceId, `simulated device ${device.deviceId}`);
+-    device.service = client.service;
++    device.service = withScreenListeners(client.service);
+     device.firebase = client.firebase;
++    startFinalRepair();
+     if (!storage.has('mm-live-challenge-session')) storage.set('mm-live-challenge-session', globalThis.crypto.randomUUID());
+     device.sessionId = storage.get('mm-live-challenge-session');
+   };
+@@ -896,6 +972,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     },
+     async shutdown() {
+       device.closed = true;
++      finalRepair?.dispose();
++      finalRepair = null;
+       // This page is gone: its Graph the Line round with it (its queue stays stored).
+       device.pageId += 1;
+       device.lineRound = null;
+diff --git a/tests/platform/liveChallengeFinalStandingsRepair.test.mjs b/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
+new file mode 100644
+index 0000000..ec2c3f2
+--- /dev/null
++++ b/tests/platform/liveChallengeFinalStandingsRepair.test.mjs
+@@ -0,0 +1,262 @@
++/*
++ * A FINISHED ROOM WHOSE SCREEN MISSED THE FINAL STANDINGS IS NOT LEFT LOADING.
++ *
++ * The commit that finishes a match writes the room's `finished` and the final
++ * standings snapshot together. A student's screen pauses its standings
++ * listener while a question-set round is open and opens it again when the
++ * round closes. In the Graph the Line launch certification one screen opened
++ * it at the last round's close, about 150 ms before the finish; its first
++ * snapshot was the round's close, and the finish's update never reached it,
++ * while the server held the final (docs/handoffs/lanes/line-graph-launch-timeout.md).
++ * The screen then said "Loading your final place…" over an empty board until a
++ * reload: its one repair, ensureLiveChallengeFinalStandings after 2.5 s, finds
++ * the server's final current and writes nothing, so nothing new arrives.
++ *
++ * The repair is now two steps (challengeFinalRepair.js): the same call, then,
++ * if the screen still waits 5 s after it answered, one read of the final
++ * snapshot from the server. A normal finish does neither. The steps are plain
++ * code and run here with the clock held; node cannot render the .jsx, so the
++ * screen's wiring is read, each assertion anchored to the line that does the
++ * work. tests/rules/liveChallengeFinalStandingsReadRules.test.mjs runs the
++ * read against the real rules.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { deleteApp, initializeApp } from 'firebase/app';
++import { collection, getFirestore, query, queryEqual, where } from 'firebase/firestore';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import {
++  FINAL_READ_AFTER_MS, FINAL_REPAIR_ASK_MS, createFinalStandingsRepair,
++} from '../../src/platform/liveChallenge/challengeFinalRepair.js';
++import { finalStandingsQuery } from '../../src/platform/liveChallenge/challengeFinalStandingsRead.js';
++import { PROJECTION_KIND, STANDINGS_PROJECTION_SCHEMA_VERSION, standingsFromProjection } from '../../functions/shared/liveChallengeStandingsProjection.mjs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const student = read('src/components/liveChallenge/LiveChallengeStudent.jsx');
++const repairEffects = executableSource(region(student, 'const finalRepairRef = useRef(null);', '\n\n', 'the final standings repair'));
++
++/* ------------------------------- a held clock ------------------------------ */
++
++const heldClock = () => {
++  let now = 0;
++  let nextId = 0;
++  const timers = new Map();
++  const settle = () => new Promise((resolve) => setImmediate(resolve));
++  return {
++    setTimer: (callback, milliseconds) => {
++      nextId += 1;
++      timers.set(nextId, { at: now + milliseconds, callback });
++      return nextId;
++    },
++    clearTimer: (id) => { timers.delete(id); },
++    pending: () => timers.size,
++    /** Move the clock on, running each timer that comes due and letting the promises it starts answer. */
++    async advance(milliseconds) {
++      const until = now + milliseconds;
++      for (;;) {
++        await settle();
++        const due = [...timers].filter(([, timer]) => timer.at <= until).sort((a, b) => a[1].at - b[1].at)[0];
++        if (!due) break;
++        timers.delete(due[0]);
++        now = due[1].at;
++        due[1].callback();
++      }
++      now = until;
++      await settle();
++    },
++  };
++};
++
++const ROOM = 'room-a';
++const FINAL = Object.freeze({ roomId: ROOM, kind: PROJECTION_KIND.FINAL, phase: 'final', roundVersion: 3, schemaVersion: STANDINGS_PROJECTION_SCHEMA_VERSION, count: 2, top: [] });
++
++/** The repair with recording collaborators: `ensure` answers as the server does when its final is current. */
++const recordedRepair = ({ ensureAnswer = () => Promise.resolve({ ensured: true, existing: true }), finalOnServer = FINAL } = {}) => {
++  const clock = heldClock();
++  const calls = { ensure: [], read: [], onFinal: [] };
++  const repair = createFinalStandingsRepair({
++    ensure: (payload) => { calls.ensure.push(payload); return ensureAnswer(payload); },
++    readFinal: (room) => { calls.read.push(room); return Promise.resolve(finalOnServer); },
++    onFinal: (room, snapshot) => { calls.onFinal.push([room, snapshot]); },
++    setTimer: clock.setTimer,
++    clearTimer: clock.clearTimer,
++  });
++  return { clock, calls, repair };
++};
++
++/* ------------------------------ the steps, run ------------------------------ */
++
++test('the waits are 2.5 s before asking the server and 5 s after it answers (literals)', () => {
++  assert.equal(FINAL_REPAIR_ASK_MS, 2_500);
++  assert.equal(FINAL_READ_AFTER_MS, 5_000);
++});
++
++test('a normal finish asks nothing and reads nothing: no timer is even started', async () => {
++  const { clock, calls, repair } = recordedRepair();
++  // The room's finished and its final snapshot from the same commit: never missing.
++  repair.update({ roomId: ROOM, missing: false });
++  assert.equal(clock.pending(), 0);
++  await clock.advance(60_000);
++  assert.deepEqual(calls, { ensure: [], read: [], onFinal: [] });
++});
++
++test('a finish heard a moment before its final snapshot (missing, then not, within 2.5 s) asks nothing and reads nothing', async () => {
++  const { clock, calls, repair } = recordedRepair();
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(300);
++  repair.update({ roomId: ROOM, missing: false });
++  assert.equal(clock.pending(), 0, 'the wait is stopped');
++  await clock.advance(60_000);
++  assert.deepEqual(calls, { ensure: [], read: [], onFinal: [] });
++});
++
++test('the stale-then-silent screen: the call answers "already final", and 5 s later one read hands the screen its final', async () => {
++  const { clock, calls, repair } = recordedRepair();
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(FINAL_REPAIR_ASK_MS - 1);
++  assert.deepEqual(calls.ensure, [], 'not before 2.5 s');
++  await clock.advance(1);
++  assert.deepEqual(calls.ensure, [{ roomId: ROOM }], 'the same call as before, once');
++  await clock.advance(FINAL_READ_AFTER_MS - 1);
++  assert.deepEqual(calls.read, [], 'not before 5 s after the answer');
++  await clock.advance(1);
++  assert.deepEqual(calls.read, [ROOM], 'one read');
++  assert.deepEqual(calls.onFinal, [[ROOM, FINAL]], 'handed to the screen');
++  assert.deepEqual(repair.stepsFor(ROOM), { asked: true, answered: true, read: true });
++});
++
++test('the read happens at most once per room, whatever the screen does after it', async () => {
++  // The server has no final to give (null): the screen keeps waiting, and the read is not repeated.
++  const { clock, calls, repair } = recordedRepair({ finalOnServer: null });
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  assert.equal(calls.read.length, 1);
++  assert.deepEqual(calls.onFinal, [], 'nothing to hand over');
++  for (let flip = 0; flip < 5; flip += 1) {
++    repair.update({ roomId: ROOM, missing: false });
++    repair.update({ roomId: ROOM, missing: true });
++    await clock.advance(60_000);
++  }
++  assert.equal(calls.ensure.length, 1, 'the server is asked once');
++  assert.equal(calls.read.length, 1, 'and read once');
++  assert.equal(clock.pending(), 0);
++});
++
++test('a final that arrives while the read waits stops it: no read', async () => {
++  const { clock, calls, repair } = recordedRepair();
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(FINAL_REPAIR_ASK_MS + 1_000);
++  repair.update({ roomId: ROOM, missing: false });
++  await clock.advance(60_000);
++  assert.equal(calls.ensure.length, 1);
++  assert.deepEqual(calls.read, []);
++});
++
++test('a call that fails still leads to the one read (the screen must not wait on it for ever)', async () => {
++  const { clock, calls, repair } = recordedRepair({ ensureAnswer: () => Promise.reject(Object.assign(new Error('internal'), { code: 'internal' })) });
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  assert.equal(calls.ensure.length, 1);
++  assert.deepEqual(calls.read, [ROOM]);
++  assert.deepEqual(calls.onFinal, [[ROOM, FINAL]]);
++});
++
++test('a screen that moves to another room drops the first room\'s answer and starts over for the new one', async () => {
++  let answer;
++  const { clock, calls, repair } = recordedRepair();
++  const slowRead = createFinalStandingsRepair({
++    ensure: () => Promise.resolve({ ensured: true, existing: true }),
++    readFinal: (room) => { calls.read.push(room); return new Promise((resolve) => { answer = resolve; }); },
++    onFinal: (room, snapshot) => { calls.onFinal.push([room, snapshot]); },
++    setTimer: clock.setTimer,
++    clearTimer: clock.clearTimer,
++  });
++  repair.dispose();
++  slowRead.update({ roomId: ROOM, missing: true });
++  await clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++  assert.deepEqual(calls.read, [ROOM]);
++  slowRead.update({ roomId: 'room-b', missing: true });
++  answer(FINAL);
++  await clock.advance(0);
++  assert.deepEqual(calls.onFinal, [], 'room-a\'s final is not shown in room-b');
++  assert.equal(slowRead.stepsFor('room-b').asked, false, 'room-b waits its own 2.5 s');
++});
++
++test('leaving the screen ends every wait, and an answer after it is dropped', async () => {
++  const { clock, calls, repair } = recordedRepair();
++  repair.update({ roomId: ROOM, missing: true });
++  await clock.advance(1_000);
++  repair.dispose();
++  assert.equal(clock.pending(), 0);
++  await clock.advance(60_000);
++  assert.deepEqual(calls, { ensure: [], read: [], onFinal: [] });
++});
++
++/* ---------------------- the shape, as the screen sees it ---------------------- */
++
++// The finished view (LiveChallengeStudent.jsx) shows final standings only
++// from a final snapshot; until then its card says "Loading your final place…".
++const finalShown = (screen) => screen.room.status === 'finished'
++  && standingsFromProjection(screen.projection, { roomId: ROOM })?.kind === PROJECTION_KIND.FINAL;
++
++test('the #867 shape: without the second step the screen loads for ever; with it, it shows the final 7.5 s after the finish', async () => {
++  const run = async ({ secondStep }) => {
++    const clock = heldClock();
++    const roundClosed = { ...FINAL, kind: PROJECTION_KIND.ROUND_CLOSED, phase: 'closed' };
++    // The listener's one delivery: the round's close, from just before the finish. Then silence.
++    const screen = { room: { status: 'finished' }, projection: roundClosed };
++    const missing = () => !finalShown(screen);
++    const repair = createFinalStandingsRepair({
++      ensure: () => Promise.resolve({ ensured: true, existing: true }),
++      readFinal: secondStep ? () => Promise.resolve(FINAL) : undefined,
++      onFinal: (_room, snapshot) => { screen.projection = snapshot; repair.update({ roomId: ROOM, missing: missing() }); },
++      setTimer: clock.setTimer,
++      clearTimer: clock.clearTimer,
++    });
++    repair.update({ roomId: ROOM, missing: missing() });
++    await clock.advance(FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS);
++    const at7500 = finalShown(screen);
++    await clock.advance(10 * 60_000);
++    return { at7500, after10Minutes: finalShown(screen) };
++  };
++  assert.deepEqual(await run({ secondStep: false }), { at7500: false, after10Minutes: false }, 'the shape itself: still loading');
++  assert.deepEqual(await run({ secondStep: true }), { at7500: true, after10Minutes: true });
++});
++
++/* ------------------------------- the read ------------------------------- */
++
++test('the read is a query on the room\'s standings for a final snapshot, not a read of the document the listener holds', async () => {
++  const app = initializeApp({ projectId: 'final-standings-repair-test' }, 'final-standings-repair-test');
++  try {
++    const db = getFirestore(app);
++    assert.ok(queryEqual(
++      finalStandingsQuery(db, ROOM),
++      query(collection(db, 'liveChallengeRooms', ROOM, 'standings'), where('kind', '==', 'final')),
++    ));
++  } finally {
++    await deleteApp(app);
++  }
++  // getDocFromServer(standings/current) would be answered from the open
++  // listener's own view (the SDK shares a query between its listeners), so it
++  // would hand back the same stale snapshot.
++  const readModule = executableSource(read('src/platform/liveChallenge/challengeFinalStandingsRead.js'));
++  assert.match(readModule, /await getDocsFromServer\(finalStandingsQuery\(firestore, roomId\)\)/);
++  assert.doesNotMatch(readModule, /getDocFromServer|getDoc\(/);
++  assert.match(readModule, /return data\?\.kind === PROJECTION_KIND\.FINAL \? data : null;/, 'only a final is handed over');
++});
++
++/* ------------------------------ the wiring ------------------------------ */
++
++test('the screen hands the repair its state on every change, and its answer becomes the standings', () => {
++  assert.match(repairEffects, /finalRepairRef\.current\?\.update\(\{ roomId, missing: finalMissing \}\);\n {2}\}, \[finalMissing, roomId\]\);/,
++    'every change of the room or of finalMissing reaches the repair');
++  assert.match(repairEffects, /ensure: \(payload\) => ensureLiveChallengeFinalStandings\(payload\),/);
++  assert.match(repairEffects, /readFinal: \(forRoom\) => readFinalStandingsFromServer\(db, forRoom\),/);
++  assert.match(repairEffects, /onFinal: \(_forRoom, snapshot\) => setProjection\(snapshot\),/);
++  assert.match(repairEffects, /return \(\) => \{\n {6}repair\.dispose\(\);/, 'leaving the screen ends the repair');
++  // finalMissing is the condition it always was: finished, both listeners heard, and no final.
++  assert.match(executableSource(student), /const finalMissing = room\?\.status === 'finished' && projectionFresh && summaryFresh\n {4}&& \(standings\?\.kind !== PROJECTION_KIND\.FINAL \|\| \(selfRow\?\.joined === true && !ownFinal\)\);/);
++  // The old one-step timer is gone, not running beside the repair.
++  assert.doesNotMatch(executableSource(student), /finalRepairAskedRef|ensureLiveChallengeFinalStandings\(\{ roomId \}\)/);
++});
+diff --git a/tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs b/tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs
+new file mode 100644
+index 0000000..5a8d2ca
+--- /dev/null
++++ b/tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs
+@@ -0,0 +1,144 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { readFile } from 'node:fs/promises';
++import { deleteApp, initializeApp, onLog } from 'firebase/app';
++import {
++  connectFirestoreEmulator, doc, getDocFromServer, getFirestore, onSnapshot, setDoc, setLogLevel,
++} from 'firebase/firestore';
++import { buildStandingsProjection, PROJECTION_KIND } from '../../functions/shared/liveChallengeStandingsProjection.mjs';
++import { readFinalStandingsFromServer } from '../../src/platform/liveChallenge/challengeFinalStandingsRead.js';
++
++// LIVE CHALLENGE: THE FINAL STANDINGS READ GOES TO THE SERVER EVEN WHILE THE
++// SCREEN'S OWN LISTENER ON standings/current IS OPEN (`npm run test:rules`).
++//
++// The trap this guards against: the Firestore SDK answers getDocFromServer of a
++// document by listening for it, and when a listener on that same document is
++// already open it hands back that listener's view without asking the server
++// (@firebase/firestore: readDocumentViaSnapshotListener -> eventManagerListen
++// reuses the open query's view). A screen whose listener sits on a stale
++// snapshot would read the same stale snapshot back. The screen's read
++// (challengeFinalStandingsRead.js) is a query on the standings collection, a
++// different query from the listener's, so it opens its own watch target and the
++// server answers it.
++//
++// The proof is the request count: every watch target the SDK opens is one
++// `addTarget` request on its Listen stream, logged at debug level. With the
++// listener open, the screen's read must send exactly one, for the standings
++// query (and return the final); getDocFromServer of standings/current, the
++// control, sends none, which shows the count sees a read that never reaches the
++// server. Real firestore.rules, a student of the room, the app's own read.
++//
++// Synthetic identities only. Own projectId and its own process (node --test),
++// so the debug logging seen here is this file's alone.
++
++const PROJECT = 'mathmaster-live-final-standings-round-trip';
++const TEACHER = 'fsr.teacher@example.org';
++const ROOM = 'fsr-room';
++const STANDINGS = `liveChallengeRooms/${ROOM}/standings/current`;
++
++let env;
++// The student's Firestore is opened here, from the same firebase/firestore the
++// screen's read imports (a rules-unit-testing context is another copy of the
++// SDK, whose log this file cannot see), signed in to the emulator with the same
++// claims a rules-unit-testing student context sends.
++const openStudent = () => {
++  const app = initializeApp({ projectId: PROJECT, apiKey: 'fake-api-key' }, 'fsr-student');
++  const db = getFirestore(app);
++  connectFirestoreEmulator(db, '127.0.0.1', 8181, { mockUserToken: { sub: 'uid-fsr1', role: 'student', studentId: 'FSR_S1' } });
++  return { db, close: () => deleteApp(app) };
++};
++
++const finalStandings = () => buildStandingsProjection({
++  roomId: ROOM,
++  kind: PROJECTION_KIND.FINAL,
++  status: 'finished',
++  roundIndex: 2,
++  roundVersion: 3,
++  ranked: [
++    { playerKey: 'fsr-pk-1', alias: 'Alias 1', rank: 1, tied: false, score: 900 },
++    { playerKey: 'fsr-pk-2', alias: 'Alias 2', rank: 2, tied: false, score: 400 },
++  ],
++});
++
++before(async () => {
++  env = await initializeTestEnvironment({
++    projectId: PROJECT,
++    firestore: {
++      rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'),
++      host: '127.0.0.1',
++      port: 8181,
++    },
++  });
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    await setDoc(doc(db, `liveChallengeRooms/${ROOM}`), { teacherEmail: TEACHER, status: 'finished', currentRound: 2 });
++    await setDoc(doc(db, STANDINGS), finalStandings());
++    await setDoc(doc(db, 'liveChallengeInvites/FSR_S1'), { roomId: ROOM, playerKey: 'fsr-pk-1' });
++  });
++});
++
++after(async () => { await env?.cleanup(); });
++
++// The Listen (watch) stream's requests, as the SDK logs them at debug level (through
++// firebase/app's log handler; the console stays quiet meanwhile).
++const watchRequests = () => {
++  const sent = [];
++  const saved = { debug: console.debug, log: console.log };
++  console.debug = () => {};
++  console.log = () => {};
++  onLog((entry) => {
++    const line = String(entry?.message ?? '');
++    if (/RPC 'Listen' stream \S+ sending/.test(line)) sent.push(line);
++  }, { level: 'debug' });
++  setLogLevel('debug');
++  return {
++    addTargets: () => sent.filter((line) => /addTarget/.test(line)),
++    stop: () => { setLogLevel('error'); onLog(null); console.debug = saved.debug; console.log = saved.log; },
++  };
++};
++
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 300); });
++
++test('with the listener on standings/current open, the screen\'s read makes its own server round trip (getDocFromServer, the control, makes none)', async () => {
++  const { db, close } = openStudent();
++  const requests = watchRequests();
++  let stopListening = () => {};
++  try {
++    let heard = null;
++    const firstSnapshot = new Promise((resolve, reject) => {
++      stopListening = onSnapshot(doc(db, STANDINGS), (snapshot) => {
++        if (!snapshot.metadata.fromCache && !heard) { heard = snapshot.data(); resolve(); }
++      }, reject);
++    });
++    await firstSnapshot;
++    assert.equal(heard?.kind, PROJECTION_KIND.FINAL, 'the listener is open and current');
++    await settle();
++    const listening = requests.addTargets().length;
++    assert.ok(listening >= 1, `the listener's own target was seen (${listening})`);
++
++    // The control: the same document, from the server, while its listener is open.
++    const control = await getDocFromServer(doc(db, STANDINGS));
++    assert.equal(control.data()?.kind, PROJECTION_KIND.FINAL);
++    await settle();
++    const afterControl = requests.addTargets().length;
++    assert.equal(afterControl - listening, 0, 'getDocFromServer was answered from the open listener: no request reached the server');
++
++    // The screen's read.
++    const final = await readFinalStandingsFromServer(db, ROOM);
++    await settle();
++    const sentForRead = requests.addTargets().slice(afterControl);
++    assert.equal(sentForRead.length, 1, `the screen's read sent one watch target of its own: ${sentForRead.map((line) => line.slice(0, 300)).join(' | ')}`);
++    assert.match(sentForRead[0], /structuredQuery/, 'a query target, not a document target');
++    assert.match(sentForRead[0], /collectionId: 'standings'/);
++    assert.match(sentForRead[0], /fieldPath: 'kind'[\s\S]*op: 'EQUAL'[\s\S]*stringValue: 'final'/);
++    assert.match(sentForRead[0], new RegExp(`documents/liveChallengeRooms/${ROOM}'`), 'on this room');
++    assert.equal(final?.kind, PROJECTION_KIND.FINAL, 'and the server answered it with the final standings');
++    assert.equal(final?.roomId, ROOM);
++  } finally {
++    stopListening();
++    requests.stop();
++    await close();
++  }
++});
+diff --git a/tests/rules/liveChallengeFinalStandingsReadRules.test.mjs b/tests/rules/liveChallengeFinalStandingsReadRules.test.mjs
+new file mode 100644
+index 0000000..f1f1477
+--- /dev/null
++++ b/tests/rules/liveChallengeFinalStandingsReadRules.test.mjs
+@@ -0,0 +1,111 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  assertFails, assertSucceeds, initializeTestEnvironment,
++} from '@firebase/rules-unit-testing';
++import { readFile } from 'node:fs/promises';
++import { doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
++import { buildStandingsProjection, PROJECTION_KIND } from '../../functions/shared/liveChallengeStandingsProjection.mjs';
++import { finalStandingsQuery, readFinalStandingsFromServer } from '../../src/platform/liveChallenge/challengeFinalStandingsRead.js';
++
++// LIVE CHALLENGE: THE FINAL STANDINGS READ A STUDENT'S SCREEN MAKES WHEN ITS
++// LISTENER MISSED THE FINAL (src/platform/liveChallenge/challengeFinalRepair.js,
++// step 2), through the real Security Rules in the Firestore emulator
++// (`npm run test:rules`).
++//
++// The read is a query on the room's standings collection for a final snapshot
++// (challengeFinalStandingsRead.js), not a read of standings/current, so the
++// rule it needs is `list`. The standings rule (firestore.rules,
++// `match /standings/{snapshotId}`) is `allow read` for exactly the room's
++// audience, which covers it; firestore.rules is not changed. Here, with the
++// app's own query and read function:
++//   1. a student invited to the room may run it, and gets the final snapshot;
++//   2. a student invited to another room, and a signed-out caller, may not;
++//   3. a student of the room may not run it for another room;
++//   4. the room's teacher may; another teacher may not;
++//   5. it is no wider than the document read the screen's listener makes
++//      (the same people may get standings/current).
++//
++// Synthetic identities only. Own projectId: node --test runs rules suites in
++// parallel against one emulator.
++
++const PROJECT = 'mathmaster-live-final-standings-read-rules';
++const TEACHER_A = 'fs.teacher.a@example.org';
++const TEACHER_B = 'fs.teacher.b@example.org';
++const ROOM = 'fs-room';
++const OTHER_ROOM = 'fs-room-other';
++
++let env;
++const teacherA = () => env.authenticatedContext('uid-fta', { role: 'teacher', email: TEACHER_A }).firestore();
++const teacherB = () => env.authenticatedContext('uid-ftb', { role: 'teacher', email: TEACHER_B }).firestore();
++const student = () => env.authenticatedContext('uid-fs1', { role: 'student', studentId: 'FS_S1' }).firestore();
++const outsider = () => env.authenticatedContext('uid-fso', { role: 'student', studentId: 'FS_OUTSIDER' }).firestore();
++const stranger = () => env.unauthenticatedContext().firestore();
++
++const finalFor = (roomId) => buildStandingsProjection({
++  roomId,
++  kind: PROJECTION_KIND.FINAL,
++  status: 'finished',
++  roundIndex: 2,
++  roundVersion: 3,
++  ranked: [
++    { playerKey: 'fs-pk-1', alias: 'Alias 1', rank: 1, tied: false, score: 900 },
++    { playerKey: 'fs-pk-2', alias: 'Alias 2', rank: 2, tied: false, score: 400 },
++  ],
++});
++
++before(async () => {
++  env = await initializeTestEnvironment({
++    projectId: PROJECT,
++    firestore: {
++      rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'),
++      host: '127.0.0.1',
++      port: 8181,
++    },
++  });
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    for (const roomId of [ROOM, OTHER_ROOM]) {
++      // eslint-disable-next-line no-await-in-loop
++      await setDoc(doc(db, `liveChallengeRooms/${roomId}`), { teacherEmail: TEACHER_A, status: 'finished', currentRound: 2 });
++      // eslint-disable-next-line no-await-in-loop
++      await setDoc(doc(db, `liveChallengeRooms/${roomId}/standings/current`), finalFor(roomId));
++    }
++    await setDoc(doc(db, 'liveChallengeInvites/FS_S1'), { roomId: ROOM, playerKey: 'fs-pk-1' });
++    await setDoc(doc(db, 'liveChallengeInvites/FS_OUTSIDER'), { roomId: 'fs-room-elsewhere', playerKey: 'fs-pk-out' });
++  });
++});
++
++after(async () => { await env?.cleanup(); });
++
++test('1. a student of the room runs the screen\'s read and gets the final snapshot', async () => {
++  const final = await assertSucceeds(readFinalStandingsFromServer(student(), ROOM));
++  assert.equal(final?.kind, PROJECTION_KIND.FINAL);
++  assert.equal(final?.roomId, ROOM);
++  const result = await assertSucceeds(getDocs(finalStandingsQuery(student(), ROOM)));
++  assert.deepEqual(result.docs.map((snapshot) => snapshot.id), ['current'], 'one document');
++});
++
++test('2. a student of another room, and a signed-out caller, may not run it', async () => {
++  await assertFails(readFinalStandingsFromServer(outsider(), ROOM));
++  await assertFails(readFinalStandingsFromServer(stranger(), ROOM));
++});
++
++test('3. a student of the room may not run it for another room', async () => {
++  await assertFails(readFinalStandingsFromServer(student(), OTHER_ROOM));
++});
++
++test('4. the room\'s teacher may run it; another teacher may not', async () => {
++  assert.equal((await assertSucceeds(readFinalStandingsFromServer(teacherA(), ROOM)))?.kind, PROJECTION_KIND.FINAL);
++  await assertFails(readFinalStandingsFromServer(teacherB(), ROOM));
++});
++
++test('5. the same people may get standings/current, which the screen\'s listener reads: the read is no wider', async () => {
++  await assertSucceeds(getDoc(doc(student(), `liveChallengeRooms/${ROOM}/standings/current`)));
++  await assertSucceeds(getDoc(doc(teacherA(), `liveChallengeRooms/${ROOM}/standings/current`)));
++  await assertFails(getDoc(doc(outsider(), `liveChallengeRooms/${ROOM}/standings/current`)));
++  await assertFails(getDoc(doc(student(), `liveChallengeRooms/${OTHER_ROOM}/standings/current`)));
++  await assertFails(getDoc(doc(teacherB(), `liveChallengeRooms/${ROOM}/standings/current`)));
++  await assertFails(getDoc(doc(stranger(), `liveChallengeRooms/${ROOM}/standings/current`)));
++});

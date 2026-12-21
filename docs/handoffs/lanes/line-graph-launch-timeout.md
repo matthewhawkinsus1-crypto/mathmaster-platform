@@ -518,6 +518,68 @@ One correction to the record: a diagnostics process of mine, left over from 17:4
 the main checkout at 21:19 and stopped. It used about 8.5 CPU-minutes in 3.5 h (about 4 % of one core), which
 is too little to change any count on this page, but it was there during the measurements.
 
+## The Final Standings guard (product slice; the lead's 21:24 brief and the B1 ruling of 21:27)
+
+`slice-patches/FINAL-STANDINGS-GUARD.patch`, on main `8edb985`:
+
+- sha256 `433e997c90ee89cd79069a7ce91e6722a2718552ae74aff2d5c75ebb535d5057`;
+- tree `e39d70b03ae6ac0a905a32e21acfc68bc5c18521` alone;
+- tree `f00eda01ff96eb03150b681185d38c1d9802175a` with both earlier patches, in either order;
+- 13 files, +972/−13.
+
+The record that goes with it is `docs/plans/switch-ledger/notes/final-standings-guard.md`, inside the patch.
+It has the fault, the fix, why the read is a query, what B1 still rides on, and B3 as a proposal.
+
+**What it does.**
+
+- Same condition as before (`finalMissing`): the existing 2.5 s `ensureLiveChallengeFinalStandings` call.
+- If the screen still waits 5 s after the call answers, one read of the final from the server, applied only if
+  it is final.
+- Each step at most once per room. Nothing at all in a normal finish.
+- **The read is B1, not `getDocFromServer`.** It is a `getDocsFromServer` query on the room's `standings`,
+  for standings only (students may not list summaries). It filters `kind == 'final'` rather than the ruling's
+  `documentId() == 'current'`, because `documentId` would change the 380 KB Firestore SDK chunk on every
+  first-load path (+3 bytes, a new hash). The `kind` form leaves that chunk byte for byte main's.
+
+**The lead's conditions.**
+
+1. **The read is a real round trip with the listener open.** This is held by
+   `tests/rules/liveChallengeFinalStandingsReadRoundTrip.test.mjs`, which counts the requests on the Listen
+   stream:
+   - the read sends one `addTarget` of its own, a `structuredQuery` on `standings` with `kind == 'final'`,
+     and returns the final;
+   - `getDocFromServer` of `standings/current`, the control, sends none;
+   - it goes red when the read is changed to `getDocFromServer`.
+2. **The hunt** (scratch only): sequential Graph the Line launch runs on the combined tree, with the
+   simulator running the screen's repair. A natural #867 shape would show as a screen with
+   `{"asked":1,"read":1,"applied":1,"lostFinals":0}` in the new "needed the final standings repair"
+   assertion. At the time of writing: 4 runs, all green, no repair needed.
+3. **B1 still rides the watch path;** only B3 avoids it. This is said in the record, with B3 sized there:
+   about 75 lines with tests, plus a functions deploy, with no rules change, no new callable and nothing on
+   the first load.
+
+**Gate on the slice.** Everything below was run on the slice, with no retries.
+
+- `npm run test:platform`: 21,965 of 21,969 pass, 3 skipped, and 1 failure that is not the slice.
+  - The failure is `testsAffected`, "over past pull requests …": `a real sample was checked (91)`.
+  - It fails the same way on unchanged `8edb985` here, because this clone is shallow.
+  - The 44 tests that reach the slice's files were run again after the last change: 643 of 643.
+- `npm run test:rules`: 420 of 420.
+- `npm run test:live-challenge-launch:emulator`: 11 of 11, including the new lost-final scenario.
+- `npm run test:line-graph-launch:emulator`: 4 of 4.
+- `npm run test:challenge-finish`: 665 of 665.
+- `npm run build`, `build:firebase`, and the first-load budget: within baseline.
+  - Raw first-load bytes are main's on all three paths.
+  - The Firestore SDK chunk is identical, hash included.
+- `npm run lint`: exit 0, nothing in the slice's files.
+- `ledger:switches`: every hunk box (d), none unexplained.
+- `switchLedger.test.mjs`: 14 of 14.
+- Browser journeys:
+  - `liveChallengeShellQa.mjs`: every scenario, no findings.
+  - `lineGraphGame.mjs`: no findings.
+  - A first shell QA run had a KaTeX font refused with 403 because node_modules was a symlink outside the
+    worktree. With a real node_modules copy, it is clean.
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
