@@ -582,3 +582,20 @@ Reproduced by me (scratch worktree of `origin/main` `e281c2f33`, SV-1a then this
 N1 (territory, for the integrator to see, not a defect). `.github/` and `scripts/lib/ciAreas.mjs` are integrator territory in the two-leads rules. The delivery says both were done with the lead's leave ("the lead's leave", "as the lead asked"); I cannot see that go-ahead myself, so the integrator should confirm they accept those two files when they open the pull request.
 
 N2 (not a defect). Not run by me: Playwright 1.55, which CI uses; I ran 1.63. The first GitHub run is the real test of the new step.
+
+---
+
+# Audit of SV-1b, the re-cut on main `f3156b0b3` (SV-1a merged as #861), head `cf8b29c9`
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| `slice-patches/SV-1b-on-f3156b0b3.patch` (sha256 `46a2c377...5ba2e35`) | `cf8b29c9` | **TAKE** | Nothing |
+
+Reproduced by me (scratch worktree of `origin/main` `f3156b0b3`, patch applied with `git am`, `npm ci` at the root and in `functions/`, deleted afterwards):
+- sha256 matches; the tree after `git am` is `1ee16d2160b445534bf901eb6ad90b4d8329dfa8`, as stated.
+- **The delta against the patch I passed last (`d537e49e...`, 33 files each, the same file names) is only the three ledger records.** Compared file by file: `StudentFrameChrome.js.json`, `studentFrameSlot.js.json` and `studentShellViews.jsx.json` under `docs/plans/switch-ledger/src/app/student/` differ in content; in the other two files that show as different (`what-changes-with-every-switch-off.md`, `studentFrameSlot.test.mjs`) the only differences are the `index` line and the `base-commit` line of the patch, not the text. No `src/`, `tests/`, `.github/` or `scripts/` line changed.
+- **Off build identical:** main `f3156b0b3` and main plus the patch, built with `VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, give `dist` folders with no difference under `diff -rq` (782 files).
+- **Ledger:** `npm run ledger:switches` exits 0: "Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone."
+- `switchLedger`, `newStudentViewFold`, `newStudentViewFrameStyles`, `studentFrameSlot`, `newStudentViewFrameRoutes` and `ciDriversInTheirArea`: 36 tests, 0 fail.
+
+Not repeated by me: the lane's `test:platform` (21,690 pass), lint, both builds, and the browser step on this base. My earlier audits of the 1b code, C1 and the CI step stand, since no line of them changed.
