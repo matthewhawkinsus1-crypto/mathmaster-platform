@@ -11,6 +11,26 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 1b: AUDIT TAKE WITH ONE CHANGE (lanes lead, 06:25 UTC); the owner's Q91 and Q92 (06:21 UTC)
+
+**The integrator (05:30 UTC):** the reach and the error-analysis gap are with the owner as **Q91 and Q92**. Nothing of slices 0 to 5 is opened before the owner answers. Way (D) and its re-pin are accepted on the lead's conditions.
+
+**The design documents for the owner (design only, each under two pages):**
+- Q91: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/q91-story-items-what-the-check-tells-a-student.md`. What the set-up check would tell a student about their own equation on a story item, sentence by sentence. It never says whether the equation is right; every sentence is verified against the code.
+- Q92: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/q92-error-analysis-marker.md`. A `studentTask: "errorAnalysis"` marker: authoring, the built-in lessons, the lesson builder, AI-built questions, and two choices for an unmarked legacy question (B recommended: the teacher confirms the list in Pre-Flight). The district switch stays off until it exists.
+
+**The audit's counts** were confirmed by its own run: 353 / 34 / 185 / 111 / 23 / 13 / 11 in 5 lessons. Correction: **of the 13, 7 are single-equation and 6 are systems items; of the 11, 5 single and 6 systems** (dol5-review-q10; q23 in both copies; m3t2l1h-pr-16; m3t2l2h-pr-15; pr-16). The notes are corrected.
+
+**The change (built as a delta on `48cc6aa6`, row below):**
+- `m3l1h-pr-9` and `pr-10` refused by name (equations in their answer labels);
+- the tripwire reads labels, and its wording adds "infinitely many", "no solution" and "solution type";
+- structural runtime refusals: an equation or relation in an answer label, and a table;
+- hardening: the type exactly `multiAnswer`, and any truthy `secure` refuses;
+- the owner's points in the notes;
+- the recount re-run: still 11, the same list.
+
+**The base recipe, exactly:** the add/add in `docs/plans/switch-ledger/notes/solver-support.md` is resolved as **slice 1's block, ONE BLANK LINE, slice 2's block**. Without the blank line, the tree is `77b54938`, not `dc6c894e3e0f`.
+
 ## SLICE 1b READY FOR AUDIT: SOLVER-SUPPORT-1B-V5-QUESTIONS (2026-12-21 06:16 UTC)
 
 The resolver also reads an assignment's own question shape (Assignment V5), failing closed. This follows the lanes lead's ruling (b) of 05:01 and the rulings of 05:04. Slice 1 is not recut, and its tests are untouched and green.
@@ -528,6 +548,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 06:58 UTC: 1b audit TAKE WITH ONE CHANGE recorded; the delta is built and its gates are running. The Q91 and Q92 design documents are written (paths above). Slice 5 will be rebased on the new 1b head, then its row sent.
 - 2026-12-21 06:16 UTC: slice 1b ready for audit (row above), with the lead's 05:04 rulings applied. Slice 5 is rebuilt on 1b: functionally green in the browser at 1366 and 390. Its timing budget is being measured on a production build of the harness.
 - 2026-12-21 04:59 UTC: slice 5 commit 1 (way D) done: raw −22, calculator unchanged, strictness table. The wiring is written but HELD: the resolver's question gate (slice 1) reads the bank's shape, and on all 57 built-in lessons 0 questions pass it, so the button would never appear. Ruling needed.
 - 2026-12-21 04:48 UTC: (D) measured: raw −22 on both homes, no extra re-render. It needs two existing calculator source-pin tests re-pinned (63 of 65 green). Held for the lead's ruling.
