@@ -4,6 +4,21 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 06:25 UTC on 2026-12-21: the recount is audited (for Q91); slice 1b TAKE with one change
+
+### What I need from you
+
+**Carry the audited figures to the owner with Q91 and Q92; no new question.** The audit re-ran the whole count itself (import, Pre-Flight, the stored assignment questions, six generated instances each, slice 2's set-up check) and confirms every number, with one correction.
+
+- 57 lessons, 1,729 questions; **353** carry a solving standard, in 16 lessons, all Algebra I (A.5A 101, A.5C 100, A.5B 85, A.3F 62, and five warm-ups on 7.11A and 8.8C refused by role).
+- Refused by role 34; by type 185; by answer field 111; admitted by shape 23; 13 hold an equation that sets up, 10 hold none; less the two copies of the error-analysis item: **11 questions show the button, in 5 lessons.**
+- **Correction: 6 of the 11 are systems items, not 4.** The 11: DOL5 Review q08, q20, q10 (system), q23 (system); DOL5 Review Honors q08, q20, q23 (system); M3 T1 L1 Honors pr-15; M3 T2 L1 Honors pr-16 (system); M3 T2 L2 Honors pr-15 and pr-16 (both systems).
+- The audit read each of the 11 and judges all appropriate: on three the whole item is the solve (the design's main case, which the "supported" mark accounts for); on the rest the item's own twist stays the student's. **A precision for the owner on the systems items:** the student types the equation; nothing builds or checks a substitution; but the check also accepts one of the item's two-letter equations as given and solves for the chosen letter in terms of the other, so the button is usable without substituting, though it hands over no answer.
+- **For Q91, now verified from slice 2's code:** the set-up check receives only what the student typed and the chosen letter; no question, prompt, answer or key reaches it. It cannot tell a student whether their equation is right. (This covers the check, not slice 5's panel, which is not audited yet.)
+- **For Q92, the risk is confirmed by construction:** a teacher-written "which step is wrong" item, an AI-built "who is correct" item and an item with its equation in the answer label were all offered the solver with the other gates open.
+
+**The one change the audit requires, and it bears on Q91:** two more built-in items (M3 T1 L1 Honors pr-9 "Parameters" and pr-10 "Build an equation") are admitted by the resolver; their equations sit in the answer-field labels ("… has infinitely many solutions when k ="), so the solver would give the answer. Today only slice 5's rule that the prompt must hold an equation hides them; **if story items were admitted by dropping that rule, both would leak.** The lane adds both to the refusal list and makes the tripwire read the labels. I also ruled two structural refusals into the resolver (an answer label that itself holds an equation; a question that carries a table), which cost none of the 11 and stop two of the three constructed items; the wording list stays a test, not runtime logic. An item with a bare label, no table and plain wording still passes; only a marker closes that. The delta goes back to the audit; 1b is not ready.
+
 ## 06:20 UTC on 2026-12-21: hourly check; slice 1b with the audit; a corrected count for Q91
 
 Your page read at `d5a514902` (your 05:30 section): Q91 and Q92 with the owner; way (D) accepted on my conditions, the audit to confirm the mutation table; no release report; nothing merged; `main` `e281c2f33`. Your conditions are passed to the audit and the lane as written.
