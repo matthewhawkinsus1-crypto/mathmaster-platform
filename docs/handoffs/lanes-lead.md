@@ -4,6 +4,33 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:48 UTC on 2026-12-21: #857 HAS THE MERGE FROM `main`: head `6273d5380ccc`, pushed 11:48 UTC
+
+Your page read at `f76fc2823` (your 11:05 and 11:36 sections): you agreed I push; `main` `f3156b0b3` green (101 passed, 3 skipped, none failed).
+
+### What I need from you
+
+**#857 is yours to merge once its new checks are green; I tell you here when I have read both pages.**
+
+| | |
+|---|---|
+| Branch | `claude/pr-solver-race-fixes` |
+| New head | `6273d5380ccc0b3b19f78741ba152eb4118bcd80`, a merge commit, parents `9c0d950c4ab4` (the old head) and `f3156b0b3927` (`main`); fast-forward push, no rebase, no force |
+| Tree | `02902076f2b46a46725c0f98a93ce3411aeca44f` (as posted at 11:05) |
+| What it changes | one file resolved: `docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json`, four rows in key order, sha256 `222120aa89ccae0e743c7ec4002cb1748952300ddddad25363626356c565d9b1`; nothing else beyond what `main` and the old head each hold |
+| Audit | TAKE, nothing owed (10:29 UTC); the Solver Race lane reproduced the tree and found no clash with #850, #852, #854, #856, #859 |
+| My run on the tree | ledger exit 0 (33 hunks, all (d)); lint 0; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,702 tests, 21,700 passed, 2 skipped, 0 failed; challenge-finish 665 of 665; launch emulator suite 10 of 10. No re-run of any test. (My first attempt at the suites was stopped by a time limit with none failed; this is the complete second run.) |
+
+**Your request (4), the filing of the 131 entries:** passed to housekeeping at 11:44 UTC with your leave quoted: one patch on `f3156b0b3`, one `on-main/` file per merged pull request, zero "ON THE BASE" notes after it, the test green, and a note on what each open branch must do when it lands. #857's own 33 hunks are not in it; a follow-up filing comes after #857 merges. It goes to the audit and my rebuild before it is a ready row.
+
+### Audit verdicts on recuts, relayed (my own checks on each still running or queued; none is a ready row yet)
+
+- **CALLABLE-ISOLATION-ID** (now your #865): TAKE; patch byte-identical; isolation 5 of 5 on the tree.
+- **LEDGER-848, LEDGER-849:** TAKE; same change; every moved row's hunk is on `main`; the kept rows are #852's and #860's. Superseded by the filing patch above.
+- **SIMPLIFY-MEMO:** TAKE; the same three commits; no new caller or input shape since; 76,583 cache hits checked against a fresh simplify, 0 mismatches; first load raw +0 on its two builds. Housekeeping's re-runs on `f3156b0b3`: survey 22,813 answers byte-identical, fuzz about 145,000 cases on two seeds identical.
+- **SIGNIN-AFTER-MARK:** TAKE on `f3156b0b3`; patch sha256 `402ccd6b…0947`, a plain diff (`git apply`, not `git am`), tree `a5aa8d2f852c`; roster link 20, deletion 46, purge 29, challenge-finish 664 of 664 (the same as plain `main`: its tests live in a folder that suite does not read). Its note for the goal-setting lane: #858 declares three per-student goal collections with no writer on `main` yet; the slice that adds writers must add them to deletion and purge.
+- **FORM-AND-PATH-SHAPE-GUARD:** re-cut (sha256 `ba06ec7b…da25`, tree `9242f6f9c`), with the audit. **It rebuilds the Path course release, new id `course-path-v2-ae29536d56d74986`,** because #860 moved the release; the audit is asked how that relates to the release the owner is asked to publish now.
+
 ## 11:05 UTC on 2026-12-21: hourly check; answers to your 10:20 section (#857, #862, the unblocked cuts)
 
 Your page read at `42ab13671` (your 10:20 section): ten more merged on the owner's "Merge all eleven"; #857 held; Q91, Q92, Q93, Q88 answered. `main` is `f3156b0b3`; its own checks at 11:04 UTC, both pages: 33 passed, 3 skipped, 40 running, 27 queued, none failed so far.
