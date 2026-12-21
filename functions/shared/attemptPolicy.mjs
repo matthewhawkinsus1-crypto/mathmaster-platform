@@ -1,4 +1,6 @@
 import { resolveStudentDolExtraAttempts } from './studentAssignmentOverrides.mjs';
+import { CALCULATOR_TECHNIQUES } from './learningDesignSwitches.mjs';
+import { keepTechniqueEvidence } from './calculatorTechniques/testTheAnswerChoices.mjs';
 
 export const MAX_ATTEMPTS_PER_QUESTION = 3;
 
@@ -339,7 +341,7 @@ export const normalizeQuestionRecord = (record) => {
     ? record.stepGrades.slice(-MAX_STORED_STEP_GRADES)
     : [];
 
-  return {
+  const normalized = {
     ...emptyQuestionRecord(),
     ...record,
     status,
@@ -395,6 +397,11 @@ export const normalizeQuestionRecord = (record) => {
         && !record.supportUsage?.feedbackAssisted,
     },
   };
+  // G9's evidence (calculatorTechniques/testTheAnswerChoices.mjs), kept beside
+  // calculatorUsed only while CALCULATOR_TECHNIQUES is on; off, the build drops
+  // this line and the field is dropped like any field not named above.
+  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) keepTechniqueEvidence(normalized.supportUsage, record.supportUsage);
+  return normalized;
 };
 
 export const getAttemptsRemaining = (
@@ -642,6 +649,8 @@ export const recordQuestionAttempt = ({
     } : current.supportUsage,
     lastAttemptAt: occurrenceIso,
   };
+  // G9's evidence, as in normalizeQuestionRecord: only while CALCULATOR_TECHNIQUES is on.
+  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && supportUsage) keepTechniqueEvidence(nextRecord.supportUsage, supportUsage);
 
   return {
     record: nextRecord,
