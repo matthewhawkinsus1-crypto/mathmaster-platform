@@ -267,3 +267,58 @@ test('with claimRequired on and requestDistrictFromAccount off, every PIN sign-i
     }
   }
 });
+
+// THE UNSTAMPED COUNTER NEVER TURNS INTO A DISTRICT REFUSAL (the integrator's condition on counting it
+// unstamped, 2026-12-20). Guesses are counted against an ID that is not on the roster, so with claimRequired
+// on their record carries no district. Then the student is added to the roster, in a class of this district,
+// and signs in: the first sign-in whose stamp is the district's meets a counter that has none. It is
+// answered, counted, locked out and let in exactly as with every switch off; the district's stamp goes onto
+// the counter at the next counted guess, and a sign-in that succeeds removes the counter.
+test('a student added to the roster after guesses were counted against their ID is never refused for the unstamped counter: answered as with every switch off', async () => {
+  const { seed, classCode } = await seedWithClassCode();
+  const wrongCode = classCode === 'QQQQQQ' ? 'WWWWWW' : 'QQQQQQ';
+  const counterAt = `authThrottle/student_${NOT_ON_ROSTER}`;
+  const said = (step) => (step.outcome.failed ? `${step.outcome.failed.code}: ${step.outcome.failed.message}` : 'signed in');
+  const attempt = (state, code) => stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: NOT_ON_ROSTER, classCode: code, passcode: PIN }, rawRequest: { headers: {} } }, state);
+  const story = (switches, guesses) => withSwitches(switches, async () => {
+    let state = seed;
+    for (let guess = 0; guess < guesses; guess += 1) state = (await attempt(state, wrongCode)).seed;
+    const counted = state[counterAt];
+    // Their teacher adds them to the roster, in the class.
+    state = { ...state, [`grades/${NOT_ON_ROSTER}`]: { classId: 'c1', classPeriod: '1', firstName: 'Grace', lastName: 'Hopper', assignedTeacherEmail: TEACHER, sisStudentId: NOT_ON_ROSTER, [DISTRICT_FIELD]: CURRENT } };
+    const wrong = await attempt(state, wrongCode);
+    const right = await attempt(state, classCode);
+    const wrongThenRight = await attempt(wrong.seed, classCode);
+    return {
+      counted,
+      answers: { 'a wrong class code': said(wrong), 'the class\'s code': said(right), 'a wrong code, then the class\'s': said(wrongThenRight) },
+      counterAfterWrong: wrong.seed[counterAt],
+      counterAfterRight: right.seed[counterAt] ?? null,
+      pinDistrict: right.seed[`${authLib.CREDENTIALS_COLLECTION}/${NOT_ON_ROSTER}`]?.[DISTRICT_FIELD] ?? null,
+    };
+  });
+  const refused = 'permission-denied: That class code is not valid. Ask your teacher for the current one.';
+  const locked = 'resource-exhausted: Too many incorrect PINs. Try again in 10 minutes, or ask your teacher to reset it.';
+  for (const [guesses, answers] of [
+    [3, { 'a wrong class code': refused, 'the class\'s code': 'signed in', 'a wrong code, then the class\'s': 'signed in' }],
+    // Locked out by the guesses: still locked out once on the roster, as today, and told so in today's words.
+    [authLib.MAX_FAILED_ATTEMPTS, { 'a wrong class code': locked, 'the class\'s code': locked, 'a wrong code, then the class\'s': locked }],
+  ]) {
+    const today = await story(ALL_OFF, guesses);
+    const required = await story({ ...EARLIER, claimRequired: true }, guesses);
+    assert.deepEqual(today.answers, answers, `${guesses} guesses, every switch off`);
+    assert.deepEqual(required.answers, answers, `${guesses} guesses, claimRequired on`);
+    assert.equal(required.counted[DISTRICT_FIELD], undefined, 'the guesses were counted in a record with no district');
+    assert.deepEqual(required.counted, today.counted, 'the counter holds what it holds today: the count, its window, the lockout and when it changed');
+    assert.deepEqual(Object.keys(required.counted).sort(), ['failures', 'lockedUntil', 'updatedAt', 'windowStart']);
+    const lockedOut = guesses === authLib.MAX_FAILED_ATTEMPTS;
+    // A guess that is counted after the student has a district is counted on the same record, now the district's.
+    assert.deepEqual(required.counterAfterWrong, lockedOut ? today.counterAfterWrong : { ...today.counterAfterWrong, [DISTRICT_FIELD]: CURRENT }, 'the counter after a wrong code');
+    assert.equal(required.counterAfterWrong.failures, lockedOut ? 0 : guesses + 1);
+    if (!lockedOut) {
+      assert.equal(required.counterAfterRight, null, 'a sign-in that succeeds removes the counter');
+      assert.equal(today.counterAfterRight, null);
+      assert.equal(required.pinDistrict, CURRENT, 'and the PIN is set in the district');
+    }
+  }
+});

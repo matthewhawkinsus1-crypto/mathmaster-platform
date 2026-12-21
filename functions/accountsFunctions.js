@@ -3891,6 +3891,8 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
   if (retireNow.exists && retireMergedInto === keepId) {
     const mergeId = String(retireNow.data()?.mergeId || "").trim() || null;
     if (dryRun || !mergeId) return { dryRun, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId };
+    // Before the merge is finished again: with claimRequired on, a caller with no district is refused here, not part-way.
+    await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
     const afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
     return { dryRun: false, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId, afterCommit };
   }
