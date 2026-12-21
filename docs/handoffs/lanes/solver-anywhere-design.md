@@ -7,6 +7,10 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 3b: AUDIT TAKE (lanes lead, 04:05 UTC). The lead's checks passed: suite 21,590 passed and 0 failed, rules 414, finish 670/670 (one re-run for the #853 interference). A ready row on the lead's board at `873bc1c94`; do not touch that patch. **Hold slice 5 until slice 4's verdict;** nothing merges until the release is reported.
+
+**The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
+
 ## SLICE 4 READY FOR AUDIT: SOLVER-SUPPORT-4-PREFLIGHT-SETTING (2026-12-21 04:03 UTC)
 
 The teacher's switch in Pre-Flight. Cut on `d708b75e` (main `e281c2f33` + GOALS-0 + slice 0), not on 3a/3b.
@@ -381,6 +385,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 04:10 UTC: 3b TAKE recorded; slice 5 held until slice 4's verdict. The third skip is named (above): a shallow-clone skip, not the slice.
 - 2026-12-21 04:03 UTC: slice 4 ready for audit (row above). Waiting: 3b's audit and slice 4's.
 - 2026-12-21 02:50 UTC: 3a TAKE recorded, with the flake's cause (#853). Slice 4 go recorded; building.
 - 2026-12-21 02:43 UTC: slice 3b ready for audit (row above), all gates green on the final head. Next: slice 4 (the Pre-Flight setting), after the audits of 3a and 3b.
