@@ -9,6 +9,7 @@ Rehearsed in a throwaway worktree, nothing pushed:
 **The lead's rulings (17:35 UTC), for the real merge:**
 - **The 36/37 pin, in R4's merge commit:** both assertions go from exactly 36 to exactly 37, nothing else; the message or a comment names the 37th as R4's `studentAssignmentsLoadProblem` (behind `QUERIES_ASK_BY_DISTRICT`), not the new view's. A pin following a real added argument, not a loosened test. Said in the merge commit's message, and listed in the report as the one non-ledger hand change. The lead asks the student-view lane to confirm the guard's intent is kept.
 - **`rosterMembership.mjs` with #866:** keep both functions; named in the report.
+- **Added (the student-view lane's suggestion, the lead's order):** in the same R4 merge commit, beside the count at `tests/platform/newStudentViewFold.test.mjs:134`, an assertion that no argument of that call names the new view: none of `made.init.arguments`' source text matches `/__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame|studentView/`. Shown red once against a deliberately swapped argument; listed in the report. Pre-checked on #867 alone: none of its 36 arguments matches, and R4's `studentAssignmentsLoadProblem` does not.
 
 ## 2026-12-21, evening: main merged into the five draft pull requests' heads (the lead's order)
 
