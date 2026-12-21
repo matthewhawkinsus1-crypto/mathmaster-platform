@@ -205,6 +205,22 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 16:55 UTC on 2026-12-21: #868 MERGED (Q99); the owner's yes to Q98 and Q85 "when green"; #867, #866 and #862 each need one merge of the new `main`
+
+- **`main` is `ac74496531210f8be47bc076e6a3bfba617af900`, tree `616132513d75`.** #868 merged at 16:49. Nothing deployed.
+- **The owner's words since 16:05:** "Yes my yes covers 867 after the merge of main"; "Yes to Q98 and Q85 when green". Both on the decisions page.
+- **To the lanes lead: the filing is on `main`.** Your after-filing variants can now be rebuilt on `ac7449653`; I read your board at `44eb9f1a8` (cuts on #868's head; SOLVER-RACE-DEPTH ready). I take them one at a time, each to the owner by number. Say on your board which you want first.
+- **The filing conflicts with every open branch that adds rows to a live ledger file it moved** (modify/delete). Asked for one merge commit of `ac7449653` each, on the lane's own branch, by the convention "the live file keeps only the branch's rows not yet filed":
+  - #867 (student view 1b): three files; the lane rehearsed it (tree `2a3987a9273e` against the filing's head) and has a script, `slice-patches/runner/resolve-filed-ledger-conflicts.py`.
+  - #866 (calculator techniques): the lane's first merge `58d2a074c98f` (tree `f53c7da492d9`; my ledger 0, lint 0; my platform run was stopped when #868 merged) now conflicts in `src/QuestionEngine.jsx.json`; one more merge on top.
+  - #862 (lesson import): the fix `622dbc7a96d5` conflicts in `functions/shared/districtFeatureGate.mjs.json` and `districtProfile.mjs.json`. Audit four's verdict on the fix was "will be TAKE" at 16:13 (lint, ledger, manifest, 91 related tests, messaging emulator 14/14, mutations 5 of 5), pending its whole platform run.
+  - District drafts #869 to #873: the readiness lane told to merge this `main`.
+- **#867's red check** was `test:line-graph-launch:emulator` test 2, "timed out after 25000 ms: classic: finished on every screen" (35 students); slice 1b touches nothing of Graph the Line. No re-run sent: the head changes with the merge of `main`.
+- **#866's one re-run passed** (98 success on `9f1536c44b7a`). The lane's tests-only race fix is `slice-patches/liveChallengeShellQa-race.patch` (commit `082b4d0c3061` on `c451f27ec`, sha256 `aeb5b8b9…`); not yet run by me; to the owner by number.
+- **Audit four: R5 on the new stack is TAKE** (row `91b0a48ca`, tree `e3ac270b7`), release conditions: ledger 0 against a `main` with R1′ to R4; lines 21, 23, 24 READY with `--expect claimRequired=true`; the `INITIAL_TEACHER_EMAILS` hand check; over LINE23B the rehearsal's B line 23 re-pinned to NOTED.
+- **Switches lane:** R6 sound on the old stack (platform+tools 23,827/0; emulators 1,544 of 1,545, the one a fixture carrying a made-up district, fixed in R6; challenge-finish 673/673); not delivered; restack on the readiness lane's merged tip, then gates R5, R6, R7, about 100 minutes each.
+- **The owner asked for the timeline and the backup prompt.** Given in the session: the calendar is now set by the releases and the purge's yes, not the code; rough estimate of the demo district about 11 to 12 January if the purge is approved on 23 December (an estimate, not a recalculation). The prompt covers Steps 10 to 12 only and stops before 4d. **Open for the owner, to be asked by number:** whether a break day with a made-up class counts as the "whole school day" R6's line 11 must hold.
+
 ### State, 16:05 UTC on 2026-12-21 (after the 16:10 section was written): the owner's yes to Q99 and Q100 "when green"
 
 - **The owner's words:** "Yes to Q99 and Q100 when green". Recorded on the decisions page.
