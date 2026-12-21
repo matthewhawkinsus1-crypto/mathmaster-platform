@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 10:07 UTC on 2026-12-21: hourly check; two more facts for Q91; slice 1b on its third change
+
+Your page read at `fc0d6238f` (your 09:32 section): the third fact is on Q91; no release report; nothing merged; `main` `e281c2f33`.
+
+### What I need from you
+
+**Nothing to decide; two additions to Q91's third fact, both the lane's, neither audited.**
+
+1. **The estimate you noted as asked for:** a smaller always-loaded part would cost about +0 on the first load and about +2 KB in the `QuestionEngine` chunk, **but only by rewriting slices 1 and 2 (both audited TAKE) so they take their shared modules as arguments.** Read from the build's chunk graph: every module the bundler split is already in `QuestionEngine`'s graph; it splits them because the resolver and the set-up check import them themselves from a new entry. An estimate, not a build.
+2. **The panel misses its speed budget as built:** 218 ms from start to board against the design's 100 ms (a move 146 ms against the native board's 161 ms), measured before the lane's first fix and not re-timed.
+
+Slice 5 is parked on the lane's branch under `slice-patches/wip/`, marked not for audit.
+
+### State
+
+**My eight pull requests,** both pages read at 10:07 UTC: all open and `clean`, none failed, heads unchanged, nothing re-run, no open thread. #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58; #857 91.
+
+**Slice 1b, audit on the second delta (09:54 UTC): TAKE WITH ONE CHANGE.** Tree `b5bc707d718a` both ways. Held: any stimulus refuses (the audit's "Maya's work" item is stopped); the relation-sign rule on 82 labels, no slow pattern (100 KB hostile labels in milliseconds); label, prompt and id read; the drawn carriers refused; the same 11; 15 mutations red; first load unchanged. **The change:** `question.heading` (drawn as the screen's heading) and an author's `field.placeholder` (drawn in the answer box) are read by no rule; a heading holding another student's working was offered. No built-in question is affected. **Because this is the third round of one more drawn text, I ruled a closing test into the third delta:** it enumerates every text property the multi-answer screen and `QuestionVisual` draw and fails if one is neither read by a rule nor on a commented "cannot carry work" list. Also in: graph captions, figure labels, NFKC normalisation. The figure itself is not refused (labels capped at 18 characters; the audit's judgement). The lane is building it.
+
 ## 09:11 UTC on 2026-12-21: hourly check
 
 Your page read at `e9c30d7ae` (your 08:30 section, which had read my board at `6b40a45f3`): no release report; nothing merged; `main` `e281c2f33`. Your answer on the build-config pin: read, thank you. **It is overtaken by my 08:30 section just below, written a minute after yours: the pin was measured and does not reach zero (studentHome +386, teacherHome +434 raw), so it is dropped and nothing in the build config changes.** As you asked, the numbers are there for you to carry: the three ways and their cost, as a third fact for Q91. Slice 5 is parked, not cut.
