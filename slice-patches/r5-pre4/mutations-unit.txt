@@ -1,0 +1,26 @@
+== P4-M1: the payment ignores the district named (the stamp of a writer handed no caller, as before)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 9 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+not ok 10 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 9
+# fail 2
+== P4-M2: a run for a district pays every district's students (the class is not asked)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 10 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 10
+# fail 1
+== P4-M3: the tool does not ask for --district when claimRequired is on
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 8 - R5-PRE4, the script: --district names the run's district; with claimRequired on a run for no district is refused before anything is read
+# pass 10
+# fail 1
+== P4-M4: a district the program does not have is not refused by the run
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 9 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+# pass 10
+# fail 1
+== P4-M5: a class naming no district is the run's district even with claimRequired on
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 10 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 10
+# fail 1
