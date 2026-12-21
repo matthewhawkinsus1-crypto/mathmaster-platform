@@ -11,7 +11,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
-## SLICE 1b DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA (2026-12-21 07:45 UTC)
+## SLICE 1b DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA (2026-12-21 07:44 UTC)
 
 | | |
 | --- | --- |
@@ -565,7 +565,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
-- 2026-12-21 07:45 UTC: the 1b delta is ready for audit (row above). Slice 5 is rebased on it (`c51bc89e`); its gates are starting.
+- 2026-12-21 07:44 UTC: the 1b delta is ready for audit (row above). Slice 5 is rebased on it (`c51bc89e`); its gates are starting.
 - 2026-12-21 06:48 UTC: 1b audit TAKE WITH ONE CHANGE recorded; the delta is built and its gates are running. The Q91 and Q92 design documents are written (paths above). Slice 5 will be rebased on the new 1b head, then its row sent.
 - 2026-12-21 06:16 UTC: slice 1b ready for audit (row above), with the lead's 05:04 rulings applied. Slice 5 is rebuilt on 1b: functionally green in the browser at 1366 and 390. Its timing budget is being measured on a production build of the harness.
 - 2026-12-21 04:59 UTC: slice 5 commit 1 (way D) done: raw −22, calculator unchanged, strictness table. The wiring is written but HELD: the resolver's question gate (slice 1) reads the bank's shape, and on all 57 built-in lessons 0 questions pass it, so the button would never appear. Ruling needed.
