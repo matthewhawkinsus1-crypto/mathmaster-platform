@@ -1,4 +1,4 @@
-STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3), gated: everything green but one test:challenge-finish test, a main test that #853 fixes; #853 needs a stamping-off stand-in under R1 (checked: 672/672), and where it lands is the lead's call; with audit four
+STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). With audit four (item 2 hardest). Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
 
 ## 2026-12-21, later: the lead's five items in one delta, re-gated
 
@@ -37,7 +37,7 @@ R2 gains five commits. R3 and R4 are the same commits, cherry-picked onto it wit
 - **One full gate on R4 `f8b8be16b3`:** platform and tools 23,671 tests, 23,669 pass, 0 fail, 2 skipped. Rules 413/0. Lint, both builds and the ledger pass. The 21 CI tools steps all exit 0. First load: student 691.4 KB, teacher 802.5 KB (gzip), within the baseline. Manifest: 272 functions at `e281c2f33` and here, every definition identical. 38 emulator suites, 1,215 tests, 1,214 pass, 1 fail:
   - **The failure is the stack's, through a test on main that #853 fixes, and #853 needs one more change under R1.** `test:challenge-finish` test 504 ("with a clock: nothing before the year has ended…", `studentAnswerHistoryReduction.test.mjs:54`) gave expected 1, actual 6. It failed in the gate and again on the one re-run. On main `e281c2f33` the same suite passed, 664 of 664, at the same time. It is not the chance failure it was taken for. The reduction counts every 2026-27 answer-history record in the shared emulator. On main, stamping is off, so `studentAnswerHistoryCapture.test.mjs` captures nothing. Under R1, stamping is on, and that file really writes this school year's records, which the reduction then counts (and cuts). That makes the failure likely on most runs (the gate on `82d074fd68` passed it in two of three). No product file is involved, and the stack doesn't touch this test file.
   - #853 (open, head `9cdef842ea`) gives this file's records a district of their own and scopes each reduction to it. That is the right fix, but on the stack it fails 4 tests: under R1, `stampDistrict` refuses to write over a record stamped with another district ("That record belongs to another district."). With #853's file plus stamping named off for the whole file (one `standInDistrictTenancyForTest({ stampNewWrites: false })` in `before`, restored in `after`, as R1′'s `f115b3add8` does for the capture test), `test:challenge-finish` on R4 gives 672 of 672. That was checked here and not committed; the diff is below.
-  - Where it lands is the lead's call. Either #853 carries the stand-in (on main, stamping is off, so it changes nothing there), or R1′ gains it as a new commit once #853 is on main.
+  - **The lead's ruling (2026-12-21):** #853 is not changed. It is first in the owner's merge order, and a new head would restart its checks. R1′ gains the stand-in as a new test-only commit at the next re-cut, on the main that has #853 and the other queued merges. Until then this stack is gated, with one known test failure whose fix is written and waits for #853 on main. Nothing from this stack goes to the owner before the re-cut on the new main is gated with `test:challenge-finish` green.
 
 ```diff
 --- a/tests/integration/studentAnswerHistoryReduction.test.mjs (#853 head 9cdef842ea)
@@ -68,7 +68,7 @@ R2 gains five commits. R3 and R4 are the same commits, cherry-picked onto it wit
  });
  
 ```
-- **Owed:** the lead's ruling on where the stand-in for #853 lands (above), and the owner's ruling on rows with no classId.
+- **Owed:** audit four's verdict on this delta. Then the re-cut on the new main (with #853), with R1′'s stand-in commit, and a gate with `test:challenge-finish` green. Also the owner's ruling on rows with no classId.
 
 ## 2026-12-21: the re-cut on main e281c2f33, re-gated after F1 and the integration fixtures (superseded by the section above)
 
