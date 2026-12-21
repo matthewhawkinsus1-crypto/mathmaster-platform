@@ -65,3 +65,26 @@ changed, and why "off" still changes nothing: the callables' gates only grew
 equal to whether merges and resets handle the goal collections); the store
 now stamps with the caller's own sign-in, reads running goals by status and
 past goals by the new index, and reads only what a call needs.
+
+### S1b (merges and resets handle goal records; the integrator's rulings Q1 and Q2)
+
+- **`resetPreproductionTestData`** (a, Q75 on the questions page; not yet answered): the three goal
+  collections join `PREPRODUCTION_RESET_COLLECTIONS` unconditionally (ruling
+  Q1 (a): a root-only pre-production tool, with no district to key a condition
+  on). This is an existing function whose answer changes with the switch off:
+  the root-only reset preview shows three more lines, each at zero. The
+  integrator names it to the owner with the pull request.
+- **`combineStudentAccounts`, the dry run** (b): its list of what stays names
+  the goal collections only when `studentGoals` is on for the caller's
+  district (ruling Q1 (b)). Off, it returns `COLLECTIONS_THAT_STAY` itself, so
+  the answer is byte for byte today's.
+- **`combineStudentAccounts`, the merge** (c): in its own transaction, before
+  its first write, it reads the retired account's running goals and goal words
+  (`goalsAtMerge`). It ends those goals as switched and deletes those words
+  (ruling Q2: the goals stay with the retired account and are never re-keyed).
+  With no goal records, as today, this is two empty queries and no write. The
+  merge's record and answer gain `goalsAtMerge` only when it did something.
+  The snapshot does not hold goals or words, so undoing a merge (`UNDO_STEPS`)
+  leaves the words deleted and the goals ended.
+- **`GOAL_WRITES_UNLOCKED`** (b): on. Every goal function stays behind
+  `studentGoals`, which is off for every district.

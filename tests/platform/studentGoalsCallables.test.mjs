@@ -185,9 +185,14 @@ test('a deactivated student is refused by every goal callable, with nothing writ
   }
 });
 
-test('setMyGoal is refused while merges and resets do not handle goal records (GOAL_WRITES_UNLOCKED), switch on and district known, with nothing written', async () => {
+test('setMyGoal goes past the write lock now that merges and resets handle goal records (GOAL_WRITES_UNLOCKED, S1b): switch on and district known, it reaches its one transaction', async () => {
   const { GOAL_WRITES_UNLOCKED } = await import('../../functions/shared/studentGoals.mjs');
-  assert.equal(GOAL_WRITES_UNLOCKED, false, 'locked until slice S1b');
-  const refused = await call('setMyGoal', student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
-  assert.deepEqual([refused.error?.code, refused.error?.message, refused.writes], ['failed-precondition', 'Goals are not available for your class yet.', 0]);
+  assert.equal(GOAL_WRITES_UNLOCKED, true, 'unlocked by slice S1b');
+  // This fake refuses every write, the transaction included: reaching it (one write attempted) is going past the lock.
+  const reached = await call('setMyGoal', student(), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
+  assert.notEqual(reached.error?.message, 'Goals are not available for your class yet.');
+  assert.equal(reached.writes, 1, 'the transaction was reached');
+  // Off, it is still refused before anything is read (the switch guards it, whatever the lock).
+  const off = await call('setMyGoal', student(), GOAL, { tenancy: KNOWN });
+  assert.deepEqual([off.error?.code, off.reads.length, off.writes], ['failed-precondition', 0, 0]);
 });

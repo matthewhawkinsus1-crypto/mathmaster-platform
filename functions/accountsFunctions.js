@@ -52,6 +52,7 @@ const {
   callerEmail,
   classModel,
   classPoints,
+  districtFeatureEnabled,
   joinCodeMatchesRoster,
   liveChallengeClassPoints,
   liveChallengeEngine,
@@ -3923,7 +3924,8 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
         stays: await retiredAccountFacts(db, retireId),
       },
       subcollectionsThatStay: merge.ACCOUNT_SUBCOLLECTIONS_THAT_STAY,
-      collectionsThatStay: merge.COLLECTIONS_THAT_STAY,
+      // Goals (S1b): their entry is shown only when goals are on for the caller's district; off, today's list.
+      collectionsThatStay: merge.collectionsThatStayFor({ goalsOn: await districtFeatureEnabled("studentGoals", request.auth) }),
     };
   }
 
@@ -3943,6 +3945,10 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
         );
       }
 
+      // The retired account's goals (S1b): read now, before the first write; written below, in this transaction.
+      const goalsAtMerge = await require("./lib/studentGoalStore").goalsAtMerge(db, transaction, { retireId, now: Date.now() })
+        .catch((error) => { throw error?.code === "failed-precondition" ? new HttpsError("failed-precondition", `${error.message} Nothing was changed.`) : error; });
+
       const keepBefore = merge.fieldsBefore(keepData, merge.keepFieldsChanged(plan));
       const nameCarried = nameCarriedSummary(plan);
       const retireBefore = merge.fieldsBefore(retireData, merge.RETIRE_FIELDS_CHANGED);
@@ -3951,7 +3957,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
 
       // One commit: refused, not split, when Firestore could not take it.
       const docSets = plan.writes.keepDocs.filter((write) => !write.delete);
-      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 3;
+      const writeCount = 1 + parts.length + plan.writes.keepDocs.length + 3 + goalsAtMerge.writeCount;
       const writeBytes = firestoreDocumentBytes(keepRef.path, plan.keepAfter)
         + parts.reduce((total, part) => total + Buffer.byteLength(part, "utf8") + 200, 0)
         + docSets.reduce((total, write) => total + firestoreDocumentBytes(`${keepRef.path}/${write.collection}/${write.id}`, write.data), 0);
@@ -3992,7 +3998,10 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
         createdBy: actor.email,
         createdByUid: actor.uid,
         afterCommit: null,
+        // Only when the retired account had goals, so a merge without any records what it did before.
+        ...(goalsAtMerge.writeCount ? { goalsAtMerge: { goalsSwitched: goalsAtMerge.goalsSwitched, goalWordsDeleted: goalsAtMerge.goalWordsDeleted } } : {}),
       }));
+      goalsAtMerge.apply();
       parts.forEach((text, index) => {
         transaction.set(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), stamp(mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index)), { index, text }));
       });
