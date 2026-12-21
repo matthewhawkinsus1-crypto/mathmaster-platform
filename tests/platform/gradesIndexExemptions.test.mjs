@@ -87,11 +87,10 @@ const FILES = [
 // The text of each query started on the grades collection itself: from the
 // collection reference to the end of the statement, stopping at .doc( (a
 // document or a subcollection under it is not a query on grades).
-const gradeQueries = () => {
+const gradeQueriesIn = (entries) => {
   const found = [];
   const start = /collection\(\s*(?:db\s*,\s*)?["']grades["']\s*\)/g;
-  for (const file of FILES) {
-    const source = read(file);
+  for (const { file, source } of entries) {
     for (const match of source.matchAll(start)) {
       const rest = source.slice(match.index + match[0].length, match.index + match[0].length + 600);
       if (/^\s*\.doc\(/.test(rest)) continue;
@@ -101,17 +100,48 @@ const gradeQueries = () => {
   }
   return found;
 };
+const gradeQueries = () => gradeQueriesIn(FILES.map((file) => ({ file, source: read(file) })));
 
-test('every query on grades filters and orders only by fields that stay indexed', () => {
-  const queries = gradeQueries();
-  assert.ok(queries.length >= 15, `the scan finds the grades queries (found ${queries.length})`);
-  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+// A clause's whole text, from `where(` or `orderBy(` to its own closing bracket.
+const clauseText = (text, index) => {
+  let depth = 0;
+  for (let at = text.indexOf('(', index); at < text.length; at += 1) {
+    if (text[at] === '(') depth += 1;
+    else if (text[at] === ')' && (depth -= 1) === 0) return text.slice(index, at + 1);
+  }
+  return text.slice(index);
+};
+
+// Every query on grades must name its field. There is one exception, and it is
+// an exact list, not a rule: the call sites below may spread rosterMembership.mjs's
+// studentsOfClassFilter(classId) instead, because that filter answers the
+// field for a class's students and its callers must not change when the
+// memberships design changes that field. Each entry is a file and the exact
+// text of its clause, and each must be found exactly once. The test does not
+// trust the filter either: it calls the real function and checks the field it
+// answers as it checks a literal. Nothing else is followed: any other spread,
+// computed field or helper, or this same clause anywhere not listed, fails
+// "must name its field". A new call site is a reviewed edit to this list.
+const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/rosterMembership.mjs' };
+const SHARED_FILTER_CALL_SITES = [
+  { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+];
+
+const checkGradeQueries = (queries, sharedFilter, exempted) => {
+  const sitesFound = new Map(SHARED_FILTER_CALL_SITES.map((site) => [`${site.file}\n${site.clause}`, 0]));
   let constrained = 0;
   for (const { file, text } of queries) {
     for (const clause of text.matchAll(/\b(where|orderBy)\(\s*([^,)]+)/g)) {
       constrained += 1;
       const argument = clause[2].trim();
-      const literal = argument.match(/^["']([^"']+)["']$/);
+      let literal = argument.match(/^["']([^"']+)["']$/);
+      const site = `${file}\n${clauseText(text, clause.index)}`;
+      if (!literal && sitesFound.has(site)) {
+        sitesFound.set(site, sitesFound.get(site) + 1);
+        const answered = sharedFilter('class-probe');
+        assert.ok(Array.isArray(answered) && answered.length === 3 && typeof answered[0] === 'string', `${SHARED_FILTER.name} answers [field, op, value] (answered ${JSON.stringify(answered)})`);
+        literal = [null, answered[0]];
+      }
       if (!literal) {
         // A non-literal is allowed only for the document id.
         assert.match(argument, /documentId/i, `${file}: grades ${clause[1]}(${argument}) must name its field`);
@@ -122,7 +152,75 @@ test('every query on grades filters and orders only by fields that stay indexed'
       assert.ok(![...exempted].some((map) => field === map || field.startsWith(`${map}.`)), `${file}: grades ${clause[1]}("${field}") reads an exempted map`);
     }
   }
+  for (const [site, count] of sitesFound) {
+    assert.equal(count, 1, `the listed call site ${site.replace('\n', ' ')} is found exactly once (found ${count})`);
+  }
+  return constrained;
+};
+
+const loadSharedFilter = async () => {
+  const { [SHARED_FILTER.name]: sharedFilter } = await import(path.join(root, SHARED_FILTER.file));
+  assert.equal(typeof sharedFilter, 'function', `${SHARED_FILTER.file} exports ${SHARED_FILTER.name}`);
+  return sharedFilter;
+};
+
+test('every query on grades filters and orders only by fields that stay indexed', async () => {
+  const sharedFilter = await loadSharedFilter();
+  const queries = gradeQueries();
+  assert.ok(queries.length >= 15, `the scan finds the grades queries (found ${queries.length})`);
+  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+  const constrained = checkGradeQueries(queries, sharedFilter, exempted);
   assert.ok(constrained >= 15, `the scan reads the where/orderBy clauses (read ${constrained})`);
+});
+
+// Queries that must fail, kept as tests so that the exception above can never
+// widen unseen. P1 to P3 are the third audit's probes (audit four, 2026-12-20):
+// each passed an earlier version of this test that looked for an import line
+// in the text. The control is the listed clause, word for word, in a file the
+// list does not name.
+const PROBE_FILE = 'functions/lib/gradesQueryProbe.js';
+const MUST_FAIL = {
+  'P1: a commented-out import and a parameter of that name': `// import { studentsOfClassFilter } from "../shared/rosterMembership.mjs";
+export const probe = (db, studentsOfClassFilter, classId) => db.collection("grades").where(...studentsOfClassFilter(classId)).get();`,
+  'P2: a real import, shadowed by an inner parameter': `import { studentsOfClassFilter } from "../shared/rosterMembership.mjs";
+export const probe = (db, classId) => ((studentsOfClassFilter) => db.collection("grades").where(...studentsOfClassFilter(classId)).get())(() => ["gradesByAssignment", "==", 1]);`,
+  'P3: a commented-out import and a destructure from another object': `// import { studentsOfClassFilter } from "../shared/rosterMembership.mjs";
+const { studentsOfClassFilter } = globalThis.helpers;
+export const probe = (db, classId) => db.collection("grades").where(...studentsOfClassFilter(classId)).get();`,
+  'control: the listed clause, with a real import, in a file not listed': `import { studentsOfClassFilter } from "../shared/rosterMembership.mjs";
+export const probe = (db, classId) => db.collection("grades").where(...studentsOfClassFilter(classId)).get();`,
+  'a second, differently named helper': `import { studentsOfSectionFilter } from "../shared/rosterMembership.mjs";
+export const probe = (db, classId) => db.collection("grades").where(...studentsOfSectionFilter(classId)).get();`,
+  'the shared filter spread into orderBy': `import { studentsOfClassFilter } from "../shared/rosterMembership.mjs";
+export const probe = (db, classId) => db.collection("grades").orderBy(...studentsOfClassFilter(classId)).get();`,
+};
+
+for (const [name, source] of Object.entries(MUST_FAIL)) {
+  test(`a grades query that must fail: ${name}`, async () => {
+    const sharedFilter = await loadSharedFilter();
+    const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+    const probe = gradeQueriesIn([{ file: PROBE_FILE, source }]);
+    assert.equal(probe.length, 1, 'the scan finds the probe query');
+    assert.throws(() => checkGradeQueries([...gradeQueries(), ...probe], sharedFilter, exempted), /must name its field/);
+  });
+}
+
+test('a grades query that must fail: the listed clause a second time in the listed file', async () => {
+  const sharedFilter = await loadSharedFilter();
+  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+  const [listed] = SHARED_FILTER_CALL_SITES;
+  const again = gradeQueriesIn([{ file: listed.file, source: `const probe = (db, classId) => db.collection("grades").${listed.clause}.get();` }]);
+  assert.equal(again.length, 1, 'the scan finds the probe query');
+  assert.throws(() => checkGradeQueries([...gradeQueries(), ...again], sharedFilter, exempted), /is found exactly once \(found 2\)/);
+});
+
+test('the listed call sites pass, and only because they are listed', async () => {
+  const sharedFilter = await loadSharedFilter();
+  const exempted = new Set(gradeOverrides().map((override) => override.fieldPath));
+  const [listed] = SHARED_FILTER_CALL_SITES;
+  const unlisted = gradeQueries().filter(({ file, text }) => !(file === listed.file && text.includes(listed.clause)));
+  assert.throws(() => checkGradeQueries(unlisted, sharedFilter, exempted), /is found exactly once \(found 0\)/);
+  assert.ok(checkGradeQueries(gradeQueries(), sharedFilter, exempted) >= 15);
 });
 
 test('every per-assignment map the code writes is in the exempted list', () => {

@@ -1,0 +1,6 @@
+[
+{"key":"03438f22017b8ecc","at":"+105,7","box":"c","what":"a record writes a server-only switch only when it is on; with none on (every district today) the record is the same keys as before"},
+{"key":"6384712c81fdf7aa","at":"+35,2","box":"c","what":"imports the server-only switch ids so a record may carry them"},
+{"key":"72fa7e1cc4c1bb79","at":"+158","box":"c","what":"a record accepts a server-only switch id as a known feature; an unknown id is still refused (districtRecord.test.mjs)"},
+{"key":"a9ef7a63547c7212","at":"+162","box":"c","what":"a stored server-only switch must be true or false, as every other; one the record leaves out reads off (districtRecord.test.mjs)"}
+]

@@ -73,6 +73,22 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
 ].map((question) => Object.freeze(question)));
 
 /*
+ * QUESTIONS FOR A REGISTRY TOOL THAT IS BEHIND A BUILD SWITCH.
+ *
+ * A tool registered only while its switch is on is in no registry of a build
+ * with the switch off, so no scene above could open it, yet its fields are
+ * declared in src/tools all the same. Each of these names its switch
+ * (`switchOn`): toolDraftRender.mjs opens it in a second server built with
+ * that one switch on, so its fields are rendered and swept whatever the
+ * switch is in the build. Kept apart from the scenes above, which other
+ * renderers open with the switches as built (toolUndoRender.mjs).
+ */
+export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+  // The calculator technique item (CALCULATOR_TECHNIQUES, functions/shared/learningDesignSwitches.mjs): its answer box and its record.
+  { id: 'calculatorTechnique-solveByGraphing-learn', switchOn: 'CALCULATOR_TECHNIQUES', type: 'calculatorTechnique', calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' } },
+].map((question) => Object.freeze(question)));
+
+/*
  * QUESTIONS THAT OPEN EVERY RESPONSE MODULE OUTSIDE THE TOOL REGISTRY.
  *
  * The question engine's own response kinds read their drafts under keys of

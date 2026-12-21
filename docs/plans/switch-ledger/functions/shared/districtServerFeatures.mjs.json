@@ -1,0 +1,3 @@
+[
+{"key":"2209a6d973615fd8","at":"+1,20 (added)","box":"c","what":"declares aiLessonImport, a switch only the server reads (so nothing is added to the browser's first load), off for every district"}
+]

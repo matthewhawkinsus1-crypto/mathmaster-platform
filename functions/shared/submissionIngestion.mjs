@@ -87,6 +87,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
 import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
 
 import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
+import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
 
 export {
   FORBIDDEN_ENVELOPE_FIELDS,
@@ -656,6 +657,17 @@ export const buildIngestedAttempt = ({
   const modelingLab = text(gradingQuestion?.type) === 'modelingLab' && envelope.kind === 'ordinarySubmission';
   if (modelingLab && !modelingLabMarker?.result?.evaluation) {
     return { blocked: true, reason: 'modeling-lab-evaluation-missing' };
+  }
+  /*
+   * A CALCULATOR TECHNIQUE ITEM WHILE ITS SWITCH IS OFF IS NOT GRADED AT ALL
+   * (functions/shared/learningDesignSwitches.mjs). With the switch off the
+   * tool has no grading declaration, so without this the submission would take
+   * the sanitized client path below and could be credited on the browser's
+   * word. It is held for the teacher instead. Asked only on the server: a
+   * build (which defines the constant) folds this line away.
+   */
+  if (globalThis.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn() && isCalculatorTechniqueItem(gradingQuestion)) {
+    return { blocked: true, reason: 'calculator-techniques-off' };
   }
   /*
    * A grader can learn only while grading that the student was shown a
