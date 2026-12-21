@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 21:55 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 22:12 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,8 @@ Last refreshed: 21:55 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q114 | **ACTION, a merge: #876**, R5-PRE3 (the permanent-delete batch refuses a run started for no district before anything is read or written, once `claimRequired` is on; it does nothing while that switch is off). Opened on your yes to Q112. Clean; 21 checks passed, 12 skipped (browser certifications that do not apply), none failed. | Yes. |
+| Q115 | **ACTION, open a pull request: SOLVER-RACE-AV-LABEL** (Q82, which you accepted), the second Solver Race fix, now that #875 is on `main`: one new shared file `functions/shared/solverRaceCourse.mjs` and small changes to four teacher Live Challenge screens, with its tests. Audited TAKE; rebuilt by the integrator on `main` `d65260fb4b86` as tree `bef20c070cee`; the integrator's run of the same code on the previous `main`: ledger 0, lint 0, platform 21,966 passed, 0 failed, 2 skipped. Merging would be asked separately. | Yes. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 

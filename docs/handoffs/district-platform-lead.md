@@ -205,6 +205,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 22:12 UTC on 2026-12-21: #875 MERGED (Q111); #876 green (Q114 asked); AV-LABEL rebuilt (Q115 asked); R5-PRE4 re-cut
+
+- **#875 merged at 22:08 UTC** as `main` `d65260fb4b86cd62c34f55a128e2282b074ec09a`, tree `36e8cfa94363`. Checks 55 passed, 12 skipped, none failed. Decisions page has the entry.
+- **#876** (R5-PRE3, head `531bdab4bcb5`): clean; both pages 21 passed, 12 skipped (browser certifications, path-filtered), none failed; the platform, rules-and-emulator (4 of 4) and switch-ledger jobs all ran and passed. Its merge is **Q114**.
+- **#877** (launch diagnostics, head `36bc74581f57`): checks running.
+- **SOLVER-RACE-AV-LABEL** on `d65260fb4b86`: tree `bef20c070cee` (`git am` of sha256 `c5621f14…9670`), 12 files. Same code as my run of the pair on `09b0271d9281` (tree `6cd0e2d6bd29`: ledger 0, lint 0, platform 21,966 passed, 0 failed); `main` has since gained only #874's one browser test file. Put to the owner as **Q115** (open it).
+- **R5-PRE4:** the first cut (sha256 `1ed054d4…`) failed the lane's own full gate on two `tests/platform/districtStamping.test.mjs` cases (it built the stamp inside `functions/shared/latePassBonus.mjs`) and is withdrawn. Re-cut without touching the pins: sha256 `88de7535…`, tree `e4e34714aa68` on `8edb98547a18`; the lane's full gate is running; then the fourth audit. Limit noted by the lane: before R2 only the current district can be named to the bonus tool. The lane's other 19 gate failures were `pdfjs-dist` (new with #862) not installed on its machine.
+- Lanes: readiness (final five merges, gate running), rules promotion (final cut with the fourth audit), guard (B1 being built), pasted-list (started 21:53).
+
 ### State, 21:55 UTC on 2026-12-21: #876 and #877 OPENED (Q112, Q113); #875 to merge when green (Q111); the pasted-list lane opened (Q108)
 
 - **The owner at about 21:50 UTC:** "Yes to Q111, Q112, Q113, Q107 and Q108" (decisions page).
