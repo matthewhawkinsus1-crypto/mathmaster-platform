@@ -1,0 +1,1541 @@
+From 9893e6cc73c5771666dd14ce6c01245e36a297df Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 11:47:24 +0000
+Subject: [PATCH] Switch ledger: the records of the eleven pull requests merged
+ since #847 filed to on-main/
+
+Every entry still in a live record whose hunk is on main f3156b0b3 (131)
+moves byte for byte into on-main/pr<N>.json of the pull request whose
+merge first put that exact row on main: #848 1, #849 10, #850 11, #851 13,
+#852 35, #854 19, #856 6, #858 7, #859 1, #860 21, #861 7 (#853 and #855
+recorded none). Each file has the layout of pr843.json; its sha256 joins
+the history the ledger test holds. A live record left empty is deleted;
+none is left: no record on main boxes a hunk beyond main, and
+ledger:switches prints no ON THE BASE note. Replaces the separate filings
+of #848 and #849.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNUDBsjkeJGu4L2qcp
+---
+ .../functions/classroomFunctions.js.json      |  15 --
+ .../functions/lib/mathPath.js.json            |   4 -
+ .../algebra1_pathQuestionBank_seed.json.json  |   7 -
+ .../grade7_pathQuestionBank_seed.json.json    |  22 --
+ .../grade8_pathQuestionBank_seed.json.json    |   4 -
+ .../shared/algebra/typedSubstitution.mjs.json |   3 -
+ .../shared/answerEquivalence.mjs.json         |   7 -
+ .../functions/shared/answerUtils.mjs.json     |   6 -
+ .../shared/districtFeatureGate.mjs.json       |   3 -
+ .../shared/districtFeatures.mjs.json          |   3 -
+ .../functions/shared/districtProfile.mjs.json |   5 -
+ .../shared/numericSetCredit.mjs.json          |   4 -
+ .../shared/ordinaryResponseGrading.mjs.json   |   9 -
+ .../shared/pathGraphingGrading.mjs.json       |   6 -
+ .../shared/pathToolContracts.mjs.json         |   5 -
+ .../stepAlgebraEquivalence.mjs.json           |   7 -
+ .../algebraRelationFoundation.mjs.json        |   3 -
+ .../functions/shared/typedEntryGuard.mjs.json |   5 -
+ docs/plans/switch-ledger/on-main/pr848.json   |  16 ++
+ docs/plans/switch-ledger/on-main/pr849.json   |  76 ++++++
+ docs/plans/switch-ledger/on-main/pr850.json   |  80 ++++++
+ docs/plans/switch-ledger/on-main/pr851.json   |  88 +++++++
+ docs/plans/switch-ledger/on-main/pr852.json   | 238 ++++++++++++++++++
+ docs/plans/switch-ledger/on-main/pr854.json   | 128 ++++++++++
+ docs/plans/switch-ledger/on-main/pr856.json   |  48 ++++
+ docs/plans/switch-ledger/on-main/pr858.json   |  58 +++++
+ docs/plans/switch-ledger/on-main/pr859.json   |  16 ++
+ docs/plans/switch-ledger/on-main/pr860.json   | 138 ++++++++++
+ docs/plans/switch-ledger/on-main/pr861.json   |  60 +++++
+ .../switch-ledger/src/QuestionEngine.jsx.json |   9 -
+ .../src/StepByStepAlgebraCore.jsx.json        |   9 -
+ .../student/next/StudentFrameChrome.js.json   |   3 -
+ .../app/student/next/studentFrameSlot.js.json |   3 -
+ .../app/student/studentShellViews.jsx.json    |   5 -
+ .../src/platform/algebra/refusalShake.js.json |   3 -
+ .../algebra/simplify/SimplifyPanel.jsx.json   |   5 -
+ .../assessment/unfinishedAnswer.js.json       |   4 -
+ .../district/districtLaterScreens.js.json     |   4 -
+ .../interaction/answerShapeGuard.js.json      |   6 -
+ .../pathReleaseManifest.generated.js.json     |   6 -
+ .../student/newStudentViewSwitch.js.json      |   3 -
+ .../nextView/studentViewPreference.js.json    |   3 -
+ .../workedExample/examplePlayer.js.json       |   5 -
+ .../workedExample/stepAlgebraReplay.js.json   |  11 -
+ tests/platform/switchLedger.test.mjs          |  11 +
+ 45 files changed, 957 insertions(+), 197 deletions(-)
+ delete mode 100644 docs/plans/switch-ledger/functions/classroomFunctions.js.json
+ delete mode 100644 docs/plans/switch-ledger/functions/lib/mathPath.js.json
+ delete mode 100644 docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+ delete mode 100644 docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+ delete mode 100644 docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr848.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr849.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr850.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr851.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr852.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr854.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr856.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr858.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr859.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr860.json
+ create mode 100644 docs/plans/switch-ledger/on-main/pr861.json
+ delete mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+ delete mode 100644 docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+ delete mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/algebra/simplify/SimplifyPanel.jsx.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/assessment/unfinishedAnswer.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+ delete mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
+deleted file mode 100644
+index ac194714e..000000000
+--- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
++++ /dev/null
+@@ -1,15 +0,0 @@
+-[
+-{"key":"03f5b03e1c8ce1b7","at":"+974,41","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+-{"key":"0e1c81456a9c2b28","at":"+889,0","box":"d","what":"linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+-{"key":"2361e16e1a527497","at":"+1042,7","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+-{"key":"239e5f187a087e06","at":"+449,0","box":"d","what":"linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+-{"key":"2903ca30ac4849d6","at":"+1069,61","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+-{"key":"3de203be5251ded1","at":"+1062,6","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+-{"key":"630f25534c0cbcc4","at":"+420,28","box":"d","what":"linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+-{"key":"7ed0f8a683119ae3","at":"+884","box":"d","what":"linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+-{"key":"952068596213ae04","at":"+1051,10","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+-{"key":"ad99ab5f03efbdb8","at":"+1015,0","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+-{"key":"cf081736ff49e3ce","at":"+1017,24","box":"d","what":"linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"},
+-{"key":"d40b0c074b156423","at":"+892,44","box":"d","what":"linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"},
+-{"key":"f6816d8da91f3468","at":"+95","box":"d","what":"loads the deletion mark for linkClassroomRosterBatch (lane roster-link-deleted-students)"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+deleted file mode 100644
+index e991d7f94..000000000
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"5497bc06ea8847ba","at":"+781","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"c261e9280b701699","at":"+786,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
+deleted file mode 100644
+index 396e6ed04..000000000
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json.json
++++ /dev/null
+@@ -1,7 +0,0 @@
+-[
+-{"key":"12b5c3bd19e0e4ba","at":"+26397","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"24a956221fcd08a0","at":"+26410,3","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"31e2a1d7159fba43","at":"+15524","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"cb27b7381129d211","at":"+16939","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."},
+-{"key":"ec07798443f2ec69","at":"+26406","box":"d","what":"Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
+deleted file mode 100644
+index aa968ded7..000000000
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json.json
++++ /dev/null
+@@ -1,22 +0,0 @@
+-[
+-{"key":"0104ca9654280c46","at":"+1425,4","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"144355fd8557a14e","at":"+1415,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"16c74472dc5109ba","at":"+7267,0","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"26c110e91744c283","at":"+1434","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"26c110e91744c283#2","at":"+7280","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"3140080052672bc5","at":"+1431","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"3140080052672bc5#2","at":"+7277","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"324f96bd9ba57eec","at":"+1423","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"5e537cca93427d94","at":"+1396","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"5e537cca93427d94#2","at":"+7242","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"621fd5f566c0fe55","at":"+1403","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"621fd5f566c0fe55#2","at":"+7249","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"7042d949360a21da","at":"+7261,2","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"738d615fceca277a","at":"+1421,0","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"996c6d706e9ca86a","at":"+7269","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"9d1f26cf63e573e5","at":"+9837","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 7.10A at-least-inequality names its letter x, as drafts/grade7.json does. A fix: no switch, no code."},
+-{"key":"c15f8da95b391762","at":"+7271,4","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"c8504a3f4efcc250","at":"+1409,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"d7e0a80278cf56e6","at":"+7255,3","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."},
+-{"key":"fd97c936273de36d","at":"+1419","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
+deleted file mode 100644
+index d148fd71a..000000000
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"46b538089daa3905","at":"+9610","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."},
+-{"key":"bc2184dccce61f3d","at":"+9761","box":"d","what":"Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json b/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
+deleted file mode 100644
+index 6e45224a6..000000000
+--- a/docs/plans/switch-ledger/functions/shared/algebra/typedSubstitution.mjs.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"9265d52b916195ef","at":"+1,415 (added)","box":"b","what":"Typed substitution engine (new, pure): where the boxes go, what a typed box means, the committed line. Code nothing loads: no file under src/ or functions/ imports it (tests/platform/typedSubstitutionEngine.test.mjs, 'the engine is imported by nothing yet'); the solver and the server step verifier reach it in later slices behind their switch. No server function, first-load bytes unchanged"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+deleted file mode 100644
+index e441006c2..000000000
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ /dev/null
+@@ -1,7 +0,0 @@
+-[
+-{"key":"54dfbcf06b050d5c","at":"+2426,7","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
+-{"key":"5940e98110eb53bc","at":"+25","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
+-{"key":"67ca1c7cbf9d41fb","at":"+2333,20","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
+-{"key":"bd4ee201cda615ad","at":"+2361,3","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."},
+-{"key":"c21af17ddf85e7a2","at":"+28","box":"d","what":"Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+deleted file mode 100644
+index 8a87c2457..000000000
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-[
+-{"key":"3b11c6ffdeec0170","at":"+343,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"42e724974a477d7f","at":"+335","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"4a9c76c7e72f363e","at":"+26","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"deed9a470831f5af","at":"+340","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
+deleted file mode 100644
+index 3775fb6aa..000000000
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"a693be9129307480","at":"+80,3","box":"c","what":"studentGoals guards no function yet (an empty list): S1 adds its callables"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
+deleted file mode 100644
+index c91d8074b..000000000
+--- a/docs/plans/switch-ledger/functions/shared/districtFeatures.mjs.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"68e02ed4f7f2a8e0","at":"+45,6","box":"c","what":"the studentGoals switch, off for every district, the current one too (the owner's Q48: built switched off)"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
+deleted file mode 100644
+index b2b74ab53..000000000
+--- a/docs/plans/switch-ledger/functions/shared/districtProfile.mjs.json
++++ /dev/null
+@@ -1,5 +0,0 @@
+-[
+-{"key":"3b3e4dea1b180406","at":"+297","box":"c","what":"studentGoalOwnWords must be true or false: the default is false and no profile or record stores it, so every district profile and record stays valid (districtProfile.test, districtRecord.test)"},
+-{"key":"557274d415c8697a","at":"+309,2","box":"c","what":"studentGoalOwnWords on needs studentGoals on: refuses only a profile that turns the words on; none does"},
+-{"key":"93bc3975070598c2","at":"+118,6","box":"c","what":"the setting studentGoalOwnWords, default false for every district (the goal-setting design 4.1; the owner's Q48)"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json b/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
+deleted file mode 100644
+index eb596c717..000000000
+--- a/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"71a4909a22b43160","at":"+2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"c8fc98ae00146160","at":"+6,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
+deleted file mode 100644
+index 638c86d4b..000000000
+--- a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
++++ /dev/null
+@@ -1,9 +0,0 @@
+-[
+-{"key":"0c3efc8e467cf2d8","at":"+208,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"0c3efc8e467cf2d8#2","at":"+251,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"2931aba7c12d5ca5","at":"+258","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"2bc04c93ea645ce3","at":"+214,5","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"3a2f680764c8cf15","at":"+255","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"8db2bb230542fc4b","at":"+184,2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
+-{"key":"9fe1bf44ee3c0e0e","at":"+44","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json
+deleted file mode 100644
+index 1800fd9bf..000000000
+--- a/docs/plans/switch-ledger/functions/shared/pathGraphingGrading.mjs.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-[
+-{"key":"37131f7332ec5505","at":"+114,3","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
+-{"key":"4c9b56968d397336","at":"+88,5","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
+-{"key":"a6a494cdbfd08a9d","at":"+129,21","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."},
+-{"key":"e556ed4423578e7b","at":"+12,2","box":"d","what":"Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+deleted file mode 100644
+index 3c5005e11..000000000
+--- a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
++++ /dev/null
+@@ -1,5 +0,0 @@
+-[
+-{"key":"13b6ff0f2b805b9b","at":"+1136","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."},
+-{"key":"8cb3cc545eeeb25e","at":"+324,3","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."},
+-{"key":"f0133cdb9362cd68","at":"+1127,6","box":"d","what":"Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
+deleted file mode 100644
+index ea3b51a0a..000000000
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/stepAlgebraEquivalence.mjs.json
++++ /dev/null
+@@ -1,7 +0,0 @@
+-[
+-{"key":"3ba6e7115981dcc7","at":"+680,203","box":"d","what":"Step algebra grading: the exact constant-difference check (A), the hole check (B), real odd roots (C), the review fixes (D: nested roots, OR coverage, overflow) and the OR-only guard; relation-special-solutions notes"},
+-{"key":"66da6fc34a38e720","at":"+845,4","box":"d","what":"Step algebra grading: All real numbers judged with odd roots as real roots (C); relation-special-solutions notes"},
+-{"key":"a32a7e3119dc9522","at":"+648,5","box":"d","what":"Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"},
+-{"key":"aa5c5f94b4a3b9fe","at":"+41","box":"d","what":"Step algebra grading: exact rationals for the constant-difference check; relation-special-solutions notes, section A"},
+-{"key":"ea3901f1bcf33bba","at":"+850,9","box":"d","what":"Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
+deleted file mode 100644
+index 0132ae4d3..000000000
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"a83d21813812f35e","at":"+1268,4","box":"d","what":"Relation square root: squareBase reads the exponent through its brackets (b^{2} from LaTeX is b ^ (2), the same square as b ^ 2); relation-square-root notes"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json b/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
+deleted file mode 100644
+index 67ce03848..000000000
+--- a/docs/plans/switch-ledger/functions/shared/typedEntryGuard.mjs.json
++++ /dev/null
+@@ -1,5 +0,0 @@
+-[
+-{"key":"2309a0fd3780885b","at":"+160,2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."},
+-{"key":"eb0a6c7b57c4789f","at":"+168,32","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."},
+-{"key":"fbdede6fca3b0aaa","at":"+70,4","box":"d","what":"#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"}
+-]
+diff --git a/docs/plans/switch-ledger/on-main/pr848.json b/docs/plans/switch-ledger/on-main/pr848.json
+new file mode 100644
+index 000000000..9f43a37f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr848.json
+@@ -0,0 +1,16 @@
++{
++ "about": "ON MAIN SINCE 2026-12-20. The box of every hunk pull request #848 changed (merged as 48dc73cc1, its head 3cfb33fb3), against the main it was merged into (0d9823305): its 1 entry still in the live record on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "3cfb33fb3",
++ "base": "0d9823305",
++ "files": {
++  "functions/shared/typedEntryGuard.mjs": [
++   {
++    "key": "fbdede6fca3b0aaa",
++    "at": "+70,4",
++    "box": "d",
++    "what": "#841: a backslash with nothing after it is dropped like a backslash-space, so spaces round an entry change no verdict; typedEntryGuard.test.mjs (#841), grader fuzz replay and seed 2026-12-19"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr849.json b/docs/plans/switch-ledger/on-main/pr849.json
+new file mode 100644
+index 000000000..041929c0e
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr849.json
+@@ -0,0 +1,76 @@
++{
++ "about": "ON MAIN SINCE 2026-12-20. The box of every hunk pull request #849 changed (merged as e281c2f33, its head 018a6c4e6), against the main it was merged into (48dc73cc1): its 10 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "018a6c4e6",
++ "base": "48dc73cc1",
++ "files": {
++  "functions/seeds/pathQuestionBank/algebra1_pathQuestionBank_seed.json": [
++   {
++    "key": "12b5c3bd19e0e4ba",
++    "at": "+26397",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "24a956221fcd08a0",
++    "at": "+26410,3",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "31e2a1d7159fba43",
++    "at": "+15524",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "cb27b7381129d211",
++    "at": "+16939",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   },
++   {
++    "key": "ec07798443f2ec69",
++    "at": "+26406",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey; owner 2026-12-19, accepted): content only, rebuilt by build-algebra-fidelity-v2-production-seeds.mjs from drafts/fidelity-v2. A.6C and A.7B prompts name x; A.11B asks for the exponent as a number (familyVersion 4). A fix: no switch, no code. Proof: the survey's rows for these families are clean of B1 and B5."
++   }
++  ],
++  "functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json": [
++   {
++    "key": "9d1f26cf63e573e5",
++    "at": "+9837",
++    "box": "d",
++    "what": "Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 7.10A at-least-inequality names its letter x, as drafts/grade7.json does. A fix: no switch, no code."
++   }
++  ],
++  "functions/seeds/pathQuestionBank/grade8_pathQuestionBank_seed.json": [
++   {
++    "key": "46b538089daa3905",
++    "at": "+9610",
++    "box": "d",
++    "what": "Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."
++   },
++   {
++    "key": "bc2184dccce61f3d",
++    "at": "+9761",
++    "box": "d",
++    "what": "Q30c (answer-checker survey; owner 2026-12-19, accepted): content only. 8.8A two-plans-equation and table-model name their letter x, as drafts/grade8.json does. A fix: no switch, no code."
++   }
++  ],
++  "src/platform/path/pathReleaseManifest.generated.js": [
++   {
++    "key": "2ef0bce0ebf65084",
++    "at": "+13,2",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."
++   },
++   {
++    "key": "4cd12cd6794f85f3",
++    "at": "+20",
++    "box": "d",
++    "what": "Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr850.json b/docs/plans/switch-ledger/on-main/pr850.json
+new file mode 100644
+index 000000000..61df4f539
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr850.json
+@@ -0,0 +1,80 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #850 changed (merged as 52c577b2e, its head eaa98027d), against the main it was merged into (7e25ff96a): its 11 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "eaa98027d",
++ "base": "7e25ff96a",
++ "files": {
++  "src/StepByStepAlgebraCore.jsx": [
++   {
++    "key": "1d2444448b437041",
++    "at": "+2963",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "5d97600e5d55042c",
++    "at": "+1130,9",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "64a295b3a10153e1",
++    "at": "+39",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "6b08c2a818302093",
++    "at": "+1115,6",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "b89c832a78812be4",
++    "at": "+1122,2",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "b9b3ea88b938568c",
++    "at": "+1557,4",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "ed6ac5c38e7883cd",
++    "at": "+1917,3",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   }
++  ],
++  "src/platform/algebra/refusalShake.js": [
++   {
++    "key": "a01689e2a4c4bfaa",
++    "at": "+1,44 (added)",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   }
++  ],
++  "src/platform/algebra/simplify/SimplifyPanel.jsx": [
++   {
++    "key": "3d36af6b19edb27f",
++    "at": "+193,3",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "e76eba4aa2437205",
++    "at": "+214",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   },
++   {
++    "key": "eb942055b50ab1b8",
++    "at": "+47",
++    "box": "d",
++    "what": "Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr851.json b/docs/plans/switch-ledger/on-main/pr851.json
+new file mode 100644
+index 000000000..5b496df24
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr851.json
+@@ -0,0 +1,88 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #851 changed (merged as 619868a54, its head fcaa8301a), against the main it was merged into (52c577b2e): its 13 entries still in the live record on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "fcaa8301a",
++ "base": "52c577b2e",
++ "files": {
++  "functions/classroomFunctions.js": [
++   {
++    "key": "03f5b03e1c8ce1b7",
++    "at": "+974,41",
++    "box": "d",
++    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
++   },
++   {
++    "key": "0e1c81456a9c2b28",
++    "at": "+889,0",
++    "box": "d",
++    "what": "linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
++   },
++   {
++    "key": "2361e16e1a527497",
++    "at": "+1042,7",
++    "box": "d",
++    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
++   },
++   {
++    "key": "239e5f187a087e06",
++    "at": "+449,0",
++    "box": "d",
++    "what": "linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
++   },
++   {
++    "key": "2903ca30ac4849d6",
++    "at": "+1069,61",
++    "box": "d",
++    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
++   },
++   {
++    "key": "3de203be5251ded1",
++    "at": "+1062,6",
++    "box": "d",
++    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
++   },
++   {
++    "key": "630f25534c0cbcc4",
++    "at": "+420,28",
++    "box": "d",
++    "what": "linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
++   },
++   {
++    "key": "7ed0f8a683119ae3",
++    "at": "+884",
++    "box": "d",
++    "what": "linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
++   },
++   {
++    "key": "952068596213ae04",
++    "at": "+1051,10",
++    "box": "d",
++    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
++   },
++   {
++    "key": "ad99ab5f03efbdb8",
++    "at": "+1015,0",
++    "box": "d",
++    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
++   },
++   {
++    "key": "cf081736ff49e3ce",
++    "at": "+1017,24",
++    "box": "d",
++    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
++   },
++   {
++    "key": "d40b0c074b156423",
++    "at": "+892,44",
++    "box": "d",
++    "what": "linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
++   },
++   {
++    "key": "f6816d8da91f3468",
++    "at": "+95",
++    "box": "d",
++    "what": "loads the deletion mark for linkClassroomRosterBatch (lane roster-link-deleted-students)"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr852.json b/docs/plans/switch-ledger/on-main/pr852.json
+new file mode 100644
+index 000000000..2153d5551
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr852.json
+@@ -0,0 +1,238 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #852 changed (merged as 7bde4415f, its head b7edad65c), against the main it was merged into (619868a54): its 35 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "b7edad65c",
++ "base": "619868a54",
++ "files": {
++  "functions/lib/mathPath.js": [
++   {
++    "key": "5497bc06ea8847ba",
++    "at": "+781",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "c261e9280b701699",
++    "at": "+786,3",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   }
++  ],
++  "functions/shared/answerEquivalence.mjs": [
++   {
++    "key": "54dfbcf06b050d5c",
++    "at": "+2426,7",
++    "box": "d",
++    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
++   },
++   {
++    "key": "5940e98110eb53bc",
++    "at": "+25",
++    "box": "d",
++    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
++   },
++   {
++    "key": "67ca1c7cbf9d41fb",
++    "at": "+2333,20",
++    "box": "d",
++    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
++   },
++   {
++    "key": "bd4ee201cda615ad",
++    "at": "+2361,3",
++    "box": "d",
++    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
++   },
++   {
++    "key": "c21af17ddf85e7a2",
++    "at": "+28",
++    "box": "d",
++    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
++   }
++  ],
++  "functions/shared/answerUtils.mjs": [
++   {
++    "key": "3b11c6ffdeec0170",
++    "at": "+343,3",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "42e724974a477d7f",
++    "at": "+335",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "4a9c76c7e72f363e",
++    "at": "+26",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "deed9a470831f5af",
++    "at": "+340",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   }
++  ],
++  "functions/shared/numericSetCredit.mjs": [
++   {
++    "key": "71a4909a22b43160",
++    "at": "+2",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "c8fc98ae00146160",
++    "at": "+6,3",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   }
++  ],
++  "functions/shared/ordinaryResponseGrading.mjs": [
++   {
++    "key": "0c3efc8e467cf2d8",
++    "at": "+208,3",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "0c3efc8e467cf2d8#2",
++    "at": "+251,3",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "2931aba7c12d5ca5",
++    "at": "+258",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "2bc04c93ea645ce3",
++    "at": "+214,5",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "3a2f680764c8cf15",
++    "at": "+255",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "8db2bb230542fc4b",
++    "at": "+184,2",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   },
++   {
++    "key": "9fe1bf44ee3c0e0e",
++    "at": "+44",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
++   }
++  ],
++  "functions/shared/pathGraphingGrading.mjs": [
++   {
++    "key": "37131f7332ec5505",
++    "at": "+114,3",
++    "box": "d",
++    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
++   },
++   {
++    "key": "4c9b56968d397336",
++    "at": "+88,5",
++    "box": "d",
++    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
++   },
++   {
++    "key": "a6a494cdbfd08a9d",
++    "at": "+129,21",
++    "box": "d",
++    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
++   },
++   {
++    "key": "e556ed4423578e7b",
++    "at": "+12,2",
++    "box": "d",
++    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
++   }
++  ],
++  "functions/shared/pathToolContracts.mjs": [
++   {
++    "key": "13b6ff0f2b805b9b",
++    "at": "+1136",
++    "box": "d",
++    "what": "Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."
++   },
++   {
++    "key": "8cb3cc545eeeb25e",
++    "at": "+324,3",
++    "box": "d",
++    "what": "Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."
++   },
++   {
++    "key": "f0133cdb9362cd68",
++    "at": "+1127,6",
++    "box": "d",
++    "what": "Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."
++   }
++  ],
++  "functions/shared/typedEntryGuard.mjs": [
++   {
++    "key": "2309a0fd3780885b",
++    "at": "+160,2",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."
++   },
++   {
++    "key": "eb0a6c7b57c4789f",
++    "at": "+168,32",
++    "box": "d",
++    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."
++   }
++  ],
++  "src/platform/assessment/unfinishedAnswer.js": [
++   {
++    "key": "25455a2ea2ae926e",
++    "at": "+33,2",
++    "box": "d",
++    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
++   },
++   {
++    "key": "71d9bd8126289d13",
++    "at": "+22",
++    "box": "d",
++    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
++   }
++  ],
++  "src/platform/interaction/answerShapeGuard.js": [
++   {
++    "key": "036f929876323dbc",
++    "at": "+2",
++    "box": "d",
++    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
++   },
++   {
++    "key": "41dd1d56df951193",
++    "at": "+77,3",
++    "box": "d",
++    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
++   },
++   {
++    "key": "8253e9c0065c9032",
++    "at": "+30,2",
++    "box": "d",
++    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
++   },
++   {
++    "key": "e4ea384b124be43f",
++    "at": "+34,5",
++    "box": "d",
++    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr854.json b/docs/plans/switch-ledger/on-main/pr854.json
+new file mode 100644
+index 000000000..5038e77be
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr854.json
+@@ -0,0 +1,128 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #854 changed (merged as fde9f025d, its head 218e37899), against the main it was merged into (cca5c605b): its 19 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "218e37899",
++ "base": "cca5c605b",
++ "files": {
++  "src/QuestionEngine.jsx": [
++   {
++    "key": "0d95a97bdfd1784a",
++    "at": "+2245",
++    "box": "d",
++    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "3d300ca36f8777f3",
++    "at": "+128,3",
++    "box": "d",
++    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "ae11800b7c324a04",
++    "at": "+2303",
++    "box": "d",
++    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "ae11800b7c324a04#2",
++    "at": "+2332",
++    "box": "d",
++    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "b1a777e9627b1580",
++    "at": "+2243",
++    "box": "d",
++    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "b355a929b27297a0",
++    "at": "+795,4",
++    "box": "d",
++    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "ee396c08c4a390fd",
++    "at": "+2207,28",
++    "box": "d",
++    "what": "A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   }
++  ],
++  "src/platform/supports/workedExample/examplePlayer.js": [
++   {
++    "key": "85814eb199b0ad04",
++    "at": "+421,5",
++    "box": "d",
++    "what": "workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "caf1f2f5b4530cc8",
++    "at": "+427",
++    "box": "d",
++    "what": "workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   },
++   {
++    "key": "f1208e9233fd8cda",
++    "at": "+445",
++    "box": "d",
++    "what": "workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"
++   }
++  ],
++  "src/platform/supports/workedExample/stepAlgebraReplay.js": [
++   {
++    "key": "0a933dd082a906c2",
++    "at": "+194,10",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "1efde8a2a81dcd40",
++    "at": "+190",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "4808b455c03f7a9b",
++    "at": "+236",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "8b4ab61b51f080e8",
++    "at": "+264",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "98630731637ed7c8",
++    "at": "+329",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "9a4676c519f072e3",
++    "at": "+277",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "b32e81d337dbcaf5",
++    "at": "+104,12",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "d380eeae68c369fa",
++    "at": "+280",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   },
++   {
++    "key": "ffeadc1279578e68",
++    "at": "+359",
++    "box": "d",
++    "what": "Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr856.json b/docs/plans/switch-ledger/on-main/pr856.json
+new file mode 100644
+index 000000000..1417e2b32
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr856.json
+@@ -0,0 +1,48 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #856 changed (merged as 8e3fc52d1, its head eef9552d4), against the main it was merged into (fde9f025d): its 6 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "eef9552d4",
++ "base": "fde9f025d",
++ "files": {
++  "functions/shared/serverGrading/stepAlgebraEquivalence.mjs": [
++   {
++    "key": "3ba6e7115981dcc7",
++    "at": "+680,203",
++    "box": "d",
++    "what": "Step algebra grading: the exact constant-difference check (A), the hole check (B), real odd roots (C), the review fixes (D: nested roots, OR coverage, overflow) and the OR-only guard; relation-special-solutions notes"
++   },
++   {
++    "key": "66da6fc34a38e720",
++    "at": "+845,4",
++    "box": "d",
++    "what": "Step algebra grading: All real numbers judged with odd roots as real roots (C); relation-special-solutions notes"
++   },
++   {
++    "key": "a32a7e3119dc9522",
++    "at": "+648,5",
++    "box": "d",
++    "what": "Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"
++   },
++   {
++    "key": "aa5c5f94b4a3b9fe",
++    "at": "+41",
++    "box": "d",
++    "what": "Step algebra grading: exact rationals for the constant-difference check; relation-special-solutions notes, section A"
++   },
++   {
++    "key": "ea3901f1bcf33bba",
++    "at": "+850,9",
++    "box": "d",
++    "what": "Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"
++   }
++  ],
++  "functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs": [
++   {
++    "key": "a83d21813812f35e",
++    "at": "+1268,4",
++    "box": "d",
++    "what": "Relation square root: squareBase reads the exponent through its brackets (b^{2} from LaTeX is b ^ (2), the same square as b ^ 2); relation-square-root notes"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr858.json b/docs/plans/switch-ledger/on-main/pr858.json
+new file mode 100644
+index 000000000..b4028f40d
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr858.json
+@@ -0,0 +1,58 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #858 changed (merged as 8696fe538, its head cc568423c), against the main it was merged into (8e3fc52d1): its 7 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "cc568423c",
++ "base": "8e3fc52d1",
++ "files": {
++  "functions/shared/districtFeatureGate.mjs": [
++   {
++    "key": "a693be9129307480",
++    "at": "+80,3",
++    "box": "c",
++    "what": "studentGoals guards no function yet (an empty list): S1 adds its callables"
++   }
++  ],
++  "functions/shared/districtFeatures.mjs": [
++   {
++    "key": "68e02ed4f7f2a8e0",
++    "at": "+45,6",
++    "box": "c",
++    "what": "the studentGoals switch, off for every district, the current one too (the owner's Q48: built switched off)"
++   }
++  ],
++  "functions/shared/districtProfile.mjs": [
++   {
++    "key": "3b3e4dea1b180406",
++    "at": "+297",
++    "box": "c",
++    "what": "studentGoalOwnWords must be true or false: the default is false and no profile or record stores it, so every district profile and record stays valid (districtProfile.test, districtRecord.test)"
++   },
++   {
++    "key": "557274d415c8697a",
++    "at": "+309,2",
++    "box": "c",
++    "what": "studentGoalOwnWords on needs studentGoals on: refuses only a profile that turns the words on; none does"
++   },
++   {
++    "key": "93bc3975070598c2",
++    "at": "+118,6",
++    "box": "c",
++    "what": "the setting studentGoalOwnWords, default false for every district (the goal-setting design 4.1; the owner's Q48)"
++   }
++  ],
++  "src/platform/district/districtLaterScreens.js": [
++   {
++    "key": "5bca80c4466bd274",
++    "at": "+31,2",
++    "box": "c",
++    "what": "the later screens' copy of studentGoals: false, as the profile has it"
++   },
++   {
++    "key": "9a91c6069ded509b",
++    "at": "+50,6",
++    "box": "b",
++    "what": "the student.goals and teacher.goals screens, asked of studentGoals (off); nothing imports or asks them yet"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr859.json b/docs/plans/switch-ledger/on-main/pr859.json
+new file mode 100644
+index 000000000..7dc5df854
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr859.json
+@@ -0,0 +1,16 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #859 changed (merged as 579ec1765, its head bc70d0003), against the main it was merged into (8696fe538): its 1 entry still in the live record on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "bc70d0003",
++ "base": "8696fe538",
++ "files": {
++  "functions/shared/algebra/typedSubstitution.mjs": [
++   {
++    "key": "9265d52b916195ef",
++    "at": "+1,415 (added)",
++    "box": "b",
++    "what": "Typed substitution engine (new, pure): where the boxes go, what a typed box means, the committed line. Code nothing loads: no file under src/ or functions/ imports it (tests/platform/typedSubstitutionEngine.test.mjs, 'the engine is imported by nothing yet'); the solver and the server step verifier reach it in later slices behind their switch. No server function, first-load bytes unchanged"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr860.json b/docs/plans/switch-ledger/on-main/pr860.json
+new file mode 100644
+index 000000000..f0fb151f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr860.json
+@@ -0,0 +1,138 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #860 changed (merged as f53dc01f6, its head 83e8adac0), against the main it was merged into (579ec1765): its 21 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "83e8adac0",
++ "base": "579ec1765",
++ "files": {
++  "functions/seeds/pathQuestionBank/grade7_pathQuestionBank_seed.json": [
++   {
++    "key": "0104ca9654280c46",
++    "at": "+1425,4",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "144355fd8557a14e",
++    "at": "+1415,3",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "16c74472dc5109ba",
++    "at": "+7267,0",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "26c110e91744c283",
++    "at": "+1434",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "26c110e91744c283#2",
++    "at": "+7280",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "3140080052672bc5",
++    "at": "+1431",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "3140080052672bc5#2",
++    "at": "+7277",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "324f96bd9ba57eec",
++    "at": "+1423",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "5e537cca93427d94",
++    "at": "+1396",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "5e537cca93427d94#2",
++    "at": "+7242",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "621fd5f566c0fe55",
++    "at": "+1403",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "621fd5f566c0fe55#2",
++    "at": "+7249",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "7042d949360a21da",
++    "at": "+7261,2",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "738d615fceca277a",
++    "at": "+1421,0",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "996c6d706e9ca86a",
++    "at": "+7269",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "c15f8da95b391762",
++    "at": "+7271,4",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "c8504a3f4efcc250",
++    "at": "+1409,3",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "d7e0a80278cf56e6",
++    "at": "+7255,3",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   },
++   {
++    "key": "fd97c936273de36d",
++    "at": "+1419",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: content only. The grade 7 questions 7.4A (mm_gen_7_7_4A_graph-point) and 7.7 (mm_gen_7_7_7_graph-point) no longer open Function Investigation (the owner took that tool out of grade 7 questions until it is checked); they open Graphing (graphing2, a line m and b) and familyVersion goes 1 to 2. A fix: no switch, no code."
++   }
++  ],
++  "src/platform/path/pathReleaseManifest.generated.js": [
++   {
++    "key": "022b6b5bdb8f1680",
++    "at": "+20",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."
++   },
++   {
++    "key": "64424a7470b5127b",
++    "at": "+13,2",
++    "box": "d",
++    "what": "G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/on-main/pr861.json b/docs/plans/switch-ledger/on-main/pr861.json
+new file mode 100644
+index 000000000..5b624de0c
+--- /dev/null
++++ b/docs/plans/switch-ledger/on-main/pr861.json
+@@ -0,0 +1,60 @@
++{
++ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #861 changed (merged as f3156b0b3, its head 83b59e900), against the main it was merged into (f53dc01f6): its 7 entries still in the live records on main at f3156b0b3, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
++ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
++ "head": "83b59e900",
++ "base": "f53dc01f6",
++ "files": {
++  "src/app/student/next/StudentFrameChrome.js": [
++   {
++    "key": "2e334199be16b6bf",
++    "at": "+1,21 (added)",
++    "box": "b",
++    "what": "New later file, fetched only by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on: off, it is not emitted (two exact builds, diff -r: identical). tests/platform/studentFrameSlot.test.mjs"
++   }
++  ],
++  "src/app/student/next/studentFrameSlot.js": [
++   {
++    "key": "1ef85b3fc5410a7c",
++    "at": "+1,94 (added)",
++    "box": "b",
++    "what": "New file, called only from the shell's folded return (NEW_STUDENT_VIEW false): with the switch off nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewFold.test.mjs, studentFrameSlot.test.mjs"
++   }
++  ],
++  "src/app/student/studentShellViews.jsx": [
++   {
++    "key": "149d65664a8e50ce",
++    "at": "+29",
++    "box": "b",
++    "what": "The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"
++   },
++   {
++    "key": "52324e4d093aa443",
++    "at": "+380,3",
++    "box": "b",
++    "what": "The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"
++   },
++   {
++    "key": "87856c8981506c37",
++    "at": "+321",
++    "box": "b",
++    "what": "The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"
++   }
++  ],
++  "src/platform/student/newStudentViewSwitch.js": [
++   {
++    "key": "cbdc74329d4c69e0",
++    "at": "+1,18 (added)",
++    "box": "b",
++    "what": "The switch itself, NEW_STUDENT_VIEW = false; read only by vite.config.js's define. tests/platform/newStudentViewFold.test.mjs ('NEW_STUDENT_VIEW is off as shipped')"
++   }
++  ],
++  "src/platform/student/nextView/studentViewPreference.js": [
++   {
++    "key": "c618094b6bcd6e7d",
++    "at": "+1,108 (added)",
++    "box": "b",
++    "what": "New file, reached only through studentFrameSlot.js from the shell's folded call (NEW_STUDENT_VIEW false): off, nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewOptIn.test.mjs"
++   }
++  ]
++ }
++}
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+deleted file mode 100644
+index 1657dbae5..000000000
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ /dev/null
+@@ -1,9 +0,0 @@
+-[
+-{"key":"0d95a97bdfd1784a","at":"+2245","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"3d300ca36f8777f3","at":"+128,3","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"ae11800b7c324a04","at":"+2303","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"ae11800b7c324a04#2","at":"+2332","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"b1a777e9627b1580","at":"+2243","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"b355a929b27297a0","at":"+795,4","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"ee396c08c4a390fd","at":"+2207,28","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"}
+-]
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+deleted file mode 100644
+index c17af8821..000000000
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ /dev/null
+@@ -1,9 +0,0 @@
+-[
+-{"key":"1d2444448b437041","at":"+2963","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"5d97600e5d55042c","at":"+1130,9","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"64a295b3a10153e1","at":"+39","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"6b08c2a818302093","at":"+1115,6","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"b89c832a78812be4","at":"+1122,2","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"b9b3ea88b938568c","at":"+1557,4","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"ed6ac5c38e7883cd","at":"+1917,3","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
+-]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+deleted file mode 100644
+index 9c62cab27..000000000
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"2e334199be16b6bf","at":"+1,21 (added)","box":"b","what":"New later file, fetched only by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on: off, it is not emitted (two exact builds, diff -r: identical). tests/platform/studentFrameSlot.test.mjs"}
+-]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+deleted file mode 100644
+index b6f5ac978..000000000
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"1ef85b3fc5410a7c","at":"+1,94 (added)","box":"b","what":"New file, called only from the shell's folded return (NEW_STUDENT_VIEW false): with the switch off nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewFold.test.mjs, studentFrameSlot.test.mjs"}
+-]
+diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+deleted file mode 100644
+index 894a82da7..000000000
+--- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
++++ /dev/null
+@@ -1,5 +0,0 @@
+-[
+-{"key":"149d65664a8e50ce","at":"+29","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
+-{"key":"52324e4d093aa443","at":"+380,3","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
+-{"key":"87856c8981506c37","at":"+321","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json b/docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json
+deleted file mode 100644
+index ffe657246..000000000
+--- a/docs/plans/switch-ledger/src/platform/algebra/refusalShake.js.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"a01689e2a4c4bfaa","at":"+1,44 (added)","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/simplify/SimplifyPanel.jsx.json b/docs/plans/switch-ledger/src/platform/algebra/simplify/SimplifyPanel.jsx.json
+deleted file mode 100644
+index ae696c6a7..000000000
+--- a/docs/plans/switch-ledger/src/platform/algebra/simplify/SimplifyPanel.jsx.json
++++ /dev/null
+@@ -1,5 +0,0 @@
+-[
+-{"key":"3d36af6b19edb27f","at":"+193,3","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"e76eba4aa2437205","at":"+214","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"},
+-{"key":"eb942055b50ab1b8","at":"+47","box":"d","what":"Step solver (every place it is used, Live Challenge's step algebra mode included: StepByStepAlgebraCore is the one workspace): it shakes only for a mistake. A refusal is split into the note every refusal sends (onSlip, which Show the Step counts: two open 'Answer without this step', unchanged) and the visual shake, which only a mistake gets (src/platform/algebra/refusalShake.js, one list). An empty box, an entry not yet readable, a sign not yet chosen, a tool not finished, closed or overtaken by a change to the equation keep their plain message and their note and do not shake; a wrong simplification, a wrong side, a wrong pending-move simplification and a structure tool's wrong result (notEquivalent, quotients) still shake. Owner-approved fix to live behaviour, not behind a switch (decisions Q32 to Q39; notes solver-no-shake.md). No server function, first-load bytes unchanged; tests/platform/solverNoShakeForNonMistake.test.mjs (red on main) and tests/browser/stepSolverNoShakeNonMistake.mjs (red on main)"}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/unfinishedAnswer.js.json b/docs/plans/switch-ledger/src/platform/assessment/unfinishedAnswer.js.json
+deleted file mode 100644
+index a53caab57..000000000
+--- a/docs/plans/switch-ledger/src/platform/assessment/unfinishedAnswer.js.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"25455a2ea2ae926e","at":"+33,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+-{"key":"71d9bd8126289d13","at":"+22","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+deleted file mode 100644
+index 8df54266b..000000000
+--- a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"5bca80c4466bd274","at":"+31,2","box":"c","what":"the later screens' copy of studentGoals: false, as the profile has it"},
+-{"key":"9a91c6069ded509b","at":"+50,6","box":"b","what":"the student.goals and teacher.goals screens, asked of studentGoals (off); nothing imports or asks them yet"}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+deleted file mode 100644
+index c3409c4dd..000000000
+--- a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-[
+-{"key":"036f929876323dbc","at":"+2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+-{"key":"41dd1d56df951193","at":"+77,3","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+-{"key":"8253e9c0065c9032","at":"+30,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+-{"key":"e4ea384b124be43f","at":"+34,5","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json b/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
+deleted file mode 100644
+index dd897de45..000000000
+--- a/docs/plans/switch-ledger/src/platform/path/pathReleaseManifest.generated.js.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-[
+-{"key":"022b6b5bdb8f1680","at":"+20","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."},
+-{"key":"2ef0bce0ebf65084","at":"+13,2","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
+-{"key":"4cd12cd6794f85f3","at":"+20","box":"d","what":"Q30c/Q30d (answer-checker survey): the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and content hash only; question count unchanged). No behaviour change beyond naming the new release."},
+-{"key":"64424a7470b5127b","at":"+13,2","box":"d","what":"G7-NO-FUNCTION-INVESTIGATION: the browser's Path release identity, regenerated by npm run release:path:build because the bank content changed (release id and build time only; question count unchanged). No behaviour change beyond naming the new release."}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
+deleted file mode 100644
+index ba269cc55..000000000
+--- a/docs/plans/switch-ledger/src/platform/student/newStudentViewSwitch.js.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"cbdc74329d4c69e0","at":"+1,18 (added)","box":"b","what":"The switch itself, NEW_STUDENT_VIEW = false; read only by vite.config.js's define. tests/platform/newStudentViewFold.test.mjs ('NEW_STUDENT_VIEW is off as shipped')"}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
+deleted file mode 100644
+index 06e211ff6..000000000
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"c618094b6bcd6e7d","at":"+1,108 (added)","box":"b","what":"New file, reached only through studentFrameSlot.js from the shell's folded call (NEW_STUDENT_VIEW false): off, nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewOptIn.test.mjs"}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+deleted file mode 100644
+index 98116053e..000000000
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
++++ /dev/null
+@@ -1,5 +0,0 @@
+-[
+-{"key":"85814eb199b0ad04","at":"+421,5","box":"d","what":"workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"caf1f2f5b4530cc8","at":"+427","box":"d","what":"workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+-{"key":"f1208e9233fd8cda","at":"+445","box":"d","what":"workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"}
+-]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
+deleted file mode 100644
+index 2fc646d9f..000000000
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/stepAlgebraReplay.js.json
++++ /dev/null
+@@ -1,11 +0,0 @@
+-[
+-{"key":"0a933dd082a906c2","at":"+194,10","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"1efde8a2a81dcd40","at":"+190","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"4808b455c03f7a9b","at":"+236","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"8b4ab61b51f080e8","at":"+264","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"98630731637ed7c8","at":"+329","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"9a4676c519f072e3","at":"+277","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"b32e81d337dbcaf5","at":"+104,12","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"d380eeae68c369fa","at":"+280","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"},
+-{"key":"ffeadc1279578e68","at":"+359","box":"d","what":"Whether an equation is solved, and how a sibling equation reads, are kept like the moves already were, so the built-in moves and the replay work each out once (about 20 fewer parses an example). Output byte for byte the same over 922 examples. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; stepAlgebraReplayOnce.test.mjs"}
+-]
+diff --git a/tests/platform/switchLedger.test.mjs b/tests/platform/switchLedger.test.mjs
+index 6fcd37cae..cd0949f81 100644
+--- a/tests/platform/switchLedger.test.mjs
++++ b/tests/platform/switchLedger.test.mjs
+@@ -223,6 +223,17 @@ const ON_MAIN_SHA256 = Object.freeze({
+   'pr839.json': '970ee6dbc3ff058e4eeb2a7aef33cee6ca68b7c2c71c3fd711e91dbf78e85226',
+   'pr842.json': '83cf28d35ac2e872d6ad1901805badd95cf449f0533e53d9c7dc120e10723842',
+   'pr843.json': 'f6bacea3a9a6108b0282de382abdcbb1cd02a8e3d66683b6f5d65bfd931745af',
++  'pr848.json': 'c0490cd78c8abfe989c4eed87c96314a78aa17f39653211084631d01441c609e',
++  'pr849.json': '2bd7123fe5bfa625daff5390a72c5a172dd26e0cbaec86e97d5b0d2d145cefc4',
++  'pr850.json': '5d1124f24ccc09e6bee52909bb7c0a78895760ea181ad5c78dd0ada9f4ef603d',
++  'pr851.json': 'f80b25327dd53c67dbfe719325fdff24cdda459fc18217a2ba32fff4c447c051',
++  'pr852.json': '05820241315952ec01ec8395a72c3e97edacb59f7ce2f739666fcc75da2a2f70',
++  'pr854.json': '0babf72936713f22c89f5f420052aa527dd57bd55a9355f4a99192e44c35bfa7',
++  'pr856.json': '4f610ec5faf28e383bd783fd540436816bfe7f18da4e47ce3f0002435103fed3',
++  'pr858.json': 'e976bea51cb28cdf816287d8707bfd9d490550d037a480b690ae09e176084fed',
++  'pr859.json': 'f7e9ce26b268fac550ae90a9e74a6e3d59597e1ecfe0c386db899e67d7239e4e',
++  'pr860.json': '86b5b9a0884311de15894b52a5e0741dac92b99b28dcd26b0ce958b45f5f737d',
++  'pr861.json': '6902e601296bf5ac2b6a2a6fc07f61ca3911fe0ff8f2692217d5f39791bbed28',
+ });
+ 
+ test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {
+-- 
+2.43.0
+
