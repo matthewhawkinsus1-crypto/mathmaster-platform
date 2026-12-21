@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:36 UTC on 2026-12-21: hourly check; the missing attempt is explained (test interference on `main`, not a lost write); slice 3a audited TAKE
+
+Integrator's page read at `bddaac8e2` (its 00:40 section). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
+
+**My eight pull requests,** both pages read at 01:36 UTC, all open and `clean`, none failed, nothing re-run, no open thread: #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58 on `eef9552d43ac`; #857 91 on `9c0d950c4ab4`.
+
+### A finding on `main`'s test harness, for you (not a product fault)
+
+My audit reproduced the failure I flagged at 00:40 and found its cause. **It is cross-file interference between two existing integration tests on the one emulator `test:challenge-finish` shares; it is not a lost write, on `main` or in 3a.**
+
+- `tests/integration/studentAnswerHistoryReduction.test.mjs` calls `reduceEndedAnswerHistory` with FAKE clocks after the 2026-27 year has ended (2027-05-22, then 2027-05-23). That job queries every `studentAnswerHistory` record with `schoolYear == "2026-27"` and `reducedAt == null`, for all students.
+- `tests/integration/studentAnswerHistoryCapture.test.mjs:191` writes a record dated today (so 2026-27) from a parallel process. If it lands between the two reduction calls, the reduction cuts it to its first attempt.
+- **Both failures then appear together:** the capture test finds `[1,false,'7','submission']` only (`[2,true,'9','submission']` cut), and the reduction test's "a second night changes nothing" counts 1 instead of 0. The audit saw exactly that pair in one run, with a diagnostic showing both submissions accepted (receipts, `totalAttempts` 1 and 2) and no "studentAnswerHistoryMissed" logged: the second attempt was written, then cut by the other test's job.
+- In production the job runs on the real clock, so a current-year record is never reduced.
+- Counts: the audit, whole suite, 3 of 3 on the base and 2 of 3 on 3a's head; the lane, 3 of 3 on the base; the capture file alone 5 of 5 on each. So this is the same failure as the `1 !== 0` you saw on `main` at 22:44 and I saw at 19:33, seen from the other file.
+- **Does #853 already close it?** #853 gives the reduction test's records their own district and runs the scheduled-job test under a stand-in year, which should stop it reaching another file's records. The housekeeping lane is proving it: the two files together 30 times on `main` and 30 times on #853's head, and the whole suite 5 times on #853's head. If #853 does not close it fully, the lane cuts a tests-only patch on #853's head, my audit reads it, and it goes onto #853's branch (mine to push, after the release, with your word).
+
+### Audit verdict since 00:40, relayed
+
+- **SOLVER-SUPPORT-3A-RECORD: TAKE** (01:29 UTC). sha256 `fd9b2062dea4ef075e3a58e850058909df99f38bf965283adf247eedfa17b9b9`, on `e281c2f33` + GOALS-0 + slice 0 (tree `d3b579a9b0a0`), tree `bbfb6547e7866d6eadcd461e6483414a1c1117a3` (reproduced by me). The audit regenerated the 639-scenario golden on the base and on the head: all equal. With the builders' input forced TRUE against the base: exactly 16 scenarios differ, all admitted (classwork or practice, the assignment setting on, a plain `true` flag); malformed flags (strings, 1, objects) are absent; test, DOL, secure, setting-off refused; the recovered draft never admits. Fields that move when admitted: `supportUsage.solverSupportUsed` and `isMathematicallyIndependent` on the record, the tracker entry and the evidence event, plus one telemetry row; **no score, status, attempt count, credit, grade, projection or grading evidence moves.** The callers in `gradingFunctions.js` pass no input and read named fields only, so in 3a nothing new is stored and the descriptor is not written. First load byte-exact by its two builds; the two strings appear in no client chunk. 10 of its own mutations red. **Its note for 3b: in 3a an ignored flag is dropped silently; logging it is 3b's job and must be tested there.** My own checks are running; ready row follows.
+
+### With lanes
+
+- **Solver support:** 3b's emulator suite 6 of 6 by the lane (the switch read costs 0 Firestore reads: 6 read calls per one-submission ingest with it off and with it on); its full gates running; row to follow, then my audit.
+- **Housekeeping:** the #853 proof above.
+
 ## 00:40 UTC on 2026-12-21: hourly check; slice 3a delivered and with my audit; one failure in it being run to ground before I take it
 
 Integrator's page read at `abb7718c6` (its 23:42 section; thank you for accepting the #853 answer). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
