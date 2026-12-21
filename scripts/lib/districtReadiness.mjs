@@ -87,6 +87,15 @@
  *                                  there. READY at one active record or none, or with the flag enforced; otherwise
  *                                  NOT READY once issueDistrictClaim or requestDistrictFromAccount is to go on or
  *                                  is on, else NOTED. Counts only.
+ *  21. claimRequired only with     NOT READY when claimRequired will be on and requestDistrictFromAccount off.
+ *      requestDistrictFromAccount
+ *  22. assignments in no class     counted; NOT READY once knownDistrictsFromRecords will be on.
+ *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, read by the
+ *      staff record exists and     address in functions/shared/rolePolicy.mjs, never printed): none, one with no
+ *      carries this district       district, one naming another, or this district's. With claimRequired on, the
+ *                                  administrator's sign-in is refused unless that record carries this district
+ *                                  (resolveSignedInRole asks the record, not the token; KG13). READY with this
+ *                                  district's; otherwise NOT READY once claimRequired will be on, else NOTED.
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -111,6 +120,7 @@ import { districtRecordProblems, unstoredDistrictFeatures } from '../../function
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { assignmentClassIds } from '../../functions/shared/assignmentAnchors.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
 import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
@@ -248,6 +258,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   // Line 22's read: each assignment's classes and district only.
   const assignmentShapes = await db.collection('assignments').select('assignedClassIds', DISTRICT_FIELD).get();
   const assignmentsInNoClass = assignmentsInNoClassCount(assignmentShapes.docs.map((doc) => doc.data()));
+  // Line 23's read: the root administrator's own staff record, its district only (the address is never printed).
+  const rootAdministratorRecord = rootAdministratorRecordFacts(await db.collection('teacherDirectory').doc(ROOT_ADMIN_EMAIL).get());
   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
@@ -271,7 +283,15 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     gradesInNoClass,
     goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
     assignmentsInNoClass,
+    rootAdministratorRecord,
   };
+};
+
+/** Line 23's fact, from the root administrator's staff record as read: whether it exists, and its district (text or null). */
+export const rootAdministratorRecordFacts = (snapshot) => {
+  if (!snapshot?.exists) return { found: false, district: null };
+  const value = snapshot.get(DISTRICT_FIELD);
+  return { found: true, district: typeof value === 'string' && value !== '' ? value : null };
 };
 
 /**
@@ -624,6 +644,26 @@ export const readinessLines = (facts) => {
       + 'with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, '
       + 'its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, '
       + 'or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)'));
+  }
+
+  // 23. The root administrator's staff record, before claimRequired (the lead's order of 2026-12-21, from the
+  // last-three-switches lane's emulator finding). With claimRequired on, resolveSignedInRole takes the
+  // administrator's district from that record only (functions/accountsFunctions.js, KG13; the district on their
+  // token is not consulted), so with no record, a record with no district, or one naming another district, their
+  // sign-in is refused. Their sign-in writes the record when there is none, with no district; the backfill stamps
+  // it. Judged once claimRequired will be on (expected, else this checkout's); otherwise noted.
+  const admin = facts.rootAdministratorRecord;
+  const adminTopic = 'the root administrator\'s staff record exists and carries this district';
+  if (admin?.found && admin.district === facts.district) {
+    lines.push(line(23, adminTopic, READINESS.READY, `the root administrator's staff record carries "${facts.district}"`));
+  } else {
+    const state = !admin ? 'not read'
+      : !admin.found ? 'the root administrator has no staff record'
+        : admin.district === null ? 'the root administrator\'s staff record carries no district'
+          : `the root administrator's staff record carries the district "${admin.district}", not "${facts.district}"`;
+    lines.push(line(23, adminTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
+      `${state}: with claimRequired on, the root administrator's sign-in is refused. Before claimRequired goes on, that record must exist `
+      + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)'));
   }
   return lines;
 };

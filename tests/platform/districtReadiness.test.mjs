@@ -35,7 +35,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher, EXPECTED_WITHOUT_DISTRICT_CODE, assignmentsInNoClassCount } from '../../scripts/lib/districtReadiness.mjs';
+import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher, EXPECTED_WITHOUT_DISTRICT_CODE, assignmentsInNoClassCount, rootAdministratorRecordFacts } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
@@ -60,6 +60,7 @@ const READY_FACTS = () => ({
   goalWords: { ownWords: false, ttl: { state: null, reason: 'the Firestore emulator has no time-to-live policies' } },
   rowsNotNamingClassTeacher: { grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 },
   assignmentsInNoClass: { assignments: 5, inNoClass: 0, noDistrict: 0 },
+  rootAdministratorRecord: { found: true, district: 'district-a' },
 });
 const topic = (lines, name) => lines.find((entry) => entry.topic === name);
 const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
@@ -83,6 +84,8 @@ test('a district with everything in place: every line ready or noted, and the re
     [21, 'claimRequired only with requestDistrictFromAccount', 'ready'],
     // Line 22: no assignment in no class: READY.
     [22, 'assignments in no class (before knownDistrictsFromRecords)', 'ready'],
+    // Line 23: the root administrator's staff record carries this district: READY.
+    [23, 'the root administrator\'s staff record exists and carries this district', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -783,4 +786,51 @@ test('22. assignments in no class: counted (with how many carry no district eith
   assert.deepEqual(judged({ assignments: 9, inNoClass: 0, noDistrict: 0 }, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.READY, 'none of 9 assignments is in no class']);
   assert.deepEqual(judged(undefined, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, 'not counted']);
   assert.deepEqual(judged(undefined), [22, READINESS.NOTED, 'not counted']);
+});
+
+test('23. the root administrator\'s staff record: READY only when it exists and carries this district; no record, one with no district, or one naming another is NOT READY once claimRequired will be on (their sign-in is refused), otherwise noted; the address is never printed', () => {
+  const TOPIC = 'the root administrator\'s staff record exists and carries this district';
+  const judged = (record, { tenancy = {}, expect = {} } = {}) => {
+    const facts = READY_FACTS();
+    facts.rootAdministratorRecord = record;
+    // requestDistrictFromAccount on, so line 21 never decides the report here.
+    Object.assign(facts.switches.tenancy, { requestDistrictFromAccount: true }, tenancy);
+    facts.expect = expect;
+    const entry = topic(readinessLines(facts), TOPIC);
+    // Whether any line but 5 is NOT READY (line 5 judges an expected switch against this checkout on its own).
+    const otherwiseReady = readinessReport(facts).lines.every((other) => other.number === 5 || other.status !== READINESS.NOT_READY);
+    return [entry.number, entry.status, entry.why, otherwiseReady];
+  };
+  const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
+    + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)';
+  const STATES = [
+    [{ found: false, district: null }, 'the root administrator has no staff record'],
+    [{ found: true, district: null }, 'the root administrator\'s staff record carries no district'],
+    [{ found: true, district: 'district-b' }, 'the root administrator\'s staff record carries the district "district-b", not "district-a"'],
+  ];
+  for (const [record, state] of STATES) {
+    assert.deepEqual(judged(record, { tenancy: { claimRequired: true } }), [23, READINESS.NOT_READY, `${state}${AFTER}`, false], `${state}: claimRequired on in this checkout`);
+    assert.deepEqual(judged(record, { expect: { claimRequired: true } }), [23, READINESS.NOT_READY, `${state}${AFTER}`, false], `${state}: claimRequired expected on`);
+    assert.deepEqual(judged(record), [23, READINESS.NOTED, `${state}${AFTER}`, true], `${state}: claimRequired off, as shipped: noted`);
+    assert.equal(judged(record, { tenancy: { claimRequired: true }, expect: { claimRequired: false } })[1], READINESS.NOTED, `${state}: expected off decides over the checkout`);
+  }
+  // This district's record: READY whatever claimRequired will be.
+  for (const options of [{}, { tenancy: { claimRequired: true } }, { expect: { claimRequired: true } }]) {
+    assert.deepEqual(judged({ found: true, district: 'district-a' }, options), [23, READINESS.READY, 'the root administrator\'s staff record carries "district-a"', true]);
+  }
+  // Not read: not judged ready.
+  assert.deepEqual(judged(undefined, { expect: { claimRequired: true } }).slice(0, 2), [23, READINESS.NOT_READY]);
+  assert.deepEqual(judged(undefined).slice(0, 2), [23, READINESS.NOTED]);
+  // The fact, from the record as read: a blank or non-text district is none.
+  const snapshot = (data) => ({ exists: data !== null, get: (field) => data?.[field] });
+  assert.deepEqual(rootAdministratorRecordFacts(snapshot(null)), { found: false, district: null });
+  assert.deepEqual(rootAdministratorRecordFacts(snapshot({})), { found: true, district: null });
+  assert.deepEqual(rootAdministratorRecordFacts(snapshot({ district: '' })), { found: true, district: null });
+  assert.deepEqual(rootAdministratorRecordFacts(snapshot({ district: 7 })), { found: true, district: null });
+  assert.deepEqual(rootAdministratorRecordFacts(snapshot({ district: 'district-b' })), { found: true, district: 'district-b' });
+  // No person in any output: the line never names the address.
+  const facts = READY_FACTS();
+  facts.rootAdministratorRecord = { found: false, district: null };
+  facts.expect = { claimRequired: true };
+  assert.doesNotMatch(readinessText(readinessReport(facts)), /@/);
 });

@@ -42,6 +42,7 @@ import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions
 import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
 import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { ROOT_ADMIN_EMAIL } from '../../../functions/shared/rolePolicy.mjs';
 import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
 import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtReadiness.mjs';
 import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
@@ -394,5 +395,39 @@ test('10. line 20, one active district until the rules enforce (audit four\'s F1
   } finally {
     await flag.set(flagBefore);
     for (const entry of [...writes].reverse()) await db.doc(entry.path).delete(); // eslint-disable-line no-await-in-loop
+  }
+});
+
+test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21): with claimRequired expected on, no record, one with no district and one naming another are NOT READY, this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
+  const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
+  const record = db.doc(`teacherDirectory/${ROOT_ADMIN_EMAIL}`);
+  const recordBefore = await record.get();
+  const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
+    + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)';
+  const judged = (expect) => {
+    const { report, stdout } = json(['--district', CURRENT, '--project', PROJECT, ...(expect ? ['--expect', expect] : [])]);
+    assert.ok(!stdout.includes(ROOT_ADMIN_EMAIL) && !stdout.includes(ROOT_ADMIN_EMAIL.toUpperCase()), 'the address is never printed');
+    assertNoPerson(stdout);
+    const entry = byTopic(report)[LINE_23];
+    return [entry.number, entry.status, entry.why];
+  };
+  try {
+    for (const [data, state] of [
+      [null, 'the root administrator has no staff record'],
+      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin' }, 'the root administrator\'s staff record carries no district'],
+      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: OTHER }, `the root administrator's staff record carries the district "${OTHER}", not "${CURRENT}"`],
+    ]) {
+      if (data) await seedEmulator(db, { [record.path]: data }, { project: PROJECT });
+      else await record.delete();
+      const before = await everything();
+      assert.deepEqual(judged('claimRequired=true'), [23, 'not ready', `${state}${AFTER}`], `${state}: claimRequired expected on`);
+      assert.deepEqual(judged(null), [23, DISTRICT_TENANCY.claimRequired === true ? 'not ready' : 'noted', `${state}${AFTER}`], `${state}: as this checkout has claimRequired`);
+      assert.deepEqual(await everything(), before, 'nothing was written');
+    }
+    await seedEmulator(db, { [record.path]: { email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: CURRENT } }, { project: PROJECT });
+    assert.deepEqual(judged('claimRequired=true'), [23, 'ready', `the root administrator's staff record carries "${CURRENT}"`]);
+  } finally {
+    if (recordBefore.exists) await seedEmulator(db, { [record.path]: recordBefore.data() }, { project: PROJECT });
+    else await record.delete();
   }
 });
