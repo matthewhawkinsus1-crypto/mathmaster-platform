@@ -11,6 +11,41 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 4: AUDIT TAKE, nothing owed (lanes lead, 04:42 UTC; tree `fcb225e7fb4a` reproduced, the lead's checks running). Do not touch that patch.
+
+The audit's facts, recorded; no recut is needed for any of them:
+1. The test file has 9 tests (the row is corrected).
+2. Merge order: slice 0 with GOALS-0 lands before or with slice 4 (in the row).
+3. The ledger join with FORM-AND-PATH-SHAPE-GUARD is in key order, not appended (in the row; my resolution sorted by key).
+4. On-then-off leaves `draft.toolPolicy = {}`, so Escape asks before closing, the same as the calculator setter.
+5. Locked over a stored `true` saves `true` back. An optional later wording: "(saved on; it has no effect here)".
+6. Design page line 153 is punctuated differently from mock-up 14; the code follows the mock-up.
+
+## SLICE 5 (the wiring): DESIGN NOTES ONLY, files listed for the lead before any code (2026-12-21 04:50 UTC)
+
+The lead's go for slice 5 is notes only: the list of files, and whether any is under `functions/` or in the integrator's territory. The lead reads the integrator's page and rule before anything is built.
+
+**Files slice 5 would touch:**
+
+| File | What | First load | Territory |
+| --- | --- | --- | --- |
+| `src/platform/algebra/solverSupport/SolverSupportPanel.jsx` (new) | The panel: the set-up check (slice 2), then `StepByStepAlgebraCore` or `MultiRelationAlgebraCore` as the router picks; hints off, level 5, no worked example, `onStepGrade` null, no tries spent; the two sentences before the first move; the result line | 0: `lazy()` from QuestionEngine | Mine |
+| `src/QuestionEngine.jsx` | Calls the resolver (`solverSupportOffer`, slice 1) with the course from `useRuleCourse()`, which is `ruleCourseFor({ user })` through `CourseRuleContext` exactly as the calculator rule reads it (`QuestionEngine.jsx:1343`). Draws the "Solve it step by step" button by the answer box. Sets `solverSupportUsed: true` in the attempt's `supportUsage` at the panel's first submitted move, once per attempt, through the `supportUsage` that `attemptSupportUsageFrom` already spreads first (`QuestionEngine.jsx:1458`), so `supportUseMemory.js` (first load) is not changed | 0: QuestionEngine is lazy (`QuestionEngineGate.jsx`, `app/lazyScreens.js:25`) | **Not in the integrator's list.** But it is the device side of the record: what it sets is exactly what 3a's admission reads, so I flag it |
+| **Open point A:** how the assignment's setting reaches QuestionEngine | QuestionEngine is given `assignmentId`, not `toolPolicy`. Its host for assignments, `src/app/student/assignmentWorkspaceView.jsx:1545`, already passes `assignmentCalculatorMode={assignment?.toolPolicy?.calculator \|\| null}`. A matching prop for the solver setting there is one line, but **that view is imported statically by `App.jsx`: it is in the first load**, so the prop costs some bytes in the App chunk. Options: (a) that one prop, with a ruling on the bytes; (b) pass nothing new: QuestionEngineGate (lazy) reads the setting from the assignment the host already holds, if one can reach it without a first-load change (to be checked); (c) another way the lead prefers. The Recovery runner (`SectionRecoveryRunner.jsx`) passes nothing, so the solver is never offered in Recovery | (a) adds first-load bytes | Mine |
+| **Open point B:** the student-side district gate | `laterScreenOn('student.solverSupport')` lives in `districtLaterScreens.js`, whose test allows exactly one importer (`assignmentAiService.js`), because a second importer makes it its own file, and every first load lists the files it may fetch later. Options: (a) export the student gate from `assignmentAiService.js` as slice 4 did, which pulls the teacher's AI service chunk into the student's QuestionEngine graph (later bytes, not first load); (b) a ruling to allow a second importer, if the byte-exact compare shows no first-load change; (c) the lead's choice | 0 if (a) | Mine |
+| Tests | `tests/platform/solverSupportPanel.test.mjs` (offer and refusal per condition through QuestionEngine; the flag at the first submitted move only, once, never at open, set-up, Start or close; the panel imports no answer or grading module; the **T7 gate**: the button cannot render unless both builders stamp the record, `withSolverSupportRecord`, pinned by source); browser drivers at 1366 and 390 (mock-ups 11 to 13) and the 100 ms budget at 4x CPU on 390 px | n/a | Mine |
+
+**Not touched:** nothing under `functions/` (3a and 3b already store the flag; `practiceMastery.mjs` is not needed, because the stored `isMathematicallyIndependent: false` already keeps the attempt out of the Recovery gate); no rules or indexes; no `district*` file; nothing in `functions/shared/serverGrading`, `functions/gradingFunctions.js`, `src/platform/grading` or the grader components; `supportUseMemory.js` and `evidenceClassification.js` (first load) unchanged.
+
+**The open points for slice 5 that stand:**
+1. `2f(x)` is read as a product (open point 1 of slice 2, above).
+2. The exact course id, through `ruleCourseFor`, with a fail-closed test for an old course spelling.
+3. A Test Cycle and a secure exam get no solver, end to end.
+
+**Depends on:**
+- #850 (no shake for a step that is not a mistake): **open, not merged** (checked 04:50 UTC).
+- Slices 0 to 4 on `main`.
+
 ## SLICE 4 READY FOR AUDIT: SOLVER-SUPPORT-4-PREFLIGHT-SETTING (2026-12-21 04:03 UTC)
 
 The teacher's switch in Pre-Flight. Cut on `d708b75e` (main `e281c2f33` + GOALS-0 + slice 0), not on 3a/3b.
@@ -25,10 +60,11 @@ The teacher's switch in Pre-Flight. Cut on `d708b75e` (main `e281c2f33` + GOALS-
 | Switch off = base | **Byte for byte against the base tree** (`d708b75e`, a one-time comparison): the stored V5 (`buildPreflightReviewedAssignmentV5` + `canonicalV5PersistencePatch`) of **all 57 built-in lessons** (`teacher-import-jsons`) by sha256, and the review's **whole server-rendered markup** (`LessonPreflightModal`) for three lessons, one of them the only built-in lesson with no Classwork or Practice section: **all identical**. In the committed tests (same tree, so no lesson edit breaks them): untouched and on-then-off save the same bytes with no key; on adds only the key (calculator choice kept); the review draws nothing of it |
 | Recovery warning | Mock-up 14's text, word for word, with "in Independent Practice they do not count toward unlocking Recovery" marked |
 | Server | **No server change.** Assignments are saved by the client (Firestore). No callable, rule or function reads or validates `toolPolicy` on save, so nothing to stop for. The record (slice 3) reads only a plain `true`, and applies its own role and secure checks. Functions manifest: 272/272 identical |
-| Tests / mutations | `tests/platform/solverSupportPreflight.test.mjs`, 10 tests; mutations 10/10 red (off stores false, truthy reads on, locked shows a stored on, practice not a role, district gate removed, not disabled, warning reworded, the calculator dropped, the modal forcing it on, the service forcing it on) |
+| Tests / mutations | `tests/platform/solverSupportPreflight.test.mjs`, **9 tests** (corrected by the audit; the row first said 10); mutations 10/10 red (off stores false, truthy reads on, locked shows a stored on, practice not a role, district gate removed, not disabled, warning reworded, the calculator dropped, the modal forcing it on, the service forcing it on) |
 | Gates | lint 0; ledger 4 hunks, all (b) (`--base d708b75e`); test:platform on this head **21,577 pass, 0 fail, 3 skipped**; build:firebase 0; first load byte-exact against slice 0: 0 files differ in content, raw +0 on all three pages (gzip +4 / −3 / −10: hash names only) |
 | With 3a and 3b | Applies cleanly by `git am -3` on 3b's head `3519ab57` (not tested there) |
-| Against FORM-AND-PATH-SHAPE-GUARD | Tree `f03d3b0f10ec` reproduced (#852's head `b7edad65c` + that patch, sha256 `221443a2…83f8`). The code applies cleanly, `LessonPreflightModal.jsx` included (both hunks). **One conflict**: `docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`, which both cuts add. It is resolved by joining the rows: 8 from that cut, 2 from this one, no key shared |
+| **Merge order** (from the audit) | `laterScreenOn` throws for an unknown key, so slice 4 without slice 0 makes `assignmentAiService.js` throw on import, and with it `AssignmentIntakeBase`, `AssignmentQuestionEditorBase` and `AssignmentAiHealth`. **Slice 0 (with GOALS-0) must land before or with slice 4** |
+| Against FORM-AND-PATH-SHAPE-GUARD | Tree `f03d3b0f10ec` reproduced (#852's head `b7edad65c` + that patch, sha256 `221443a2…83f8`). The code applies cleanly, `LessonPreflightModal.jsx` included (both hunks). **One conflict**: `docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`, which both cuts add. It is resolved by joining the rows **in key order** (not appended): 8 from that cut, 2 from this one, no key shared |
 
 ## SLICE 3a: AUDIT TAKE (lanes lead, 01:29 UTC, on sha256 `fd9b2062…b9b9`, tree `bbfb6547e786`). A ready row; do not touch that patch.
 
@@ -385,6 +421,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 04:50 UTC: slice 4 TAKE recorded, with the audit's six facts (row corrected: 9 tests; merge order; key-order join). Slice 5 design notes written (files, territory, two open points on bytes and the gate); no code. Waiting for the lead's read.
 - 2026-12-21 04:10 UTC: 3b TAKE recorded; slice 5 held until slice 4's verdict. The third skip is named (above): a shallow-clone skip, not the slice.
 - 2026-12-21 04:03 UTC: slice 4 ready for audit (row above). Waiting: 3b's audit and slice 4's.
 - 2026-12-21 02:50 UTC: 3a TAKE recorded, with the flake's cause (#853). Slice 4 go recorded; building.
