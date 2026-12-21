@@ -460,6 +460,50 @@ also sends the document again, but it closes and re-opens a watch target, and on
 
 The scratch probe below tests exactly this read against the reproduction.
 
+## The scratch probe: one server read on the stuck screen (lead's ruling: scratch-only, not in main)
+
+**What it is.** It ran in a separate scratch worktree (main `ce4c0e4` plus both patches) and is in no patch.
+When the finish wait expires, it does this for each screen not finished:
+
+- reads `standings/current` once with `getDocFromServer`, through **that device's own** Firestore client;
+- waits 3 s and records whether the device's standings listener delivered anything after the read.
+
+The finish wait's message then carries
+`PROBE [{studentId, server, readMs, listenerBefore, listenerAfter, deliveredAfterProbe}]`. How to read it:
+
+- **`server: final`, and the listener catches up after the read:** that client's watch view had lost the
+  update, and a fresh server read on the same connection fixes it. This would support the product guard
+  sketched above.
+- **`server: final`, and the listener stays stale:** the server answers that client, but its existing
+  watch target never delivers.
+- **`server: roundClosed`:** the emulator itself serves that client a stale document.
+
+**Plumbing check (a planted fault, scratch-only).** `ll-classic-s07`'s standings listener drops its `final`
+snapshot. The output was
+`PROBE [{"studentId":"ll-classic-s07","server":"final v3","readMs":2,"listenerBefore":"roundClosed v3","listenerAfter":"roundClosed v3","deliveredAfterProbe":false}]`.
+The read works, and the message reports it.
+
+**Runs looking for a natural case (21 Dec 20:34 to 21:05 UTC).** The full suite, three at a time on 4 cores,
+no planted fault, **40 runs**:
+
+| Result | Runs |
+| --- | --- |
+| Green, 4 of 4 | 38 |
+| Listen-stream `RESOURCE_EXHAUSTED` (`677668198` = `0x28646566` = ASCII `(def`, bytes from inside a message again). The transport-fault patch failed Sprint at once: `sprint: test transport fault, not the product — … (worker 3, 2026-12-21T20:38:48.892Z) …` | 1 |
+| SDK `INTERNAL ASSERTION FAILED (ID: ca9) {"pendingResponses":-1,"targetId":1002}` at 20:49:41, then Sprint ran to its 240 s test timeout; Classic and Rush passed. The process then did not exit until it was stopped at 21:19. In CI the step's `timeout-minutes: 10` would end it, and the step fails either way. | 1 |
+| The #867 shape (the probe's case) | **0** |
+
+**Result: the probe never fired on a natural case**, so emulator versus SDK is still **not established**. The
+two natural #867 sightings here were both run 1 of a sequential series. A sequential series under the probe
+is the next thing to try, if the lead wants it.
+
+The `ca9` assertion is the SDK's own watch bookkeeping, code a browser runs too. The transport-fault patch
+deliberately does not treat it as a transport fault (its platform test holds that).
+
+One correction to the record: a diagnostics process of mine, left over from 17:44 UTC, was found idle in
+the main checkout at 21:19 and stopped. It used about 8.5 CPU-minutes in 3.5 h (about 4 % of one core), which
+is too little to change any count on this page, but it was there during the measurements.
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
