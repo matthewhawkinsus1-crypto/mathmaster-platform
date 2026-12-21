@@ -5,7 +5,7 @@ import MathInput from './MathInput';
 import QuestionPrompt from './QuestionPrompt';
 import IntervalNumberLine from './tools/intervalNumberLine/IntervalNumberLine';
 import { NoTryCostScope, useHostSubmitLabel, useToolRuntimeContext } from './tools/shared/ToolRuntimeContext';
-import { inequalitySolutionRepresentationStages, solutionRepresentationStageStatus } from './platform/curriculum/inequalityRepresentationPolicy.js';
+import { candidateChecksAsked, inequalitySolutionRepresentationStages, solutionRepresentationStageStatus } from './platform/curriculum/inequalityRepresentationPolicy.js';
 import { writeQuestionDraft } from './questionDraftStorage';
 import { readCheckedQuestionDraft } from './platform/persistence/checkedQuestionDraft.js';
 import { draftNormalizer, draftShape } from './tools/shared/toolDraftShape.js';
@@ -890,11 +890,15 @@ export default function MultiRelationAlgebra({
       }));
     }
     if (!relationStateContainsAbsoluteValue(pristine)) return [];
+    // A question that asks for no candidate checks (a Solver Race round) is
+    // finished at the isolated, right values: the shared grader then reads the
+    // relation itself as the answer (candidateChecksAsked).
+    if (!candidateChecksAsked(question)) return [];
     return verifyRelationCandidates(pristine, summary.values, pristine.variable).map((candidate, index) => ({
       ...candidate,
       expression: summary.valueExpressions?.[index] || String(candidate.value),
     }));
-  }, [pristine, summary, radicalContext]);
+  }, [pristine, summary, radicalContext, question]);
   const requireCandidateVerification = candidateVerification.length > 0;
 
   /*

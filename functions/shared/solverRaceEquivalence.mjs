@@ -1,6 +1,7 @@
 import { normalizeAlgebraicText, parsePolynomial, splitEquationSides } from './algebraicForm.mjs';
 import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
 import { sameSimpleInequality, asNumber } from './answerEquivalence.mjs';
+import { latexToExpression } from './algebra/latexToExpression.mjs';
 
 const clean = (value) => String(value ?? '').trim()
   .replace(/\s+(?:or|OR)\s+/g, ' OR ')
@@ -372,8 +373,24 @@ const foldNumericArithmetic = (relation) => String(relation ?? '').split(/(\s+(?
   .join('')
   .replace(/\s+/g, ' ').trim();
 
+/*
+ * READ WHAT THE WORKSPACE REALLY SENDS BEFORE FOLDING IT. The equation
+ * workspace (linear equations) reports its board as LaTeX from mathjs's toTex
+ * (StepByStepAlgebraCore `equationLatex`): " x = \frac{20-5}{3}",
+ * " x = 3\left(4\right)", " x = -\left(-5\right)". The fold above reads plain
+ * text only, so those correct answers, which the student's own screen calls
+ * solved and correct (and auto-submit sends), were marked wrong. The platform's
+ * one LaTeX boundary (latexToExpression) turns them into the plain text the
+ * fold reads; text that is already plain, which is all the relation workspace
+ * ever sends (relationStateToText: ASCII relations and " OR "), passes through
+ * it unchanged. Only a reading: a wrong value is still wrong, a division by
+ * zero is still no value, and an unisolated board is still not an answer.
+ * Literal equations are not read or folded here, as before.
+ */
+const readSentRelation = (value) => latexToExpression(value);
+
 export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actual: submitted }) => {
-  const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(submitted);
+  const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(readSentRelation(submitted));
   if (family === 'linearEquation') {
     return sameNumericSet(equationSolutions(actual, variable), equationSolutions(expected, variable));
   }
