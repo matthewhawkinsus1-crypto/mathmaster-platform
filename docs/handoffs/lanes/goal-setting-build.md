@@ -11,6 +11,88 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 19:42 UTC: DESIGN ANSWER for the owner's condition on Q76 (for a ruling; nothing built yet)
+
+**Context.**
+- **The owner's answer** (integrator's lead page, 17:40 UTC): Q75 accepted as it is. **Q76 accepted ON CONDITION: the
+  combine screen says, before the teacher confirms, that the retired account's goal words are deleted and do not come
+  back.**
+- **Main.** #868 merged at 16:49 UTC (`ac744965`, tree `616132513d75`). #867 merged at 18:05 UTC (`f95d1ea51`). #866
+  merged at 19:11 UTC: `main` is `ce4c0e42b415c4ef851f377fac42bb851d34177a`, tree `f3f825c69fc0`, and `S1.after-filing`
+  no longer applies (`tests/platform/districtRequestCoverage.test.mjs`). #862 is expected next. The whole stack is
+  recut ONCE on the main that has #862; preparation starts on `ce4c0e42`.
+- **The lanes lead's own run on the `f3156b0b` trees:**
+  - S1b: platform 21,683 passed, 0 failed, and every other gate passed;
+  - S1c: every gate passed, the platform suite still running;
+  - on `f95d1ea51` (`S1.after-filing`, tree `ba108dd39e44`): every gate but the platform suite passed.
+
+**(a) What the screen shows today before the confirm.** The screen is `src/components/admin/CombineAccountsDialog.jsx`
+(on `ce4c0e42`, 232 lines; root administrator only). After the dry run, the section "The retired account, …" shows:
+- lines 195–202: `plan.retiredAccount.changes`, and the sign-in that stays;
+- lines 204–206: a WARNING box only when `stays.unfinishedAnswers > 0`, "The retired account has N unfinished answers
+  still waiting to be submitted. They will be recorded on the retired account, not copied.";
+- line 207: the plan's warnings;
+- lines 208–214: a COLLAPSED `<details>` "Records that stay with the retired account", listing `plan.collectionsThatStay`
+  as "**collection**: why";
+- lines 216–225: the confirm. A checkbox ("I checked district ID … and both accounts belong to this student") and the
+  "Combine accounts" button.
+
+**What S1b's dry run returns about goals today** (`functions/accountsFunctions.js`, the dry-run return):
+- `collectionsThatStay: merge.collectionsThatStayFor({ goalsOn: await districtFeatureEnabled("studentGoals", request.auth) })`.
+- With goals ON for the caller's district, one more entry, last:
+  `{ collection: 'studentGoals, studentGoalCheckIns, studentGoalWords', why: 'Goals and weekly look-backs of the retired
+  ID. They are not moved to the kept account: a goal still running is ended as switched, and the words the student
+  typed on a goal are deleted, at the merge. Undoing the merge does not bring them back.' }`.
+- With goals off, today's list exactly. It returns NO count of the retired account's goal words.
+
+**(b) Is the condition met by S1b as cut? No.**
+- The sentence exists only inside the collapsed "Records that stay" list, in the collection list's technical wording.
+- It is shown whenever goals are on, words or not.
+- No screen file changes.
+
+**The smallest change** (one dialog line, one dry-run field, and a check in the merge):
+1. **Server, dry run:** `retiredAccount.stays.goalWords`, the number of `studentGoalWords` documents of the retired id.
+   - It is one query: `where('studentId','==',retireId).select().limit(50)`, the same bound as the merge.
+   - It is read whether goals are on or off, because the merge deletes words whatever the switch.
+   - **The field is put in the answer only when the count is above 0.** So with no goal words, which is every account
+     today, the dry-run answer is byte for byte today's.
+2. **Server, the reviewed plan holds it:**
+   - When the count is above 0, it is folded into the plan digest. The digest is `sha256(decisionKey + "|goalWords:" + n)`;
+     with 0 it is today's digest.
+   - In the transaction, the merge recomputes the digest from `goalsAtMerge`'s own count of words. Words that appear
+     after the dry run, unseen by the person confirming, refuse the merge with today's "the two accounts changed since
+     the dry run" message, and nothing is changed.
+   - So the deletion can never happen without the sentence having been on screen.
+3. **Screen:** `CombineAccountsDialog.jsx`, right after the unfinished-answers warning (line 206), in the same warning
+   style, shown only when `stays.goalWords > 0`:
+   > **{retireLabel} has words the student typed on {n} goal(s). Combining deletes those words, and they do not come
+   > back, even if the combine is undone later.**
+
+   This fits the condition and the owner's wording ("deleted and do not come back"). It is plain for whoever combines.
+   The combine is root-administrator only, so "the teacher" in the condition is that person.
+4. **Tests:**
+   - Emulator (`studentGoalsMerge.test.mjs`):
+     - the dry run reports `goalWords: 3` for the seeded world, and none for the world without goals;
+     - the no-goals dry run is byte for byte today's;
+     - a word added after the dry run refuses the merge, with nothing written.
+   - Platform: the dialog shows the sentence only when `goalWords > 0` (a render test beside the existing dialog tests,
+     if there is one; otherwise a source pin).
+   - Mutations: the sentence always shown; never shown; the digest ignoring the count.
+
+**First load: not touched.** `CombineAccountsDialog.jsx` is loaded lazily from `SignInAccess.jsx` (line 23:
+`lazy(() => import('./components/admin/CombineAccountsDialog.jsx'))`). `SignInAccess` is itself a lazy teacher panel
+(`src/app/lazyScreens.js` line 224). So the change is in a lazy chunk, with 0 bytes on any first load. That will be
+measured with the budget check when built.
+
+**(c) In S1b or beside it? Recommendation: IN S1b.**
+- S1b is the slice that turns `GOAL_WRITES_UNLOCKED` on and makes the merge delete words. The owner made the sentence a
+  condition of exactly that, so the unlock must never land without it.
+- It also keeps S1b whole, as the audit asked.
+- The cost is that S1b then changes one file under `src/` (the lazy dialog) and needs the browser build and first-load
+  checks, which it runs anyway.
+
+The design waits for the lanes lead's ruling. The recut is being prepared on `ce4c0e42`.
+
 ## 2026-12-21 19:40 UTC: the stack recut on #868 (switch-ledger filing, `9899965b`) after #864 and #865; S1b joined into #864's record
 
 **State relayed by the lanes lead (16:42 UTC):**
