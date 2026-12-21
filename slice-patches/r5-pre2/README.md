@@ -1,6 +1,6 @@
 # R5-PRE2: three more callables refuse a caller with no district before they write
 
-**Status: NOT YET GATED. Re-cut on 2026-12-21 on the re-cut R5-PRE; written, tested, mutated and compared on this tree. Its full gate runs after R5-PRE's. Not delivered to audit four.**
+**Status: NOT YET GATED. Re-cut on 2026-12-21 on the re-cut R5-PRE, and cut once more the same day for one test fixture (see "The fixture re-cut" below; no line outside one test file changed). Tested and mutated on this tree. Its full gate runs after R5-PRE's. Not delivered to audit four.**
 
 One commit on R5-PRE. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes after R5-PRE and before R5. It must not be merged without R5-PRE: it calls the option R5-PRE adds (`onlyWhenClaimRequired`).
 
@@ -12,9 +12,9 @@ Made on the integrator's ruling of 2026-12-20 on R5-PRE's finding 5: the callabl
 |---|---|
 | Base | `main` `e281c2f33` + R5-PRE (the re-cut of 2026-12-21, tree `2beccb705a80e4b2237d5fb43316962082a0c9ce`) |
 | Patch | [`R5-PRE2.patch`](R5-PRE2.patch), 10 files |
-| sha256 of the patch | `3f898503e63e449f015184de251c2dbf865f780ecd4fe8c2ccb654f6957562d0` |
-| Tree after it | `7a9f8799a4475de90a9dc7198d34b6a178314d37` |
-| Commit, as this lane built it | `b258b87dcbd7dd1fa19bdd5ed5773e9348645113` (the id depends on who applies it; the tree is the check) |
+| sha256 of the patch | `c1adaf5b05e60e764354dce47a98c5bbeddca0428417fecba326a4cb5fa36268` |
+| Tree after it | `94b10c42c29889dd64d3d4f5cd813a92d94e126b` |
+| Commit, as this lane built it | `b2b5a94d0164feb99792ae92069bc0603c6bd60a` (the id depends on who applies it; the tree is the check) |
 
 To rebuild:
 
@@ -23,7 +23,7 @@ git checkout --detach e281c2f33
 git am --committer-date-is-author-date slice-patches/r5-pre/R5-PRE.patch
 git rev-parse HEAD^{tree}    # 2beccb705a80e4b2237d5fb43316962082a0c9ce
 git am --committer-date-is-author-date slice-patches/r5-pre2/R5-PRE2.patch
-git rev-parse HEAD^{tree}    # 7a9f8799a4475de90a9dc7198d34b6a178314d37
+git rev-parse HEAD^{tree}    # 94b10c42c29889dd64d3d4f5cd813a92d94e126b
 ```
 
 Outside tests and documents it touches three files, eight lines in all: `functions/gradingFunctions.js`, `functions/testCycleFunctions.js` (in each, the helper's name added to an import, and a comment and one call) and `functions/accountsFunctions.js` (a comment and one call). Nothing under `src/`, no rule, no index.
@@ -46,6 +46,20 @@ A first merge (not one already committed) by an administrator with no district w
 Nothing. Each of the three calls decides nothing unless `claimRequired` is on (`functions/lib/districtStamp.js`, `refuseUnissuedDistrict`), and it is off in this patch and on `main`.
 
 With R5 on, a person of the current district still sees nothing change, provided what R5's own steps require is true: every sign-in carries the district's label or its record names the district. A caller for whom neither is true is refused by R5 in any case; this patch only makes these three refuse before writing and in the refusal's own words.
+
+## The fixture re-cut (2026-12-21)
+
+The cut before this one (tree `7a9f8799a4475de90a9dc7198d34b6a178314d37`, sha256 `3f898503…62d0`) was never gated or delivered. Its test of `ingestStudentSubmissions` made "a student with no district" by taking the district off the student's roster record only. That holds on `main`, where a student with no label is read from their own record. Over release R2 (the readiness lane's re-cut) a student with no label is given their class's district, so the same student has a district there, and the test failed when this patch was applied over R1 to R4: found by doing exactly that, before any gate.
+
+What changed, in `tests/platform/callerWithoutDistrictWritesNothing.test.mjs` only (22 lines added, 7 removed):
+
+- The student's class names no district either, so nothing says theirs on either base.
+- Where release R2 is on the tree, such a student is refused by R2 before the function is reached, in R2's own words ("This student's class is not assigned to a district yet. Ask your teacher."), nothing written. The test reads whether the tree has that refusal (`STUDENT_CLASS_HAS_NO_DISTRICT` in `functions/lib/districtRequest.js`) and expects it there; on this patch's own base it expects this patch's refusal. Both were run: 15 of 15 pass on this tree and 15 of 15 over `main` + R1 to R4 + R5-PRE + this patch.
+- With R1 and R2 on and `claimRequired` off, the "work is taken" case now uses the student who carries the label (the one with none is R2's to refuse once it is on the tree).
+
+No file under `functions/` differs between the two cuts (`git diff --stat` between the trees: the one test file), so the 535-run comparison and the ledger below, which read only the code, stand as run on the earlier cut. The fifteen mutations were run again on this tree: fifteen red, the same tests as before.
+
+What this says about the patch over release R2: there, a student reaches `ingestStudentSubmissions` with no district only when their label names a district the platform does not have; one with no label at all is decided by their class first. This patch's refusal in that callable still does its work for the first (a test holds it: with `claimRequired` on, refused, nothing written).
 
 ## Proof that nothing changes with the switches as shipped
 
@@ -88,7 +102,7 @@ Each was applied to this patch's tree, the named tests run, and the tree restore
 
 ## The gate
 
-NOT YET RUN on this tree: lint, `npm run build`, `npm run build:firebase`, the functions manifest, the whole of `test:platform`, `test:rules` and the other 34 emulator suites. Run on this tree so far: the switch ledger (exit 0, above), the fifteen mutations, the 535-run comparison, and 125 platform tests in the files nearest the change.
+NOT YET RUN on this tree: lint, `npm run build`, `npm run build:firebase`, the functions manifest, the whole of `test:platform`, `test:rules` and the other 34 emulator suites. Run on this tree so far: the fifteen mutations and the tests in the files nearest the change. Run on the cut before it, whose code is the same byte for byte: the switch ledger (exit 0, above) and the 535-run comparison.
 
 For the record, on the first cut (tree `aeb76663…`, on the first R5-PRE), before it was stopped for the re-cut: platform and tools tests 23,636 with 0 failing and 4 skipped; lint exit 0; the build's 781 files byte-identical to `main`'s; first load within baseline; the manifest 272 of 272 identical; 16 of 35 emulator suites done, all 16 green.
 

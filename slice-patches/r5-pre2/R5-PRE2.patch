@@ -1,4 +1,4 @@
-From b258b87dcbd7dd1fa19bdd5ed5773e9348645113 Mon Sep 17 00:00:00 2001
+From b2b5a94d0164feb99792ae92069bc0603c6bd60a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 01:00:00 +0000
 Subject: [PATCH] R5-PRE2: three more callables refuse a caller with no
@@ -39,10 +39,10 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  functions/accountsFunctions.js                |   2 +
  functions/gradingFunctions.js                 |   4 +-
  functions/testCycleFunctions.js               |   4 +-
- ...allerWithoutDistrictWritesNothing.test.mjs | 347 ++++++++++++++++++
+ ...allerWithoutDistrictWritesNothing.test.mjs | 362 ++++++++++++++++++
  .../studentSignInIdNotOnRoster.test.mjs       |  55 +++
  .../unissuedDistrictRefusedFirst.test.mjs     |  12 +-
- 10 files changed, 456 insertions(+), 5 deletions(-)
+ 10 files changed, 471 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/gradingFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/testCycleFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/notes/r5-pre2-three-more-refuse-first.md
@@ -171,10 +171,10 @@ index b50685ed..f8757cb1 100644
      await assignmentSnapshot.ref.update({
 diff --git a/tests/platform/callerWithoutDistrictWritesNothing.test.mjs b/tests/platform/callerWithoutDistrictWritesNothing.test.mjs
 new file mode 100644
-index 00000000..7218bdd0
+index 00000000..a736d16e
 --- /dev/null
 +++ b/tests/platform/callerWithoutDistrictWritesNothing.test.mjs
-@@ -0,0 +1,347 @@
+@@ -0,0 +1,362 @@
 +// A CALLER WITH NO DISTRICT IS REFUSED BEFORE ANYTHING IS WRITTEN, ONCE claimRequired IS ON: THE FOUR
 +// CALLABLES THE SWEEP FOUND BY READING, EACH MEASURED HERE.
 +//
@@ -206,6 +206,7 @@ index 00000000..7218bdd0
 +
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
 +
 +import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 +import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
@@ -273,9 +274,15 @@ index 00000000..7218bdd0
 +const CLASSROOM = Object.fromEntries(isolationWorld({ nowMs: NOW })
 +  .filter(([path]) => !path.includes('iso-b'))
 +  .map(([path, data]) => [asThisDistrict(path), asThisDistrict(data)]));
-+// The student's own roster record names no district: with no label on the sign-in, nothing says theirs.
-+const STUDENT_WORK = Object.freeze({ ...CLASSROOM, [`grades/${WORLD.student}`]: withoutDistrict(CLASSROOM[`grades/${WORLD.student}`]) });
++// Neither the student's own roster record nor their class names a district: with no label on the sign-in,
++// nothing says theirs, whether a student's district is read from their record or from their class (release R2).
++const STUDENT_WORK = Object.freeze({
++  ...CLASSROOM,
++  [`grades/${WORLD.student}`]: withoutDistrict(CLASSROOM[`grades/${WORLD.student}`]),
++  [`classes/${WORLD.class}`]: withoutDistrict(CLASSROOM[`classes/${WORLD.class}`]),
++});
 +assert.equal(CLASSROOM[`grades/${WORLD.student}`][DISTRICT_FIELD], CURRENT);
++assert.equal(CLASSROOM[`classes/${WORLD.class}`][DISTRICT_FIELD], CURRENT);
 +const ADA = studentAccount(WORLD.student);
 +const ADA_LABELLED = studentAccount(WORLD.student, { [DISTRICT_FIELD]: CURRENT });
 +const ADA_UNKNOWN = studentAccount(WORLD.student, { [DISTRICT_FIELD]: UNKNOWN });
@@ -284,6 +291,11 @@ index 00000000..7218bdd0
 +  kind: 'ordinarySubmission', actionId: 'answer-1', assignmentId: WORLD.lateAssignment, questionIndex: 0, questionId: 'c1', activityRole: 'classwork',
 +  variantIndex: 0, previousTotalAttempts: 0, capturedAt: WEDNESDAY - 1000, response: { kind: 'scalar', type: 'literal', value: '3/4' },
 +};
++// Where release R2 is on the tree, a student with no label is decided from their class before the function is
++// reached, and one whose class names no district is refused there, in that release's words, nothing written.
++// Without it the function is reached and this change refuses. Either way the student's work is not half-taken.
++const CLASS_REFUSAL = createRequire(import.meta.url)('../../functions/lib/districtRequest.js').STUDENT_CLASS_HAS_NO_DISTRICT;
++const STUDENT_HAS_NO_DISTRICT = CLASS_REFUSAL ? `permission-denied: ${CLASS_REFUSAL}` : NO_DISTRICT;
 +const ingest = (switches, auth, submissions = [TIME, ANSWER]) => call(switches, GRADING, 'ingestStudentSubmissions', { data: { submissions }, auth }, STUDENT_WORK);
 +const receipts = (ran) => ran.answered.receipts.map((receipt) => `${receipt.actionId}: ${receipt.disposition}${receipt.reason ? ` (${receipt.reason})` : ''}`);
 +const INGESTED = { receipts: ['time-1: accepted', 'answer-1: accepted'], wrote: ['grades', 'studentSubmissionReceipts'] };
@@ -291,12 +303,14 @@ index 00000000..7218bdd0
 +
 +test('ingestStudentSubmissions: with claimRequired on, a student with no district is refused before their time or their answer is written', async () => {
 +  const ran = await ingest(WITH_R5, ADA);
-+  assert.equal(ran.answer, NO_DISTRICT);
++  assert.equal(ran.answer, STUDENT_HAS_NO_DISTRICT);
 +  nothingDone(ran);
 +});
 +
-+test('ingestStudentSubmissions: a student of this district has their work taken, claimRequired on or off; and with it off, so has one with no label', async () => {
-+  for (const [label, switches, auth] of [['every switch off', ALL_OFF, ADA], ['R1 and R2 on', R1_AND_R2, ADA], ['claimRequired on, this district\'s label', WITH_R5, ADA_LABELLED]]) {
++// (With R1 and R2 on the student carries the label: release R2 decides a student with none from their class,
++// and this student's class names no district.)
++test('ingestStudentSubmissions: a student of this district has their work taken, claimRequired on or off; and with every switch off, so has one with no label', async () => {
++  for (const [label, switches, auth] of [['every switch off', ALL_OFF, ADA], ['R1 and R2 on, this district\'s label', R1_AND_R2, ADA_LABELLED], ['claimRequired on, this district\'s label', WITH_R5, ADA_LABELLED]]) {
 +    const ran = await ingest(switches, auth);
 +    assert.equal(ran.answer, 'answered', label);
 +    assert.deepEqual({ receipts: receipts(ran), wrote: ran.wrote }, INGESTED, label);
@@ -304,9 +318,10 @@ index 00000000..7218bdd0
 +});
 +
 +test('ingestStudentSubmissions: its own refusals still come first, in their own words, for a student with no district', async () => {
-+  for (const switches of Object.values(SWITCHES)) {
++  for (const [label, switches] of Object.entries(SWITCHES)) {
 +    const ran = await ingest(switches, ADA, []);
-+    assert.equal(ran.answer, 'invalid-argument: No submissions were supplied.');
++    const classRefusesFirst = CLASS_REFUSAL && switches.requestDistrictFromAccount;
++    assert.equal(ran.answer, classRefusesFirst ? STUDENT_HAS_NO_DISTRICT : 'invalid-argument: No submissions were supplied.', label);
 +    nothingDone(ran);
 +  }
 +});
