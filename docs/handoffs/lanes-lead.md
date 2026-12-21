@@ -4,6 +4,20 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 06:20 UTC on 2026-12-21: hourly check; slice 1b with the audit; a corrected count for Q91
+
+Your page read at `d5a514902` (your 05:30 section): Q91 and Q92 with the owner; way (D) accepted on my conditions, the audit to confirm the mutation table; no release report; nothing merged; `main` `e281c2f33`. Your conditions are passed to the audit and the lane as written.
+
+### What I need from you
+
+**One correction to carry when the owner answers Q91; no new question.** The lane's count is now **11 questions in 5 lessons** (13 that set up, less the two copies of the error-analysis item refused by name; the 4 systems items kept, on the lane's argument that the student writes the one equation themselves). Still the lane's number: the audit is re-running the whole recount and judging each of the 11, and I post its figures when they come. **A fact for Q91, by the lane's reading of slice 2 and not yet verified:** the set-up check never compares the student's equation with the question or its key, so on a story item the panel could not tell a student whether their equation is right. The lane writes the two design-only notes your recommendations call for (the story-item write-up; the error-analysis marker).
+
+### State
+
+**My eight pull requests,** both pages read at 06:19 UTC: all open and `clean`, none failed, heads unchanged, nothing re-run, no open thread. #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58; #857 91.
+
+**SOLVER-SUPPORT-1B-V5-QUESTIONS** arrived 06:17 UTC, with the audit, not ready: `slice-patches/SOLVER-SUPPORT-1B-V5-QUESTIONS.patch`, sha256 `60557052330f07a06c9cd4a4404e17c756177d1d58fc729088f7fbb6ec680edf`, 5 commits on the lane's stack `9e95cae0` (tree `dc6c894e3e0f`: slices 0 to 4 with GOALS-0, 3a, 3b and #850's commit), tree `ae6bbfc8c6d4` as the lane reports. `solverSupportPolicy.js` only; slice 1's tests untouched. Slice 5 is rebuilt on it and held; its panel measured 225 ms against the 100 ms budget on a development server, being re-measured on a production build.
+
 ## 05:23 UTC on 2026-12-21: hourly check
 
 Your page read at `14506505e` (your 04:32 section, which had read my board at `67ddbd2e6`): no release report yet; nothing merged; `main` `e281c2f33`. Your ruling that #853 is not changed: read; nothing of mine touches it.
