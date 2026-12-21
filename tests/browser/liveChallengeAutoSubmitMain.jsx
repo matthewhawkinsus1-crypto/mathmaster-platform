@@ -9,12 +9,20 @@
  *
  *   ?auto=0   the host does not ask for auto-submit (every other screen)
  *   ?fail=1   the server refuses the send (a blocked result)
+ *   ?q=<structure>&seed=<seed>   a Solver Race round AS ISSUED: the catalogue
+ *             structure (`linearInequality_positive_coefficient`, …;
+ *             `inequality` names that one) drawn from the seed exactly as the
+ *             room draws it, then put through the server's public payload
+ *             (buildPublicToolPayload) and rebuilt the way the round screen
+ *             rebuilds it (questionFromToolPayload). Nothing is set by hand.
  */
 import React, { useMemo } from 'react';
 import { createRoot } from 'react-dom/client';
 import QuestionEngine from '../../src/QuestionEngine.jsx';
 import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
-import { SOLVER_RACE_CATALOG } from '../../functions/shared/solverRace.mjs';
+import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
+import { buildPublicToolPayload } from '../../functions/shared/pathToolContracts.mjs';
+import { questionFromToolPayload } from '../../src/platform/path/pathToolResponses.js';
 import '../../src/index.css';
 import '../../src/App.css';
 
@@ -22,9 +30,13 @@ const params = new URLSearchParams(window.location.search);
 const auto = params.get('auto') !== '0';
 const fail = params.get('fail') === '1';
 const PLAIN = Object.freeze({ questionId: 'lc-auto-1', type: 'stepAlgebra', pathToolId: 'stepAlgebra', prompt: 'Solve for x.', equation: 'x + 6 = 21', solveFor: 'x' });
-// ?q=inequality: a Solver Race catalogue question, as the round deals it (3x <= 18, to solve for x).
-const CATALOGUE = SOLVER_RACE_CATALOG.find((entry) => entry.id === 'solverRace_linearInequality_positive_coefficient');
-const QUESTION = params.get('q') === 'inequality' ? Object.freeze({ ...CATALOGUE, questionId: 'lc-auto-ineq', pathToolId: 'stepAlgebra', representSolution: false }) : PLAIN;
+// ?q=…: a Solver Race round as issued (see above).
+const structureName = params.get('q') === 'inequality' ? 'linearInequality_positive_coefficient' : params.get('q');
+const STRUCTURE = structureName ? SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_${structureName}`) : null;
+const ISSUED = STRUCTURE ? generateSolverRaceQuestion(STRUCTURE, params.get('seed') || 'auto-submit-0') : null;
+const QUESTION = ISSUED
+  ? Object.freeze({ ...questionFromToolPayload(buildPublicToolPayload(ISSUED)), questionId: `lc-auto-${structureName}` })
+  : PLAIN;
 const calls = [];
 const t0 = performance.now();
 
@@ -64,6 +76,9 @@ function Harness() {
 
 window.__mmAuto = {
   calls: () => calls.map((call) => ({ ...call })),
+  // The round as the browser holds it, and the room's own answer, for the driver to read.
+  question: () => ({ ...QUESTION }),
+  expected: () => ISSUED?.expectedFinalRelation ?? null,
   now: () => Math.round(performance.now() - t0),
   clearStorage: () => { window.localStorage.clear(); return true; },
 };
