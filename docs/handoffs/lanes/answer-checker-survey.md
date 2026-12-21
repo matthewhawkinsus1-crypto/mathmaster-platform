@@ -7,6 +7,46 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-21T13:55Z: DELIVERED, the after-filing variants of both cuts (LEDGER-FILING-32DB785)
+
+- **Recorded:** the lanes lead's rebuild of `SERVER-KEY-FORM-CHECK.stacked` gives tree `0970d5e0b`, with the stacked ledger exit 0, switchLedger 14/14 and lint 0. The audit is reading the delta.
+- **The base.** `LEDGER-FILING-32DB785.patch` (from `claude/lane-integrator-housekeeping` @ `cf79917be`, sha256 `9ca4671f…f592`, which matches), applied to main `32db78572`.
+  - It gives tree `9dd043fc8df9`, the filing's own tree.
+  - The filing's commit `e24d981f7` is not published, so the base here is a local commit with that tree (`0d6aa8c74`, branch `work/after-filing-base`, not pushed).
+  - On that base the three records the pair modifies are deleted, as stated.
+- **The current patches are kept unchanged beside these.** Which lands first is the integrator's call.
+
+**1. `slice-patches/FORM-AND-PATH-SHAPE-GUARD.after-filing.patch`**
+- **Base:** main `32db78572` + the filing (tree `9dd043fc8`). **Head:** `11ddf520b` (branch `work/pair-after-filing`, 3 commits). **Tree:** `e2697d165`.
+- **sha256:** `edd3bbbc41fb52fdfd55c4e6c91449a24b78f3cf0c35a5a4056e865f87d064af`.
+- **Size:** 80 files, +1,955/−136. Applied in a separate index, it gives exactly that tree.
+- **Outside `docs/plans/switch-ledger/`, byte-identical to `FORM-AND-PATH-SHAPE-GUARD.on-main.patch`,** index lines included: the two diffs compare equal byte for byte.
+- **The three records the filing deletes are ADDED here with only the pair's own rows** (each row as on `f87bf1c19`, main's rows left out):
+  - `functions/lib/mathPath.js.json`: 4 rows (a);
+  - `src/platform/interaction/answerShapeGuard.js.json`: 6 rows (a);
+  - `src/platform/path/pathReleaseManifest.generated.js.json`: 2 rows (c).
+- **Every other record** applies as in the on-main patch: all are records the pair adds.
+- **Checks:**
+  - `node scripts/switch-ledger.mjs --check --base 0d6aa8c74` (the filing commit's tree): **exit 0, ZERO "ON THE BASE" notes**, 24 files, 89 hunks, every hunk boxed;
+  - switchLedger 14/14; lint 0 errors;
+  - `build-course-path-release-v2.mjs --verify` on this base: "The committed release manifest matches the built-in course content". `course-path-v2-ae29536d56d74986` is still the built release.
+
+**2. `slice-patches/SERVER-KEY-FORM-CHECK.after-filing.patch`**
+- **Base:** the variant above, `11ddf520b` (tree `e2697d165`). **Head:** `f670472a1` (branch `work/server-key-after-filing`). **Tree:** `1385da4e1`.
+- **sha256:** `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa`.
+  - The file is byte-identical to `SERVER-KEY-FORM-CHECK.stacked.patch`.
+  - It touches only records the pair adds (`answerFormGrading.mjs.json`, `gradingContract.js.json`), and the filing leaves those in place. So nothing in it differs, outside the ledger or in it.
+  - It is kept as its own file under the asked-for name.
+- **Size:** 19 files, +6,361/−1. Applied in a separate index, it gives exactly that tree.
+- **Checks:**
+  - `--check --base 11ddf520b`: **exit 0**, 6 files, 14 hunks, every hunk boxed, none gone;
+  - switchLedger 14/14; lint 0 errors.
+- **"ON THE BASE": 89 notes, not zero.**
+  - All 89 are the shape guard's own rows (its check counts exactly 24 files, 89 hunks), seen from a branch stacked on it. Each says "move to on-main/ with its pull request's other records".
+  - They cannot be zero while the shape guard is not on main: moving its rows is its own filing after it lands, not this cut's to carry.
+  - Before the filing, the accepted stacked check showed 217 such notes, main's and the parent's. The filing takes away main's, and only the parent's remain.
+  - Once the shape guard is on main and filed, this cut's check shows none.
+
 ### 2026-12-21T13:23Z: DELIVERED, SERVER-KEY-FORM-CHECK recut for the stacked ledger view
 
 - **Recorded:** the audit took the server-key recut at 12:38 UTC (tree `e605796c3`), and the lanes lead's rebuild matched. One thing kept it from being a ready row: the switch ledger in the stacked view. The lead ruled that a stacked patch's record must pass with `--base` set to its parent.
