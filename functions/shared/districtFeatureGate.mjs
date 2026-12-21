@@ -81,6 +81,9 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the functions that start and draft an
   // import are behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
+  // Student goals: none yet. The first slice of its build (S1) names its callables here as it adds them; until
+  // then the switch guards no function, and nothing reads or writes a goal.
+  studentGoals: Object.freeze([]),
 });
 
 /**

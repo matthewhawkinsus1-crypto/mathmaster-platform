@@ -1,0 +1,3 @@
+[
+{"key":"c618094b6bcd6e7d","at":"+1,108 (added)","box":"b","what":"New file, reached only through studentFrameSlot.js from the shell's folded call (NEW_STUDENT_VIEW false): off, nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewOptIn.test.mjs"}
+]

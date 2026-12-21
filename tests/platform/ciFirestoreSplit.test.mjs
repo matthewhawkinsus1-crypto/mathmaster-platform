@@ -59,13 +59,17 @@ const BEFORE = [
   ['test:callable-isolation:emulator', 15],
 ];
 
-// Suites added to these jobs after the split, each with its timeout-minutes. The split's own check stays: the 32 above are all
-// still here, once each; these are the ones that came after it.
-const ADDED_AFTER_THE_SPLIT = [
+// Suites added to the four jobs after the split, each with its timeout-minutes: held to the same
+// rules (once, its limit, `!cancelled()`, its own emulator). BEFORE stays the old job's record.
+const ADDED_SINCE = [
+  // A permanently deleted student stays deleted when a teacher links the Classroom roster
+  // (tests/integration/rosterLinkDeletedStudent), beside the student deletion it races.
+  ['test:roster-link-deleted-student:emulator', 10],
+  // Create from my lesson (switched off) and the Storage rules, added with the lesson-import slice.
   ['test:lesson-import:emulator', 10],
   ['test:storage-rules:emulator', 10],
 ];
-const EVERY_SUITE = [...BEFORE, ...ADDED_AFTER_THE_SPLIT];
+const PINNED = [...BEFORE, ...ADDED_SINCE];
 
 const FIRESTORE_JOBS = [
   'firestore-certifications-rules',
@@ -79,21 +83,21 @@ const npmStepsOf = (job) => stepsOf(job)
   .map((step) => ({ step, script: (step.match(/^ {6}(?:- )? {0,2}run: npm run ([\w:.-]+)\s*$/m) || [])[1] }))
   .filter(({ script }) => script);
 
-test('the four jobs run the old job\'s 32 suites, and the ones added since, every one exactly once, and nothing else', () => {
+test('the four jobs run the old job\'s 32 suites and those added after the split, every one exactly once, and nothing else', () => {
   assert.equal(BEFORE.length, 32);
   assert.ok(!('firestore-certifications' in suite), 'the one long job is gone');
   for (const job of FIRESTORE_JOBS) assert.ok(suite[job], `${SUITE}.yml has a job ${job}`);
   const ran = FIRESTORE_JOBS.flatMap((job) => npmStepsOf(suite[job]).map(({ script }) => script));
-  assert.deepEqual([...ran].sort(), EVERY_SUITE.map(([script]) => script).sort(), 'every suite of the old job and every one added since, once each, and no other');
+  assert.deepEqual([...ran].sort(), PINNED.map(([script]) => script).sort(), 'every suite of the old job and those added since, once each, and no other');
   // Nor run a second time by any other job of the suite.
   const elsewhere = Object.entries(suite).filter(([job]) => !FIRESTORE_JOBS.includes(job))
     .flatMap(([job, text]) => npmStepsOf(text).map(({ script }) => `${job}: ${script}`))
-    .filter((entry) => EVERY_SUITE.some(([script]) => entry.endsWith(`: ${script}`)));
+    .filter((entry) => PINNED.some(([script]) => entry.endsWith(`: ${script}`)));
   assert.deepEqual(elsewhere, []);
 });
 
 test('each suite keeps its limit; each step after a job\'s first runs after a failure; each starts and stops its own emulator', () => {
-  const limits = Object.fromEntries(EVERY_SUITE);
+  const limits = Object.fromEntries(PINNED);
   for (const job of FIRESTORE_JOBS) {
     const steps = npmStepsOf(suite[job]);
     assert.ok(steps.length >= 1, job);

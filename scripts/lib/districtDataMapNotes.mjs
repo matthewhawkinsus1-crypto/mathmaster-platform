@@ -39,6 +39,7 @@ export const RETENTION_NOTES = Object.freeze({
   platformHealthDaily: 'Kept 30 days, then deleted automatically (prunePlatformHealth).',
   platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
   presence: 'Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence).',
+  studentGoalWords: 'Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14).',
 });
 
 export const DEFAULT_DISTRICT_RETENTION = 'No automatic expiry. Kept until the district\'s data is deleted at the end of its contract.';
@@ -1099,6 +1100,30 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     studentData: ['ids'],
     other: 'authorised teacher emails',
     readFrom: 'functions/mathPathFunctions.js, firestore.rules',
+    confirmed: true,
+  },
+  studentGoalCheckIns: {
+    holds: 'One weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
+    keyedBy: 'derived from the goal id + the week',
+    studentData: ['ids', 'work', 'messages'],
+    other: 'teacher emails of who may see it; the acknowledging teacher',
+    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
+    confirmed: true,
+  },
+  studentGoalWords: {
+    holds: 'A student\'s own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time.',
+    keyedBy: 'the goal id',
+    studentData: ['ids', 'messages'],
+    other: 'teacher emails of who may see it; the hiding teacher',
+    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
+    confirmed: true,
+  },
+  studentGoals: {
+    holds: 'One student goal: the class, one TEKS skill, the level it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and the verdict at the end (reached, moved up, not yet). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped).',
+    keyedBy: 'random goal id',
+    studentData: ['ids', 'work'],
+    other: 'teacher emails of who may see it; the teacher who suggested or ended it',
+    readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
     confirmed: true,
   },
   studentCredentials: {

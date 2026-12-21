@@ -1,0 +1,5 @@
+[
+{"key":"69c4ef1cae07b9cb","at":"+8","box":"d","what":"import candidateChecksAsked (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
+{"key":"9571dde0f406d275","at":"+901","box":"d","what":"the candidate memo depends on the question (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
+{"key":"c240f376a2749365","at":"+893,4","box":"d","what":"no candidate panel where the question asks for no candidate checks (Solver Race) (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"}
+]

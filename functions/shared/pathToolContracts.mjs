@@ -321,6 +321,9 @@ const listedIntervalsAsUnion = (value) => {
   return joined === text ? value : joined;
 };
 
+/** What a typed analysis answer is compared at: the typed boxes' own 1e-6 (Q30e). */
+export const TYPED_ANALYSIS_TOLERANCE = 1e-6;
+
 export const pathAnalysisTextMatches = (
   studentText,
   candidates = [],
@@ -940,11 +943,20 @@ const CONTRACTS = {
   stepAlgebra: {
     serverGradingVersion: 2,
     responseShape: 'finalEquationOrRelation',
-    sanitizePublicQuestion: (question) => pick(question, [
-      'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
-      'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
-      'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
-    ]),
+    sanitizePublicQuestion: (question) => ({
+      ...pick(question, [
+        'prompt', 'equationLatex', 'equation', 'variable', 'objective', 'targetForm',
+        'workspaceDifficulty', 'supportLevel', 'allowedOperations', 'context', 'graph',
+        'challengeFamily', 'difficultyBand', 'solutionDepth', 'operationTags', 'complexityTags',
+      ]),
+      // A Solver Race round is finished the moment the variable is isolated and
+      // right (Live Challenge sends it by itself then), so its question tells
+      // the relation workspace to ask for no graph, interval notation or
+      // candidate check: stages the round's grade never reads. Only a Solver
+      // Race question (the only one with a `solverGrader`, solverRace.mjs) passes
+      // these two fields; every other question's payload is exactly as before.
+      ...(question?.solverGrader ? pick(question, ['representSolution', 'verifyCandidates']) : {}),
+    }),
     buildPrivateGradingDefinition: (question) => ({
       expected: question.answer ?? question.solution ?? question.expected ?? null,
       accepted: list(question.acceptedAnswers),
@@ -1121,10 +1133,16 @@ const CONTRACTS = {
         const candidates = part.accepted.length ? part.accepted : part.expected;
         parts.push({
           id: part.id,
+          // A TYPED answer (a slope, an axis, an intercept, a domain) is
+          // compared as every typed box is, not at the plotting tolerance:
+          // 0.28 is how near a dragged point must land, and it let 4.25 pass
+          // for a slope of 4 on 24 Path questions (Q30e; the owner,
+          // 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md B8).
+          // Plotted points and point selections keep definition.tolerance.
           isCorrect: pathAnalysisTextMatches(given, candidates, {
             kind: part.kind,
             notation: part.notation,
-            tolerance: definition.tolerance,
+            tolerance: TYPED_ANALYSIS_TOLERANCE,
           }),
         });
       });
