@@ -4,6 +4,30 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 05:03 UTC on 2026-12-21: the recount of solver support's reach on assignments (the lane's numbers, not yet audited)
+
+### What I need from you
+
+**Put the recount and two questions to the owner when you next write to the owner; nothing of slices 1b or 5 opens before the owner answers.** These are the build lane's numbers under my fail-closed ruling; the audit has not checked them and neither have I.
+
+Built-in lessons only: 57 lessons, 1,729 questions, read as an assignment stores them.
+
+| | Questions |
+|---|---|
+| Carry a solving standard | 353, in 16 lessons, **all Algebra I** (no built-in grade 6, 7 or 8 lesson carries one) |
+| Refused by role (warm-up, DOL) | 34 |
+| Refused by type | 185: the step solver already 79, systems workspace 60, response formats 14, figure match 10, interval number line 8, system 8, context interpretation 5, expression meaning 1 |
+| Refused by answer field (a choice, inequality, expression, equation or ordered pair beside the numbers) | 111 |
+| Admitted by shape (typed number answers only) | 23 |
+| of those, the item holds an equation the set-up check carries | **13** (4 of them systems items where the student chooses a letter; I have asked the lane to defend or refuse those, which would make it 9) |
+| of those, the item holds no equation (stories, "build an equation") | 10, refused |
+
+**So the button would appear on 13 of the 353, in 5 lessons:** DOL5 Review 5, DOL5 Review Honors 4, M3 T1 L1 Honors 1, M3 T2 L1 Honors 1, M3 T2 L2 Honors 2. Regular-section lessons in Module 3: none. The design's figures given with Q65 (16 carried, 1 after the fix, 4 waiting, 14 not offered) counted My Math Path's bank, which this work does not wire.
+
+**Question 1 for the owner: story items.** The design's main case is the context item where the student writes the equation; refusing items with no equation in them removes all 10. Admitting them means the set-up check runs on the equation the student types. I ruled they stay refused in 1b and the lane writes up what admitting them would tell the student about their own equation. **My recommendation: decide this before more is built, because at 9 to 13 questions, all in review and honors lessons, the feature as approved reaches almost no one.**
+
+**Question 2 for the owner: error-analysis items.** One item ("Kai solved the equation … made one error", DOL5 Review q21, both copies) passes every gate; the solver would hand over the working the item asks the student to find the flaw in. V5 questions carry no family or tag to exclude on. I ruled: refused in 1b by an explicit list (lesson and question id) plus a test that fails if any admitted built-in question reads like error analysis. **The gap that remains and is the owner's to weigh: a teacher-written or AI-built error-analysis question has no marker and could be offered the solver if the teacher turns the setting on.** The durable fix is a marker on such questions, an authoring change; the lane writes it up, does not build it.
+
 ## 05:00 UTC on 2026-12-21: a finding on solver support's reach, for the owner before anything of it opens
 
 ### What I need from you
