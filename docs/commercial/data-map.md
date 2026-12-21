@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **163 collections** in all: **149 belong to a district** and **14 belong to the platform**.
-- **106 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 103; student work or activity in 32; grades, scores or points in 52; messages or free-text notes in 17.
+- **166 collections** in all: **152 belong to a district** and **14 belong to the platform**.
+- **109 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 106; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
 
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (149)
+## A district's collections (152)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -139,6 +139,9 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `studentCredentials` | One student's sign-in secret: the PIN hash and salt and whether a reset is required. Record id: student id (uppercased). | ID | PIN hash and salt | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentDevicePersistenceReports` | A snapshot from one of a student's devices saying how many answers are still waiting to be sent, by assignment. Record id: studentId__deviceId. | ID | device id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentDirectory` | A link from a student's Google sign-in email to their MathMaster account id. Record id: student Google email. | name, ID | student email address | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `studentGoalCheckIns` | One weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week's tries and right answers on the goal's skill, on their own and with help, as the server counted them; the teacher's acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: derived from the goal id + the week. | ID, work, messages | teacher emails of who may see it; the acknowledging teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `studentGoalWords` | A student's own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time. Record id: the goal id. | ID, messages | teacher emails of who may see it; the hiding teacher | Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14). |
+| `studentGoals` | One student goal: the class, one TEKS skill, the level it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and the verdict at the end (reached, moved up, not yet). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: random goal id. | ID, work | teacher emails of who may see it; the teacher who suggested or ended it | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentMasteryHistory` | Weekly snapshots of one student's mastery profile, showing growth over time. Record id: student id. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentMasteryProfiles` | One student's mastery level on each skill, derived from their evidence. Record id: student id. | ID, grades | authorised teacher emails (including former teachers) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `studentPathInterventionAudit` | A log line that a teacher set or cleared a My Math Path recommendation for a student. Record id: random id. | ID | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |

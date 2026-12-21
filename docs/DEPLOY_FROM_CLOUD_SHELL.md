@@ -482,6 +482,31 @@ conditions hold. Design: `docs/architecture/student-assignment-overrides.md`
 
 ---
 
+## Block 8 — the first time-to-live policy: student goals' typed words (read before the release that carries it)
+
+The release that first carries `firestore.indexes.json` with the `studentGoalWords` / `expireAt` entry
+(`"ttl": true`; the goal-setting build, GOALS-0) turns on the platform's first time-to-live policy. It deletes a
+student's own words on a goal when the goal ends, even if nobody ever reads the goal again. Nothing is written
+by it while student goals are off (every district, as shipped): there are no such documents to delete.
+
+**What the release's index step does.** The release tool's first step is
+`firebase deploy --only firestore:indexes --project <id> --non-interactive`. For this entry it changes the
+field's time-to-live setting (its `ttlConfig`); it adds the two goal indexes; and, run `--non-interactive`
+without `--force`, it never deletes an index that is already there. Google: "It can take a minimum of ten
+minutes or more to enable a TTL policy", and then "Data is typically deleted within 24 hours after its
+expiration date." (https://firebase.google.com/docs/firestore/ttl). Nothing is deleted by time until the
+policy reads `ACTIVE`.
+
+**Check it.** `gcloud firestore fields ttls list --project <id>` shows the policy and its state, or
+`node scripts/district-readiness.mjs --district <id> --project <id>`, line 14 ("typed goal words: deletion").
+A student's own words (`settings.studentGoalOwnWords`) must stay off for every district until line 14 reads
+the policy as `ACTIVE`; with the words on and anything else, line 14 is NOT READY.
+
+**Turning it off. Removing the entry from `firestore.indexes.json` does NOT turn the policy off.** To turn it
+off, deploy the entry with `"ttl": false` (`firebase deploy --only firestore:indexes --project <id>`), or run
+`gcloud firestore fields ttls update expireAt --collection-group=studentGoalWords --disable-ttl --project <id>`.
+Left on with no such documents, the policy deletes nothing.
+
 ## Nothing else needs updating
 
 No Vercel deploy and no manual database work beyond Blocks 4, 5, 6 and 7. Composite indexes

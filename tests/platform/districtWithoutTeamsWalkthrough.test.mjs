@@ -189,6 +189,6 @@ test('the current district is not this district: it keeps every place and every 
   const current = resolveDistrictProfile();
   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
-  // Every switch, but recommendations: off for every district until the owner turns it on (districtProfile.test.mjs).
-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], feature !== 'recommendations', feature);
+  // Every switch, but recommendations and studentGoals: off for every district until the owner turns them on (districtProfile.test.mjs).
+  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals'].includes(feature), feature);
 });

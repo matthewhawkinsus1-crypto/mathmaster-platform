@@ -20,12 +20,15 @@
 //      scoped walks are to go on;
 //  10. records no pass walks: NOTED, never judged: each walked collection's records of an ended, suspended or
 //      unknown district, or of an active one in another letter case (report only);
+//  14. typed goal words: deletion: NOTED with the words off (saying the policy's state), READY with them on and
+//      the time-to-live policy ACTIVE, NOT READY with them on and the policy anything else or not known;
+//      the reader says "not known" in the emulator and when its read fails, and asks the database's field settings;
 //   the report is ready only when no line is NOT READY; the text ends saying which.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
+import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
@@ -46,6 +49,7 @@ const READY_FACTS = () => ({
   known: { known: true },
   unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
   gradesInNoClass: { grades: 20, inNoClass: 0 },
+  goalWords: { ownWords: false, ttl: { state: null, reason: 'the Firestore emulator has no time-to-live policies' } },
 });
 const topic = (lines, name) => lines.find((entry) => entry.topic === name);
 const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
@@ -60,6 +64,8 @@ test('a district with everything in place: every line ready or noted, and the re
     [4, 'settings copy', 'ready'], [5, 'switches (this checkout)', 'noted'], [6, 'accounts: staff', 'ready'], [6, 'accounts: students', 'ready'],
     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
+    // Line 14 (the goal-setting build): typed goal words are off for every district as shipped, so it is noted.
+    [14, 'typed goal words: deletion', 'noted'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -513,4 +519,33 @@ test('9. the scheduled jobs: with the walks scoped, the browser\'s own switch (B
   facts.switches.tenancy = { ...facts.switches.tenancy, scopeJobWalks: false };
   facts.switches.browser = { BROWSER_CARRIES_DISTRICT: false };
   assert.equal(topic(readinessLines(facts), 'scheduled jobs').why.includes(BROWSER), false);
+});
+
+test('14. typed goal words: deletion is judged only when the district turns the words on, and only ACTIVE is ready', () => {
+  const line14 = (goalWords) => topic(readinessLines({ ...READY_FACTS(), goalWords }), 'typed goal words: deletion');
+  const off = line14({ ownWords: false, ttl: { state: 'CREATING', reason: '' } });
+  assert.deepEqual([off.number, off.status], [14, 'noted']);
+  assert.match(off.why, /are off for this district; the time-to-live policy on studentGoalWords\.expireAt is CREATING\. They may be turned on only once it is ACTIVE/);
+  assert.equal(line14({ ownWords: true, ttl: { state: 'ACTIVE', reason: '' } }).status, 'ready');
+  for (const ttl of [{ state: 'CREATING', reason: '' }, { state: 'NEEDS_REPAIR', reason: '' }, { state: 'NONE', reason: '' }, { state: null, reason: 'the Firestore emulator has no time-to-live policies' }]) {
+    const on = line14({ ownWords: true, ttl });
+    assert.equal(on.status, 'not ready', `words on with the policy ${ttl.state ?? 'not known'}`);
+    assert.match(on.why, /words on a goal nobody reads again would never be deleted/);
+  }
+  assert.equal(readinessReport({ ...READY_FACTS(), goalWords: { ownWords: true, ttl: { state: 'CREATING', reason: '' } } }).ready, false, 'one not-ready line makes the report not ready');
+  assert.equal(line14(undefined).status, 'noted', 'facts gathered before line 14 existed read as words off');
+});
+
+test('14. the reader: not known in the emulator or when the read fails, else the field\'s own ttlConfig state, asked by its full name', async () => {
+  // The one opener hands no reader against the emulator (scripts/lib/districtDataCli.mjs openServices).
+  assert.deepEqual(await readGoalWordsTtl({ project: 'p', readField: null }), { state: null, reason: 'the Firestore emulator has no time-to-live policies' });
+  const asked = [];
+  const reader = (answer) => async (name) => { asked.push(name); return answer(); };
+  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => ({ ttlConfig: { state: 'ACTIVE' } })) }), { state: 'ACTIVE', reason: '' });
+  assert.deepEqual(asked, ['projects/demo-x/databases/(default)/collectionGroups/studentGoalWords/fields/expireAt']);
+  assert.equal(goalWordsTtlFieldName('demo-x'), asked[0]);
+  assert.deepEqual(await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => ({})) }), { state: 'NONE', reason: '' }, 'a field with no policy');
+  const failed = await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => { throw new Error('PERMISSION_DENIED'); }) });
+  assert.equal(failed.state, null);
+  assert.match(failed.reason, /could not be read: PERMISSION_DENIED/);
 });

@@ -41,7 +41,7 @@ import {
 import { numericSetCredit } from './numericSetCredit.mjs';
 import { withLineFormPolicy } from './lineFormPolicy.mjs';
 import { withImproperFractionPolicy } from './improperFractionPolicy.mjs';
-import { TYPED_ANSWER_WIRE_LENGTH, refusesTypedEntry } from './typedEntryGuard.mjs';
+import { TYPED_ANSWER_WIRE_LENGTH, refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 import { stepFieldsFromAnswers } from './showTheStepFields.mjs';
 
 const text = (value) => String(value ?? '');
@@ -181,7 +181,8 @@ const matchesAuthoredFractionAnswer = (question, answer) => {
 };
 
 export const gradeFractionResponse = (question = {}, rawAnswer) => {
-  const answer = text(rawAnswer);
+  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+  const answer = text(withoutTrailingFullStop(text(rawAnswer), fractionAnswerCandidates(question).map(text)));
   const shape = fractionQuestionShape(question);
   // A drill, and an authored sum, keep the rule drills have always had: any
   // answer worth the sum. An authored sum may arrive before generation has
@@ -204,15 +205,17 @@ export const gradeFractionResponse = (question = {}, rawAnswer) => {
 export const gradeOrderedPairResponse = (question = {}, rawAnswer) => {
   const authoredPair = question.answer || question.solution;
   const expectedPair = orderedPairKey(authoredPair) || authoredPair;
-  const parsed = parseOrderedPair(rawAnswer);
+  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+  const pair = withoutTrailingFullStop(text(rawAnswer));
+  const parsed = parseOrderedPair(pair);
   // A pair with a root in a coordinate is not two plain numbers, but it is a
   // complete answer to a key that has one.
   const exactKey = Array.isArray(expectedPair) && expectedPair.some((coordinate) => typeof coordinate === 'string');
-  const isComplete = Boolean(parsed) || (exactKey && looksLikeOrderedPair(rawAnswer));
-  const refused = refusesTypedEntry(rawAnswer);
-  const xCorrect = isComplete && !refused && sameOrderedPairCoordinate(rawAnswer, expectedPair, 0);
-  const yCorrect = isComplete && !refused && sameOrderedPairCoordinate(rawAnswer, expectedPair, 1);
-  const isCorrect = !refused && compareOrderedPair(rawAnswer, expectedPair);
+  const isComplete = Boolean(parsed) || (exactKey && looksLikeOrderedPair(pair));
+  const refused = refusesTypedEntry(pair);
+  const xCorrect = isComplete && !refused && sameOrderedPairCoordinate(pair, expectedPair, 0);
+  const yCorrect = isComplete && !refused && sameOrderedPairCoordinate(pair, expectedPair, 1);
+  const isCorrect = !refused && compareOrderedPair(pair, expectedPair);
   return {
     isComplete,
     isCorrect,
@@ -245,12 +248,14 @@ export const systemSolutionKey = (question = {}) => {
 
 export const gradeSystemResponse = (question = {}, rawAnswer) => {
   const solution = systemSolutionKey(question);
-  const parsed = parseOrderedPair(rawAnswer);
+  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+  const pair = withoutTrailingFullStop(text(rawAnswer));
+  const parsed = parseOrderedPair(pair);
   const isComplete = Boolean(parsed);
-  const refused = refusesTypedEntry(rawAnswer);
+  const refused = refusesTypedEntry(pair);
   const xCorrect = Boolean(parsed) && !refused && Math.abs(parsed[0] - Number(solution?.[0])) <= 1e-9;
   const yCorrect = Boolean(parsed) && !refused && Math.abs(parsed[1] - Number(solution?.[1])) <= 1e-9;
-  const isCorrect = !refused && compareOrderedPair(rawAnswer, solution);
+  const isCorrect = !refused && compareOrderedPair(pair, solution);
   return {
     isComplete,
     isCorrect,

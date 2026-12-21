@@ -79,6 +79,14 @@ test('each setting default is the value the platform uses today, so routing a co
   assert.deepEqual(problemsOf({ settings: { disciplineForm: form }, features: { disciplineTracker: true } }), []);
   assert.deepEqual(problemsOf({ features: { disciplineTracker: true } }), [], 'the tracker needs no form');
   assert.match(problemsOf({ settings: { disciplineForm: { ...form, formId: '' } }, features: { disciplineTracker: true } }).join(' '), /settings\.disciplineForm: formId must be/);
+  // A student's own words on a goal (the goal-setting design, 4.1): off by default and for the current district,
+  // only true or false, and a setting OF studentGoals, so on is refused unless goals are on.
+  assert.equal(PLATFORM_DEFAULT_PROFILE.settings.studentGoalOwnWords, false);
+  assert.equal(districtSetting('studentGoalOwnWords'), false, 'the current district does not store it and reads it off');
+  assert.match(problemsOf({ settings: { studentGoalOwnWords: 'yes' } }).join(' '), /studentGoalOwnWords must be true or false/);
+  assert.match(problemsOf({ settings: { studentGoalOwnWords: true } }).join(' '), /studentGoalOwnWords is on but features\.studentGoals is off/);
+  assert.deepEqual(problemsOf({ settings: { studentGoalOwnWords: true }, features: { studentGoals: true } }), []);
+  assert.deepEqual(problemsOf({ features: { studentGoals: true } }), [], 'goals need no typed words');
   assert.throws(() => districtSetting('timezone'), DistrictProfileError, 'a misspelt setting is refused, not undefined');
 });
 
@@ -224,7 +232,8 @@ test('every checked-in district profile is valid, and stores only overrides', ()
 
 // Off for the current district too, until the owner turns it on (the
 // recommendations design, 8.3: and only once stamping is on).
-const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations']);
+// Student goals likewise (the goal-setting design; the owner's Q48: built switched off).
+const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals']);
 
 test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
   const profile = resolveDistrictProfile();

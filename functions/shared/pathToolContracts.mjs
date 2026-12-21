@@ -321,6 +321,9 @@ const listedIntervalsAsUnion = (value) => {
   return joined === text ? value : joined;
 };
 
+/** What a typed analysis answer is compared at: the typed boxes' own 1e-6 (Q30e). */
+export const TYPED_ANALYSIS_TOLERANCE = 1e-6;
+
 export const pathAnalysisTextMatches = (
   studentText,
   candidates = [],
@@ -1130,10 +1133,16 @@ const CONTRACTS = {
         const candidates = part.accepted.length ? part.accepted : part.expected;
         parts.push({
           id: part.id,
+          // A TYPED answer (a slope, an axis, an intercept, a domain) is
+          // compared as every typed box is, not at the plotting tolerance:
+          // 0.28 is how near a dragged point must land, and it let 4.25 pass
+          // for a slope of 4 on 24 Path questions (Q30e; the owner,
+          // 2026-12-19; docs/plans/2026-12-19-answer-checker-survey.md B8).
+          // Plotted points and point selections keep definition.tolerance.
           isCorrect: pathAnalysisTextMatches(given, candidates, {
             kind: part.kind,
             notation: part.notation,
-            tolerance: definition.tolerance,
+            tolerance: TYPED_ANALYSIS_TOLERANCE,
           }),
         });
       });

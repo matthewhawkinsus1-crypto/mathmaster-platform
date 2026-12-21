@@ -19,7 +19,7 @@
  * finish it (the test is over). An entry that is only too long is another
  * refusal, not an unfinished answer, and gets no note.
  */
-import { TYPED_ENTRY_PROBLEMS, typedEntryNotice, typedEntryProblem } from '../../../functions/shared/typedEntryGuard.mjs';
+import { TYPED_ENTRY_PROBLEMS, typedEntryNotice, typedEntryProblem, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
 import { normalizeInteractionInputProfile } from '../interaction/interactionContract.js';
 
 /** Does this secure response field take words, so `12 +` is written words? */
@@ -30,7 +30,8 @@ export const secureFieldTakesWords = (field = {}) => Boolean(field?.choices?.len
 /** The box's sentence for an unfinished answer, or '' for any other. */
 export const unfinishedReviewNote = (raw, field = null) => {
   if (typeof raw !== 'string' && typeof raw !== 'number') return '';
-  if (secureFieldTakesWords(field || {}) || typedEntryProblem(raw) !== TYPED_ENTRY_PROBLEMS.UNFINISHED) return '';
+  // Read as the grader reads it (Q30a): `12+.` is the unfinished `12+`.
+  if (secureFieldTakesWords(field || {}) || typedEntryProblem(withoutTrailingFullStop(raw)) !== TYPED_ENTRY_PROBLEMS.UNFINISHED) return '';
   const sentence = typedEntryNotice(raw, { tries: false });
   // "This answer is not finished: …." and then what to do, which a finished test has no use for.
   return sentence.split(/(?<=\.)\s+/)[0] || '';
