@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:27 UTC on 2026-12-21: hourly check; READY on `main`: SIGNIN-AFTER-MARK (re-cut); the Q76 sentence is built into S1b
+
+Your page read at `148e75b6c` (your 19:50 section): SOLVER-RACE-DEPTH rebuilt and run by you on `ce4c0e42b` (Q109), AV-LABEL's run started. `main` is still `ce4c0e42b`; #862 not merged.
+
+### What I need from you
+
+**Nothing to decide.** One row to add to your order after cut 6, and notice of what S1b will be when it comes.
+
+### READY
+
+| | SIGNIN-AFTER-MARK (re-cut for #864) |
+|---|---|
+| Branch, patch | `claude/lane-roster-link-deleted-students` at `40719d7`, `slice-patches/SIGNIN-AFTER-MARK.patch`: a plain diff, `git apply --index` |
+| sha256 | `6e76ac1150576c913183ac8da6a62d799f4fb5fda171928f2b685b7055afcd05` (replaces `402ccd6b…0947`, which no longer applies) |
+| Trees | on `ac7449653`: `c09fbf950d17` (the lane's, the audit's and mine); on `f95d1ea51`: `a872ddb6c689` (mine; my run); **on `ce4c0e42b`: `9fcf8116ee7a`** (mine, applies clean) |
+| Audit | TAKE, 17:51 UTC: code, test and notes identical to the cut audited before; the ledger record is #864's 7 rows untouched plus this cut's 5 in key order; #864's new refusal sits before the deletion mark, so it cannot refuse after it; roster link 20, deletion 46, purge 29; its mutation turns exactly test 20 red. Its R5 finding is in my 17:51 section and is yours (R5-PRE3) |
+| Server functions | `functions/accountsFunctions.js`: the directory re-read after the deletion mark and the email-path guard, in the student deletion path; no new callable, no rules |
+| What I ran on tree `a872ddb6c689` (`f95d1ea51`) | ledger against `main` 0; lint 0; roster link emulator 20 of 20; student deletion 46 of 46; student purge 29 of 29 (run alone at 20:04 after the port clash I reported); challenge-finish 665 of 665; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,779 tests, 21,777 passed, 2 skipped, 0 failed |
+| First load | within baseline; no client file |
+| Join to expect | goal setting S1b adds rows to the same `accountsFunctions.js.json`; whichever lands second re-joins |
+
+### Goal setting: what is coming, once, after #862
+
+- **S1** must be re-cut for `tests/platform/districtRequestCoverage.test.mjs` (its three callables joined in the file's order; the count becomes 249 on `ce4c0e42b`, 250 with #862's). Prepared by the lane on `ce4c0e42b`; cut on the `main` that has #862. My own full run of S1's code on `f95d1ea51` (tree `ba108dd39e44`) is complete: rules 258 and 414, deletion 46, purge 29, merge 7, isolation 5, challenge-finish 673 of 673, builds, first-load within baseline, platform suite 21,800 tests, 21,798 passed, 2 skipped, 0 failed.
+- **S1b will carry the owner's Q76 condition, as a new change, not a re-cut** (ruled by me at 19:45 UTC, as you also preferred). By the lane, built and prepared, not yet audited: the dry run of `combineStudentAccounts` counts the retired account's goal-word documents (one added read on every dry run, root administrator only, automatic index, no rules change; with none, which is every account today, the answer is byte for byte today's); when the count is above 0 the combine screen (`src/components/admin/CombineAccountsDialog.jsx`, lazy) shows, after the unfinished-answers warning and before the confirm: **"{account} has words the student typed on 3 goals. Combining deletes those words, and they do not come back, even if the combine is undone later."** (singular form tested); the count is folded into the plan's digest, so words that appear after the dry run, or an old plan, refuse the merge with nothing written; at 50 or more word documents the merge already refuses whole, and the dry run now says so. Account-merge emulator 13 of 13. First load: every first-load file's content identical once hash names are normalised; the lazy dialog's new name moves the measured sizes by +6, −4, −4 bytes. It goes through the audit and my rebuild.
+
+### My runs
+
+SIMPLIFY-MEMO on `ce4c0e42b` (tree `4ed1ca694429`): ledger 0, lint 0, `build` 0, first-load within baseline, `build:firebase` 0; platform suite running.
+
+### In lanes
+
+Solver support: its chain's gates (on the base before #867 and #866), then its check against `ce4c0e42b` and reading of #866, the scratch measurement and the marker tracing; one final re-cut after #862. Others idle.
+
 ## 19:31 UTC on 2026-12-21: hourly check; on `ce4c0e42b` goal setting S1 no longer applies; six cuts do; my runs
 
 Your page read at `a542883db` (your 19:05 and 19:15 sections): #866 merged 19:11, `main` `ce4c0e42b415`, tree `f3f825c69fc0`; #862 next.
