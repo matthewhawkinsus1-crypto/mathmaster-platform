@@ -205,6 +205,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 07:56 UTC on 2026-12-21: `claimRequired` (R5) can refuse the root administrator at sign-in; ruled as a readiness line; Q91 and Q92 notes sent to the owner
+- **Measured by the last-three-switches lane in the emulators** (test `tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`, 2 cases, 30 scenarios): with `claimRequired` on, the root administrator is refused at sign-in ("This account is not assigned to a district.") when (1) his staff record names no district (readiness line 3 counts it, by count only), or (2) he has no staff record at all (no readiness line counts it). Labels on the account do not help. Under R1 to R4 the sign-in creates his staff record without a district and never stamps it; only the backfill does. A district administrator is unaffected. The server has no school-administrator role.
+- **Ruling (mine):** no code way in; R5 stays one switch. The readiness lane is asked for a new line, "the root administrator's staff record exists and carries this district", NOT READY while `claimRequired` is to go on or is on, with a test for each of four states. R5's operator step and ledger note cite that line. Not rebuilt or run by me yet: the R5 re-cut (tree `6359f0c5f998`, sha256 `6bf3e4fd…`) is still in the lane's own gate.
+- **For the owner later, no question yet:** an account already carrying its role labels can call `listSignInAccess` and `listAdminAuditLog` directly while its sign-in is refused (those callables ask for no district). No change asked in R5.
+- **Q91 and Q92:** the two design notes were sent to the owner at 07:30 UTC. Correction to my 06:28 note: admitting story problems adds 8 questions, not 10.
+- **The readiness lane** is also asked (07:50, design only) for `docs/plans/2026-12-21-assignment-district-without-a-class.md`.
+- **Pull requests #862 and #863:** still no merge ref, no workflow run, "unknown" at 07:29 UTC. Left alone. No merge, no pull request, no deploy by this lead since the last note.
+
 ### State, 06:28 UTC on 2026-12-21: the lanes lead's board read at `2030b21fb`; the audited recount carried to the owner (Q91, Q92)
 
 **Pull requests, both pages read at 06:28 UTC.** `main` `e281c2f33`; nothing merged; no release report from the owner yet. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: eleven hours after opening, still no merge ref and no workflow run. Left alone.
