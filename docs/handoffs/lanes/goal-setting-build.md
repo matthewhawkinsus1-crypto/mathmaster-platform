@@ -11,6 +11,79 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 19:48 UTC: the Q76 sentence built into S1b (prepared on `ce4c0e42`; to be cut once on the main that has #862)
+
+**Ruled by the lanes lead (19:45 UTC):** the sentence goes IN S1b, with the design as proposed, under seven conditions.
+The #868-head recut (19:40 UTC section) is superseded for S1 by #866, and the stack will be cut once on the main that has
+#862. S1b now goes to the audit as a NEW change, not a recut. Its row will say: "changes combineStudentAccounts' dry-run
+answer and plan digest, and one lazy admin screen; the owner's Q76 condition".
+
+**Built (local prep branch on `ce4c0e42`):**
+- S1: `1ffb68b1`.
+- S1b: `edb65a79`, then `9f4ebfa0` (the Q76 change) and `b2823c57` (its ledger boxes and notes).
+- S1c on top.
+
+**The conditions, one by one:**
+1. **Wording, singular and plural, both tested** (`tests/platform/studentGoalsCombineNotice.test.mjs`, rendered with
+   Vite's SSR loader):
+   - "Riley Example (5550102) has words the student typed on 1 goal. Combining deletes those words, and they do not come
+     back, even if the combine is undone later."
+   - "… on 3 goals. …"
+   - Nothing is drawn for 0, `undefined` or `null`.
+   - The collapsed entry's wording is unchanged.
+2. **The bound.** The merge does NOT delete 50 and leave the rest, and it does not loop. `goalsAtMerge` reads with
+   `limit(50)` and, when it gets 50 or more, REFUSES the whole merge before any write ("The retired account holds more
+   goal words than one merge step deletes. … Nothing was changed."). So no word is left behind or deleted unannounced.
+   This was true as S1b was cut, so there is no finding. The dry run now matches it:
+   - with 50 or more, the plan is `ok: false`, with a blocking line, "The retired account has words the student typed on
+     50 or more goals, more than one combine can delete. Nothing can be combined.";
+   - it gives NO `goalWords` number, so no number can be wrong;
+   - tested in the emulator: 50 word documents give `ok` false, the line, no field, a refused merge, nothing written,
+     and all 50 still there.
+3. **The new read, in the ledger with a true text, box (c):**
+   - one read added to EVERY dry run, whatever the switch, root administrator only;
+   - `studentGoalWords` where `studentId == retireId`, `.select().limit(50)`: an equality on one field, served by
+     Firestore's automatic single-field index, so **no new index and no rules change** (the Admin SDK);
+   - with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before. The emulator
+     test pins that `stays` has exactly today's five keys.
+4. **The refusal when words appear after the dry run** (emulator):
+   - a dry run with no words, then a word added, then the merge: `failed-precondition`, today's "changed since the dry
+     run" message, every collection the merge touches unchanged, and the word still there;
+   - a new dry run shows "1 goal", and its plan combines and deletes it.
+   That dry run's digest is the plan's alone, exactly what a dry run made BEFORE this change gave. So the same test shows
+   an old plan with no count is refused for an account that has words.
+5. **The confirm cannot be pressed without the sentence drawn when the count is above 0.** `GoalWordsNotice` is drawn
+   from `stays.goalWords` of the same `plan` object the confirm sends. A test pins it after the unfinished-answers
+   warning and before `{plan.ok && (`, and `stays` is the plan's.
+   **Mutations, each red then restored:**
+   - the sentence always shown: 1 red;
+   - the sentence never shown: 1 red;
+   - the digest ignoring the count: 1 red, in the emulator ("words that appear after the dry run…").
+6. **First load: NOT byte-exact 0.**
+   - Measured with the stamp held fixed (`budget:exact`'s build), page bytes on `ce4c0e42` against S1b with Q76:
+
+     | Page | `ce4c0e42` | S1b with Q76 | Change |
+     | --- | --- | --- | --- |
+     | signIn | 136,881 | 136,887 | +6 |
+     | studentHome | 707,536 | 707,532 | −4 |
+     | teacherHome | 821,231 | 821,227 | −4 |
+
+   - The same files are in each page (19, 193 and 232). With content-hash file names normalised, **every first-load file
+     of all three pages has identical content**. The bytes move only because the lazy dialog's new content-hash name is
+     carried in first-load import lists.
+   - This is the same as GOALS-0 (+3, +15, +25), which the integrator accepted. No code joined the first load.
+   - To be measured again on the #862 base.
+7. **S1b's row** will state the sentence above, as a new change.
+
+**Also:** `tests/platform/studentAccountMergeUiWiring.test.mjs` takes the dialog's first `  return (\n` as "what the
+dialog renders". So `GoalWordsNotice` is written as an arrow function with no `return (` of its own. The existing test is
+unchanged and passes (5 of 5).
+
+The account-merge emulator suite gives 13 of 13 (3 new). `switchLedger.test.mjs` passes 14 of 14 and lint is 0. The S1b
+ledger against S1 boxes every hunk.
+
+**Next:** when #862 is on main, the whole stack is cut once and every gate is run. S2 does not start.
+
 ## 2026-12-21 19:42 UTC: DESIGN ANSWER for the owner's condition on Q76 (for a ruling; nothing built yet)
 
 **Context.**
