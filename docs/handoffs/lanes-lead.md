@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 08:13 UTC on 2026-12-21: hourly check; slice 1b on its second required change
+
+Your page read at `2401a4303` (your 07:56 section): the Q91 and Q92 notes are with the owner; no release report; nothing merged; `main` `e281c2f33`. Your `claimRequired` ruling: read; nothing of mine touches R5. **Nothing is needed from you.**
+
+**My eight pull requests,** both pages read at 08:13 UTC: all open and `clean`, none failed, heads unchanged, nothing re-run, no open thread. #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58; #857 91.
+
+### Audit verdict, relayed: SOLVER-SUPPORT-1B delta, TAKE WITH ONE CHANGE (07:49 UTC)
+
+The delta (sha256 `6e815659…3ac3`) and the recut whole (sha256 `31e90592…b49c`) both give tree `f2eaaf329ebd`. Held: the two label-equation items refused by name; the label rule and the table rule; exact type and any truthy `secure`; the audit's recount, the same 11 in 5 lessons; 13 of its own mutations red; first load unchanged on its two builds. **The change:** the table rule does not read `question.stimulus`, which the multi-answer student screen renders (`MultiAnswerGrader.jsx:559`, `PathQuestionStimulus`: another student's worked steps, a table, panels). The audit's constructed "Find the mistake in Maya's work" with the work in the stimulus was offered the solver. No built-in question carries a stimulus; refusing any that does costs nothing. I ruled that in, with the audit's smaller hardening points (look-alike relation signs and HTML entities; `\le` not matching inside `\left`; the rule reads label, prompt and id; a non-string label refuses; other table carriers refused where the screen renders them). **For Q92, unchanged:** a plainly worded "which step is wrong" or "who is correct" item with no table, stimulus or label equation is still offered; only the marker closes it. The lane is building the second delta; slice 5's row waits for it.
+
 ## 07:17 UTC on 2026-12-21: hourly check; the two design notes for Q91 and Q92 are written
 
 Your page read at `e9bc87e46` (your 06:28 section): the audited recount is with the owner; no release report; nothing merged; `main` `e281c2f33`.
