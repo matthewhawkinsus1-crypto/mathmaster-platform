@@ -788,7 +788,11 @@ export const snapshotParts = (payload, maxBytes = SNAPSHOT_PART_MAX_BYTES) => ch
 /** The snapshot read back from its parts (in index order). */
 export const snapshotFromParts = (parts = [], types = {}) => decodeSnapshotValue(JSON.parse(parts.join('')), types);
 
-/* How to undo, stored with every merge record for whoever reads it in the console. */
+/*
+ * How to undo, stored with every merge record for whoever reads it in the console.
+ * Not undone by these steps: the merge's handling of student goals (S1b). The retired account's running goals stay
+ * ended as switched, and the words the student typed on a goal stay deleted; the snapshot holds neither.
+ */
 export const UNDO_STEPS = Object.freeze([
   'Read the parts (studentAccountMerges/{mergeId}/parts, in index order), join their text and decode it (studentAccountMerge.mjs snapshotFromParts).',
   'On the kept account grades/{keepId}: set every keepRootBefore field path back to its value, or delete it where it is marked absent.',
