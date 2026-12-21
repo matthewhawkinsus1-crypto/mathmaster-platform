@@ -11,6 +11,29 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 1b THIRD DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA-3 (2026-12-21 10:38 UTC)
+
+| | |
+| --- | --- |
+| Delta 3 | `slice-patches/SOLVER-SUPPORT-1B-DELTA-3.patch`, 3 commits on the second delta's head `5ab96851`, sha256 **`a78e91c36f6cbc471dbd3e0a36cdb0cd683ec163aed09e251f18ebcdbe0485e7`** |
+| Whole 1b, recut | `slice-patches/SOLVER-SUPPORT-1B-V5-QUESTIONS.patch`, 14 commits on `9e95cae0`, sha256 **`fbd15092366892bd568863919eb87d6bafb307eee15fc29f704c7abfcee0e0ea`**. It supersedes `36d20258…a4a6`. Deltas 1 and 2 stay as they are |
+| Head / tree | `246de74827a362be75e840d247cb8eae6b792dcb` / **`caac375ec37a5b4c6d1aa7541c79353b1b2eaf06`**, reproduced both ways |
+| 1. Heading | `question.heading` (the h2, `MultiAnswerGrader.jsx:547`) goes through the sign test (`drawnTextHoldsEquation`); one present but not a string refuses (`drawnTextNotText`). Kai's item is refused. 0 built-in questions carry a heading |
+| 2. Placeholder | `field.placeholder` is read (`answerFormatHints.js:261-262`, drawn at `MultiAnswerGrader.jsx:500` and `:522`). My census: 44 fields in 23 questions (the lead counted 24); none admitted. Also, a field with `options`, `choices` or a `checkpoint` refuses (`fieldDrawsMore`), an empty list included |
+| 3 and 5. Graphs and figures | Read WHOLE: every string anywhere inside `graph`, `visual`, `figure` and each candidate graph (its id, label and graph), plus `graphTitle`. That covers caption, curve and point labels, axis labels and units, `equationLatex`, highlight label, Read-aloud texts, and vertex, angle and ray labels. The walk is bounded (depth 12, 5,000 leaves); past either, unknown means no. The 2 admitted questions with a figure and graph pass (neither is among the 11). This corrects my delta-2 note, which said no admitted question carried a figure |
+| 4. Signs | Entities are decoded, then NFKC; the relation block U+2241–U+2277, ∼ ∽ ⋚–⋝ ⩵ ⩶ ⩽ ⩾ ꞊; the TeX relation family (`\doteq \sim \simeq \cong \lesssim \coloneqq \ll \not` …); the HTML relation family (`&les; &leqslant; &nlt; &lE; &cong; &colone; &NotEqual;` …). **A run of signs is one sign:** NFKC makes ⩵ "==", and "x == 3", "x = = 3" and "x <= 3" were passing before. A 100 KB text is read in milliseconds |
+| 6. The class | Closed by a **source-pinned test**. It enumerates every `question.` / `field.` / candidate property, destructuring included, read by MultiAnswerGrader, QuestionVisual and the 11 modules they hand a question or field to. That set must equal a commented list (each entry RULE, or why it cannot carry work), and each RULE is probed against the resolver. A second pin covers every module the two screen files load. A new drawn property or a new import turns it red (mutation-checked). What it cannot see is stated in the notes: a renamed parameter or computed key inside an already-listed module; and QuestionEngine's own texts outside this screen (hints, scaffold, solutionReview, attemptFeedback, supportHints, sectionTitle), listed as open. The allow-list view, in three lines in the notes: it is the safer long-term shape; it would keep all 11 but drop 2 of the 19 admitted and the `numericTolerance` fields; and every benign new key would have to be added by hand |
+| 7. Recount | **Still 11, the same list.** Shape tally unchanged (19 / 296 / 4 / 34); no instanced question refused; `structuralOnListed === 4` over all eight structural reasons |
+| Tests / mutations | V5 file: 27 tests (47 with slice 1's), all passing. Mutations **20 of 20 red**: heading not read; graphTitle not read; drawn non-string allowed; placeholder not read; options, choices and checkpoint allowed; graph, visual, figure and candidateGraphs each not walked; walk stops at arrays; no depth bound; no size bound; no NFKC; a run of signs not one sign; the Unicode range cut; the TeX sim, cong and doteq family dropped; the entity list cut back; the screen draws a new question property; the screen draws a new field property; the screen loads a new module |
+| Gates on this head | lint 0; ledger 3 hunks, all (b); test:platform **21,680 pass, 0 fail, 3 skipped**; build:firebase 0; first load byte-exact against `9e95cae0`: all three pages raw +0, gzip +0, 0 files differ |
+
+Slice 5 stays parked. Its work-in-progress patch is on `5ab96851` and is not rebased (not for audit).
+
+## SLICE 1b SECOND DELTA: AUDIT TAKE WITH ONE CHANGE (lanes lead, 09:54 UTC)
+
+- Both routes give `b5bc707d`; the recount gives the same 11; 15 audit mutations are red; no slow regex; the first load is +0.
+- The required change is the third delta above.
+
 ## SLICE 5: PARKED, NOT CUT (lanes lead's ruling, 08:31 UTC). For the owner (with Q91) and the integrator
 
 **State, kept as work in progress, NOT a ready patch:**
@@ -654,6 +677,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 10:38 UTC: the 1b third delta is ready for audit (row above). Slice 5 is parked. HOLDING.
 - 2026-12-21 09:49 UTC: slice 5 PARKED as work in progress (section above; not a ready patch); the 1b second delta is with the audit. HOLDING: no slice 6.
 - 2026-12-21 09:48 UTC: the 1b second delta is ready for audit (row above). Slice 5 is rebased on it (local `e914d7e6`) and held for the ruling on option (e).
 - 2026-12-21 08:29 UTC: slice 5 held for a ruling on the first load (section above); the gates are re-running on `037d8ca1`.
