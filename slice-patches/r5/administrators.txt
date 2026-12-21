@@ -48,6 +48,15 @@ district admin (issueRoleClaims true), no record, labelled districtAdmin
 district admin (issueRoleClaims true), no record, unlabelled
     sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none
 
+INITIAL_TEACHER_EMAILS teacher, no record, unlabelled
+    sign-in REFUSED, not assigned to a district; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list refused, teachers only, audit refused, root administrator only; account district none; staff record none
+
+INITIAL_TEACHER_EMAILS teacher, no record, labelled
+    sign-in REFUSED, not assigned to a district; held token: list served, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list served, audit refused, root administrator only; account district tx-desoto; staff record none
+
+INITIAL_TEACHER_EMAILS teacher, stamped record, unlabelled
+    sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto
+
 == claimRequired OFF (the control, and the way back)
 
 root admin, stamped record, unlabelled
@@ -94,3 +103,12 @@ district admin (issueRoleClaims true), no record, labelled districtAdmin
 
 district admin (issueRoleClaims true), no record, unlabelled
     sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none
+
+INITIAL_TEACHER_EMAILS teacher, no record, unlabelled
+    sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record no district
+
+INITIAL_TEACHER_EMAILS teacher, no record, labelled
+    sign-in served: teacher; held token: list served, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record no district
+
+INITIAL_TEACHER_EMAILS teacher, stamped record, unlabelled
+    sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto

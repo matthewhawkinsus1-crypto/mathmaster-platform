@@ -1,4 +1,4 @@
-927a35ef0b3d55942f06bbfdbe51987b0b897747f4f0ba1f79ba8d007885174a  ./README.md
+9953686ff17b507ec1974fbf5822b384308c8dbdf1f8d3df6dcf76ab258ae2a3  ./README.md
 b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/result-on-main.txt
 8119dfc3ce74441d872eee46fcdd6baa28c0d3300966262f816b7439a30d6230  ./r5-fault/result-on-recut-base.txt
 87afa6907594ddafba368a6b6a1e814f877bd0652521f059bbbe65791b7f7a72  ./r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs
@@ -22,8 +22,8 @@ c1adaf5b05e60e764354dce47a98c5bbeddca0428417fecba326a4cb5fa36268  ./r5-pre2/R5-P
 2c6007cc82bed7a2b51bce05f09b0c4eeb72e0264ec3ce884f2951ade3e1e3b2  ./r5-pre2/ledger-on-r5-pre.txt
 7fd1475be9645eb8c8787e86390749ccbf2bfc61f71c1bf68b722ad017c52408  ./r5-pre2/mutations.txt
 161c1ca1c974edb290dbd5fe93c4ef2db2d8da46e9cd1cd05f3afc483ed33c64  ./r5-pre2/runs.mjs
-6bf3e4fdd78608355a1e04aeebf56d3840bde53e3a865a23d3cc8c207a7e83e7  ./r5/R5.patch
-c8a00a1fb669037947d5aa35ccc9ba8fddddadec0aeb9f82c92455b8a71e40a4  ./r5/administrators.txt
+417549d9a44eaf30fa298a64f9899cf59205f1f42a8be5e746c1b16b3e1d84a7  ./r5/R5.patch
+729f0f210f3d7497fc5daee88793bd2a9313bf71f46160d119806a298d02d54e  ./r5/administrators.txt
 17fc63ffcb226796b1ae45f6682df8a37f24629f2195045e59f51b9f3e17300d  ./r5/emulators-base-challenge-finish.txt
 7aadc767dc8c28440dfaa79f3a0f1c7b2465b7c3c64d36194f24aa2da80e1d77  ./r5/emulators.txt
 863c9ff25466137807994709a454674ba55ecb6ac90303b82cf8341272889936  ./r5/ledger.txt

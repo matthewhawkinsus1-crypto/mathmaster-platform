@@ -1,4 +1,4 @@
-From 8fd46eb6fa39997d452873a3ae412ff26d4c4d2e Mon Sep 17 00:00:00 2001
+From 4cd37593a59644361ccac1f013e2349e79342c9e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 08:00:00 +0000
 Subject: [PATCH] R5: claimRequired on
@@ -18,12 +18,12 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
  .../functions/shared/districtTenancy.mjs.json |   2 +
- .../switch-ledger/notes/r5-claim-required.md  |  42 ++++
+ .../switch-ledger/notes/r5-claim-required.md  |  53 ++++
  functions/shared/districtTenancy.mjs          |  13 +-
  .../assignmentNoClassKeyShadow.test.mjs       |   8 +-
  .../assignmentPrivacyMigration.test.mjs       |   9 +
- .../claimRequiredAdministrators.test.mjs      | 217 +++++++++++++++++
- .../claimRequiredStaffRecord.test.mjs         | 225 ++++++++++++++++++
+ .../claimRequiredAdministrators.test.mjs      | 251 ++++++++++++++++++
+ .../claimRequiredStaffRecord.test.mjs         | 225 ++++++++++++++++
  .../classroomPublicationLists.test.mjs        |   9 +
  .../classroomPublicationOwnership.test.mjs    |   9 +
  .../classroomReconcileRuns.test.mjs           |  13 +-
@@ -47,7 +47,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../districtDol2CorrectionsSteps.test.mjs     |   9 +
  .../districtDol2SecureReviewSteps.test.mjs    |   9 +
  .../requestDistrictContext.test.mjs           |  14 +-
- .../districtJobs/districtJobs.test.mjs        |  41 +++-
+ .../districtJobs/districtJobs.test.mjs        |  41 ++-
  .../districtReadiness.test.mjs                |  25 +-
  .../districtSettingsRead.test.mjs             |  14 +-
  tests/integration/dolExtraTimeServer.test.mjs |   9 +
@@ -118,12 +118,12 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../classroomWholeReturnRefusal.test.mjs      |   7 +
  .../createStudentAccountLock.test.mjs         |   7 +
  tests/platform/disciplineFormBatch.test.mjs   |   5 +-
- .../platform/districtClaimsBackfill.test.mjs  |  59 ++++-
+ .../platform/districtClaimsBackfill.test.mjs  |  59 +++-
  tests/platform/districtFeatureGate.test.mjs   |  22 ++
- .../platform/districtInactiveRefusal.test.mjs |  80 ++++++-
+ .../platform/districtInactiveRefusal.test.mjs |  80 +++++-
  tests/platform/districtRequest.test.mjs       |  12 +-
- .../platform/districtRequestDistrict.test.mjs | 122 ++++++++--
- tests/platform/districtSignInClaims.test.mjs  |  28 ++-
+ .../platform/districtRequestDistrict.test.mjs | 122 +++++++--
+ tests/platform/districtSignInClaims.test.mjs  |  28 +-
  .../districtStampDeclaredBeforeUse.test.mjs   |   7 +
  .../districtStampStoredMigration.test.mjs     |   4 +-
  tests/platform/districtStampTriggers.test.mjs |   4 +-
@@ -138,7 +138,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  tests/platform/familyOutreachServer.test.mjs  |   7 +
  .../growthRewardMasteryHistory.test.mjs       |   7 +
  tests/platform/helpers/claimNotRequired.mjs   |  50 ++++
- .../helpers/wrappedFunctionsProof.mjs         |  87 ++++++-
+ .../helpers/wrappedFunctionsProof.mjs         |  87 +++++-
  tests/platform/inAnotherDistrict.test.mjs     |  19 +-
  tests/platform/jobWalkScope.test.mjs          |  10 +-
  tests/platform/latePassBonus.test.mjs         |   7 +
@@ -160,13 +160,13 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../schoolStatusExtensionRunner.test.mjs      |   7 +
  tests/platform/sharedSettingsDocs.test.mjs    |   6 +-
  tests/platform/sharedSettingsStep3.test.mjs   |  26 +-
- .../signInUnderClaimRequired.test.mjs         |  71 +++++-
+ .../signInUnderClaimRequired.test.mjs         |  71 ++++-
  .../staffRecordStampAtSignIn.test.mjs         |  20 +-
  tests/platform/studentAnswerHistory.test.mjs  |  26 +-
  .../studentDeactivationTruth.test.mjs         |   7 +
  .../studentDistrictFromClass.test.mjs         |  34 ++-
  .../studentDistrictIdCorrection.test.mjs      |  10 +-
- tests/platform/studentSignInDistrict.test.mjs |  69 +++++-
+ tests/platform/studentSignInDistrict.test.mjs |  69 ++++-
  tests/platform/teacherTokenSealing.test.mjs   |  10 +-
  tests/platform/teamsEmailDriver.test.mjs      |   7 +
  tests/platform/teamsEmailRunner.test.mjs      |   7 +
@@ -175,7 +175,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../testItemAnalysisCallable.test.mjs         |  11 +-
  .../unissuedDistrictRefusedFirst.test.mjs     |   9 +-
  .../weeklyPathClassroomSyncRuns.test.mjs      |   7 +
- 159 files changed, 2372 insertions(+), 202 deletions(-)
+ 159 files changed, 2417 insertions(+), 202 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/r5-claim-required.md
  create mode 100644 tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs
  create mode 100644 tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs
@@ -212,10 +212,10 @@ index 270c5518..879ce47d 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/r5-claim-required.md b/docs/plans/switch-ledger/notes/r5-claim-required.md
 new file mode 100644
-index 00000000..99826a5c
+index 00000000..d32c1d1d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r5-claim-required.md
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,53 @@
 +# R5: the district claim is required (`claimRequired` on)
 +
 +Cut by the last-three-switches lane on the owner's "Start lanes on the rules promotion and last three switches" (2026-12-20). Cutting is not a yes to merge or to release. One switch changes value: `DISTRICT_TENANCY.claimRequired`, `false` to `true`. It assumes releases R1 to R4 are on: `stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`, `BROWSER_CARRIES_DISTRICT`, `QUERIES_ASK_BY_DISTRICT`. It also needs this lane's two fixes beneath it, R5-PRE and R5-PRE2 (below). It must not be merged without all six.
@@ -242,7 +242,18 @@ index 00000000..99826a5c
 +- Line 13, first links: every class and class code carries its district.
 +- Line 21, `claimRequired` only with `requestDistrictFromAccount`: the pair "claimRequired on, requestDistrictFromAccount off" refuses every PIN sign-in and is never released.
 +
-+**The root administrator's staff record must exist and carry the district.** Measured in the emulators (`tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`): with the switch on, the root administrator whose staff record names no district, or who has no staff record at all, is refused at sign-in, whatever labels the account carries. A district label on the account does not help; the sign-in asks the staff record. A record naming no district is counted by line 3. A root administrator with no staff record is counted by no line. A district administrator is a teacher whose staff record lists the role, so they have a record by definition; without one they are not staff, with the switch on or off.
++**The root administrator's staff record must exist and carry the district. The switch does not go on while the readiness line "the root administrator's staff record exists and carries this district" reads NOT READY.** (That line is the first-release lane's, added for this finding; it is cited here by its wording.) Measured in the emulators (`tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`), with the switch on, there are two states that lock the root administrator out:
++
++1. their staff record exists and names no district;
++2. they have no staff record at all.
++
++In both, the sign-in is refused, "This account is not assigned to a district.", whatever labels the account carries. A district label on the account does not help; the sign-in asks the staff record. Nothing is written. Under R1 to R4 their own sign-in writes the record with no district and never stamps it; the backfill stamps it.
++
++**A hand check no readiness line can make.** A teacher named only by `INITIAL_TEACHER_EMAILS`, an environment variable of the deployed functions, with no staff record, is refused at sign-in the same way (measured in the same test). Before the switch goes on, the operator reads the deployed value and confirms each address has a staff record carrying the district, or the switch does not go on.
++
++A district administrator is a teacher whose staff record lists the role, so they have a record by definition; without one they are not staff, with the switch on or off. The server has no school administrator role.
++
++**Found, not changed here.** `listSignInAccess` and `listAdminAuditLog` answer an account that already carries its role labels even while that account's sign-in is refused for having no district: those two callables ask for no district. The app signs a refused sign-in out, so the Administration screen is not reached that way. No change is made in R5; the lead carries it to the owner as a question for later.
 +
 +## What was measured about staff records
 +
@@ -331,10 +342,10 @@ index c4da5f4c..fbe6f4ec 100644
  const repo = path.resolve(here, '../..');
 diff --git a/tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs b/tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs
 new file mode 100644
-index 00000000..13f82d22
+index 00000000..bb7737aa
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,251 @@
 +// CAN AN ADMINISTRATOR STILL SIGN IN AND REACH ADMINISTRATION ONCE claimRequired IS ON (RELEASE R5)? MEASURED.
 +//
 +// HOW TO RUN: npm run test:callable-boundaries:emulator (Firestore and Auth
@@ -375,13 +386,22 @@ index 00000000..13f82d22
 +//     "needs link" (the student link screen), with claimRequired on or off.
 +//     claimRequired changes nothing for them.
 +//
++//   A TEACHER NAMED ONLY BY INITIAL_TEACHER_EMAILS (the deployed functions'
++//   environment variable; no readiness line can read it)
++//   - with NO staff record: REFUSED at sign-in the same way, labelled or not.
++//     With claimRequired off the sign-in is served and writes their staff
++//     record, with no district.
++//   - with a staff record carrying the district: signs in.
++//
 +//   A SCHOOL ADMINISTRATOR: the server has no such role (STAFF_ROLES is
 +//   ['districtAdmin']). There is nothing to measure.
 +//
 +// SO, BEFORE R5: the root administrator's staff record must exist and carry the
-+// district. A record with no district is counted by the readiness report's
-+// line 3 (teacherDirectory). A root administrator with NO staff record is
-+// counted by no line: reported to the integrator, for a readiness line.
++// district. The readiness report's line "the root administrator's staff record
++// exists and carries this district" (the first-release lane's, made for this
++// finding) reads NOT READY otherwise. Every address in the deployed
++// INITIAL_TEACHER_EMAILS needs a staff record carrying the district too, and
++// that is the operator's check by hand.
 +
 +import test, { after } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -486,6 +506,12 @@ index 00000000..13f82d22
 +      'sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none',
 +    'district admin (issueRoleClaims true), no record, unlabelled':
 +      'sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++    'INITIAL_TEACHER_EMAILS teacher, no record, unlabelled':
++      'sign-in REFUSED, not assigned to a district; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++    'INITIAL_TEACHER_EMAILS teacher, no record, labelled':
++      'sign-in REFUSED, not assigned to a district; held token: list served, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list served, audit refused, root administrator only; account district tx-desoto; staff record none',
++    'INITIAL_TEACHER_EMAILS teacher, stamped record, unlabelled':
++      'sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto',
 +  },
 +  'claimRequired=false': {
 +    'root admin, stamped record, unlabelled':
@@ -518,6 +544,12 @@ index 00000000..13f82d22
 +      'sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none',
 +    'district admin (issueRoleClaims true), no record, unlabelled':
 +      'sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++    'INITIAL_TEACHER_EMAILS teacher, no record, unlabelled':
++      'sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record no district',
++    'INITIAL_TEACHER_EMAILS teacher, no record, labelled':
++      'sign-in served: teacher; held token: list served, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record no district',
++    'INITIAL_TEACHER_EMAILS teacher, stamped record, unlabelled':
++      'sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto',
 +  },
 +});
 +
@@ -535,6 +567,18 @@ index 00000000..13f82d22
 +          m[`root admin, ${recName}, ${accName}`] = await scenario(ROOT_ADMIN_EMAIL, record, claims);
 +        }
 +      }
++      // A teacher named only by INITIAL_TEACHER_EMAILS (the deployed functions' environment variable: an address
++      // allowed to become a teacher before anyone has invited them), as the lead asked on 2026-12-21.
++      const bootstrap = 'bootstrap.teacher@claim-required.test';
++      const environmentBefore = process.env.INITIAL_TEACHER_EMAILS;
++      process.env.INITIAL_TEACHER_EMAILS = bootstrap;
++      try {
++        m['INITIAL_TEACHER_EMAILS teacher, no record, unlabelled'] = await scenario(bootstrap, null, null);
++        m['INITIAL_TEACHER_EMAILS teacher, no record, labelled'] = await scenario(bootstrap, null, { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: A });
++        m['INITIAL_TEACHER_EMAILS teacher, stamped record, unlabelled'] = await scenario(bootstrap, staff(bootstrap, { [DISTRICT_FIELD]: A }), null);
++      } finally {
++        if (environmentBefore === undefined) delete process.env.INITIAL_TEACHER_EMAILS; else process.env.INITIAL_TEACHER_EMAILS = environmentBefore;
++      }
 +      for (const roleSwitch of [false, true]) {
 +        const undo = standInRoleSwitchesForTest({ issueRoleClaims: roleSwitch });
 +        try {
@@ -549,6 +593,7 @@ index 00000000..13f82d22
 +      }
 +    } finally { restore(); }
 +    const words = Object.fromEntries(Object.entries(m).map(([name, seen]) => [name, inWords(seen)]));
++    if (process.env.PRINT_MEASURED) console.log(`MEASURED ${JSON.stringify(words)}`);
 +    assert.deepEqual(words, EXPECTED[`claimRequired=${claimRequired}`]);
 +  });
 +}
