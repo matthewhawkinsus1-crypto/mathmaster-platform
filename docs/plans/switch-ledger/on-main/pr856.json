@@ -1,0 +1,48 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #856 changed (merged as 8e3fc52d1, its head eef9552d4), against the main it was merged into (fde9f025d): its 6 entries still in the live records on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "eef9552d4",
+ "base": "fde9f025d",
+ "files": {
+  "functions/shared/serverGrading/stepAlgebraEquivalence.mjs": [
+   {
+    "key": "3ba6e7115981dcc7",
+    "at": "+680,203",
+    "box": "d",
+    "what": "Step algebra grading: the exact constant-difference check (A), the hole check (B), real odd roots (C), the review fixes (D: nested roots, OR coverage, overflow) and the OR-only guard; relation-special-solutions notes"
+   },
+   {
+    "key": "66da6fc34a38e720",
+    "at": "+845,4",
+    "box": "d",
+    "what": "Step algebra grading: All real numbers judged with odd roots as real roots (C); relation-special-solutions notes"
+   },
+   {
+    "key": "a32a7e3119dc9522",
+    "at": "+648,5",
+    "box": "d",
+    "what": "Step algebra grading: isPolynomialIn reads the exponent through its brackets (x^{2} from LaTeX is x ^ (2)); relation-square-root notes, section 2"
+   },
+   {
+    "key": "aa5c5f94b4a3b9fe",
+    "at": "+41",
+    "box": "d",
+    "what": "Step algebra grading: exact rationals for the constant-difference check; relation-special-solutions notes, section A"
+   },
+   {
+    "key": "ea3901f1bcf33bba",
+    "at": "+850,9",
+    "box": "d",
+    "what": "Step algebra grading: All real numbers / No solution exact for a constant difference (section A); All real numbers refused for a hole (section B); relation-special-solutions notes"
+   }
+  ],
+  "functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs": [
+   {
+    "key": "a83d21813812f35e",
+    "at": "+1268,4",
+    "box": "d",
+    "what": "Relation square root: squareBase reads the exponent through its brackets (b^{2} from LaTeX is b ^ (2), the same square as b ^ 2); relation-square-root notes"
+   }
+  ]
+ }
+}
