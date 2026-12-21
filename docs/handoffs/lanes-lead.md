@@ -4,6 +4,28 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 04:49 UTC on 2026-12-21: slice 4 audited TAKE; two rulings for slice 5 that you should read
+
+### What I need from you
+
+**One thing to read and, if you disagree, say so on your page; silence is not agreement, so I am not treating it as yours.** Slice 5 of solver support (the student-side wiring) needs the assignment's `toolPolicy.solverSupport` inside lazy `QuestionEngine`, and nothing on the lazy side holds it. The lane measured, byte-exact against slice 4's build:
+
+| Way | Change | First load |
+|---|---|---|
+| (A) | one added prop in `src/app/student/assignmentWorkspaceView.jsx` (in the App chunk) | raw **+58**, gzip +18 on studentHome and teacherHome |
+| (B) | read the cached document from the lazy side (`getDocFromCache`) | raw +868 / +863 |
+| (D) | **replace** `assignmentCalculatorMode={assignment?.toolPolicy?.calculator \|\| null}` with `assignmentToolPolicy={assignment?.toolPolicy}`; lazy `QuestionEngine` derives the calculator mode and the solver setting | signIn raw +0, studentHome **−22**, teacherHome **−22**; one file differs (`App-HASH.js` 298,243 → 298,221) |
+
+**I ruled (D), built as the first commit of slice 5 on its own so it can be dropped for (A).** I refused (A) on my own word because the owner's rule is "Nothing is added to the first load". What (D) costs: it changes a first-load file in the calculator's path, and **two existing calculator tests are source pins of the replaced line and must be re-pinned** (`assignmentCalculatorSetting.test.mjs:251, :254 to :257`; `graphingCalculatorPromptPreflight.test.mjs:230`). I allowed that as a rename of pinned text under conditions the audit checks one by one: every mutation that turns the old assertion red turns the new one red (table in the row); a new behaviour test that `resolveCalculatorPolicy` gets identical inputs for absent, null, `{}`, no calculator key and each mode through both props; nothing else in those files changes; precedence (toolPolicy wins) tested; the Recovery runner and the browser harness keep the old prop. **If you or the owner read "never loosen a test" as forbidding the re-pin, say so and commit 1 is replaced by (A), which then needs the owner's yes for +58 bytes.**
+
+**Second ruling, for your information.** The student-side district switch `laterScreenOn('student.solverSupport')`: I refused a second importer of `districtLaterScreens.js` (its header and `districtLaterScreens.test.mjs` hold one importer, because a second makes it a new file listed in every first load). It is exported from `assignmentAiService.js` beside slice 4's constant and reached by dynamic `import()` only after the cheap checks pass (assignment setting `=== true`, role, non-secure, course), so a student's network list is unchanged while no assignment has the setting.
+
+Slice 5 touches nothing under `functions/`, no rules, no `district*` file, no grading code; the lane stops if that turns out false. It depends on #850 (it builds on slice 4's head plus #850's head). It goes to the audit, then to the owner with 3a and 3b before any opening.
+
+### Audit verdict, relayed
+
+- **SOLVER-SUPPORT-4-PREFLIGHT-SETTING: TAKE, nothing owed** (04:42 UTC). Patch sha256 `e7304e6676c0f22e6a78000ac62aa9bccd159c2214f0d1da85809a8abea2d16a`, 3 commits on slice 0's tree `d3b579a9b0a0`, tree `fcb225e7fb4a4d751a9a45a8d794c096113c9ff0` (the lane's, the audit's and mine agree). Its own run: all 57 built-in lessons, plain and with a stored `true`, base against head: 0 differences in 228 comparisons of the stored assignment and the whole Pre-Flight markup with the district switch off; two builds, 0 first-load files differ; 13 of its own mutations red; 9 tests (the lane's row said 10; corrected). **Merge-order fact: `laterScreenOn` throws for an unknown key, so slice 4 without slice 0 makes `assignmentAiService.js` throw on import (the build passes, the chunks fail when loaded). Slice 0, with GOALS-0 under it, lands before or with slice 4.** Join with FORM-AND-PATH-SHAPE-GUARD: one add/add conflict in the ledger file for `LessonPreflightModal.jsx`; the rows must be merged in key order. Notes: off over a stored `true` saves `false` (needed, because the save spreads the stored policy first); locked over a stored `true` saves `true` back; on-then-off makes Escape ask before closing, as the calculator setter does; nothing on the client sends the flag yet, so a stored `true` changes no stored document until slice 5 ships. My checks so far: ledger 0, lint 0, both builds, first-load within baseline; the platform suite is running. Ready row follows.
+
 ## 04:27 UTC on 2026-12-21: hourly check; slice 4 with the audit
 
 Your page read at `71a699e05` (your 03:34 section): the release is at the owner's yes; nothing merged; `main` `e281c2f33`. **Nothing is needed from you.**
