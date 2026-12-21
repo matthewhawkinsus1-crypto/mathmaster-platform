@@ -1,4 +1,43 @@
-STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). Audit four: TAKE, nothing owed (its row at 113df5d07). LINE23 and LINE24 (readiness lines 23 and 24): audit four TAKE on both, into R2 at the re-cut. Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
+STATE: R1′–R4 re-cut on main f3156b0b3 and gated: challenge-finish 672/672 green; one other suite (roster-link-deleted-student, main's new test) was red under R1 and is fixed by a test-only commit in R1′, then 16/16. Design (C) (Q93) built on R4 as three slices C1–C3, each identical to main with its switch off. No pull request; each slice is to be asked of the owner by number first
+
+## 2026-12-21, midday: the re-cut on main f3156b0b3, gated, and design (C) in three slices
+
+Base: `origin/main` `f3156b0b3927023562dc2a7988ade0728235befc` (tree `ec1bd18a0933`). Patches in `slice-patches/recut-f3156b0b3/`, each applied with `git am` in order on the base; every tree below was checked that way.
+
+| Patch | Commits | Head | Tree | sha256 |
+|---|---|---|---|---|
+| R1′ | 5 | `925cedfe23` | `bb6375ad24be376c722c58895873bcf359bfe86b` | `e0f5414601d8e796080a42b621441ca78d03e29439811976c8d853cdfa66e3d0` |
+| R2 | 22 | `61868edaeb` | `fc6abf1421d073018bc98625f86c2a117dd827ea` | `7c01dd9cd8fb4242f5e41ff0afa6792621e5ecc95238706c41355362313416f7` |
+| R3 | 2 | `8f7f6319e6` | `02d8507a47cf44327e0c2c3b14e53000026bf7c4` | `67bf276de410bfb8648941e49b8e03359c5ec02c0f5b57261ec0fd9202b29b4a` |
+| R4 | 5 | `c412088bc5` | `baadf9c0a8c766c10b9eaedfc3fa22c7886067fe` | `b82bf77d18fac0671f4bac6cb76c4b7b1a98873bc88868c130bd56f05fd6f43d` |
+| C1 | 3 | `372ac81f8a` | `fb179d93f68f70d579ae60b46cf4b11d80342b4c` | `9cfa9c9f75e8d7cca7e4da0001ed14dc67a835afba24678145f0949dcb34a043` |
+| C2 | 1 | `535793d0b6` | `132eaaf4c7b2e02b402f777528e149e5ff5a92c8` | `072edb1ed32d0d47f643a0f5b41da114efeafeaf4996e171f4dc3badaa600288` |
+| C3 | 1 | `44a4a3190b` | `e451175f7d8fe495b1428ad1d5c997bcb0de0379` | `876815b7a7957b757ea3e1360d942eb107e22c75d55994323736600f9bc0783d` |
+
+**What is in the re-cut** (the lead's order of 10:25 UTC):
+- LINE23 and LINE24 folded into R2.
+- R1′'s test-only stamping-off stand-in for `tests/integration/studentAnswerHistoryReduction.test.mjs` (#853's suite, which counts 2026-27 records that R1 stamps).
+- A second test-only commit in R1′, found by this gate: main's new `tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs` test 9 ("with stampNewWrites on, a link writes its district …") builds its world assuming stamping is off. Under R1 the world came out stamped and the first assertion failed. Its world is now built under `standInDistrictTenancyForTest({ stampNewWrites: false })`, as its own comment says; every assertion is unchanged. 16/16 on R1′ and on R4.
+- "WithAuthData" corrected to `onDocumentWrittenWithAuthContext` in `docs/plans/switch-ledger/notes/r2-sign-in-district.md`.
+
+**Merge resolutions against main** (for audit four):
+- `functions/classroomFunctions.js` `linkGoogleAccount` (R2): main moved the alias, directory and roster-row writes into one `runTransaction`, with the roster row read again inside it (`rosterRowAcceptsEffects`). Kept main's transaction whole; R2's change is only the claims call after it: `await assignClaims(request.auth.uid, { role: "student", studentId }, decided);`. The one server-code merge.
+- `tests/platform/signInUnderClaimRequired.test.mjs` (R1, then R2): main's new assertion splits a link's roster-row reads into plain reads and the one inside the transaction (`transaction.getAll`). Carried into R1's `firstSignIns` helper; in R2 its `rosterReads` counts plain reads only (1 with every switch off, 2 as shipped), plus `['transaction.getAll']` in both. 19/19.
+- `scripts/lib/districtReadiness.mjs` and its tests (R2, LINE23, LINE24): main added line 14's typed goal words (`readGoalWordsTtl`) and emulator test 14. Both sides kept, imports merged.
+
+**The gate** (`$S/v-gate.sh`, the full gate, on the R4 tree before the roster-link fix; the fix changes that one test file only, and that suite was run again on R1′ and on the new R4):
+- Platform and tools tests: 23,772, 23,770 pass, 0 fail, 2 skipped (they run only under an emulator, as on main).
+- Rules: 416/416. Lint, build, Firebase build, the switch ledger: all exit 0.
+- Emulator: 39 suites, 1,234 tests. 1,233 pass; the one failure is the roster-link test above, then 16/16. `test:challenge-finish` 672/672.
+- Tools: 21 steps, all exit 0. First load within its baseline.
+- Functions manifest at R4 and at C3 against main: 272 functions, every definition identical.
+
+**Design (C), the owner's answer to Q93** (the assignment's own district as proof once the rules are enforced; design `docs/plans/2026-12-21-assignment-district-without-a-class.md`). Built on R4; each slice is identical to main while its switch is off, and each is to be asked of the owner by number before any pull request.
+- **C1, the server** (`functions/lib/districtRequest.js` `assignmentAnchorsDistrict`). With `knownDistrictsFromRecords` on, an assignment in no class runs as its own `district` only while `platformFlags/districtTenancy` reads `enforced: true`. Not enforced, or no district on it: refused, as before. The district must still be a known, active one, and a named teacher of another district still refuses. The flag is read fresh, and only on that path; with the switch off the code is not reached. Tests: platform (the four triggers; enforced, not enforced, read fresh, no district with no read, an unknown district, a disagreeing teacher, a class never reading the flag), two mutations red; emulator (`assignmentNoClassKeyShadow`: the real flag read, the shadow equal to main's twin; red with the reader always true). challenge-finish with C1–C3: 673/673. District platform tests: 636/636.
+- **C2, readiness line 22.** Before R7: READY when every assignment in no class carries a district and the rules' flag, as read, says enforced; otherwise it names what is missing. 39/39, two mutations red.
+- **C3, the runbook.** January order step 8(a): line 22 READY with `--expect knownDistrictsFromRecords=true` before R7, after the backfill with `--district` for `assignments`.
+
+Questions for the owner, by number, before any pull request: **C1** (the server takes an assignment's own district once the rules are enforced), **C2** (line 22 judges that), **C3** (the January step).
 
 ## 2026-12-21, evening: readiness line 24, every staff account's own staff record (a delta on LINE23)
 
