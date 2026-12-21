@@ -24,7 +24,7 @@ import { functionsBackendSourceAsWritten, topLevelDeclaration, withoutDistrictCo
 const require = createRequire(import.meta.url);
 export const authLib = require('../../../functions/lib/auth.js');
 // The real district stamp (functions/lib/districtStamp.js): off as shipped, so what a callable writes is unchanged.
-const { districtStampFor } = require('../../../functions/lib/districtStamp.js');
+const { districtStampFor, refuseUnissuedDistrict } = require('../../../functions/lib/districtStamp.js');
 const { signInClaimsFor } = require('../../../functions/lib/districtClaims.js');
 // The district request wrapper, as deployed: a wrapped callable runs through it here too.
 const { currentDistrictRequest, withCallerDistrict } = require('../../../functions/lib/districtRequest.js');
@@ -390,6 +390,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     HttpsError,
     authLib,
     districtStampFor,
+    refuseUnissuedDistrict,
     signInClaimsFor,
     FieldValue: FAKE_FIELD_VALUE,
     getFirestore: () => db,
