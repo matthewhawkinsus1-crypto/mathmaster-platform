@@ -31,6 +31,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+import { SERVER_ONLY_FEATURE_IDS } from '../../functions/shared/districtServerFeatures.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { LEDGER_BOXES, classifyHunks, hunksOfDiff, recordWithPending } from '../../scripts/lib/switchLedgerHunks.mjs';
 import {
@@ -114,6 +116,8 @@ export const shippedSwitches = async (objects) => {
   for (const [name, state] of declaredBooleanSwitches(texts)) shipped.set(name, state);
   const features = currentDistrictFeatures();
   for (const id of DISTRICT_FEATURE_IDS) shipped.set(`DISTRICT_FEATURES.${id}`, features[id] === true ? 'on' : 'off');
+  // The switches only the server reads (districtServerFeatures.mjs): the same, read from the current district's profile (off unless it says true).
+  for (const id of SERVER_ONLY_FEATURE_IDS) shipped.set(`SERVER_ONLY_FEATURES.${id}`, resolveDistrictProfile().features[id] === true ? 'on' : 'off');
   return shipped;
 };
 
