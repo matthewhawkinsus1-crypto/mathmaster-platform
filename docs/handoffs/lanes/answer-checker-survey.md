@@ -7,6 +7,32 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-21T13:23Z: DELIVERED, SERVER-KEY-FORM-CHECK recut for the stacked ledger view
+
+- **Recorded:** the audit took the server-key recut at 12:38 UTC (tree `e605796c3`), and the lanes lead's rebuild matched. One thing kept it from being a ready row: the switch ledger in the stacked view. The lead ruled that a stacked patch's record must pass with `--base` set to its parent.
+- **The row.** `slice-patches/SERVER-KEY-FORM-CHECK.stacked.patch`. The older `SERVER-KEY-FORM-CHECK.patch` is kept for the record.
+  - **Base:** the shape guard's head `f87bf1c19` (tree `9242f6f9c`, on main `f3156b0b3`; it also applies on `32db78572` + the pair).
+  - **Branch:** `work/server-key-on-main`, head `b6e7dd877` (2 commits), tree `0970d5e0b`.
+  - **sha256:** `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa`.
+  - **Size:** 19 files, +6,361/−1.
+  - **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree.
+- **What changed: two ledger records, nothing else.** Every code and test hunk is byte-identical to the old patch: the diff without `docs/plans/switch-ledger/` compares equal, byte for byte, and the hunk compare flags only the two record files.
+  - `functions/shared/answerFormGrading.mjs.json`:
+    - the parent's record (`a37fcb20`, +1,53 added) is kept exactly as on the shape guard;
+    - this cut's hunk in the stacked view (`98d3bf55`, +31,2: the re-export of `answerFormKeysNotInForm`, `answerFormKeysOf`) is boxed (a) with its own text.
+  - `src/platform/grading/gradingContract.js.json`:
+    - the parent's three records (`0a073850`, `7e4d4175`, `ef46dde2`) are kept as on the shape guard;
+    - this cut's hunk (`05894598`, +296,2: the `notInForm` line) is boxed (a) with its own text.
+  - The combined-view records (`018ad8eb`, `9da125a9`), which had replaced the parent's, are gone.
+- **The two views.**
+  - **Stacked, `node scripts/switch-ledger.mjs --check --base f87bf1c19`: exit 0.** 6 files, 14 hunks, "Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone."
+  - **Against bare main (`--base f3156b0b3`): exit 1, until the shape guard is on main.** It prints:
+    - 2 NO BOX: `answerFormGrading.mjs` +1,55 (added) [018ad8eb], and `gradingContract.js` +290,15 [9da125a9];
+    - 4 GONE: [98d3bf55], [a37fcb20], [05894598], [0a073850].
+  - **Why:** against bare main, the two cuts are one diff. The shape guard's hunk in each of those files and this cut's edit inside it merge into one hunk with a new key, and the separate keys of each record no longer exist. Once the shape guard is on main, the merge base contains it, the view against main is the stacked view, and the check passes (exit 0 above).
+- **One patch or two:** I recommend keeping two. The shape guard is already a ready row, taken twice by the audit. This cut is a separate concern (server callables) with its own audit TAKE, and it can be landed or reverted alone. Combining them would change nothing in the code and only hide this ledger effect.
+- **Checks on `b6e7dd877`:** lint (0 errors), the six ledger and switch test files (62 passed, 0 failed), and the stacked ledger (exit 0). The code is byte-identical to the patch the audit took (tree `e605796c3`) and that the lanes lead rebuilt, so the earlier gates still hold: boundaries 101, isolation 5, platform 21,703 / 0 failed, first load byte-exact.
+
 ### 2026-12-21T12:33Z: Holds on `32db78572` (#857 merged); the pair's recut taken
 
 - **The pair's recut on main: TAKE.** `FORM-AND-PATH-SHAPE-GUARD.on-main.patch`, tree `9242f6f9c`, was taken by the audit at 11:56 UTC; the audit and the lanes lead each reproduced the tree. SERVER-KEY-FORM-CHECK is with the audit now.
