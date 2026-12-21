@@ -1,4 +1,4 @@
-STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). Audit four: TAKE, nothing owed (its row at 113df5d07). LINE23 and LINE24 (readiness lines 23 and 24) as their own patches, into R2 at the re-cut. Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
+STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). Audit four: TAKE, nothing owed (its row at 113df5d07). LINE23 and LINE24 (readiness lines 23 and 24): audit four TAKE on both, into R2 at the re-cut. Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
 
 ## 2026-12-21, evening: readiness line 24, every staff account's own staff record (a delta on LINE23)
 
@@ -20,6 +20,7 @@ STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (
   - Emulator: test 12 uses seven real Auth accounts. It checks the counts, NOT READY, no person printed and nothing written. 11/11.
   - Six mutations all go red. Lint and the ledger pass.
 - **The lead's ruling (08:42 UTC):** LINE24 stays if audit four gives it TAKE. If audit four finds it wrong or noisy, the line is dropped and only the step 7 hand-check text is kept. The hand check stays either way.
+- **Audit four: TAKE, nothing owed** (its row at `463b11b4a`). It reproduced the R4 tree `4d58dd0e4`. Its runs: platform 37/37, emulator 11/11, lint and ledger clean. Its mutations: 9 of 9 went red. The record lookup matches `accountRecordPathFor` and `callerEmail` exactly. On "another district's, not judged": district B's own report judges that account. A label or record naming a district the platform does not have is refused whether claimRequired is on or off, and line 6 or line 10 reports it. So line 24 stays, by the lead's ruling.
 
 ## 2026-12-21, evening: readiness line 23, the root administrator's staff record (its own patch)
 
