@@ -8,3 +8,6 @@ R5-M3 again, in the emulators (npm run test:callable-boundaries:emulator, 87 tes
 not ok 5 - claimRequired ON, a staff record that names no district: the sign-in is refused, labelled or not, and the record is NOT stamped: nothing is written
 not ok 8 - claimRequired ON, the root administrator: with no staff record, or one that names no district, an unlabelled sign-in is refused (KG13: the record is what says their district)
 Restored after each run; the worktree was clean at the end.
+
+R5-M3 once more, on the administrators test alone (emulators): exit 1, 1 pass, 1 fail
+not ok 1 - claimRequired ON (release R5): the root administrator and a district administrator, with a staff record and without one, on the held token and after a refresh

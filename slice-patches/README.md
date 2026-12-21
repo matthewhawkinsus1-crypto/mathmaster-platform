@@ -8,7 +8,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | --- | --- | --- |
 | R5-PRE | the fix for the sign-in fault R5 showed, one commit on bare `main` | gated green; audit four: TAKE. [`r5-pre/`](r5-pre/README.md) |
 | R5-PRE2 | three more callables refuse a caller with no district before they write, one commit on R5-PRE | gated green; audit four: TAKE. [`r5-pre2/`](r5-pre2/README.md) |
-| **R5** | `claimRequired` on, one commit | **GATED and delivered for audit. One emulator case is red, and it is the base's own (below).** [`r5/R5.patch`](r5/R5.patch) |
+| **R5** | `claimRequired` on, one commit | **Re-cut on 2026-12-21 with the administrators measurement the lead asked for: NOT YET GATED on the re-cut tree; its checks are re-running and the table below still shows the earlier tree's numbers.** One emulator case is red, and it is the base's own (below). **It can lock the root administrator out; see "Administrators" below.** [`r5/R5.patch`](r5/R5.patch) |
 | R6 | `scopeJobWalks` on, one commit on R5 | restacked on the final base; **NOT YET GATED** |
 | R7 | `knownDistrictsFromRecords` on, one commit on R6 | restacked on the final base; **NOT YET GATED**. Readiness line 22 stands in its way for the current district (question 4) |
 
@@ -48,10 +48,10 @@ When R1 to R4 reach `main`, R5-PRE and R5-PRE2 are to be re-cut over them (the l
 | | |
 | --- | --- |
 | Base | the tree above, `0860830418a1a185b431d3a27d2c641c8ea8aada` |
-| Patch | [`r5/R5.patch`](r5/R5.patch), one commit, 158 files |
-| sha256 of the patch | `242319e6e6bcc7f9064a185b9509a0e9bbb7cf192c819c0d091c94ae8050b903` |
-| Tree after it | `9200308535d6510e04d5bc5345ca89d29e5ca5ea` |
-| Commit, as this lane built it | `a11eeeeea46f2dd0aeacf707ad0eaf90b143c707` (the id depends on who builds the base; the tree is the check) |
+| Patch | [`r5/R5.patch`](r5/R5.patch), one commit, 159 files |
+| sha256 of the patch | `6bf3e4fdd78608355a1e04aeebf56d3840bde53e3a865a23d3cc8c207a7e83e7` |
+| Tree after it | `6359f0c5f998508e4756d731c7da72660ee11aa7` |
+| Commit, as this lane built it | `8fd46eb6fa39997d452873a3ae412ff26d4c4d2e` (the id depends on who builds the base; the tree is the check) |
 
 **To rebuild** (from a clone that has fetched both lanes' branches):
 
@@ -62,9 +62,9 @@ git show origin/claude/lane-last-three-switches:slice-patches/rebuild/union-ledg
 bash /tmp/build-base.sh ../r5-rebuild R5
 ```
 
-The script applies every patch with `git am --committer-date-is-author-date` and prints the tree after each. The last two lines must read `R5-PRE2 tree 0860830418a1a185b431d3a27d2c641c8ea8aada` and `R5 tree 9200308535d6510e04d5bc5345ca89d29e5ca5ea`. Rebuilt this way here under another committer's name: both matched.
+The script applies every patch with `git am --committer-date-is-author-date` and prints the tree after each. The last two lines must read `R5-PRE2 tree 0860830418a1a185b431d3a27d2c641c8ea8aada` and `R5 tree 6359f0c5f998508e4756d731c7da72660ee11aa7`. Rebuilt this way here under another committer's name: both matched.
 
-**One switch and nothing else in what ships.** Outside `tests/` and `docs/` the patch touches one file, `functions/shared/districtTenancy.mjs`: `claimRequired: false` to `true`, and two comments. The other 157 files: 66 platform test files, 88 emulator test files, the ledger record, its note, and one row of the switches table in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`.
+**One switch and nothing else in what ships.** Outside `tests/` and `docs/` the patch touches one file, `functions/shared/districtTenancy.mjs`: `claimRequired: false` to `true`, and two comments. The other 158 files: 66 platform test files, 89 emulator test files, the ledger record, its note, and one row of the switches table in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`.
 
 Most test files change the same way: a test that measures something else, with callers or records the switch would refuse, now names the switch off (the release's own undo) and keeps every assertion as it was. No test is skipped, loosened or deleted, and no baseline file is changed.
 
@@ -75,6 +75,26 @@ Most test files change the same way: a test that measures something else, with c
 The status files contradicted each other because the stamp rule does have a branch that stamps under `claimRequired`. It is reached only with `issueDistrictClaim` off, which no release order has (the sixth case of that test).
 
 **So every staff record must carry its district before R5, by the backfill, not by R5.**
+
+### Administrators: R5 can lock the root administrator out
+
+Asked by the lead on R5's delivery. Measured in the emulators with real accounts (`tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`; the scenarios in words are [`r5/administrators.txt`](r5/administrators.txt)). Each account signs in as the app does, then opens what the Administration screen opens, first on the token it signed in with (what a browser holds for up to an hour) and again after a refresh.
+
+**The root administrator, with R5 on:**
+
+| Their staff record | What they get |
+| --- | --- |
+| carries the district | Signs in and reaches Administration, whatever the account carries (no labels, role labels only, or role and district label). |
+| exists, names no district | **Refused at sign-in**, "This account is not assigned to a district.", whatever the account carries. |
+| does not exist | **Refused at sign-in**, the same words, whatever the account carries. No record is created. |
+
+A district label on the account does not help: the sign-in asks the staff record first. With R5 off, all of these sign in. Under R1 to R4 a sign-in creates the root administrator's staff record without a district and never stamps it, so only the backfill puts the district there.
+
+**A district administrator** is a teacher whose staff record lists the role (the label itself is behind `issueRoleClaims`, off). With a stamped record they sign in as a teacher, R5 on or off. With no staff record they are not staff: the sign-in sends them to the student link screen, R5 on or off. R5 changes nothing for them. **A school administrator:** the server has no such role.
+
+**Token refresh and the hour's wait.** A first sign-in's own token carries no role, so Administration answers "Only a teacher can make this change." until the token refreshes, then opens. That is the same with R5 off. A refused root administrator stays refused after a refresh.
+
+**What this means.** A record naming no district is counted by readiness line 3. **A root administrator with no staff record is counted by no line.** That is reported to the lead with a recommendation: a readiness line, "the root administrator's staff record exists and carries this district", NOT READY once `claimRequired` is to go on. Until that line exists, the operator's steps below check it by hand, and R5 is not ready for release without that check.
 
 ### What a person in the current district sees change
 
@@ -96,9 +116,14 @@ The status files contradicted each other because the stamp rule does have a bran
 
 Run on this lane's machine, 2026-12-21, one heavy run at a time. "Base" is the tree `08608304…` above.
 
-**The full gate ran on tree `100cd42fd429b81ae7611dbdc6e95ebb228e9a76`. The delivered tree `92003085…` differs from it in one file, the ledger note `docs/plans/switch-ledger/notes/r5-claim-required.md`, whose last section still called the sign-in fault unfixed.** After that edit the platform and tools tests, lint, both builds, first load, the manifest and the ledger were run again on the delivered tree. The emulator suites were not: no file under `tests/integration/` names that note or its folder.
+**Which tree each check ran on.** The delivered tree is `6359f0c5…`. All 35 emulator suites ran on tree `100cd42fd429b81ae7611dbdc6e95ebb228e9a76`. The delivered tree differs from that one in exactly two files:
 
-| Check | Result on the delivered tree `92003085…` |
+- `docs/plans/switch-ledger/notes/r5-claim-required.md`, the ledger note (a stale section corrected, the readiness lines named, the administrators paragraph);
+- `tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`, the new test.
+
+No code file and no other test differs. On the delivered tree these were run again: the platform and tools tests, lint, both builds, first load, the manifest, the ledger, and the one emulator suite the new test belongs to. The other 34 emulator suites were not run again (the lead's ruling for the note; the new test file is read by its own suite only).
+
+| Check | Result on the delivered tree `6359f0c5…` |
 | --- | --- |
 | Platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`) | 23,724 tests, 23,720 pass, 0 fail, 4 skipped |
 | Lint (`npm run lint`) | exit 0, 696 warnings (the same count as `main` and the base) |
@@ -107,6 +132,7 @@ Run on this lane's machine, 2026-12-21, one heavy run at a time. "Base" is the t
 | `npm run build:firebase` | exit 0 |
 | Functions manifest (`node scripts/functions-manifest.mjs --compare <base>`) | exit 0: 272 functions, every definition identical to the base's |
 | Switch ledger, R5 against the base (`node scripts/switch-ledger.mjs --base <base> --head <R5>`) | exit 0: 1 file, 2 hunks, a 1, c 1, none unexplained ([`r5/ledger.txt`](r5/ledger.txt)) |
+| `npm run test:callable-boundaries:emulator`, with the new test | RUNNING |
 
 | Check | Result on the gated tree `100cd42f…` |
 | --- | --- |
@@ -129,13 +155,13 @@ The 4 skipped platform tests are skipped by this machine, not by a patch: two ne
 | The switch back off | `districtStamping` (2), `districtRequestDistrict` (2), `districtSignInClaims` (1), `signInUnderClaimRequired` (1), `studentSignInDistrict` (1), `districtClaimsBackfill` (1), `districtInactiveRefusal` (2), `sharedSettingsStep3` (2), `studentDistrictFromClass` (1), `switchLedger` (1) |
 | A caller with no label is not refused | `districtStamping` (1), `districtRequestDistrict` (4), `districtFeatureGate` (1), `sharedSettingsStep3` (2), `callerWithoutDistrictWritesNothing` (1), `studentSignInIdNotOnRoster` (4) |
 | A record naming no district is not refused | `districtStamping` (1), `districtRequestDistrict` (5), `districtSignInClaims` (2), `signInUnderClaimRequired` (6), `districtClaimsBackfill` (1), `districtInactiveRefusal` (2), `studentDistrictFromClass` (1), `callerWithoutDistrictWritesNothing` (3), `districtWrappedAccounts` (1), `districtWrappedGrading` (1) |
-| The same, in the emulators (`test:callable-boundaries:emulator`) | `claimRequiredStaffRecord`: 2 of its 6 cases (the staff record naming no district; the root administrator) |
+| The same, in the emulators (`test:callable-boundaries:emulator`) | `claimRequiredStaffRecord`: 2 of its 6 cases (the staff record naming no district; the root administrator). `claimRequiredAdministrators`: 1 of its 2 cases (R5 on) |
 | The proof's rule records nothing | `districtWrappedAccounts` (1), `districtWrappedGrading` (1), `districtWrappedTestCycle` (1) |
 | A labelled caller's difference is let through | `districtWrappedAccounts` (1) |
 
 **NOT RUN:**
 
-- The emulator suites on the delivered tree (they ran on the gated tree; the two differ in one markdown note).
+- 34 of the 35 emulator suites on the delivered tree (they ran on the gated tree; the two differ in the two files named above).
 - The platform and tools tests and the 34 other emulator suites on the base alone. Only `test:challenge-finish` was run there.
 - The path-admin functions manifest (its packages are not installed here).
 - The CI tools job's other steps and the browser journeys (Playwright).
@@ -164,7 +190,7 @@ These lines must read READY, and the command must exit 0:
 - **Line 21, `claimRequired` only with `requestDistrictFromAccount`.** Not on `main`; added by the first-release lane on this lane's finding (R5 checkout: `scripts/lib/districtReadiness.mjs:547-558`). It reads NOT READY for the pair "claimRequired on, requestDistrictFromAccount off", which refuses every PIN sign-in. That pair is never released.
 - **The three judged switch lines** the `--expect`s add (`scripts/lib/districtReadiness.mjs:59`).
 
-**A gap no line closes.** No line proves that an administrator with no staff record at all can still sign in after R5. Such an account is covered only by line 6: it must already carry the label. Before the release, the operator should confirm by name, outside the tool, that the root administrator's account either has a staff record carrying the district or already carries the label.
+**A hard precondition no line checks yet.** The root administrator's staff record (`teacherDirectory/<the root administrator's address>`) must exist and carry the district. If it is missing or names no district, the root administrator is refused at sign-in after R5, even with a labelled account (measured, "Administrators" above). Line 3 counts a record with no district; no line counts a missing one. Until the readiness report has a line for it, the operator reads that one document before the release and stops if it is missing or has no `district`.
 
 If any line is NOT READY, stop. Accounts are labelled by the claims tool, dry run first (`scripts/backfill-district-claims.mjs:7` dry run, `:11` the write); it labels an account only from a record that already carries the district, so line 3 comes before line 6.
 
@@ -183,7 +209,7 @@ node scripts/release-firebase.mjs --execute  # the release, in AGENTS order, Hos
 node scripts/release-firebase.mjs --whats-live
 ```
 
-(`AGENTS.md:313`, `scripts/release-firebase.mjs:16`.) Then the readiness report again, the same command: every line above still READY. Then one real sign-in of each kind by a person who agrees to try it: a teacher with Google, the root administrator, a student with a PIN, a student with Google. A refusal reads "This account is not assigned to a district."; if anyone sees it, take the way back first and look afterwards.
+(`AGENTS.md:313`, `scripts/release-firebase.mjs:16`.) Then the readiness report again, the same command: every line above still READY. Then one real sign-in of each kind by a person who agrees to try it: a teacher with Google, **the root administrator first**, a student with a PIN, a student with Google. A refusal reads "This account is not assigned to a district."; if anyone sees it, take the way back first and look afterwards.
 
 **The way back.** A release of the commit before R5 (`claimRequired: false`), by the same two release commands. A caller and a record with no district are the current district's again; R5 writes nothing, so there is nothing to undo in the data. **Order matters: R5 comes off BEFORE any release that turns R2's switches off.** With `requestDistrictFromAccount` off and `claimRequired` on, every PIN sign-in is refused and a scheduled job has no district to be asked for. Readiness line 21 reads NOT READY for that pair when asked with `--expect requestDistrictFromAccount=false`.
 

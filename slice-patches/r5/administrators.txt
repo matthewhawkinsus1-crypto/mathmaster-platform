@@ -1,0 +1,96 @@
+# Administrators under claimRequired: every scenario of tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs, as the test pins it.
+# Emulators, real accounts; R1 and R2's server switches on. 'held token' is the token the account signed in with; 'refreshed' is after a token refresh.
+
+== claimRequired ON (release R5)
+
+root admin, stamped record, unlabelled
+    sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto
+
+root admin, stamped record, role labels only
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto
+
+root admin, stamped record, labelled
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto
+
+root admin, record with no district, unlabelled
+    sign-in REFUSED, not assigned to a district; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list refused, teachers only, audit refused, root administrator only; account district none; staff record no district
+
+root admin, record with no district, role labels only
+    sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district none; staff record no district
+
+root admin, record with no district, labelled
+    sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district tx-desoto; staff record no district
+
+root admin, no record, unlabelled
+    sign-in REFUSED, not assigned to a district; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list refused, teachers only, audit refused, root administrator only; account district none; staff record none
+
+root admin, no record, role labels only
+    sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district none; staff record none
+
+root admin, no record, labelled
+    sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district tx-desoto; staff record none
+
+district admin (issueRoleClaims false), stamped record with the role, unlabelled
+    sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto
+
+district admin (issueRoleClaims false), no record, labelled districtAdmin
+    sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none
+
+district admin (issueRoleClaims false), no record, unlabelled
+    sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none
+
+district admin (issueRoleClaims true), stamped record with the role, unlabelled
+    sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record tx-desoto
+
+district admin (issueRoleClaims true), no record, labelled districtAdmin
+    sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none
+
+district admin (issueRoleClaims true), no record, unlabelled
+    sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none
+
+== claimRequired OFF (the control, and the way back)
+
+root admin, stamped record, unlabelled
+    sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto
+
+root admin, stamped record, role labels only
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto
+
+root admin, stamped record, labelled
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto
+
+root admin, record with no district, unlabelled
+    sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district
+
+root admin, record with no district, role labels only
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district
+
+root admin, record with no district, labelled
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district
+
+root admin, no record, unlabelled
+    sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district
+
+root admin, no record, role labels only
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district
+
+root admin, no record, labelled
+    sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district
+
+district admin (issueRoleClaims false), stamped record with the role, unlabelled
+    sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto
+
+district admin (issueRoleClaims false), no record, labelled districtAdmin
+    sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none
+
+district admin (issueRoleClaims false), no record, unlabelled
+    sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none
+
+district admin (issueRoleClaims true), stamped record with the role, unlabelled
+    sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record tx-desoto
+
+district admin (issueRoleClaims true), no record, labelled districtAdmin
+    sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none
+
+district admin (issueRoleClaims true), no record, unlabelled
+    sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none

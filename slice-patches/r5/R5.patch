@@ -1,4 +1,4 @@
-From a11eeeeea46f2dd0aeacf707ad0eaf90b143c707 Mon Sep 17 00:00:00 2001
+From 8fd46eb6fa39997d452873a3ae412ff26d4c4d2e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 08:00:00 +0000
 Subject: [PATCH] R5: claimRequired on
@@ -22,6 +22,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  functions/shared/districtTenancy.mjs          |  13 +-
  .../assignmentNoClassKeyShadow.test.mjs       |   8 +-
  .../assignmentPrivacyMigration.test.mjs       |   9 +
+ .../claimRequiredAdministrators.test.mjs      | 217 +++++++++++++++++
  .../claimRequiredStaffRecord.test.mjs         | 225 ++++++++++++++++++
  .../classroomPublicationLists.test.mjs        |   9 +
  .../classroomPublicationOwnership.test.mjs    |   9 +
@@ -174,8 +175,9 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../testItemAnalysisCallable.test.mjs         |  11 +-
  .../unissuedDistrictRefusedFirst.test.mjs     |   9 +-
  .../weeklyPathClassroomSyncRuns.test.mjs      |   7 +
- 158 files changed, 2155 insertions(+), 202 deletions(-)
+ 159 files changed, 2372 insertions(+), 202 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/r5-claim-required.md
+ create mode 100644 tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs
  create mode 100644 tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs
  create mode 100644 tests/platform/helpers/claimNotRequired.mjs
 
@@ -210,7 +212,7 @@ index 270c5518..879ce47d 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/r5-claim-required.md b/docs/plans/switch-ledger/notes/r5-claim-required.md
 new file mode 100644
-index 00000000..8fc5c460
+index 00000000..99826a5c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r5-claim-required.md
 @@ -0,0 +1,42 @@
@@ -240,7 +242,7 @@ index 00000000..8fc5c460
 +- Line 13, first links: every class and class code carries its district.
 +- Line 21, `claimRequired` only with `requestDistrictFromAccount`: the pair "claimRequired on, requestDistrictFromAccount off" refuses every PIN sign-in and is never released.
 +
-+No line proves that an administrator who has no staff record at all can still sign in. Such an account is covered only by line 6: it must already carry the label.
++**The root administrator's staff record must exist and carry the district.** Measured in the emulators (`tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`): with the switch on, the root administrator whose staff record names no district, or who has no staff record at all, is refused at sign-in, whatever labels the account carries. A district label on the account does not help; the sign-in asks the staff record. A record naming no district is counted by line 3. A root administrator with no staff record is counted by no line. A district administrator is a teacher whose staff record lists the role, so they have a record by definition; without one they are not staff, with the switch on or off.
 +
 +## What was measured about staff records
 +
@@ -327,6 +329,229 @@ index c4da5f4c..fbe6f4ec 100644
  
  const here = path.dirname(fileURLToPath(import.meta.url));
  const repo = path.resolve(here, '../..');
+diff --git a/tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs b/tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs
+new file mode 100644
+index 00000000..13f82d22
+--- /dev/null
++++ b/tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs
+@@ -0,0 +1,217 @@
++// CAN AN ADMINISTRATOR STILL SIGN IN AND REACH ADMINISTRATION ONCE claimRequired IS ON (RELEASE R5)? MEASURED.
++//
++// HOW TO RUN: npm run test:callable-boundaries:emulator (Firestore and Auth
++// emulators; this file is one of that suite's).
++//
++// Asked by the integrator on R5's delivery (2026-12-21): the root administrator
++// is the owner, and a switch that can lock them out is not released on a guess.
++// Real accounts in the Auth emulator call the real callables over the callable
++// protocol, with the earlier releases' server switches stood in as on (R1, R2)
++// and claimRequired on, then off as the control. Each account signs in as the
++// app does (resolveSignedInRole), then opens what the Administration screen
++// opens (listSignInAccess, listAdminAuditLog) twice: with the token it signed
++// in with (what a browser holds for up to an hour, until the token refreshes),
++// and again after a refresh.
++//
++// MEASURED, claimRequired ON:
++//
++//   THE ROOT ADMINISTRATOR
++//   - staff record carrying the district: signs in and reaches Administration,
++//     whatever the account carries (nothing, the role labels only, or the role
++//     and the district label). A first sign-in's own token carries no role until
++//     it refreshes, so Administration opens after the refresh: the same as with
++//     claimRequired off.
++//   - staff record naming NO district, or NO staff record at all: the sign-in is
++//     REFUSED, "This account is not assigned to a district.", WHATEVER the
++//     account carries. A district label on the account does not help: the
++//     sign-in asks the staff record. Nothing is written: no record is created
++//     and none is stamped. An account that already carries its role labels can
++//     still open the two Administration lists directly (they do not ask for a
++//     district), but the app signs a refused sign-in out, so the screen is not
++//     reached. With claimRequired off every one of these signs in.
++//
++//   A DISTRICT ADMINISTRATOR (a teacher whose staff record lists
++//   'districtAdmin'; the label is behind issueRoleClaims, off as shipped)
++//   - with their staff record carrying the district: signs in as a teacher, with
++//     claimRequired on or off; the root administrator's audit log stays refused.
++//   - with NO staff record: not a teacher at all. The sign-in answers
++//     "needs link" (the student link screen), with claimRequired on or off.
++//     claimRequired changes nothing for them.
++//
++//   A SCHOOL ADMINISTRATOR: the server has no such role (STAFF_ROLES is
++//   ['districtAdmin']). There is nothing to measure.
++//
++// SO, BEFORE R5: the root administrator's staff record must exist and carry the
++// district. A record with no district is counted by the readiness report's
++// line 3 (teacherDirectory). A root administrator with NO staff record is
++// counted by no line: reported to the integrator, for a readiness line.
++
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { signInWithEmailAndPassword } from 'firebase/auth';
++import { adminAuth, browser, db, repo, shutdown } from './callableHost.mjs';
++import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { standInRoleSwitchesForTest } from '../../../functions/shared/platformRoles.mjs';
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
++
++const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
++const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
++const { clearAccountRecordCache } = requireFunctions('./lib/districtRequest.js');
++const A = CURRENT_DISTRICT_ID;
++const PASSWORD = 'emulator-only-password';
++const EARLIER = Object.freeze({ stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, requestDistrictFromAccount: true });
++const ROOT_LABELS = Object.freeze({ role: 'teacher', admin: true, rootAdmin: true });
++const made = { docs: new Set(), uids: new Set() };
++let n = 0;
++/** What a call ended in, in a few words. */
++const outcome = async (promise) => {
++  try {
++    const data = await promise;
++    if (data?.needsLink) return 'needs link';
++    if (data?.role === 'teacher') return data.rootAdmin ? 'served: root administrator' : 'served: teacher';
++    return 'served';
++  } catch (error) {
++    return `refused: ${String(error.message).split(' (')[0]}`;
++  }
++};
++const scenario = async (email, record, claims) => {
++  const existing = await adminAuth.getUserByEmail(email).catch(() => null);
++  if (existing) await adminAuth.deleteUser(existing.uid);
++  await db.doc(`teacherDirectory/${email}`).delete();
++  if (record) { await db.doc(`teacherDirectory/${email}`).set(record); }
++  made.docs.add(`teacherDirectory/${email}`);
++  const user = await adminAuth.createUser({ email, password: PASSWORD, emailVerified: true });
++  made.uids.add(user.uid);
++  if (claims) await adminAuth.setCustomUserClaims(user.uid, claims);
++  const client = browser(`adm-${n += 1}`);
++  const credential = await signInWithEmailAndPassword(client.auth, email, PASSWORD);
++  clearAccountRecordCache?.();
++  const seen = {};
++  seen.signIn = await outcome(client.call('resolveSignedInRole', {}));
++  seen.beforeRefresh = { list: await outcome(client.call('listSignInAccess', {})), audit: await outcome(client.call('listAdminAuditLog', {})) };
++  await credential.user.getIdToken(true);
++  clearAccountRecordCache?.();
++  seen.afterRefresh = { again: await outcome(client.call('resolveSignedInRole', {})), list: await outcome(client.call('listSignInAccess', {})), audit: await outcome(client.call('listAdminAuditLog', {})) };
++  const account = (await adminAuth.getUser(user.uid)).customClaims ?? {};
++  const stored = (await db.doc(`teacherDirectory/${email}`).get()).data() ?? null;
++  seen.accountDistrict = account[DISTRICT_FIELD] ?? null;
++  seen.districtAdminLabel = account.districtAdmin === true;
++  seen.record = stored === null ? 'none' : (stored[DISTRICT_FIELD] ?? 'no district');
++  return seen;
++};
++after(async () => {
++  await Promise.all([...made.docs].map((p) => db.doc(p).delete()));
++  await Promise.all([...made.uids].map((uid) => adminAuth.deleteUser(uid).catch(() => {})));
++  await shutdown();
++});
++/** One scenario in one line, as EXPECTED holds it. */
++const inWords = (v) => {
++  const short = (text) => text
++    .replace('refused: This account is not assigned to a district.', 'REFUSED, not assigned to a district')
++    .replace('refused: This action is restricted to the MathMaster root administrator', 'refused, root administrator only')
++    .replace('refused: Only a teacher can make this change.', 'refused, teachers only');
++  return `sign-in ${short(v.signIn)}; held token: list ${short(v.beforeRefresh.list)}, audit ${short(v.beforeRefresh.audit)}; `
++    + `refreshed: sign-in ${short(v.afterRefresh.again)}, list ${short(v.afterRefresh.list)}, audit ${short(v.afterRefresh.audit)}; `
++    + `account district ${v.accountDistrict ?? 'none'}${v.districtAdminLabel ? ', districtAdmin label' : ''}; staff record ${v.record}`;
++};
++
++const EXPECTED = Object.freeze({
++  'claimRequired=true': {
++    'root admin, stamped record, unlabelled':
++      'sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto',
++    'root admin, stamped record, role labels only':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto',
++    'root admin, stamped record, labelled':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto',
++    'root admin, record with no district, unlabelled':
++      'sign-in REFUSED, not assigned to a district; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list refused, teachers only, audit refused, root administrator only; account district none; staff record no district',
++    'root admin, record with no district, role labels only':
++      'sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district none; staff record no district',
++    'root admin, record with no district, labelled':
++      'sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district tx-desoto; staff record no district',
++    'root admin, no record, unlabelled':
++      'sign-in REFUSED, not assigned to a district; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in REFUSED, not assigned to a district, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++    'root admin, no record, role labels only':
++      'sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district none; staff record none',
++    'root admin, no record, labelled':
++      'sign-in REFUSED, not assigned to a district; held token: list served, audit served; refreshed: sign-in REFUSED, not assigned to a district, list served, audit served; account district tx-desoto; staff record none',
++    'district admin (issueRoleClaims false), stamped record with the role, unlabelled':
++      'sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto',
++    'district admin (issueRoleClaims false), no record, labelled districtAdmin':
++      'sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none',
++    'district admin (issueRoleClaims false), no record, unlabelled':
++      'sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++    'district admin (issueRoleClaims true), stamped record with the role, unlabelled':
++      'sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record tx-desoto',
++    'district admin (issueRoleClaims true), no record, labelled districtAdmin':
++      'sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none',
++    'district admin (issueRoleClaims true), no record, unlabelled':
++      'sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++  },
++  'claimRequired=false': {
++    'root admin, stamped record, unlabelled':
++      'sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto',
++    'root admin, stamped record, role labels only':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto',
++    'root admin, stamped record, labelled':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record tx-desoto',
++    'root admin, record with no district, unlabelled':
++      'sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district',
++    'root admin, record with no district, role labels only':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district',
++    'root admin, record with no district, labelled':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district',
++    'root admin, no record, unlabelled':
++      'sign-in served: root administrator; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district',
++    'root admin, no record, role labels only':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district',
++    'root admin, no record, labelled':
++      'sign-in served: root administrator; held token: list served, audit served; refreshed: sign-in served: root administrator, list served, audit served; account district tx-desoto; staff record no district',
++    'district admin (issueRoleClaims false), stamped record with the role, unlabelled':
++      'sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto; staff record tx-desoto',
++    'district admin (issueRoleClaims false), no record, labelled districtAdmin':
++      'sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none',
++    'district admin (issueRoleClaims false), no record, unlabelled':
++      'sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++    'district admin (issueRoleClaims true), stamped record with the role, unlabelled':
++      'sign-in served: teacher; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in served: teacher, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record tx-desoto',
++    'district admin (issueRoleClaims true), no record, labelled districtAdmin':
++      'sign-in needs link; held token: list served, audit refused, root administrator only; refreshed: sign-in needs link, list served, audit refused, root administrator only; account district tx-desoto, districtAdmin label; staff record none',
++    'district admin (issueRoleClaims true), no record, unlabelled':
++      'sign-in needs link; held token: list refused, teachers only, audit refused, root administrator only; refreshed: sign-in needs link, list refused, teachers only, audit refused, root administrator only; account district none; staff record none',
++  },
++});
++
++const measured = {};
++const rootRecord = (district) => ({ email: ROOT_ADMIN_EMAIL, active: true, accessLevel: 'rootAdmin', ...(district ? { [DISTRICT_FIELD]: district } : {}) });
++const staff = (email, extra) => ({ email, active: true, accessLevel: 'teacher', ...extra });
++for (const claimRequired of [true, false]) {
++  test(`claimRequired ${claimRequired ? 'ON (release R5)' : 'OFF (the control, and the way back)'}: the root administrator and a district administrator, with a staff record and without one, on the held token and after a refresh`, async () => {
++    const restore = standInDistrictTenancyForTest({ ...EARLIER, claimRequired });
++    const m = measured[`claimRequired=${claimRequired}`] = {};
++    try {
++      for (const [recName, record] of [['stamped record', rootRecord(A)], ['record with no district', rootRecord()], ['no record', null]]) {
++        for (const [accName, claims] of [['unlabelled', null], ['role labels only', ROOT_LABELS], ['labelled', { ...ROOT_LABELS, [DISTRICT_FIELD]: A }]]) {
++          // eslint-disable-next-line no-await-in-loop
++          m[`root admin, ${recName}, ${accName}`] = await scenario(ROOT_ADMIN_EMAIL, record, claims);
++        }
++      }
++      for (const roleSwitch of [false, true]) {
++        const undo = standInRoleSwitchesForTest({ issueRoleClaims: roleSwitch });
++        try {
++          const da = 'district.admin@claim-required.test';
++          // eslint-disable-next-line no-await-in-loop
++          m[`district admin (issueRoleClaims ${roleSwitch}), stamped record with the role, unlabelled`] = await scenario(da, staff(da, { [DISTRICT_FIELD]: A, roles: ['districtAdmin'] }), null);
++          // eslint-disable-next-line no-await-in-loop
++          m[`district admin (issueRoleClaims ${roleSwitch}), no record, labelled districtAdmin`] = await scenario(da, null, { role: 'teacher', assignmentRepairer: false, [DISTRICT_FIELD]: A, districtAdmin: true });
++          // eslint-disable-next-line no-await-in-loop
++          m[`district admin (issueRoleClaims ${roleSwitch}), no record, unlabelled`] = await scenario(da, null, null);
++        } finally { undo(); }
++      }
++    } finally { restore(); }
++    const words = Object.fromEntries(Object.entries(m).map(([name, seen]) => [name, inWords(seen)]));
++    assert.deepEqual(words, EXPECTED[`claimRequired=${claimRequired}`]);
++  });
++}
 diff --git a/tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs b/tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs
 new file mode 100644
 index 00000000..88b2247b
