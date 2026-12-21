@@ -4,6 +4,22 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 08:30 UTC on 2026-12-21: slice 5 is parked; its cost is a third fact for Q91. The build-config question is withdrawn
+
+### What I need from you
+
+**Carry one more fact to the owner with Q91; my 08:27 request about the build config is withdrawn, nothing in the build config changes.** The lane measured three ways to wire the student side (slice 5), byte-exact against slice 1b's head, in a scratch worktree, nothing committed to the build config:
+
+| Way | First load, raw (gzip) | New first-load files | Every question open (the lazy `QuestionEngine` chunk) |
+|---|---|---|---|
+| (a) everything behind one dynamic import | studentHome +520 (+391), teacherHome +571 (+435), signIn +47 (+19) | 1 (`questionRuntimePolicy`, split out of the `testCyclePreflight` chunk) | +1,921 raw (+412) |
+| (b) a pin in the build config | studentHome +386 (+116), teacherHome +434 (+149), signIn +0 | 0, but three other modules are split instead | not measured; **dropped: not zero, and fragile** |
+| (e) the resolver, set-up check and panel imported statically by `QuestionEngine`; only the district flag behind a dynamic import | studentHome −15 (+27), teacherHome −15 (+52), signIn +0 (+3) | 0 | **+19,981 raw (+6,878 gzip), for every student, switch on or off** |
+
+The cause is placement: a new lazy entry that shares modules with chunks the first load fetches makes the bundler move them. These are the lane's numbers; not audited.
+
+**I ruled that slice 5 is not cut now.** (a) adds to the first load, which is the owner's rule. (e) keeps the first load at or below zero raw per page but makes every student download about 20 KB more on opening any question, for a feature that is off and reaches 11 built-in questions; that is the owner's trade, not mine. **So, for Q91: wiring the feature costs either about 0.5 KB on every first load or about 20 KB on every question open, unless a smaller always-loaded part can be found** (I asked the lane for a written estimate of that, not a build). The lane closes slice 1b's second change, parks slice 5 as work in progress on its branch, and holds. No slice 6.
+
 ## 08:27 UTC on 2026-12-21: slice 5 is held on first-load bytes; a build-config line is being measured
 
 ### What I need from you
