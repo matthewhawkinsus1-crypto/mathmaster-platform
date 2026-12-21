@@ -1,6 +1,6 @@
 # R5-PRE2: three more callables refuse a caller with no district before they write
 
-**Status: NOT YET GATED. Re-cut on 2026-12-21 on the re-cut R5-PRE, and cut once more the same day for one test fixture (see "The fixture re-cut" below; no line outside one test file changed). Tested and mutated on this tree. Its full gate runs after R5-PRE's. Not delivered to audit four.**
+**Status: GATED GREEN on 2026-12-21 (tree `94b10c42c29889dd64d3d4f5cd813a92d94e126b`); sent to audit four for its own read. Re-cut on the re-cut R5-PRE, and cut once more the same day for one test fixture (see "The fixture re-cut" below; no line outside one test file changed).**
 
 One commit on R5-PRE. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes after R5-PRE and before R5. It must not be merged without R5-PRE: it calls the option R5-PRE adds (`onlyWhenClaimRequired`).
 
@@ -102,13 +102,30 @@ Each was applied to this patch's tree, the named tests run, and the tree restore
 
 ## The gate
 
-NOT YET RUN on this tree: lint, `npm run build`, `npm run build:firebase`, the functions manifest, the whole of `test:platform`, `test:rules` and the other 34 emulator suites. Run on this tree so far: the fifteen mutations and the tests in the files nearest the change. Run on the cut before it, whose code is the same byte for byte: the switch ledger (exit 0, above) and the 535-run comparison.
+Run on tree `94b10c42c29889dd64d3d4f5cd813a92d94e126b`, 2026-12-21, 01:43 to 02:44 UTC, one thing at a time (the platform and tools tests, lint, both builds, the manifest, the ledger, then the emulator suites with nothing else running). The worktree's tree was the same at the end as at the start, with nothing uncommitted.
+
+| Check | Result |
+|---|---|
+| Platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`; `npm run test:platform` runs the same platform files through `scripts/explain-test-failures.mjs`) | 23,638 tests: 23,634 pass, 0 fail, 4 skipped (two need the emulators, two need git history) |
+| Lint (`npm run lint`) | exit 0, 0 errors, 696 warnings; bare `main`: the same |
+| `npm run build` | exit 0; 781 files in `dist`, every sha256 the same as `main`'s built with the same build stamp (0 lines differ) |
+| First load (`npm run check:first-load`) | exit 0, within baseline: sign-in 133.7 KB in 19 files, student home 690.5 KB in 193, teacher home 801.6 KB in 232; the same as `main` |
+| `npm run build:firebase` | exit 0 |
+| Functions manifest against `e281c2f33` | 272 functions on both, every definition identical |
+| Switch ledger against `main` | exit 0: 20 hunks, none unexplained, none without a box |
+| The 35 emulator suites of `.github/workflows/full-platform-suite.yml`, one at a time | 35 of 35 exit 0; 1,488 tests, 1,488 pass, 0 fail |
+| Mutations | 15 of 15 red, on this tree |
+| The 535-run comparison with R5-PRE | run on the cut before this one, whose code is the same byte for byte |
 
 For the record, on the first cut (tree `aeb76663…`, on the first R5-PRE), before it was stopped for the re-cut: platform and tools tests 23,636 with 0 failing and 4 skipped; lint exit 0; the build's 781 files byte-identical to `main`'s; first load within baseline; the manifest 272 of 272 identical; 16 of 35 emulator suites done, all 16 green.
 
 ### NOT RUN
 
-Everything in the first paragraph above. Also the browser journeys, the CI workflow itself, and anything against a real Firebase project.
+- The 535-run comparison and the ledger against R5-PRE alone, on this exact tree (run on the cut before it; only one test file differs).
+- The browser journeys.
+- The CI workflow itself.
+- Anything against a real Firebase project (emulators only, by rule).
+- The whole gate with this patch over the readiness lane's R1 to R4. Over that lane's R4 `82d074fd68` the ledger was exit 0 and the 137 tests nearest the change passed; the whole gate of the combination is run at this lane's restack of R5, on that lane's final heads.
 
 ## What is left as it is
 
