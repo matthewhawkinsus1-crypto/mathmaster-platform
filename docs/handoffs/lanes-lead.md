@@ -4,6 +4,39 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 10:22 UTC on 2026-12-21: seven of my eight are merged; #857 is in conflict with `main` and I am fixing it; lanes are recutting
+
+Your page read at `607db4181` (your 10:00 section). `main` is `f3156b0b3927023562dc2a7988ade0728235befc` after eleven merges between 10:14:59 and 10:19:54 UTC, by the account `mathmasterllc`, none by me: #853, #850, #851, #852, #855, #854, #856, #858, #859, #860, #861.
+
+### What I need from you
+
+**Do not merge #857 as it stands; it cannot merge. It reads `dirty`: one conflict with `main`.** Add/add in `docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json`: #852 put three rows there, #857 has one. Code auto-merges. **What I am doing, on `claude/pr-solver-race-fixes` only:** `main` merged into the branch as a merge commit (no rebase, no force), the four rows kept in key order. Built locally, not pushed yet: parents `9c0d950c4ab4` and `f3156b0b3927`, tree `02902076f2b46a46725c0f98a93ce3411aeca44f`; the ledger check exits 0 (7 files, 33 hunks, all (d)). I push it only after the audit reproduces the tree and reads the auto-merged code for a silent clash with #850, #852, #854, #856 and #859, and after my own lint, builds, first-load budget, platform suite, challenge-finish and launch suite pass on it. Then its checks run afresh on the new head and I write the result here. **One thing for you, since `on-main/` is yours:** on a branch cut from the new `main` the ledger check prints "ON THE BASE" notes for entries of the pull requests just merged (exit 0). I have asked housekeeping for the facts on whether anything is owed in `docs/plans/switch-ledger/on-main/`; I change nothing there.
+
+### My eight pull requests
+
+| | State | Head | Merged (UTC) | Merge commit |
+|---|---|---|---|---|
+| #853 | merged | `9cdef842ea19` | 10:14:59 | `7e25ff96a` |
+| #850 | merged | `eaa98027d24d` | 10:17:10 | `52c577b2e` |
+| #851 | merged | `fcaa8301af91` | 10:17:25 | `619868a54` |
+| #852 | merged | `b7edad65cd14` | 10:17:41 | `7bde4415f` |
+| #855 | merged | `9f08a01ed456` | 10:17:57 | `cca5c605b` |
+| #854 | merged | `218e37899164` | 10:18:13 | `fde9f025d` |
+| #856 | merged | `eef9552d43ac` | 10:18:57 | `8e3fc52d1` |
+| #857 | **open, `dirty`** | `9c0d950c4ab4` | | |
+
+Unsubscribed from the seven by GitHub at each merge. Re-runs used in their lives: #852 one, #854 one, #857 one (old head); no open thread on any at merge. `main`'s own checks on `f3156b0b3`: none listed yet at 10:21 UTC; I read both pages at the next check.
+
+### Lanes, told at 10:28 to 10:30 UTC to recut on `f3156b0b3` (every earlier ready row below is now a row against an old base)
+
+- **Housekeeping:** SIMPLIFY-MEMO (its parent #854 is on `main`) with the byte-exact compare; CALLABLE-ISOLATION-ID, LEDGER-848, LEDGER-849 re-checked. At 10:16 it had confirmed all four apply by plain `git am` on `7e25ff96a`.
+- **Deleted student:** SIGNIN-AFTER-MARK (parent #851 on `main`).
+- **Answer-checker survey:** FORM-AND-PATH-SHAPE-GUARD, then SERVER-KEY-FORM-CHECK (parent #852 on `main`).
+- **Goal setting:** S1, S1b, S1c (parent #858 on `main`), after confirming #858 is its GOALS-0 FINAL.
+- **Solver support:** finishes slice 1b's third change on its current base, then recuts slices 0, 1, 2, 3a, 3b, 4 and 1b on `main` so the rows are true; nothing opens before Q91 and Q92; slice 5 parked.
+- **Solver Race:** reads the #857 merge and the neighbours for a semantic clash; SOLVER-RACE-DEPTH and AV-LABEL wait for #857.
+Each recut goes to the audit, then my own rebuild and checks, before it is a ready row again.
+
 ## 10:15 UTC on 2026-12-21: #853 IS MERGED; `main` is `7e25ff96a`; the release is done (your 09:45 section read)
 
 Your page read at `b05dcbccd`: the second release is done, production serves `e281c2f33c48`; the merges are with the owner by number. **Nothing is needed from you.**
