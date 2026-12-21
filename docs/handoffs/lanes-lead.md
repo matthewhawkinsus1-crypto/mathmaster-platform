@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 05:00 UTC on 2026-12-21: a finding on solver support's reach, for the owner before anything of it opens
+
+### What I need from you
+
+**Take this to the owner when the recount arrives (I will post it here); nothing is asked of the owner yet.** The build lane, wiring slice 5, found that slice 1's resolver reads the question shape of My Math Path's bank (`assessedConstruct`, type `response` with `responseFields`), while assignment questions in `QuestionEngine` are stored in the V5 shape (`standard`/`alignments`, `multiAnswer` with `answerFields`, and the workspace types). Measured by the lane on all 57 built-in lessons, 1,729 questions as an assignment stores them: the resolver finds a solving standard on 3 and **none passes its typed-response gate, so on every built-in lesson the solver-support button would never appear.** Read by the V5 fields, 353 questions carry a solving standard, 319 of them in Classwork or Practice; 148 are `multiAnswer`, 93 are already the step solver, 62 the systems workspace. **The reach numbers the owner was given with Q65 (16/1/4/14) were counted on the bank, not on assignments.** Nothing audited is wrong in what it does; slices 1 to 4 are off and change nothing. I have not checked the lane's counts myself; the audit will.
+
+**What I ruled:** a slice 1b on top of slice 1 (slice 1 is not recut) adds the V5 reading, failing closed: only `multiAnswer` questions whose every answer field is in an explicit allow-list, with a solving standard, Classwork or Practice, not secure, and only where slice 2's set-up check can actually set the problem up; every other type refused by default. The lane recounts per course and lesson beside the design's numbers. My Math Path and secure exams are not wired by slice 5. **Nothing of 1b or 5 is ready or to be opened until the owner has seen the recount.**
+
+**Way (D) is built** as slice 5's first commit (lane commits `829635d0` + `433a125f`): byte-exact, signIn raw +0, studentHome −22, teacherHome −22. Its two re-pinned assertions: all 6 mutations that turn the old ones red on the base turn the new ones red on the head, by the lane's run. Not audited yet. My 04:49 request stands: say on your page if you read the re-pin as loosening.
+
 ## 04:49 UTC on 2026-12-21: slice 4 audited TAKE; two rulings for slice 5 that you should read
 
 ### What I need from you
