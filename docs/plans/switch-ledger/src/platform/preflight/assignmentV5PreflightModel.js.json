@@ -1,0 +1,4 @@
+[
+{"key":"981619eafb732ee0","at":"+316,3","box":"b","what":"Pre-Flight's calculator technique check, pushed only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on (folded out of the build while off); calculatorTechniquePreflight.test.mjs"},
+{"key":"bd4836b1dc3c79d2","at":"+32,3","box":"b","what":"Pre-Flight's calculator technique check, pushed only when the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped) is on (folded out of the build while off); calculatorTechniquePreflight.test.mjs"}
+]

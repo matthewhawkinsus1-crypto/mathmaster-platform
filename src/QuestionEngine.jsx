@@ -171,6 +171,14 @@ import { speakAloud, speechAvailable } from './platform/language/speechText.js';
 import { backUpQuestionText, questionReadingParts, questionReadingText, readingPartsShown } from './platform/language/questionReading.js';
 import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
 import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
+import { readTechniqueSnapshot } from './platform/calculatorTechnique/techniqueObserverBus.js';
+import { testTheAnswerChoicesEvidence } from '../functions/shared/calculatorTechniques/testTheAnswerChoices.mjs';
+
+// G9's evidence for an attempt (only called with CALCULATOR_TECHNIQUES on; see attemptSupportUsage).
+const answerChoicesEvidence = (question) => {
+  const evidence = testTheAnswerChoicesEvidence(question, readTechniqueSnapshot());
+  return evidence ? { calculatorTechniqueEvidence: evidence } : null;
+};
 
 // The graphing calculator (pass 3, PR-26) loads only for a question whose
 // calculator is graphing. If its chunk cannot load, the keypad drawer stands
@@ -1463,7 +1471,15 @@ function QuestionEngineBody({
   // with the mathematics; the platform's generic back-up step, true of every
   // problem of the type, is recorded (backUpStepUsed) but is not.
   const attemptSupportUsage = () => attemptSupportUsageFrom({
-    supportUsage,
+    // G9, test the answer choices, as evidence only (calculatorTechniques/
+    // testTheAnswerChoices.mjs): with CALCULATOR_TECHNIQUES on, how many of a
+    // multiple-choice item's choices the question's graphing calculator shows
+    // tried, read from its state at submit (never a key press). Never graded;
+    // never under an assessment context, where no graphing calculator is
+    // offered. Off, the build folds this to `supportUsage` alone.
+    supportUsage: globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered
+      ? { ...supportUsage, ...answerChoicesEvidence(processedQuestion) }
+      : supportUsage,
     hintUsed,
     workedExampleUsed,
     workedExampleShown,

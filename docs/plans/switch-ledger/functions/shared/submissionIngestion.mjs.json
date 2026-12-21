@@ -1,0 +1,4 @@
+[
+{"key":"48600e910bb6741b","at":"+661,11","box":"b","what":"the switch's OFF state on the server, the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): a submission of a calculator technique item is held for the teacher ('calculator-techniques-off') instead of taking the browser's claim. It acts only on an item naming the technique (toolId/type calculatorTechnique, or a calculatorTechnique block): none exists on main and the tool schema refuses one while off; every other question is ingested as before. A build folds the line away. calculatorTechniqueSwitch.test.mjs ('held for the teacher', 'ingested exactly as before')"},
+{"key":"5b108acc3f6e1c57","at":"+90","box":"b","what":"imports for the off-state refusal below, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueSwitch.test.mjs"}
+]

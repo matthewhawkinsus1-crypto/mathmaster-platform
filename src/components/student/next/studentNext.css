@@ -1,0 +1,160 @@
+/*
+ * THE NEW STUDENT VIEW'S FRAME (docs/plans/2026-12-14-student-view-design.md;
+ * the design check, sections 2 and 5; the build's slice 1b).
+ *
+ * Loaded only with the frame's own chrome (src/app/student/next/
+ * StudentFrameChrome.js), a later file fetched on a device opted in while the
+ * build's switch is on: never on today's page, and never while it is off.
+ * Every rule is an `sv-` class the frame draws, or sits under
+ * html[data-student-view='new'], which the chrome sets while it is mounted, so
+ * today's view cannot be touched by this sheet. Colours are the theme's
+ * tokens only.
+ *
+ * The layout is the one studentFrameLayout.js chose, written on the page as
+ * <html data-student-layout="phone|tablet|wide">: one answer, so this sheet
+ * and the components never disagree.
+ *
+ * Layers stay below 1000, the restroom pass timer's (RestroomPassTimer.jsx,
+ * on the integrator's branch: position fixed, z-index 1000), so a timer is
+ * always drawn over the frame (the design check, section 4).
+ */
+
+/* ------------------------------------------------------------ The frame around today's screen */
+html[data-student-view='new'] { --sv-rail: calc(96 * var(--mm-px)); --sv-top: 56px; --sv-bar: 64px; scroll-padding-top: calc(var(--sv-top) + 16px); }
+html[data-student-view='new'] #root { width: auto; max-width: none; border-inline: 0; }
+/* Laid out as a frame only where the chrome drew its top bar: with no frame (a secure exam) the page is today's. */
+html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
+  display: grid; grid-template-columns: var(--sv-rail) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 100vh; background: var(--mm-page-bg);
+}
+html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
+html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
+html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
+  grid-column: 1; padding-bottom: var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom)));
+}
+html[data-student-view='new'][data-student-layout='phone'] {
+  --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom))) + 12px);
+}
+
+/* The one empty place above the top bar, for a pass that stays on screen on every page (the design check, section 4). */
+.sv-pinned { grid-column: 2; grid-row: 1; min-width: 0; }
+.sv-pinned:empty { display: none; }
+html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
+
+/* ------------------------------------------------------------ Icons (drawn, not emoji) */
+.sv-icon { width: 22px; height: 22px; flex: 0 0 auto; }
+/* No colour of its own under forced colours: an icon is drawn in currentColor, so it takes its words' forced colour
+   (HighlightText in the current place, src/theme/forcedColors.css; LinkText or ButtonText elsewhere). */
+
+/* ------------------------------------------------------------ Rail (laptop, Chromebook, tablet) */
+.sv-rail {
+  grid-column: 1; grid-row: 1 / -1; position: sticky; top: 0; z-index: 30; align-self: start;
+  height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0;
+  background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
+}
+.sv-rail__mark {
+  width: 34px; height: 34px; margin: 2px auto 8px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--mm-primary); color: var(--mm-on-primary); font-weight: 900; font-size: calc(16 * var(--mm-px));
+}
+.sv-place {
+  position: relative; box-sizing: border-box; width: calc(88 * var(--mm-px)); min-height: 56px; padding: 6px 2px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--mm-text-muted); font-size: calc(11.5 * var(--mm-px)); font-weight: 800; text-align: center; text-decoration: none;
+  /* A word breaks only if it cannot fit at all (very large browser text): never "Assignmen|ts" at 100%. */
+  overflow-wrap: break-word;
+}
+.sv-place:hover { background: var(--mm-surface-hover); color: var(--mm-text-strong); }
+.sv-place[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+.sv-place:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
+.sv-badge {
+  position: absolute; top: 5px; right: 10px; min-width: 18px; min-height: calc(18 * var(--mm-px)); padding: 0 5px; box-sizing: border-box;
+  border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
+  font-size: calc(10.5 * var(--mm-px)); font-weight: 900; line-height: calc(18 * var(--mm-px)); text-align: center;
+}
+@media (forced-colors: active) { .sv-place[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } .sv-badge { border: 1px solid CanvasText; } }
+
+/* ------------------------------------------------------------ Top bar and the one Up place */
+.sv-top {
+  /* Not sticky (the lead's ruling A for 1b): today's identity bar stays the one pinned bar, so a scrolled page is today's. */
+  grid-column: 2; grid-row: 2; box-sizing: border-box; min-height: var(--sv-top);
+  display: flex; align-items: center; gap: 12px; padding: 6px 16px;
+  background: var(--mm-surface); border-bottom: 1px solid var(--mm-border-soft); text-align: left;
+}
+html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; gap: 8px; }
+.sv-top__grow { flex: 1 1 auto; }
+.sv-saved { font-size: calc(13 * var(--mm-px)); font-weight: 800; color: var(--mm-success-text); }
+.sv-saved[data-save-tone='saving'] { color: var(--mm-text-muted); }
+.sv-saved[data-save-tone='offline'], .sv-saved[data-save-tone='attention'] { color: var(--mm-warning-text); }
+.sv-up {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 10px 0 4px;
+  border: 0; border-radius: 9px; background: transparent; color: var(--mm-text-strong);
+  font: inherit; font-size: calc(16 * var(--mm-px)); font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.sv-up:hover { background: var(--mm-surface-hover); }
+.sv-up:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.sv-up--place { cursor: default; padding-left: 4px; font-size: calc(18 * var(--mm-px)); letter-spacing: normal; }
+.sv-up--place:hover { background: transparent; }
+.sv-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); }
+.sv-crumbs li + li::before { content: '›'; margin-right: 4px; }
+.sv-crumbs__link { min-height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--mm-link, var(--mm-primary-text)); font: inherit; text-decoration: underline; cursor: pointer; }
+.sv-crumbs__link:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 1px; }
+html[data-student-layout='phone'] .sv-crumbs { display: none; }
+
+/* ------------------------------------------------------------ The account button (a part kept for slice 1c's More; not drawn in 1b) */
+.sv-account { position: relative; }
+.sv-account__me {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--mm-border); background: var(--mm-surface); color: var(--mm-text-strong);
+  font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 900;
+}
+.sv-account__me:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.sv-account__panel, .sv-account__confirm {
+  position: fixed; top: calc(var(--sv-top) + 6px); right: clamp(8px, 3vw, 22px); z-index: 900;
+  width: min(360px, calc(100vw - 16px)); box-sizing: border-box; display: grid; gap: 10px; padding: 14px;
+  border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface-raised, var(--mm-surface));
+  color: var(--mm-text); box-shadow: var(--mm-shadow-lg); text-align: left;
+}
+.sv-account__confirm { z-index: 910; border-color: var(--mm-warning-border, var(--mm-border)); }
+.sv-account__who { margin: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.sv-account__who span { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); }
+.sv-account__confirm p { margin: 0; font-weight: 700; }
+.sv-account__choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.sv-button {
+  flex: 1 1 auto; min-height: 44px; padding: 10px 14px; border-radius: 9px; border: 2px solid var(--mm-border);
+  background: var(--mm-surface-control, var(--mm-surface)); color: var(--mm-text); font: inherit; font-weight: 800; cursor: pointer;
+}
+.sv-button--primary { border-color: transparent; background: var(--mm-info-text); color: var(--mm-surface); font-weight: 900; }
+.sv-button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+
+/* ------------------------------------------------------------ Bottom bar (phone) */
+.sv-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box;
+  min-height: calc(var(--sv-bar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+  display: flex; flex-wrap: wrap; justify-content: space-around; align-items: stretch; align-content: center;
+  background: var(--mm-surface); border-top: 1px solid var(--mm-border-soft);
+}
+/* The bar's height follows its content: at a large browser text size a place is never narrower than its label's
+   widest line, so the places wrap onto a second row rather than overlap, cut or split a word ("Assignmen|ts"). The
+   chrome measures the bar, and the page's bottom padding follows it (--sv-bar-height). */
+.sv-bar .sv-place { width: auto; flex: 1 1 0; min-width: max-content; min-height: 56px; }
+
+/* ------------------------------------------------------------ The frame with an accommodation (studentFrameSupport.js) */
+/*
+ * The chrome puts today's support classes on each part of the frame (the rail, the top bar, the bottom bar), so
+ * App.css's own rules for them reach the frame as they reach today's screens: 120% text, full-strength words, 2px
+ * edges on every control. The frame's sizes are its own, so larger text is written out for them here.
+ */
+.mathmaster-support-large-text .sv-place { font-size: calc(14 * var(--mm-px)); }
+.mathmaster-support-large-text .sv-up { font-size: calc(19 * var(--mm-px)); }
+.mathmaster-support-large-text .sv-up--place { font-size: calc(21.5 * var(--mm-px)); }
+.mathmaster-support-large-text .sv-crumbs ol { font-size: calc(15.5 * var(--mm-px)); }
+.mathmaster-support-large-text .sv-account__me { font-size: calc(17 * var(--mm-px)); }
+.mathmaster-support-high-contrast .sv-place,
+.mathmaster-support-high-contrast .sv-crumbs ol { color: var(--mm-text-strong); }
+.sv-rail.mathmaster-support-high-contrast,
+.sv-top.mathmaster-support-high-contrast,
+.sv-bar.mathmaster-support-high-contrast { border-color: var(--mm-text-strong); }
+.mathmaster-support-high-contrast .sv-place[aria-current='page'] { outline: 2px solid var(--mm-text-strong); outline-offset: -2px; }
+
+/* The frame has no animation it needs: nothing here slides. */
+@media (prefers-reduced-motion: reduce) { .sv-rail *, .sv-top *, .sv-bar * { transition: none !important; animation: none !important; } }

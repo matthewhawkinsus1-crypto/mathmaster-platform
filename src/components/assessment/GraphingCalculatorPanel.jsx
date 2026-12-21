@@ -24,6 +24,10 @@ import {
 } from '../../platform/assessment/examToolLayout.js';
 import { examToolTabEdge, useExamToolbarOffset, useNarrowScreen } from './examToolDrawerHooks.js';
 import { readGraphingRows, writeGraphingRows } from '../calculator/graphingLineMemory.js';
+// Calculator technique items (functions/shared/learningDesignSwitches.mjs): every use is inside
+// `if (globalThis.__CALCULATOR_TECHNIQUES__)`, so with the switch off this import and those
+// branches are not in the build (techniqueObserverBus.js).
+import { emitTechniqueEvent, readTechniqueSnapshot, setTechniqueSnapshotSource, techniqueSnapshot } from '../../platform/calculatorTechnique/techniqueObserverBus.js';
 import MathLine from '../calculator/graphing/MathLine.jsx';
 import GraphingKeypad from '../calculator/graphing/GraphingKeypad.jsx';
 import TableRow from '../calculator/graphing/TableRow.jsx';
@@ -339,6 +343,9 @@ export default function GraphingCalculatorPanel({
   const lines = calculator.rows;
   useEffect(() => {
     writeGraphingRows(keepLinesKey, rowsToKeep(calculator));
+    // A technique item hears the calculator's state when a step closes (the student left the line, or
+    // added, split, hid or removed one), never while a line is being typed in: no key press reaches it.
+    if (globalThis.__CALCULATOR_TECHNIQUES__ && calculator.lastEdit === null) emitTechniqueEvent({ type: 'state', ...readTechniqueSnapshot() });
   }, [keepLinesKey, calculator]);
   const [angleMode, setAngleMode] = useState(ANGLE_MODES.RADIANS);
   const [view, setView] = useState(() => [...DEFAULT_VIEWPORT]);
@@ -386,6 +393,10 @@ export default function GraphingCalculatorPanel({
   const regionsRef = useRef([]);
   const viewRef = useRef(view);
   viewRef.current = view;
+  // What a technique item reads at submit: the lines, the window and the angle mode, now. Set on
+  // every render, so once the panel closes the last one still answers with what it last showed,
+  // until another calculator opens (techniqueObserverBus.js).
+  if (globalThis.__CALCULATOR_TECHNIQUES__) setTechniqueSnapshotSource(() => techniqueSnapshot(calculator.rows, viewRef.current, angleMode));
   // The view is the default one until the student moves it.
   const atHomeRef = useRef(true);
   const sizeRef = useRef(boardSize);
@@ -828,6 +839,8 @@ export default function GraphingCalculatorPanel({
       });
       markPlanePart(traced, 'closed');
       tracedRef.current.push(traced);
+      // A traced point (the arrow keys, or a tap on a line): the keyboard's way to a point.
+      if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'point-tapped', kind: 'traced', lineIds: [linesRef.current[selectedIndex]?.id], x: traceX, y: tracedY, via: 'trace', window: techniqueSnapshot([], viewRef.current).window });
     }
     board.unsuspendUpdate();
   }, [traceX, tracedY, tracedColor, graphState]);
@@ -847,6 +860,7 @@ export default function GraphingCalculatorPanel({
     if (!canAddRow(calculator)) return;
     const id = calculator.nextId;
     dispatch({ type: 'addTable', afterId, formula });
+    if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'table-opened', tableId: id });
     activeLineRef.current = id;
     setSelectedLine(id);
     setAnnouncement(formula ? 'Table added under the line. Type your own x values.' : 'Table added. Type x and y values to plot points.');
@@ -917,6 +931,7 @@ export default function GraphingCalculatorPanel({
     if (entry?.kind !== ENTRY_KINDS.EQUATION || lines.length >= GRAPHING_LIMITS.maxEntries) return;
     const texts = entry.sides.map((side) => `y=${side.text}`);
     dispatch({ type: 'split', id, texts });
+    if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'line-split', lineIds: [id, calculator.nextId] });
     setSelectedLine(id);
     setSelectedPoint(null);
     setAnnouncement(`Line ${index + 1} is now y = ${entry.sides[0].text}, and line ${index + 2} is y = ${entry.sides[1].text}.`);
@@ -933,6 +948,7 @@ export default function GraphingCalculatorPanel({
     }
     setWindowError('');
     applyView(result.box);
+    if (globalThis.__CALCULATOR_TECHNIQUES__) emitTechniqueEvent({ type: 'window-set', window: techniqueSnapshot([], result.box).window });
   };
   const goHome = () => {
     setWindowError('');
@@ -1596,6 +1612,8 @@ export default function GraphingCalculatorPanel({
                           onClick={() => {
                             setSelectedPoint(chosen ? null : pointKey(point));
                             if (!chosen) setAnnouncement(describePoint(point));
+                            // A gray point read (by pointer, or by its button from the keyboard).
+                            if (globalThis.__CALCULATOR_TECHNIQUES__ && !chosen) emitTechniqueEvent({ type: 'point-tapped', kind: ['intersection', 'solution'].find((kind) => point.kinds.includes(kind)) || point.kinds[0], lineIds: point.lines.map((index) => lines[index]?.id), x: point.x, y: point.y, via: 'tap', window: techniqueSnapshot([], view).window });
                           }}
                           style={{ left: at.left - 22, top: at.top - 22 }}
                         >
@@ -1627,7 +1645,9 @@ export default function GraphingCalculatorPanel({
                   <WrenchIcon />
                 </button>
                 {fitted && (
-                  <button type="button" className="gc-icon-button" aria-label="Zoom to fit" title="Zoom to fit the points" data-graphing-fit="" onClick={() => applyView(fitted)}>
+                  <button type="button" className="gc-icon-button" aria-label="Zoom to fit" title="Zoom to fit the points" data-graphing-fit="" onClick={() => (globalThis.__CALCULATOR_TECHNIQUES__
+                  ? (applyView(fitted), emitTechniqueEvent({ type: 'zoom-fit', window: techniqueSnapshot([], fitted).window }))
+                  : applyView(fitted))}>
                     <FitIcon />
                   </button>
                 )}

@@ -62,6 +62,8 @@ import graphScenarioMatch from './declarations/graphScenarioMatch.mjs';
 import graphStory from './declarations/graphStory.mjs';
 import graphWorkspace from './declarations/graphWorkspace.mjs';
 import relationshipModel from './declarations/relationshipModel.mjs';
+import { calculatorTechniqueDeclaration } from './declarations/calculatorTechnique.mjs';
+import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs';
 
 const text = (value) => String(value ?? '');
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -95,6 +97,10 @@ export const TOOL_GRADING_DECLARATIONS = Object.freeze({
   matrixLab,
   radicalWorkshop,
   responseFormats,
+  // Calculator technique items (learningDesignSwitches.mjs): only while the switch is on. While off a
+  // technique item has no declaration, and the server refuses it in ingestion (submissionIngestion.mjs)
+  // rather than taking the browser's word for it.
+  ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: calculatorTechniqueDeclaration() } : null),
 });
 
 export const REGISTRY_TOOL_IDS = Object.freeze(Object.keys(TOOL_GRADING_DECLARATIONS));

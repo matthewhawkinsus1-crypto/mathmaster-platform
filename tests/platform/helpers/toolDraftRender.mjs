@@ -16,7 +16,10 @@
  *
  * The scenes are every registry tool's preview-bench question, the captured
  * fixtures, the draft-persistence journey's questions and
- * fixtures/toolDraftScenes.mjs, each with a stable id.
+ * fixtures/toolDraftScenes.mjs, each with a stable id. A scene for a tool
+ * that is behind a build switch (TOOL_DRAFT_SWITCHED_SCENES, `switchOn`) is
+ * opened in a second server built with that switch on, so the tool is
+ * rendered whatever the switch is in the build.
  */
 import React from 'react';
 import { prerenderToNodeStream } from 'react-dom/static';
@@ -26,10 +29,15 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_TOOL_QUESTIONS } from '../fixtures/registryToolQuestions.mjs';
 import { PATH_TOOL_QUESTIONS } from '../fixtures/pathToolQuestions.mjs';
-import { TOOL_DRAFT_EXTRA_SCENES } from '../fixtures/toolDraftScenes.mjs';
+import { TOOL_DRAFT_EXTRA_SCENES, TOOL_DRAFT_SWITCHED_SCENES } from '../fixtures/toolDraftScenes.mjs';
 import { DRAFT_SCENES } from '../../browser/draftPersistenceScenes.mjs';
 
 const PROBES = Symbol.for('mathmaster.toolDraftRender');
+
+// Each build switch a switched scene may name, and what the build defines from it (vite.config.js).
+const SWITCH_DEFINES = Object.freeze({
+  CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
+});
 const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
 
 const probes = {
@@ -76,20 +84,41 @@ const declaredIn = (stack) => {
 
 /** `cacheName`: one per test file, so two files run side by side never share a cache. */
 export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) {
-  const server = await createServer({
+  const startServer = (name, define) => createServer({
     root: fileURLToPath(new URL('../../../', import.meta.url)),
     server: { middlewareMode: true, hmr: false, watch: null },
     appType: 'custom',
     logLevel: 'silent',
     // Outside the repository: lint scans the tree.
-    cacheDir: join(tmpdir(), `mathmaster-vite-ssr-${cacheName}`),
+    cacheDir: join(tmpdir(), `mathmaster-vite-ssr-${name}`),
     plugins: [probes],
+    ...(define ? { define } : {}),
   });
-  const load = (path) => server.ssrLoadModule(path);
-  const registry = await load('/src/tools/toolRegistry.js');
-  const { ToolRuntimeProvider } = await load('/src/tools/shared/ToolRuntimeContext.jsx');
-  const { ToolDraftScopeProvider } = await load('/src/tools/shared/usePersistentToolState.js');
+  const runtimeOf = async (target) => {
+    const load = (path) => target.ssrLoadModule(path);
+    return {
+      load,
+      registry: await load('/src/tools/toolRegistry.js'),
+      ToolRuntimeProvider: (await load('/src/tools/shared/ToolRuntimeContext.jsx')).ToolRuntimeProvider,
+      ToolDraftScopeProvider: (await load('/src/tools/shared/usePersistentToolState.js')).ToolDraftScopeProvider,
+    };
+  };
+  const server = await startServer(cacheName);
+  const built = await runtimeOf(server);
+  const { load, registry } = built;
   const { SAMPLE_SPECS } = await load('/src/dev/MathToolsLab.jsx');
+  // One server per switch a scene names, started the first time one is opened.
+  const switchedServers = new Map();
+  const runtimeFor = async (question) => {
+    const name = question.switchOn;
+    if (!name) return built;
+    if (!SWITCH_DEFINES[name]) throw new Error(`toolDraftRender: no build switch named ${name}`);
+    if (!switchedServers.has(name)) {
+      switchedServers.set(name, startServer(`${cacheName}-${name}-on`, { [SWITCH_DEFINES[name]]: 'true' }).then(async (target) => ({ target, runtime: await runtimeOf(target) })));
+    }
+    const { runtime } = await switchedServers.get(name);
+    return runtime;
+  };
   const toolIds = registry.listTools().map((tool) => tool.toolId);
   const scene = (id, question) => Object.freeze({ prompt: 'Prompt.', ...question, questionId: id, id, toolId: question.type });
   const scenes = Object.freeze([
@@ -98,6 +127,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
     ...Object.entries(PATH_TOOL_QUESTIONS).filter(([, question]) => toolIds.includes(question.type)).map(([key, question]) => scene(`path:${key}`, question)),
     ...TOOL_DRAFT_EXTRA_SCENES.map(({ id, ...question }) => scene(`extra:${id}`, question)),
     ...DRAFT_SCENES.filter(({ question }) => toolIds.includes(question.type)).map(({ id, question }) => scene(`journey:${id}`, question)),
+    ...TOOL_DRAFT_SWITCHED_SCENES.map(({ id, ...question }) => scene(`switched:${id}`, question)),
   ]);
 
   let opened = 0;
@@ -114,7 +144,10 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
     const key = `${draftKey}:work:tool`;
     const fields = [];
     const hydrated = [];
-    const Tool = registry.getToolDefinition(question.toolId || question.type).component;
+    const { registry: toolRegistry, ToolRuntimeProvider, ToolDraftScopeProvider } = await runtimeFor(question);
+    const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
+    if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
+    const Tool = definition.component;
     const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true },
       React.createElement(ToolDraftScopeProvider, { draftKey },
         React.createElement(Tool, { questionData: question, onAction() {}, draftKey })));
@@ -158,7 +191,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
     return { html, errors, fields, hydrated, warnings };
   };
 
-  return { scenes, open, load, toolIds, close: () => server.close() };
+  const close = async () => {
+    await server.close();
+    for (const pending of switchedServers.values()) await (await pending).target.close();
+  };
+  return { scenes, open, load, toolIds, close };
 }
 
 export const errorText = (result) => result.errors.map((error) => String(error?.message || error));

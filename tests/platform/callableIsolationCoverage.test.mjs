@@ -24,7 +24,7 @@ const DEPLOYED = listDeployableFunctions().functions.filter(({ trigger }) => tri
 // `NAME = onCall(` the section entry gathers. The first module in this order
 // that defines it (platformEntry.js re-exports two of classroomFunctions.js).
 const ORDER = ['accountsFunctions.js', 'authoringFunctions.js', 'classroomFunctions.js', 'disciplineFunctions.js', 'gradingFunctions.js',
-  'liveChallengeFunctions.js', 'mathPathFunctions.js', 'parentNoticeFunctions.js', 'platformFunctions.js', 'rewardsFunctions.js',
+  'lessonImportFunctions.js', 'liveChallengeFunctions.js', 'mathPathFunctions.js', 'parentNoticeFunctions.js', 'platformFunctions.js', 'rewardsFunctions.js',
   'testCycleFunctions.js', 'entry.js', 'classroomSectionEntry.js'];
 const SOURCES = Object.fromEntries(readdirSync(new URL('../../functions/', import.meta.url)).filter((file) => ORDER.includes(file))
   .map((file) => [file, readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8')]));
