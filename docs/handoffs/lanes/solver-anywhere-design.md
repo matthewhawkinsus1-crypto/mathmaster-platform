@@ -11,6 +11,58 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## THE AUDITED STACK RECUT ON MAIN `f3156b0b` (2026-12-21 16:13 UTC). Rows true against main; NOT a step towards opening
+
+**Main moved** (lanes lead, 10:16 and 10:30 UTC):
+- The second release is done; production serves `e281c2f33c48`.
+- Between 10:14 and 10:20 UTC, #853, #850, #851, #852, #855, #854, #856, #858 (GOALS-0), #859, #860 and #861 were merged.
+- main is `f3156b0b3927023562dc2a7988ade0728235befc`. Both of this stack's old parents (#858 and #850) are on it.
+- A failure in pathAnswerHistory or the answer-history reduction and capture tests is no longer the known chance failure. None occurred in any run below.
+
+**The new recipe:** main `f3156b0b` + the patches below, in this order, each `git am` on the previous head. There are NO hand-resolved conflicts. GOALS-0 and #850 are no longer in the recipe (they are on main). The patches are in `slice-patches/recut-f3156b0b/`; the audited patches in `slice-patches/` are untouched.
+
+| Patch | Commits | Base | Head | Tree | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| `SOLVER-SUPPORT-0-DISTRICT-SWITCH.patch` | 3 | `f3156b0b` (main) | `85cba312` | `ef8247b6f6d3` | `2a3ed35edb6c86e2fe2a4f2748360792d55cd0e817a8ac07a0b573d276be8ade` |
+| `SOLVER-SUPPORT-1-RESOLVER.patch` | 7 | `85cba312` | `0097f032` | `1e616dc372d8` | `a6a46755a9acc98d719f3d10e50522f20fa6efe2d14a3ebf990c50ec5098d60d` |
+| `SOLVER-SUPPORT-2-SETUP-CHECK.patch` | 11 | `0097f032` | `4f278cbe` | `6a8cd589c127` | `6ec23d14a7d8c17a150863805ac708a5028c7befa2bf6602fb24159c86fdaa41` |
+| `SOLVER-SUPPORT-3A-RECORD.patch` | 9 | `4f278cbe` | `a271089e` | `dceada0b9ebb` | `f6bdf9eb8a3455859809309eaf41751940776b019a7fcd9da4897817d7cd0328` |
+| `SOLVER-SUPPORT-3B-CALLER.patch` | 6 | `a271089e` | `568ac536` | `8e3bfba95b1e` | `4b2ca50ddd0a07cae713bc6f8ff02247a0c9ac39c6678e3b0fe227ebe3e37752` |
+| `SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch` | 3 | `568ac536` | `ba30acaa` | `b54ee7a72ada` | `be92f83c60c6c08a120d86dbc66b06ce303d7677d1a5725b078d95b97fa521b3` |
+| `SOLVER-SUPPORT-1B-V5-QUESTIONS.patch` (whole, through delta 3) | 14 | `ba30acaa` | `f40c6906` | `5f5a5ff7f3f3` | `3552f89f37b06c237c50681c40a053aeeee9bf15c7c2b86e2d4dc5ca4f5f2d03` |
+
+Full hashes: base/head/tree in `slice-patches/recut-f3156b0b/` (each reproduced by `git am` on a fresh base).
+
+**What changed against each old patch, hunk by hunk.** The comparison is per file, with hunk headers and index lines stripped.
+- **Every cut applies unchanged** (the same hunks, line numbers aside, in every file) **except slice 2's notes.**
+- **Slice 2** is now cut on slice 1, so the old add/add in `notes/solver-support.md` is gone. Its first notes commit appends slice 2's block (after one blank line) to slice 1's notes file, and its later commit renames that file to `solver-support-slice2.md`, as it always did. The result is the audited result: the old base `9e95cae0` also has no `solver-support.md`, and its `solver-support-slice2.md` holds slice 1's notes too.
+- I kept it faithful to what was audited. Separating the two notes files is a docs-only change, if wanted.
+- The bases differ, and that is all: slice 0 was on GOALS-0 `b7274281`; slices 1 and 2 were each on `e281c2f3`; 3a and 4 were on slice 0 `d708b75e`; 1b was on `9e95cae0`. All now chain.
+
+**Gates per cut** (each on its own head):
+
+| Cut | lint | test:platform | build:firebase | first-load budget | functions manifest vs main | first load vs its base | ledger (`--base` = its base) | emulator suites |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 21,660 / 0 fail | 0 | within baseline | 272, identical | raw +0, 0 files differ (gzip +1/+11/+27: hash names only) | 4 hunks: (b) 1, (c) 3 | |
+| 1 | 0 | 21,680 / 0 | 0 | within | identical | +0, 0 differ | 1 hunk (b) | |
+| 2 | 0 | 21,706 / 0 | 0 | within | identical | +0, 0 differ | 1 hunk (b) | |
+| 3a | 0 | 21,722 / 0 | 0 | within | identical | +0, 0 differ | 15 hunks (b) | rules 414/0; challenge-finish 667/0; callable-boundaries 80/0; callable-isolation 5/0 |
+| 3b | 0 | 21,727 / 0 | 0 | within | identical | +0, 0 differ | 18 hunks (b) | rules 414/0; challenge-finish 670/0; callable-boundaries 80/0; callable-isolation 5/0 |
+| 4 | 0 | 21,736 / 0 | 0 | within | identical | +0, 0 differ | 4 hunks (b) | |
+| 1b | 0 | 21,763 / 0 | 0 | within | identical | +0, 0 differ | 3 hunks (b) | |
+
+No ledger re-box was needed at any cut.
+
+**Neighbours now on main, checked for a semantic clash:**
+- **#850** on main is content-identical to `eaa98027` (the commit our old base used).
+- Of the new merges, only **#858** (GOALS-0, slice 0's old base) shares files with the stack.
+- **#854** touches `QuestionEngine.jsx`. The parked slice 5's `QuestionEngine.jsx` and `assignmentWorkspaceView.jsx` hunks still apply cleanly on the recut head. The only conflict is the add/add in the ledger record file `QuestionEngine.jsx.json`, as before. #854's own change (the worked example played when wanted) shares no state with the solver block.
+- **#856** and **#859** change `stepAlgebraEquivalence`, `algebraRelationFoundation` and `typedSubstitution`. Slice 2's set-up check reaches the first two, so I ran a differential: `checkSolverSetup` over every equation-like piece of every built-in prompt and field label, each with each of its letters and with none. 5,834 cases, old base against new: **identical**.
+- Neither PR changes any prop the panel hands the step board (`onStateChange`, `onSlip`, `onWorkStepsChange`, `onEquationChange`, `embedded`, `showPrompt`, `hintsAllowed`, `workspaceDifficulty`).
+- Slice 4 against FORM-AND-PATH-SHAPE-GUARD: that is not on main; nothing to do.
+
+Slice 5 stays parked. No slice 6. Nothing is opened until the owner answers Q91 and Q92.
+
 ## SLICE 1b THIRD DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA-3 (2026-12-21 10:38 UTC)
 
 | | |
@@ -677,6 +729,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 16:13 UTC: the audited stack is recut on main `f3156b0b` (section above; every gate green). Slice 5 is parked. HOLDING.
 - 2026-12-21 10:38 UTC: the 1b third delta is ready for audit (row above). Slice 5 is parked. HOLDING.
 - 2026-12-21 09:49 UTC: slice 5 PARKED as work in progress (section above; not a ready patch); the 1b second delta is with the audit. HOLDING: no slice 6.
 - 2026-12-21 09:48 UTC: the 1b second delta is ready for audit (row above). Slice 5 is rebased on it (local `e914d7e6`) and held for the ruling on option (e).

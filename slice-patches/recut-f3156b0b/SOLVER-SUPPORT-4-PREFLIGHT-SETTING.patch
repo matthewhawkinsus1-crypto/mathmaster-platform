@@ -1,0 +1,1216 @@
+From 598bcb32116853e2bc5cc793e0d8e9b36e25b837 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 02:52:23 +0000
+Subject: [PATCH 1/3] Solver as a support, slice 4: the teacher's switch in
+ Pre-Flight (drawn only with the district switch on, locked without a
+ Classwork or Practice section, stored only when on)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../teacher/LessonPreflightModal.jsx          |   2 +
+ .../teacher/SolverSupportSetting.jsx          |  94 +++++++
+ src/services/assignmentAiService.js           |   3 +
+ .../solverSupportPreflight.golden.json        | 237 ++++++++++++++++++
+ .../solverSupportPreflightScenarios.mjs       |  96 +++++++
+ .../platform/solverSupportPreflight.test.mjs  | 139 ++++++++++
+ 6 files changed, 571 insertions(+)
+ create mode 100644 src/components/teacher/SolverSupportSetting.jsx
+ create mode 100644 tests/platform/fixtures/solverSupportPreflight.golden.json
+ create mode 100644 tests/platform/helpers/solverSupportPreflightScenarios.mjs
+ create mode 100644 tests/platform/solverSupportPreflight.test.mjs
+
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 5c22084a..82d233ea 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -82,6 +82,7 @@ import {
+ } from './preflightSteps';
+ import AdaptivePreview from './AdaptivePreview.jsx';
+ import { calculatorRuleLineFor } from './calculatorRuleLine.js';
++import SolverSupportSetting from './SolverSupportSetting.jsx';
+ import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
+ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
+ import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
+@@ -1863,6 +1864,7 @@ export const LessonPreflightModal = ({
+           Used for questions that set no calculator of their own; a question&apos;s own setting is kept. On an exit ticket, quiz or test it can only make a question&apos;s calculator stricter, never add one, and a skill assessed without a calculator stays without one. A student&apos;s calculator accommodation still applies.
+         </p>
+       </fieldset>
++      <SolverSupportSetting assignmentV5={workingAssignmentV5} draft={draft} setDraft={setDraft} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} checkboxStyle={checkboxStyle} />
+ 
+       <fieldset style={fieldsetStyle}>
+         <legend style={legendStyle}>Warm-Up timing</legend>
+diff --git a/src/components/teacher/SolverSupportSetting.jsx b/src/components/teacher/SolverSupportSetting.jsx
+new file mode 100644
+index 00000000..3b4ef0cc
+--- /dev/null
++++ b/src/components/teacher/SolverSupportSetting.jsx
+@@ -0,0 +1,94 @@
++/*
++ * THE SOLVER AS A SUPPORT: THE TEACHER'S SWITCH IN PRE-FLIGHT (slice 4).
++ *
++ * Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md,
++ * section 3 and mock-up 14 (branch claude/lane-solver-anywhere-design; the
++ * owner's Q65). One switch per assignment, stored as
++ * `toolPolicy.solverSupport: true`, which the server's record reads
++ * (functions/shared/solverSupportRecord.mjs, slice 3).
++ *
++ *   - Off by default, and an assignment that never had it reads off: the key
++ *     is written only when the teacher turns it on, so every assignment saved
++ *     without it is stored byte for byte as before.
++ *   - Drawn only when the district's switch is on (`teacher.solverSupport`,
++ *     off for every district): with it off this returns nothing, and the
++ *     review screen is the one it was.
++ *   - Locked (shown, not settable) unless the assignment has a Classwork or
++ *     an Independent Practice section: the only places the solver is offered.
++ *
++ * Fetched with Pre-Flight, never in a first load: it is imported only by
++ * LessonPreflightModal.jsx, which is itself loaded later (src/app/lazyScreens.js).
++ */
++import { SOLVER_SUPPORT_OFFERED } from '../../services/assignmentAiService.js';
++
++export const SOLVER_SUPPORT_SECTION_ROLES = Object.freeze(['classwork', 'practice']);
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const own = (value, key) => isObject(value) && Object.prototype.hasOwnProperty.call(value, key);
++
++/** Whether the assignment has a section where the solver can be offered. */
++export const solverSupportSectionsPresent = (assignmentV5 = {}) => (Array.isArray(assignmentV5?.sections) ? assignmentV5.sections : [])
++  .some((section) => SOLVER_SUPPORT_SECTION_ROLES.includes(String(section?.role ?? '').trim().toLowerCase()));
++
++/** The setting as the review shows it: the teacher's choice, else the stored one; anything but true is off. */
++export const reviewedSolverSupport = (assignmentV5 = {}, draft = {}) => (
++  own(draft?.toolPolicy, 'solverSupport') ? draft.toolPolicy.solverSupport : assignmentV5?.toolPolicy?.solverSupport
++) === true;
++
++/**
++ * The draft after the teacher sets the switch. On writes `true`. Off removes
++ * the teacher's key, so an assignment that never had it is saved without it;
++ * only an assignment stored ON is saved with an explicit `false`.
++ */
++export const draftWithSolverSupport = (current = {}, assignmentV5 = {}, on = false) => {
++  const { solverSupport: _previous, ...toolPolicy } = isObject(current.toolPolicy) ? current.toolPolicy : {};
++  if (on) return { ...current, toolPolicy: { ...toolPolicy, solverSupport: true } };
++  if (assignmentV5?.toolPolicy?.solverSupport === true) return { ...current, toolPolicy: { ...toolPolicy, solverSupport: false } };
++  return { ...current, toolPolicy };
++};
++
++export const SOLVER_SUPPORT_SETTING_TEXT = Object.freeze({
++  legend: 'Tools for this assignment',
++  label: 'Solve it step by step on solving questions',
++  explanation: 'On questions that ask students to solve an equation, students may open the solver as a support: they write the equation, make every move, and the solver refuses a wrong one. Only in Classwork and Independent Practice sections.',
++  cost: 'Attempts made with it still earn their points but count as supported: they count less toward mastery, and ',
++  recovery: 'in Independent Practice they do not count toward unlocking Recovery',
++  recoveryAfter: ', so turning this on there can keep a student out of Recovery.',
++  storyQuestions: 'On story questions, writing the equation is part of what is measured: the solver checks moves, not the equation. Off by default.',
++  locked: '(locked off: this assignment has no Classwork or Independent Practice section)',
++});
++
++export default function SolverSupportSetting({
++  assignmentV5, draft, setDraft, fieldsetStyle, legendStyle, checkboxStyle, offered = SOLVER_SUPPORT_OFFERED,
++}) {
++  if (!offered) return null;
++  const text = SOLVER_SUPPORT_SETTING_TEXT;
++  const settable = solverSupportSectionsPresent(assignmentV5);
++  const on = settable && reviewedSolverSupport(assignmentV5, draft);
++  return (
++    <fieldset style={fieldsetStyle} data-preflight-solver-support>
++      <legend style={legendStyle}>{text.legend}</legend>
++      <label style={{
++        display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 58,
++        padding: 10, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)',
++        opacity: settable ? 1 : 0.7,
++      }}>
++        <input
++          type="checkbox"
++          style={{ ...checkboxStyle, marginTop: 2 }}
++          checked={on}
++          disabled={!settable}
++          data-solver-support-switch
++          onChange={(event) => setDraft((current) => draftWithSolverSupport(current, assignmentV5, event.target.checked))}
++        />
++        <span>
++          <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>{text.label}</strong>
++          {!settable && <span data-solver-support-locked style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))' }}>{text.locked}</span>}
++        </span>
++      </label>
++      <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
++        {text.explanation} {text.cost}<strong data-solver-support-recovery style={{ color: 'var(--mm-warning-text)' }}>{text.recovery}</strong>{text.recoveryAfter} {text.storyQuestions}
++      </p>
++    </fieldset>
++  );
++}
+diff --git a/src/services/assignmentAiService.js b/src/services/assignmentAiService.js
+index 091ef26c..baa42945 100644
+--- a/src/services/assignmentAiService.js
++++ b/src/services/assignmentAiService.js
+@@ -7,6 +7,9 @@ import { laterScreenOn } from '../platform/district/districtLaterScreens.js';
+ // controls read the answer here, with the calls themselves.
+ export const AI_BUILD_OFFERED = laterScreenOn('teacher.authoring.aiBuild');
+ export const AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair');
++// The teacher's solver-support switch in Pre-Flight (SolverSupportSetting.jsx).
++// Read here, not there, so the district gate stays one file imported once.
++export const SOLVER_SUPPORT_OFFERED = laterScreenOn('teacher.solverSupport');
+ 
+ const authorAssignment = httpsCallable(functions, 'authorAssignmentWithAI', {
+   timeout: 300000,
+diff --git a/tests/platform/fixtures/solverSupportPreflight.golden.json b/tests/platform/fixtures/solverSupportPreflight.golden.json
+new file mode 100644
+index 00000000..5138da78
+--- /dev/null
++++ b/tests/platform/fixtures/solverSupportPreflight.golden.json
+@@ -0,0 +1,237 @@
++{
++ "stored": {
++  "teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json": {
++   "reviewed": "633fd737263a304680117e73caf43ee83065d78f6576b186d93c95c1476d5812",
++   "stored": "ef3a84e3bae3d50ee4a9095ca333194bc6d22285e7ccb35455dd08f6ce04d911"
++  },
++  "teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json": {
++   "reviewed": "512d747deee4cc1c8055089fb0c71b748c6e2f82a9f654455a676091ba81d67d",
++   "stored": "2fbd1da45de9b1c497e1abe0bfcece02c00382787095ff572757ab0a0d70a995"
++  },
++  "teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review_Honors.json": {
++   "reviewed": "20c9067fcb57f342ea7fedd1d46454178a4de22558469b802b49451f40199516",
++   "stored": "62b2efb85400c88d68a8df07a26c1015310c9ae2dc7041b09c99484bdc259713"
++  },
++  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json": {
++   "reviewed": "1b77047a46776acfa09b07f2f7e452178f2fdb0683747fafe2f9e8105ba8a6cd",
++   "stored": "fe861b3aa05054411c5af86f483f11b9487bbecc0bcdf01783334558560d79ae"
++  },
++  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json": {
++   "reviewed": "7f39be1f51075fae162f7eb589554ed1dbf5525c4867335b1f3393d238f3cad0",
++   "stored": "3caf7640c0df5d3ae917b5a6e88d6f7c6da62a0d72c7bdb0422dd040b9f3a390"
++  },
++  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json": {
++   "reviewed": "172de2e2bff134cf9ed4b1fc0a8164cd395c45148827657ee6f04efb84213240",
++   "stored": "2667d7f0700dbc23a09d79dab55d2165c36f47cf527a3f25f3270f78b3df08ef"
++  },
++  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json": {
++   "reviewed": "dbe9d781c93c8dead81630544e3181ebd66eea1e234a77f33afe55c41def0f7a",
++   "stored": "8db08a18772bc88f3f0be4981c1dc6db220c42d6a5f3cad99149545067bb1273"
++  },
++  "teacher-import-jsons/algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json": {
++   "reviewed": "0eb4372bc1ceabf1deb0a8f4e817c5769df6d8ed8870bf21565bd64f11fa3b29",
++   "stored": "cba7fd2178449c11718f8027256fe06c47346a4c8fd7f3e701a0dcdeb8d252bb"
++  },
++  "teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json": {
++   "reviewed": "65c30de3cdd70a8c763aac8ebdf675caf699ef8579aa4cea91155d785ff090c6",
++   "stored": "666f413587822ac5520fcf180156a102dbf06ca489887696f6a8249ac70aa3c5"
++  },
++  "teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json": {
++   "reviewed": "c6353eb3afe46ef4a335a7fbb5c10f294b21325454aeaeb0ae01e9ddffb8aacf",
++   "stored": "23128d95387f14aeabacab345aa3097242f3a3b70bd0e0db2cf977f5309371b7"
++  },
++  "teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json": {
++   "reviewed": "7c7a284031688a6966078b36c53c241c47e3683c3de460ea9c49fa8d8b38f99a",
++   "stored": "04c5e0ebb5cfe6f15fd0ed77c9f72c93576980d7285e2439c575b73cd588dae2"
++  },
++  "teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json": {
++   "reviewed": "736729e5a2ffd729d2593a88e12c1fc3f7f598442981e97d8ebd7dc28bbca531",
++   "stored": "d78183bac9f02746ea22b3f688945b35f06b9c58e2f1335b920fac4d3920fcfb"
++  },
++  "teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json": {
++   "reviewed": "64a38a27610f5ec008f69ec4af06a0c630c2f8f4c2736266dff1c757ed4d2836",
++   "stored": "ec62a9d438ede21c0db619d93ad4d4a908b448695cace99444ebba386d2ef655"
++  },
++  "teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json": {
++   "reviewed": "0c996b11d7ff9ef2dc485737b6050e111e42ba736dd9fd94bd96e8e117321700",
++   "stored": "6f8c12a56ce1caf0fd31888508b86dc4433f2a57850bc02549145df23cbf84aa"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json": {
++   "reviewed": "86a201dc29a43324b3c683ac571d3cfc4347eceb8fcd450aa127bd6cff9fc1b2",
++   "stored": "c4cb0caa7bf0ff42b31a20daa015ab2321988c8a56e4f29443b5539d40152667"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json": {
++   "reviewed": "7ad84671ae26c61bc2056beaeecdb23ded60b2c5cafbb9fb78f5b1d0776bb34c",
++   "stored": "1d5d03c85f44cda476dce6f7292a29b3387502d10e76b2745bf091444b54e854"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json": {
++   "reviewed": "ddd7a329666466d5bf3a01ad85f833318c8697b69e2804f40e3f50d1bf1d4796",
++   "stored": "50c3d37f0241628b00905d4ad0dc8e9b876c2eb88bdf44ffdf07a8cf6d332710"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json": {
++   "reviewed": "e7ecc4a36be67f4e1d5281baaff4efee66a84c106048603f80d664b62e309ef7",
++   "stored": "5fa4b73b3ea7b45ac7bc10eb7d0a828482867aaebcdf39145c092ad08aa3e1ae"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json": {
++   "reviewed": "352bf6e3672d2ae0b8c0af0c7b666a6f1476666c2000d561ddaf728d381403b4",
++   "stored": "3b7cbd1ef340c080fc822b0dbf7b3cf560df3a27d6404e7ad7cbff0405223c28"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json": {
++   "reviewed": "84eb9e2c04f840a5a8a8794f86d27a11f38f8af997e77489c9fafc8101e3b9d7",
++   "stored": "8c2296e65321e440801a2740630633b7a368e22e3f1ee312d750b0db1e1fa648"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json": {
++   "reviewed": "cc2ebb3a5a71cb2a1c41eb1664936c3306e5d0c45784c4cc88c959de3e91531e",
++   "stored": "88b3433e3b1a9ede60ea7b871befe4479ad68f412384de6e4e2f37760e69cadf"
++  },
++  "teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json": {
++   "reviewed": "11848a0dac3f6ae9fdde77e682fe7464b082214c2af90a3aba5446b388851fca",
++   "stored": "43b2080dda499f2e7b63d041af5b667721d5d8ee9870201dbe99022b64b0168c"
++  },
++  "teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json": {
++   "reviewed": "12316c45086b08077deb81b8c8c3cbd70bbf27c8d64a321dd3cc33301397eaa5",
++   "stored": "b3b61e2af1f4cbc81b985d82dfdfc0518c00ad5db2a1f3498536682e72b21974"
++  },
++  "teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json": {
++   "reviewed": "3fb36eb405897092802375363fd92463f392d7b4065030898737ff8af8e598f4",
++   "stored": "8e3a93ebf39c99a737361d5dfeb5990b34b644f5b9716eb174172f016fc90f4d"
++  },
++  "teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json": {
++   "reviewed": "d0c6d5678403b041539475aa2092ae854e2eda12bf34441c86fe41b9a1e7e0d2",
++   "stored": "a783a2af3abf77ff05009c001f08ea3afc3e013dfec1976a3d6d7ec6351d0d8a"
++  },
++  "teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors.json": {
++   "reviewed": "56e27639066d0a57eca01c471f009b77afec5de590e2d3071ebf154ce8e220f1",
++   "stored": "860b401e8a5ec3d4f389bfbb891500a117f335217b9f58cc79ed4b79ce34f7d8"
++  },
++  "teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots.json": {
++   "reviewed": "9fb3c2d94e856b855baf301230bc9b791e4f123325b2bffc1c7002895f6e4285",
++   "stored": "96ed72382a098ffa1afdeb48539e06a92477c53abf38632145b99bc3d1ed4f50"
++  },
++  "teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots_Honors.json": {
++   "reviewed": "e7e4457404f0f2359f223735c41d349cca0ffccebfb81f200d602b7681d06111",
++   "stored": "f7757a41834f23d76c4ac8331139b93914e0bb526904630950e89ab9b4e7a8ec"
++  },
++  "teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json": {
++   "reviewed": "04b94ce585fddbf116a254d06fbdc18565cd45a7bc98e72b8903cae6f4ffb571",
++   "stored": "41345f52f704178318a0cbbe5e0d027fa525d158866267dc3325f5a5f457eaa5"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json": {
++   "reviewed": "735806b3b31eca11b0b589fce3ed49fb0d3830077865c48424057bb949529d68",
++   "stored": "def3e7ffcbeaf72bbe94199e6fc197c175848f01f0d67c41c5bf812cc3f5ca20"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json": {
++   "reviewed": "31417ffe1a70ef50dd40f638220891b59dbecd26f81d8af7b4454bdc95b3e0d8",
++   "stored": "579c2bdc0b56f736f28cc368bb523bce2e6dcc643bf6cb274123247d1ef8718a"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json": {
++   "reviewed": "9ea1ce0174b475237aa28c0f6b9aa7a30fb06895d8969dcc78187fa1bac16990",
++   "stored": "b5994fa6e7a4144469bd2cd6ff384aa00a473537f0519adce96ab1fc03df5da1"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes.json": {
++   "reviewed": "dfd234313743a039f66c48cdef070513e279c0287cbe65f8108f0a9de27269db",
++   "stored": "b0226578b4669438722eb8da77aea30b32181d3d8503ada574efe8c95307e6cf"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json": {
++   "reviewed": "3cdb031262e980e3be03224c676ebaa993ad0e2bc246b5eea9db545e6e0920e8",
++   "stored": "5c8464f91a4d63be8a40bb161da89d98cad139fb778dfca1e3a275e82d7409bc"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/L3_Inverse_Linear_Functions.json": {
++   "reviewed": "4a7ea463de1ce47e6ae4bed174b28d70dae40ccffc05b835feb93e4dcb9cdb69",
++   "stored": "f8333c64fd98cd9319c678f8c9e34d8c4cf9d91492f8dfee4a3a54f8e698a6a3"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/L4_Operations_on_Functions_Composition.json": {
++   "reviewed": "701482487753a19704de72187bf9b2ae16718c31d4e402afdc0c3f41db6893e1",
++   "stored": "ade6992abd7169c503a752a8da91aa432c9551dcbf1babac68af7fe65998e71d"
++  },
++  "teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json": {
++   "reviewed": "ef0e40ad2d8c247f7dc9e194462395c76293de1fc05db1df1623eef167febe33",
++   "stored": "d3a3018c09d02dad4bd317b398a7fded3042fc438771865417d482a667e0579f"
++  },
++  "teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json": {
++   "reviewed": "42860f8dcda32781bed15196e681150a16e85f4436d47269c30da9b4f710db94",
++   "stored": "1be8cc6b292c9b96546bddfb0b529fe0bc6ac333aa24abb3cdca0941afba4306"
++  },
++  "teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json": {
++   "reviewed": "1f2ca78e8c5bf2698d0d7d71c93e40596c4d066b3a685f8bd1f74b9f79f5c578",
++   "stored": "45e815bd7f1ba88fd701f1d5e5ff84ab49307b3299e330408e2f03899f26b918"
++  },
++  "teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json": {
++   "reviewed": "2c770281de17aca84302d4f58cd3086c3a7dcfde7ba17db0da379bf5d5f16365",
++   "stored": "2035dcb88658424aa566bd4fc8013c08e9e9714b3871fbbda573cc2a2ce4b34b"
++  },
++  "teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json": {
++   "reviewed": "4ce76c6eb96431cd2166bb5a667a775337ebc569b56831ee70d8ab8123f8171e",
++   "stored": "b40402e759f6afcb6d52a5448d49f923dff0eeaeba0115126a5c179732013c44"
++  },
++  "teacher-import-jsons/algebra2-honors-radicals/L3_Rational_Exponents.json": {
++   "reviewed": "644cf56f8784333b6d807c8cca0d4b1008faeb0f266cbcabbd0bbdfad17ecb85",
++   "stored": "5a6a10837e37176fdbb26faeb4e87c6336e03f329f10a12d51f0d0ccce1307ac"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json": {
++   "reviewed": "efdd0365f9e83ebeca4d226df94b49144c335d1d9cbd54d3a0940b5642fa3ad6",
++   "stored": "54dfc1780b38928501d4d9cebc81a3f8866ced1071e6a19f2b6806ba9a4242e3"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json": {
++   "reviewed": "feb544b229e6d9c8a22d9c7e10aaf6870a3dd5f637d039e12d4011a46ec5bc75",
++   "stored": "58c2d0d2533f47da5a0e20ba631f6724063d0aaff1956fb5907329226fc4a402"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json": {
++   "reviewed": "82d44efbe46b72e7b10981b2e33c17c793f4e164c478835f47e813ab64f7d329",
++   "stored": "c8015eaa6adc198361a2a1ae6f28e40835fdfde796cc18762c3d6543a1c084d6"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json": {
++   "reviewed": "a590c4dba46792175c2295bdf6c12022fb93d89e7d5db78e1722eeadef3ac336",
++   "stored": "13504337e97d13a49f528f761b788a7f25372e319af0a65968cf0606641561f8"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals/5_Solving_Radical_Equations.json": {
++   "reviewed": "9aa0f2eb7b3f08790b68d298d2557486d7c50c09af0a917561d77dc7dab428ad",
++   "stored": "70ed794f678f00545112cebe72473ec531605f75d3b9ecc9a0a100fc3f8e4140"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json": {
++   "reviewed": "96f1a0ec7363c7e444ca3115347093ecf97e64f47c7087ebe2f91ec149b119ce",
++   "stored": "7a0a5104b46c7dba7426e6c744cd408ba1b6beada4d58da2859e0320a95a35ee"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json": {
++   "reviewed": "46076b93e7c1b8eb9895be779b1496163332737a1aaa23151867854d9ae0f493",
++   "stored": "b83a741ee31925a79a1f00241002c364e72a48f1ca526f0ee4d1036dec40f312"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json": {
++   "reviewed": "52b3cb91162bd2086f42818c0be918a6edfed2f20347fddff5fbd8c94b41e092",
++   "stored": "bd547c3486df6811243acb1b31f5d45afed6b9db158ba3aac1e593f505326a4d"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/4_Rational_Exponents_Honors.json": {
++   "reviewed": "f116259cfcfe8a16172eaccdcbc49bebb100347240b35f5c328902d7ed5e323c",
++   "stored": "2c342a7997001ce1b4b9e498a4d3c6bf9693367c1c9fa0974f30d4c06de13d8b"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors.json": {
++   "reviewed": "fb2730b5ce40bbc9bedfce45e20e5500b16a143f5c729c3d11b1a2586ab24578",
++   "stored": "51424da0a3468dd2ea7717f1274301d397c2615595596bded1abbdaaedbf9fe4"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json": {
++   "reviewed": "c5d734785808d39e9439f9717a7b4b6df77228502e749ae1b5782fbbb89fa334",
++   "stored": "353191d26303d0886b5ad2131f1e4b713376556b636a7e1d33685d63497a523e"
++  },
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json": {
++   "reviewed": "085b39e92a005aa34d191d622fe5c13ca90b72654adf33caa3497de2b11fdb80",
++   "stored": "8d56b618e49eecce6993c691e143b05bac218877e28ddaf43f08f674f0e3146d"
++  },
++  "teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json": {
++   "reviewed": "b9815785e137f8f6fbcc643e03c1e2e911759962330c828a5ca17c72fd63a556",
++   "stored": "775798606f6c3824199a30523bb3c50462725ec836d1876a1eb017b51cd5b677"
++  },
++  "teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json": {
++   "reviewed": "64d439a2f771ad44df9b4f32f39e3e2e8eb25ed0ba76e2533b168fa5b21ab3b6",
++   "stored": "782844d5fc4212cf972d1e4df22eaec215c23a4ad9986374b8178d72d9a25980"
++  },
++  "teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json": {
++   "reviewed": "71114fa65c52b248505d93611e2210c75a7c9eaef0aad4a579f401b707ef629e",
++   "stored": "4030462f7bb04e5a5df5684da31e23dd83d4efff06012d40062fdf3bd9bff93f"
++  }
++ },
++ "modal": {
++  "teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json": "3ec3a048f0da0407da175ea004e0d35b8289246aa9ad6fc2fd26acbafc340018",
++  "teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json": "4811493081cb12460eb8bd39793bec359644d24dd90c5888387e53d1460e100a",
++  "teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json": "89a5896db1b8e9164ee737641dae4ba55985857cbcc7b4717bd738b0b7a2de15"
++ }
++}
+diff --git a/tests/platform/helpers/solverSupportPreflightScenarios.mjs b/tests/platform/helpers/solverSupportPreflightScenarios.mjs
+new file mode 100644
+index 00000000..1c5be748
+--- /dev/null
++++ b/tests/platform/helpers/solverSupportPreflightScenarios.mjs
+@@ -0,0 +1,96 @@
++// The solver-as-a-support Pre-Flight switch (slice 4): what Pre-Flight saves,
++// and what it draws, for the built-in lessons (teacher-import-jsons), run
++// against the tree at `root` so the same scenarios make the golden on main's
++// tree and check this one.
++//   node tests/platform/helpers/solverSupportPreflightScenarios.mjs <root of a checkout of the base> > tests/platform/fixtures/solverSupportPreflight.golden.json
++//
++// stored: per lesson, the reviewed Assignment V5 as Pre-Flight builds it
++//   (buildPreflightReviewedAssignmentV5) and the stored V5 patch
++//   (canonicalV5PersistencePatch), from the lesson as imported and the draft given.
++// modal: per sample lesson, the Pre-Flight review's markup
++//   (LessonPreflightModal, server-rendered by vite).
++import { createHash } from 'node:crypto';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { pathToFileURL } from 'node:url';
++
++export const sha256 = (value) => createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
++
++/** Every built-in lesson file, sorted. */
++export const lessonFiles = (root) => {
++  const out = [];
++  const walk = (dir) => {
++    for (const name of readdirSync(path.join(root, dir)).sort()) {
++      const rel = path.join(dir, name);
++      if (statSync(path.join(root, rel)).isDirectory()) walk(rel);
++      else if (name.endsWith('.json')) out.push(rel);
++    }
++  };
++  walk('teacher-import-jsons');
++  return out;
++};
++
++// One lesson of each shape, with and without a Classwork or Practice section.
++export const MODAL_SAMPLES = Object.freeze([
++  'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
++  'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
++  // The one built-in lesson with no Classwork or Practice section (a review only).
++  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
++]);
++
++const load = (root, rel) => import(pathToFileURL(path.join(root, rel)).href);
++
++/** Per lesson: the parsed V5, the reviewed V5 and the stored patch, with `draftFor(assignmentV5)` as the teacher's draft. */
++export const storedScenarios = async (root, draftFor = () => ({})) => {
++  const { parseAssignmentBlueprintText } = await load(root, 'src/assignmentBlueprint.js');
++  const { buildPreflightReviewedAssignmentV5 } = await load(root, 'src/components/teacher/preflightV5Review.js');
++  const { canonicalV5PersistencePatch } = await load(root, 'src/platform/contract/storedAssignmentV5.js');
++  const out = {};
++  for (const file of lessonFiles(root)) {
++    const parsed = parseAssignmentBlueprintText(readFileSync(path.join(root, file), 'utf8'));
++    if (!parsed?.assignmentV5) continue;
++    const reviewed = buildPreflightReviewedAssignmentV5(parsed.assignmentV5, draftFor(parsed.assignmentV5));
++    out[file] = { assignmentV5: parsed.assignmentV5, reviewed, stored: canonicalV5PersistencePatch(reviewed) };
++  }
++  return out;
++};
++
++/** Per sample lesson: the review's markup as the server renders it. */
++export const modalScenarios = async (root, existing = null) => {
++  const React = (await import('react')).default;
++  const { renderToStaticMarkup } = await import('react-dom/server');
++  const { createServer } = await import('vite');
++  // One vite server per process: a second would initialise Firebase twice.
++  const server = existing || await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { LessonPreflightModal } = await server.ssrLoadModule('/src/components/teacher/LessonPreflightModal.jsx');
++    const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
++    const out = {};
++    for (const file of MODAL_SAMPLES) {
++      const parsed = parseAssignmentBlueprintText(readFileSync(path.join(root, file), 'utf8'));
++      out[file] = renderToStaticMarkup(React.createElement(LessonPreflightModal, {
++        assignmentV5: parsed.assignmentV5, classes: [], classPeriods: [], courseProfiles: {}, sourceLabel: 'lesson.json',
++        sourceQuestions: [], onClose() {}, onConfirmPublish() {},
++      }));
++    }
++    return out;
++  } finally {
++    if (!existing) await server.close();
++  }
++};
++
++/** The golden: sha256 per lesson of what is saved with no draft, and of each sample's markup. */
++export const goldenOf = async (root) => {
++  const stored = await storedScenarios(root);
++  const modal = await modalScenarios(root);
++  return {
++    stored: Object.fromEntries(Object.entries(stored).map(([file, value]) => [file, { reviewed: sha256(value.reviewed), stored: sha256(value.stored) }])),
++    modal: Object.fromEntries(Object.entries(modal).map(([file, html]) => [file, sha256(html)])),
++  };
++};
++
++if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
++  const root = path.resolve(process.argv[2] || '.');
++  process.stdout.write(`${JSON.stringify(await goldenOf(root), null, 1)}\n`);
++  process.exit(0);
++}
+diff --git a/tests/platform/solverSupportPreflight.test.mjs b/tests/platform/solverSupportPreflight.test.mjs
+new file mode 100644
+index 00000000..b878eb7d
+--- /dev/null
++++ b/tests/platform/solverSupportPreflight.test.mjs
+@@ -0,0 +1,139 @@
++// THE SOLVER AS A SUPPORT, SLICE 4: THE TEACHER'S SWITCH IN PRE-FLIGHT.
++//
++// Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md,
++// section 3 and mock-up 14 (claude/lane-solver-anywhere-design; the owner's
++// Q65). The lanes lead's go of 2026-12-21, with its conditions, each held here:
++//   1. default off; an assignment that never had it reads off;
++//   2. locked (shown, not settable) unless the assignment has a Classwork or
++//      Independent Practice section; drawn only with the district switch on;
++//   3. district switch off: what Pre-Flight saves and what it draws are byte
++//      for byte the base's, for every built-in lesson (stored V5 by sha256)
++//      and a sample of the review's markup (golden made on the base:
++//      tests/platform/helpers/solverSupportPreflightScenarios.mjs);
++//   4. the Recovery warning, as designed (mock-up 14);
++//   5. no server change: nothing under functions/ reads or validates it here
++//      (the record reads `toolPolicy.solverSupport === true`, slice 3).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { MODAL_SAMPLES, lessonFiles, modalScenarios, sha256, storedScenarios } from './helpers/solverSupportPreflightScenarios.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const GOLDEN = JSON.parse(readFileSync(new URL('./fixtures/solverSupportPreflight.golden.json', import.meta.url), 'utf8'));
++const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
++
++let server;
++let setting;
++test.before(async () => {
++  server = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  setting = await server.ssrLoadModule('/src/components/teacher/SolverSupportSetting.jsx');
++});
++test.after(async () => { await server?.close(); });
++
++const sections = (...roles) => ({ sections: roles.map((role, index) => ({ id: `s${index}`, role, questions: [] })), toolPolicy: { calculator: 'inherit', keyboard: 'auto' } });
++const render = (props) => renderToStaticMarkup(React.createElement(setting.default, { fieldsetStyle: {}, legendStyle: {}, checkboxStyle: {}, setDraft() {}, draft: {}, ...props }));
++const DESIGNED = 'On questions that ask students to solve an equation, students may open the solver as a support: they write the equation, make every move, and the solver refuses a wrong one. Only in Classwork and Independent Practice sections. Attempts made with it still earn their points but count as supported: they count less toward mastery, and in Independent Practice they do not count toward unlocking Recovery, so turning this on there can keep a student out of Recovery. On story questions, writing the equation is part of what is measured: the solver checks moves, not the equation. Off by default.';
++const textOf = (html) => html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').trim();
++
++test('the golden covers every built-in lesson and the sample reviews', () => {
++  assert.deepEqual(Object.keys(GOLDEN.stored), lessonFiles(ROOT));
++  assert.equal(Object.keys(GOLDEN.stored).length, 57);
++  assert.deepEqual(Object.keys(GOLDEN.modal), [...MODAL_SAMPLES]);
++});
++
++test('district switch off (every district): what Pre-Flight saves for every built-in lesson is byte for byte the base\'s', async () => {
++  const untouched = await storedScenarios(ROOT);
++  // Turned on and off again before saving: still the base's bytes, not a stored `false`.
++  const onThenOff = await storedScenarios(ROOT, (assignmentV5) => setting.draftWithSolverSupport(setting.draftWithSolverSupport({}, assignmentV5, true), assignmentV5, false));
++  for (const file of Object.keys(GOLDEN.stored)) {
++    for (const [name, scenarios] of [['untouched', untouched], ['on then off', onThenOff]]) {
++      assert.equal(sha256(scenarios[file].reviewed), GOLDEN.stored[file].reviewed, `${name}: ${file} reviewed`);
++      assert.equal(sha256(scenarios[file].stored), GOLDEN.stored[file].stored, `${name}: ${file} stored`);
++    }
++    assert.equal(Object.hasOwn(untouched[file].stored.toolPolicy || {}, 'solverSupport'), false, `${file}: no key`);
++  }
++});
++
++test('district switch off: the Pre-Flight review draws exactly what the base draws (sample lessons, the whole markup)', async () => {
++  const markup = await modalScenarios(ROOT, server);
++  for (const file of MODAL_SAMPLES) {
++    assert.equal(sha256(markup[file]), GOLDEN.modal[file], file);
++    assert.doesNotMatch(markup[file], /solver|data-preflight-solver-support/i, file);
++  }
++});
++
++test('the modal asks the district (no `offered` passed), through the one gate file, and adds only the import and the one line', () => {
++  const modal = executableSource(read('src/components/teacher/LessonPreflightModal.jsx'));
++  assert.equal((modal.match(/<SolverSupportSetting\b/g) || []).length, 1);
++  assert.match(modal, /<SolverSupportSetting assignmentV5=\{workingAssignmentV5\} draft=\{draft\} setDraft=\{setDraft\} fieldsetStyle=\{fieldsetStyle\} legendStyle=\{legendStyle\} checkboxStyle=\{checkboxStyle\} \/>/);
++  assert.doesNotMatch(modal, /offered=/);
++  assert.match(read('src/services/assignmentAiService.js'), /export const SOLVER_SUPPORT_OFFERED = laterScreenOn\('teacher\.solverSupport'\);/);
++  assert.equal(setting.default({ offered: false }), null);
++});
++
++test('default off: an assignment that never had it reads off, and nothing but a plain true is on', () => {
++  for (const toolPolicy of [undefined, null, {}, { solverSupport: false }, { solverSupport: 'true' }, { solverSupport: 1 }, { solverSupport: null }]) {
++    assert.equal(setting.reviewedSolverSupport({ toolPolicy }, {}), false, JSON.stringify(toolPolicy));
++  }
++  assert.equal(setting.reviewedSolverSupport({ toolPolicy: { solverSupport: true } }, {}), true);
++  assert.equal(setting.reviewedSolverSupport({ toolPolicy: { solverSupport: true } }, { toolPolicy: { solverSupport: false } }), false, 'the teacher\'s choice first');
++  assert.equal(setting.reviewedSolverSupport({}, { toolPolicy: { solverSupport: true } }), true);
++});
++
++test('the draft: on writes true; off removes the key, except over a stored true, which is saved false', () => {
++  const plain = { toolPolicy: { calculator: 'inherit' } };
++  assert.deepEqual(setting.draftWithSolverSupport({ title: 'T' }, plain, true), { title: 'T', toolPolicy: { solverSupport: true } });
++  assert.deepEqual(setting.draftWithSolverSupport({ toolPolicy: { calculator: 'none', solverSupport: true } }, plain, false), { toolPolicy: { calculator: 'none' } });
++  assert.deepEqual(setting.draftWithSolverSupport({}, { toolPolicy: { solverSupport: true } }, false), { toolPolicy: { solverSupport: false } });
++  assert.deepEqual(setting.draftWithSolverSupport({ toolPolicy: { calculator: 'basic' } }, plain, true), { toolPolicy: { calculator: 'basic', solverSupport: true } }, 'the calculator choice is kept');
++});
++
++test('turned on, the saved assignment differs from the base\'s only by toolPolicy.solverSupport: true', async () => {
++  const on = await storedScenarios(ROOT, (assignmentV5) => setting.draftWithSolverSupport({}, assignmentV5, true));
++  const untouched = await storedScenarios(ROOT);
++  for (const file of Object.keys(GOLDEN.stored)) {
++    const { solverSupport, ...rest } = on[file].stored.toolPolicy;
++    assert.equal(solverSupport, true, file);
++    assert.deepEqual({ ...on[file].stored, toolPolicy: rest }, untouched[file].stored, file);
++  }
++});
++
++test('locked unless the assignment has a Classwork or Independent Practice section', () => {
++  for (const roles of [['classwork'], ['practice'], ['warmup', 'classwork', 'dol'], ['Practice'], [' classwork ']]) {
++    assert.equal(setting.solverSupportSectionsPresent(sections(...roles)), true, roles.join());
++    const html = render({ offered: true, assignmentV5: sections(...roles) });
++    assert.doesNotMatch(html, /disabled/, roles.join());
++    assert.doesNotMatch(html, /data-solver-support-locked/, roles.join());
++  }
++  for (const roles of [[], ['warmup'], ['dol'], ['quiz'], ['test'], ['review'], ['corrections'], ['warmup', 'dol', 'test']]) {
++    assert.equal(setting.solverSupportSectionsPresent(sections(...roles)), false, roles.join());
++    const html = render({ offered: true, assignmentV5: { ...sections(...roles), toolPolicy: { solverSupport: true } } });
++    assert.match(html, /disabled=""/, roles.join());
++    assert.doesNotMatch(html, /checked=""/, `${roles.join()}: shown off, even over a stored true`);
++    assert.match(textOf(html), /\(locked off: this assignment has no Classwork or Independent Practice section\)/);
++  }
++  assert.equal(setting.solverSupportSectionsPresent({}), false);
++});
++
++test('district switch on: the switch and the designed sentence, the Recovery warning marked, as mock-up 14', () => {
++  const html = render({ offered: true, assignmentV5: sections('classwork', 'practice') });
++  const text = textOf(html);
++  assert.ok(text.startsWith('Tools for this assignment'), text);
++  assert.ok(text.includes('Solve it step by step on solving questions'));
++  assert.ok(text.endsWith(DESIGNED), text);
++  assert.match(html, /<strong data-solver-support-recovery[^>]*>in Independent Practice they do not count toward unlocking Recovery<\/strong>/);
++  assert.doesNotMatch(html, /checked=""/, 'off by default');
++  assert.match(render({ offered: true, assignmentV5: sections('classwork'), draft: { toolPolicy: { solverSupport: true } } }), /checked=""/);
++});
++
++test('no server change: nothing under functions/ names the Pre-Flight switch, and the record reads only a plain true', () => {
++  const record = read('functions/shared/districtFeatures.mjs');
++  assert.match(record, /solverSupport/, 'the district switch exists (slice 0)');
++  assert.equal(read('src/components/teacher/preflightV5Review.js').includes('solverSupport'), false, 'the preflight model is the base\'s');
++  assert.equal(read('src/platform/contract/assignmentSchemaV5.js').includes('solverSupport'), false, 'the schema writes no default: old assignments carry no key');
++});
+-- 
+2.43.0
+
+
+From 9608538bbf8b28efeea5d10d2a1033f1b5fac612 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 02:52:38 +0000
+Subject: [PATCH 2/3] Solver as a support, slice 4: ledger records and notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ docs/plans/switch-ledger/notes/solver-support-slice4.md    | 7 +++++++
+ .../src/components/teacher/LessonPreflightModal.jsx.json   | 4 ++++
+ .../src/components/teacher/SolverSupportSetting.jsx.json   | 3 +++
+ .../switch-ledger/src/services/assignmentAiService.js.json | 3 +++
+ 4 files changed, 17 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-slice4.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice4.md b/docs/plans/switch-ledger/notes/solver-support-slice4.md
+new file mode 100644
+index 00000000..7d85c631
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-slice4.md
+@@ -0,0 +1,7 @@
++# Solver as a support, slice 4: the teacher's switch in Pre-Flight (lane `claude/lane-solver-anywhere-design`)
++
++Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on that branch, section 3 and mock-up 14; owner Q65. The lanes lead's go of 2026-12-21. A patch only, on `main` `e281c2f33` + GOALS-0 + slice 0; records computed with `--base` at slice 0's head.
++
++Every hunk is **(b)**. `SolverSupportSetting.jsx` draws nothing unless `laterScreenOn('teacher.solverSupport')` (read in `assignmentAiService.js`, so the gate file keeps its one importer) is on, and it is off for every district. While it is off, Pre-Flight draws and saves exactly what it did: `tests/platform/solverSupportPreflight.test.mjs` holds the stored Assignment V5 of all 57 built-in lessons (`teacher-import-jsons`) by sha256, and the review's whole markup for three of them, to a golden made on the base.
++
++The setting is stored as `toolPolicy.solverSupport: true` only when the teacher turns it on. The schema writes no default, so an assignment saved without it carries no key and reads off. Turning it off removes the key, except over an assignment stored on, which is saved `false`. It is locked (shown, not settable) when the assignment has no Classwork or Independent Practice section. No server function changes: the record (slice 3) reads a plain `true`, and the role and secure checks are its own.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+new file mode 100644
+index 00000000..71507ab5
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"247c3f757d6e09a4","at":"+1867","box":"b","what":"the import and the one render line of SolverSupportSetting, which returns nothing while the district switch is off (off for every district): the review's markup is the base's (golden, three lessons) and nothing is saved differently (57 lessons)"},
++{"key":"e535214ebab2949a","at":"+85","box":"b","what":"the import and the one render line of SolverSupportSetting, which returns nothing while the district switch is off (off for every district): the review's markup is the base's (golden, three lessons) and nothing is saved differently (57 lessons)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+new file mode 100644
+index 00000000..7fa01833
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e1a90f4a6673c733","at":"+1,94 (added)","box":"b","what":"new file, fetched later with Pre-Flight only (imported only by LessonPreflightModal.jsx, itself lazy): the teacher's solver-support switch. It draws nothing while the district switch is off (off for every district), so the review screen and what it saves are byte for byte the base's (solverSupportPreflight.test.mjs: 57 built-in lessons' stored V5 by sha256, and the review's markup for three)"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/assignmentAiService.js.json b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+new file mode 100644
+index 00000000..542aec1e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f5d75564020623f9","at":"+10,3","box":"b","what":"SOLVER_SUPPORT_OFFERED, the district gate for the Pre-Flight switch, read beside the AI gates so districtLaterScreens.js keeps one importer: false for every district. Fetched later, not in a first load (byte-exact first load unchanged)"}
++]
+-- 
+2.43.0
+
+
+From ba30acaa7063bbc63d36f366355d147d3f0e5d9c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 03:30:06 +0000
+Subject: [PATCH 3/3] Solver as a support, slice 4: same-tree tests in place of
+ a golden of every lesson (a lesson edit must not break them; the base
+ comparison is in the row)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../solverSupportPreflight.golden.json        | 237 ------------------
+ .../solverSupportPreflightScenarios.mjs       |  96 -------
+ .../platform/solverSupportPreflight.test.mjs  |  94 ++++---
+ 3 files changed, 66 insertions(+), 361 deletions(-)
+ delete mode 100644 tests/platform/fixtures/solverSupportPreflight.golden.json
+ delete mode 100644 tests/platform/helpers/solverSupportPreflightScenarios.mjs
+
+diff --git a/tests/platform/fixtures/solverSupportPreflight.golden.json b/tests/platform/fixtures/solverSupportPreflight.golden.json
+deleted file mode 100644
+index 5138da78..00000000
+--- a/tests/platform/fixtures/solverSupportPreflight.golden.json
++++ /dev/null
+@@ -1,237 +0,0 @@
+-{
+- "stored": {
+-  "teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json": {
+-   "reviewed": "633fd737263a304680117e73caf43ee83065d78f6576b186d93c95c1476d5812",
+-   "stored": "ef3a84e3bae3d50ee4a9095ca333194bc6d22285e7ccb35455dd08f6ce04d911"
+-  },
+-  "teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json": {
+-   "reviewed": "512d747deee4cc1c8055089fb0c71b748c6e2f82a9f654455a676091ba81d67d",
+-   "stored": "2fbd1da45de9b1c497e1abe0bfcece02c00382787095ff572757ab0a0d70a995"
+-  },
+-  "teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review_Honors.json": {
+-   "reviewed": "20c9067fcb57f342ea7fedd1d46454178a4de22558469b802b49451f40199516",
+-   "stored": "62b2efb85400c88d68a8df07a26c1015310c9ae2dc7041b09c99484bdc259713"
+-  },
+-  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json": {
+-   "reviewed": "1b77047a46776acfa09b07f2f7e452178f2fdb0683747fafe2f9e8105ba8a6cd",
+-   "stored": "fe861b3aa05054411c5af86f483f11b9487bbecc0bcdf01783334558560d79ae"
+-  },
+-  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review_Honors.json": {
+-   "reviewed": "7f39be1f51075fae162f7eb589554ed1dbf5525c4867335b1f3393d238f3cad0",
+-   "stored": "3caf7640c0df5d3ae917b5a6e88d6f7c6da62a0d72c7bdb0422dd040b9f3a390"
+-  },
+-  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json": {
+-   "reviewed": "172de2e2bff134cf9ed4b1fc0a8164cd395c45148827657ee6f04efb84213240",
+-   "stored": "2667d7f0700dbc23a09d79dab55d2165c36f47cf527a3f25f3270f78b3df08ef"
+-  },
+-  "teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json": {
+-   "reviewed": "dbe9d781c93c8dead81630544e3181ebd66eea1e234a77f33afe55c41def0f7a",
+-   "stored": "8db08a18772bc88f3f0be4981c1dc6db220c42d6a5f3cad99149545067bb1273"
+-  },
+-  "teacher-import-jsons/algebra1-module2-topic2/L2_Vertical_and_Horizontal_Transformations_of_Linear_Functions.json": {
+-   "reviewed": "0eb4372bc1ceabf1deb0a8f4e817c5769df6d8ed8870bf21565bd64f11fa3b29",
+-   "stored": "cba7fd2178449c11718f8027256fe06c47346a4c8fd7f3e701a0dcdeb8d252bb"
+-  },
+-  "teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json": {
+-   "reviewed": "65c30de3cdd70a8c763aac8ebdf675caf699ef8579aa4cea91155d785ff090c6",
+-   "stored": "666f413587822ac5520fcf180156a102dbf06ca489887696f6a8249ac70aa3c5"
+-  },
+-  "teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json": {
+-   "reviewed": "c6353eb3afe46ef4a335a7fbb5c10f294b21325454aeaeb0ae01e9ddffb8aacf",
+-   "stored": "23128d95387f14aeabacab345aa3097242f3a3b70bd0e0db2cf977f5309371b7"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json": {
+-   "reviewed": "7c7a284031688a6966078b36c53c241c47e3683c3de460ea9c49fa8d8b38f99a",
+-   "stored": "04c5e0ebb5cfe6f15fd0ed77c9f72c93576980d7285e2439c575b73cd588dae2"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json": {
+-   "reviewed": "736729e5a2ffd729d2593a88e12c1fc3f7f598442981e97d8ebd7dc28bbca531",
+-   "stored": "d78183bac9f02746ea22b3f688945b35f06b9c58e2f1335b920fac4d3920fcfb"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json": {
+-   "reviewed": "64a38a27610f5ec008f69ec4af06a0c630c2f8f4c2736266dff1c757ed4d2836",
+-   "stored": "ec62a9d438ede21c0db619d93ad4d4a908b448695cace99444ebba386d2ef655"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json": {
+-   "reviewed": "0c996b11d7ff9ef2dc485737b6050e111e42ba736dd9fd94bd96e8e117321700",
+-   "stored": "6f8c12a56ce1caf0fd31888508b86dc4433f2a57850bc02549145df23cbf84aa"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json": {
+-   "reviewed": "86a201dc29a43324b3c683ac571d3cfc4347eceb8fcd450aa127bd6cff9fc1b2",
+-   "stored": "c4cb0caa7bf0ff42b31a20daa015ab2321988c8a56e4f29443b5539d40152667"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json": {
+-   "reviewed": "7ad84671ae26c61bc2056beaeecdb23ded60b2c5cafbb9fb78f5b1d0776bb34c",
+-   "stored": "1d5d03c85f44cda476dce6f7292a29b3387502d10e76b2745bf091444b54e854"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json": {
+-   "reviewed": "ddd7a329666466d5bf3a01ad85f833318c8697b69e2804f40e3f50d1bf1d4796",
+-   "stored": "50c3d37f0241628b00905d4ad0dc8e9b876c2eb88bdf44ffdf07a8cf6d332710"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json": {
+-   "reviewed": "e7ecc4a36be67f4e1d5281baaff4efee66a84c106048603f80d664b62e309ef7",
+-   "stored": "5fa4b73b3ea7b45ac7bc10eb7d0a828482867aaebcdf39145c092ad08aa3e1ae"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json": {
+-   "reviewed": "352bf6e3672d2ae0b8c0af0c7b666a6f1476666c2000d561ddaf728d381403b4",
+-   "stored": "3b7cbd1ef340c080fc822b0dbf7b3cf560df3a27d6404e7ad7cbff0405223c28"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json": {
+-   "reviewed": "84eb9e2c04f840a5a8a8794f86d27a11f38f8af997e77489c9fafc8101e3b9d7",
+-   "stored": "8c2296e65321e440801a2740630633b7a368e22e3f1ee312d750b0db1e1fa648"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json": {
+-   "reviewed": "cc2ebb3a5a71cb2a1c41eb1664936c3306e5d0c45784c4cc88c959de3e91531e",
+-   "stored": "88b3433e3b1a9ede60ea7b871befe4479ad68f412384de6e4e2f37760e69cadf"
+-  },
+-  "teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities_Honors.json": {
+-   "reviewed": "11848a0dac3f6ae9fdde77e682fe7464b082214c2af90a3aba5446b388851fca",
+-   "stored": "43b2080dda499f2e7b63d041af5b667721d5d8ee9870201dbe99022b64b0168c"
+-  },
+-  "teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json": {
+-   "reviewed": "12316c45086b08077deb81b8c8c3cbd70bbf27c8d64a321dd3cc33301397eaa5",
+-   "stored": "b3b61e2af1f4cbc81b985d82dfdfc0518c00ad5db2a1f3498536682e72b21974"
+-  },
+-  "teacher-import-jsons/algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents_Honors.json": {
+-   "reviewed": "3fb36eb405897092802375363fd92463f392d7b4065030898737ff8af8e598f4",
+-   "stored": "8e3a93ebf39c99a737361d5dfeb5990b34b644f5b9716eb174172f016fc90f4d"
+-  },
+-  "teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions.json": {
+-   "reviewed": "d0c6d5678403b041539475aa2092ae854e2eda12bf34441c86fe41b9a1e7e0d2",
+-   "stored": "a783a2af3abf77ff05009c001f08ea3afc3e013dfec1976a3d6d7ec6351d0d8a"
+-  },
+-  "teacher-import-jsons/algebra1-module4/T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors.json": {
+-   "reviewed": "56e27639066d0a57eca01c471f009b77afec5de590e2d3071ebf154ce8e220f1",
+-   "stored": "860b401e8a5ec3d4f389bfbb891500a117f335217b9f58cc79ed4b79ce34f7d8"
+-  },
+-  "teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots.json": {
+-   "reviewed": "9fb3c2d94e856b855baf301230bc9b791e4f123325b2bffc1c7002895f6e4285",
+-   "stored": "96ed72382a098ffa1afdeb48539e06a92477c53abf38632145b99bc3d1ed4f50"
+-  },
+-  "teacher-import-jsons/algebra1-module4/T1_L4_Rewriting_Square_Roots_Honors.json": {
+-   "reviewed": "e7e4457404f0f2359f223735c41d349cca0ffccebfb81f200d602b7681d06111",
+-   "stored": "f7757a41834f23d76c4ac8331139b93914e0bb526904630950e89ab9b4e7a8ec"
+-  },
+-  "teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json": {
+-   "reviewed": "04b94ce585fddbf116a254d06fbdc18565cd45a7bc98e72b8903cae6f4ffb571",
+-   "stored": "41345f52f704178318a0cbbe5e0d027fa525d158866267dc3325f5a5f457eaa5"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/L1_Absolute_Value_Transformations_Bridge_20260828.json": {
+-   "reviewed": "735806b3b31eca11b0b589fce3ed49fb0d3830077865c48424057bb949529d68",
+-   "stored": "def3e7ffcbeaf72bbe94199e6fc197c175848f01f0d67c41c5bf812cc3f5ca20"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json": {
+-   "reviewed": "31417ffe1a70ef50dd40f638220891b59dbecd26f81d8af7b4454bdc95b3e0d8",
+-   "stored": "579c2bdc0b56f736f28cc368bb523bce2e6dcc643bf6cb274123247d1ef8718a"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/L1_Day2_Function_Attributes_Relations.json": {
+-   "reviewed": "9ea1ce0174b475237aa28c0f6b9aa7a30fb06895d8969dcc78187fa1bac16990",
+-   "stored": "b5994fa6e7a4144469bd2cd6ff384aa00a473537f0519adce96ab1fc03df5da1"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/L2_Day1_Parent_Functions_Key_Attributes.json": {
+-   "reviewed": "dfd234313743a039f66c48cdef070513e279c0287cbe65f8108f0a9de27269db",
+-   "stored": "b0226578b4669438722eb8da77aea30b32181d3d8503ada574efe8c95307e6cf"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/L2_Day2_Transformations.json": {
+-   "reviewed": "3cdb031262e980e3be03224c676ebaa993ad0e2bc246b5eea9db545e6e0920e8",
+-   "stored": "5c8464f91a4d63be8a40bb161da89d98cad139fb778dfca1e3a275e82d7409bc"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/L3_Inverse_Linear_Functions.json": {
+-   "reviewed": "4a7ea463de1ce47e6ae4bed174b28d70dae40ccffc05b835feb93e4dcb9cdb69",
+-   "stored": "f8333c64fd98cd9319c678f8c9e34d8c4cf9d91492f8dfee4a3a54f8e698a6a3"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/L4_Operations_on_Functions_Composition.json": {
+-   "reviewed": "701482487753a19704de72187bf9b2ae16718c31d4e402afdc0c3f41db6893e1",
+-   "stored": "ade6992abd7169c503a752a8da91aa432c9551dcbf1babac68af7fe65998e71d"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json": {
+-   "reviewed": "ef0e40ad2d8c247f7dc9e194462395c76293de1fc05db1df1623eef167febe33",
+-   "stored": "d3a3018c09d02dad4bd317b398a7fded3042fc438771865417d482a667e0579f"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json": {
+-   "reviewed": "42860f8dcda32781bed15196e681150a16e85f4436d47269c30da9b4f710db94",
+-   "stored": "1be8cc6b292c9b96546bddfb0b529fe0bc6ac333aa24abb3cdca0941afba4306"
+-  },
+-  "teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json": {
+-   "reviewed": "1f2ca78e8c5bf2698d0d7d71c93e40596c4d066b3a685f8bd1f74b9f79f5c578",
+-   "stored": "45e815bd7f1ba88fd701f1d5e5ff84ab49307b3299e330408e2f03899f26b918"
+-  },
+-  "teacher-import-jsons/algebra2-honors-radicals/L1_nth_Roots.json": {
+-   "reviewed": "2c770281de17aca84302d4f58cd3086c3a7dcfde7ba17db0da379bf5d5f16365",
+-   "stored": "2035dcb88658424aa566bd4fc8013c08e9e9714b3871fbbda573cc2a2ce4b34b"
+-  },
+-  "teacher-import-jsons/algebra2-honors-radicals/L2_Operations_with_Radical_Expressions.json": {
+-   "reviewed": "4ce76c6eb96431cd2166bb5a667a775337ebc569b56831ee70d8ab8123f8171e",
+-   "stored": "b40402e759f6afcb6d52a5448d49f923dff0eeaeba0115126a5c179732013c44"
+-  },
+-  "teacher-import-jsons/algebra2-honors-radicals/L3_Rational_Exponents.json": {
+-   "reviewed": "644cf56f8784333b6d807c8cca0d4b1008faeb0f266cbcabbd0bbdfad17ecb85",
+-   "stored": "5a6a10837e37176fdbb26faeb4e87c6336e03f329f10a12d51f0d0ccce1307ac"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json": {
+-   "reviewed": "efdd0365f9e83ebeca4d226df94b49144c335d1d9cbd54d3a0940b5642fa3ad6",
+-   "stored": "54dfc1780b38928501d4d9cebc81a3f8866ced1071e6a19f2b6806ba9a4242e3"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json": {
+-   "reviewed": "feb544b229e6d9c8a22d9c7e10aaf6870a3dd5f637d039e12d4011a46ec5bc75",
+-   "stored": "58c2d0d2533f47da5a0e20ba631f6724063d0aaff1956fb5907329226fc4a402"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json": {
+-   "reviewed": "82d44efbe46b72e7b10981b2e33c17c793f4e164c478835f47e813ab64f7d329",
+-   "stored": "c8015eaa6adc198361a2a1ae6f28e40835fdfde796cc18762c3d6543a1c084d6"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json": {
+-   "reviewed": "a590c4dba46792175c2295bdf6c12022fb93d89e7d5db78e1722eeadef3ac336",
+-   "stored": "13504337e97d13a49f528f761b788a7f25372e319af0a65968cf0606641561f8"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals/5_Solving_Radical_Equations.json": {
+-   "reviewed": "9aa0f2eb7b3f08790b68d298d2557486d7c50c09af0a917561d77dc7dab428ad",
+-   "stored": "70ed794f678f00545112cebe72473ec531605f75d3b9ecc9a0a100fc3f8e4140"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json": {
+-   "reviewed": "96f1a0ec7363c7e444ca3115347093ecf97e64f47c7087ebe2f91ec149b119ce",
+-   "stored": "7a0a5104b46c7dba7426e6c744cd408ba1b6beada4d58da2859e0320a95a35ee"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json": {
+-   "reviewed": "46076b93e7c1b8eb9895be779b1496163332737a1aaa23151867854d9ae0f493",
+-   "stored": "b83a741ee31925a79a1f00241002c364e72a48f1ca526f0ee4d1036dec40f312"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json": {
+-   "reviewed": "52b3cb91162bd2086f42818c0be918a6edfed2f20347fddff5fbd8c94b41e092",
+-   "stored": "bd547c3486df6811243acb1b31f5d45afed6b9db158ba3aac1e593f505326a4d"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/4_Rational_Exponents_Honors.json": {
+-   "reviewed": "f116259cfcfe8a16172eaccdcbc49bebb100347240b35f5c328902d7ed5e323c",
+-   "stored": "2c342a7997001ce1b4b9e498a4d3c6bf9693367c1c9fa0974f30d4c06de13d8b"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors.json": {
+-   "reviewed": "fb2730b5ce40bbc9bedfce45e20e5500b16a143f5c729c3d11b1a2586ab24578",
+-   "stored": "51424da0a3468dd2ea7717f1274301d397c2615595596bded1abbdaaedbf9fe4"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json": {
+-   "reviewed": "c5d734785808d39e9439f9717a7b4b6df77228502e749ae1b5782fbbb89fa334",
+-   "stored": "353191d26303d0886b5ad2131f1e4b713376556b636a7e1d33685d63497a523e"
+-  },
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json": {
+-   "reviewed": "085b39e92a005aa34d191d622fe5c13ca90b72654adf33caa3497de2b11fdb80",
+-   "stored": "8d56b618e49eecce6993c691e143b05bac218877e28ddaf43f08f674f0e3146d"
+-  },
+-  "teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json": {
+-   "reviewed": "b9815785e137f8f6fbcc643e03c1e2e911759962330c828a5ca17c72fd63a556",
+-   "stored": "775798606f6c3824199a30523bb3c50462725ec836d1876a1eb017b51cd5b677"
+-  },
+-  "teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json": {
+-   "reviewed": "64d439a2f771ad44df9b4f32f39e3e2e8eb25ed0ba76e2533b168fa5b21ab3b6",
+-   "stored": "782844d5fc4212cf972d1e4df22eaec215c23a4ad9986374b8178d72d9a25980"
+-  },
+-  "teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json": {
+-   "reviewed": "71114fa65c52b248505d93611e2210c75a7c9eaef0aad4a579f401b707ef629e",
+-   "stored": "4030462f7bb04e5a5df5684da31e23dd83d4efff06012d40062fdf3bd9bff93f"
+-  }
+- },
+- "modal": {
+-  "teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json": "3ec3a048f0da0407da175ea004e0d35b8289246aa9ad6fc2fd26acbafc340018",
+-  "teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json": "4811493081cb12460eb8bd39793bec359644d24dd90c5888387e53d1460e100a",
+-  "teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json": "89a5896db1b8e9164ee737641dae4ba55985857cbcc7b4717bd738b0b7a2de15"
+- }
+-}
+diff --git a/tests/platform/helpers/solverSupportPreflightScenarios.mjs b/tests/platform/helpers/solverSupportPreflightScenarios.mjs
+deleted file mode 100644
+index 1c5be748..00000000
+--- a/tests/platform/helpers/solverSupportPreflightScenarios.mjs
++++ /dev/null
+@@ -1,96 +0,0 @@
+-// The solver-as-a-support Pre-Flight switch (slice 4): what Pre-Flight saves,
+-// and what it draws, for the built-in lessons (teacher-import-jsons), run
+-// against the tree at `root` so the same scenarios make the golden on main's
+-// tree and check this one.
+-//   node tests/platform/helpers/solverSupportPreflightScenarios.mjs <root of a checkout of the base> > tests/platform/fixtures/solverSupportPreflight.golden.json
+-//
+-// stored: per lesson, the reviewed Assignment V5 as Pre-Flight builds it
+-//   (buildPreflightReviewedAssignmentV5) and the stored V5 patch
+-//   (canonicalV5PersistencePatch), from the lesson as imported and the draft given.
+-// modal: per sample lesson, the Pre-Flight review's markup
+-//   (LessonPreflightModal, server-rendered by vite).
+-import { createHash } from 'node:crypto';
+-import { readFileSync, readdirSync, statSync } from 'node:fs';
+-import path from 'node:path';
+-import { pathToFileURL } from 'node:url';
+-
+-export const sha256 = (value) => createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
+-
+-/** Every built-in lesson file, sorted. */
+-export const lessonFiles = (root) => {
+-  const out = [];
+-  const walk = (dir) => {
+-    for (const name of readdirSync(path.join(root, dir)).sort()) {
+-      const rel = path.join(dir, name);
+-      if (statSync(path.join(root, rel)).isDirectory()) walk(rel);
+-      else if (name.endsWith('.json')) out.push(rel);
+-    }
+-  };
+-  walk('teacher-import-jsons');
+-  return out;
+-};
+-
+-// One lesson of each shape, with and without a Classwork or Practice section.
+-export const MODAL_SAMPLES = Object.freeze([
+-  'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
+-  'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
+-  // The one built-in lesson with no Classwork or Practice section (a review only).
+-  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
+-]);
+-
+-const load = (root, rel) => import(pathToFileURL(path.join(root, rel)).href);
+-
+-/** Per lesson: the parsed V5, the reviewed V5 and the stored patch, with `draftFor(assignmentV5)` as the teacher's draft. */
+-export const storedScenarios = async (root, draftFor = () => ({})) => {
+-  const { parseAssignmentBlueprintText } = await load(root, 'src/assignmentBlueprint.js');
+-  const { buildPreflightReviewedAssignmentV5 } = await load(root, 'src/components/teacher/preflightV5Review.js');
+-  const { canonicalV5PersistencePatch } = await load(root, 'src/platform/contract/storedAssignmentV5.js');
+-  const out = {};
+-  for (const file of lessonFiles(root)) {
+-    const parsed = parseAssignmentBlueprintText(readFileSync(path.join(root, file), 'utf8'));
+-    if (!parsed?.assignmentV5) continue;
+-    const reviewed = buildPreflightReviewedAssignmentV5(parsed.assignmentV5, draftFor(parsed.assignmentV5));
+-    out[file] = { assignmentV5: parsed.assignmentV5, reviewed, stored: canonicalV5PersistencePatch(reviewed) };
+-  }
+-  return out;
+-};
+-
+-/** Per sample lesson: the review's markup as the server renders it. */
+-export const modalScenarios = async (root, existing = null) => {
+-  const React = (await import('react')).default;
+-  const { renderToStaticMarkup } = await import('react-dom/server');
+-  const { createServer } = await import('vite');
+-  // One vite server per process: a second would initialise Firebase twice.
+-  const server = existing || await createServer({ root, configFile: path.join(root, 'vite.config.js'), server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+-  try {
+-    const { LessonPreflightModal } = await server.ssrLoadModule('/src/components/teacher/LessonPreflightModal.jsx');
+-    const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
+-    const out = {};
+-    for (const file of MODAL_SAMPLES) {
+-      const parsed = parseAssignmentBlueprintText(readFileSync(path.join(root, file), 'utf8'));
+-      out[file] = renderToStaticMarkup(React.createElement(LessonPreflightModal, {
+-        assignmentV5: parsed.assignmentV5, classes: [], classPeriods: [], courseProfiles: {}, sourceLabel: 'lesson.json',
+-        sourceQuestions: [], onClose() {}, onConfirmPublish() {},
+-      }));
+-    }
+-    return out;
+-  } finally {
+-    if (!existing) await server.close();
+-  }
+-};
+-
+-/** The golden: sha256 per lesson of what is saved with no draft, and of each sample's markup. */
+-export const goldenOf = async (root) => {
+-  const stored = await storedScenarios(root);
+-  const modal = await modalScenarios(root);
+-  return {
+-    stored: Object.fromEntries(Object.entries(stored).map(([file, value]) => [file, { reviewed: sha256(value.reviewed), stored: sha256(value.stored) }])),
+-    modal: Object.fromEntries(Object.entries(modal).map(([file, html]) => [file, sha256(html)])),
+-  };
+-};
+-
+-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+-  const root = path.resolve(process.argv[2] || '.');
+-  process.stdout.write(`${JSON.stringify(await goldenOf(root), null, 1)}\n`);
+-  process.exit(0);
+-}
+diff --git a/tests/platform/solverSupportPreflight.test.mjs b/tests/platform/solverSupportPreflight.test.mjs
+index b878eb7d..0a6e8bd6 100644
+--- a/tests/platform/solverSupportPreflight.test.mjs
++++ b/tests/platform/solverSupportPreflight.test.mjs
+@@ -6,10 +6,15 @@
+ //   1. default off; an assignment that never had it reads off;
+ //   2. locked (shown, not settable) unless the assignment has a Classwork or
+ //      Independent Practice section; drawn only with the district switch on;
+-//   3. district switch off: what Pre-Flight saves and what it draws are byte
+-//      for byte the base's, for every built-in lesson (stored V5 by sha256)
+-//      and a sample of the review's markup (golden made on the base:
+-//      tests/platform/helpers/solverSupportPreflightScenarios.mjs);
++//   3. district switch off: what Pre-Flight saves and what it draws are what
++//      they were. Pre-Flight's model and the schema are untouched (held
++//      below), so a lesson saved without the teacher turning it on is the
++//      same bytes; this file holds, for every built-in lesson, that untouched
++//      and on-then-off save the same bytes with no key, that on adds only
++//      the key, and that the review draws nothing of it. (The byte-for-byte
++//      comparison with the base tree, 57 lessons by sha256 and three reviews'
++//      whole markup, is in the slice's row: a golden of every lesson here
++//      would break on any later lesson edit.)
+ //   4. the Recovery warning, as designed (mock-up 14);
+ //   5. no server change: nothing under functions/ reads or validates it here
+ //      (the record reads `toolPolicy.solverSupport === true`, slice 3).
+@@ -20,11 +25,30 @@ import { fileURLToPath } from 'node:url';
+ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { createServer } from 'vite';
+-import { MODAL_SAMPLES, lessonFiles, modalScenarios, sha256, storedScenarios } from './helpers/solverSupportPreflightScenarios.mjs';
++import { readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+-const GOLDEN = JSON.parse(readFileSync(new URL('./fixtures/solverSupportPreflight.golden.json', import.meta.url), 'utf8'));
++const LESSONS = 'teacher-import-jsons';
++const lessonFiles = () => {
++  const out = [];
++  const walk = (dir) => {
++    for (const name of readdirSync(path.join(ROOT, dir)).sort()) {
++      const rel = path.join(dir, name);
++      if (statSync(path.join(ROOT, rel)).isDirectory()) walk(rel);
++      else if (name.endsWith('.json')) out.push(rel);
++    }
++  };
++  walk(LESSONS);
++  return out;
++};
++// One lesson of each shape, and the one built-in lesson with no Classwork or Practice section.
++const MODAL_SAMPLES = Object.freeze([
++  'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
++  'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
++  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
++]);
+ const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
+ 
+ let server;
+@@ -33,6 +57,20 @@ test.before(async () => {
+   server = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+   setting = await server.ssrLoadModule('/src/components/teacher/SolverSupportSetting.jsx');
+ });
++
++/** Per lesson: what Pre-Flight builds and stores (buildPreflightReviewedAssignmentV5, canonicalV5PersistencePatch) with the draft given. */
++const storedScenarios = async (draftFor = () => ({})) => {
++  const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
++  const { buildPreflightReviewedAssignmentV5 } = await server.ssrLoadModule('/src/components/teacher/preflightV5Review.js');
++  const { canonicalV5PersistencePatch } = await server.ssrLoadModule('/src/platform/contract/storedAssignmentV5.js');
++  const out = {};
++  for (const file of lessonFiles()) {
++    const parsed = parseAssignmentBlueprintText(readFileSync(path.join(ROOT, file), 'utf8'));
++    const reviewed = buildPreflightReviewedAssignmentV5(parsed.assignmentV5, draftFor(parsed.assignmentV5));
++    out[file] = { assignmentV5: parsed.assignmentV5, reviewed: JSON.stringify(reviewed), stored: canonicalV5PersistencePatch(reviewed) };
++  }
++  return out;
++};
+ test.after(async () => { await server?.close(); });
+ 
+ const sections = (...roles) => ({ sections: roles.map((role, index) => ({ id: `s${index}`, role, questions: [] })), toolPolicy: { calculator: 'inherit', keyboard: 'auto' } });
+@@ -40,30 +78,30 @@ const render = (props) => renderToStaticMarkup(React.createElement(setting.defau
+ const DESIGNED = 'On questions that ask students to solve an equation, students may open the solver as a support: they write the equation, make every move, and the solver refuses a wrong one. Only in Classwork and Independent Practice sections. Attempts made with it still earn their points but count as supported: they count less toward mastery, and in Independent Practice they do not count toward unlocking Recovery, so turning this on there can keep a student out of Recovery. On story questions, writing the equation is part of what is measured: the solver checks moves, not the equation. Off by default.';
+ const textOf = (html) => html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').trim();
+ 
+-test('the golden covers every built-in lesson and the sample reviews', () => {
+-  assert.deepEqual(Object.keys(GOLDEN.stored), lessonFiles(ROOT));
+-  assert.equal(Object.keys(GOLDEN.stored).length, 57);
+-  assert.deepEqual(Object.keys(GOLDEN.modal), [...MODAL_SAMPLES]);
+-});
+-
+-test('district switch off (every district): what Pre-Flight saves for every built-in lesson is byte for byte the base\'s', async () => {
+-  const untouched = await storedScenarios(ROOT);
+-  // Turned on and off again before saving: still the base's bytes, not a stored `false`.
+-  const onThenOff = await storedScenarios(ROOT, (assignmentV5) => setting.draftWithSolverSupport(setting.draftWithSolverSupport({}, assignmentV5, true), assignmentV5, false));
+-  for (const file of Object.keys(GOLDEN.stored)) {
+-    for (const [name, scenarios] of [['untouched', untouched], ['on then off', onThenOff]]) {
+-      assert.equal(sha256(scenarios[file].reviewed), GOLDEN.stored[file].reviewed, `${name}: ${file} reviewed`);
+-      assert.equal(sha256(scenarios[file].stored), GOLDEN.stored[file].stored, `${name}: ${file} stored`);
+-    }
++test('every built-in lesson: saved untouched, or turned on and off again, the same bytes, with no key (no stored false)', async () => {
++  const untouched = await storedScenarios();
++  const onThenOff = await storedScenarios((assignmentV5) => setting.draftWithSolverSupport(setting.draftWithSolverSupport({}, assignmentV5, true), assignmentV5, false));
++  const files = Object.keys(untouched);
++  assert.ok(files.length >= 57, `${files.length} lessons`);
++  for (const file of files) {
++    assert.equal(onThenOff[file].reviewed, untouched[file].reviewed, `${file} reviewed`);
++    assert.equal(JSON.stringify(onThenOff[file].stored), JSON.stringify(untouched[file].stored), `${file} stored`);
+     assert.equal(Object.hasOwn(untouched[file].stored.toolPolicy || {}, 'solverSupport'), false, `${file}: no key`);
++    assert.doesNotMatch(untouched[file].reviewed, /solverSupport/, file);
+   }
+ });
+ 
+-test('district switch off: the Pre-Flight review draws exactly what the base draws (sample lessons, the whole markup)', async () => {
+-  const markup = await modalScenarios(ROOT, server);
++test('district switch off: the Pre-Flight review draws nothing of it (sample lessons, the whole markup)', async () => {
++  const { LessonPreflightModal } = await server.ssrLoadModule('/src/components/teacher/LessonPreflightModal.jsx');
++  const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
+   for (const file of MODAL_SAMPLES) {
+-    assert.equal(sha256(markup[file]), GOLDEN.modal[file], file);
+-    assert.doesNotMatch(markup[file], /solver|data-preflight-solver-support/i, file);
++    const parsed = parseAssignmentBlueprintText(readFileSync(path.join(ROOT, file), 'utf8'));
++    const html = renderToStaticMarkup(React.createElement(LessonPreflightModal, {
++      assignmentV5: parsed.assignmentV5, classes: [], classPeriods: [], courseProfiles: {}, sourceLabel: 'lesson.json',
++      sourceQuestions: [], onClose() {}, onConfirmPublish() {},
++    }));
++    assert.ok(html.includes('data-preflight-calculator'), `${file}: the review rendered`);
++    assert.doesNotMatch(html, /solver|data-preflight-solver-support|Tools for this assignment/i, file);
+   }
+ });
+ 
+@@ -94,9 +132,9 @@ test('the draft: on writes true; off removes the key, except over a stored true,
+ });
+ 
+ test('turned on, the saved assignment differs from the base\'s only by toolPolicy.solverSupport: true', async () => {
+-  const on = await storedScenarios(ROOT, (assignmentV5) => setting.draftWithSolverSupport({}, assignmentV5, true));
+-  const untouched = await storedScenarios(ROOT);
+-  for (const file of Object.keys(GOLDEN.stored)) {
++  const on = await storedScenarios((assignmentV5) => setting.draftWithSolverSupport({}, assignmentV5, true));
++  const untouched = await storedScenarios();
++  for (const file of Object.keys(untouched)) {
+     const { solverSupport, ...rest } = on[file].stored.toolPolicy;
+     assert.equal(solverSupport, true, file);
+     assert.deepEqual({ ...on[file].stored, toolPolicy: rest }, untouched[file].stored, file);
+-- 
+2.43.0
+
