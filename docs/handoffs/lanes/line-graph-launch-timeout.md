@@ -3,160 +3,240 @@
 Branch `claude/lane-line-graph-launch-timeout`. The job: find the root cause of the recurring
 `npm run test:line-graph-launch:emulator` failure, and fix it in the test only if it is the test's fault.
 
-**Result: root cause NOT established.** The failure is not the test's wait budget, I found no race in the
-test, and the server did write the finish. What is left is a delivery lost between the Firestore emulator
-and one or more simulated screens. The CI log is silent on which screens and why. The patch is
-**diagnostics only**: same wait, same condition, same 25 s. When the wait expires, it now says which screens
-had not finished, what each showed, and what the server held, so the next sighting tells the three causes
-apart.
+**Result, in one paragraph.** The suite has one known cause of failure, and it is not in the product or in
+the test's waits: a simulated device's Firestore Listen stream dies with a garbage gRPC frame length, and
+the client SDK then waits its maximum backoff (about 60 s) before it listens again. That device is deaf for
+longer than any wait in the suite. A CI log ties it to this suite for the second sighting (#866, Sprint, 21
+Dec 18:31 UTC). For the first sighting (#867, Classic's finish wait), the log has no SDK line at all, so that
+one is consistent with a lost delivery but **its cause is not established**. 78 local runs did not reproduce
+it. The patch I deliver is **diagnostics only**. It changes no wait, no condition, no tolerance, and adds no
+retry. When a failing wait or check fires, it now says which screens, what each showed, when each listener
+last delivered, what the server held, and what the client SDK reported, with times. The next sighting will
+name its cause.
 
-## The failure
+## The two sightings
 
-Test 2, "Graph the Line Classic, 35 students …", failed with `timed out after 25000 ms: classic: finished on
-every screen, with its final standings` (`waitUntil` from `assertFinished`, from the test body). Pull
-request #867, head b0761547865e, run 50839093463, job 156907881830, 21 December 2026. Sprint, Rush and the
-report passed in the same run.
+### 1. PR #867, Classic's finish wait (run 50839093463, job 156907881830, 21 Dec ~16:09 UTC)
 
-From that job's log:
+`timed out after 25000 ms: classic: finished on every screen, with its final standings`, from `waitUntil` in
+`assertFinished`.
 
-- `duration_ms: 52780.282629` for Classic. The 25 s wait started about 27.8 s in. A passing CI Classic takes
-  27.6 to 29.9 s in total (jobs 156188060826 and 156192367098 on 20 Dec), so everything up to the finish ran
-  at normal speed. The runner was not slow.
-- The `[line-launch]` report line printed Classic's three rounds: 35 answered, 32 correct, 18 first try,
-  9 on the common mistake, and `closeAfterLastAnswerMs` of 1223, 1227 and 1224. So every round closed by the
-  console's rule and every reveal was correct. The run broke only at the finish.
-- The step has no JSON `ERROR` line from the functions logger. A failed final-standings write
-  (`liveChallenge.standings.exact.failed`) or failed finish effects (`liveChallenge.finalization.effects.failed`)
-  would print one into this log. I checked that such a line does reach the TAP output.
-- The step has no `@firebase/firestore` warning or assertion. Both client failures described below log
-  loudly, and both reach CI logs (one is quoted below from a CI log).
-- The message names no screen. The label was a fixed string.
+- `duration_ms: 52780.282629`, so the wait started about 27.8 s in. A passing CI Classic takes 27.6 to
+  29.9 s in total, so everything before the finish ran at normal speed.
+- The `[line-launch]` report line shows all three rounds closed by the console's rule (35 answered, 32
+  correct, 18 first try, 9 on the common mistake; `closeAfterLastAnswerMs` 1223, 1227, 1224). The run broke
+  only at the finish.
+- No JSON `ERROR` line from the functions logger. A failed final-standings write or failed finish effects
+  would print one into this log (I checked that such lines reach the TAP output).
+- **No `@firebase/firestore` line anywhere in the step.** The message named no screen.
 
-## What the finish needs, against 25 s
+### 2. PR #866, Sprint's quiet-round check (run 50865238394, job 156997612934, 21 Dec 18:31 UTC)
 
-`finishLiveChallenge` → `finalizeLiveChallengeMatch` commits, in **one transaction**, the room's
-`status: 'finished'` and the `standings/current` snapshot of kind `final`, built from the match result
-(`writeExactStandingsProjection`, source `finish`). It returns only after that commit and after
-`runLiveChallengeFinalizationEffects`. So once the test calls `waitUntil`, the server already holds both
-things the predicate waits for. A screen needs one room delivery and one standings delivery. Measured here
-after the call returned: **1 to 16 ms** for all 35 screens, on every one of 77 runs. The budget is about
-0.02 s of the 25 s. Raising the number would not make honest work fit. It would only wait longer for a
-delivery that is not coming.
+How the dead stream produced the failure, from the log:
 
-## What was ruled out, and how
+| Time (UTC) | Event |
+| --- | --- |
+| 18:31:14.22 | The suite starts, on a fresh emulator process started at 18:31:13.40 |
+| ≈18:31:14.52 | Sprint starts (it ended at 18:31:29.112 after `duration_ms: 14592.6`) |
+| **18:31:17.039** | `GrpcConnection RPC 'Listen' stream 0x8542406c error. Code: 8 … RESOURCE_EXHAUSTED: Received message larger than max (3641053336 vs 17825792)`, then `Using maximum backoff delay to prevent overloading the backend` |
+| ≈18:31:22.1 | The round starts. The check runs at `startsAt + 3 s` and settles for up to 4 s, so it started at about 18:31:25.1 |
+| 18:31:29.112 | `sprint: a standings listener is open during the round: {"room":30,"standings":1,"self":1,…}` |
 
-- **(a) Too little time.** See the budget above. The CI run was at normal pace up to the finish.
-- **(b) A race in the test.** The predicate reads each screen's current state on every poll, so it cannot
-  miss an event that already happened. The state it waits for cannot be legitimately replaced:
-  - `projectionMayReplace` refuses anything over a `final` snapshot;
-  - `publishLiveStandingsSnapshot` checks that again inside the transaction that writes;
-  - on the device, `acceptChallengeSnapshot` never lets an older or jittered room snapshot win over
-    `finished` (same round and version, and `finished` is the last phase).
+What happened: the stream died **2.5 s into the first test**, during the lobby, about 5 s before the round
+started. Exactly one device still held its lobby listeners (`standings: 1, self: 1`): the one that never
+heard the room go `running`. One Listen stream carries all of a device's listeners (room, standings, self,
+summary), so the device heard nothing from 18:31:17.04 on. The check failed 12.07 s after the error,
+inside the SDK's backoff. The lobby wait had passed before that, because joining and calibrating the clock go
+through callables, not the listener. The old message did not say which device; the patch's message does.
+Test 4 (`certification report`) then failed only because `report.sprint` was never filled. Classic and Rush
+passed: each scenario starts a new device farm, so new workers and new connections.
 
-  A provoked race found nothing either: 24 runs fired the finish 0, 50, 150, 200, 300 and 400 ms after round 3
-  closed, while all 35 screens were re-attaching their standings listeners (they pause in an open round). All
-  were final within 10 ms.
-- **(c) A product fault.** The finish is atomic and returns only after it commits. Its failure paths log
-  errors that reach the log, and the CI log has none. Nothing shows a finish that reached the server but
-  not the screens because of product code, a lost write, or a close that depends on a client. Breaking the
-  finish on purpose (mutation M1 below) shows what a product fault looks like in the new message, so the
-  next sighting can be checked against it.
+### The same mechanism elsewhere
 
-## What does happen: a screen's Listen stream is lost (evidence, not proof for 21 Dec)
+- CI, 20 Dec, run 50569937435, job 156039385881 (Live Challenge launch at class scale): 25 s timeout, device
+  `lc-c35-s32` still on round 0 while the server was on round 1, 31 s after the same `RESOURCE_EXHAUSTED`
+  line (`1970168680 vs 17825792`).
+- Here: the same error once in 24 Classic runs with three suites at once on 4 cores. One screen missed a
+  round's open and failed the same quiet-round check. Separately, one SDK `INTERNAL ASSERTION FAILED (ID:
+  ca9) {"pendingResponses":-1}` hung a Sprint until its 240 s timeout.
 
-- **CI, 20 Dec, the sibling suite.** Run 50569937435, job 156039385881, "Live Challenge launch at class
-  scale": the same 25 s timeout ("round 2: still waiting on lc-c35-s32"). That device's room was still on
-  round 0 while the server was on round 1. Thirty-one seconds before the failure, the log has:
-  `@firebase/firestore: GrpcConnection RPC 'Listen' stream … error. Code: 8 … RESOURCE_EXHAUSTED: Received
-  message larger than max (1970168680 vs 17825792)`. A frame length of about 2 GB is garbage: the stream was
-  corrupted. The client then logs `Using maximum backoff delay` and waits about 60 s before it listens
-  again, so that screen is deaf for longer than any wait in these suites.
-- **Here, under load.** The same error (`3524332235 vs 17825792`) hit once in 24 Classic runs with three
-  suites at once on 4 cores. That screen missed a round's open, and Classic failed its quiet-round check.
-  Separately, one run hit `FIRESTORE (12.17.0) INTERNAL ASSERTION FAILED: Unexpected state (ID: ca9)
-  {"pendingResponses":-1}` in a device's watch stream, and its Sprint hung until the 240 s test timeout.
-- **But not on 21 Dec.** The failing line-graph step logs neither error, so I cannot tie the sighting to
-  this mechanism. A silent variant is possible: a watch target whose add or remove is never answered stays
-  "pending", and the client raises nothing for it (`targetDataForActiveTarget` returns null while
-  `isPending`). I instrumented the SDK in a scratch run (restored afterwards; nothing of it is committed). In
-  16 runs, no target was left pending during play. The only hits were clients being shut down at the end of
-  a test.
+## The garbage frame length
 
-## Run counts (this container: 4 cores; CI's private-repo `ubuntu-24.04` runner is likely 2 vCPU)
+A gRPC message on the wire is one flag byte, then a 4-byte big-endian length, then the protobuf. The three
+lengths seen, read as bytes:
+
+| Length | Hex | Bytes |
+| --- | --- | --- |
+| 1970168680 (CI, 20 Dec) | `0x756E6368` | ASCII `unch` |
+| 3641053336 (CI, 21 Dec) | `0xD9061098` | `d9 06 10 98` |
+| 3524332235 (here) | `0xD2110ACB` | `d2 11 0a cb` |
+
+None of these is the start of an HTTP status line or an HTML page (`HTTP`, `<!DO`, `<htm`), so this is
+probably not a foreign response such as an error page or a proxy reset on the Listen channel. `unch` is the
+middle of `launch`, which appears in that suite's resource names (its project is `mathmaster-launch-cert`).
+`0x10` and `0x0a` are protobuf field tags (field 2 varint, field 1 length-delimited). So the four bytes read
+as a length came from **inside the body of a Listen response**. The reader of that stream lost its place in
+the message framing: a desync, not a foreign payload. Where the desync happens is not established. The
+candidates are the client's gRPC decoder (`@grpc/grpc-js` 1.9.16, which `@firebase/firestore` 4.17.0 / SDK
+12.17.0 pins to `~1.9.0`), Node's HTTP/2, or the emulator writing a mis-framed message
+(`cloud-firestore-emulator-v1.19.8`, firebase-tools 13.35.1). CI keeps no `firestore-debug.log` (no
+artifact; each `emulators:exec` writes it in the checkout, and the next step overwrites it), so the
+emulator's side at that moment cannot be read.
+
+How the harness's connections are shaped:
+
+- **Transport.** In Node the SDK uses gRPC (`GrpcConnection`, grpc-js). A browser uses WebChannel over
+  HTTP. Real student devices never run this code path.
+- **Shared connection.** The SDK makes one grpc-js client per Firestore instance, all with the same target
+  and options, and does not set `grpc.use_local_subchannel_pool`. So grpc-js's global subchannel pool lets
+  every device in a worker thread share **one HTTP/2 connection** to the emulator: 7 to 9 devices' Listen
+  streams on one session with 4 workers, more with fewer. Real Chromebooks each have their own connection. Not
+  proven to be the cause.
+
+## Not the runner and not leftover emulator state
+
+- **Runner.** Every job is `runs-on: ubuntu-24.04`, a standard runner label, not a larger-runner label. The
+  repository is public, so that is GitHub's standard 4-vCPU public runner. My earlier assumption of 2 vCPU was
+  wrong. The job log prints only the image (`ubuntu-24.04`, version 20261129.29.1), no hardware line. Step
+  timings match this 4-core container: CI Classic took 28.3 s on #866 against 28.9 to 29.6 s here; Sprint took
+  28.0 s on #867.
+- **Leftover state.** In the 4/4 job each suite is its own `firebase emulators:exec`, with its own emulator
+  process and empty data. On #866 the suite before it (`test:classroom-regrade-report:emulator`) shut its
+  emulator down at 18:31:12.39, and this suite's emulator started at 18:31:13.40. Nothing was still running
+  or draining on the emulator, and the stream died 2.5 s into the first test on fresh data. The same order
+  holds on #867 (its emulator stopped at 16:07:58.54; this one started at 16:07:59.53).
+
+## What was ruled out for the finish wait, and how
+
+- **(a) Too little time.** `finishLiveChallenge` commits the room's `status: 'finished'` and the `final`
+  standings snapshot in one transaction, and returns only after that commit and its effects. Measured here
+  after the call returned: every one of 35 screens showed both within **1 to 16 ms**, on all 78 runs. That is
+  about 0.02 s of the 25 s. Raising the number would only wait longer for a delivery that is not coming.
+- **(b) A race in the test.** The predicate reads each screen's current state on every poll. The state it
+  waits for cannot be legitimately replaced:
+  - `projectionMayReplace` refuses anything over `final`, and the publish checks that again in its write
+    transaction;
+  - on the device, `acceptChallengeSnapshot` never lets an older or jittered room win over `finished`.
+
+  A provoked race also found nothing: 24 runs fired the finish 0 to 400 ms after round 3 closed, while all 35
+  screens were re-attaching their standings listeners, and all were final within 10 ms.
+- **(c) A product fault.** No evidence. The finish is atomic. Its failure paths log errors that would reach
+  this log, and there are none. Mutation M1 below shows what a product fault looks like in the new message.
+
+## Run counts (this container, 4 cores)
 
 | Setting | Classic runs | Classic failures | Finish timeouts |
 | --- | --- | --- | --- |
 | Whole suite, alone (baseline and diagnostic copy) | 2 | 0 | 0 |
-| Whole suite, 3 at once on 4 cores | 9 | 0 | 0 (one Sprint hung on the `ca9` assertion) |
+| Whole suite, 3 at once | 9 | 0 | 0 (one Sprint hung on the `ca9` assertion) |
 | Classic only, 3 at once | 24 | 1 (quiet-round check, after `RESOURCE_EXHAUSTED`) | 0 |
 | Whole suite beside 3 busy-loop CPU hogs | 3 | 0 | 0 |
 | Finish fired 0 to 400 ms after round 3 closed, 2 at once | 24 | 0 | 0 |
-| Whole suite pinned to 2 cores (`taskset`, so 2 farm workers), 2 at once | 16 | 0 | 0 |
+| Whole suite pinned to 2 cores (`taskset`, 2 farm workers), 2 at once | 16 | 0 | 0 |
 | **Total** | **78** | **1** | **0** |
 
-Another lane's three local runs were green too. The 21 Dec failure did not reproduce.
+I also instrumented the SDK in a scratch run (restored; nothing of it is committed) to catch the silent
+variant: a watch target whose add or remove is never answered stays "pending" and delivers nothing
+(`targetDataForActiveTarget` returns null while `isPending`). In 16 runs no target was left pending during
+play. The only hits were clients being shut down at the end of a test.
 
-## The patch
+## The patch: diagnostics only
 
-`slice-patches/LINE-GRAPH-LAUNCH-TIMEOUT.patch` changes one file,
-`tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs`:
+`slice-patches/LINE-GRAPH-LAUNCH-TIMEOUT.patch`:
 
 - **Base:** main `f95d1ea51fb5c71b5d823672e8fb8317284ff867` (base tree
-  `2a3987a9273ef912032446c9726c34f8ea34f098`). It also applies unchanged on `ac74496`: the file and
-  `tests/integration/support/` are the same in both.
-- **Tree after applying it on f95d1ea:** `3d1713b1f3ea26bdffe0be4d7835433d6e79293a`.
-- **sha256 of the patch file:** `15c63fe0e2ad210c0d030e41d23a611aeaf6a5c017dbb91cba7a503481f5a733`.
+  `2a3987a9273ef912032446c9726c34f8ea34f098`). It also applies unchanged on `ac74496`: the four files are the
+  same in both.
+- **Tree after applying it on f95d1ea:** `37b4e98288aacfef614627d1ff34db5022007327`.
+- **sha256 of the patch file:** `06fd168b557229eaf360cf961be065ec691e0dd35af705f7b46920b68a30435e`.
 
-What it does: the predicate is now the named `finishedOnScreen(view)`. It is the same condition as before:
-room `finished` and standings `final` on every screen, with the same 25 s and the same 200 ms poll. The
-label is now `unfinishedScreens(…)`, which `waitUntil` evaluates only when the wait expires. It gives:
+It changes four files, all under `tests/`:
 
-- how many screens had not finished, and up to ten of them, each with: its room (status, round, state,
-  version, phase), its standings (kind, phase, version), its standings deliveries by kind, its room snapshot
-  count, whether it is online, and its last errors;
-- what the server holds: the room's status, state, round and version, and the standings snapshot's kind,
-  phase and version;
-- the farm's open listeners by kind, and each worker's event-loop load.
+- `tests/integration/support/liveChallengeSimStudent.mjs`: each device keeps `heardAt`, the time each of its
+  listeners (room, standings, self, summary) last delivered, taken on arrival and before any simulated delay.
+  `view()` reports it.
+- `tests/integration/support/deviceFarmWorker.mjs`: each worker keeps the last 20 warnings and errors the
+  client SDK reported (`onLog` from `firebase/app`, level `warn`), with the time of each, behind a new
+  `sdkLog` operation. It loads `firebase/firestore` first, because `onLog` attaches only to loggers that
+  already exist. The SDK still prints everything as before. One handler sees every device in a worker, since
+  they share one copy of the SDK. An entry names its worker and its stream id, not its device; read it
+  against the screens' `heardAt`.
+- `tests/integration/support/deviceFarm.mjs`: `farm.sdkLog()` gathers those entries from every worker.
+- `tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs`:
+  - The finish wait's condition becomes the named `finishedOnScreen(view)`. It is the same condition, with
+    the same 25 s and the same poll. Its message, built only when the wait expires, lists the screens not
+    finished, each with:
+    - its room (status, round, state, version, phase) and its standings (kind, phase, version);
+    - its standings deliveries by kind and its room snapshot count;
+    - `msSinceHeard` per listener, whether it is online, and its errors.
+
+    Then: what the server holds (the room, and the standings kind, phase and version), the farm's listener
+    counts, each worker's event-loop load, and what the SDK reported, with how long ago.
+  - The quiet-round check is the same assertion. When it fails, its message adds the screens that are not in
+    the open round, in the same per-screen form, and the SDK's report.
 
 How to read the next sighting:
 
 - **The server's standings are not final, or its room is not finished:** the product's finish. Stop and
   report it.
-- **The server is final and some screens are not:** those screens' delivery. Look for `@firebase/firestore`
-  lines just before the failure.
+- **The server is final and some screens are not, their `msSinceHeard` is large, and the SDK reports a
+  stream error at about that time:** that device's connection died.
+- **The server is final and some screens are not, with no SDK line:** a silent lost delivery. This is the
+  open case from #867.
 - **Worker load near 1.0, or delays in seconds:** the harness was starved.
 
-Nothing is skipped, loosened, retried or lengthened. The ledger gains no row: `npm run -s ledger:switches`
-says nothing under `functions/` or `src/` is beyond main, and exits 0.
-
-## The mutations that prove the test still bites (both restored; `git status` clean afterwards)
+## The mutations that prove the checks still bite (all restored; product code untouched in the patch)
 
 - **M1, the product's finish broken:** `finalizeLiveChallengeMatch` made to skip writing the final snapshot.
   Classic goes red at the same wait: `35 of 35 screens not: … "standings":{"kind":"roundClosed",…}; the
-  server holds room finished/closed round 2 v3, standings roundClosed/closed v3; … worker load
-  [{"utilization":0.072,…}]`. Product fault, named as one.
-- **M2, one screen's delivery lost:** the simulated screen `ll-classic-s07` made to ignore the `final`
-  standings delivery. Red: `1 of 35 screens not: ll-classic-s07 {… "standings":{"kind":"roundClosed",…}};
-  the server holds room finished/closed round 2 v3, standings final/final v3; …`. A delivery loss, named as
-  one, with the server's state showing that the product did its part.
+  server holds room finished/closed round 2 v3, standings roundClosed/closed v3; … client SDK said: none`.
+  A product fault, named as one.
+- **M2, one screen's delivery lost:** `ll-classic-s07` made to ignore its `final` standings delivery. Red:
+  `1 of 35 screens not: ll-classic-s07 {… "standings":{"kind":"roundClosed",…},
+  "msSinceHeard":{"room":27133,"standings":27668,"self":27667,"summary":27133} …}; the server holds … standings
+  final/final v3`. A lost delivery, named as one.
+- **M3, the #866 Sprint shape:** one device taken offline in the lobby, before the start. Red with CI's exact
+  counts: `sprint: a standings listener is open during the round: {…"standings":1,"self":1,…}; screens not in
+  the open round: ll-sprint-s02 {"room":{…"status":"lobby",…},"msSinceHeard":{"room":10767,"standings":10782,
+  …},"online":false,…}`.
+- **The SDK capture, end to end:** a farm device pointed at a closed port. `farm.sdkLog()` returned the SDK's
+  `GrpcConnection RPC 'Listen' stream … error. Code: 14 … UNAVAILABLE` and `Could not reach Cloud Firestore
+  backend` with their times. (A real `RESOURCE_EXHAUSTED` cannot be produced on demand.)
 
 ## Checks run before pushing
 
-- `npm run lint`: exit 0. No finding in the changed file; the warnings are elsewhere and were there before.
-- `npm run test:line-graph-launch:emulator` ten times in a row with the patch applied: **10 of 10 green**,
-  4 of 4 tests each time. Classic took 28.9 to 29.6 s, and no `@firebase/firestore` line was logged.
-- `npm run -s ledger:switches`: exit 0, no rows added.
+- `npm run lint`: exit 0, with no finding in the changed files.
+- `tests/platform/liveChallengeLaunchCertificationMirror.test.mjs` and `liveChallengeLaunchTeardown.test.mjs`
+  (they read the support files): 17 of 17 pass.
+- `npm run test:line-graph-launch:emulator` ten times in a row with the patch applied: **10 of 10 green**, 4 of 4 tests each time; Classic 28.8 to 30.0 s; no `@firebase/firestore` line logged.
+- `npm run test:live-challenge-launch:emulator` (it shares the device farm): 10 of 10 tests pass (4 min 16 s).
+- `npm run -s ledger:switches`: exit 0, no rows added. Nothing under `functions/` or `src/` changes.
+
+## Remedies beyond diagnostics: proposed, NOT applied (awaiting the lead)
+
+1. **Fail at once on a dead stream.** When a worker's SDK log records a Listen stream error
+   (`RESOURCE_EXHAUSTED`, or the `ca9` assertion), fail the scenario immediately and quote it, instead of
+   waiting out a 25 or 90 s wait or the 240 s test timeout. This loosens nothing (still red), saves minutes,
+   and names the cause. Recommended.
+2. **One connection per simulated device,** as real Chromebooks have. Set `grpc.use_local_subchannel_pool`
+   for the device clients, so a worker's devices stop sharing one HTTP/2 session. The SDK does not expose its
+   gRPC options, so the harness would have to wrap grpc-js's client constructor in the worker. That is honest:
+   it removes a topology no classroom has. It changes the harness's shape, though, so first measure whether
+   the `RESOURCE_EXHAUSTED` rate falls, under the 3-at-once load where it shows. Not proven.
+3. **Re-attach a device's listeners at once on a stream error: not recommended.** It is not what a real tab
+   does. The browser SDK runs the same persistent-stream logic over WebChannel, and on `RESOURCE_EXHAUSTED` it
+   also jumps to its maximum backoff; only a page reload starts it fresh. A harness that reconnects at once
+   would be more forgiving than a real device. That is a retry around the check, and it would also hide a real
+   delivery loss. The honest answer to an artifact a browser never sees (a mis-framed gRPC message) is to remove
+   its cause (2) or to flag it at once (1), not to absorb it.
 
 ## What I did not establish
 
-- **What happened on 21 Dec.** Which screens were stuck, and whether it was the room delivery, the
-  standings delivery, or both. The log cannot say, and 78 runs did not reproduce it.
-- **Whether a silent Listen stall** (no SDK log line) exists in the emulator and client pair. It is
-  plausible from the `ca9` assertion, which is the loud mirror of the same bookkeeping, but it was not seen.
-- **Why the emulator's Listen stream carries a garbage frame length.** It is seen in CI and here. It is
-  outside this repository: it is either the Firestore emulator or @grpc/grpc-js under the client SDK
-  12.17.0. Nothing in the product's browser path uses gRPC; browsers use WebChannel.
-- **Whether a test-side remedy is wanted** for a dead device connection: for example, failing at once, with
-  the SDK's error, when a device's Listen stream errors, instead of waiting 25 s. That would be a change to
-  the device harness (`tests/integration/support/`) shared with the launch certification. I did not make it:
-  the job was the test, and the sibling suite should get the same treatment in one place.
+- **What happened on 21 Dec at 16:09 (#867).** Which screens were stuck, and whether the room delivery, the
+  standings delivery or both were lost. Its log has no SDK line, and 78 runs did not reproduce it.
+- **Where the gRPC framing desync happens:** grpc-js 1.9.16, Node's HTTP/2, or the emulator. And whether the
+  shared HTTP/2 connection makes it more likely.
+- **Whether a silent stall** (no SDK line) exists. It is plausible, given the `ca9` assertion is the loud
+  mirror of the same bookkeeping, but it was not seen.
+- **Which device an SDK log entry belongs to.** Entries carry the worker and the stream id, not the device;
+  the screens' `heardAt` makes the match.

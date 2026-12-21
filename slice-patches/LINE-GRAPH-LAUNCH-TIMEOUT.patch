@@ -1,38 +1,50 @@
 diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
-index e3043de..bed70e1 100644
+index e3043de..bf69ef5 100644
 --- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 +++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
-@@ -243,10 +243,38 @@ const assertRoundRecorded = async ({ label, entry, roomId, roundIndex, poolSize,
+@@ -243,10 +243,50 @@ const assertRoundRecorded = async ({ label, entry, roomId, roundIndex, poolSize,
  
  // The final standings on every screen are the match result's, and the report
  // counts what the receipts hold.
 +const finishedOnScreen = (view) => view.room?.status === 'finished' && view.standings?.kind === 'final';
++// What a screen shows, for a failure message: its room, its standings, what
++// it has heard and how long ago each listener last delivered, and its errors.
++const screenReport = (view, nowMs = Date.now()) => `${view.studentId} ${JSON.stringify({
++  room: view.room,
++  standings: view.standings ? { kind: view.standings.kind, phase: view.standings.phase, roundVersion: view.standings.roundVersion } : null,
++  standingsDeliveries: view.stats?.standings?.byKind || null,
++  roomSnapshots: view.stats?.snapshots ?? null,
++  msSinceHeard: Object.fromEntries(Object.entries(view.heardAt || {}).map(([kind, at]) => [kind, nowMs - at])),
++  online: view.online,
++  errors: view.errors,
++})}`;
++// What the client SDK itself reported (a Listen stream's error, its backoff,
++// an internal assertion), by worker, and how long ago.
++const sdkReport = async (farm, nowMs = Date.now()) => {
++  const entries = await farm.sdkLog();
++  return entries.length
++    ? entries.map((entry) => `[worker ${entry.worker}, ${nowMs - entry.at} ms ago, ${entry.level}] ${entry.message}`).join(' / ')
++    : 'none';
++};
 +// When a screen has not finished, the message says which screens, what each
 +// shows, and what the server holds. The finish commits the room's status and
 +// its final standings together, and `finishLiveChallenge` returns only after
 +// that commit, so on a sound run every screen has both within milliseconds.
 +// One failure (CI, 21 Dec 2026) said only "timed out", which left three
 +// causes open: the server never held the finish (the product), the server
-+// held it and a screen never heard it (that screen's delivery: on 20 Dec a
-+// device in the launch certification lost its Listen stream and the client
-+// waited out its backoff), or the harness was starved (worker load). This
-+// message tells them apart. It changes no wait and no condition.
++// held it and a screen never heard it (that screen's delivery: in CI a
++// device's Listen stream has died with RESOURCE_EXHAUSTED and the client
++// waited out its maximum backoff), or the harness was starved (worker load).
++// This message tells them apart. It changes no wait and no condition.
 +const unfinishedScreens = async (label, roomId, farm) => {
 +  const views = [...(await farm.views()).values()];
++  const nowMs = Date.now();
 +  const waiting = views.filter((view) => !finishedOnScreen(view));
 +  const room = await roomOf(roomId);
 +  const projection = (await roomRef(roomId).collection('standings').doc('current').get()).data() || null;
-+  const screens = waiting.slice(0, 10).map((view) => `${view.studentId} ${JSON.stringify({
-+    room: view.room,
-+    standings: view.standings ? { kind: view.standings.kind, phase: view.standings.phase, roundVersion: view.standings.roundVersion } : null,
-+    standingsDeliveries: view.stats?.standings?.byKind || null,
-+    roomSnapshots: view.stats?.snapshots ?? null,
-+    online: view.online,
-+    errors: view.errors,
-+  })}`);
-+  return `${label}: finished on every screen, with its final standings — ${waiting.length} of ${views.length} screens not: ${screens.join('; ')}`
++  return `${label}: finished on every screen, with its final standings — ${waiting.length} of ${views.length} screens not: ${waiting.slice(0, 10).map((view) => screenReport(view, nowMs)).join('; ')}`
 +    + `; the server holds room ${room.status}/${room.roundState} round ${room.currentRound} v${room.roundVersion}, standings ${projection ? `${projection.kind}/${projection.phase} v${projection.roundVersion}` : 'none'}`
-+    + `; listeners ${JSON.stringify(await farm.listeners())}; worker load ${JSON.stringify(await farm.load())}`;
++    + `; listeners ${JSON.stringify(await farm.listeners())}; worker load ${JSON.stringify(await farm.load())}; client SDK said: ${await sdkReport(farm, nowMs)}`;
 +};
  const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
 -  const finished = await waitUntil(`${label}: finished on every screen, with its final standings`, async () => {
@@ -43,3 +55,108 @@ index e3043de..bed70e1 100644
    }, 25_000);
    assert.equal((await publicPlayers(roomId)).length, entry.students.length, `${label}: one player per student`);
    const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
+@@ -287,7 +327,15 @@ const assertQuietDuringRound = async ({ label, farm, host, startsAtMs, settleMs
+     // eslint-disable-next-line no-await-in-loop
+     during = await farm.listeners();
+   }
+-  assert.deepEqual({ standings: during.standings, self: during.self, players: during.players }, { standings: 0, self: 0, players: 0 }, `${label}: a standings listener is open during the round: ${JSON.stringify(during)}`);
++  // Which screens still hold them, and why: a screen that never heard the
++  // round open keeps its lobby listeners (the message only; the check is the same).
++  let why = '';
++  if (!isQuiet(during)) {
++    const nowMs = Date.now();
++    const notInRound = [...(await farm.views()).values()].filter((view) => !(view.room?.status === 'running' && view.room?.roundState !== 'closed'));
++    why = `; screens not in the open round: ${notInRound.slice(0, 10).map((view) => screenReport(view, nowMs)).join('; ') || 'none'}; client SDK said: ${await sdkReport(farm, nowMs)}`;
++  }
++  assert.deepEqual({ standings: during.standings, self: during.self, players: during.players }, { standings: 0, self: 0, players: 0 }, `${label}: a standings listener is open during the round: ${JSON.stringify(during)}${why}`);
+   const published = host.replies.filter((reply) => reply.published === true && reply.at >= startsAtMs).length;
+   assert.equal(published, 0, `${label}: a live snapshot was written while the round was open`);
+ };
+diff --git a/tests/integration/support/deviceFarm.mjs b/tests/integration/support/deviceFarm.mjs
+index 5bd66e5..d8aaa4b 100644
+--- a/tests/integration/support/deviceFarm.mjs
++++ b/tests/integration/support/deviceFarm.mjs
+@@ -96,6 +96,10 @@ export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.av
+     async load() {
+       return everyWorker('load', {});
+     },
++    /** The client SDK's own warnings and errors in each worker, with when (the last few per worker). */
++    async sdkLog() {
++      return (await everyWorker('sdkLog', {})).flatMap((entries, worker) => entries.map((entry) => ({ worker, ...entry })));
++    },
+     /** Every device's standings/answer trace (devices with `trace` in their profile). */
+     async traces(studentIds = null) {
+       return (await everyWorker('traces', { studentIds })).flat();
+diff --git a/tests/integration/support/deviceFarmWorker.mjs b/tests/integration/support/deviceFarmWorker.mjs
+index 73060d6..6b7d6d3 100644
+--- a/tests/integration/support/deviceFarmWorker.mjs
++++ b/tests/integration/support/deviceFarmWorker.mjs
+@@ -31,6 +31,22 @@ const functionsIndex = require(path.join(repo, 'functions/index.js'));
+ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+ const { createSimStudent, listenerTotal, openListeners } = await import('./liveChallengeSimStudent.mjs');
++// What the client SDK itself reported in this worker (its warnings and errors:
++// a Listen stream's error, its backoff, an internal assertion), with when. One
++// handler sees every device of this worker: they share one copy of the SDK.
++// The SDK still prints them as before; this only keeps them for a failure
++// message (the farm's sdkLog), so a screen that went quiet can be read
++// against the moment its connection failed.
++const sdkLog = [];
++const SDK_LOG_KEEP = 20;
++// The handler attaches to the SDK's loggers that exist when it is set, so the
++// SDK (the copy every device here imports) is loaded first.
++await import('firebase/firestore');
++const { onLog } = await import('firebase/app');
++onLog((entry) => {
++  sdkLog.push({ at: Date.now(), level: entry.level, message: String(entry.message ?? entry.args?.[0] ?? '').slice(0, 300) });
++  if (sdkLog.length > SDK_LOG_KEEP) sdkLog.shift();
++}, { level: 'warn' });
+ const db = admin.firestore();
+ 
+ // HOW BUSY THIS WORKER IS. Its devices and its copy of the server share one
+@@ -97,6 +113,7 @@ const operations = {
+   heap: () => heapAfterGc(),
+   invocations: () => submitInvocations,
+   load: () => loadSample(),
++  sdkLog: () => sdkLog.slice(),
+   traces: ({ studentIds = null }) => (studentIds || [...devices.keys()]).filter((id) => devices.has(id)).map((id) => devices.get(id).traceData()),
+   accounting: ({ sinceMs = 0 }) => accountingSince(sinceMs),
+   resetAccounting: () => { resetAccounting(); },
+diff --git a/tests/integration/support/liveChallengeSimStudent.mjs b/tests/integration/support/liveChallengeSimStudent.mjs
+index c9452b6..7cea702 100644
+--- a/tests/integration/support/liveChallengeSimStudent.mjs
++++ b/tests/integration/support/liveChallengeSimStudent.mjs
+@@ -173,6 +173,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     joinRefusedFor: null,
+     clock: { offsetMs: 0, rttMs: 0, jitterMs: 0, quality: 'reconnecting', sampleCount: 0 },
+     errors: [],
++    // When each listener last delivered here (epoch ms, on arrival, before any
++    // simulated delay), for a failure message: a listener that went quiet.
++    heardAt: {},
+     // Per room: rounds this device had on screen as roundActive, with when.
+     seen: {},
+     stops: { room: null, standings: null, self: null, summary: null, players: null, invite: null },
+@@ -333,6 +336,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+   const clockReady = () => device.clock.sampleCount > 0 || device.clock.quality === 'degraded';
+ 
+   const onRoom = (next, { fromCache = false } = {}) => {
++    device.heardAt.room = Date.now();
+     tally.snapshots += 1;
+     if (profile.trace) tally.trace.roomSnapshots.push(Date.now());
+     // How long after the server wrote the room this device heard it.
+@@ -437,6 +441,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+   };
+   const delivered = (kind, documentPath, data, extra = null) => {
+     const receivedAt = Date.now();
++    device.heardAt[kind] = receivedAt;
+     const bytes = SNAPSHOT_OVERHEAD_BYTES + (data ? documentWireBytes(documentPath, data) : 0);
+     const ranking = performance.now();
+     deriveStandings();
+@@ -846,6 +851,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+         seenBeforeRefresh: plainSeen(device.seenBeforeRefresh),
+         // The trace is fetched once, at the end (traceData): a view is polled.
+         stats: { ...tally, trace: undefined },
++        heardAt: { ...device.heardAt },
+         errors: device.errors.slice(-5),
+       };
+     },
