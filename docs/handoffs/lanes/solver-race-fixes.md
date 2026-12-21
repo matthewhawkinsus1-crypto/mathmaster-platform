@@ -43,6 +43,16 @@
   - **DEPTH after-filing:** `slice-patches/SOLVER-RACE-DEPTH.after-filing.patch`, 7 commits. Head `05291301020adad12a88822528d34c0f6fe41827`, tree `cd03dd4a99d5a8eb3bd6eb4e52f5c2889587d5bd`, sha256 `c97e50eeea5766e6a7fba4d30ad4cd169cc29d2e2540a1c32b3902dd7349017a`. The two record files are added with only DEPTH's rows (7 + 10); everything outside them is byte-identical to the current DEPTH patch. Ledger 0, with 0 "ON THE BASE".
   - **AV-LABEL after-filing:** `slice-patches/SOLVER-RACE-AV-LABEL.after-filing.patch`. Head `a3a030a983b1d9834298ea48363afdfef6130b7f`, tree `3e669c1785f431f79f7eef389aa48440177903cd`, sha256 `c5621f14a7c47097752ef3bb8469236bfbe08fb259902312be7d881b57d59670`. It is the current patch byte for byte apart from the `From <id>` lines. Ledger 0; its only "ON THE BASE" notes are DEPTH's 17 rows.
   - Both: switchLedger tests 14/14 and lint 0. Detail is in `slice-patches/README.md`, "After-filing variants".
+- **Audit (the lanes lead, 16:45 UTC):** TAKE on SOLVER-RACE-DEPTH and SOLVER-RACE-AV-LABEL on `32db7857`, and TAKE on both after-filing variants. The lead's own run on DEPTH's tree `502a933d` passed, so DEPTH is ready; AV-LABEL's platform suite was still running in the lead's run.
+- **Main moved to `c451f27ec1bf1a0a81fcde3cc6d143cdc4362b54`** (#865 and #864, R5-PRE). Next to land is #868, the ledger filing: head `9899965b3f63e39105e57310b94f172ce4555433`, tree `616132513d75`, which contains that main.
+  - **Trees on #868 (plain `git am` of the after-filing patches): confirmed.** DEPTH gives `0e3e4ffcc366ff05e8b2738e43cb7c88d39ceb30` (head `5c3fd364` here); AV-LABEL gives `f5634e60aa588aa82eeeff62b8a149c0f98bde13` (head `a074e5bb`). No recut is needed.
+  - **What #864 and #865 change that Solver Race reaches.** `functions/lib/districtStamp.js`: `districtStampFor`'s default path now rethrows any error that is not a `DistrictTenancyError`. `liveChallengeFunctions.js` calls `districtStampFor` when it stamps rooms, rounds and answers, so the launch path reaches it. The other changes do not touch Live Challenge: `beforeSignIn` for `studentSignIn`, the guess counter, and `refuseUnissuedDistrict(onlyWhenClaimRequired)` in account, grading and test-cycle callables. The package locks are unchanged.
+  - **Run on the #868 stack, all exit 0, on both heads (DEPTH / AV-LABEL):**
+    - Solver Race files (`solverRace*.test.mjs`): 97/97 and 102/102;
+    - 100-seed verify: 6/6 each;
+    - launch emulator: 10/10 each;
+    - lint: 0.
+  - **Ledger `--base` parent on #868.** DEPTH against `9899965b` and AV-LABEL against `5c3fd364`: exit 0, all hunks box d (17 and 10), none gone, none unboxed. Each prints 20 "ON THE BASE" notes for #864's and #865's rows: accountsFunctions 7, districtStamp 8, gradingFunctions 2, testCycleFunctions 2, districtTenancy 1. All 20 are keys added between `32db7857` and `c451f27e`, with 0 from any other pull request. AV-LABEL also prints DEPTH's own 17 rows (solverRace 7, solverRaceSolutions 10).
 - **Next.** The lead's audit and rebuild of each cut. The worktrees `wtd` and `wtr` stay in the scratchpad until then.
 
 ## 21 Dec: after the second release (main `f3156b0b3927`), #857 in conflict; this lane's read-only answer
