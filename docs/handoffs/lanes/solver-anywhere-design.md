@@ -11,6 +11,25 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## THE OWNER ANSWERED Q91 AND Q92 (recorded by the integrator on the decisions page at about 10:10 UTC; relayed by the lanes lead at 11:07 UTC)
+
+- **The owner's words, as recorded:** "I accept your recommendations to open questions". The lead read the record and did not see him type it.
+- **Q91:** story questions ARE admitted to the solver support, with the warning as written. That is 8 more questions; pr-9 and pr-10 stay refused by name. On the byte cost NEITHER way is chosen: the estimate for the smaller always-loaded part comes first.
+- **Q92:** yes to the marker design for error-analysis questions. The district switch stays off until the marker exists.
+- **Next:** the design-only plan is at `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/after-q91-q92-design-plan.md`. The lead reads it and rules before any build. Slice 5 stays parked.
+
+## SLICE 1b DELTA-3: AUDIT TAKE, NOTHING OWED (lanes lead, 10:45 UTC)
+
+- Tree `caac375e` both ways; the same 11; 16 audit mutations red; first load +0.
+- The heading, placeholder, caption, candidate-label, stimulus and label items are all refused. The two wording-only items are still offered (the marker's job, Q92).
+- QuestionEngine's own texts (hints, scaffold, attemptFeedback, solutionReview, supportHints) need no rule: they are supports, already recorded as support.
+- `sectionTitle` belongs with the marker; that sentence is now in the Q92 note.
+
+## MAIN MOVED AGAIN (lanes lead, 12:33 UTC)
+
+- #857 (Solver Race fixes) merged at 12:30:44 UTC: main `32db78572d2947bcaffb4c42465f97160b7b6a2f`. Since then, main is at `c451f27e` (seen at 16:17 UTC).
+- The recut stays on `f3156b0b`. Each cut is checked to apply on `32db7857`.
+
 ## THE AUDITED STACK RECUT ON MAIN `f3156b0b` (2026-12-21 16:13 UTC). Rows true against main; NOT a step towards opening
 
 **Main moved** (lanes lead, 10:16 and 10:30 UTC):

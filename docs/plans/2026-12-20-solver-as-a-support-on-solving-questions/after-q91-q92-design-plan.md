@@ -1,0 +1,93 @@
+# After Q91 and Q92: the plan before any build
+
+*Design only: nothing here is built. Lane `claude/lane-solver-anywhere-design`, 2026-12-21. The lanes lead's request of 11:07 UTC. The owner's answers, as recorded by the integrator (about 10:10 UTC):*
+- *Q91: story questions are admitted, with the warning as written. On the byte cost, neither way is chosen yet; the smaller way's estimate comes first.*
+- *Q92: yes to the marker. The district switch stays off until the marker exists.*
+
+## 1. Story questions: the rule change
+
+**The gate that changes is slice 5's item gate**, `solverSupportOfferFor` in `src/platform/algebra/solverSupport/solverSupportEntry.js`. Today, after the resolver says yes, it also requires the question's own prompt to hold an equation that the set-up check marks `ready` or `choose` (`solverSupportItemSetsUp`, reason `itemDoesNotSetUp`).
+
+- **Proposed:** remove that requirement. The resolver's answer alone decides. Nothing replaces it in the gate: a story question has no equation of its own to check, and the student writes one.
+- `solverSupportItem.js` remains only if something still needs it. It may go, along with its test.
+
+**What still stops a label-equation or drawn-text item, without that gate.** Every refusal below lives in the resolver (slice 1b), which runs before the item gate and does not depend on it. Each is already tested by calling `solverSupportOffer` directly, with no item gate in the path:
+
+| The audit's constructed item | Refused by | Reason |
+| --- | --- | --- |
+| "Find the mistake in Maya's work" (`stimulus.steps`) | the stimulus rule | `carriesStimulus` |
+| "Kai's work: 6x − 4 = 4x + 2, so 2x = 6" as the heading | the drawn-text rule | `drawnTextHoldsEquation` |
+| An equation in an answer label ("4(2x − k) = 8x − 12 has … when k =") | the label rule | `labelHoldsEquation` |
+| An equation in a placeholder, a graph caption, a candidate graph's label, a figure label | the field-text and drawn-text rules | `labelHoldsEquation` / `drawnTextHoldsEquation` |
+| A table, matrices, a math display | the carrier rules | `carriesTable` / `carriesMathDisplay` |
+| DOL5 Review q21 (both copies), m3l1h-pr-9, m3l1h-pr-10 | the refused list (and q21's table, pr-9's and pr-10's labels) | `excludedItem` |
+| "Which step is wrong?", "Who is correct?", "Lee got x = 5 for 2x + 3 = 13. What should x be?" | **nothing yet: wording only.** These all hold an equation in the prompt, so the item gate never stopped them either. Removing it changes nothing for them. Only the marker (section 3) closes them | — |
+
+So removing the gate admits exactly the questions the resolver admits that have no equation in their prompt.
+
+**The warning, exact words, and where it shows.** No new text. The panel's two sentences come first, before the input, exactly as in the parked slice 5 (`SOLVER_SUPPORT_TEXT`):
+1. "If you make a move here, this question counts as done with help. It still earns its points, but it counts less toward mastering this skill and doesn't count toward unlocking Recovery."
+2. "The solver checks your moves, not your equation. Check your equation against the question."
+
+After solving, the result line: "Your result: u = 12. Does u = 12 make sense in the question?" It is never judged. The answer box grades as today.
+
+**The new count: 19**, all Algebra I (from the recount on the recut head; instanced by the platform's own generator):
+- **The 11 of today:** DOL5 Review q08, q10, q20, q23; the Honors copy's q08, q20, q23; T1 L1 Honors pr-15; T2 L1 Honors pr-16; T2 L2 Honors pr-15, pr-16.
+- **The 8 story questions:** DOL5 Review q07 (triangle perimeter), q09 (T-shirts), q13 (locker plans); the same three in the Honors copy; Honors q33 (machine rental); T1 L3 Honors pr-16 (delivery driver).
+- pr-9 and pr-10 stay refused by name, so 11 + 8 = 19, matching the resolver's 19 admitted today.
+
+## 2. The smaller always-loaded part
+
+**The aim:** the dynamic entry statically reaches only modules nothing else reaches, so no existing module's set of entries changes and the bundler moves nothing. The measurements showed the splits come only from shared modules that the resolver (slice 1) and the set-up check (slice 2) import themselves. Every one of those is already in QuestionEngine's graph.
+
+**The functions that would take their shared modules as arguments:**
+- **Slice 1, `solverSupportPolicy.js`:** its body moves into a core module that exports `createSolverSupportPolicy({ resolveCalculatorPolicy, resolveQuestionRuntimePolicy, QUESTION_RUNTIME_MODES, normalizeActivityRole, COURSES })`. That function returns the same exports as today (`solverSupportOffer`, `v5QuestionRefusal`, `labelHoldsEquation`, the lists and reasons). `solverSupportPolicy.js` keeps its name and exports, imports the four modules, and binds the core.
+- **Slice 2, `setupCheck.js`:** the same shape. The core takes `{ latexToExpression, parse, usesRelationWorkspace, typedSideReadable, unreadableSidesMessage }`, and `setupCheck.js` binds it.
+- **Slice 5:** the entry imports only the two cores, the panel, the item module (if kept) and `assignmentAiService.js`. QuestionEngine hands the dependencies in, as it already hands in the step board (fix 1).
+
+**Behaviour stays byte-identical.** The same code runs; only where its imports come from changes. The audited tests keep importing `solverSupportPolicy.js` and `setupCheck.js` unchanged and run against the bound modules, so every assertion and every mutation carries over. One new test binds each core with the real modules and checks it against the bound module over the 5,834-case corpus and the resolver's own fixtures. A second pins that the cores import nothing.
+
+**Expected deltas:**
+- **First load:** way (D)'s −22 raw, 0 new files.
+- **QuestionEngine chunk:** about +2 KB raw (the measured +1,921 for the candidate, the effect and the slot, plus about 0.2 KB of handed-in bindings).
+- **The entry chunk**, fetched only when the cheap checks pass: about 18 KB raw, unchanged.
+
+**What could still make the bundler move something:**
+- **Export lists, likely:** QuestionEngine would import some bindings it does not import today (for example `resolveQuestionRuntimePolicy`). If a first-load chunk does not export one yet, that chunk grows by its export entry and export letters are renamed, as option (e) showed: `testCyclePreflight` +7 raw.
+- **The chunk optimizer:** a new dynamic entry changes its inputs even when no module's set of entries changes. Unlikely, but not proven.
+- **React and the JSX runtime:** these are whole vendor chunks that every entry reaches, so they gain the entry as a whole and do not split. That is how the measured runs behaved.
+
+**How sure I am of +0:**
+- **Exactly +0 raw on every page: not sure, about even odds.** The export-list growth above is the likely exception.
+- **At most about +30 raw and 0 new first-load files: fairly sure, about 80%.**
+- I would build it in a scratch tree and measure before cutting anything. If the export growth shows, handing in the very bindings QuestionEngine's chunks already export removes it.
+- **The cost of the plan:** slices 1 and 2 (both TAKE) are reopened for a refactor with no change in behaviour, and both go back to the audit.
+
+## 3. The marker (Q92): slices, in order
+
+The marker is `studentTask: "errorAnalysis"` on a V5 question. The owner's answer took the recommendations, so it is **option B**: unmarked means "not known", and the teacher confirms each question in Pre-Flight.
+
+| # | Slice | What it touches | Integrator territory or a server callable? | Can it be built switched off now? |
+| --- | --- | --- | --- | --- |
+| M1 | The field in the authoring contract | The V5 question schema and authoring contract; kept through import (`assignmentBlueprint.js`), Pre-Flight review (`preflightV5Review.js`) and canonical storage (`storedAssignmentV5.js`) | **Not traced yet:** whether a server-side schema or callable strips unknown question keys. If one does, it is a server change | Yes: an inert field that nothing reads |
+| M2 | The resolver reads it | Slice 1b's resolver: `errorAnalysis` refuses first; under option B, a question also needs the teacher's confirmation (from the assignment's `toolPolicy`) | No: the resolver is loaded by nothing | Yes |
+| M3 | The built-in lessons | Mark DOL5 Review q21 (both copies) and every item the tripwire's wording flags. A lesson check requires the marker where the wording matches | No (content and tests) | Yes: data nothing reads |
+| M4 | Pre-Flight confirmation list (option B) | Slice 4's setting: when the teacher turns the solver on, list every question where the button would appear, to confirm or untick. Show a warning, never a block, for unmarked questions whose wording looks like error analysis. Store the confirmed ids in `toolPolicy` | Rules if they validate `toolPolicy`'s keys (**to check**). No grading code | Yes: behind slice 4's setting, itself behind the district switch |
+| M5 | The lesson builder | `AssignmentQuestionEditor`: one plain question, "Does the student judge or correct work that is shown to them?" | A new screen id in `districtLaterScreens.js` would be integrator territory. Gating it behind slice 4's existing gate avoids that | Yes, if gated |
+| M6 | The AI's instructions | `functions/lib/assignmentAi.js`: ask for the field | **Yes: a server callable changes (a deploy)** | The field is inert until M2 reads it. The instruction itself cannot be switched per district without reading district settings in the callable |
+
+**No slice touches grading code or `.github`.** The district switch stays off until M1–M4 are on main; M5 and M6 make marking easier but are not needed for safety under option B.
+
+`sectionTitle` (for example a teacher's section titled "Find the error") is read by nothing today. It belongs with the marker: M4's wording warning should read it too.
+
+## 4. The 100 ms budget
+
+**Measured** on a production build of the harness, 390 px, 4× CPU slowdown, median of 9, before fix 1:
+- Start → board: **218 ms**.
+- A move on the panel's board: **146 ms**, against **161 ms** for the native step solver. So moves are no slower than the native solver, but both are over 100 ms.
+
+**What it would take:**
+1. **Start → board, likely reachable:** mount the board hidden as soon as the check says `ready` (while the student is still looking at the Start button). Throw it away if the equation changes, and make Start only reveal it. Most of the 218 ms (React mount of the step board, the mathfield's first upgrade, the first parse and layout) then happens before the press. **Estimate: under 100 ms from Start; not measured.** The cost is that work runs while typing, and any typed change needs a remount.
+2. **Seed the board with the set-up check's parse:** this saves the repeat parse of the starting equation. Small: a few milliseconds at most.
+3. **Moves, not this lane's to fix:** the panel's 146 ms is the step engine's own per-move cost, already under the native 161 ms. Getting it under 100 ms is engine work shared with the native solver (#854's notes put a played example at about 200 parses). **I'd suggest the budget for moves be "no slower than the native solver"**, and 100 ms kept for Start → board.
+4. **Before any of it:** a performance trace of Start → board on the production harness to confirm where the 218 ms goes. The split above is an estimate, not a measurement.

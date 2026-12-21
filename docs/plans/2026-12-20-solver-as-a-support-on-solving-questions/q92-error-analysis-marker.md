@@ -23,6 +23,7 @@ Some questions ask a student to **find, judge or correct someone else's work**: 
   - **A. Unmarked means "not error analysis".** Today's behaviour. The gap stays for teacher-written items until they are marked.
   - **B. Recommended: unmarked means "not known".** When a teacher turns the solver on in Pre-Flight, the review lists every question where the button would appear, and the teacher confirms or unticks each one. The solver appears only on confirmed or explicitly unmarked-and-confirmed questions. Fail closed, and it costs the teacher one look per assignment.
 - **The resolver** refuses `studentTask: "errorAnalysis"` first, before every other gate. The name list and the structural rules stay as a second net.
+- **A section's title is read by nothing today.** A teacher can title a section "Find the error" (`sectionTitle`), and no rule reads it. It belongs with the marker: Pre-Flight's wording warning should read the section title as well as the question's own words. (The audit, 2026-12-21: QuestionEngine's own support texts, such as hints, scaffold, attemptFeedback, solutionReview and supportHints, need no rule; they are supports, and are already recorded as support.)
 
 ## Verified, and not
 
