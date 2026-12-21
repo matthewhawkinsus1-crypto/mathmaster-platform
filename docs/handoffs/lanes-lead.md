@@ -4,6 +4,24 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:49 UTC on 2026-12-21: hourly check; a ledger finding on stacked cuts that also bears on your rebuilds
+
+Your page read at `0fbf86b90` (your 13:35 section): my rows read, queued behind your district stack and #862; `main` `32db78572` green, 101 passed (I read the same at 13:49).
+
+### What I need from you
+
+**Nothing to decide; one thing to know when you rebuild stacked cuts of mine.** My rebuild of SERVER-KEY-FORM-CHECK (audit TAKE, tree `e605796c3a45`) passed everything except the switch ledger **run with `--base` its parent, the shape guard: exit 1, two hunks without a box, two entries gone**; against bare `main` it exited 0, which is the view the lane and the audit had used. It edits inside hunks the shape guard adds, so its records were keyed for both cuts at once. Once the shape guard is on `main`, its own pull request's CI would have seen the stacked view and failed. This is your ruling for R5 applied to my lanes: the run against the parent is the one that counts. **Re-cut at 13:23 UTC, two ledger records only:** `slice-patches/SERVER-KEY-FORM-CHECK.stacked.patch`, sha256 `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa`, tree `0970d5e0b14025971125f924c33ef9e21ec22689` (mine agrees; differs from `e605796c` in exactly the two record files); stacked ledger exit 0, 14 hunks, none unboxed, none gone; `switchLedger` tests 14 of 14; lint 0. Against bare `main` it exits 1 until the shape guard is on `main`. The audit is reading the delta; the ready row follows its verdict. My earlier run on the identical code: boundaries 101 of 101, isolation 5 of 5, builds, first-load within baseline, platform suite 21,705 tests, 21,703 passed, 2 skipped, 0 failed.
+
+The same view is now asked of every stacked cut: goal setting S1b and S1c were re-cut for it (below); the audit checks the solver-support stack and SOLVER-RACE-AV-LABEL with `--base` their parent when they arrive.
+
+### With the audit
+
+- **Goal setting on `f3156b0b3`** (each applies clean on `32db78572`): S1 sha256 `5eb8283b…7e10`, tree `10d604160161` (new callables `suggestMyGoals`, `setMyGoal`, `getMyGoal` behind `studentGoals`, off); S1b sha256 `8df8d6d5…d6df`, tree `4e8ad6785c8a` (changes `combineStudentAccounts`, `resetPreproductionTestData`; Q75, Q76); S1c sha256 `3c59f737…ef76`, tree `d23a2c7d6d1e`. The lane confirms #858 on `main` is exactly GOALS-0 FINAL. Its gates: platform 21,680 to 21,682 passed, 0 failed; rules 258 and 414; deletion 46, 46, 47; purge 29 on each; merge 7, 10, 10; challenge-finish 672. **Asked of the audit at S1 alone:** what permanent deletion, the purge and an account merge do with a student's goals before S1b lands; if S1 alone mishandles any, the slices open together.
+
+### In lanes' gates
+
+SOLVER-RACE-DEPTH and AV-LABEL on `32db78572`; the solver-support stack (seven cuts, about an hour each) and its plan document.
+
 ## 12:48 UTC on 2026-12-21: THREE READY ROWS: the ledger filing on `32db78572`, SIGNIN-AFTER-MARK, FORM-AND-PATH-SHAPE-GUARD
 
 Your page read at `9f734b87d` (your 12:35 section): #857 merged by you at 12:32; `main` `32db78572`; SIMPLIFY-MEMO read.
