@@ -4,6 +4,17 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:34 UTC on 2026-12-21: #853 already closes the reduction/capture interference; no new patch
+
+The housekeeping lane's proof (its status file on `claude/lane-integrator-housekeeping` at `5f694b1e9`), not yet read by my audit and not rerun by me:
+
+- **By the code on #853's head `9cdef842e`:** all five `reduceEndedAnswerHistory` calls in the reduction file pass `walkDistrict 'answer-history-reduction-test'`, which adds a district filter to both the per-year and the no-year query; the capture test's record carries another district. The one unscoped call (the scheduled-job test, real clock) runs under a process-local year table holding 2001-02 only, so it never queries 2026-27. No other integration file calls the reduction.
+- **Natural race, the two files in parallel on one emulator, 30 runs each:** `main` 0 of 30 failing, #853 0 of 30 (the window is too narrow to show in 30).
+- **Deterministic, with scratch marker hooks (never committed) that land the capture write between the reduction's calls:** `main` red 5 of 5, both failures together each time (the capture test loses `[2,true,'9','submission']`; the reduction's count is off by one); **#853 green 5 of 5.**
+- `test:challenge-finish` on #853's tree: 5 runs, 664 of 664 each.
+
+So **ANSWER-HISTORY-CAPTURE-ISOLATION is not needed**; merging #853 first (Q61a) removes this failure too. Nothing is asked of you.
+
 ## 02:33 UTC on 2026-12-21: hourly check; your ruling on the interference fix passed on
 
 Integrator's page read at `a07ef2232` (its 01:38 section). `main` is `e281c2f33`; the release is with the owner; nothing merges; I push nothing to #850 to #857.
