@@ -96,6 +96,16 @@
  *                                  administrator's sign-in is refused unless that record carries this district
  *                                  (resolveSignedInRole asks the record, not the token; KG13). READY with this
  *                                  district's; otherwise NOT READY once claimRequired will be on, else NOTED.
+ *  24. every staff account's own   every Auth account labelled a teacher (role claim 'teacher'), with its staff
+ *      staff record carries this   record found as the server finds it (teacherDirectory/{verified email}). Not
+ *      district                    this district's to judge: an account whose label, or whose record, names
+ *                                  another district (that district's report). Judged: no verified email, no
+ *                                  record, a record with no district, and a record naming another district on an
+ *                                  account labelled this one. With claimRequired on, each is refused at sign-in
+ *                                  (or, with no verified email, is no teacher). READY at none; otherwise NOT READY
+ *                                  once claimRequired will be on, else NOTED. The tool cannot see an address let in
+ *                                  with no record and no label (INITIAL_TEACHER_EMAILS on the deployed functions,
+ *                                  the root administrator before a first sign-in): the line says so. Counts only.
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -258,6 +268,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   // Line 22's read: each assignment's classes and district only.
   const assignmentShapes = await db.collection('assignments').select('assignedClassIds', DISTRICT_FIELD).get();
   const assignmentsInNoClass = assignmentsInNoClassCount(assignmentShapes.docs.map((doc) => doc.data()));
+  // Line 24's reads: every account labelled a teacher, and its staff record as the server finds it.
+  const staffRecords = await countStaffRecords({ auth: accountsWithRole(auth, 'teacher'), db, district });
   // Line 23's read: the root administrator's own staff record, its district only (the address is never printed).
   const rootAdministratorRecord = rootAdministratorRecordFacts(await db.collection('teacherDirectory').doc(ROOT_ADMIN_EMAIL).get());
   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
@@ -284,7 +296,53 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
     assignmentsInNoClass,
     rootAdministratorRecord,
+    staffRecords,
   };
+};
+
+/** Line 24's counters. */
+export const STAFF_RECORD_STATES = Object.freeze(['thisDistrict', 'anotherDistrict', 'noVerifiedEmail', 'noRecord', 'recordNoDistrict', 'recordDisagrees']);
+
+/**
+ * Line 24: the staff record of one account labelled a teacher, as the server finds it at sign-in
+ * (functions/shared/districtTenancy.mjs accountRecordPathFor: teacherDirectory/{email, trimmed and lower-cased},
+ * and none for an email the sign-in has not verified). `record` is the record's data, or null when there is none.
+ * Pure.
+ */
+export const staffRecordState = (user, record, district) => {
+  const claims = user?.customClaims && typeof user.customClaims === 'object' ? user.customClaims : {};
+  const label = typeof claims[DISTRICT_FIELD] === 'string' && claims[DISTRICT_FIELD] !== '' ? claims[DISTRICT_FIELD] : null;
+  const named = typeof record?.[DISTRICT_FIELD] === 'string' && record[DISTRICT_FIELD] !== '' ? record[DISTRICT_FIELD] : null;
+  if (named === district) return 'thisDistrict';
+  if (named !== null) return label === district ? 'recordDisagrees' : 'anotherDistrict';
+  if (label !== null && label !== district) return 'anotherDistrict';
+  if (!staffRecordPath(user)) return 'noVerifiedEmail';
+  return record === null ? 'noRecord' : 'recordNoDistrict';
+};
+
+/** Where the server finds an account's staff record: none for an account with no email, or one not verified. */
+export const staffRecordPath = (user) => (typeof user?.email === 'string' && user.email.trim() !== '' && user.emailVerified !== false
+  ? `teacherDirectory/${user.email.trim().toLowerCase()}`
+  : null);
+
+/** Line 24's facts: every account `auth` lists, its staff record read page by page. READS ONLY. */
+export const countStaffRecords = async ({ auth, db, district, pageSize = 500 }) => {
+  const counts = { accounts: 0, ...Object.fromEntries(STAFF_RECORD_STATES.map((state) => [state, 0])) };
+  let token;
+  do {
+    const page = await auth.listUsers(pageSize, token); // eslint-disable-line no-await-in-loop
+    token = page.pageToken;
+    const paths = page.users.map(staffRecordPath);
+    const wanted = [...new Set(paths.filter(Boolean))];
+    const found = new Map();
+    // eslint-disable-next-line no-await-in-loop
+    if (wanted.length) for (const snapshot of await db.getAll(...wanted.map((where) => db.doc(where)))) found.set(snapshot.ref.path, snapshot.exists ? snapshot.data() : null);
+    page.users.forEach((user, index) => {
+      counts.accounts += 1;
+      counts[staffRecordState(user, paths[index] ? found.get(paths[index]) ?? null : null, district)] += 1;
+    });
+  } while (token);
+  return counts;
 };
 
 /** Line 23's fact, from the root administrator's staff record as read: whether it exists, and its district (text or null). */
@@ -664,6 +722,30 @@ export const readinessLines = (facts) => {
     lines.push(line(23, adminTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
       `${state}: with claimRequired on, the root administrator's sign-in is refused. Before claimRequired goes on, that record must exist `
       + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)'));
+  }
+
+  // 24. Every staff account's own staff record (audit four's R5 verdict, the lead's order of 2026-12-21). With
+  // claimRequired on, a teacher's sign-in takes its district from the staff record the server finds by the
+  // verified email, never from the label on the account (resolveSignedInRole, KG13). Line 6 counts the label, and
+  // reads the record only for an account that has none. What this tool cannot see is said on the line.
+  const staff = facts.staffRecords;
+  const staffTopic = 'every staff account\'s own staff record carries this district';
+  const UNSEEN = 'This reads only accounts labelled a teacher. It cannot see an address the functions let in with no staff record and no label: '
+    + 'INITIAL_TEACHER_EMAILS on the deployed functions, and the root administrator before a first sign-in (line 23). Check those by hand at the claimRequired step';
+  if (!staff) {
+    lines.push(line(24, staffTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED, `not counted. ${UNSEEN}`));
+  } else {
+    const failing = staff.noVerifiedEmail + staff.noRecord + staff.recordNoDistrict + staff.recordDisagrees;
+    const counted = `of ${plural(staff.accounts, 'account')} labelled a teacher, ${staff.thisDistrict} have a staff record carrying "${facts.district}"; `
+      + `${staff.anotherDistrict} are another district's (not judged here); ${staff.noVerifiedEmail} have no verified email, so the server finds no staff record; `
+      + `${staff.noRecord} have no staff record; ${staff.recordNoDistrict} have one with no district; ${staff.recordDisagrees} are labelled "${facts.district}" with a record naming another district`;
+    if (!failing) {
+      lines.push(line(24, staffTopic, READINESS.READY, `${counted}. ${UNSEEN}`));
+    } else {
+      lines.push(line(24, staffTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
+        `${counted}: with claimRequired on, each of those ${failing} is refused at sign-in (or, with no verified email, is not a teacher). `
+        + `Before claimRequired goes on, each must have a staff record carrying this district (the backfill stamps a record: scripts/backfill-district.mjs). ${UNSEEN}`));
+    }
   }
   return lines;
 };

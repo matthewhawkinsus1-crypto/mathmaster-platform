@@ -431,3 +431,45 @@ test('11. line 23, the root administrator\'s staff record (the lead\'s order of 
     else await record.delete();
   }
 });
+
+test('12. line 24, every staff account\'s own staff record (audit four\'s R5 verdict): real Auth accounts labelled a teacher, each record found by the verified email; no record, no district, a record disagreeing with the label, and an unverified email are counted and NOT READY with claimRequired expected on; another district\'s are not judged; no person printed, nothing written', async () => {
+  const LINE_24 = 'every staff account\'s own staff record carries this district';
+  const staffOf = async () => (await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).staffRecords;
+  const baseline = await staffOf();
+  const ACCOUNTS = [
+    ['readiness-staff-ready', 'staff.ready@example.test', true, { district: CURRENT }, { district: CURRENT }],
+    ['readiness-staff-none', 'staff.none@example.test', true, { district: CURRENT }, null],
+    ['readiness-staff-unlabelled-none', 'staff.unlabelled@example.test', true, {}, null],
+    ['readiness-staff-unstamped', 'staff.unstamped@example.test', true, {}, {}],
+    ['readiness-staff-disagrees', 'staff.disagrees@example.test', true, { district: CURRENT }, { district: OTHER }],
+    ['readiness-staff-other', 'staff.other@example.test', true, { district: OTHER }, { district: OTHER }],
+    ['readiness-staff-unverified', 'staff.unverified@example.test', false, { district: CURRENT }, { district: CURRENT }],
+  ];
+  const secrets = ACCOUNTS.flatMap(([uid, email]) => [uid, email, email.toUpperCase()]);
+  try {
+    for (const [uid, email, emailVerified, label, record] of ACCOUNTS) {
+      await auth.createUser({ uid, email, emailVerified }); // eslint-disable-line no-await-in-loop
+      await auth.setCustomUserClaims(uid, { role: 'teacher', ...label }); // eslint-disable-line no-await-in-loop
+      if (record) await seedEmulator(db, { [`teacherDirectory/${email}`]: { email, accessLevel: 'teacher', ...record } }, { project: PROJECT }); // eslint-disable-line no-await-in-loop
+    }
+    const before = await everything();
+    const counted = await staffOf();
+    const added = Object.fromEntries(Object.keys(counted).map((key) => [key, counted[key] - baseline[key]]));
+    assert.deepEqual(added, { accounts: 7, thisDistrict: 1, anotherDistrict: 1, noVerifiedEmail: 1, noRecord: 2, recordNoDistrict: 1, recordDisagrees: 1 });
+    const { report, stdout } = json(['--district', CURRENT, '--project', PROJECT, '--expect', 'claimRequired=true']);
+    const entry = byTopic(report)[LINE_24];
+    assert.equal(entry.number, 24);
+    assert.equal(entry.status, 'not ready');
+    assert.ok(entry.why.includes(`have no staff record; `) && entry.why.includes('INITIAL_TEACHER_EMAILS on the deployed functions'), entry.why);
+    const text = run(['--district', CURRENT, '--project', PROJECT, '--expect', 'claimRequired=true']).stdout;
+    for (const secret of secrets) assert.ok(!(stdout + text).includes(secret), `"${secret}" is in the output`);
+    assertNoPerson(stdout + text);
+    assert.deepEqual(await everything(), before, 'nothing was written');
+  } finally {
+    for (const [uid, email] of ACCOUNTS) {
+      await auth.deleteUser(uid).catch(() => {}); // eslint-disable-line no-await-in-loop
+      await db.doc(`teacherDirectory/${email}`).delete(); // eslint-disable-line no-await-in-loop
+    }
+  }
+  assert.deepEqual(await staffOf(), baseline, 'as it was');
+});

@@ -35,7 +35,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher, EXPECTED_WITHOUT_DISTRICT_CODE, assignmentsInNoClassCount, rootAdministratorRecordFacts } from '../../scripts/lib/districtReadiness.mjs';
+import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher, EXPECTED_WITHOUT_DISTRICT_CODE, assignmentsInNoClassCount, rootAdministratorRecordFacts, countStaffRecords, staffRecordState } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
@@ -61,6 +61,7 @@ const READY_FACTS = () => ({
   rowsNotNamingClassTeacher: { grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 },
   assignmentsInNoClass: { assignments: 5, inNoClass: 0, noDistrict: 0 },
   rootAdministratorRecord: { found: true, district: 'district-a' },
+  staffRecords: { accounts: 3, thisDistrict: 3, anotherDistrict: 0, noVerifiedEmail: 0, noRecord: 0, recordNoDistrict: 0, recordDisagrees: 0 },
 });
 const topic = (lines, name) => lines.find((entry) => entry.topic === name);
 const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
@@ -86,6 +87,8 @@ test('a district with everything in place: every line ready or noted, and the re
     [22, 'assignments in no class (before knownDistrictsFromRecords)', 'ready'],
     // Line 23: the root administrator's staff record carries this district: READY.
     [23, 'the root administrator\'s staff record exists and carries this district', 'ready'],
+    // Line 24: every account labelled a teacher has a staff record carrying this district: READY.
+    [24, 'every staff account\'s own staff record carries this district', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -833,4 +836,69 @@ test('23. the root administrator\'s staff record: READY only when it exists and 
   facts.rootAdministratorRecord = { found: false, district: null };
   facts.expect = { claimRequired: true };
   assert.doesNotMatch(readinessText(readinessReport(facts)), /@/);
+});
+
+test('24. every staff account\'s own staff record: each account labelled a teacher, its record found as the server finds it; another district\'s not judged; no verified email, no record, no district, or a record disagreeing with the label NOT READY once claimRequired will be on, otherwise noted; what the tool cannot see is said', async () => {
+  const TOPIC = 'every staff account\'s own staff record carries this district';
+  const user = (claims, email = 't@example.test', emailVerified = true) => ({ customClaims: { role: 'teacher', ...claims }, email, emailVerified });
+  // One account at a time, every state.
+  assert.equal(staffRecordState(user({ district: 'district-a' }), { district: 'district-a' }, 'district-a'), 'thisDistrict');
+  assert.equal(staffRecordState(user({}), { district: 'district-a' }, 'district-a'), 'thisDistrict', 'no label, the record decides');
+  assert.equal(staffRecordState(user({ district: 'district-b' }), { district: 'district-b' }, 'district-a'), 'anotherDistrict');
+  assert.equal(staffRecordState(user({}), { district: 'district-b' }, 'district-a'), 'anotherDistrict', 'no label, a record of another district');
+  assert.equal(staffRecordState(user({ district: 'district-b' }), null, 'district-a'), 'anotherDistrict', 'another district\'s label, no record: that district\'s report');
+  assert.equal(staffRecordState(user({ district: 'district-a' }), { district: 'district-b' }, 'district-a'), 'recordDisagrees');
+  assert.equal(staffRecordState(user({ district: 'district-a' }), null, 'district-a'), 'noRecord', 'labelled this district (line 6 counts it labelled), no record');
+  assert.equal(staffRecordState(user({}), null, 'district-a'), 'noRecord', 'no label and no record (line 6\'s "no record")');
+  assert.equal(staffRecordState(user({ district: 'district-a' }), {}, 'district-a'), 'recordNoDistrict');
+  assert.equal(staffRecordState(user({}), { district: '' }, 'district-a'), 'recordNoDistrict', 'a blank district is none');
+  assert.equal(staffRecordState(user({ district: 'district-a' }, 't@example.test', false), null, 'district-a'), 'noVerifiedEmail');
+  assert.equal(staffRecordState(user({}, null), null, 'district-a'), 'noVerifiedEmail', 'no email at all');
+
+  // The reads, page by page: the record by the verified email, trimmed and lower-cased; none read for an unverified one.
+  const users = [user({ district: 'district-a' }, ' Ready@Example.test '), user({}, 'missing@example.test'), user({}, 'unstamped@example.test'),
+    user({ district: 'district-a' }, 'unverified@example.test', false), user({ district: 'district-b' }, 'other@example.test')];
+  const records = { 'teacherDirectory/ready@example.test': { district: 'district-a' }, 'teacherDirectory/unstamped@example.test': {}, 'teacherDirectory/unverified@example.test': { district: 'district-a' } };
+  const read = [];
+  const db = {
+    doc: (where) => ({ path: where }),
+    getAll: async (...refs) => refs.map((ref) => { read.push(ref.path); return { ref, exists: Object.hasOwn(records, ref.path), data: () => records[ref.path] }; }),
+  };
+  const auth = { listUsers: async (size, token) => (token ? { users: users.slice(2), pageToken: undefined } : { users: users.slice(0, 2), pageToken: 'next' }) };
+  assert.deepEqual(await countStaffRecords({ auth, db, district: 'district-a', pageSize: 2 }),
+    { accounts: 5, thisDistrict: 1, anotherDistrict: 1, noVerifiedEmail: 1, noRecord: 1, recordNoDistrict: 1, recordDisagrees: 0 });
+  assert.equal(read.includes('teacherDirectory/unverified@example.test'), false, 'an unverified email finds no record, so none is read');
+
+  // The line.
+  const judged = (counts, { tenancy = {}, expect = {} } = {}) => {
+    const facts = READY_FACTS();
+    facts.staffRecords = counts;
+    Object.assign(facts.switches.tenancy, { requestDistrictFromAccount: true }, tenancy);
+    facts.expect = expect;
+    const entry = topic(readinessLines(facts), TOPIC);
+    const otherwiseReady = readinessReport(facts).lines.every((other) => other.number === 5 || other.status !== READINESS.NOT_READY);
+    return [entry.number, entry.status, entry.why, otherwiseReady];
+  };
+  const UNSEEN = 'This reads only accounts labelled a teacher. It cannot see an address the functions let in with no staff record and no label: '
+    + 'INITIAL_TEACHER_EMAILS on the deployed functions, and the root administrator before a first sign-in (line 23). Check those by hand at the claimRequired step';
+  const ALL = { accounts: 3, thisDistrict: 2, anotherDistrict: 1, noVerifiedEmail: 0, noRecord: 0, recordNoDistrict: 0, recordDisagrees: 0 };
+  const allWhy = 'of 3 accounts labelled a teacher, 2 have a staff record carrying "district-a"; 1 are another district\'s (not judged here); 0 have no verified email, so the server finds no staff record; 0 have no staff record; 0 have one with no district; 0 are labelled "district-a" with a record naming another district';
+  for (const options of [{}, { tenancy: { claimRequired: true } }, { expect: { claimRequired: true } }]) {
+    assert.deepEqual(judged(ALL, options), [24, READINESS.READY, `${allWhy}. ${UNSEEN}`, true], 'another district\'s accounts do not hold this one');
+  }
+  for (const state of ['noVerifiedEmail', 'noRecord', 'recordNoDistrict', 'recordDisagrees']) {
+    const counts = { ...ALL, accounts: 4, [state]: 1 };
+    assert.equal(judged(counts, { tenancy: { claimRequired: true } })[1], READINESS.NOT_READY, `${state}: claimRequired on`);
+    assert.equal(judged(counts, { expect: { claimRequired: true } })[1], READINESS.NOT_READY, `${state}: claimRequired expected on`);
+    assert.equal(judged(counts, { expect: { claimRequired: true } })[3], false, `${state}: the report is not ready`);
+    assert.equal(judged(counts)[1], READINESS.NOTED, `${state}: claimRequired off: noted`);
+    assert.equal(judged(counts, { tenancy: { claimRequired: true }, expect: { claimRequired: false } })[1], READINESS.NOTED, `${state}: expected off decides`);
+  }
+  const SOME = { accounts: 7, thisDistrict: 2, anotherDistrict: 1, noVerifiedEmail: 1, noRecord: 1, recordNoDistrict: 1, recordDisagrees: 1 };
+  assert.deepEqual(judged(SOME, { expect: { claimRequired: true } }), [24, READINESS.NOT_READY,
+    'of 7 accounts labelled a teacher, 2 have a staff record carrying "district-a"; 1 are another district\'s (not judged here); 1 have no verified email, so the server finds no staff record; 1 have no staff record; 1 have one with no district; 1 are labelled "district-a" with a record naming another district: '
+    + 'with claimRequired on, each of those 4 is refused at sign-in (or, with no verified email, is not a teacher). Before claimRequired goes on, each must have a staff record carrying this district (the backfill stamps a record: scripts/backfill-district.mjs). '
+    + UNSEEN, false]);
+  assert.deepEqual(judged(undefined, { expect: { claimRequired: true } }).slice(0, 3), [24, READINESS.NOT_READY, `not counted. ${UNSEEN}`]);
+  assert.deepEqual(judged(undefined).slice(0, 2), [24, READINESS.NOTED]);
 });
