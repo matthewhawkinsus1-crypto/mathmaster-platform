@@ -1,4 +1,34 @@
-STATE: R1′–R4 re-cut on main f3156b0b3, gated, audit four TAKE with nothing owed (row 5cc5690cf). Design (C) (Q93) as C1–C3 on R4: all three TAKE with nothing owed (row 2cc8b6035; 9 of 9 mutations red). No pull request; each slice is to be asked of the owner by number (C1, C2, C3) first
+STATE: R1′–R4 re-cut on main f3156b0b3, gated, audit four TAKE with nothing owed (row 5cc5690cf). Design (C) (Q93) as C1–C3 on R4: all three TAKE with nothing owed (row 2cc8b6035; 9 of 9 mutations red). No pull request; each slice is to be asked of the owner by number (C1, C2, C3) first. Proposal, design only: readiness line 23 for a district that is not the root administrator's own (section below)
+
+## 2026-12-21, afternoon: proposal (design only, no code): line 23 for a district that is not the root administrator's own
+
+**The finding** (the switches lane, via the lead): run for a second district B with claimRequired on, line 23 reads NOT READY ("the root administrator's staff record carries the district tx-desoto, not rehearsal-b"). There is one root administrator and one staff record, so for B it can never read READY.
+
+**What the server actually does with him under claimRequired** (read at R4 `c412088bc5`):
+- *His sign-in.* `resolveSignedInRole` (`functions/accountsFunctions.js:380-400`) takes his district from his own staff record, `teacherDirectory/{his address}`, and from nothing else (KG13): no record, or one with no district, is refused under claimRequired (`accountDistrictId`, `functions/shared/districtTenancy.mjs:297-300`); one naming a district the platform does not have is refused too. His sign-in is in his record's district, A. It does not read, and does not depend on, any record of B.
+- *His requests.* With `requestDistrictFromAccount` on, every wrapped callable runs in his record's district, and a record of another district is refused: "That record belongs to another district." (`functions/lib/districtRequest.js:306`; `districtTenancy.mjs:424, 433`). There is no root-administrator exception on the server.
+- *His browser.* Under the enforced rules, `rootAdmin()` is let in only beside `recordInCallerDistrict()` (`firestore.rules.district-draft`, e.g. lines 1124, 1323, 1355): he reads and writes A's records only. No identity in the rules reads every district.
+- So under claimRequired he cannot act on B's data at all, through the browser or the server. That is what the owner decided: Q4 (no standing staff access; one district at a time, a logged, time-limited entry, visible to that district's admin) and question 40 (the administrator sees only the district on its own sign-in; another district is entered on purpose, through the server, with a record kept).
+
+**How Q4 bears on it.** The way in to B is the entry of `docs/plans/2026-12-10-roles-and-staff-access-design.md` (section 3, step 3): `enterDistrict` writes a line in B's own audit log and answers with a short-lived sign-in for that tab carrying `district: B`, `districtAdmin` and `districtEntryUntil`. The rules' `districtAdmin()` and the server's `isDistrictAdmin` (`functions/shared/platformRoles.mjs:112-121`) already read `districtEntryUntil`; `enterDistrict` itself is **not built** (no such function in `functions/`). An entry is not decided by his staff record either: it names B for two hours whatever the record says. So his staff record is never the thing that lets him into B, and line 23 for B has nothing of B's to prove.
+
+**Proposal: line 23 judges only the district his record names, and for any other district says so, NOTED.**
+
+| His staff record | Line 23, run for this district | Why |
+| --- | --- | --- |
+| carries this district | READY (as now) | his sign-in is in this district |
+| none, or no district | NOT READY once claimRequired will be on, otherwise NOTED (as now), **whichever district is checked** | his sign-in is refused everywhere: no district is his |
+| names another district that has a record saying active | **NOTED, not judged** (new): "the root administrator's staff record carries another district, his own. His sign-in is judged by readiness for that district. In this one he has no standing access (decision Q4): he comes in only through a staff entry, not built" | his sign-in does not depend on this district; nothing of this district's can make it READY or NOT READY |
+| names another district with no record, or one not active | NOT READY once claimRequired will be on (new) | the server refuses a sign-in in a district it does not have, so his sign-in is refused everywhere |
+
+- **Not READY for B.** READY would read as "he can act here", which is false under Q4 until an entry exists; NOTED with the text above is the honest state.
+- **The cost:** one more read when the record names another district: that district's own record (`districts/{id}`, its `status`), not a person. The address is still never printed. The district ids are printed, as now.
+- **Tests, when built:** each of the four rows under claimRequired on and off; for B, the line is NOTED whatever the other district's id; the read of the other district's record, and none when the record carries this district; nothing written, no person printed. An emulator case in the readiness suite with two district records.
+
+**What it holds on the January order.**
+- **Nothing for the current district, nor for R5.** For A, line 23 is unchanged.
+- **Nothing at step 8 either, once changed.** Step 8 asks of the second district's readiness only lines 1, 2 and 8. As it stands, B's report with `--expect claimRequired=true` carries a NOT READY on line 23 that can never clear, which could be read as a blocker. Better changed before step 8, as one small readiness patch.
+- **Two things the lead may want on the page, from Q1 and Q4, which the January order does not mention today:** (1) Q1 says the master account becomes company-owned, with a hardware key, *before any second district*; step 8 does not name it. (2) Until `enterDistrict` exists, nobody at the platform can support district B's data. The administrator's own tools already put a new teacher and class in A (KG15 (3), step 8(d)). That is consistent with Q4, not a defect, but it means B's test teacher and student at step 8(e) are written as a connector would write them, and support for B waits for the entry. These are the lead's and the owner's to place, not this line's.
 
 ## 2026-12-21, afternoon: audit four's verdicts on the re-cut and on design (C)
 
