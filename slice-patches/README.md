@@ -4,6 +4,12 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 
 ## Where this stands (2026-12-21)
 
+**`main` moved on 2026-12-21 to `f3156b0b3` (the release). Everything below this paragraph that names `e281c2f33` is the record of the old base.** On the new `main`:
+
+- R5-PRE and R5-PRE2 apply unchanged and are **gated green on the tip**: [`fixes-on-f3156b0b3/`](fixes-on-f3156b0b3/README.md).
+- R5, R6 and R7 are being re-cut on `f3156b0b3` + the first-release lane's R1 to R4 (`claude/lane-first-release-readiness` at `ab3c235303`, `slice-patches/recut-f3156b0b3/`, R4 tree `baadf9c0…`) + R5-PRE + R5-PRE2 (base tree `17d59afead27dde51739a68eb087774e17fb4f6e`). **R5 on it is NOT YET GATED** (its gate is running); R6 and R7 follow, one at a time.
+- R6 on the old base was gated but never delivered: platform and tools 23,726 with 0 failing; lint, builds, manifest, ledger clean; emulators 33 of 35 green. The two red: `test:challenge-finish` case 504 (the old base's known failure, fixed on the new stack) and one 25-second timeout in `test:line-graph-launch:emulator` that had passed in the two runs before it. Not explained; it is run again on the new stack.
+
 | Patch | What it is | State |
 | --- | --- | --- |
 | R5-PRE | the fix for the sign-in fault R5 showed, one commit on bare `main` | gated green; audit four: TAKE. [`r5-pre/`](r5-pre/README.md) |

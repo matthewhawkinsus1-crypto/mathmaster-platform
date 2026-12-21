@@ -1,4 +1,8 @@
-7c646d42499dc260edf94c6e06ec3d5ef37bf87ac52e5dcf15050bfd82ab2d21  ./README.md
+8dc876e246c60671a88e9c7817645e376676931b5a5c454c9f25e41687d9741a  ./README.md
+b88c43d137d08cd40783ad6e7fe359329ce13f26fe800d32024fc7326dae928c  ./fixes-on-f3156b0b3/README.md
+773ab1ca1feb35794aa0406d7f383bdc537ca28067a17ce6ac4f5fe53865a2fb  ./fixes-on-f3156b0b3/emulators.txt
+ae2ce844d9c44f55779265cf7f21ce1555b67a1cb9a4fa4f968803ad34a06106  ./fixes-on-f3156b0b3/ledger-tip-against-main.txt
+7fd1475be9645eb8c8787e86390749ccbf2bfc61f71c1bf68b722ad017c52408  ./fixes-on-f3156b0b3/mutations-r5-pre2.txt
 b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/result-on-main.txt
 8119dfc3ce74441d872eee46fcdd6baa28c0d3300966262f816b7439a30d6230  ./r5-fault/result-on-recut-base.txt
 87afa6907594ddafba368a6b6a1e814f877bd0652521f059bbbe65791b7f7a72  ./r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs
