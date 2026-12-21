@@ -1,3 +1,5 @@
 [
-{"key":"7a8e59c1aeb4d6c3","at":"+1,301 (added)","box":"b","what":"the goals' rule, GOAL_WRITES_UNLOCKED now on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read); the merge's goalsAtMerge uses only its collection names and status words"}
+{"key":"0e979f2fbfab9282","at":"+27,5","box":"c","what":"a comment: why GOAL_WRITES_UNLOCKED is now on (merges and resets handle the goal collections)"},
+{"key":"1a5b8922b7ac0ee1","at":"+200","box":"c","what":"a comment: a goal's end is from 21 days up to 28 (the S1 audit's note)"},
+{"key":"8732eb27bfc897f3","at":"+33","box":"b","what":"GOAL_WRITES_UNLOCKED on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read; studentGoalsMergeReset.test.mjs holds it equal to whether merges and resets handle goals)"}
 ]
