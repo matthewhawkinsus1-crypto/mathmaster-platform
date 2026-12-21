@@ -1,4 +1,4 @@
-STATE: R1′–R4 re-cut on main f3156b0b3, gated, audit four TAKE with nothing owed (row 5cc5690cf). Design (C) (Q93) as C1–C3 on R4: C2 and C3 TAKE; C1 TAKE WITH CHANGES, the change (a flag not exactly true is refused) made in a fourth C1 commit, challenge-finish 673/673 on C3. No pull request; each slice is to be asked of the owner by number first
+STATE: R1′–R4 re-cut on main f3156b0b3, gated, audit four TAKE with nothing owed (row 5cc5690cf). Design (C) (Q93) as C1–C3 on R4: all three TAKE with nothing owed (row 2cc8b6035; 9 of 9 mutations red). No pull request; each slice is to be asked of the owner by number (C1, C2, C3) first
 
 ## 2026-12-21, afternoon: audit four's verdicts on the re-cut and on design (C)
 
@@ -7,6 +7,7 @@ Audit four, row 5cc5690cf:
 - **C2 and C3: TAKE.**
 - **C1: TAKE WITH CHANGES.** 8 of 9 mutations went red. The green one read any truthy `enforced` as enforced. Owed: a test that a flag of `"true"` or `1` is refused, since the rules need exactly `true` (`firestore.rules.district-draft` `districtEnforced()`, `== true`). **Done**, as a fourth C1 commit: the emulator test writes `"true"`, `1`, `"yes"` and `{}` and checks each is refused. With the server's check loosened to `Boolean(...)`, it goes red; restored, 9/9 in the file, challenge-finish on the new C3 673/673. C2 and C3 cherry-pick onto it unchanged; the table below has the new heads, trees and sha256.
 - **Small, not owed, done in the same commit:** the design note's last section said the bootstrap addresses were not covered. It now says line 24 covers each once signed in, and January step 7's hand check covers them before.
+- **Re-check of C1 (row 2cc8b6035): TAKE, nothing owed.** C1 `1166259b8`, C2 `4d11040cc`, C3 `60caca112` reproduce on R4; range-diff shows only the new test-and-doc commit; key-shadow test 9/9, lint and ledger pass; the truthy-flag mutation now red, so 9 of 9 for design (C).
 - **Follow-up, not owed (noted, not done):** with the answer-history stand-in removed, its 4 tests fail because they call the reducer outside `withEachDistrict` with a made-up district. So no test runs the reducer with stamping on. A test that runs it inside a real district's request, stamping on, would close that.
 
 ## 2026-12-21, midday: the re-cut on main f3156b0b3, gated, and design (C) in three slices
