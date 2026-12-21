@@ -1,0 +1,6 @@
+[
+{"key":"0ef91f36f393206d","at":"+309,0","box":"a","what":"the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"},
+{"key":"11c84b651ebd1038","at":"+205,0","box":"a","what":"the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"},
+{"key":"c247c5e4ca93af8c","at":"+182","box":"c","what":"an import line: the spend helper for the metering, or one name fewer (callerEmail is no longer used here); the names only"},
+{"key":"e493edf244d70a2c","at":"+249,0","box":"a","what":"the audit record (assignmentAiAudit) no longer carries the teacher's email, only the account id; the owner's yes of 2026-12-19 (the proposal's 0.1 finding 2); nothing reads the field; assignmentAiMetering.test.mjs, districtWrappedEntry.test.mjs"}
+]
