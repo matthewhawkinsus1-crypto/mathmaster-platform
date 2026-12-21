@@ -225,4 +225,16 @@ async function goalsAtMerge(db, transaction, { retireId, now }) {
   };
 }
 
-module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor, goalsAtMerge };
+/**
+ * The merge's dry run (combineStudentAccounts; the owner's condition on Q76): how many studentGoalWords documents the
+ * retired id holds, read with the same bound as goalsAtMerge, so the screen can say they will be deleted. One query,
+ * whatever the switch (the merge deletes words whatever the switch); `tooMany` when the merge would refuse.
+ */
+async function goalWordsAtMerge(db, retireId) {
+  const { goals } = await load();
+  const snapshot = await db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION)
+    .where("studentId", "==", retireId).select().limit(MERGE_WORDS_LIMIT).get();
+  return { count: snapshot.size, tooMany: snapshot.size >= MERGE_WORDS_LIMIT };
+}
+
+module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor, goalsAtMerge, goalWordsAtMerge, MERGE_WORDS_LIMIT };

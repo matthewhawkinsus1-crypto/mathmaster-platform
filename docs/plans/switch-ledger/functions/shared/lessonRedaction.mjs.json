@@ -1,0 +1,3 @@
+[
+{"key":"e9b8698557e08970","at":"+1,39 (added)","box":"b","what":"what is taken out of a lesson's text before any of it leaves MathMaster; reached only by draftAssignmentFromLesson, behind aiLessonImport (off for every district); nothing calls it as shipped"}
+]

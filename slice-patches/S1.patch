@@ -1,10 +1,10 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 15bcdae6..b506de82 100644
+index aa6908b2..e0017788 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -175,6 +175,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+@@ -177,6 +177,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
  | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
 +| `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build, S1) | off | let `setMyGoal` write a goal: off, it refuses every caller after the district checks and writes nothing, so no goal record exists until a student's goals are carried through an account merge and a test-data reset (S1b handles the three collections in `combineStudentAccounts` and `resetPreproductionTestData`, then turns this on). It is a second lock behind `DISTRICT_FEATURES.studentGoals`, which is off for every district | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal is refused while merges and resets do not handle goal records …", nothing written) |
  
@@ -39,12 +39,15 @@ index 00000000..966e39d4
 +{"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
-index 3775fb6a..d9d4ef8b 100644
+index 09f8b0d6..1a2d01d4 100644
 --- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
-@@ -1,3 +1,3 @@
- [
--{"key":"a693be9129307480","at":"+80,3","box":"c","what":"studentGoals guards no function yet (an empty list): S1 adds its callables"}
+@@ -3,5 +3,6 @@
+ {"key":"364f75c77f14d69f","at":"+154","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
+ {"key":"9b7cb06c3484578b","at":"+32","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
+ {"key":"ba74aa36a7fa610e","at":"+89,2","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
+-{"key":"d1ca66e05caa0dd2","at":"+139,4","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"}
++{"key":"d1ca66e05caa0dd2","at":"+139,4","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
 +{"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
@@ -424,13 +427,13 @@ index c92e1df9..83592cb5 100644
   * Teacher-only weekly Path progress for one real class.
   *
 diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
-index 7420347a..abd61a71 100644
+index 4bff751c..83c96a21 100644
 --- a/functions/shared/districtFeatureGate.mjs
 +++ b/functions/shared/districtFeatureGate.mjs
-@@ -77,9 +77,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
-   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
-   // Reads a released secure Test's sessions and counts them; no AI, no write.
-   recommendations: Object.freeze(['getTestItemAnalysis']),
+@@ -81,9 +81,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the functions that start and draft an
+   // import are behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
+   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
 -  // Student goals: none yet. The first slice of its build (S1) names its callables here as it adds them; until
 -  // then the switch guards no function, and nothing reads or writes a goal.
 -  studentGoals: Object.freeze([]),
@@ -797,10 +800,10 @@ index 890be2db..f72aa24e 100644
  };
  
 diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
-index 960c0985..eb16f160 100644
+index 16b59037..e2efa40c 100644
 --- a/tests/integration/callableIsolation/callableIsolation.expected.json
 +++ b/tests/integration/callableIsolation/callableIsolation.expected.json
-@@ -9026,6 +9026,7 @@
+@@ -9079,6 +9079,7 @@
      "getDisciplineSettings": "Reads the caller's own settings (disciplineSettings/{the caller's email}); takes no record id.",
      "getGoogleAuthUrl": "Starts the caller's own Google sign-in; takes nothing.",
      "getGoogleClassroomDiagnostics": "The caller's own Google connection and the platform's configuration; takes nothing.",
@@ -808,7 +811,7 @@ index 960c0985..eb16f160 100644
      "getMyMathPathSkillProgress": "The caller's own sessions; takes nothing.",
      "getMyTeamsGrades": "The caller's own TEAMS grades (the student is the caller; another class named in a what-if is ignored).",
      "getMyWeeklyPathCompletions": "The caller's own sessions of a week they name; takes no record id.",
-@@ -9075,9 +9076,11 @@
+@@ -9128,9 +9129,11 @@
      "setAssignmentReadScope": "A platform switch for how students read assignments (the root administrator); takes no record id.",
      "setFamilyMessagingMode": "The platform administrator's switch for the whole feature (off, test, live, with test students' district ids); takes no record's id.",
      "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
@@ -821,10 +824,10 @@ index 960c0985..eb16f160 100644
      "withdrawQuestionFromPathBank": "Takes a platform bank document's id (one bank for every district), not a district's record; the root administrator's since the owner approved it (2026-12-11; it was open to any teacher)."
    },
 diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
-index a23209bc..ee995df6 100644
+index 4e57b262..9ee25793 100644
 --- a/tests/integration/callableIsolation/callableIsolationCases.mjs
 +++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
-@@ -389,6 +389,11 @@ export const CALLABLES = Object.freeze({
+@@ -392,6 +392,11 @@ export const CALLABLES = Object.freeze({
    getMyWeeklyPathHistory: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own weekly goals and sessions; takes nothing.') },
    getMyWeeklyPathCompletions: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own sessions of a week they name; takes no record id.') },
    setMyCcmrPlan: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own college-and-career test plan; takes no record id.') },
@@ -1130,10 +1133,10 @@ index 00000000..a0720db5
 +  assert.equal((await wordsOf(running.id)).exists, false, 'its words went with the settling');
 +});
 diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
-index bd884a19..bebd7c8f 100644
+index 756ad715..55c1bd15 100644
 --- a/tests/platform/districtFeatureGate.test.mjs
 +++ b/tests/platform/districtFeatureGate.test.mjs
-@@ -73,7 +73,8 @@ Module._load = loadModule;
+@@ -74,7 +74,8 @@ Module._load = loadModule;
  const TEACHER = 'teacher@example.org';
  const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
  const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
@@ -1182,10 +1185,10 @@ index 1ca7d36f..99baf4eb 100644
 +  assert.equal(readinessReport({ ...READY_FACTS(), goalsOn: true }).ready, false);
 +});
 diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
-index f661804a..3ca26429 100644
+index 65ac1f41..38be7cf7 100644
 --- a/tests/platform/districtRequestCoverage.test.mjs
 +++ b/tests/platform/districtRequestCoverage.test.mjs
-@@ -60,13 +60,13 @@ export const WRAPPED = Object.freeze([
+@@ -62,13 +62,13 @@ export const WRAPPED = Object.freeze([
    'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
    'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
    'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
@@ -1203,17 +1206,17 @@ index f661804a..3ca26429 100644
    // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
    'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
    'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
-@@ -186,7 +186,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+@@ -188,7 +188,7 @@ test('every deployed function, its kind, and whether it runs under the request w
      if (wrapper) byKind[kind].wrapped += 1;
    });
    assert.deepEqual(byKind, {
--    callable: { functions: 245, wrapped: 245 },
-+    callable: { functions: 248, wrapped: 248 },
+-    callable: { functions: 249, wrapped: 249 },
++    callable: { functions: 252, wrapped: 252 },
      event: { functions: 9, wrapped: 8 },
-     schedule: { functions: 15, wrapped: 15 },
+     schedule: { functions: 16, wrapped: 16 },
      https: { functions: 3, wrapped: 1 },
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
-index 4713a3dd..11a7eee3 100644
+index 5eb5ded0..a9642f96 100644
 --- a/tests/platform/districtStamping.test.mjs
 +++ b/tests/platform/districtStamping.test.mjs
 @@ -188,6 +188,8 @@ const WIRED = Object.freeze({
@@ -1226,10 +1229,10 @@ index 4713a3dd..11a7eee3 100644
    'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
    'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
 diff --git a/tests/platform/studentDeletionCoverage.test.mjs b/tests/platform/studentDeletionCoverage.test.mjs
-index 591f4b23..818f9d7f 100644
+index 3f9b74a5..b6b63f63 100644
 --- a/tests/platform/studentDeletionCoverage.test.mjs
 +++ b/tests/platform/studentDeletionCoverage.test.mjs
-@@ -58,12 +58,6 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
+@@ -62,12 +62,6 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
    "schools": "a district's school records: name, campus number, grades (no student)",
    "secureTestManifests": "a test blueprint",
    "settings": "shared settings",
@@ -1790,10 +1793,10 @@ index 00000000..d75e6687
 +  assert.ok(!count.queries.includes('evidenceEvents') && !count.queries.includes('studentMasteryProfiles'), count.queries.join(', '));
 +});
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
-index 6f19172a..48802e1c 100644
+index 13dbdfc8..24fd6c7c 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
 +++ b/tests/platform/tenancy/tenancyInventory.mjs
-@@ -314,7 +314,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -318,7 +318,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
      getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
      getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
@@ -1802,7 +1805,7 @@ index 6f19172a..48802e1c 100644
      getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
      getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
      getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis
-@@ -350,7 +350,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -354,7 +354,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      runWeeklyPathClassroomSyncNow saveClass saveClassRewardCatalog saveClassroomCourseMapping
      saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
      setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail
@@ -1811,7 +1814,7 @@ index 6f19172a..48802e1c 100644
      setStudentAssignmentControls setStudentClass setStudentName setStudentPathIntervention
      setStudentSisId setTeacherAccess setTeamsLongGameNotices setTeamsNoticeSwitch setTeamsSyncCategory
      setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
-@@ -360,7 +360,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -364,7 +364,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      startMyMathPathSession startSecureExamSession storeLessonNotesPdf submitDisciplineFormsNow
      submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
      submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse

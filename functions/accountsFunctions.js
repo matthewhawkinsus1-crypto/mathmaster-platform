@@ -481,7 +481,8 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
 
   let classPeriod = null;
   let joinMembership = null;
-  const stamp = await districtStampFor(request.auth);
+  // `beforeSignIn`: an ID with no roster record gets this sign-in's own refusals (functions/lib/districtStamp.js).
+  const stamp = await districtStampFor(request.auth, { beforeSignIn: true });
 
   if (needsSetup) {
     const rawCode = request.data?.classCode;
@@ -1248,6 +1249,8 @@ exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (requ
         `${members.size} student${members.size === 1 ? " is" : "s are"} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`,
       );
     }
+    // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+    await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
     await ref.delete();
     await writeAdminAudit(db, actor, "class_deleted", classId, { name: snapshot.data()?.name || null });
     return { classId, deleted: true, memberCount: 0 };
@@ -2078,6 +2081,8 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   const studentRef = db.collection("grades").doc(studentId);
   const studentSnapshot = await studentRef.get();
   if (!studentSnapshot.exists) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   // A disabled account must stop working NOW, not when its token happens to
   // expire, so the linked Firebase user is disabled and its sessions revoked.
@@ -2215,7 +2220,8 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
   const ref = db.collection(authLib.TEACHER_COLLECTION).doc(email);
   const existing = await ref.get();
   const uid = existing.data()?.uid || null;
-
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
   if (uid) {
     if (active) {
       await getAuth().updateUser(uid, { disabled: false });
@@ -2258,6 +2264,8 @@ exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRe
   if (!snapshot.exists || snapshot.data()?.active === false) throw new HttpsError("failed-precondition", "Assignment Repairer access can only be changed for an active teacher.");
   const enabled = request.data?.enabled === true;
   const uid = snapshot.data()?.uid || null;
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
   if (uid) {
     const userRecord = await getAuth().getUser(uid);
     await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled }, snapshot.data() ?? null);
@@ -2486,6 +2494,8 @@ exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproducti
       `Pre-production reset requires the exact confirmation ${adminPolicy.preproductionResetConfirmation()}.`,
     );
   }
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   // Delete student Firebase Auth identities first. Teacher/root identities are
   // protected independently by both UID and email.
@@ -3184,6 +3194,8 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
       `Deleting the kept records too requires the exact confirmation ${studentKeptRecords().keptRecordsConfirmation(studentId)}.`,
     );
   }
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   const run = async () => {
     const { results, notFound, failed } = await runPermanentDeletions({ db, actor, students: [{ studentId, studentKey }], deleteKept });
@@ -3744,7 +3756,11 @@ async function buildAccountMergePlan({ db, transaction = null, keepId, retireId,
   return { plan, keepRef, retireRef, keepData, retireData };
 }
 
-const accountMergeDigest = (plan) => crypto.createHash("sha256").update(plan.decisionKey).digest("hex").slice(0, 32);
+// The reviewed plan. When the retired account has goal words to delete (the owner's condition on Q76), their number is
+// part of it, so words that appear after the dry run, never shown, refuse the merge; with none, the digest is as before.
+const accountMergeDigest = (plan, goalWords = 0) => crypto.createHash("sha256")
+  .update(goalWords > 0 ? `${plan.decisionKey}|goalWords:${goalWords}` : plan.decisionKey).digest("hex").slice(0, 32);
+const GOAL_WORDS_TOO_MANY = "The retired account has words the student typed on 50 or more goals, more than one combine can delete. Nothing can be combined.";
 
 /* The name the kept account is given because it has none, as the dry run, the merge record and the result show it. */
 const nameCarriedSummary = (plan) => (plan.carriedName ? {
@@ -3880,17 +3896,23 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
   if (retireNow.exists && retireMergedInto === keepId) {
     const mergeId = String(retireNow.data()?.mergeId || "").trim() || null;
     if (dryRun || !mergeId) return { dryRun, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId };
+    // Before the merge is finished again: with claimRequired on, a caller with no district is refused here, not part-way.
+    await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
     const afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
     return { dryRun: false, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId, afterCommit };
   }
 
   if (dryRun) {
     const { plan, keepData, retireData } = await buildAccountMergePlan({ db, keepId, retireId, districtId });
+    // The retired account's goal words, which the merge deletes (the owner's condition on Q76): read whatever the
+    // switch; in the answer only when there are some, so with none the answer is as before.
+    const goalWords = await require("./lib/studentGoalStore").goalWordsAtMerge(db, retireId);
+    const goalWordsShown = goalWords.tooMany ? 0 : goalWords.count;
     return {
       dryRun: true,
-      planDigest: accountMergeDigest(plan),
-      ok: plan.ok,
-      blocking: plan.blocking,
+      planDigest: accountMergeDigest(plan, goalWordsShown),
+      ok: plan.ok && !goalWords.tooMany,
+      blocking: goalWords.tooMany ? [...plan.blocking, GOAL_WORDS_TOO_MANY] : plan.blocking,
       warnings: plan.warnings,
       keep: accountSummary(keepId, keepData, identity),
       retire: accountSummary(retireId, retireData, identity),
@@ -3907,7 +3929,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
           `Marked as combined into ${keepId}. It no longer holds its district number, or its account ID as one.`,
           "Kept, never deleted. Its records are not rewritten; its old teacher stops seeing them, as when a student leaves a class.",
         ],
-        stays: await retiredAccountFacts(db, retireId),
+        stays: { ...(await retiredAccountFacts(db, retireId)), ...(goalWordsShown > 0 ? { goalWords: goalWordsShown } : {}) },
       },
       subcollectionsThatStay: merge.ACCOUNT_SUBCOLLECTIONS_THAT_STAY,
       // Goals (S1b): their entry is shown only when goals are on for the caller's district; off, today's list.
@@ -3923,17 +3945,17 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
     committed = await db.runTransaction(async (transaction) => {
       const { plan, keepRef, retireRef, keepData, retireData } = await buildAccountMergePlan({ db, transaction, keepId, retireId, districtId });
       if (!plan.ok) throw new HttpsError("failed-precondition", `${plan.blocking.join(" ")} Nothing was changed.`);
-      const planDigest = accountMergeDigest(plan);
+      // The retired account's goals (S1b): read now, before the first write; written below, in this transaction.
+      const goalsAtMerge = await require("./lib/studentGoalStore").goalsAtMerge(db, transaction, { retireId, now: Date.now() })
+        .catch((error) => { throw error?.code === "failed-precondition" ? new HttpsError("failed-precondition", `${error.message} Nothing was changed.`) : error; });
+      // The words this merge deletes are part of the reviewed plan (the owner's condition on Q76).
+      const planDigest = accountMergeDigest(plan, goalsAtMerge.goalWordsDeleted);
       if (planDigest !== expectedDigest) {
         throw new HttpsError(
           "failed-precondition",
           "The two accounts changed since the dry run (for example, the student did more work), so this is not the plan that was reviewed. Nothing was changed. Run the dry run again and review it.",
         );
       }
-
-      // The retired account's goals (S1b): read now, before the first write; written below, in this transaction.
-      const goalsAtMerge = await require("./lib/studentGoalStore").goalsAtMerge(db, transaction, { retireId, now: Date.now() })
-        .catch((error) => { throw error?.code === "failed-precondition" ? new HttpsError("failed-precondition", `${error.message} Nothing was changed.`) : error; });
 
       const keepBefore = merge.fieldsBefore(keepData, merge.keepFieldsChanged(plan));
       const nameCarried = nameCarriedSummary(plan);

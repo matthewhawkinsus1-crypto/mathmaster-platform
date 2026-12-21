@@ -11,6 +11,86 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 23:33 UTC: THE FINAL RECUT on `main` `09b0271d` (#862 merged): S1, S1b (with the Q76 sentence), S1c
+
+**Main.** `09b0271d9281757a3d7f59d4f1fd5f1f524a7c13`, tree `b1eb76fef63e` (checked). #862 merged at 20:32 UTC. The
+functions' dependencies were reinstalled (`npm ci` in `functions/`) before any run, because #862 adds `pdfjs-dist`.
+
+**The lanes lead's ruling of 20:41 UTC:**
+- The Q76 build is accepted as built, to be judged by the audit as a new change.
+- On first load, +6/−4/−4 bytes with every first-load file's content identical once hash names are normalised is
+  accepted as "nothing added". The raw numbers and the normalised comparison, measured on this main, are below.
+
+| Slice | Patch | Base | Head | Tree (reproduced by applying to a clean base) | sha256 | To the audit as |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 | `slice-patches/S1.patch` | `main` `09b0271d9281757a3d7f59d4f1fd5f1f524a7c13` | `e7a8eef970208e08ac61f7d468fe1db72a179ebb` | `4deae83ba0d98d1182f337eaa9f161ec94290491` | `5018a2927edee6c7f252a0311b952c8cf78cd4f4dba80ed529494cc4846dc64f` | a recut |
+| S1b | `slice-patches/S1b.patch` | S1 `e7a8eef9…` | `f68dcbfafd7972683bcdf8abc755b406311d5cf2` | `c280d2a10f5f901e82f9c9cedfa32f4b680c2db7` | `90d5033dcb578f51b11924d319c087c739672fb51805514917fcb2db4005206d` | a NEW change |
+| S1c | `slice-patches/S1c.patch` | S1b `f68dcbfa…` | `7bfc4a14d1985467ba4683e421c98d2847dc3749` | `160162c112a4fcf0c50c1cf78bb511c0526cfec4` | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` | a recut |
+
+**S1b's row:** it changes combineStudentAccounts' dry-run answer and plan digest, and one lazy admin screen; the
+owner's Q76 condition. (With no goal-word documents, which is every account today, the dry-run answer and the digest are
+as before.) It still changes combineStudentAccounts and resetPreproductionTestData as audited: Q75, Q76.
+
+**#862 read against S1:**
+- **The gate list** (`functions/shared/districtFeatureGate.mjs`). #862 adds `aiLessonImport`, a switch ONLY THE SERVER
+  reads (`districtServerFeatures.mjs`). For such a switch, `districtFeatureEnabled` is true only when the profile says
+  true, and `featureFunctionTableProblems` checks it against the browser's table and the server-only table together.
+  `studentGoals` is in the BROWSER's table (`DISTRICT_FEATURES`, GOALS-0), so it is read exactly as before. The gate's
+  shape is unchanged: a feature name and a frozen list of function names. So S1's line keeps its shape:
+  `studentGoals: Object.freeze(['getMyGoal', 'setMyGoal', 'suggestMyGoals'])`. It is joined after #862's `aiLessonImport`
+  line, replacing GOALS-0's empty list. `districtFeatureGate.test.mjs` passes, 19 of 19 with the coverage test.
+- **The gate's ledger record**, `docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json`. #862 added five
+  rows there. S1's row is joined among them in key order, and #862's rows are untouched.
+- **The callable registration.** #862 adds `require("./lessonImportFunctions")` to `functions/index.js`. `entry.js` loses
+  an unused `callerEmail` and its use. Neither meets the goal callables, which are in `mathPathFunctions.js`.
+- **The rules.** #862 adds four deny-all blocks (`aiLessonImports`, `aiUsageBudgets`, `aiUsageMonths`, `aiUsageLedger`)
+  to `firestore.rules`, and two to the draft. They are separate blocks, and #858's three goal blocks are unchanged.
+  `studentGoalsRulesBlocks.test.mjs` and the rules suite pass (258 and 414).
+- **`districtRequestCoverage.test.mjs`.** The count goes from **249 on main to 252** with S1's three. The three names are
+  in the `mathPathFunctions` list in the file's order. The scheduled-job count, now 16, is #862's.
+- **`districtProfile.mjs`, `districtRecord.mjs` and `functions/package.json`** do not meet S1.
+
+**What changed against the audited patches, hunk by hunk** (each diff compared with its `index` and `@@` lines removed):
+- **S1** (audited: `S1.after-filing`, `032d63e3…`). Every code hunk is the same. The only differences:
+  - the gate hunk's context now includes #862's `aiLessonImport` lines;
+  - the coverage count is 249 → 252, where it was 245 → 248;
+  - the gate's ledger record now MODIFIES #862's record (S1's one row joined in) where it used to ADD it.
+- **S1b.** Its code outside `docs/` is IDENTICAL, apart from `@@` numbers, to the audited S1b plus the Q76 change as
+  prepared and accepted. It is IDENTICAL to the audited S1b before Q76, which was checked on its own.
+  - The Q76 change, the new part: the dry run's count; the digest; the reorder in the transaction; `goalWordsAtMerge`;
+    `GoalWordsNotice` and its line in the dialog; two test files.
+  - Its ledger: the joined `accountsFunctions.js.json` rows as before, plus the Q76 boxes ((a) for the sentence, (c) for
+    the read and the digest). Its notes add the Q76 section.
+- **S1c.** Its code is identical to the audited S1c. Its notes section now follows S1b's Q76 section, with a blank line
+  between them.
+
+**Gates, each on its own head, run one after another, one emulator suite at a time:**
+- **S1:** lint 0; `ledger:switches --base <parent>` exit 0 (none gone, none unboxed); build 0; first-load budget within baseline; build:firebase 0; platform 21,975 passed, 0 failed, 3 skipped; rules 258 of 258 and 414 of 414; deletion 46 of 46; purge 29 of 29; merge 7 of 7; isolation 5 of 5; challenge-finish 673 of 673; the answer-history tests 58 passing, 0 failing.
+- **S1b:** lint 0; `ledger:switches --base <parent>` exit 0 (none gone, none unboxed); build 0; first-load budget within baseline; build:firebase 0; platform 21,980 passed, 0 failed, 3 skipped; rules 258 of 258 and 414 of 414; deletion 46 of 46; purge 29 of 29; merge 13 of 13; isolation 5 of 5; challenge-finish 673 of 673; the answer-history tests 58 passing, 0 failing.
+- **S1c:** lint 0; `ledger:switches --base <parent>` exit 0 (none gone, none unboxed); build 0; first-load budget within baseline; build:firebase 0; platform 21,980 passed, 0 failed, 3 skipped; rules 258 of 258 and 414 of 414; deletion 47 of 47; purge 29 of 29; merge 13 of 13; isolation 5 of 5; challenge-finish 673 of 673; the answer-history tests 58 passing, 0 failing.
+
+**ON THE BASE notes:**
+- **S1: 135.** All of them are rows of pull requests already on main that no filing has moved yet (today's merges); none
+  is from this stack.
+- **S1b: 139**, the 135 plus S1's 4 parent rows.
+- **S1c: 158**, the 135 plus S1's 4 and S1b's 19 parent rows.
+The parent rows are accepted by the ruling of 13:58 UTC.
+
+**First load, measured exactly** (the build's stamp held fixed, as `budget:exact` builds; gzip level 9; bytes):
+
+| Page | `main` | S1 | S1b | S1c |
+| --- | --- | --- | --- | --- |
+| signIn | 136,889 | 136,889 (**0**) | 136,884 (−5) | 136,884 (0 against S1b) |
+| studentHome | 707,550 | 707,550 (**0**) | 707,544 (−6) | 707,544 (0) |
+| teacherHome | 821,266 | 821,266 (**0**) | 821,239 (−27) | 821,239 (0) |
+
+- **S1 is byte-exact 0** on all three pages. So is S1c against S1b.
+- S1b moves −5, −6 and −27 bytes. The same files are in each page (19, 193 and 232). With content-hash names normalised,
+  **every first-load file of every page has identical content**, on main against each of the three heads. Only the lazy
+  combine dialog's new hash name, carried in first-load import lists, moves the bytes. Nothing joins the first load.
+
+S2 does not start.
+
 ## 2026-12-21 19:48 UTC: the Q76 sentence built into S1b (prepared on `ce4c0e42`; to be cut once on the main that has #862)
 
 **Ruled by the lanes lead (19:45 UTC):** the sentence goes IN S1b, with the design as proposed, under seven conditions.

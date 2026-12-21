@@ -1,0 +1,3 @@
+[
+{"key":"11a3dc2b99e5d92c","at":"+1,136 (added)","box":"b","what":"the technique item's screen, mounted only through the switched loader, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): in no build while off; its saved record restores through restoreTechniqueRecord (the record's own bounds), swept by toolDraftRestoreSweep.test.mjs through a switched scene; tests/browser/calculatorTechnique.mjs (on), calculatorTechniqueRegistration.test.mjs"}
+]

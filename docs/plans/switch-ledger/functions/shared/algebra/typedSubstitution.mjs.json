@@ -1,3 +1,0 @@
-[
-{"key":"9265d52b916195ef","at":"+1,415 (added)","box":"b","what":"Typed substitution engine (new, pure): where the boxes go, what a typed box means, the committed line. Code nothing loads: no file under src/ or functions/ imports it (tests/platform/typedSubstitutionEngine.test.mjs, 'the engine is imported by nothing yet'); the solver and the server step verifier reach it in later slices behind their switch. No server function, first-load bytes unchanged"}
-]

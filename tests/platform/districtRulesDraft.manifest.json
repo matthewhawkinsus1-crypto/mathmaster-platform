@@ -3,6 +3,10 @@
   "statements": [
     "/activePathLocks/{docId} get,list,create,update,delete: nobody",
     "/adminAuditLog/{docId} get,list,create,update,delete: nobody",
+    "/aiLessonImports/{importId} get,list,create,update,delete: nobody",
+    "/aiUsageBudgets/{districtId} get,list,create,update,delete: nobody",
+    "/aiUsageLedger/{lineId} get,list,create,update,delete: nobody",
+    "/aiUsageMonths/{monthId} get,list,create,update,delete: nobody",
     "/askTeacherQuestions/{questionId} create: checked",
     "/askTeacherQuestions/{questionId} delete: nobody",
     "/askTeacherQuestions/{questionId} get,list: checkedListByOwner",

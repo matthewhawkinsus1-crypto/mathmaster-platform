@@ -6,7 +6,7 @@
 
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getSharedSetting } = require("./lib/sharedSettings");
-const { districtStampFor } = require("./lib/districtStamp");
+const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
@@ -1088,6 +1088,8 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
   if (incoming.length > ingestion.MAX_ENVELOPES_PER_CALL) {
     throw new HttpsError("invalid-argument", `At most ${ingestion.MAX_ENVELOPES_PER_CALL} submissions may be ingested per call.`);
   }
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   const db = getFirestore();
   const now = Date.now();
@@ -3550,6 +3552,74 @@ exports.getStudentPersistenceRecoveryReport = onCall({ timeoutSeconds: 300 }, wi
       }, oldest), null),
     },
     students: rows.sort((left, right) => right.unaccountedForQuestions - left.unaccountedForQuestions),
+  };
+}));
+
+/*
+ * HOW A CLASS DID ON EACH STAGE OF A CALCULATOR TECHNIQUE ITEM.
+ *
+ * The one server function of the calculator technique trainings
+ * (docs/plans/2026-12-17-staar-calculator-technique-trainings.md, section 10
+ * item 5). For one assignment and one class the caller teaches, it counts per
+ * technique item how many students' server-graded attempts passed each stage
+ * (shared/calculatorTechniques/classStageCounts.mjs). It writes nothing and
+ * returns counts only: no student's id, name or answer.
+ *
+ * While CALCULATOR_TECHNIQUES is off it refuses (after asking for a sign-in)
+ * before it reads anything.
+ * A technique item is not recovered from a draft, so drafts are not read.
+ */
+const TECHNIQUE_STAGES_STUDENT_LIMIT = 200;
+
+exports.listClassTechniqueStages = onCall(withCallerDistrict("listClassTechniqueStages", async (request) => {
+  if (!request.auth?.uid) throw new HttpsError("unauthenticated", "Sign in to see how your class did.");
+  const assignmentId = String(request.data?.assignmentId || "").trim();
+  const classId = String(request.data?.classId || "").trim();
+  if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
+  const { calculatorTechniquesOn } = await import("./shared/learningDesignSwitches.mjs");
+  if (!calculatorTechniquesOn()) throw new HttpsError("failed-precondition", "Calculator technique trainings are off.");
+  await requireClassTeacher(request, classId);
+
+  // The class's students, asked as a list would be (shared/rosterMembership.mjs).
+  const { studentsOfClassFilter } = await import("./shared/rosterMembership.mjs");
+  const db = getFirestore();
+  const [assignmentSnapshot, roster] = await Promise.all([
+    db.collection("assignments").doc(assignmentId).get(),
+    db.collection("grades").where(...studentsOfClassFilter(classId)).limit(TECHNIQUE_STAGES_STUDENT_LIMIT + 1).get(),
+  ]);
+  if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That assignment no longer exists.");
+  const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
+  if (!studentMatchesAssignmentAudience({ assignment, classId })) {
+    throw new HttpsError("failed-precondition", "That assignment is not assigned to this class.");
+  }
+
+  const students = roster.docs
+    .slice(0, TECHNIQUE_STAGES_STUDENT_LIMIT)
+    .filter((snapshot) => snapshot.data()?.status !== "disabled");
+  const gradeDocs = [];
+  for (const snapshot of students) {
+    // eslint-disable-next-line no-await-in-loop
+    gradeDocs.push(await hydrateGradeData({
+      db,
+      gradeRef: snapshot.ref,
+      gradeData: snapshot.data() || {},
+      assignmentIds: [assignmentId],
+    }));
+  }
+  const { classTechniqueStageCounts } = await import("./shared/calculatorTechniques/classStageCounts.mjs");
+  const counts = classTechniqueStageCounts({
+    assignmentId,
+    questions: runtimeQuestionsFromAssignment(assignment),
+    gradeDocs,
+  });
+  return {
+    assignmentId,
+    assignmentTitle: String(assignment.title || "").slice(0, 200),
+    classId,
+    generatedAt: Date.now(),
+    studentCount: counts.students,
+    truncated: roster.docs.length > TECHNIQUE_STAGES_STUDENT_LIMIT,
+    items: counts.items,
   };
 }));
 

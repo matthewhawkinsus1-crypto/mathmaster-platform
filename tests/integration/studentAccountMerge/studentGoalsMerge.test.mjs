@@ -91,6 +91,14 @@ async function seedWorld({ withGoals = true } = {}) {
   await db.collection('studentGoalCheckIns').doc(CHECK_IN).set({ schemaVersion: 1, goalId: 'g-retire-running-a', studentId: RETIRE, classId: CLASS, weekKey: '2026-12-14', answer: 'some' });
 }
 
+const everything = async () => {
+  const out = {};
+  for (const name of ['grades', 'studentAccountMerges', 'adminAuditLog', 'studentGoals', 'studentGoalWords', 'studentGoalCheckIns']) {
+    // eslint-disable-next-line no-await-in-loop
+    out[name] = Object.fromEntries((await db.collection(name).get()).docs.map((doc) => [doc.id, doc.data()]));
+  }
+  return out;
+};
 const wordsOf = async (studentId) => (await db.collection('studentGoalWords').where('studentId', '==', studentId).get()).docs.map((doc) => doc.id).sort();
 const goalsOf = async (studentId) => Object.fromEntries((await db.collection('studentGoals').where('studentId', '==', studentId).get()).docs.map((doc) => [doc.id, doc.data()]));
 
@@ -120,6 +128,53 @@ test('the dry run names the goal collections among what stays only when goals ar
   assert.equal(on.collectionsThatStay.length, merge.COLLECTIONS_THAT_STAY.length + 1);
   assert.deepEqual(on.collectionsThatStay.at(-1), { ...merge.GOAL_COLLECTIONS_THAT_STAY });
   assert.equal(on.planDigest, off.planDigest, 'the reviewed plan is the same plan');
+});
+
+test('the owner\'s condition on Q76: the dry run counts the retired account\'s goal words, whatever the switch, and with none its answer has no such field', { skip: SKIP }, async () => {
+  await seedWorld();
+  const dry = await call({});
+  assert.equal(dry.retiredAccount.stays.goalWords, 3, 'three word documents of the retired id, a stray one included; the kept account\'s are not counted');
+  await seedWorld({ withGoals: false });
+  const none = await call({});
+  assert.equal('goalWords' in none.retiredAccount.stays, false, 'no goal words: the field is absent, so the answer is as before');
+  assert.deepEqual(Object.keys(none.retiredAccount.stays).sort(), ['classroomRosterLinks', 'googleSignIn', 'pinSet', 'signInAliases', 'unfinishedAnswers']);
+});
+
+test('words that appear after the dry run, never shown, refuse the merge and nothing is written; so does a plan made before the count existed', { skip: SKIP }, async () => {
+  await seedWorld({ withGoals: false });
+  // A dry run with no goal words: its digest is the plan's alone, exactly what a dry run made before this change gave.
+  const dry = await call({});
+  assert.equal(dry.ok, true, dry.blocking.join('\n'));
+  await db.collection('studentGoalWords').doc('g-late').set(words('g-late', RETIRE, CLASS));
+  const before = await everything();
+  const refused = await call({ dryRun: false, planDigest: dry.planDigest }).then(() => null, (error) => error);
+  assert.equal(refused?.code, 'failed-precondition');
+  assert.match(String(refused?.message), /changed since the dry run/);
+  assert.deepEqual(await everything(), before, 'nothing written');
+  assert.deepEqual(await wordsOf(RETIRE), ['g-late'], 'the words are still there');
+  // A new dry run shows them, and its plan combines.
+  const again = await call({});
+  assert.equal(again.retiredAccount.stays.goalWords, 1);
+  const done = await call({ dryRun: false, planDigest: again.planDigest });
+  assert.equal(done.combined, true);
+  assert.deepEqual(await wordsOf(RETIRE), []);
+});
+
+test('50 or more word documents: the dry run says nothing can be combined, states no number, and the merge refuses with nothing written', { skip: SKIP }, async () => {
+  await seedWorld({ withGoals: false });
+  for (let n = 0; n < 50; n += 1) {
+    // eslint-disable-next-line no-await-in-loop
+    await db.collection('studentGoalWords').doc(`g-many-${String(n).padStart(2, '0')}`).set(words(`g-many-${n}`, RETIRE, CLASS));
+  }
+  const dry = await call({});
+  assert.equal(dry.ok, false);
+  assert.ok(dry.blocking.some((line) => /50 or more goals/.test(line)), dry.blocking.join('\n'));
+  assert.equal('goalWords' in dry.retiredAccount.stays, false, 'no number that could be wrong');
+  const before = await everything();
+  const refused = await call({ dryRun: false, planDigest: dry.planDigest }).then(() => null, (error) => error);
+  assert.equal(refused?.code, 'failed-precondition');
+  assert.deepEqual(await everything(), before, 'nothing written');
+  assert.equal((await wordsOf(RETIRE)).length, 50, 'no word deleted');
 });
 
 test('a merge: the retired account\'s running goals end as switched and none of its typed words is left; nothing is re-keyed; the kept account is untouched', { skip: SKIP }, async () => {

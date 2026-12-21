@@ -12,12 +12,12 @@ index 2cc01680..f36818c4 100644
  minutes or more to enable a TTL policy", and then "Data is typically deleted within 24 hours after its
  expiration date." (https://firebase.google.com/docs/firestore/ttl). Nothing is deleted by time until the
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index b506de82..ecaf0063 100644
+index e0017788..c7ff83e0 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -175,7 +175,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+@@ -177,7 +177,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
  | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
 -| `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build, S1) | off | let `setMyGoal` write a goal: off, it refuses every caller after the district checks and writes nothing, so no goal record exists until a student's goals are carried through an account merge and a test-data reset (S1b handles the three collections in `combineStudentAccounts` and `resetPreproductionTestData`, then turns this on). It is a second lock behind `DISTRICT_FEATURES.studentGoals`, which is off for every district | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal is refused while merges and resets do not handle goal records …", nothing written) |
 +| `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
@@ -25,19 +25,30 @@ index b506de82..ecaf0063 100644
  ## Outside functions/ and src/
  
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-new file mode 100644
-index 00000000..28c055cc
---- /dev/null
+index da65d261..58b3e911 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -0,0 +1,8 @@
-+[
-+{"key":"10641f24ec2aaf58","at":"+3957","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
-+{"key":"15944e0a5a2c3b7c","at":"+3913","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
-+{"key":"8d12c7ce261feb3a","at":"+3881,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
-+{"key":"90ed3d09c936642b","at":"+3901,4","box":"c","what":"combineStudentAccounts reads the retired account's running goals and goal words in its transaction, before its first write: two empty queries with no goal records, as today (studentGoalsMerge.test.mjs)"},
+@@ -1,9 +1,19 @@
+ [
+ {"key":"09b7b4d3ba0b5490","at":"+3861,2","box":"b","what":"R5-PRE2, behind claimRequired (off): combineStudentAccounts, finishing a merge already committed, asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"10641f24ec2aaf58","at":"+3970","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
++{"key":"15944e0a5a2c3b7c","at":"+3926","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
+ {"key":"2a3fa28a8c2ace1f","at":"+1236,2","box":"b","what":"R5-PRE, behind claimRequired (off): setClassStatus asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"2c7902929e0fbc85","at":"+3727,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
++{"key":"319a72e1f09fd1c5","at":"+3880,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
++{"key":"5aedc2da64e34641","at":"+3899","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"7369ff7f867625f8","at":"+2061,2","box":"b","what":"R5-PRE, behind claimRequired (off): setStudentAccountStatus asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
+ {"key":"7369ff7f867625f8#2","at":"+2242,2","box":"b","what":"R5-PRE, behind claimRequired (off): setAssignmentRepairerAccess asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
+ {"key":"7369ff7f867625f8#3","at":"+2470,2","box":"b","what":"R5-PRE, behind claimRequired (off): resetPreproductionTestData asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
+ {"key":"7369ff7f867625f8#4","at":"+3167,2","box":"b","what":"R5-PRE, behind claimRequired (off): permanentlyDeleteStudent asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
+-{"key":"d076e57f7181e5f4","at":"+2199,2","box":"b","what":"R5-PRE, behind claimRequired (off): setTeacherAccess asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"}
++{"key":"7853c6e2ab6d1628","at":"+3874,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
++{"key":"8d12c7ce261feb3a","at":"+3894,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
 +{"key":"9b9c2b068d013167","at":"+54","box":"c","what":"import for the dry run's switch question"},
-+{"key":"ec5d3b494813a161","at":"+3954,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"}
-+]
++{"key":"d076e57f7181e5f4","at":"+2199,2","box":"b","what":"R5-PRE, behind claimRequired (off): setTeacherAccess asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"eb9925066138ecf3","at":"+3914,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
++{"key":"ec5d3b494813a161","at":"+3967,2","box":"c","what":"the merge record says what the merge did to goals only when it did something: with no goal records the record is as before (studentGoalsMerge.test.mjs, 'records nothing about goals')"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/lib/admin.js.json b/docs/plans/switch-ledger/functions/lib/admin.js.json
 index 77edac81..41734de2 100644
 --- a/docs/plans/switch-ledger/functions/lib/admin.js.json
@@ -48,14 +59,14 @@ index 77edac81..41734de2 100644
  {"key":"732114025ffa080f","at":"+20,4","box":"c","what":"permanentlyDeleteStudent also deletes a student's goals, look-backs and words: with none present (as today; nothing writes them while studentGoals is off) three more queries find nothing, and the answer and the writes are unchanged (an empty query adds no key: recursiveDeleteQuery); deletion suite 46 of 46 with them seeded"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json b/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
-index 78e2a0e2..2a0c743c 100644
+index 78e2a0e2..2c19a394 100644
 --- a/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/studentGoalStore.js.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"c6447dfab9bac3a6","at":"+1,194 (added)","box":"b","what":"the goals' store: loaded only by the three goal callables, past the studentGoals switch and the known-district check"}
-+{"key":"7210f942c961fa85","at":"+195,32","box":"c","what":"goalsAtMerge (S1b): runs in every real combineStudentAccounts transaction, switch or not; with no goal records (as today: nothing writes them while studentGoals is off) it is two empty queries, no write, and the merge's record and answer are unchanged (studentGoalsMerge.test.mjs, 'a merge of accounts with no goals records nothing about goals')"},
-+{"key":"9777fb389f73d3b8","at":"+8,2","box":"c","what":"a comment: the store is also called by combineStudentAccounts, inside its transaction (goalsAtMerge)"}
++{"key":"9777fb389f73d3b8","at":"+8,2","box":"c","what":"a comment: the store is also called by combineStudentAccounts, inside its transaction (goalsAtMerge)"},
++{"key":"cffe52003cd5db51","at":"+195,44","box":"c","what":"goalsAtMerge (S1b) and goalWordsAtMerge (the owner's condition on Q76): run in every real merge and every dry run, switch or not; with no goal records (as today: nothing writes them while studentGoals is off) two empty queries in the merge and one in the dry run, no write, and the merge's record and answer unchanged (studentGoalsMerge.test.mjs)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
 new file mode 100644
@@ -78,10 +89,10 @@ index 9771c049..1adae043 100644
 +{"key":"8732eb27bfc897f3","at":"+33","box":"b","what":"GOAL_WRITES_UNLOCKED on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read; studentGoalsMergeReset.test.mjs holds it equal to whether merges and resets handle goals)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
-index 970e1e67..1e368b16 100644
+index 970e1e67..0c398600 100644
 --- a/docs/plans/switch-ledger/notes/goal-setting-build.md
 +++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
-@@ -65,3 +65,26 @@ changed, and why "off" still changes nothing: the callables' gates only grew
+@@ -65,3 +65,45 @@ changed, and why "off" still changes nothing: the callables' gates only grew
  equal to whether merges and resets handle the goal collections); the store
  now stamps with the caller's own sign-in, reads running goals by status and
  past goals by the new index, and reads only what a call needs.
@@ -108,8 +119,37 @@ index 970e1e67..1e368b16 100644
 +  leaves the words deleted and the goals ended.
 +- **`GOAL_WRITES_UNLOCKED`** (b): on. Every goal function stays behind
 +  `studentGoals`, which is off for every district.
++
++### S1b: the owner's condition on Q76 (the lanes lead's ruling, 2026-12-21 19:45 UTC)
++
++- **The combine screen's sentence** (a, Q76): `CombineAccountsDialog.jsx`, a
++  lazy admin screen, draws "{retired account} has words the student typed on
++  N goal(s). Combining deletes those words, and they do not come back, even if
++  the combine is undone later." after the unfinished-answers warning and before
++  the confirm, only when the dry run counts some. With none, as for every
++  account today, nothing is drawn.
++- **The dry run's count** (c): one read added to every dry run, whatever the
++  switch, root administrator only (`studentGoalWords` where `studentId` equals
++  the retired id, `select()`, `limit(50)`: Firestore's automatic single-field
++  index, no new index, no rules change). With no word documents the answer is
++  byte for byte as before.
++- **The digest and the merge** (c): the count is part of the plan's digest
++  only when it is above 0. The merge checks the digest with the count of words
++  it would delete, so words that appear after the dry run refuse it, with
++  nothing written. 50 or more refuse the plan in the dry run, which states no
++  number, and refuse the merge too.
+diff --git a/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
+new file mode 100644
+index 00000000..148a55f4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/CombineAccountsDialog.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6b4ee18318ff7931","at":"+217","box":"a","what":"Q76 (the owner's condition): the dialog draws the sentence after the unfinished-answers warning and before the confirm, from the same plan (studentGoalsCombineNotice.test.mjs)"},
++{"key":"77bc1779c5d52af9","at":"+36,10","box":"a","what":"Q76 (the owner's condition): GoalWordsNotice, the sentence that the retired account's goal words are deleted and do not come back, drawn only when the dry run counts some; with none, as for every account today, nothing is drawn (studentGoalsCombineNotice.test.mjs); a lazy admin screen, 0 bytes on any first load"}
++]
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index b5e96a96..128b9d42 100644
+index f587d4ed..32ed93bb 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
 @@ -52,6 +52,7 @@ const {
@@ -120,8 +160,44 @@ index b5e96a96..128b9d42 100644
    joinCodeMatchesRoster,
    liveChallengeClassPoints,
    liveChallengeEngine,
-@@ -3909,7 +3910,8 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
-         stays: await retiredAccountFacts(db, retireId),
+@@ -3755,7 +3756,11 @@ async function buildAccountMergePlan({ db, transaction = null, keepId, retireId,
+   return { plan, keepRef, retireRef, keepData, retireData };
+ }
+ 
+-const accountMergeDigest = (plan) => crypto.createHash("sha256").update(plan.decisionKey).digest("hex").slice(0, 32);
++// The reviewed plan. When the retired account has goal words to delete (the owner's condition on Q76), their number is
++// part of it, so words that appear after the dry run, never shown, refuse the merge; with none, the digest is as before.
++const accountMergeDigest = (plan, goalWords = 0) => crypto.createHash("sha256")
++  .update(goalWords > 0 ? `${plan.decisionKey}|goalWords:${goalWords}` : plan.decisionKey).digest("hex").slice(0, 32);
++const GOAL_WORDS_TOO_MANY = "The retired account has words the student typed on 50 or more goals, more than one combine can delete. Nothing can be combined.";
+ 
+ /* The name the kept account is given because it has none, as the dry run, the merge record and the result show it. */
+ const nameCarriedSummary = (plan) => (plan.carriedName ? {
+@@ -3899,11 +3904,15 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+ 
+   if (dryRun) {
+     const { plan, keepData, retireData } = await buildAccountMergePlan({ db, keepId, retireId, districtId });
++    // The retired account's goal words, which the merge deletes (the owner's condition on Q76): read whatever the
++    // switch; in the answer only when there are some, so with none the answer is as before.
++    const goalWords = await require("./lib/studentGoalStore").goalWordsAtMerge(db, retireId);
++    const goalWordsShown = goalWords.tooMany ? 0 : goalWords.count;
+     return {
+       dryRun: true,
+-      planDigest: accountMergeDigest(plan),
+-      ok: plan.ok,
+-      blocking: plan.blocking,
++      planDigest: accountMergeDigest(plan, goalWordsShown),
++      ok: plan.ok && !goalWords.tooMany,
++      blocking: goalWords.tooMany ? [...plan.blocking, GOAL_WORDS_TOO_MANY] : plan.blocking,
+       warnings: plan.warnings,
+       keep: accountSummary(keepId, keepData, identity),
+       retire: accountSummary(retireId, retireData, identity),
+@@ -3920,10 +3929,11 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+           `Marked as combined into ${keepId}. It no longer holds its district number, or its account ID as one.`,
+           "Kept, never deleted. Its records are not rewritten; its old teacher stops seeing them, as when a student leaves a class.",
+         ],
+-        stays: await retiredAccountFacts(db, retireId),
++        stays: { ...(await retiredAccountFacts(db, retireId)), ...(goalWordsShown > 0 ? { goalWords: goalWordsShown } : {}) },
        },
        subcollectionsThatStay: merge.ACCOUNT_SUBCOLLECTIONS_THAT_STAY,
 -      collectionsThatStay: merge.COLLECTIONS_THAT_STAY,
@@ -130,18 +206,20 @@ index b5e96a96..128b9d42 100644
      };
    }
  
-@@ -3929,6 +3931,10 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
-         );
-       }
- 
+@@ -3935,7 +3945,11 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+     committed = await db.runTransaction(async (transaction) => {
+       const { plan, keepRef, retireRef, keepData, retireData } = await buildAccountMergePlan({ db, transaction, keepId, retireId, districtId });
+       if (!plan.ok) throw new HttpsError("failed-precondition", `${plan.blocking.join(" ")} Nothing was changed.`);
+-      const planDigest = accountMergeDigest(plan);
 +      // The retired account's goals (S1b): read now, before the first write; written below, in this transaction.
 +      const goalsAtMerge = await require("./lib/studentGoalStore").goalsAtMerge(db, transaction, { retireId, now: Date.now() })
 +        .catch((error) => { throw error?.code === "failed-precondition" ? new HttpsError("failed-precondition", `${error.message} Nothing was changed.`) : error; });
-+
-       const keepBefore = merge.fieldsBefore(keepData, merge.keepFieldsChanged(plan));
-       const nameCarried = nameCarriedSummary(plan);
-       const retireBefore = merge.fieldsBefore(retireData, merge.RETIRE_FIELDS_CHANGED);
-@@ -3937,7 +3943,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
++      // The words this merge deletes are part of the reviewed plan (the owner's condition on Q76).
++      const planDigest = accountMergeDigest(plan, goalsAtMerge.goalWordsDeleted);
+       if (planDigest !== expectedDigest) {
+         throw new HttpsError(
+           "failed-precondition",
+@@ -3951,7 +3965,7 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
  
        // One commit: refused, not split, when Firestore could not take it.
        const docSets = plan.writes.keepDocs.filter((write) => !write.delete);
@@ -150,7 +228,7 @@ index b5e96a96..128b9d42 100644
        const writeBytes = firestoreDocumentBytes(keepRef.path, plan.keepAfter)
          + parts.reduce((total, part) => total + Buffer.byteLength(part, "utf8") + 200, 0)
          + docSets.reduce((total, write) => total + firestoreDocumentBytes(`${keepRef.path}/${write.collection}/${write.id}`, write.data), 0);
-@@ -3978,7 +3984,10 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
+@@ -3992,7 +4006,10 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
          createdBy: actor.email,
          createdByUid: actor.uid,
          afterCommit: null,
@@ -178,7 +256,7 @@ index 963fa567..f81eb80c 100644
  
  const PREPRODUCTION_PRESERVED_COLLECTIONS = Object.freeze([
 diff --git a/functions/lib/studentGoalStore.js b/functions/lib/studentGoalStore.js
-index 8773e804..d155b57c 100644
+index 8773e804..076364c4 100644
 --- a/functions/lib/studentGoalStore.js
 +++ b/functions/lib/studentGoalStore.js
 @@ -5,7 +5,8 @@
@@ -191,7 +269,7 @@ index 8773e804..d155b57c 100644
   *
   * Bounded reads (the design, 5.4): one mastery profile; at most GOAL_RULES.recentEventLimit of the student's
   * evidence events from the last GOAL_RULES.recentWeeks weeks (a range on `occurredAt` of one student's
-@@ -193,4 +194,35 @@ async function goalsFor(db, { studentId, classId, now }) {
+@@ -193,4 +194,47 @@ async function goalsFor(db, { studentId, classId, now }) {
  }
  
  
@@ -227,7 +305,19 @@ index 8773e804..d155b57c 100644
 +  };
 +}
 +
-+module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor, goalsAtMerge };
++/**
++ * The merge's dry run (combineStudentAccounts; the owner's condition on Q76): how many studentGoalWords documents the
++ * retired id holds, read with the same bound as goalsAtMerge, so the screen can say they will be deleted. One query,
++ * whatever the switch (the merge deletes words whatever the switch); `tooMany` when the merge would refuse.
++ */
++async function goalWordsAtMerge(db, retireId) {
++  const { goals } = await load();
++  const snapshot = await db.collection(goals.STUDENT_GOAL_WORDS_COLLECTION)
++    .where("studentId", "==", retireId).select().limit(MERGE_WORDS_LIMIT).get();
++  return { count: snapshot.size, tooMany: snapshot.size >= MERGE_WORDS_LIMIT };
++}
++
++module.exports = { readGoalFacts, suggestGoals, setGoal, goalsFor, goalsAtMerge, goalWordsAtMerge, MERGE_WORDS_LIMIT };
 diff --git a/functions/shared/studentAccountMerge.mjs b/functions/shared/studentAccountMerge.mjs
 index 48682aa4..50b8bafc 100644
 --- a/functions/shared/studentAccountMerge.mjs
@@ -290,12 +380,41 @@ index e74e270e..ce5a53f2 100644
   * keeps one entry per week, holding that week's last update, so a goal that ended mid-week would be judged by a week
   * still changing; ending where a week starts, its verdict is read from the last whole week, which no later work moves.
   * The student is told the day before (the Sunday) as the goal's last day.
+diff --git a/src/components/admin/CombineAccountsDialog.jsx b/src/components/admin/CombineAccountsDialog.jsx
+index dae62bb3..e2e77c26 100644
+--- a/src/components/admin/CombineAccountsDialog.jsx
++++ b/src/components/admin/CombineAccountsDialog.jsx
+@@ -33,6 +33,16 @@ const TONES = {
+   warning: { background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' },
+ };
+ const notice = (tone) => ({ margin: '12px 0 0', padding: '10px 12px', borderRadius: 8, lineHeight: 1.5, ...TONES[tone] });
++
++/**
++ * The owner's condition on Q76: before anyone confirms, the screen says that the retired account's goal words are
++ * deleted and do not come back. Shown only when the dry run counts some (retiredAccount.stays.goalWords, above 0).
++ */
++export const GoalWordsNotice = ({ retireLabel, count }) => (count > 0 ? (
++  <p style={notice('warning')}>
++    {retireLabel} has words the student typed on {count} goal{count === 1 ? '' : 's'}. Combining deletes those words, and they do not come back, even if the combine is undone later.
++  </p>
++) : null);
+ const cell = { padding: '7px 8px', textAlign: 'left', verticalAlign: 'top', borderBottom: '1px solid var(--mm-border-soft)' };
+ 
+ const gradeText = (grade) => (typeof grade === 'number' && Number.isFinite(grade) ? String(Math.round(grade)) : 'No grade');
+@@ -204,6 +214,7 @@ export default function CombineAccountsDialog({ keepStudent, students = [], onCl
+             {stays.unfinishedAnswers > 0 && (
+               <p style={notice('warning')}>The retired account has {stays.unfinishedAnswers} unfinished answer{stays.unfinishedAnswers === 1 ? '' : 's'} still waiting to be submitted. They will be recorded on the retired account, not copied.</p>
+             )}
++            <GoalWordsNotice retireLabel={retireLabel} count={stays.goalWords} />
+             {(plan.warnings || []).map((warning) => <p key={warning} style={notice('warning')}>{warning}</p>)}
+             <details style={{ marginTop: 10 }}>
+               <summary style={{ cursor: 'pointer', fontWeight: 800 }}>Records that stay with the retired account</summary>
 diff --git a/tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs b/tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs
 new file mode 100644
-index 00000000..a87a4719
+index 00000000..b93d1df2
 --- /dev/null
 +++ b/tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,217 @@
 +// STUDENT GOALS AT AN ACCOUNT MERGE (the goal-setting build, slice S1b; the integrator's rulings Q1 (b) and Q2),
 +// against a real Firestore and Auth (the emulators): npm run test:account-merge:emulator.
 +//
@@ -389,6 +508,14 @@ index 00000000..a87a4719
 +  await db.collection('studentGoalCheckIns').doc(CHECK_IN).set({ schemaVersion: 1, goalId: 'g-retire-running-a', studentId: RETIRE, classId: CLASS, weekKey: '2026-12-14', answer: 'some' });
 +}
 +
++const everything = async () => {
++  const out = {};
++  for (const name of ['grades', 'studentAccountMerges', 'adminAuditLog', 'studentGoals', 'studentGoalWords', 'studentGoalCheckIns']) {
++    // eslint-disable-next-line no-await-in-loop
++    out[name] = Object.fromEntries((await db.collection(name).get()).docs.map((doc) => [doc.id, doc.data()]));
++  }
++  return out;
++};
 +const wordsOf = async (studentId) => (await db.collection('studentGoalWords').where('studentId', '==', studentId).get()).docs.map((doc) => doc.id).sort();
 +const goalsOf = async (studentId) => Object.fromEntries((await db.collection('studentGoals').where('studentId', '==', studentId).get()).docs.map((doc) => [doc.id, doc.data()]));
 +
@@ -418,6 +545,53 @@ index 00000000..a87a4719
 +  assert.equal(on.collectionsThatStay.length, merge.COLLECTIONS_THAT_STAY.length + 1);
 +  assert.deepEqual(on.collectionsThatStay.at(-1), { ...merge.GOAL_COLLECTIONS_THAT_STAY });
 +  assert.equal(on.planDigest, off.planDigest, 'the reviewed plan is the same plan');
++});
++
++test('the owner\'s condition on Q76: the dry run counts the retired account\'s goal words, whatever the switch, and with none its answer has no such field', { skip: SKIP }, async () => {
++  await seedWorld();
++  const dry = await call({});
++  assert.equal(dry.retiredAccount.stays.goalWords, 3, 'three word documents of the retired id, a stray one included; the kept account\'s are not counted');
++  await seedWorld({ withGoals: false });
++  const none = await call({});
++  assert.equal('goalWords' in none.retiredAccount.stays, false, 'no goal words: the field is absent, so the answer is as before');
++  assert.deepEqual(Object.keys(none.retiredAccount.stays).sort(), ['classroomRosterLinks', 'googleSignIn', 'pinSet', 'signInAliases', 'unfinishedAnswers']);
++});
++
++test('words that appear after the dry run, never shown, refuse the merge and nothing is written; so does a plan made before the count existed', { skip: SKIP }, async () => {
++  await seedWorld({ withGoals: false });
++  // A dry run with no goal words: its digest is the plan's alone, exactly what a dry run made before this change gave.
++  const dry = await call({});
++  assert.equal(dry.ok, true, dry.blocking.join('\n'));
++  await db.collection('studentGoalWords').doc('g-late').set(words('g-late', RETIRE, CLASS));
++  const before = await everything();
++  const refused = await call({ dryRun: false, planDigest: dry.planDigest }).then(() => null, (error) => error);
++  assert.equal(refused?.code, 'failed-precondition');
++  assert.match(String(refused?.message), /changed since the dry run/);
++  assert.deepEqual(await everything(), before, 'nothing written');
++  assert.deepEqual(await wordsOf(RETIRE), ['g-late'], 'the words are still there');
++  // A new dry run shows them, and its plan combines.
++  const again = await call({});
++  assert.equal(again.retiredAccount.stays.goalWords, 1);
++  const done = await call({ dryRun: false, planDigest: again.planDigest });
++  assert.equal(done.combined, true);
++  assert.deepEqual(await wordsOf(RETIRE), []);
++});
++
++test('50 or more word documents: the dry run says nothing can be combined, states no number, and the merge refuses with nothing written', { skip: SKIP }, async () => {
++  await seedWorld({ withGoals: false });
++  for (let n = 0; n < 50; n += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.collection('studentGoalWords').doc(`g-many-${String(n).padStart(2, '0')}`).set(words(`g-many-${n}`, RETIRE, CLASS));
++  }
++  const dry = await call({});
++  assert.equal(dry.ok, false);
++  assert.ok(dry.blocking.some((line) => /50 or more goals/.test(line)), dry.blocking.join('\n'));
++  assert.equal('goalWords' in dry.retiredAccount.stays, false, 'no number that could be wrong');
++  const before = await everything();
++  const refused = await call({ dryRun: false, planDigest: dry.planDigest }).then(() => null, (error) => error);
++  assert.equal(refused?.code, 'failed-precondition');
++  assert.deepEqual(await everything(), before, 'nothing written');
++  assert.equal((await wordsOf(RETIRE)).length, 50, 'no word deleted');
 +});
 +
 +test('a merge: the retired account\'s running goals end as switched and none of its typed words is left; nothing is re-keyed; the kept account is untouched', { skip: SKIP }, async () => {
@@ -481,6 +655,57 @@ index 871610fd..f1b67bc8 100644
 +  const off = await call('setMyGoal', student(), GOAL, { tenancy: KNOWN });
 +  assert.deepEqual([off.error?.code, off.reads.length, off.writes], ['failed-precondition', 0, 0]);
  });
+diff --git a/tests/platform/studentGoalsCombineNotice.test.mjs b/tests/platform/studentGoalsCombineNotice.test.mjs
+new file mode 100644
+index 00000000..447fac13
+--- /dev/null
++++ b/tests/platform/studentGoalsCombineNotice.test.mjs
+@@ -0,0 +1,45 @@
++// THE OWNER'S CONDITION ON Q76: BEFORE ANYONE CONFIRMS A COMBINE, THE SCREEN SAYS THE RETIRED ACCOUNT'S GOAL WORDS ARE
++// DELETED AND DO NOT COME BACK (the goal-setting build, S1b; the lanes lead's ruling of 2026-12-21 19:45 UTC).
++//
++// combineStudentAccounts' dry run reports retiredAccount.stays.goalWords only when the retired account has some
++// (proven in the emulator: tests/integration/studentAccountMerge/studentGoalsMerge.test.mjs). The dialog draws
++// GoalWordsNotice from that same plan, in the same render as the confirm, after the unfinished-answers warning and
++// before the confirm: so the confirm cannot be pressed for a plan with goal words unless the sentence was drawn.
++// Rendered here with Vite's SSR loader, as gameReportAccessibility.test.mjs does.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++let server = null;
++let GoalWordsNotice = null;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  ({ GoalWordsNotice } = await server.ssrLoadModule('/src/components/admin/CombineAccountsDialog.jsx'));
++});
++after(async () => { await server?.close(); });
++
++const text = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
++const draw = (count) => text(renderToStaticMarkup(React.createElement(GoalWordsNotice, { retireLabel: 'Riley Example (5550102)', count })));
++
++test('one goal and several goals: the exact sentence, singular and plural', () => {
++  assert.equal(draw(1), 'Riley Example (5550102) has words the student typed on 1 goal. Combining deletes those words, and they do not come back, even if the combine is undone later.');
++  assert.equal(draw(3), 'Riley Example (5550102) has words the student typed on 3 goals. Combining deletes those words, and they do not come back, even if the combine is undone later.');
++});
++
++test('no goal words (every account today): nothing is drawn', () => {
++  for (const count of [0, undefined, null]) assert.equal(draw(count), '', String(count));
++});
++
++test('the sentence is drawn from the same plan as the confirm, after the unfinished-answers warning and before the confirm', () => {
++  const dialog = executableSource(readFileSync(new URL('../../src/components/admin/CombineAccountsDialog.jsx', import.meta.url), 'utf8'));
++  const shown = region(dialog, '  return (\n', null, 'what the dialog renders');
++  const notice = shown.indexOf('<GoalWordsNotice retireLabel={retireLabel} count={stays.goalWords} />');
++  assert.ok(notice > shown.indexOf('stays.unfinishedAnswers > 0'), 'after the unfinished-answers warning');
++  assert.ok(notice > 0 && notice < shown.indexOf('{plan.ok && ('), 'before the confirm, in the same plan section');
++  assert.match(dialog, /const stays = plan\?\.retiredAccount\?\.stays \|\| \{\};/, 'stays is the plan\'s, the plan the confirm sends');
++});
 diff --git a/tests/platform/studentGoalsMergeReset.test.mjs b/tests/platform/studentGoalsMergeReset.test.mjs
 index 5b39cdc2..9a5733c1 100644
 --- a/tests/platform/studentGoalsMergeReset.test.mjs

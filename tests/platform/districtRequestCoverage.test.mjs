@@ -51,6 +51,8 @@ export const WRAPPED = Object.freeze([
   'commitRecoveryContentUpgrade', 'commitTeacherQuestionRepair', 'createAssignmentContentVersion', 'getAssignmentEvidenceSummary',
   'manageAssignmentLifecycle', 'previewAssignmentContentUpgrade', 'previewRecoveryContentUpgrade', 'previewTeacherQuestionRepair',
   'repairAssignmentQuestionWithAI',
+  // functions/lessonImportFunctions.js: three callables and the daily purge (Create from my lesson, first slice).
+  'discardLessonImport', 'draftAssignmentFromLesson', 'purgeExpiredLessonImports', 'startLessonImport',
   // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
   'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
@@ -88,11 +90,11 @@ export const WRAPPED = Object.freeze([
   'queueClassroomGradeCheckpoints', 'queueReleasedAssessmentGrades', 'removeAssignmentClassroomPackage', 'repairClassroomAssignmentPublications',
   'retryAllClassroomGradeSyncs', 'retryClassroomGradeSync', 'saveClassroomCourseMapping', 'storeLessonNotesPdf', 'syncGradeToClassroom',
   'updateAssignmentClassroomPublications',
-  // functions/gradingFunctions.js: forty-one callables, the section-close trigger and two scheduled jobs.
+  // functions/gradingFunctions.js: forty-two callables, the section-close trigger and two scheduled jobs.
   'advanceSectionRecovery', 'applyStudentAttendanceExtension', 'applyWorkspaceDraftRecovery', 'confirmGradeTransferUploaded', 'expediteCheckpointsOnSectionClose',
   'familyOutreach', 'finalizeStudentResponseCheckpoints', 'getClassTeamsOutlook', 'getMyTeamsGrades', 'getStudentPersistenceRecoveryReport',
   'getStudentTeamsGrades', 'getTeamsSyncMirror', 'getTeamsSyncState', 'ingestStudentSubmissions', 'inspectStudentResponse',
-  'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
+  'listClassTechniqueStages', 'listGradeTransferState', 'loadMyExtensionReasons', 'loadMyReviewWork', 'loadStudentCaseEvidence', 'overrideStudentAssignmentGrade',
   'overrideStudentResponseGrade', 'persistGradeTransferSnapshot', 'postTeamsReportCards', 'publishTeamsSyncTargets', 'publishTeamsSyncTargetsOnSchedule',
   'reconcileAssignmentActivityProjection', 'recordClosedPractice', 'reportStudentDeviceQueue', 'requestMyTeamsSend', 'resolveHeldSectionRecovery',
   'resolveStudentPersistenceHold', 'reviewRetroactiveAccommodation', 'setTeamsLongGameNotices', 'setTeamsSyncCategory', 'setTeamsSyncMakeup',
@@ -186,9 +188,9 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 248, wrapped: 248 },
+    callable: { functions: 252, wrapped: 252 },
     event: { functions: 9, wrapped: 8 },
-    schedule: { functions: 15, wrapped: 15 },
+    schedule: { functions: 16, wrapped: 16 },
     https: { functions: 3, wrapped: 1 },
   });
   assert.deepEqual(report.filter(({ wrapper }) => wrapper).map(({ name }) => name).sort(), [...WRAPPED].sort(), 'which functions are wrapped moved: change WRAPPED on purpose, in the change that wraps');

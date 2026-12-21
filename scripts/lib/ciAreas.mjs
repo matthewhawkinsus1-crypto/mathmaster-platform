@@ -307,6 +307,9 @@ export const CI_AREAS = {
   ],
   'student-runtime-browser-gates': [
     'src/**',
+    // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
+    'tests/browser/newStudentViewBarText.mjs',
+    'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
     // mathEntryContract grades typed radicals on these lessons' own keys,

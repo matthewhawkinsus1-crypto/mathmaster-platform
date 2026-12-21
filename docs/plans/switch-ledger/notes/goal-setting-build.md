@@ -89,6 +89,25 @@ past goals by the new index, and reads only what a call needs.
 - **`GOAL_WRITES_UNLOCKED`** (b): on. Every goal function stays behind
   `studentGoals`, which is off for every district.
 
+### S1b: the owner's condition on Q76 (the lanes lead's ruling, 2026-12-21 19:45 UTC)
+
+- **The combine screen's sentence** (a, Q76): `CombineAccountsDialog.jsx`, a
+  lazy admin screen, draws "{retired account} has words the student typed on
+  N goal(s). Combining deletes those words, and they do not come back, even if
+  the combine is undone later." after the unfinished-answers warning and before
+  the confirm, only when the dry run counts some. With none, as for every
+  account today, nothing is drawn.
+- **The dry run's count** (c): one read added to every dry run, whatever the
+  switch, root administrator only (`studentGoalWords` where `studentId` equals
+  the retired id, `select()`, `limit(50)`: Firestore's automatic single-field
+  index, no new index, no rules change). With no word documents the answer is
+  byte for byte as before.
+- **The digest and the merge** (c): the count is part of the plan's digest
+  only when it is above 0. The merge checks the digest with the count of words
+  it would delete, so words that appear after the dry run refuse it, with
+  nothing written. 50 or more refuse the plan in the dry run, which states no
+  number, and refuse the merge too.
+
 ### S1c (the S1b audit's two notes)
 
 - **The comment above `UNDO_STEPS`** (c): it says the undo steps do not undo

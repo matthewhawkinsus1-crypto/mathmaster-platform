@@ -9,13 +9,13 @@ index 9d2bb5a3..201cbd19 100644
 +{"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
-index 1e368b16..c62a0a48 100644
+index 0c398600..7d4e7c20 100644
 --- a/docs/plans/switch-ledger/notes/goal-setting-build.md
 +++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
-@@ -88,3 +88,10 @@ past goals by the new index, and reads only what a call needs.
-   leaves the words deleted and the goals ended.
- - **`GOAL_WRITES_UNLOCKED`** (b): on. Every goal function stays behind
-   `studentGoals`, which is off for every district.
+@@ -107,3 +107,10 @@ past goals by the new index, and reads only what a call needs.
+   it would delete, so words that appear after the dry run refuse it, with
+   nothing written. 50 or more refuse the plan in the dry run, which states no
+   number, and refuse the merge too.
 +
 +### S1c (the S1b audit's two notes)
 +
