@@ -1,4 +1,14 @@
-STATE: the district stack is open as five draft pull requests marked HOLD (#869–#873, the lead's). Main merged into each head in order, twice (c451f27ec1bf, then ac74496531, the ledger filing): ten merge commits in slice-patches/merges-ac74496/district-stack-merges.bundle, ledger exit 0 on each, the tip's lint, rules and platform green. Waiting for the lead's checks
+STATE: the district stack is open as five draft pull requests marked HOLD (#869–#873, the lead's). Main merged into each head in order, twice (c451f27ec1bf, then ac74496531, the ledger filing): ten merge commits in slice-patches/merges-ac74496/district-stack-merges.bundle, ledger exit 0 on each, the tip's lint, rules and platform green. Rehearsed against #867, #866 and #862; waiting for the lead's word that all three are on main
+
+## 2026-12-21, evening: rehearsal against the three coming merges, and the lead's rulings for the real merge
+
+Rehearsed in a throwaway worktree, nothing pushed:
+- **#867** (`claude/pr-student-view-1b` `f84288e45e87`, containing main `ac74496531`), merged into the five ac744 merges in order. R1, R2, R3, claims: clean. R4: ledger conflicts only, `src/App.jsx.json` and `src/app/student/studentShellViews.jsx.json`, both sides' rows kept, none filed; ledger exit 0 on all five; lint 0. **A conflict in meaning:** #867 pins `createStudentShellViews` at exactly 36 arguments (`tests/platform/newStudentViewFold.test.mjs:134`, `tests/platform/newStudentViewFrameRoutes.test.mjs:130`); R4 (row 8) adds a 37th, `studentAssignmentsLoadProblem`, behind `QUERIES_ASK_BY_DISTRICT`. Both fail at the merged tip (36 vs 37); 10/10 with 37.
+- **#866** (`claude/pr-calculator-techniques` `9f1536c44b7a`) and **#862** (`claude/pr-lesson-import-slice-1` `17f36fbff6a2`), both cut before the filing: both touch district files. #866: `functions/shared/rosterMembership.mjs` (one code conflict with R2: R2's `teachersOfStudent` and #866's `studentsOfClassFilter` added at the same place) and its ledger record, `tests/platform/districtWrappedGrading.test.mjs`, `vite.config.js`. #862: four district platform test files, no code conflict. To be rehearsed again once their lanes update them onto the filed main.
+
+**The lead's rulings (17:35 UTC), for the real merge:**
+- **The 36/37 pin, in R4's merge commit:** both assertions go from exactly 36 to exactly 37, nothing else; the message or a comment names the 37th as R4's `studentAssignmentsLoadProblem` (behind `QUERIES_ASK_BY_DISTRICT`), not the new view's. A pin following a real added argument, not a loosened test. Said in the merge commit's message, and listed in the report as the one non-ledger hand change. The lead asks the student-view lane to confirm the guard's intent is kept.
+- **`rosterMembership.mjs` with #866:** keep both functions; named in the report.
 
 ## 2026-12-21, evening: main merged into the five draft pull requests' heads (the lead's order)
 
