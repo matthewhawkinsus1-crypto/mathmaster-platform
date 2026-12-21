@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
 import { seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
-import { A as ISO, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+import { A as ISO, B as ISO_B, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-record-district';
@@ -522,11 +522,11 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
 /*
  * K2, the audit's case: a teacher named on an assignment by uid is its Auth account's email's staff record,
  * read from Auth itself (no stand-in). Each named by uid on an assignment in A's class: an enabled account
- * with A's teacher's email runs; a disabled one, one with no email, and a uid with no account are refused,
- * and nothing is stamped. Both accounts with an email name a staff record of A, so a refusal can only be the
- * account's.
+ * with A's teacher's email runs. A disabled one, one with no email, and a uid with no account give no
+ * district, which is no evidence against the class's: each runs as A (the lead's ruling of 2026-12-21; each
+ * was refused before it). An account whose email's staff record is B's is refused, and nothing is stamped.
  */
-test('K2: a teacher named by uid is read from Auth: an enabled account runs; disabled, no email, or no account is refused', async () => {
+test('K2: a teacher named by uid is read from Auth: an enabled account of the class\'s district runs; disabled, no email, or no account gives no district, which is no evidence against the class\'s (the lead\'s ruling of 2026-12-21): runs; an account of another district is refused', async () => {
   await clearEmulator();
   const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
   assert.equal((await fetchEmulator(`http://${authHost}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).ok, true);
@@ -537,6 +537,10 @@ test('K2: a teacher named by uid is read from Auth: an enabled account runs; dis
   // A's second teacher (an email can belong to one account only): a staff record of A too.
   await auth.createUser({ uid: 'k2-disabled', email: ISO.secondTeacherEmail, disabled: true });
   await auth.createUser({ uid: 'k2-no-email' });
+  // B's teacher: an account whose email's staff record is another district's (seedWorld leaves B's records
+  // out, so this one is written here, stamped B).
+  await db.doc(`teacherDirectory/${ISO_B.teacherEmail}`).set({ email: ISO_B.teacherEmail, displayName: 'Mr Bravo', status: 'active', accessLevel: 'teacher', [DISTRICT_FIELD]: B });
+  await auth.createUser({ uid: 'k2-other-district', email: ISO_B.teacherEmail });
   const ref = db.doc(assignmentPath);
   const { ownerEmail: _owner, teacherEmail: _teacher, [DISTRICT_FIELD]: _district, ...published } = (await ref.get()).data();
   const trigger = TRIGGERS.absorbSharedStudentControls.fn();
@@ -546,9 +550,12 @@ test('K2: a teacher named by uid is read from Auth: an enabled account runs; dis
     return [ranAs, (await ref.get()).get(DISTRICT_FIELD)];
   };
   assert.deepEqual(await outcome('k2-enabled'), [A, A], 'enabled, A\'s teacher: runs as A, stamped A');
-  assert.deepEqual(await outcome('k2-disabled'), [undefined, undefined], 'disabled: refused, nothing stamped');
-  assert.deepEqual(await outcome('k2-no-email'), [undefined, undefined], 'no email: refused, nothing stamped');
-  assert.deepEqual(await outcome('k2-no-such-account'), [undefined, undefined], 'no account: refused, nothing stamped');
+  // Gives no district: the class decides (until the ruling of 2026-12-21 each was refused).
+  assert.deepEqual(await outcome('k2-disabled'), [A, A], 'disabled: no district, so its class\'s: runs as A, stamped A');
+  assert.deepEqual(await outcome('k2-no-email'), [A, A], 'no email: runs as A, stamped A');
+  assert.deepEqual(await outcome('k2-no-such-account'), [A, A], 'no account: runs as A, stamped A');
+  // Gives another district: refused, nothing stamped.
+  assert.deepEqual(await outcome('k2-other-district'), [undefined, undefined], 'B\'s teacher: refused, nothing stamped');
 });
 
 /*
