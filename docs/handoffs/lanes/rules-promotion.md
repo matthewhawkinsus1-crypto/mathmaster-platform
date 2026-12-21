@@ -115,3 +115,7 @@ Not counted: the documents the app itself reads, which the promotion doesn't cha
 ## 2026-12-21: re-cut on main ac7449653
 
 On the owner's yes ("open the calendar, rules promotion and timeout lanes"), relayed by the lead. The patches, the gate and the report are in `slice-patches/recut-ac74496/README.md`. The landing version is DRAFTROSTER, then the promotion, then the two district tests: tree `cff9e0e10`, gated, every step 0. **Waiting** for #867, #866 and #862 to reach `main`. The final cut is made on top of them, and #862 changes both rules files.
+
+## 2026-12-21: final cut on main 09b0271d9 (#866, #862)
+
+The patches, the join with #862 and the gate are in `slice-patches/recut-09b0271/README.md`. The landing version is DRAFTROSTER, then the promotion, then the two district tests: tree `c7052b6bb`. It is gated, and every step returned 0. #862's four server-only blocks meet the promotion in `firestore.rules`. The match lines are identical in both files, and the promoted file keeps the draft's one-line comment instead of #862's three-line one. Against the audited `d53b54bd3`, the only differences are #862's own change. It replaces #840. Sent to the lead and to audit four for a verdict on the join.

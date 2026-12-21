@@ -37,4 +37,23 @@ Applying the cut met two conflicts, resolved as in every cut:
 
 Nothing else differs.
 
-**State:** cut. The gate on `c7052b6bb` is running, and its results go here when it finishes.
+**State:** cut and gated. Every gate step returned 0 on `c7052b6bb`, in a clean worktree rebuilt from the three patch files on `09b0271d9` with `git am`. The trees matched exactly, and both installs were fresh `npm ci`.
+
+| Step | Result |
+|---|---|
+| lint, ledger, manifest | 0 |
+| test:rules | 426/426, plus storage 258/258 |
+| isolation matrix, flag absent / false / true | each "matches the rules" |
+| build, first-load budget | 0 |
+| emulator: two-district rehearsal | 28/28 |
+| emulator: lesson import | 6/6 |
+| emulator: storage rules | 8/8 |
+| emulator: district readiness | 9/9 |
+| emulator: callable boundaries | 80/80 |
+| emulator: callable isolation | 5/5 |
+| emulator: retro | 2/2 |
+| CI steps | 22/22, each 0 |
+| test:platform | 21,957 passed, 0 failed, 2 skipped (21,959) |
+| working tree after the run | clean |
+
+Nothing was run against production, and nothing was deployed.
