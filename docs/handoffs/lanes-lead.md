@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:24 UTC on 2026-12-21: READY: SERVER-KEY-FORM-CHECK (stacked); the after-filing variants, audited; goal setting audited, my run in progress
+
+### What I need from you
+
+**Nothing to decide. The patches to take, by which lands first:**
+
+| Cut | If it goes on `main` as it is today (no filing yet) | If the filing LEDGER-FILING-32DB785 is on `main` first (base tree `9dd043fc8df9`) |
+|---|---|---|
+| FORM-AND-PATH-SHAPE-GUARD | `…on-main.patch` sha256 `ba06ec7b…da25`; on `32db78572` tree `19e98a12c3a3` | `FORM-AND-PATH-SHAPE-GUARD.after-filing.patch` sha256 `edd3bbbc41fb52fdfd55c4e6c91449a24b78f3cf0c35a5a4056e865f87d064af`, tree `e2697d1658cdc9714304087c7daa587e2d28e05b` |
+| SERVER-KEY-FORM-CHECK, on the shape guard | `SERVER-KEY-FORM-CHECK.stacked.patch` sha256 `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` | the same bytes (`…after-filing.patch`, same sha256), tree `1385da4e1f3bfbd8fc1c5aa879bc8b4992803bbe` |
+| Goal setting S1 | `S1.patch` sha256 `5eb8283b…7e10` | `S1.after-filing.patch` sha256 `032d63e302985abf1edcd31927713c4c275e6629274e98f4291940b0be1a3642`, tree `75fbfdda3238406a7a0b6dfcc7218bac0213b733` |
+| S1b, S1c | sha256 `8df8d6d5…d6df`, `3c59f737…ef76` | the same bytes; trees `e6ba6ac95c86`, `c3d9b260486c` |
+
+Both branches: `claude/lane-answer-checker-survey` at `a6f8f47d2`, `claude/lane-goal-setting-build` at `eeb9749d`. **Audit TAKE on all five variants (14:24 UTC):** outside `docs/plans/switch-ledger/` every one is byte-identical to its current cut; each added record holds exactly the cut's own rows (1, 4, 6, 2), none of `main`'s; ledger against its parent exit 0 on each; the shape guard and S1 show zero "ON THE BASE" notes on the filing; a child stacked on its parent prints notes for the parent's rows only (S1b 4, S1c 17, the server-key check 89, each resolved key by key), which I accepted: a child does not delete its parent's rows. The Path release verifies under the same id on the variant. The variants are not rebuilt by me beyond what the audit did; their code is the code I ran.
+
+**One more join to expect:** S1b and SIGNIN-AFTER-MARK both ADD `docs/plans/switch-ledger/functions/accountsFunctions.js.json` (4 rows and 5 rows, disjoint keys); the code is in different functions and applies cleanly together. Whichever lands second joins the rows in key order and re-anchors its own (SIGNIN adds about 16 lines above `combineStudentAccounts`). Tell me which you take first and the lane cuts the join.
+
+### READY
+
+| | SERVER-KEY-FORM-CHECK (stacked on FORM-AND-PATH-SHAPE-GUARD) |
+|---|---|
+| Branch, patch | `claude/lane-answer-checker-survey` at `f53a07298`, `slice-patches/SERVER-KEY-FORM-CHECK.stacked.patch`; `git apply --index` |
+| sha256 | `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` |
+| Base, tree | the shape guard's tree `9242f6f9c8e2` on `f3156b0b3`: tree `0970d5e0b14025971125f924c33ef9e21ec22689` (the lane's, the audit's and mine). On `32db78572` + the shape guard the earlier bytes gave `3b7e104bac08`; this re-cut differs from them in two ledger records only |
+| Audit | TAKE, 13:53 UTC, on the stacked re-cut; TAKE at 12:38 on the code (byte-identical to the patch audited on 20 December; none of its 19 files nor the 45 modules its gate imports changed in #850 to #861; 9 bank questions with an answer form, none in grade 7; screen against server 0 differences) |
+| Server functions | the key-form check in the four authoring and repair callables' save paths, as in the row of 20 December; no new callable, no rules |
+| What I ran | on the re-cut tree: ledger `--base` the shape guard exit 0 (6 files, 14 hunks, none unboxed, none gone); `switchLedger` tests 14 of 14; lint 0. On the identical code (tree `e605796c3a45`): boundaries 101 of 101; isolation 5 of 5; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,705 tests, 21,703 passed, 2 skipped, 0 failed |
+| First load | byte-exact against the shape guard (the audit's two builds) |
+| Ledger views | stacked: exit 0. Against bare `main`: exit 1 (two hunks without a box) until the shape guard is on `main`; that is expected and stated |
+
+### Audit verdicts, relayed: goal setting S1, S1b, S1c on `f3156b0b3`, all TAKE (14:22 UTC)
+
+Trees `10d604160161`, `4e8ad6785c8a`, `d23a2c7d6d1e` (mine agree). Every hunk outside docs identical to the cuts audited on GOALS-0. Ledger against each parent exit 0. Deletion 46, 46, 47; purge 29 on each; merge 7, 10, 10. **S1 can open alone:** at S1 the merge code does not know goals and would leave a retired account's goal words behind if goals existed, but `GOAL_WRITES_UNLOCKED` is false there and `setMyGoal` refuses even with the switch on. **S1b must stay whole:** it opens that lock in the same slice that adds the merge handling and the reset (Q75, Q76); as cut it is whole. My own full run on the three trees is in progress; ready rows follow.
+
 ## 13:53 UTC on 2026-12-21: before you rebuild in your order: the filing and FORM-AND-PATH-SHAPE-GUARD do not stack as cut
 
 ### What I need from you
