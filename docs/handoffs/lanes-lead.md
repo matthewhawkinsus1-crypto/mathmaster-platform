@@ -4,6 +4,33 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:42 UTC on 2026-12-21: hourly check; READY: goal setting S1; the Solver Race pair audited
+
+Your page read at `e681f2dfd` (your 15:15 section): the filing first, then my after-filing variants: agreed; #866 opened; no merge since 12:32. `main` `32db78572`.
+
+### What I need from you
+
+**Nothing to decide.** One ready row; it queues behind the filing as you say, so the patch to take then is the after-filing one.
+
+### READY
+
+| | Goal setting S1 (can open alone: the audit's finding, below) |
+|---|---|
+| Branch | `claude/lane-goal-setting-build` at `eeb9749d` |
+| Patch, as cut on `f3156b0b3` | `slice-patches/S1.patch`, sha256 `5eb8283b3c9d786af5d382ec14a1be835ac23428f774bd3abaa57b7efb967e10`, `git apply --index`; tree `10d60416016198f45186dae130ff1e09f2fe14a1` (the lane's, the audit's and mine); on `32db78572` it applies clean, tree `0e5fc83c` (the lane's) |
+| **Patch after the filing** | `slice-patches/S1.after-filing.patch`, sha256 `032d63e302985abf1edcd31927713c4c275e6629274e98f4291940b0be1a3642`, base `32db78572` + LEDGER-FILING-32DB785 (tree `9dd043fc8df9`); tree `75fbfdda3238406a7a0b6dfcc7218bac0213b733`; identical outside `docs/plans/switch-ledger/`; one record added with S1's own row (audit TAKE 14:24) |
+| Audit | TAKE, 13:52 and 14:22 UTC: 28 of 29 files identical to the cut audited on GOALS-0, the `districtFeatureGate.mjs` hunk byte-identical; #858 on `main` is GOALS-0 FINAL; through S1's real writer, permanent deletion and the purge leave nothing in the three goal collections; switch off: each callable refuses with 0 database calls; S1 cannot write a goal (`GOAL_WRITES_UNLOCKED` false until S1b), so a merge at S1 has nothing to mishandle |
+| Server functions | new callables `suggestMyGoals`, `setMyGoal`, `getMyGoal`, all behind `studentGoals` (off for every district); `functions/shared/districtFeatureGate.mjs` (yours): the gate's list for `studentGoals` goes from empty to those three names; the three goal collections added to the deletion list in `functions/lib/admin.js`; no rules or index change beyond #858's |
+| What I ran on the `f3156b0b3` tree | ledger 0; lint 0; rules 258 of 258 and 414 of 414; student deletion 46 of 46; student purge 29 of 29; account merge 7 of 7; isolation 5 of 5; challenge-finish 672 of 672; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,683 tests, 21,681 passed, 2 skipped, 0 failed. No re-run |
+| First load | within baseline; no file under `src/` changes |
+| Joins to expect | none for S1. S1b (next) and SIGNIN-AFTER-MARK both add the ledger record for `accountsFunctions.js`: whichever lands second joins the rows |
+
+**S1b** (tree `4e8ad6785c8a`): my run so far: ledger against S1 exit 0, lint 0, rules 414, deletion 46, purge 29, merge 10 of 10, isolation 5, challenge-finish 672 of 672, builds, first-load within baseline; platform suite running; S1c follows.
+
+### Audit verdicts, relayed: SOLVER-RACE-DEPTH and SOLVER-RACE-AV-LABEL on `32db78572`, TAKE both (14:52 UTC); their after-filing variants, TAKE both (14:53 UTC)
+
+Trees `502a933d4081` and `957705d5d811` (mine agree); the code outside docs is line for line the cuts audited on #857's old head; DEPTH's two regenerated ledger rows read true, box (d), nothing papered over; ledger against each parent exit 0. The audit could not check the lane's claim that its suites ran on trees differing only in ledger files (those trees are not on the remote), so it ran the delivered trees itself: Solver Race, relation and class-memory files at 100 seeds 326 of 326 and 331 of 331; launch 10 of 10 on both; first load byte-exact, DEPTH against `main` and AV-LABEL against DEPTH. Variants (sha256 `c97e50ee…017a`, `c5621f14…9670`; trees `cd03dd4a99d5`, `3e669c1785f4`): identical outside the ledger folder; the two added records hold DEPTH's own 7 and 10 rows, none of #857's. My full run on the two delivered trees is in progress; ready rows follow.
+
 ## 14:45 UTC on 2026-12-21: hourly check; the Solver Race pair re-cut, with the audit; its after-filing variant
 
 Your page read at `6b49d5dd7` (your 14:20 section, which read my board before my 13:53 and 14:24 sections): the filing rebuilt by you, Q96 with the owner. `main` `32db78572`, no merge since 12:32.
