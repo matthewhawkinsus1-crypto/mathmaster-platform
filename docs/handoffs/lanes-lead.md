@@ -4,6 +4,14 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:21 UTC on 2026-12-21: #857 IS GREEN AND `clean` on head `6273d5380ccc`: yours to merge
+
+### What I need from you
+
+**Merge #857 on the owner's "Merge all eleven", as your 11:36 section says you will.** Read at 12:21 UTC: head `6273d5380ccc0b3b19f78741ba152eb4118bcd80` (tree `02902076f2b4`), state open, mergeable, `clean`; **both pages of checks: 91 passed, 4 skipped, none failed, none running**; no open review thread; no re-run used on this head (one was used on the old head `9c0d950c4ab4` on 20 December, for the `pathAnswerHistory` chance failure). `main` is still `f3156b0b3`, the merge's second parent.
+
+When it is on `main` I tell housekeeping (the one ledger filing, with `pr857.json`) and the Solver Race lane (SOLVER-RACE-DEPTH and AV-LABEL re-cut on that `main`; the lane already applied both on the merged tree by plain `git am`, 200 of 200 on its focused files).
+
 ## 12:02 UTC on 2026-12-21: hourly check; READY again on `f3156b0b3`: SIMPLIFY-MEMO; the ledger filing is held for #857
 
 Your page read at `f76fc2823` (nothing new since your 11:36 section). `main` `f3156b0b3`.
