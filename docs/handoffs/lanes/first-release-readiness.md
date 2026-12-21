@@ -1,4 +1,13 @@
-STATE: R1′–R4 re-cut on main f3156b0b3 and gated: challenge-finish 672/672 green; one other suite (roster-link-deleted-student, main's new test) was red under R1 and is fixed by a test-only commit in R1′, then 16/16. Design (C) (Q93) built on R4 as three slices C1–C3, each identical to main with its switch off. No pull request; each slice is to be asked of the owner by number first
+STATE: R1′–R4 re-cut on main f3156b0b3, gated, audit four TAKE with nothing owed (row 5cc5690cf). Design (C) (Q93) as C1–C3 on R4: C2 and C3 TAKE; C1 TAKE WITH CHANGES, the change (a flag not exactly true is refused) made in a fourth C1 commit, challenge-finish 673/673 on C3. No pull request; each slice is to be asked of the owner by number first
+
+## 2026-12-21, afternoon: audit four's verdicts on the re-cut and on design (C)
+
+Audit four, row 5cc5690cf:
+- **The re-cut (R4 `baadf9c0a`): TAKE, nothing owed.** All seven trees reproduce; the delta is the five items and nothing else. Its gate on C3: platform 21,742/0 (2 skipped), challenge-finish 673/673, readiness emulator 12/12, roster-link 16/16, record-district 15/15, manifest identical to main; lint, ledger, build and first load pass.
+- **C2 and C3: TAKE.**
+- **C1: TAKE WITH CHANGES.** 8 of 9 mutations went red. The green one read any truthy `enforced` as enforced. Owed: a test that a flag of `"true"` or `1` is refused, since the rules need exactly `true` (`firestore.rules.district-draft` `districtEnforced()`, `== true`). **Done**, as a fourth C1 commit: the emulator test writes `"true"`, `1`, `"yes"` and `{}` and checks each is refused. With the server's check loosened to `Boolean(...)`, it goes red; restored, 9/9 in the file, challenge-finish on the new C3 673/673. C2 and C3 cherry-pick onto it unchanged; the table below has the new heads, trees and sha256.
+- **Small, not owed, done in the same commit:** the design note's last section said the bootstrap addresses were not covered. It now says line 24 covers each once signed in, and January step 7's hand check covers them before.
+- **Follow-up, not owed (noted, not done):** with the answer-history stand-in removed, its 4 tests fail because they call the reducer outside `withEachDistrict` with a made-up district. So no test runs the reducer with stamping on. A test that runs it inside a real district's request, stamping on, would close that.
 
 ## 2026-12-21, midday: the re-cut on main f3156b0b3, gated, and design (C) in three slices
 
@@ -10,9 +19,9 @@ Base: `origin/main` `f3156b0b3927023562dc2a7988ade0728235befc` (tree `ec1bd18a09
 | R2 | 22 | `61868edaeb` | `fc6abf1421d073018bc98625f86c2a117dd827ea` | `7c01dd9cd8fb4242f5e41ff0afa6792621e5ecc95238706c41355362313416f7` |
 | R3 | 2 | `8f7f6319e6` | `02d8507a47cf44327e0c2c3b14e53000026bf7c4` | `67bf276de410bfb8648941e49b8e03359c5ec02c0f5b57261ec0fd9202b29b4a` |
 | R4 | 5 | `c412088bc5` | `baadf9c0a8c766c10b9eaedfc3fa22c7886067fe` | `b82bf77d18fac0671f4bac6cb76c4b7b1a98873bc88868c130bd56f05fd6f43d` |
-| C1 | 3 | `372ac81f8a` | `fb179d93f68f70d579ae60b46cf4b11d80342b4c` | `9cfa9c9f75e8d7cca7e4da0001ed14dc67a835afba24678145f0949dcb34a043` |
-| C2 | 1 | `535793d0b6` | `132eaaf4c7b2e02b402f777528e149e5ff5a92c8` | `072edb1ed32d0d47f643a0f5b41da114efeafeaf4996e171f4dc3badaa600288` |
-| C3 | 1 | `44a4a3190b` | `e451175f7d8fe495b1428ad1d5c997bcb0de0379` | `876815b7a7957b757ea3e1360d942eb107e22c75d55994323736600f9bc0783d` |
+| C1 | 4 | `8eafb28643` | `1166259b89e0ced2256408e844c7355c235b9b84` | `85715a9fad43fd7868715dc0ee01b8e99c55e9a56bab6839ae47a3d44c78c542` |
+| C2 | 1 | `5c495e4a13` | `4d11040cc66e87f9df9b2a61a2e39f9fb61d968d` | `9fb20d27dd6f5164046da0faf81729b9db39ccdb4918d17b5a75b83b1046e206` |
+| C3 | 1 | `00621ca593` | `60caca11201c14e084d4bdf8777f4b7108fa9ee0` | `a67cb9fac3184b9a0631c34499fbfa0b9993ece2450e3ea8c5e4b6b495f542de` |
 
 **What is in the re-cut** (the lead's order of 10:25 UTC):
 - LINE23 and LINE24 folded into R2.
