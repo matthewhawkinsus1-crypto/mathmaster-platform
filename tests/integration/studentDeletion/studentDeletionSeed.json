@@ -1746,6 +1746,74 @@
    "uid": "g-zzprobe7731"
   }
  },
+ "studentGoalCheckIns/zzp-goal-1__2026-12-08": {
+  "collection": "studentGoalCheckIns",
+  "data": {
+   "schemaVersion": 1,
+   "goalId": "zzp-goal-1",
+   "studentId": "zz-probe-7731",
+   "classId": "zzp-class-1",
+   "weekKey": "2026-12-08",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "helped": "workedExample",
+   "obstacle": "wantsHelp",
+   "next": "keep",
+   "snapshot": {
+    "tries": 3,
+    "right": 2,
+    "onOwn": 1,
+    "withHelp": 1
+   },
+   "createdAt": 1765400000000
+  }
+ },
+ "studentGoalWords/zzp-goal-1": {
+  "collection": "studentGoalWords",
+  "data": {
+   "schemaVersion": 1,
+   "goalId": "zzp-goal-1",
+   "studentId": "zz-probe-7731",
+   "classId": "zzp-class-1",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "text": "I want to stop guessing b.",
+   "hidden": null,
+   "expireAt": 1767214400000
+  }
+ },
+ "studentGoals/zzp-goal-1": {
+  "collection": "studentGoals",
+  "data": {
+   "schemaVersion": 1,
+   "studentId": "zz-probe-7731",
+   "classId": "zzp-class-1",
+   "authorizedTeacherEmails": [
+    "zzp.teacher@district.example.test"
+   ],
+   "standard": "8.5I",
+   "kind": "skill",
+   "start": {
+    "status": "Developing",
+    "estimate": 62
+   },
+   "target": "oneLevel",
+   "plan": {
+    "when": "getOneWrong",
+    "will": "workedExampleBeforeNext"
+   },
+   "hasOwnWords": true,
+   "suggestedBy": "student",
+   "startsAt": 1765400000000,
+   "endsAt": 1767214400000,
+   "status": "active",
+   "verdictWeek": null,
+   "createdAt": 1765400000000,
+   "updatedAt": 1765400000000
+  }
+ },
  "studentMasteryHistory/zz-probe-7731": {
   "collection": "studentMasteryHistory",
   "data": {
