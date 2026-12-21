@@ -11,6 +11,26 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 5: STOPPED ON RULING A, the measured first-load change, for the owner (2026-12-21 04:46 UTC)
+
+The lanes lead's rulings (04:50 UTC by the lead's clock):
+- **A (b):** read the setting on the lazy side, with no first-load change, no new read and no new listener; otherwise stop and report the smallest first-load change, in bytes, for the owner.
+- **B (a), narrowed:** the student gate is exported from `assignmentAiService.js`, reached by dynamic `import()` only after the cheap checks pass.
+
+**What I found.** Nothing on the lazy side holds the assignment's `toolPolicy`:
+- `QuestionEngine` (lazy) receives `assignmentId`, the question, `lessonSupports` and `assignmentCalculatorMode`, never `toolPolicy`.
+- No context or module store holds the student's assignments; they live in `App`'s state from the class-assignments listener (`studentAssignmentScope.js`).
+- The Firestore SDK's local cache does hold the document, but no code reads it (`getDocFromCache` is used nowhere).
+
+**Measured, byte-exact against slice 4's build** (`flexact.mjs`, the base `92198d63`):
+
+| Way | Change | First load |
+| --- | --- | --- |
+| (A) **one line in `src/app/student/assignmentWorkspaceView.jsx`** (in the App chunk), after `assignmentCalculatorMode=…` at :1545: `assignmentSolverSupport={assignment?.toolPolicy?.solverSupport === true}` | 1 line | **App chunk only: raw +58, gzip +18** (studentHome and teacherHome; signIn +0). One file's content differs |
+| (B) read the cached document on the lazy side (`getDocFromCache(doc(db, 'assignments', id))` in QuestionEngine) | 3 lines in a lazy file | **raw +868 / +863, gzip +153 / +166**, 15 and 19 files differ: the SDK function joins the shared Firestore code, and the minified names shift across the chunks |
+
+So **(A) is the smallest first-load change: +58 raw / +18 gzip in `App-HASH.js`.** Per the ruling it goes to the owner through the integrator; nothing is built on it. The Recovery runner passes nothing (never offered there). Another way would change accepted slices: Pre-Flight could also write the setting into a field the host already passes, such as `lessonSupports`. That would mean recutting 3a and 4, so I have not explored it.
+
 ## SLICE 4: AUDIT TAKE, nothing owed (lanes lead, 04:42 UTC; tree `fcb225e7fb4a` reproduced, the lead's checks running). Do not touch that patch.
 
 The audit's facts, recorded; no recut is needed for any of them:
@@ -421,6 +441,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 04:46 UTC: slice 5 stopped on ruling A. Nothing lazy holds the setting. Smallest first-load change measured: one prop, +58 raw / +18 gzip in the App chunk; the cache read is +868 / +153. To the owner through the integrator; nothing built.
 - 2026-12-21 04:44 UTC: slice 4 TAKE recorded, with the audit's six facts (row corrected: 9 tests; merge order; key-order join). Slice 5 design notes written (files, territory, two open points on bytes and the gate); no code. Waiting for the lead's read.
 - 2026-12-21 04:10 UTC: 3b TAKE recorded; slice 5 held until slice 4's verdict. The third skip is named (above): a shallow-clone skip, not the slice.
 - 2026-12-21 04:03 UTC: slice 4 ready for audit (row above). Waiting: 3b's audit and slice 4's.
