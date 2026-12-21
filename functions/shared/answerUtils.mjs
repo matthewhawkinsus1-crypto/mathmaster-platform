@@ -23,7 +23,7 @@ import {
 import { sameEquivalentExpression } from './equivalentExpression.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
 import { fieldRequiresSimplifiedPolynomial, isSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
-import { refusesTypedEntry } from './typedEntryGuard.mjs';
+import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
 import { answerWithoutFieldUnit } from './fieldUnits.mjs';
 
 export const normalizeMathAnswer = normalizeAnswer;
@@ -332,13 +332,16 @@ const pickedChoiceVerdict = (studentAnswer, field, acceptedAnswers, options) => 
   return keyed.size ? keyed.has(picked) : null;
 };
 
-export const matchesFieldAnswer = (studentAnswer, field = {}) => {
+export const matchesFieldAnswer = (typedAnswer, field = {}) => {
   const acceptedAnswers = answerCandidatesForField(field);
   const authored = authoredTolerance(field);
   const tolerance = (usual) => (authored === null ? usual : Math.max(usual, authored));
 
-  const choice = pickedChoiceVerdict(studentAnswer, field, acceptedAnswers, fieldValueOptions(field));
+  const choice = pickedChoiceVerdict(typedAnswer, field, acceptedAnswers, fieldValueOptions(field));
   if (choice !== null) return choice;
+
+  // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+  const studentAnswer = withoutTrailingFullStop(typedAnswer, acceptedAnswers);
 
   // An entry that is not graded: over the length an answer may be, or left
   // unfinished (typedEntryGuard.mjs; #557, #558). Before any reading below,
