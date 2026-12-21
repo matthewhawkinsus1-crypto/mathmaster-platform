@@ -1,0 +1,257 @@
+From f180a4afde094e9b407a76065e246e8e150a14f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 06:47:16 +0000
+Subject: [PATCH 1/2] Solver as a support, slice 1b (audit delta): the two
+ label-equation items refused by name; structural refusals (an equation in an
+ answer label, a table); the type exactly as named and any truthy secure
+ refused; the tripwire reads labels too
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ src/platform/policies/solverSupportPolicy.js  | 33 +++++++++++-
+ tests/platform/solverSupportPolicyV5.test.mjs | 52 ++++++++++++++++---
+ 2 files changed, 77 insertions(+), 8 deletions(-)
+
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index 26b624ff..56280e35 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -97,6 +97,9 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
+   CALCULATOR_UNAVAILABLE: 'calculatorUnavailable',
+   COURSE_UNKNOWN: 'courseUnknown',
+   ACTIVITY_NOT_ALLOWED: 'activityNotAllowed',
++  // Slice 1b, structural refusals of an assignment question (V5).
++  LABEL_HOLDS_EQUATION: 'labelHoldsEquation',
++  CARRIES_TABLE: 'carriesTable',
+ });
+ 
+ /*
+@@ -189,6 +192,8 @@ export const SOLVER_SUPPORT_V5_INPUT_PROFILES = Object.freeze(['number']);
+ export const SOLVER_SUPPORT_V5_REFUSED = Object.freeze([
+   Object.freeze({ sectionId: 'dol5-review-practice', questionId: 'dol5-review-q21', reason: 'Error analysis: "Kai made one error". The solver would hand over the correct working the student is asked to find the flaw in (Algebra1_DOL5_Review.json).' }),
+   Object.freeze({ sectionId: 'dol5-honors-review-practice', questionId: 'dol5-review-q21', reason: 'The same item in the Honors copy (Algebra1_DOL5_Review_Honors.json).' }),
++  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-9', reason: '"Parameters": the equations are in the answer-field labels ("4(2x − k) = 8x − 12 has infinitely many solutions when k ="), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
++  Object.freeze({ sectionId: 'practice', questionId: 'm3l1h-pr-10', reason: '"Build an equation": the equations are in the answer-field labels, with a blank for the student to choose ("3(x + 4) − x = ___x + 1 has no solution when the blank is"), so the solver would give the answer (T1_L1_Solving_Linear_Equations_Honors.json). Also refused by the label rule.' }),
+ ]);
+ const V5_REFUSED_KEYS = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
+ 
+@@ -204,6 +209,24 @@ export const v5SolvingStandardOf = (question = {}) => {
+ 
+ const v5FamilyKey = (question) => familyKey(question?.familyId ?? question?.questionFamily?.familyId ?? '');
+ 
++/*
++ * An answer field's label that itself holds an equation or a relation, not a
++ * bare target. A relation sign (=, <, >, ≤, ≥, ≠) with expression content
++ * (a letter or a digit) on BOTH sides of it: "4(2x − k) = 8x − 12 has … when
++ * k =" holds one; "w =", "x =", "The value of x + y" and "JK (units)" do not.
++ */
++const RELATION_SIGN = /=|<|>|≤|≥|≠|\\le|\\ge|\\ne/;
++const CONTENT = /[0-9A-Za-z]/;
++export const labelHoldsEquation = (label) => {
++  const text = String(label ?? '');
++  const parts = text.split(RELATION_SIGN);
++  if (parts.length < 2) return false;
++  for (let index = 0; index < parts.length - 1; index += 1) {
++    if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
++  }
++  return false;
++};
++
+ /** The reason a V5 question is refused, or null when its shape may be offered. */
+ export const v5QuestionRefusal = (question = {}) => {
+   const R = SOLVER_SUPPORT_REASONS;
+@@ -213,11 +236,17 @@ export const v5QuestionRefusal = (question = {}) => {
+   const family = v5FamilyKey(question);
+   if (family && EXCLUDED_KEYS.has(family)) return R.EXCLUDED_ITEM;
+   if (family && NOT_CARRIED_KEYS.has(family)) return R.NOT_CARRIED_YET;
+-  if (question.secure === true) return R.RUNTIME_MODE;
++  // Any truthy `secure` refuses, not only `true`.
++  if (question.secure) return R.RUNTIME_MODE;
+   if (clean(question.activityRole) && !SOLVER_SUPPORT_ROLES.includes(roleOf(question.activityRole))) return R.ROLE;
+-  if (!SOLVER_SUPPORT_V5_TYPES.includes(clean(question.type))) return R.NOT_A_TYPED_RESPONSE;
++  // The type exactly as named: a string, untrimmed, no array.
++  if (typeof question.type !== 'string' || !SOLVER_SUPPORT_V5_TYPES.includes(question.type)) return R.NOT_A_TYPED_RESPONSE;
+   const fields = Array.isArray(question.answerFields) ? question.answerFields : [];
+   if (!fields.length || !fields.every((field) => SOLVER_SUPPORT_V5_INPUT_PROFILES.includes(clean(field?.inputProfile)))) return R.NOT_A_TYPED_RESPONSE;
++  // Structural refusals: an equation in an answer field's label (the solver
++  // would give the answer it asks for), and a question that carries a table.
++  if (fields.some((field) => labelHoldsEquation(field?.label))) return R.LABEL_HOLDS_EQUATION;
++  if (question.table) return R.CARRIES_TABLE;
+   return null;
+ };
+ 
+diff --git a/tests/platform/solverSupportPolicyV5.test.mjs b/tests/platform/solverSupportPolicyV5.test.mjs
+index f88098c3..e7589358 100644
+--- a/tests/platform/solverSupportPolicyV5.test.mjs
++++ b/tests/platform/solverSupportPolicyV5.test.mjs
+@@ -22,6 +22,7 @@ import {
+   SOLVING_SUPPORT_STANDARDS,
+   isAssignmentV5Question,
+   solverSupportOffer,
++  labelHoldsEquation,
+   v5QuestionRefusal,
+   v5SolvingStandardOf,
+ } from '../../src/platform/policies/solverSupportPolicy.js';
+@@ -130,8 +131,10 @@ test('the other gates still apply to a V5 question (district, assignment, host,
+   assert.equal(at({ calculator: { ...OFFERED.calculator, course: 'Algebra I' } }), R.COURSE_UNKNOWN);
+ });
+ 
+-test('the refused list: the error-analysis item is refused in both copies, by section and question; the same question id elsewhere is not', () => {
+-  assert.equal(SOLVER_SUPPORT_V5_REFUSED.length, 2);
++test('the refused list: the error-analysis item in both copies, and the two label-equation items; the same question id elsewhere is not', () => {
++  assert.deepEqual(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`), [
++    'dol5-review-practice|dol5-review-q21', 'dol5-honors-review-practice|dol5-review-q21', 'practice|m3l1h-pr-9', 'practice|m3l1h-pr-10',
++  ]);
+   for (const { sectionId, questionId, reason } of SOLVER_SUPPORT_V5_REFUSED) {
+     assert.ok(reason.length > 20, 'each with its reason');
+     assert.equal(offer({ ...V5, sectionId, questionId }).reason, R.EXCLUDED_ITEM, `${sectionId} ${questionId}`);
+@@ -146,7 +149,7 @@ test('the refused list: the error-analysis item is refused in both copies, by se
+ // read like error analysis or a property-revealing check (the wording of the
+ // bank's excluded families: "a student says/solves/writes", "correct the …",
+ // "which step is wrong", "how many solutions") unless it is on the refused list.
+-const ERROR_ANALYSIS = /\berror\b|\bmistake|\bflaw|incorrect step|who is correct|which step is wrong|step is wrong|\bcorrect (the|this|their|his|her|a|that)\b|student'?s? (work|solution|claim)|a student (says|solves|writes|claims)|\bhow many solutions\b/i;
++const ERROR_ANALYSIS = /infinitely many|no solution|solution type|\berror\b|\bmistake|\bflaw|incorrect step|who is correct|which step is wrong|step is wrong|\bcorrect (the|this|their|his|her|a|that)\b|student'?s? (work|solution|claim)|a student (says|solves|writes|claims)|\bhow many solutions\b/i;
+ const LESSONS = 'teacher-import-jsons';
+ test('the tripwire: no admitted built-in question reads like error analysis, unless it is on the refused list', async () => {
+   const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+@@ -167,24 +170,61 @@ test('the tripwire: no admitted built-in question reads like error analysis, unl
+     const refused = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
+     let admitted = 0;
+     let caught = 0;
++    let structuralOnListed = 0;
+     const leaks = [];
+     for (const file of files) {
+       const parsed = parseAssignmentBlueprintText(readFileSync(path.join(ROOT, file), 'utf8'));
+       const stored = { ...canonicalV5PersistencePatch(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {})), schemaVersion: 5 };
+       for (const question of getStoredAssignmentQuestions(stored) || []) {
+-        const wording = ERROR_ANALYSIS.test(String(question.prompt ?? ''));
++        // The prompt and every answer field's label (an equation can sit in a label).
++        const labels = (Array.isArray(question.answerFields) ? question.answerFields : []).map((field) => field?.label ?? '');
++        const wording = [question.prompt, ...labels].some((text) => ERROR_ANALYSIS.test(String(text ?? '')));
+         const key = `${question.sectionId}|${question.questionId}`;
+         if (wording && refused.has(key)) caught += 1;
++        // The structural rules cost no built-in question that every other gate admits: what they touch is on the refused list.
++        const structural = (Array.isArray(question.answerFields) ? question.answerFields : []).some((field) => labelHoldsEquation(field?.label)) || Boolean(question.table);
++        if (structural && v5QuestionRefusal({ ...question, sectionId: 'none', questionId: 'none', table: undefined, answerFields: (question.answerFields || []).map((field) => ({ ...field, label: 'x =' })) }) === null) {
++          assert.ok(refused.has(key), `${file} ${key}: a structural refusal outside the refused list`);
++          structuralOnListed += 1;
++        }
+         if (v5QuestionRefusal(question) !== null) continue;
+         admitted += 1;
+         if (wording) leaks.push(`${file} ${key}: ${String(question.prompt).slice(0, 90)}`);
+       }
+     }
+     assert.ok(files.length >= 57, `${files.length} lessons`);
+-    assert.ok(admitted >= 20, `${admitted} questions admitted by shape`);
+-    assert.equal(caught, 2, 'both copies of the refused item read like error analysis, and the list holds them');
++    assert.ok(admitted >= 15, `${admitted} questions admitted by shape`);
++    assert.equal(caught, 4, 'every refused item reads like it, and the list holds them');
+     assert.deepEqual(leaks, []);
++    // q21 (a table) in both copies, and m3l1h-pr-9 and pr-10 (equations in labels): the structural rules alone would refuse them too.
++    assert.equal(structuralOnListed, 4);
+   } finally {
+     await server.close();
+   }
+ });
++
++test('structural: an answer-field label that holds an equation or relation refuses; a bare target does not (both ways)', () => {
++  for (const label of ['4(2x − k) = 8x − 12 has infinitely many solutions when k =', '3(x + 4) − x = ___x + 1 has no solution when the blank is', 'x + 2 < 7 when x is', 'y ≥ 3 for', '2x \\le 9 when', 'a = b', '1=1']) {
++    assert.equal(labelHoldsEquation(label), true, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, label);
++  }
++  for (const label of ['w =', 'x =', 'k =', '= x', 'The value of x + y', 'The value of x − 4', 'JK (units)', 'Answer', '', undefined, '= =', '< 5 >']) {
++    assert.equal(labelHoldsEquation(label), false, String(label));
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).offered, true, String(label));
++  }
++  // One field with an equation among bare ones still refuses.
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label: 'x =' }, { inputProfile: 'number', label: 'when 2x = 6, y =' }] }).reason, R.LABEL_HOLDS_EQUATION);
++});
++
++test('structural: a question that carries a table refuses', () => {
++  for (const table of [{ rows: [] }, [['Step', 'Work']], 'a table']) assert.equal(offer({ ...V5, table }).reason, R.CARRIES_TABLE, JSON.stringify(table));
++  for (const table of [undefined, null, false, '']) assert.equal(offer({ ...V5, table }).offered, true, String(table));
++});
++
++test('hardening: the type exactly as named (no trimming, no array), and any truthy secure refuses', () => {
++  for (const type of [' multiAnswer ', 'multiAnswer ', 'MultiAnswer', ['multiAnswer']]) {
++    assert.equal(offer({ ...V5, type }).reason, R.NOT_A_TYPED_RESPONSE, JSON.stringify(type));
++  }
++  for (const secure of [true, 1, 'yes', 'false', {}, []]) assert.equal(offer({ ...V5, secure }).reason, R.RUNTIME_MODE, JSON.stringify(secure));
++  for (const secure of [false, 0, '', null, undefined]) assert.equal(offer({ ...V5, secure }).offered, true, String(secure));
++});
+-- 
+2.43.0
+
+
+From 37d413ac79807aa480c7fb6d7bd730f8e8bde925 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 06:47:24 +0000
+Subject: [PATCH 2/2] Solver as a support, slice 1b (audit delta): notes (the
+ counts corrected, the delta, the owner's points) and re-box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice1b.md           | 25 +++++++++++++++++--
+ .../policies/solverSupportPolicy.js.json      |  5 ++--
+ 2 files changed, 26 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice1b.md b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+index 2c63dac6..072d7658 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice1b.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+@@ -45,7 +45,7 @@ A V5 question (one with a `type` other than the bank's `response`) is offered on
+ | `thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json` | 26 | 0 | 25 | 1 | 0 | 0 |
+ | **Total, 16 lessons** | **353** | **34** | **185** | **111** | **13** | **10** |
+ 
+-Admitted by shape: 23. Of these, **13 hold an equation the set-up check carries** (9 ready, 4 "choose a letter", all systems items), and 10 hold no equation in the item (stories, "build an equation"). Slice 5 offers the button only where the item's equation sets up (the ruling's item 3), so **13 of 353**, in 5 lessons.
++Admitted by shape: 23. Of these, **13 hold an equation the set-up check carries: 7 single-equation items and 6 systems items** (corrected by the audit; the first cut said 9 and 4), and 10 hold no equation in the item (stories, "build an equation"). Slice 5 offers the button only where the item's equation sets up (the ruling's item 3), so **13 of 353**, in 5 lessons.
+ 
+ **Against the design's numbers** (16 carried / 1 after the square-root fix / 4 waiting on inequalities / 14 not offered): those counted **My Math Path's question bank**, which stores the bank shape; **assignments store the V5 shape**, with other types and multi-part fields, so the reach on assignments is far smaller. **My Math Path and secure exams (`RichQuestionRuntime`) are NOT wired by slice 5**: the button is only on the student assignment screen.
+ 
+@@ -70,8 +70,29 @@ Admitted by shape: 23. Of these, **13 hold an equation the set-up check carries*
+ 
+ **3. Teacher-authored and AI-built assignments.** The recount covers the built-in lessons only. A V5 question from the lesson builder, an AI-built assignment or an edited question goes through **the same gates, failing closed**: a solving standard; `multiAnswer` with number fields only; not secure; Classwork or Practice; its own prompt holding an equation the set-up check carries; and not on the refused list. **The risk, stated plainly: a teacher-written or AI-built error-analysis item with those properties would pass.** There is no marker to refuse it on, and the tripwire sees only the built-in lessons. It goes to the owner with point 2.
+ 
+-**4. The four "choose a letter" systems items** (for example "If y = 2x + 1 and 3x + 2y = 23, what is the value of x + y?"). The student sees the button, writes one equation of their own, for example the substitution 3x + 2(2x + 1) = 23, chooses x, and solves it. This is right: substituting, the systems skill A.5C measures, stays the student's to write. The panel then carries only the one-variable solving, as it does on A.5A items. So the count stays 13.
++**4. The systems items (six of the 11 shown: dol5-review-q10, q23 in both copies, m3t2l1h-pr-16, m3t2l2h-pr-15, pr-16)** (for example "If y = 2x + 1 and 3x + 2y = 23, what is the value of x + y?"). The student sees the button, writes one equation of their own, for example the substitution 3x + 2(2x + 1) = 23, chooses x, and solves it. This is right: substituting, the systems skill A.5C measures, stays the student's to write. The panel then carries only the one-variable solving, as it does on A.5A items. So the count stays 11. **The precision for the owner:** the check accepts one of the item's own two-letter equations as given (for example y = 2x + 1) and solves it for the chosen letter in terms of the other. The button is usable without substituting, but that hands over no answer: the item asks for a number, and one equation in two letters does not give it.
+ 
+ **Open for the lead and the owner:**
+ 1. The 10 story items with no equation in the item are refused under item 3 as written. The design's main case was such items, with the student writing the equation.
+ 2. "Kai solved the equation 5(x − 6) = 2x + 3 … made one error" (Algebra1_DOL5_Review and its Honors copy, q21) passes every gate. It is the find-the-flawed-step kind the bank list excludes, but V5 items carry no family id or tag to key an exclusion on.
++
++## The audit's delta (lanes lead, 2026-12-21 06:27 UTC)
++
++**Two more refused by name.** `m3l1h-pr-9` ("Parameters") and `m3l1h-pr-10` ("Build an equation") in T1_L1_Solving_Linear_Equations_Honors, section `practice`. Their equations sit in the answer-field LABELS ("4(2x − k) = 8x − 12 has infinitely many solutions when k ="), so the solver would give the answer. Before this delta only slice 5's prompt-must-set-up gate hid them.
++
++**Structural refusals at runtime, failing closed** (no wording heuristics in the resolver):
++- `labelHoldsEquation`: an answer field's label holding a relation sign (`=`, `<`, `>`, `≤`, `≥`, `≠`, `\le`, `\ge`, `\ne`) with expression content (a letter or a digit) on both sides of it. "w =", "x =", "k =", "The value of x + y" and "JK (units)" are bare targets and pass. The reason is `labelHoldsEquation`.
++- A question carrying a `table` is refused, with the reason `carriesTable`.
++- Each costs none of the 11 (pinned: on the built-in lessons, every question these two rules touch is already on the refused list; q21 has a table, and pr-9 and pr-10 have label equations).
++
++**Hardening.** The type must be the exact string `multiAnswer` (no trimming, no array). Any truthy `secure` refuses.
++
++**The tripwire** reads the answer-field labels as well as the prompt, and its wording adds "infinitely many", "no solution" and "solution type". It is still a test only.
++
++**The recount, re-run after the delta:** still **11, the same list** (dol5-review q08, q10, q20, q23; the Honors copy's q08, q20, q23; m3l1h-pr-15; m3t2l1h-pr-16; m3t2l2h-pr-15, pr-16): 5 single-equation and 6 systems items.
++
++## For the owner, with the marker proposal (point 2 above)
++
++- **The refusal key does not follow a copy.** `SOLVER_SUPPORT_V5_REFUSED` is keyed on section id + question id. A teacher who copies q21 into another assignment's section gets an item the list does not know. On that copy, only the structural rules (here, its table) or a marker can refuse it.
++- **The audit built three items that the first cut OFFERED:** a "which step is wrong" item, a "who is correct" item, and an item with an equation in its answer label. The label rule now stops the third. The first two pass unless they carry a table: the resolver has no wording rule, by design, so only the marker closes them.
++- **"Lee got x = 5 for 2x + 3 = 13. What should x be?" still passes**: one number field, a bare label, no table, a solvable equation in the prompt. Only a marker closes it.
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index e1135f36..2c1e4006 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,5 +1,6 @@
+ [
+-{"key":"59c386701383b4e2","at":"+154,70","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists; the error-analysis item refused by name). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"408579a67d7be096","at":"+157,96","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+ {"key":"8c4693fca57575ac","at":"+1,206 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it)."},
+-{"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
++{"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"f51ff11b9268a947","at":"+100,3","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
+ ]
+-- 
+2.43.0
+

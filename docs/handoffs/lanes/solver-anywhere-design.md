@@ -11,6 +11,23 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 1b DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA (2026-12-21 07:45 UTC)
+
+| | |
+| --- | --- |
+| Delta patch | `slice-patches/SOLVER-SUPPORT-1B-DELTA.patch`, 2 commits on 1b's head `48cc6aa6`, sha256 **`6e815659518428b36301b0eb30386ee51288c91e8f947431a19b5a14f3513ac3`** |
+| Whole 1b, recut | `slice-patches/SOLVER-SUPPORT-1B-V5-QUESTIONS.patch`, 7 commits on `9e95cae0`, sha256 **`31e905921cf29cc3b97957ee2a473f81cc6cfa01c9c9f586ded7a87d755cb49c`**; supersedes `60557052…0edf` |
+| Head / tree | `37d413ac79807aa480c7fb6d7bd730f8e8bde925` / **`f2eaaf329ebda506f5e487a319a7af4a25b0e2fb`** (reproduced both ways: the delta by `git am` on a fresh `48cc6aa6`, the whole by `git am` on a fresh `9e95cae0`) |
+| 1. Two more by name | `practice|m3l1h-pr-9` ("Parameters") and `practice|m3l1h-pr-10` ("Build an equation"), with the reasons beside them: their equations are in the answer labels |
+| 2. Tripwire | Reads the answer-field labels and the prompt; the wording adds "infinitely many", "no solution" and "solution type". It also pins that, on the built-in lessons, the structural rules touch only questions already on the list (q21 by its table, pr-9 and pr-10 by their labels): **they cost none of the 11**. A test only |
+| 3. Structural refusals (runtime, fail closed) | `labelHoldsEquation`: a relation sign (`= < > ≤ ≥ ≠ \le \ge \ne`) with a letter or digit on both sides of it, in any answer label (reason `labelHoldsEquation`). Tested both ways: "w =", "x =", "k =", "= x", "The value of x + y", "JK (units)", "Answer", empty and "< 5 >" pass; "4(2x − k) = 8x − 12 has … when k =", "x + 2 < 7 when x is", "y ≥ 3 for", "2x \le 9 when", "a = b" and "1=1" refuse; one equation label among bare ones refuses. A question with a truthy `table` refuses (reason `carriesTable`). No wording heuristics at runtime |
+| 4. Hardening | `type` must be exactly the string `multiAnswer` (`' multiAnswer '`, `'multiAnswer '`, `'MultiAnswer'` and `['multiAnswer']` refuse). Any truthy `secure` refuses (`1`, `'yes'`, `'false'`, `{}`, `[]`); falsy passes |
+| 5. Base recipe | In the row above: slice 1's block, ONE BLANK LINE, slice 2's block (else tree `77b54938`) |
+| 6. Notes for the owner | The key does not follow a copy into another section; of the audit's three constructed OFFERED items, the label rule now stops the label-equation one, and the "which step is wrong" and "who is correct" items still pass unless they carry a table; "Lee got x = 5 for 2x + 3 = 13. What should x be?" still passes, and only the marker closes it; the systems precision (the check accepts one of the item's two-letter equations as given and solves for the chosen letter in terms of the other: usable without substituting, but no answer handed over) |
+| 7. Recount after the delta | **Still 11, the same list**: dol5-review q08, q10, q20, q23; the Honors copy's q08, q20, q23; m3l1h-pr-15; m3t2l1h-pr-16; m3t2l2h-pr-15, pr-16. That is 5 single-equation and 6 systems items. Shape tally: admitted 19, notATypedResponse 296, excludedItem 4, role 34 |
+| Tests / mutations | `solverSupportPolicyV5.test.mjs`, 13 tests (33 with slice 1's). Mutations 9, all red: label rule removed; table rule removed; label right side only; label left side only; label "=" only; secure only `=== true`; type trimmed and coerced; pr-9 off the list; tripwire wording dropped. The last cannot be isolated: with pr-9 off the list, the label rule refuses it at runtime too |
+| Gates on this head | lint 0; ledger 3 hunks, all (b); test:platform **21,666 pass, 0 fail, 3 skipped**; build:firebase 0; first load byte-exact against the base: all three pages raw +0, gzip +0, 0 files differ |
+
 ## SLICE 1b: AUDIT TAKE WITH ONE CHANGE (lanes lead, 06:25 UTC); the owner's Q91 and Q92 (06:21 UTC)
 
 **The integrator (05:30 UTC):** the reach and the error-analysis gap are with the owner as **Q91 and Q92**. Nothing of slices 0 to 5 is opened before the owner answers. Way (D) and its re-pin are accepted on the lead's conditions.
@@ -548,6 +565,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 07:45 UTC: the 1b delta is ready for audit (row above). Slice 5 is rebased on it (`c51bc89e`); its gates are starting.
 - 2026-12-21 06:48 UTC: 1b audit TAKE WITH ONE CHANGE recorded; the delta is built and its gates are running. The Q91 and Q92 design documents are written (paths above). Slice 5 will be rebased on the new 1b head, then its row sent.
 - 2026-12-21 06:16 UTC: slice 1b ready for audit (row above), with the lead's 05:04 rulings applied. Slice 5 is rebuilt on 1b: functionally green in the browser at 1366 and 390. Its timing budget is being measured on a production build of the harness.
 - 2026-12-21 04:59 UTC: slice 5 commit 1 (way D) done: raw −22, calculator unchanged, strictness table. The wiring is written but HELD: the resolver's question gate (slice 1) reads the bank's shape, and on all 57 built-in lessons 0 questions pass it, so the button would never appear. Ruling needed.
