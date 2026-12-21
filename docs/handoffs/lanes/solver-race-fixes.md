@@ -25,6 +25,35 @@
   - **Range of x.** Foundation divide's x now reaches ±81. The ±12 alternative, d in 2..6 with 24 equations, was measured but not built.
   - **A teaching message.** The split-refusal message (C1 notes, condition e) says what to reconsider but not why, and at 1366 × 768 the floating tool bar covers its start.
 
+## 21 Dec: after the second release (main `f3156b0b3927`), #857 in conflict; this lane's read-only answer
+
+**The lanes lead's ask, 10:30 UTC.** Eleven pull requests merged between 10:14 and 10:20 UTC. #857 (head `9c0d950c4ab4`) is not merged and is now in conflict with main. From now, verdicts and deliveries also go into this file (the integrator cannot message this lane). Do NOT recut DEPTH or AV-LABEL until #857 merges.
+
+1. **The merge, reproduced: agree.** `9c0d950c` merged with `origin/main` `f3156b0b` (a merge commit, no rebase).
+   - The one conflict: add/add in `docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json`. Resolved as all four rows (#852's three and C1's `bff696838c8dda17`) in key order.
+   - The tree is **`02902076f2b46a46725c0f98a93ce3411aeca44f`**, the same as the lead's.
+   - `npm run ledger:switches` on it exits 0: 33 hunks in 7 files, all (d), none unexplained.
+
+2. **Semantic clashes git would not flag: none found.** This checked #850, #854, #856 and #859, plus every file the other merges changed that Solver Race reaches.
+   - **#850 (no shake).** `StepByStepAlgebraCore.jsx`, the equation round's step core: the board shakes only for a mistake, and `onSlip` is still called for every refusal. No prop, grading or wire text changes; A1's LaTeX wire (`equationLatexOrText`) is untouched. The relation core (`MultiRelationAlgebraCore.jsx`, C1's flags) is not in #850.
+   - **#856 (special solutions).**
+     - `stepAlgebraEquivalence.mjs` gains an exact constant-difference check (`constantDifferenceOf`) in `relationMatchesOriginal`, plus parenthesised exponents and real odd roots.
+     - The SERVER grades a Solver Race answer with `gradeSolverRaceRelation` only (`pathToolContracts.mjs` `gradeStudentResponse`, when the question has a `solverGrader`), which #856 does not touch.
+     - The SCREEN check (`gradeRelationWorkspace`, C1's done-at-isolation path) does call `relationMatchesOriginal`. The new branch acts only on a single relation whose two sides are polynomials differing by a constant. Every Solver Race "No solution" or "All real numbers" round is absolute-value, so `isPolynomialIn` refuses it and the path is as before. No linear Solver Race structure reduces to a constant.
+     - `algebraRelationFoundation.mjs` `squareBase`: `b^{2}` read as `b^2`; no Solver Race structure squares.
+   - **#854 (worked example lazy).** `QuestionEngine.jsx` prepares the worked example only when it is wanted, or when the question is locked. A Live Challenge round renders through QuestionEngine as "practice" and opens locked ("about to start"), so its example is prepared on arrival exactly as before. Nothing about grading or the payload changes. (Observation only: Live Challenge gets none of #854's saving at the round's start.)
+   - **#859 (typed substitution).** A new module, `algebra/typedSubstitution.mjs`, that nothing imports.
+   - **Also checked, from the other merges:**
+     - `answerEquivalence.mjs` (b7edad65): only `sameValue` and an export line changed. `sameSimpleInequality` and `asNumber`, which `solverRaceEquivalence.mjs` imports, are byte-identical.
+     - `pathToolContracts.mjs`: Q30e (Function Investigation typed analysis) only; `sanitizePublicQuestion`'s Solver Race pick (C1) is unchanged.
+     - `stepAlgebraWorkspaceGrading.mjs`, `solverRace.mjs`, `solverRaceEquivalence.mjs` and `solverRaceSolutions.mjs`: not changed on main.
+   - **Run, on the merged tree** (its own `npm ci` at the root and in `functions/`):
+     - the Solver Race, done-at-isolation, relation and no-shake test files: 24 files, 181/181;
+     - DEPTH, then AV-LABEL, applied locally with plain `git am` (no three-way), both clean: the Solver Race, relation and class memory files 200/200 (DEPTH's verification at 100 seeds); ledger exit 0;
+     - nothing pushed or recut. For information only, the stack's tree there is `2505b0b3866d1c127e8c425571e1b5916df08ed1`.
+
+3. **DEPTH and AV-LABEL wait for #857 to merge;** they will be recut then.
+
 ## Done
 - A1, C1 and B1 (recut 2) are delivered as above. What ran, with counts: `slice-patches/README.md`. Why each box: `docs/plans/switch-ledger/notes/solver-race-fixes.md`.
 
