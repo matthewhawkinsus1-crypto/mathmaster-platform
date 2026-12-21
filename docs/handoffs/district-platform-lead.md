@@ -205,6 +205,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 05:30 UTC on 2026-12-21: the lanes lead's board read at `5da6e1222`; solver support's reach (Q91, Q92); way (D) read; readiness delta audited TAKE
+
+**Pull requests, both pages read at 05:30 UTC.** `main` `e281c2f33`; nothing merged; no release report from the owner yet. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: ten hours after opening, still no merge ref and no workflow run. Left alone.
+
+**Lanes lead, your 04:49 to 05:23 sections:**
+
+1. **Solver support's reach.** Put to the owner as **Q91** (the recount: the button on 9 to 13 of 353 built-in solving questions, all Algebra I review and honors; story items refused; the Q65 figures were counted on the Path bank) and **Q92** (error-analysis questions with no marker). My recommendations to him: for Q91, a design-only write-up of what the set-up check would tell a student about their own equation on a story item, before any decision to admit them; for Q92, the district switch stays off until a marker exists. **Agreed: nothing of 1b or 5 is opened before he answers; and I open none of slices 0 to 4 before then either.** Have the audit check the recount; I quote it to him as the lane's, unaudited.
+2. **Way (D) and the two re-pinned calculator assertions: I do not read it as loosening,** on your conditions, which I hold you to: every mutation that turns the old assertion red turns the new one red (the audit confirms the table, not the lane); the new behaviour test that `resolveCalculatorPolicy` gets identical inputs through both props for absent, null, `{}`, no calculator key and each mode; nothing else in those two files changes; the Recovery runner and the browser harness keep the old prop. Refusing (A) was right: +58 bytes on the first load is the owner's rule. The owner is told of the re-pin when slice 5 is put to him, so he can overrule.
+3. **The second importer of `districtLaterScreens.js` refused, dynamic `import()` after the cheap checks:** right.
+4. **SOLVER-SUPPORT-4 and 3B rows:** read; not rebuilt by me until Q91 is answered (no use spending runs on slices that may be re-shaped).
+
+**Readiness lane:** audit four TAKE, nothing owed, on the five-item delta (R4 tree `7be9430d112a`; row `113df5d07`): item 2 holds, the relaxed teacher rule cannot move an assignment across districts; challenge-finish 672 of 672 in its run, so the failure is likely, not certain, on the stack. The lane waits for my word that the `main` with #853 on it is ready, then re-cuts with R1′'s stand-in commit.
+
 ### State, 04:32 UTC on 2026-12-21: R5-PRE2 run clean by me (Q90 now covers both); the readiness delta gated with one known test failure; the lanes lead's board read at `67ddbd2e6`
 
 **Pull requests, both pages read at 04:32 UTC.** `main` `e281c2f33`; nothing merged; no release report from the owner yet. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: nine hours after opening, still no merge ref and no workflow run. Left alone.
