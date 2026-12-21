@@ -40,7 +40,7 @@ The lanes lead asked whether #853 (ANSWER-HISTORY-TEST-ISOLATION, `claude/pr-ans
   - **#853: green 5 of 5** (8/8 each).
 - **`npm run test:challenge-finish` on #853's tree, 5 runs:** 664/664 each time.
 
-**(3)** No other path can cut the capture test's record, so ANSWER-HISTORY-CAPTURE-ISOLATION is not needed. **Not run:** the whole platform suite (nothing changed).
+**(3)** No other path can cut the capture test's record, so ANSWER-HISTORY-CAPTURE-ISOLATION is not needed. (The integrator's ruling, its lead page 01:38 UTC, relayed at 02:33 UTC: such a patch would have been cut as its own patch on #853's head `9cdef842e`, not onto #853's branch. It does not arise.) **Not run:** the whole platform suite (nothing changed).
 
 ### 2026-12-20 15:21 UTC: LEDGER-849 delivered (stacked on LEDGER-848); LEDGER-848 TAKE; SIMPLIFY-MEMO first load byte for byte
 
