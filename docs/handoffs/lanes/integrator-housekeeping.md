@@ -11,6 +11,23 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 ## Log (newest first, UTC)
 
+### 2026-12-21 10:16 UTC: every ready patch still applies on the new main 7e25ff96a (after #853)
+
+- **New main.** The second release is done: production serves `e281c2f33c48`. #853 merged at 10:14:59 UTC, so main is `7e25ff96ac8151f101d4943f27150500f0d4085a` (tests only).
+- **What #853 changes against `e281c2f`:** two test files only, `tests/integration/myPathJourney/pathAnswerHistory.test.mjs` and `tests/integration/studentAnswerHistoryReduction.test.mjs`.
+- **Each patch.** Plain `git am`, no 3-way, in a scratch worktree on `7e25ff96a`. For each, the resulting tree differs from the tree on `e281c2f` in exactly those two files, and those two files equal new main's.
+
+| Patch | Tree on `e281c2f` | Tree on `7e25ff96a` |
+| --- | --- | --- |
+| CALLABLE-ISOLATION-ID | `67ab6277…` | `46389f2bb33f922b4a3e17e36f748a161f055f2e` |
+| SIMPLIFY-MEMO | `4248ab1c…` | `a9977f6df508dd92211542c3b1c723f0e5554221` |
+| LEDGER-848 | `a27ad2f7…` | `5cb1d289f76c08ea213283c6c7afae0f9ec910fa` |
+| LEDGER-848 then LEDGER-849 (stacked) | `0c55b5ed…` | `fe09a8a3d737f821512bb9ca6faf1613e329e10d` |
+
+- **No patch was recut**, and their rows still give the `e281c2f` trees.
+- SIMPLIFY-MEMO still waits for #854. LEDGER-848, LEDGER-849 and CALLABLE-ISOLATION-ID are the integrator's to open.
+- **Not run:** any test on `7e25ff96a`. This check is only that each patch applies and what its tree is.
+
 ### 2026-12-21 02:34 UTC: #853 already closes the reduction/capture interference; nothing built
 
 The lanes lead asked whether #853 (ANSWER-HISTORY-TEST-ISOLATION, `claude/pr-answer-history-test-isolation` at `9cdef842e`) closes the chance failure its audit saw on main `e281c2f33`. In that failure, `studentAnswerHistoryReduction.test.mjs` cuts the record that `studentAnswerHistoryCapture.test.mjs` writes when the two run in parallel on one emulator.
