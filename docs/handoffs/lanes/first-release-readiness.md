@@ -1,5 +1,18 @@
 STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). Audit four: TAKE, nothing owed (its row at 113df5d07). Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
 
+## 2026-12-21, evening: readiness line 23, the root administrator's staff record (its own patch)
+
+`slice-patches/recut-e281c2f33/LINE23.patch` is one commit, `4da89e78db`, applied with `git am` on R2 `9d7b875718`. sha256 `2e34724c744b0ab4249f263ef579edaf36596995f820102741a8e1f2ffbbf446`. R3 and R4 cherry-pick onto it with no conflicts (R4 tree `ae8c929383702ff8b5dcddb9c4ff4ffa83490921`). It goes into R2 at the re-cut on the new main and is gated in full there. Until then, it has run only its own tests.
+
+- **Line 23, "the root administrator's staff record exists and carries this district"** (the lead's order, from the last-three-switches lane's emulator finding). With claimRequired on, `resolveSignedInRole` takes the administrator's district from that record alone. The district on their token is not consulted (KG13). So with no record, a record with no district, or one naming another district, their sign-in is refused.
+- **How it judges:** READY when the record carries this district. Otherwise NOT READY once claimRequired will be on (`--expect claimRequired=true`, else this checkout's value), and NOTED while it will be off. It names the state by role. The address (from `functions/shared/rolePolicy.mjs`) is never printed. Read-only, like the rest of the tool.
+- **Why line 6 did not cover it:** the claims pass counts an account whose claim already names the district as labelled before it reads the record (`accountClaimVerdict`, `scripts/lib/districtClaimsBackfill.mjs`). An account with no claim and no record is counted as "no record", which never makes line 6 NOT READY.
+- **Tests:**
+  - Platform: every state, with claimRequired on, expected on, off, and expected off over on; plus the fact read from a record. 36/36.
+  - Emulator: `test:district-readiness:emulator` test 11 runs the CLI over the four states. It checks that the address is never printed and nothing is written. 10/10.
+  - Four mutations all go red: READY for any record, never NOT READY, the record not read, a blank district taken as one.
+  - Lint and the ledger pass.
+
 ## 2026-12-21, later: the lead's five items in one delta, re-gated
 
 This replaces the table in the next section. Patches in `slice-patches/recut-e281c2f33/`, applied in order with `git am` on main `e281c2f33` (checked: the trees below come out). R1′ is byte-for-byte the same patch as before.

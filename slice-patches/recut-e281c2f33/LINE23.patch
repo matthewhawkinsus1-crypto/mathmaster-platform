@@ -1,0 +1,233 @@
+From 4da89e78dbaa299b50e8b80f9e64479140d3ffaa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 07:59:57 +0000
+Subject: [PATCH] R2: readiness line 23, the root administrator's staff record
+ exists and carries this district (the lead's order of 2026-12-21, from the
+ last-three-switches lane's emulator finding): with claimRequired on, the
+ administrator's sign-in takes its district from that record alone, so no
+ record, one with no district, or one naming another is NOT READY once
+ claimRequired will be on, otherwise noted; read-only, the address never
+ printed
+
+---
+ scripts/lib/districtReadiness.mjs             | 40 ++++++++++++++
+ .../districtReadiness.test.mjs                | 35 +++++++++++++
+ tests/platform/districtReadiness.test.mjs     | 52 ++++++++++++++++++-
+ 3 files changed, 126 insertions(+), 1 deletion(-)
+
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index d532ccbc13..ed632ac86e 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -78,6 +78,15 @@
+  *                                  there. READY at one active record or none, or with the flag enforced; otherwise
+  *                                  NOT READY once issueDistrictClaim or requestDistrictFromAccount is to go on or
+  *                                  is on, else NOTED. Counts only.
++ *  21. claimRequired only with     NOT READY when claimRequired will be on and requestDistrictFromAccount off.
++ *      requestDistrictFromAccount
++ *  22. assignments in no class     counted; NOT READY once knownDistrictsFromRecords will be on.
++ *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, read by the
++ *      staff record exists and     address in functions/shared/rolePolicy.mjs, never printed): none, one with no
++ *      carries this district       district, one naming another, or this district's. With claimRequired on, the
++ *                                  administrator's sign-in is refused unless that record carries this district
++ *                                  (resolveSignedInRole asks the record, not the token; KG13). READY with this
++ *                                  district's; otherwise NOT READY once claimRequired will be on, else NOTED.
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -102,6 +111,7 @@ import { districtRecordProblems, unstoredDistrictFeatures } from '../../function
+ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+ import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
+ import { assignmentClassIds } from '../../functions/shared/assignmentAnchors.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+ import { countClaims } from './districtClaimsBackfill.mjs';
+ import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+ import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+@@ -216,6 +226,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   // Line 22's read: each assignment's classes and district only.
+   const assignmentShapes = await db.collection('assignments').select('assignedClassIds', DISTRICT_FIELD).get();
+   const assignmentsInNoClass = assignmentsInNoClassCount(assignmentShapes.docs.map((doc) => doc.data()));
++  // Line 23's read: the root administrator's own staff record, its district only (the address is never printed).
++  const rootAdministratorRecord = rootAdministratorRecordFacts(await db.collection('teacherDirectory').doc(ROOT_ADMIN_EMAIL).get());
+   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+   const flag = await db.doc(RULES_FLAG_PATH).get();
+   let known;
+@@ -238,9 +250,17 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     unwalked,
+     gradesInNoClass,
+     assignmentsInNoClass,
++    rootAdministratorRecord,
+   };
+ };
+ 
++/** Line 23's fact, from the root administrator's staff record as read: whether it exists, and its district (text or null). */
++export const rootAdministratorRecordFacts = (snapshot) => {
++  if (!snapshot?.exists) return { found: false, district: null };
++  const value = snapshot.get(DISTRICT_FIELD);
++  return { found: true, district: typeof value === 'string' && value !== '' ? value : null };
++};
++
+ /**
+  * Line 22's count: the assignments in no class (a library item, the server's own content release, one whose
+  * classes were all removed), and how many of them carry no district either. Counts only.
+@@ -578,6 +598,26 @@ export const readinessLines = (facts) => {
+       + 'its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, '
+       + 'or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)'));
+   }
++
++  // 23. The root administrator's staff record, before claimRequired (the lead's order of 2026-12-21, from the
++  // last-three-switches lane's emulator finding). With claimRequired on, resolveSignedInRole takes the
++  // administrator's district from that record only (functions/accountsFunctions.js, KG13; the district on their
++  // token is not consulted), so with no record, a record with no district, or one naming another district, their
++  // sign-in is refused. Their sign-in writes the record when there is none, with no district; the backfill stamps
++  // it. Judged once claimRequired will be on (expected, else this checkout's); otherwise noted.
++  const admin = facts.rootAdministratorRecord;
++  const adminTopic = 'the root administrator\'s staff record exists and carries this district';
++  if (admin?.found && admin.district === facts.district) {
++    lines.push(line(23, adminTopic, READINESS.READY, `the root administrator's staff record carries "${facts.district}"`));
++  } else {
++    const state = !admin ? 'not read'
++      : !admin.found ? 'the root administrator has no staff record'
++        : admin.district === null ? 'the root administrator\'s staff record carries no district'
++          : `the root administrator's staff record carries the district "${admin.district}", not "${facts.district}"`;
++    lines.push(line(23, adminTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
++      `${state}: with claimRequired on, the root administrator's sign-in is refused. Before claimRequired goes on, that record must exist `
++      + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)'));
++  }
+   return lines;
+ };
+ 
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index 8ba82730be..51c8e4da8d 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -42,6 +42,7 @@ import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions
+ import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
+ import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
+ import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
++import { ROOT_ADMIN_EMAIL } from '../../../functions/shared/rolePolicy.mjs';
+ import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
+ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtReadiness.mjs';
+ import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+@@ -370,3 +371,37 @@ test('10. line 20, one active district until the rules enforce (audit four\'s F1
+     for (const entry of [...writes].reverse()) await db.doc(entry.path).delete(); // eslint-disable-line no-await-in-loop
+   }
+ });
++
++test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21): with claimRequired expected on, no record, one with no district and one naming another are NOT READY, this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
++  const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
++  const record = db.doc(`teacherDirectory/${ROOT_ADMIN_EMAIL}`);
++  const recordBefore = await record.get();
++  const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
++    + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)';
++  const judged = (expect) => {
++    const { report, stdout } = json(['--district', CURRENT, '--project', PROJECT, ...(expect ? ['--expect', expect] : [])]);
++    assert.ok(!stdout.includes(ROOT_ADMIN_EMAIL) && !stdout.includes(ROOT_ADMIN_EMAIL.toUpperCase()), 'the address is never printed');
++    assertNoPerson(stdout);
++    const entry = byTopic(report)[LINE_23];
++    return [entry.number, entry.status, entry.why];
++  };
++  try {
++    for (const [data, state] of [
++      [null, 'the root administrator has no staff record'],
++      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin' }, 'the root administrator\'s staff record carries no district'],
++      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: OTHER }, `the root administrator's staff record carries the district "${OTHER}", not "${CURRENT}"`],
++    ]) {
++      if (data) await seedEmulator(db, { [record.path]: data }, { project: PROJECT });
++      else await record.delete();
++      const before = await everything();
++      assert.deepEqual(judged('claimRequired=true'), [23, 'not ready', `${state}${AFTER}`], `${state}: claimRequired expected on`);
++      assert.deepEqual(judged(null), [23, DISTRICT_TENANCY.claimRequired === true ? 'not ready' : 'noted', `${state}${AFTER}`], `${state}: as this checkout has claimRequired`);
++      assert.deepEqual(await everything(), before, 'nothing was written');
++    }
++    await seedEmulator(db, { [record.path]: { email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: CURRENT } }, { project: PROJECT });
++    assert.deepEqual(judged('claimRequired=true'), [23, 'ready', `the root administrator's staff record carries "${CURRENT}"`]);
++  } finally {
++    if (recordBefore.exists) await seedEmulator(db, { [record.path]: recordBefore.data() }, { project: PROJECT });
++    else await record.delete();
++  }
++});
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 14edce1da2..c696ad1539 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -32,7 +32,7 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, EXPECTED_WITHOUT_DISTRICT_CODE, READINESS, assignmentsInNoClassCount, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
++import { ACCOUNTS_CODES, EXPECTABLE_NAMES, EXPECTED_WITHOUT_DISTRICT_CODE, READINESS, assignmentsInNoClassCount, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rootAdministratorRecordFacts, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
+ import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
+@@ -56,6 +56,7 @@ const READY_FACTS = () => ({
+   gradesInNoClass: { grades: 20, inNoClass: 0 },
+   rowsNotNamingClassTeacher: { grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 },
+   assignmentsInNoClass: { assignments: 5, inNoClass: 0, noDistrict: 0 },
++  rootAdministratorRecord: { found: true, district: 'district-a' },
+ });
+ const topic = (lines, name) => lines.find((entry) => entry.topic === name);
+ const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
+@@ -77,6 +78,8 @@ test('a district with everything in place: every line ready or noted, and the re
+     [21, 'claimRequired only with requestDistrictFromAccount', 'ready'],
+     // Line 22: no assignment in no class: READY.
+     [22, 'assignments in no class (before knownDistrictsFromRecords)', 'ready'],
++    // Line 23: the root administrator's staff record carries this district: READY.
++    [23, 'the root administrator\'s staff record exists and carries this district', 'ready'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -749,3 +752,50 @@ test('22. assignments in no class: counted (with how many carry no district eith
+   assert.deepEqual(judged(undefined, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, 'not counted']);
+   assert.deepEqual(judged(undefined), [22, READINESS.NOTED, 'not counted']);
+ });
++
++test('23. the root administrator\'s staff record: READY only when it exists and carries this district; no record, one with no district, or one naming another is NOT READY once claimRequired will be on (their sign-in is refused), otherwise noted; the address is never printed', () => {
++  const TOPIC = 'the root administrator\'s staff record exists and carries this district';
++  const judged = (record, { tenancy = {}, expect = {} } = {}) => {
++    const facts = READY_FACTS();
++    facts.rootAdministratorRecord = record;
++    // requestDistrictFromAccount on, so line 21 never decides the report here.
++    Object.assign(facts.switches.tenancy, { requestDistrictFromAccount: true }, tenancy);
++    facts.expect = expect;
++    const entry = topic(readinessLines(facts), TOPIC);
++    // Whether any line but 5 is NOT READY (line 5 judges an expected switch against this checkout on its own).
++    const otherwiseReady = readinessReport(facts).lines.every((other) => other.number === 5 || other.status !== READINESS.NOT_READY);
++    return [entry.number, entry.status, entry.why, otherwiseReady];
++  };
++  const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
++    + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)';
++  const STATES = [
++    [{ found: false, district: null }, 'the root administrator has no staff record'],
++    [{ found: true, district: null }, 'the root administrator\'s staff record carries no district'],
++    [{ found: true, district: 'district-b' }, 'the root administrator\'s staff record carries the district "district-b", not "district-a"'],
++  ];
++  for (const [record, state] of STATES) {
++    assert.deepEqual(judged(record, { tenancy: { claimRequired: true } }), [23, READINESS.NOT_READY, `${state}${AFTER}`, false], `${state}: claimRequired on in this checkout`);
++    assert.deepEqual(judged(record, { expect: { claimRequired: true } }), [23, READINESS.NOT_READY, `${state}${AFTER}`, false], `${state}: claimRequired expected on`);
++    assert.deepEqual(judged(record), [23, READINESS.NOTED, `${state}${AFTER}`, true], `${state}: claimRequired off, as shipped: noted`);
++    assert.equal(judged(record, { tenancy: { claimRequired: true }, expect: { claimRequired: false } })[1], READINESS.NOTED, `${state}: expected off decides over the checkout`);
++  }
++  // This district's record: READY whatever claimRequired will be.
++  for (const options of [{}, { tenancy: { claimRequired: true } }, { expect: { claimRequired: true } }]) {
++    assert.deepEqual(judged({ found: true, district: 'district-a' }, options), [23, READINESS.READY, 'the root administrator\'s staff record carries "district-a"', true]);
++  }
++  // Not read: not judged ready.
++  assert.deepEqual(judged(undefined, { expect: { claimRequired: true } }).slice(0, 2), [23, READINESS.NOT_READY]);
++  assert.deepEqual(judged(undefined).slice(0, 2), [23, READINESS.NOTED]);
++  // The fact, from the record as read: a blank or non-text district is none.
++  const snapshot = (data) => ({ exists: data !== null, get: (field) => data?.[field] });
++  assert.deepEqual(rootAdministratorRecordFacts(snapshot(null)), { found: false, district: null });
++  assert.deepEqual(rootAdministratorRecordFacts(snapshot({})), { found: true, district: null });
++  assert.deepEqual(rootAdministratorRecordFacts(snapshot({ district: '' })), { found: true, district: null });
++  assert.deepEqual(rootAdministratorRecordFacts(snapshot({ district: 7 })), { found: true, district: null });
++  assert.deepEqual(rootAdministratorRecordFacts(snapshot({ district: 'district-b' })), { found: true, district: 'district-b' });
++  // No person in any output: the line never names the address.
++  const facts = READY_FACTS();
++  facts.rootAdministratorRecord = { found: false, district: null };
++  facts.expect = { claimRequired: true };
++  assert.doesNotMatch(readinessText(readinessReport(facts)), /@/);
++});
+-- 
+2.43.0
+
