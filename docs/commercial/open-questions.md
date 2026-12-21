@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 22:12 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 23:35 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -26,6 +26,9 @@ Last refreshed: 22:12 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa
 | --- | --- | --- |
 | Q114 | **ACTION, a merge: #876**, R5-PRE3 (the permanent-delete batch refuses a run started for no district before anything is read or written, once `claimRequired` is on; it does nothing while that switch is off). Opened on your yes to Q112. Clean; 21 checks passed, 12 skipped (browser certifications that do not apply), none failed. | Yes. |
 | Q115 | **ACTION, open a pull request: SOLVER-RACE-AV-LABEL** (Q82, which you accepted), the second Solver Race fix, now that #875 is on `main`: one new shared file `functions/shared/solverRaceCourse.mjs` and small changes to four teacher Live Challenge screens, with its tests. Audited TAKE; rebuilt by the integrator on `main` `d65260fb4b86` as tree `bef20c070cee`; the integrator's run of the same code on the previous `main`: ledger 0, lint 0, platform 21,966 passed, 0 failed, 2 skipped. Merging would be asked separately. | Yes. |
+| Q116 | **ACTION, a merge: #877**, the Graph the Line launch test's diagnostics, tests only. Opened on your yes to Q113. Both pages of checks: 14 passed, 14 skipped (path-filtered), none failed; the emulator job that holds that suite ran and passed. | Yes. |
+| Q117 | **ACTION, close #840 and open its replacement as a DRAFT:** the rules promotion's final cut on `main` `09b0271d9281` (the rostering draft rules, the promotion of the district rules, and their tests; 53 files). Fourth audit TAKE, nothing owed. Rebuilt by the integrator as tree `c7052b6bb22a`: ledger 0, lint 0, rules 426 of 426 (and 258 of 258), platform 21,957 passed, 0 failed, 2 skipped. A draft, held like #869 to #873; no rules deploy; merging and releasing it are separate questions, in the January order. | Yes. |
+| Q118 | **ACTION, open a pull request: FORM-AND-PATH-SHAPE-GUARD**, the answer-checker lane's cut (your Q53 and the answer-form rules you approved on 2026-12-20): Path's typed box gets the same equals-sign guard the lesson boxes have (an answer typed as `y=…` or `f(x)=…` in an expression or number box is held back with the lesson box's sentence before a try is spent); no grading changes. 80 files; no new callable, no rules; nothing added to the first load. It rebuilds the Path course release (the same 9 documents changed, none added or removed), so after the next release the "publish" step names that release's id, not `course-path-v2-9b384eb9b572eec5`. Audited TAKE; rebuilt by the integrator on `main` `d65260fb4b86` as tree `8e004017cbdd`: ledger 0, lint 0, platform 21,992 passed, 0 failed, 2 skipped. Merging would be asked separately. | Yes. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
