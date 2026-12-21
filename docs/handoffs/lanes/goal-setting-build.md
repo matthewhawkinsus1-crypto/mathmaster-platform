@@ -11,6 +11,91 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 19:40 UTC: the stack recut on #868 (switch-ledger filing, `9899965b`) after #864 and #865; S1b joined into #864's record
+
+**State relayed by the lanes lead (16:42 UTC):**
+- S1 is a READY row. Audit TAKE. The lanes lead's own run on tree `10d60416` passed: ledger 0, lint 0, rules 258 and 414,
+  deletion 46, purge 29, merge 7, isolation 5, challenge-finish 672, builds, first load within the baseline, and
+  platform 21,681 passed, 0 failed.
+- S1b and S1c: audit TAKE, both (14:22 UTC). S1 can open alone; S1b must stay whole, and it is.
+- The after-filing variants: audit TAKE (14:24 UTC).
+- `main` is now `c451f27ec1bf1a0a81fcde3cc6d143cdc4362b54`: #865 and #864 merged at about 15:50 UTC.
+- Next to land is #868, the switch-ledger filing: branch `claude/pr-switch-ledger-filing`, head
+  `9899965b3f63e39105e57310b94f172ce4555433`, tree `616132513d75` (checked here).
+- `S1b.after-filing` did not apply there, because #864 added `docs/plans/switch-ledger/functions/accountsFunctions.js.json`.
+
+**(1) What #864 changed in `functions/accountsFunctions.js` (+18/−2), and whether it meets S1b:**
+- What it adds: `refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true })` before the first write, in
+  setClassStatus, setStudentAccountStatus, setTeacherAccess, setAssignmentRepairerAccess, **resetPreproductionTestData**,
+  permanentlyDeleteStudent and **combineStudentAccounts**. It also adds `{ beforeSignIn: true }` to studentSignIn's stamp.
+- In `combineStudentAccounts`, it is in the "already combined" branch only, before `finishAccountMerge`.
+- **Textually it meets no S1b hunk.** S1b's six hunks apply unchanged, each 14 lines lower: the import, the dry run's
+  `collectionsThatStay`, and four in the merge's transaction.
+- **In behaviour it meets nothing:**
+  - The "already combined" branch never reaches the transaction, where `goalsAtMerge` runs, or the dry-run list.
+  - In `resetPreproductionTestData`, the new refusal comes before any deletion. S1b changes only the LIST that the
+    deletion reads (`functions/lib/admin.js`), not this function.
+  - With `claimRequired` off, as shipped, the refusal decides nothing. S1c's reset test, run as the root administrator
+    with no district claim, passes on this base (deletion 47 of 47).
+
+**(2) The record.** S1b's six `accountsFunctions.js` rows are JOINED into #864's record in key order. #864's seven rows
+are untouched. My rows are re-anchored to where the hunks now are, using the tool's own anchors: `--write-pending` on the
+record without my rows, then the same keys, boxes and words. They moved 13 lines in the tool's anchors:
+- `+3881,2` → `+3894,2`;
+- `+3901,4` → `+3914,4`;
+- `+3913` → `+3926`;
+- `+3954,2` → `+3967,2`;
+- `+3957` → `+3970`;
+- `+54` stays.
+(In the diff's own `@@` lines the hunks are 14 lower; the tool counts its anchors differently.)
+
+| Slice | Patch | Base | Head | Tree (reproduced by applying to a clean base) | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| S1 on #868 | `slice-patches/S1.on868.patch` | #868 `9899965b3f63e39105e57310b94f172ce4555433` | `ed2d30131a527715f1c5be01d4c9220697576314` | `436463e5161ad9101bc3d75679444991c2d18d48` | `032d63e302985abf1edcd31927713c4c275e6629274e98f4291940b0be1a3642` |
+| S1b on #868 | `slice-patches/S1b.on868.patch` | S1 `ed2d3013…` | `842f4204b216f4795efd80c0211805b8a3a54675` | `8aef425113dd3199762e70c2e9599e9a97757f55` | `f32c34e3227b1af87e4a56152d37d4d629f7ce8006cafe2ae0e7fa5cc8da8922` |
+| S1c on #868 | `slice-patches/S1c.on868.patch` | S1b `842f4204…` | `63b031b8f0e56afac59d9e6663c56097dfd82bb3` | `216fc7d299deae6b1ddd88f83372da066d37a1cc` | `3c59f73708373211345dfb1a6ffe7c0cb4944c30e16692e94d4ad62cda3eef76` |
+
+- **(5) S1:** `S1.after-filing.patch` applies unchanged, the same bytes (`032d63e3…`). Its tree on #868 is
+  **`436463e5161a`**, as the lanes lead got.
+- **(3) S1b:** the code is the audited S1b, line for line. Comparing the two diffs outside `docs/` with the `index` and
+  `@@` lines removed (`git diff --binary <base> <head> -- . ':(exclude)docs' | grep -vE '^(index |@@)'`): S1b at
+  `00b40c76..9ba8f536` against S1b on #868 at `ed2d3013..842f4204` gives NO difference. Only the four `@@` line numbers in
+  `combineStudentAccounts` differ, each 14 lower (for example `@@ -3909,7 +3910,8` → `@@ -3923,7 +3924,8`). So the raw byte
+  hash of the code diff differs (`a857a2e4…` against `a0a7b79e…`) by those numbers alone. Outside the code, the patch
+  differs only in the joined `accountsFunctions.js.json` record.
+- **(4) S1c:** it applies unchanged, the same bytes (`3c59f737…`).
+
+**(6) Gates, each on its own head, run one after another:**
+
+| Gate | S1 `ed2d3013` | S1b `842f4204` | S1c `63b031b8` |
+| --- | --- | --- | --- |
+| lint | 0 | 0 | 0 |
+| `ledger:switches --base <parent>` | exit 0 | exit 0 | exit 0 |
+| build, `build:firebase` | 0 | 0 | 0 |
+| first-load budget | within baseline (133.7 / 691.0 / 802.0 KB) | within baseline (same) | within baseline (same) |
+| platform | 21,769 tests: 21,766 passed, 0 failed, 3 skipped | 21,771: 21,768 passed, 0 failed, 3 skipped | 21,771: 21,768 passed, 0 failed, 3 skipped |
+| rules | 258 and 414 | 258 and 414 | 258 and 414 |
+| deletion | 46 | 46 | 47 |
+| purge | 29 | 29 | 29 |
+| merge | 7 | 10 | 10 |
+| isolation | 5 | 5 | 5 |
+| challenge-finish | 673 | 673 | 673 |
+| answer-history tests (pathAnswerHistory, reduction, capture) | 58 passing, 0 failing | 58, 0 | 58, 0 |
+
+In the ledger, none is gone and none is unboxed on any head.
+
+**ON THE BASE notes: S1 20, S1b 24, S1c 37.**
+- **All 20 on S1 are rows of pull requests already on main that #868 does not file.** They are #864's R5-PRE and R5-PRE2
+  rows: `accountsFunctions.js` 7, `districtStamp.js` 8, `gradingFunctions.js` 2, `testCycleFunctions.js` 2,
+  `districtTenancy.mjs` 1. #864 merged after the filing was cut. They are not from this stack, and they go when a filing
+  covers #864.
+- The rest are the accepted parent rows: S1's 4 under S1b, and S1's 4 plus S1b's 13 under S1c.
+
+**Note:** SIGNIN-AFTER-MARK (another lane) will join its rows into the same `accountsFunctions.js.json`. Whichever lands
+second re-joins.
+
+S2 does not start.
+
 ## 2026-12-21 13:56 UTC: ruling on the ON THE BASE notes
 
 - **RULED by the lanes lead:** accept the ON THE BASE notes that are a parent slice's rows in a stack: S1's 4 under S1b,
