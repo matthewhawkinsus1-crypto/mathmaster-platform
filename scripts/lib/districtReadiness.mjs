@@ -572,6 +572,20 @@ export const readinessLines = (facts) => {
       + 'a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, '
       + 'that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on'));
   }
+
+  // 21. claimRequired only with requestDistrictFromAccount (the lead's ruling, 2026-12-21, from the last-three-switches
+  // lane's R5-PRE): with claimRequired on and requestDistrictFromAccount off, a sign-in with no district is refused
+  // and nothing reads one from the account, so every PIN sign-in is refused, as on main. That pair must never be
+  // released. Each switch is judged as it will be: its --expect value when one is given, else this checkout's.
+  const willBe = (name) => (typeof expect[name] === 'boolean' ? expect[name] : facts.switches.tenancy?.[name] === true);
+  const pairTopic = 'claimRequired only with requestDistrictFromAccount';
+  const pairWhere = (name) => `${willBe(name) ? 'on' : 'off'} (${typeof expect[name] === 'boolean' ? 'expected' : 'this checkout'})`;
+  if (willBe('claimRequired') && !willBe('requestDistrictFromAccount')) {
+    lines.push(line(21, pairTopic, READINESS.NOT_READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: `
+      + 'a sign-in with no district is refused and nothing reads one from the account, so every PIN sign-in is refused. Never release this pair: requestDistrictFromAccount goes on first (R2), claimRequired after it'));
+  } else {
+    lines.push(line(21, pairTopic, READINESS.READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: not the pair that refuses every PIN sign-in`));
+  }
   return lines;
 };
 

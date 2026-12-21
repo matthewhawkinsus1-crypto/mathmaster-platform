@@ -51,7 +51,7 @@ const READY_FACTS = () => ({
   others: [],
   completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classJoinCodes', none: 0 }, { collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
   settings: [{ name: 'classSchedule', to: 'districts/district-a/settings/classSchedule', status: COPY_STATUS.EQUAL, differingFields: [] }, { name: 'gradingPeriods', to: 'x', status: COPY_STATUS.NO_SOURCE, differingFields: [] }],
-  switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
+  switches: { tenancy: { stampNewWrites: false, claimRequired: false, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
   rulesFlag: { exists: false },
   known: { known: true },
@@ -78,6 +78,8 @@ test('a district with everything in place: every line ready or noted, and the re
     [19, 'roster rows not naming their class\'s teacher', 'ready'],
     // Line 20 (audit four's F1): one active district, the flag absent: READY.
     [20, 'one active district until the rules enforce', 'ready'],
+    // Line 21: claimRequired only with requestDistrictFromAccount (both on here): READY.
+    [21, 'claimRequired only with requestDistrictFromAccount', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -217,18 +219,23 @@ test('4. the settings copy is ready only while the server writes both copies (KG
 
 test('5 and 7. without --expect, the switches and the rules flag are noted, not judged', () => {
   const facts = READY_FACTS();
+  // claimRequired on only with requestDistrictFromAccount on (line 21).
   facts.switches.tenancy.claimRequired = true;
+  facts.switches.tenancy.requestDistrictFromAccount = true;
   facts.rulesFlag = { exists: true, enforced: true };
   const lines = readinessLines(facts);
   const switches = topic(lines, 'switches (this checkout)');
   assert.equal(switches.status, 'noted');
-  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off, dualWriteDistrictSettings on. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
+  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off, dualWriteDistrictSettings on, requestDistrictFromAccount on. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
   assert.deepEqual([topic(lines, 'rules flag').status, topic(lines, 'rules flag').why], ['noted', 'platformFlags/districtTenancy.enforced is true']);
   assert.equal(readinessReport(facts).ready, true, 'noted lines do not make a report not ready');
 });
 
 test('5 and 7. with --expect, each named switch and the rules flag are judged against it', () => {
   const facts = READY_FACTS();
+  // claimRequired on only with requestDistrictFromAccount on (line 21).
+  facts.switches.tenancy.claimRequired = true;
+  facts.switches.tenancy.requestDistrictFromAccount = true;
   facts.expect = { stampNewWrites: true, claimRequired: true, refuseInactiveDistrict: false };
   let lines = readinessLines(facts);
   assert.equal(topic(lines, 'switches (this checkout)').status, 'noted', 'the summary stays noted');
@@ -724,4 +731,29 @@ test('3. authThrottle records without a district are expected: said apart on a R
   assert.deepEqual([topic(readinessLines(facts), 'backfill classes').status, topic(readinessLines(facts), 'backfill classes').why], [READINESS.NOT_READY, '3 records without a district (counted now)']);
   assert.match(readinessReasons({ report: readinessReport(facts), project: facts.project, district: facts.district, now: new Date(facts.checkedAt) }).join(' '), /Readiness line 3 \(backfill classes\) is NOT READY: 3 records without a district/);
   assert.equal(topic(readinessLines(facts), 'backfill authThrottle').status, READINESS.READY);
+});
+
+test('21. claimRequired only with requestDistrictFromAccount: the pair claimRequired on, requestDistrictFromAccount off is NOT READY (every PIN sign-in refused), in this checkout or expected; every other pair is READY', () => {
+  const TOPIC = 'claimRequired only with requestDistrictFromAccount';
+  const judged = (tenancy, expect = {}) => {
+    const facts = READY_FACTS();
+    Object.assign(facts.switches.tenancy, tenancy);
+    facts.expect = expect;
+    const entry = topic(readinessLines(facts), TOPIC);
+    return [entry.number, entry.status, entry.why, readinessReport(facts).ready];
+  };
+  const PAIR = 'a sign-in with no district is refused and nothing reads one from the account, so every PIN sign-in is refused. Never release this pair: requestDistrictFromAccount goes on first (R2), claimRequired after it';
+  // In this checkout.
+  assert.deepEqual(judged({ claimRequired: true, requestDistrictFromAccount: false }),
+    [21, READINESS.NOT_READY, `claimRequired is on (this checkout) and requestDistrictFromAccount off (this checkout): ${PAIR}`, false]);
+  assert.deepEqual(judged({ claimRequired: true }), [21, READINESS.NOT_READY, `claimRequired is on (this checkout) and requestDistrictFromAccount off (this checkout): ${PAIR}`, false], 'absent reads as off');
+  assert.deepEqual(judged({ claimRequired: true, requestDistrictFromAccount: true }).slice(0, 2), [21, READINESS.READY]);
+  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: false }).slice(0, 2), [21, READINESS.READY], 'both off, as on main');
+  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: true }).slice(0, 2), [21, READINESS.READY], 'R2 without claimRequired');
+  // Expected values decide over this checkout's: the release being planned.
+  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: true }, { claimRequired: true, requestDistrictFromAccount: false }),
+    [21, READINESS.NOT_READY, `claimRequired is on (expected) and requestDistrictFromAccount off (expected): ${PAIR}`, false]);
+  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: false }, { claimRequired: true }).slice(0, 2), [21, READINESS.NOT_READY], 'claimRequired expected on over a checkout with requestDistrictFromAccount off');
+  assert.equal(judged({ claimRequired: true, requestDistrictFromAccount: false }, { requestDistrictFromAccount: true })[2],
+    'claimRequired is on (this checkout) and requestDistrictFromAccount on (expected): not the pair that refuses every PIN sign-in');
 });
