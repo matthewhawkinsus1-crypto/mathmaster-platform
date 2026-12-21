@@ -6,7 +6,7 @@
 
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { getSharedSetting } = require("./lib/sharedSettings");
-const { districtStampFor } = require("./lib/districtStamp");
+const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
@@ -1088,6 +1088,8 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
   if (incoming.length > ingestion.MAX_ENVELOPES_PER_CALL) {
     throw new HttpsError("invalid-argument", `At most ${ingestion.MAX_ENVELOPES_PER_CALL} submissions may be ingested per call.`);
   }
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   const db = getFirestore();
   const now = Date.now();

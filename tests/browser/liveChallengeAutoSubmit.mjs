@@ -15,12 +15,33 @@
 //                   and the Submit button is there
 //   failed-send     the server refuses: Submit is still on screen and nothing
 //                   is sent again by itself
-//   inequality      a Solver Race catalogue question (3x <= 18): not sent at the start,
-//                   nor with the division recorded but x not yet alone, sent once x is alone
+//   inequality      a Solver Race round AS ISSUED (the server's public payload,
+//                   rebuilt as the round screen rebuilds it; nothing set by
+//                   hand): 3x > 21 is not sent at the start, nor with the division
+//                   recorded but x not yet alone, and is sent once x is alone,
+//                   with no graph or interval notation asked
 //   undo-cancels    Undo in the moment the note is shown: nothing is sent, the note goes
 //
+// Done at isolation (slice SOLVER-RACE-DONE-AT-ISOLATION), every round as issued,
+// every send graded by the real server contract (it must count):
+//   two-step-inequality  3x + 8 > 29: subtract, cancel, divide, cancel: sent at x > …
+//   absolute-values      |x| = 4: Reverse absolute value, OR, 4 and -4: sent at once,
+//                        no candidate checks asked
+//   no-solution          3|x + 5| + 3 = -5: subtract, cancel, divide, cancel, then
+//                        Other operations > No solution: sent "No solution"
+//   split-anyway         the same round, the student splits |x + 5| = -8/3 anyway:
+//                        a refusal message that says what to reconsider, no shake,
+//                        nothing sent; then No solution is sent
+//   no-solution-inequality  |4x + 20| < -7: No solution, sent
+//   all-reals            |x + 5| >= -7: All real numbers, sent
+//   phone                no-solution and all-reals again on a phone (iPhone 13):
+//                        the conclusion buttons are on screen, at least 32 px tall
+//
 // Screenshots (for the owner) land in tests/browser/artifacts/liveChallengeAutoSubmit/:
-// note-shown.png, sent.png, undo-cancelled.png.
+// note-shown.png, sent.png, undo-cancelled.png, inequality-sent.png,
+// absolute-values-sent.png, no-solution-before.png, no-solution-sent.png,
+// split-refused.png, all-reals-sent.png, phone-no-solution-before.png,
+// phone-no-solution-sent.png, phone-all-reals-sent.png.
 //
 // Exit code 1 on any finding.
 
@@ -28,8 +49,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { balancedMove, simplifySide } from './stepAlgebraDriver.mjs';
+import { balanced, cancelPair, declareOutcome, relationState, relationStatus } from './relationWorkspaceDriver.mjs';
+import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
+import { getPathToolContract } from '../../functions/shared/pathToolContracts.mjs';
 
-const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const { chromium, devices } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ARTIFACTS = path.join(path.resolve(here, '../..'), 'tests/browser/artifacts/liveChallengeAutoSubmit');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
@@ -138,15 +162,41 @@ async function failedSend(context) {
 }
 
 
+// The round as the room issues it, the server's verdict on what was sent.
+const SEED = 'auto-submit-0';
+const issued = (structureName) => generateSolverRaceQuestion(SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_${structureName}`), SEED);
+const stepAlgebra = getPathToolContract('stepAlgebra');
+const serverCounts = (structureName, final) => {
+  const result = stepAlgebra.gradeStudentResponse(stepAlgebra.buildPrivateGradingDefinition(issued(structureName)), { finalRelation: final, finalEquation: final });
+  return result.isCorrect === true && result.score === 1;
+};
+const roundQuery = (structureName) => `?q=${structureName}&seed=${SEED}`;
+// The stages a round no longer asks for: the number line (graph, notation) and the candidate checks.
+const noStage = async (page) => (await page.locator('.absolute-candidate-verification').count()) === 0
+  && (await page.locator('text=/Number Line and Intervals|Build the graph|Write it in notation|Check each candidate in the original equation/').count()) === 0;
+const sentOnceAndCounted = async (page, journey, structureName) => {
+  await page.waitForFunction(() => window.__mmAuto.calls().length >= 1, null, { timeout: 5000 }).catch(() => {});
+  await settle(page, 1500);
+  const sent = await calls(page);
+  expect(journey, sent.length === 1, `sent exactly once (${sent.length})`);
+  expect(journey, sent[0] && serverCounts(structureName, sent[0].final), `the server credits what was sent (${JSON.stringify(sent[0]?.final)})`);
+  report.push({ journey, round: issued(structureName).equation, final: sent[0]?.final ?? null, serverCounts: Boolean(sent[0] && serverCounts(structureName, sent[0].final)) });
+  return sent;
+};
+
 async function inequality(context) {
   const journey = 'inequality';
-  const page = await open(context, '?q=inequality');
+  const page = await open(context, roundQuery('linearInequality_positive_coefficient'));
   const host = page.locator('body');
   await settle(page, 1500);
-  expect(journey, (await calls(page)).length === 0, '3x <= 18 is not sent');
+  const question = await page.evaluate(() => window.__mmAuto.question());
+  expect(journey, question.equation === issued('linearInequality_positive_coefficient').equation, `the issued round is on screen (${question.equation})`);
+  expect(journey, !('courseId' in question), 'the public payload, not the catalogue entry');
+  const coefficient = String(question.equation).match(/^(\d+)\*x/)?.[1] || '3';
+  expect(journey, (await calls(page)).length === 0, `${question.equation} is not sent`);
   await page.locator('button:has-text("Divide by")').first().click();
   await settle(page, 300);
-  await page.locator('math-field').first().evaluate((element) => { element.setValue('3'); element.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('math-field').first().evaluate((element, value) => { element.setValue(value); element.dispatchEvent(new Event('input', { bubbles: true })); }, coefficient);
   await settle(page, 400);
   const place = page.locator('button[title="Place the divisor beneath this expression"]');
   await place.nth(0).click();
@@ -161,11 +211,145 @@ async function inequality(context) {
   await settle(page, 300);
   await cancel.nth(2).click();
   await page.waitForFunction(() => window.__mmAuto.calls().length >= 1, null, { timeout: 4000 }).catch(() => {});
+  expect(journey, await noStage(page), 'no graph or interval notation stage on screen');
   const sent = await calls(page);
-  expect(journey, sent.length === 1, `x <= 18/3 (x alone, arithmetic left) is sent once (${sent.length})`);
+  expect(journey, sent.length === 1, `x alone, arithmetic left, is sent once (${sent.length}), with no graph or interval stage first`);
   await settle(page, 1500);
   expect(journey, (await calls(page)).length === 1, 'and not again');
-  report.push({ journey, final: sent[0]?.final ?? null });
+  expect(journey, sent[0] && serverCounts('linearInequality_positive_coefficient', sent[0].final), `the server credits ${JSON.stringify(sent[0]?.final)}`);
+  report.push({ journey, round: question.equation, final: sent[0]?.final ?? null });
+  await page.screenshot({ path: path.join(ARTIFACTS, 'inequality-sent.png') });
+  await page.close();
+}
+
+async function twoStepInequality(context) {
+  const journey = 'two-step-inequality';
+  const name = 'linearInequality_two_step';
+  const page = await open(context, roundQuery(name));
+  const [, a, b] = issued(name).equation.match(/^(\d+)\*x([+-]\d+)/).map(Number);
+  await balanced(page, b > 0 ? 'subtract' : 'add', String(Math.abs(b)));
+  await cancelPair(page, 'left', 1, 2);
+  expect(journey, (await calls(page)).length === 0, `${await relationState(page)}: not alone, not sent`);
+  await balanced(page, 'divide', String(a));
+  await cancelPair(page, 'left', 0, 2);
+  expect(journey, await noStage(page), 'no graph, interval or candidate stage on screen');
+  await sentOnceAndCounted(page, journey, name);
+  await page.close();
+}
+
+async function absoluteValues(context) {
+  const journey = 'absolute-values';
+  const name = 'absoluteValueEquation_basic';
+  const page = await open(context, roundQuery(name));
+  const radius = issued(name).equation.match(/= (\d+)$/)[1];
+  await reverseAbsolute(page, 'Two branches (OR)', [radius, `-${radius}`]);
+  expect(journey, await noStage(page), 'no candidate checks asked');
+  await sentOnceAndCounted(page, journey, name);
+  await page.screenshot({ path: path.join(ARTIFACTS, 'absolute-values-sent.png') });
+  await page.close();
+}
+
+const reverseAbsolute = async (page, structure, values) => {
+  if (!(await page.locator('button:visible', { hasText: /^Reverse absolute value$/ }).count())) {
+    await page.locator('button:visible', { hasText: /^Other operations/ }).first().click();
+    await settle(page, 400);
+  }
+  await page.locator('button:visible', { hasText: /^Reverse absolute value$/ }).first().click();
+  await settle(page, 500);
+  await page.locator('button:visible', { hasText: structure }).first().click();
+  await settle(page, 500);
+  const fields = page.locator('math-field:visible');
+  for (const [index, value] of values.entries()) {
+    await fields.nth(index).evaluate((element, typed) => { element.setValue(typed); element.dispatchEvent(new Event('input', { bubbles: true })); }, value);
+    await settle(page, 200);
+  }
+  await page.locator('button:visible', { hasText: 'Check split' }).first().click();
+  await settle(page, 1200);
+};
+
+// 3|x + 5| + 3 = -5 down to |x + 5| = (-(5) - (3))/(3), as a student does it.
+const isolateAbsolute = async (page) => {
+  const [, outside, shift] = issued('absoluteValueEquation_no_solution').equation.match(/^(\d+)\*\|[^|]+\|\+(\d+)/);
+  await balanced(page, 'subtract', shift);
+  await cancelPair(page, 'left', 1, 2);
+  await balanced(page, 'divide', outside);
+  await cancelPair(page, 'left', 0, 2);
+};
+
+const conclusionButtonOnScreen = async (page, label) => {
+  if (!(await page.locator('button:visible').filter({ hasText: new RegExp(`^${label}$`) }).count())) {
+    await page.locator('button:visible').filter({ hasText: /^Other operations/ }).first().click();
+    await settle(page, 300);
+  }
+  const button = page.locator('button:visible').filter({ hasText: new RegExp(`^${label}$`) }).first();
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  const viewport = page.viewportSize();
+  return Boolean(box && box.height >= 32 && box.y >= 0 && box.y + box.height <= viewport.height && box.x >= 0 && box.x + box.width <= viewport.width);
+};
+
+async function noSolution(context, { prefix = '', journey = 'no-solution' } = {}) {
+  const name = 'absoluteValueEquation_no_solution';
+  const page = await open(context, roundQuery(name));
+  await isolateAbsolute(page);
+  expect(journey, (await calls(page)).length === 0, `${await relationState(page)} is not sent`);
+  expect(journey, await conclusionButtonOnScreen(page, 'No solution'), '"No solution" is on screen and at least 32 px tall');
+  await page.screenshot({ path: path.join(ARTIFACTS, `${prefix}no-solution-before.png`) });
+  await declareOutcome(page, 'noSolution');
+  await sentOnceAndCounted(page, journey, name);
+  await page.screenshot({ path: path.join(ARTIFACTS, `${prefix}no-solution-sent.png`) });
+  await page.close();
+}
+
+async function splitAnyway(context) {
+  const journey = 'split-anyway';
+  const name = 'absoluteValueEquation_no_solution';
+  const page = await open(context, roundQuery(name));
+  await isolateAbsolute(page);
+  const shakes = [];
+  await page.exposeFunction('__mmShake', (name) => shakes.push(name));
+  await page.evaluate(() => {
+    new MutationObserver((mutations) => mutations.forEach((mutation) => {
+      const name = String(mutation.target.className?.baseVal ?? mutation.target.className ?? '');
+      if (/shake/i.test(name)) window.__mmShake(name);
+    })).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
+    document.addEventListener('animationstart', (event) => { if (/shake/i.test(event.animationName)) window.__mmShake(event.animationName); }, true);
+  });
+  const before = await relationState(page);
+  await reverseAbsolute(page, 'Two branches (OR)', ['-8/3', '8/3']);
+  const status = await relationStatus(page);
+  expect(journey, /not equivalent to the original absolute-value relation/.test(status), `a refusal message (${status})`);
+  expect(journey, (await relationState(page)) === before, 'the board is unchanged');
+  expect(journey, shakes.length === 0, `no shake (${shakes.join(', ')})`);
+  await settle(page, 1200);
+  expect(journey, (await calls(page)).length === 0, 'nothing is sent');
+  report.push({ journey, refusal: status });
+  await page.screenshot({ path: path.join(ARTIFACTS, 'split-refused.png') });
+  const close = page.locator('button:visible', { hasText: /^×$/ });
+  if (await close.count()) await close.first().click();
+  await settle(page, 300);
+  await declareOutcome(page, 'noSolution');
+  await sentOnceAndCounted(page, journey, name);
+  await page.close();
+}
+
+async function noSolutionInequality(context) {
+  const journey = 'no-solution-inequality';
+  const name = 'absoluteValueInequality_none';
+  const page = await open(context, roundQuery(name));
+  expect(journey, await conclusionButtonOnScreen(page, 'No solution'), '"No solution" is on screen');
+  await declareOutcome(page, 'noSolution');
+  await sentOnceAndCounted(page, journey, name);
+  await page.close();
+}
+
+async function allReals(context, { prefix = '', journey = 'all-reals' } = {}) {
+  const name = 'absoluteValueInequality_all_real';
+  const page = await open(context, roundQuery(name));
+  expect(journey, await conclusionButtonOnScreen(page, 'All real numbers'), '"All real numbers" is on screen and at least 32 px tall');
+  await declareOutcome(page, 'allReals');
+  await sentOnceAndCounted(page, journey, name);
+  await page.screenshot({ path: path.join(ARTIFACTS, `${prefix}all-reals-sent.png`) });
   await page.close();
 }
 
@@ -186,11 +370,19 @@ async function undoCancels(context) {
 }
 
 const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
-for (const run of [sendsOnce, unsolved, offByDefault, failedSend, inequality, undoCancels]) {
+for (const run of [sendsOnce, unsolved, offByDefault, failedSend, inequality, undoCancels, twoStepInequality, absoluteValues, noSolution, splitAnyway, noSolutionInequality, allReals]) {
   try {
     await run(context);
   } catch (error) {
     findings.push({ journey: run.name, detail: `threw: ${error.message.split('\n').slice(0, 3).join(' | ')}` });
+  }
+}
+const phone = await browser.newContext({ ...devices['iPhone 13'] });
+for (const [name, run] of [['phone: no-solution', () => noSolution(phone, { prefix: 'phone-', journey: 'phone: no-solution' })], ['phone: all-reals', () => allReals(phone, { prefix: 'phone-', journey: 'phone: all-reals' })]]) {
+  try {
+    await run();
+  } catch (error) {
+    findings.push({ journey: name, detail: `threw: ${error.message.split('\n').slice(0, 3).join(' | ')}` });
   }
 }
 await browser.close();

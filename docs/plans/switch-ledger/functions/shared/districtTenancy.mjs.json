@@ -1,0 +1,3 @@
+[
+{"key":"721892c69d481bb1","at":"+466,3","box":"b","what":"R5-PRE, behind claimRequired (off): requestNamesUnknownDistrict reads the request's own identity, and is asked only by requestHasNoDistrictYet (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps)"}
+]
