@@ -48,7 +48,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 | `SOLVER-SUPPORT-3A-RECORD.patch` | 9 | `4f278cbe` | `a271089e` | `dceada0b9ebb` | `f6bdf9eb8a3455859809309eaf41751940776b019a7fcd9da4897817d7cd0328` |
 | `SOLVER-SUPPORT-3B-CALLER.patch` | 6 | `a271089e` | `568ac536` | `8e3bfba95b1e` | `4b2ca50ddd0a07cae713bc6f8ff02247a0c9ac39c6678e3b0fe227ebe3e37752` |
 | `SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch` | 3 | `568ac536` | `ba30acaa` | `b54ee7a72ada` | `be92f83c60c6c08a120d86dbc66b06ce303d7677d1a5725b078d95b97fa521b3` |
-| `SOLVER-SUPPORT-1B-V5-QUESTIONS.patch` (whole, through delta 3) | 14 | `ba30acaa` | `f40c6906` | `5f5a5ff7f3f3` | `3552f89f37b06c237c50681c40a053aeeee9bf15c7c2b86e2d4dc5ca4f5f2d03` |
+| `SOLVER-SUPPORT-1B-V5-QUESTIONS.patch` (whole, through delta 3, plus the audit's three small things (a)(b)(c) as 5 commits at the end) | 19 | `ba30acaa` | `549dfa4a` | `84083c642299` | `54a8f9fb90143517159227285b5304fa92288b0a96196ce33738615cf0b9e1c3` (supersedes `3552f89f`, sent at 16:14 without them) |
 
 Full hashes: base, head and tree in `slice-patches/recut-f3156b0b/RECUT-ROWS.txt` (each reproduced by `git am` on a fresh base).
 
@@ -68,9 +68,16 @@ Full hashes: base, head and tree in `slice-patches/recut-f3156b0b/RECUT-ROWS.txt
 | 3a | 0 | 21,722 / 0 | 0 | within | identical | +0, 0 differ | 15 hunks (b) | rules 414/0; challenge-finish 667/0; callable-boundaries 80/0; callable-isolation 5/0 |
 | 3b | 0 | 21,727 / 0 | 0 | within | identical | +0, 0 differ | 18 hunks (b) | rules 414/0; challenge-finish 670/0; callable-boundaries 80/0; callable-isolation 5/0 |
 | 4 | 0 | 21,736 / 0 | 0 | within | identical | +0, 0 differ | 4 hunks (b) | |
-| 1b | 0 | 21,763 / 0 | 0 | within | identical | +0, 0 differ | 3 hunks (b) | |
+| 1b (with (a)(b)(c)) | 0 | 21,765 / 0 | 0 | within | identical | +0, 0 differ | 5 hunks (b) | |
 
 No ledger re-box was needed at any cut.
+
+**1b's three small things (the audit, 10:47 UTC)**, as separate commits at the end of 1b: (a) unreadable; (b) the scan widened; (c) zero-width characters and ∝. Then the notes and a re-box. Mutations: 9 of 9 red. The recount: **still 11, the same list.** Details are in the 1b notes.
+
+**On main `32db7857` (#857)**, with plain `git am` and no three-way: every cut applies cleanly. Head trees: 0 `5dbe2bfd2d6b`, 1 `46ec21bb838c`, 2 `cfe7e022f478`, 3a `b9b00d628920`, 3b `7f236b7bbbf9`, 4 `e57f49b7d37c`, 1b `24b0ace890eb`.
+- **#857's files** (`stepAlgebraWorkspaceGrading.mjs`, `MultiRelationAlgebraCore.jsx`, `pathToolContracts.mjs`, `solverRace*.mjs`, `inequalityRepresentationPolicy.mjs`) are reached by **neither the set-up check (15 modules) nor the resolver (9)**, nor by the parked panel's own graph (16).
+- The step board the panel mounts (`StepByStepAlgebraCore`, 226 modules, handed in by the host) reaches two of them: `stepAlgebraWorkspaceGrading` and `inequalityRepresentationPolicy`.
+- So the differential was re-run on `32db7857` with the stack applied: `checkSolverSetup` over the 5,834 cases is **identical**.
 
 **Neighbours now on main, checked for a semantic clash:**
 - **#850** on main is content-identical to `eaa98027` (the commit our old base used).
