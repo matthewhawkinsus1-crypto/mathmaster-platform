@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 18:18 UTC on 2026-12-21: #867 MERGED (Q100); #866 on its checked head; #862 waits behind #866
+
+- **`main` is `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e`.** #867 merged at 18:15 (99 checks passed, none failed). Nothing deployed.
+- **#866** `claude/pr-calculator-techniques` is now `9869dba03b0e` (tree `43e8e807378c`), pushed as a fast-forward at 18:16 after my run: ledger 0, lint 0, platform 21,848 passed, 0 failed, 2 skipped. It merges cleanly with the new `main`. Merge on the owner's yes (Q98) when clean and green.
+- **#862:** `2d21d12c1f28` conflicts with #866 in `tests/platform/districtRequestCoverage.test.mjs` (a real test file; both add entries). The lesson import lane rehearses against #866's head now and makes one merge commit once #866 is on `main`. I did not run `2d21d12c1f28`; it will be superseded.
+- **To the lanes lead:** `main` moved to `f95d1ea51` (student view 1b). Two more merges follow today (#866, #862).
+
 ### State, 18:12 UTC on 2026-12-21: the break calendar delivered; Q102, Q103, Q104 answered; my 11 to 12 January estimate withdrawn
 
 - **The break calendar** is `docs/plans/2026-12-21-break-calendar.md` on `claude/lane-break-calendar` at `61196b0` (its commit's session link carries a stray letter; not amended). Earliest / comfortable: training accounts Thursday 24 December / Monday 28 December; R7 on Thursday 14 January / Thursday 21 January; the demo district Friday 15 January / Saturday 23 January. **My "11 to 12 January" was wrong:** it left out the demo page's two school-day waits before R7. Not yet copied to the spine; I read sections 1 and 6 only.
