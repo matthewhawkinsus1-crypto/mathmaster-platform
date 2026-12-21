@@ -4,6 +4,8 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 
 ## Where this stands (2026-12-21)
 
+**16:45 UTC: the base moved again. Read `docs/handoffs/lanes/last-three-switches.md`, the top STATE line, first.** The R5 recorded below as delivered is superseded by the lead's ruling of one base for all three (`main` `c451f27e` + R1 to R4 + C1 to C3 + LINE23B); R5, R6 and R7 are NOT YET GATED on that base.
+
 **`main` moved on 2026-12-21 to `f3156b0b3` (the release). Everything below this paragraph that names `e281c2f33` is the record of the old base.** On the new `main`:
 
 - R5-PRE and R5-PRE2 apply unchanged and are **gated green on the tip**: [`fixes-on-f3156b0b3/`](fixes-on-f3156b0b3/README.md).
