@@ -205,6 +205,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 21:45 UTC on 2026-12-21: my runs of R5-PRE3 and the launch diagnostics (Q112, Q113); the rules promotion's final cut; the guard's read re-ruled
+
+- **R5-PRE3** on `09b0271d9281`, tree `9ad569fd584c`: my run ledger 0, lint 0, platform 21,957 tests, 21,955 passed, 0 failed, 2 skipped. Put to the owner as **Q112** (open it).
+- **Launch diagnostics, both patches** on `8edb98547a18`, tree `58efbaaeddf8`: my run ledger 0, lint 0, `tests/platform/launchCertTransportFault.test.mjs` 2 of 2; the emulator suite not run by me (the lane: ten in a row green after one natural #867 sighting). Put to the owner as **Q113** (open it).
+- **Rules promotion, final cut** on `09b0271d9281` (`claude/lane-rules-promotion` at `3b563a8d3`, `slice-patches/recut-09b0271/`): DRAFTROSTER tree `512bb222a6e2`, the promotion `f629dfbea6a0`, with tests `c7052b6bb22a`; where it meets #862: four deny-all blocks, identical match lines; six files differ from the audited `d53b54bd3`, each by #862's own change. The lane's gate all 0 (rules 426 of 426, storage 258 of 258, platform 21,957 passed 0 failed). With the fourth audit. Not rebuilt by me.
+- **The guard (Q110), re-ruled:** `getDocFromServer` on a document with an open listener is answered from that listener's view in this SDK (no round trip), so it would not fix the shape. Ruled B1: one `getDocsFromServer` of the `documentId() == 'current'` query on the room's standings (a new watch target), standings only, with a test that it really reaches the server while the listener is open; the probe hunts on with that query. B3 (the callable returns the final it already reads) is written up as a proposal, not built.
+- **Readiness lane, interim:** the 41-suite sweep found a second test: `tests/integration/lessonImport/lessonImport.test.mjs` writes two districts' records through one stamp for a teacher with no district, refused under R1 (correctly). Fixed in R1's merge by standing the two districts in; assertions unchanged. All five merges rebuilt (local heads R1 `00f0b7a241`, R2 `fbe5a21c5e`, R3 `4f4a152813`, R4 `aacb1d7b8e`, claims `28c002651a`); gate running. To be read by me at the rebuild.
+- #875: checks running. Asked of the owner, unanswered: Q107, Q108, Q111, Q112, Q113.
+
 ### State, 21:30 UTC on 2026-12-21: #874 MERGED (Q106); #875 OPENED (Q109); the Final Standings guard ordered (Q110); R5-PRE3 audited TAKE
 
 - **The owner at 21:22 UTC:** "Yes to q106 109 and 110" (decisions page).
