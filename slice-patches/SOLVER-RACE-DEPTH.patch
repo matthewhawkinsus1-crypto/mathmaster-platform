@@ -1,7 +1,7 @@
-From de664417466618178e6c8464056204d5773a37ab Mon Sep 17 00:00:00 2001
+From 43c6889756abc26e7fb2805b818c36bd50e31829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:33:46 +0000
-Subject: [PATCH 1/4] Solver Race depth: literal equations with a number; a
+Subject: [PATCH 1/6] Solver Race depth: literal equations with a number; a
  second Challenge linear inequality
 
 The owner's Q63: Live Challenge's borrowing from a neighbouring level
@@ -502,10 +502,11 @@ index 00000000..bff58926
 -- 
 2.43.0
 
-From 743a501f478bfcaf364482f1c211d64afe345e00 Mon Sep 17 00:00:00 2001
+
+From 023318283ebd188b76c30d8d279c45166fe9efd4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:33:59 +0000
-Subject: [PATCH 2/4] Solver Race depth test: two lint warnings (an unused
+Subject: [PATCH 2/6] Solver Race depth test: two lint warnings (an unused
  helper; startsWith)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
@@ -539,10 +540,11 @@ index bff58926..d055e853 100644
 -- 
 2.43.0
 
-From 72f09fb764065b5494a6a60223dabc4dd6d489c1 Mon Sep 17 00:00:00 2001
+
+From a045bbb3e6236528b0d716ab075ae8bca3e32daa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:34:50 +0000
-Subject: [PATCH 3/4] Solver Race depth test: restore the line the previous
+Subject: [PATCH 3/6] Solver Race depth test: restore the line the previous
  commit's removal broke
 
 The previous commit removed an unused helper and left its closing brace,
@@ -568,10 +570,11 @@ index d055e853..3f02636b 100644
 -- 
 2.43.0
 
-From 47e1b5148bac964a8421584ea40c5c9c4cf61541 Mon Sep 17 00:00:00 2001
+
+From 4a0485fde4cbe18fd665a7e739ed3a054394562d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:35:33 +0000
-Subject: [PATCH 4/4] Switch ledger: SOLVER-RACE-DEPTH, fifteen hunks, box d;
+Subject: [PATCH 4/6] Switch ledger: SOLVER-RACE-DEPTH, fifteen hunks, box d;
  the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
@@ -750,7 +753,8 @@ index b96614d1..5784eee9 100644
 -- 
 2.43.0
 
-From 0b8fc835a09b7975ec4db18ca1c470d41d761519 Mon Sep 17 00:00:00 2001
+
+From 8ed06ea8f98ef76114c09bcb59ffd9cc6822fbd4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:31:44 +0000
 Subject: [PATCH 5/6] Solver Race depth: a focused ramp keeps the band sequence
@@ -864,7 +868,8 @@ index 3f02636b..e4ad7627 100644
 -- 
 2.43.0
 
-From 624eb2df398fa9cdfc9b31a10df6d32dcbe8c48a Mon Sep 17 00:00:00 2001
+
+From de18d087de640b3960fa917e41a2789ecf69ff26 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:32:06 +0000
 Subject: [PATCH 6/6] Switch ledger: SOLVER-RACE-DEPTH audit delta, two hunks,

@@ -1,7 +1,7 @@
-From b3047f29c10d2ef92ff13bcfbed4b2c06b2b15c5 Mon Sep 17 00:00:00 2001
+From ad6a802f18576c8b04a35a25124922c9bcb9e6d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:07:00 +0000
-Subject: [PATCH 1/2] Solver Race: the absolute-value focuses labelled Algebra
+Subject: [PATCH 1/4] Solver Race: the absolute-value focuses labelled Algebra
  II (the owner's Q82)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -320,10 +320,11 @@ index 00000000..7c08c64e
 -- 
 2.43.0
 
-From 2b040307f83d9d24093ca72c2c991d3ffa4c545f Mon Sep 17 00:00:00 2001
+
+From 676c7e48f1994d2a65ba770a16989074138aa9e9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:07:51 +0000
-Subject: [PATCH 2/2] Switch ledger: SOLVER-RACE-AV-LABEL, ten hunks, box d;
+Subject: [PATCH 2/4] Switch ledger: SOLVER-RACE-AV-LABEL, ten hunks, box d;
  the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
@@ -447,7 +448,8 @@ index 00000000..83e101dc
 -- 
 2.43.0
 
-From 87cecf397f8acbb15e616c6d1185397b7d5a48f7 Mon Sep 17 00:00:00 2001
+
+From 41197c71b47b3c568011358974f1a8bc641ddd6f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:13:11 +0000
 Subject: [PATCH 3/4] Solver Race Algebra II label: first load byte for byte;
@@ -675,7 +677,8 @@ index 7c08c64e..7e429777 100644
 -- 
 2.43.0
 
-From 27ec1dc6bd9c3ae19c4ebb07765bbc95a7796ab9 Mon Sep 17 00:00:00 2001
+
+From 5381b3215a46863658a2b983084c28f9143b98b4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:13:35 +0000
 Subject: [PATCH 4/4] Switch ledger: SOLVER-RACE-AV-LABEL rework, six hunks

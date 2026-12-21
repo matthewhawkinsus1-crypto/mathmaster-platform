@@ -29,7 +29,15 @@
 
 - **#857 merged at 12:30:44 UTC** with the merge commit this lane reproduced. main is `32db78572d2947bcaffb4c42465f97160b7b6a2f`, tree `02902076f2b46a46725c0f98a93ce3411aeca44f`.
 - **The lanes lead's GO (12:32 UTC):** recut, in order, (1) SOLVER-RACE-DEPTH on that main, then (2) SOLVER-RACE-AV-LABEL stacked on it. Each gets a fresh patch, full gates, a row here and a message to the lead.
-- **In progress.**
+- **The recut patches.** Both applied unchanged on main `32db7857`: plain `git am`, no three-way. Every commit's diff and message is identical to the old patch's, hunk for hunk. Only the base and the commit ids changed.
+  - **SOLVER-RACE-DEPTH:** `slice-patches/SOLVER-RACE-DEPTH.patch`, 6 commits.
+    - sha256 `dbedfe1ae5bb9fd2d32866fe6547ffd324d50d0a0e4b91d6a18c2faa2766e790`; the old one was `36e750f4…9ca2`, tree `119a4b92` on #857's head.
+    - Base main `32db78572d29`; head `de18d087de640b3960fa917e41a2789ecf69ff26` (with this lane's identity and the author dates kept); tree `b6510a9d9b3e0d827818660b8432bc1cc649fb56`.
+  - **SOLVER-RACE-AV-LABEL:** `slice-patches/SOLVER-RACE-AV-LABEL.patch`, 4 commits, stacked on DEPTH's head `de18d087`.
+    - sha256 `36b482686ae2dbb41594909aee764d483d4e2a9912854e979bbf0bdf9af09fd2`; the old one was `12e47e3d…9848`, tree `da4a210a`.
+    - Head `5381b3215a46863658a2b983084c28f9143b98b4`; tree `2505b0b3866d1c127e8c425571e1b5916df08ed1`. That is the stack tree this lane found on the merged tree this morning: confirmed.
+  - The commit ids depend on who applies the patch; the trees do not.
+- **Gates running** (DEPTH, then AV-LABEL).
 
 ## 21 Dec: after the second release (main `f3156b0b3927`), #857 in conflict; this lane's read-only answer
 
