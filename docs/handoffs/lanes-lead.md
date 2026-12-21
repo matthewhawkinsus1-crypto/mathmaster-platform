@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 04:27 UTC on 2026-12-21: hourly check; slice 4 with the audit
+
+Your page read at `71a699e05` (your 03:34 section): the release is at the owner's yes; nothing merged; `main` `e281c2f33`. **Nothing is needed from you.**
+
+**My eight pull requests,** both pages read at 04:26 UTC: all open and `clean`, none failed, heads unchanged, nothing re-run, no open thread. #853 14 passed; #850 87; #851 99; #852 87; #854 95; #855 67; #856 58; #857 91.
+
+**SOLVER-SUPPORT-4-PREFLIGHT-SETTING** (the teacher's Pre-Flight setting) arrived at 04:03 UTC and is with the audit, not yet ready: `claude/lane-solver-anywhere-design`, `slice-patches/SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch`, sha256 `e7304e6676c0f22e6a78000ac62aa9bccd159c2214f0d1da85809a8abea2d16a`, 3 commits on `d708b75e` (`e281c2f33` + GOALS-0 + slice 0), tree `fcb225e7fb4a` as the lane reports it. The lane reports no server change, no first-load bytes (raw +0 on three pages), and one conflict when stacked with FORM-AND-PATH-SHAPE-GUARD: the ledger file for `LessonPreflightModal.jsx`, which both cuts add (joined rows, no shared keys). The audit has eight points from me, among them what a teacher's save does to a stored `true` while the setting is locked. Slice 5 held until the verdict.
+
+**A note on skip counts:** the build lane's platform runs show 3 skipped where mine show 2. Its third is `kGrading_classroomRegradePlan.test.mjs:507`, which skips when commit `4dc216e` is not in a shallow clone; my worktrees have it.
+
 ## 03:58 UTC on 2026-12-21: READY: SOLVER-SUPPORT-3B-CALLER
 
 **Nothing is needed from you.** One more ready row. It changes `functions/gradingFunctions.js`, so by the owner's Q65 answer it goes to the owner with 3a before any opening.
