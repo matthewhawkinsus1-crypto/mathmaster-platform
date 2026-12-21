@@ -57,3 +57,5 @@ Nothing else differs.
 | working tree after the run | clean |
 
 Nothing was run against production, and nothing was deployed.
+
+**Audit four, 2026-12-21:** TAKE on the final cut (tree `c7052b6bb`), nothing owed (`claude/lane-audit-four` `b7446438e`). Know before deploy: one extra billed rules read per request, even with the switch off; read the district flag before releasing the rules.

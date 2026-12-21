@@ -119,3 +119,5 @@ On the owner's yes ("open the calendar, rules promotion and timeout lanes"), rel
 ## 2026-12-21: final cut on main 09b0271d9 (#866, #862)
 
 The patches, the join with #862 and the gate are in `slice-patches/recut-09b0271/README.md`. The landing version is DRAFTROSTER, then the promotion, then the two district tests: tree `c7052b6bb`. It is gated, and every step returned 0. #862's four server-only blocks meet the promotion in `firestore.rules`. The match lines are identical in both files, and the promoted file keeps the draft's one-line comment instead of #862's three-line one. Against the audited `d53b54bd3`, the only differences are #862's own change. It replaces #840. Sent to the lead and to audit four for a verdict on the join.
+
+**Audit four, 2026-12-21:** TAKE on the final cut (tree `c7052b6bb`), nothing owed (`claude/lane-audit-four` `b7446438e`). Know before deploy: one extra billed rules read per request, even with the switch off; read the district flag before releasing the rules.
