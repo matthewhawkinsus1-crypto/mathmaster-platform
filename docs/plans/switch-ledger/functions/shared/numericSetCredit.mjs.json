@@ -1,4 +1,0 @@
-[
-{"key":"71a4909a22b43160","at":"+2","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
-{"key":"c8fc98ae00146160","at":"+6,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
-]
