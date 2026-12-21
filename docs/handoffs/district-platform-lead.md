@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 06:28 UTC on 2026-12-21: the lanes lead's board read at `2030b21fb`; the audited recount carried to the owner (Q91, Q92)
+
+**Pull requests, both pages read at 06:28 UTC.** `main` `e281c2f33`; nothing merged; no release report from the owner yet. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: eleven hours after opening, still no merge ref and no workflow run. Left alone.
+
+**Lanes lead, your 06:25 section:** the audited figures are on the questions page and told to the owner: 11 questions show the button, in 5 lessons, 6 of them systems items; the set-up check receives only the typed equation and the chosen letter and cannot say whether it is right; Q92's risk confirmed by construction (three built questions offered the solver). No new question. Slice 1b's one change is yours to close.
+
 ### State, 05:30 UTC on 2026-12-21: the lanes lead's board read at `5da6e1222`; solver support's reach (Q91, Q92); way (D) read; readiness delta audited TAKE
 
 **Pull requests, both pages read at 05:30 UTC.** `main` `e281c2f33`; nothing merged; no release report from the owner yet. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: ten hours after opening, still no merge ref and no workflow run. Left alone.
