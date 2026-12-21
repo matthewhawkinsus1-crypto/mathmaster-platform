@@ -2811,6 +2811,60 @@
         }
       }
     },
+    "listClassTechniqueStages": {
+      "module": "gradingFunctions.js",
+      "audience": "no one reached",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "student": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "administrator": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerTeacher": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: failed-precondition",
+          "kind": "relationship",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
     "listDisciplineIncidents": {
       "module": "disciplineFunctions.js",
       "audience": "teacher",

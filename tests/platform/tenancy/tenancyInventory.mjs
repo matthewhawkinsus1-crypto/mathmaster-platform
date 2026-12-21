@@ -326,7 +326,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
     issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
     joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom
-    listAdminAuditLog listClassJoinCodes listClasses listClassroomCourseMappings listClassroomGradeSyncs
+    listAdminAuditLog listClassJoinCodes listClassTechniqueStages listClasses listClassroomCourseMappings listClassroomGradeSyncs
     listClassroomRosterLinks listClassroomStudents listDisciplineIncidents listGoogleCourses
     listGradeTransferState listProctorExamSessions listPublishedAssignments listSignInAccess
     listStudentSecureExamSessions listTeacherTestCycleRecords listTeamsNotices loadMyExtensionReasons

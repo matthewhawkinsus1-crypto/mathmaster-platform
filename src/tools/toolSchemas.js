@@ -20,6 +20,8 @@ import { formAwareAnchorsForMode, resolveConstructionPolicy } from './graphing2/
 import { LINE_READOUT_VALUES } from './graphing2/lineReadoutPolicy.js';
 import { radicalSolveKey } from './signSolutionAnalyzer/signSolutionMath.js';
 import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequenceNotation.js';
+import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+import { calculatorTechniqueItemProblems } from '../../functions/shared/calculatorTechniques/catalog.mjs';
 const TOOL_IDS = new Set([
   'dataModelingLab','regressionCalculator','inverseCompositionLab','functionOperationsLab','systemsWorkspace','parabolaGeometryLab','polynomialWorkshop',
   'signSolutionAnalyzer','sequenceExplorer','complexPlaneLab','exponentialLogBridge','transformationsLab',
@@ -27,6 +29,8 @@ const TOOL_IDS = new Set([
   'intervalNumberLine','relationMapping','openSortBoard','constraintFunctionBuilder',
   'linearTableWorkbench','expressionMeaning','representationBridge','matrixLab','radicalWorkshop','responseFormats',
 ]);
+// Calculator technique items: only in a build with the switch on (functions/shared/learningDesignSwitches.mjs).
+if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_IDS.add('calculatorTechnique');
 
 const isPositiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) >= 1;
 const isValidLogBase = (value) => Number.isFinite(Number(value)) && Number(value) > 0 && Math.abs(Number(value) - 1) > 1e-6;
@@ -177,6 +181,12 @@ export const validateToolQuestion = (question = {}) => {
   if (question.dok != null && (!Number.isInteger(Number(question.dok)) || Number(question.dok) < 1 || Number(question.dok) > 4)) errors.push('dok must be an integer from 1 to 4.');
   const hasStandardsAlignment = Array.isArray(question.alignments) && question.alignments.some((entry) => entry && String(entry.framework || 'teks') === 'teks' && entry.code);
   if (!question.masteryEvidenceKeys?.length && !hasStandardsAlignment) warnings.push('No standards alignment supplied; this item should not produce standards mastery until aligned.');
+
+  // A calculator technique item, checked against its technique. While the switch is off the id is not
+  // in TOOL_IDS, so the item is refused above as an unknown tool, on every import path.
+  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && toolId === 'calculatorTechnique') {
+    errors.push(...calculatorTechniqueItemProblems(question));
+  }
 
   if (toolId === 'dataModelingLab') {
     if (question.points && (!Array.isArray(question.points) || question.points.length < 3)) errors.push('dataModelingLab requires at least 3 data points.');

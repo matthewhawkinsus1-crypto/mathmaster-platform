@@ -2,6 +2,7 @@
 // imports so Node-side consumers — the authoring contract generator, the
 // validator and the test suites — can read the catalogue without pulling in
 // the component tree. `toolRegistry.js` attaches the components to these.
+import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
 export const TOOL_CATALOG = Object.freeze({
   dataModelingLab: { label: 'Data Modeling Lab', courses: ['Algebra I', 'Algebra II'] },
   regressionCalculator: { label: 'Regression Calculator', courses: ['Algebra I', 'Algebra II'] },
@@ -35,6 +36,8 @@ export const TOOL_CATALOG = Object.freeze({
   radicalWorkshop: { label: 'Radical Workshop', courses: ['Algebra I', 'Algebra II'] },
   // STAAR's non-multiple-choice answer types (docs/platform/RESPONSE_FORMATS_TOOL.md).
   responseFormats: { label: 'Answer Formats', courses: ['Algebra I', 'Algebra II'] },
+  // Calculator technique items (functions/shared/learningDesignSwitches.mjs): only while the switch is on.
+  ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: { label: 'Calculator Technique', courses: ['Algebra I'] } } : null),
 });
 
 export const TOOL_CATALOG_IDS = Object.freeze(Object.keys(TOOL_CATALOG));
