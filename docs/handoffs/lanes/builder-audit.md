@@ -562,3 +562,23 @@ On a scratch worktree of main `e281c2f33` plus SV-1a plus the re-cut SV-1b (tree
 5. **The new browser test goes red on the old bar.** With only `studentNext.css` put back to the previously audited version, the same test gives 10 failures out of 12 ("Home" and "Assignments" off the screen and outside the bar, labels outside their place, at 125, 150 and 200% on 360 wide, and 125 to 200% on 430 wide; only the 100% cases pass). It is green again on the fix.
 
 Not repeated by me: the lane's pictures, the CI-font measurement the test's note describes (the test says CI draws a wider font, DejaVu Sans; mine used the container's default), and the lane's other runs.
+
+---
+
+# Audit of SV-1b, the CI step's delta (head `c74a0c40`, code delta `dab7b1ce..578c7e6a`)
+
+| What I hold | Commit | Verdict | Owed |
+|---|---|---|---|
+| The re-cut patch (sha256 `d537e49e...a44205`) with a workflow step, two `ciAreas.mjs` lines and the check's own-harness change | `c74a0c40` | **TAKE** | Nothing from the lane. Territory note N1 for the integrator; the first GitHub run on Playwright 1.55 is the real test. |
+
+Reproduced by me (scratch worktree of `origin/main` `e281c2f33`, SV-1a then this patch with `git am`, deleted afterwards):
+- sha256 matches; the tree is `6e8f6374bccf5c62b18e175f7f9a2060a99c1af6`, as stated.
+- **The delta is only what the lane says.** `git diff dab7b1ce 578c7e6a` outside docs and patches is four files: `.github/workflows/student-runtime-browser-gates.yml` (one step), `scripts/lib/ciAreas.mjs` (three lines: two paths and a comment, under `'student-runtime-browser-gates'`), `tests/browser/newStudentViewBarText.mjs`, and a lane status file. **Nothing under `src/` changed since `dab7b1ce`**, so my earlier audit of the code (off build identical to main, C1 closed) stands.
+- **The step sits where it says:** the last step of `pass3-student-screens-2` (the job starts at line 549 and the next job, `pass3-secure-screens`, at 673; the new step is lines 662-666), `if: ${{ !cancelled() }}`, `PLAYWRIGHT_MODULE: playwright`, no other step or timeout touched (the job's 35-minute limit stays).
+- **The check runs itself and stops.** It starts the harness with the switch forced on (`vite --config .../newStudentView.vite.config.mjs`, port 5289, its own process group), waits up to 120 s for it, and kills the group on exit and on SIGINT/SIGTERM; it now ends with `process.exit(0)`. I ran it with no server running: 12 of 12 pass, 37 seconds in all, exit 0, and no vite process left behind.
+- **With CI's fonts too.** The check notes that CI draws system-ui in DejaVu Sans. With `FONTCONFIG_FILE=tests/browser/support/ciFonts.conf` (which makes system-ui DejaVu Sans in my container) it still passes 12 of 12; at 430 x 932 and 200% the bar is two rows (168 px) with that font. This was the case that would most likely have gone red on GitHub.
+- The 317 platform tests that read workflows or `ciAreas` (including `ciDriversInTheirArea`, `ciPlan`, `ciWorkflow`, `ciLongJobSplits`, `ciWorkflowPermissions`): 317 pass, 0 fail. I did not run the whole `test:platform` (the lane reports 21,605 pass, 0 fail on this tree).
+
+N1 (territory, for the integrator to see, not a defect). `.github/` and `scripts/lib/ciAreas.mjs` are integrator territory in the two-leads rules. The delivery says both were done with the lead's leave ("the lead's leave", "as the lead asked"); I cannot see that go-ahead myself, so the integrator should confirm they accept those two files when they open the pull request.
+
+N2 (not a defect). Not run by me: Playwright 1.55, which CI uses; I ran 1.63. The first GitHub run is the real test of the new step.
