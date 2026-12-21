@@ -7,6 +7,25 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 3a READY FOR AUDIT: SOLVER-SUPPORT-3A-RECORD (2026-12-21 00:27 UTC)
+
+The record of an attempt made with the solver as a support. **It stores nothing new today:** no caller passes the district switch until 3b, and the switch is off. Cut on `main` `e281c2f33` + GOALS-0 + slice 0 (`d708b75e`); it does not apply on bare `main`.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-3A-RECORD.patch`, 9 commits, sha256 **`fd9b2062dea4ef075e3a58e850058909df99f38bf965283adf247eedfa17b9b9`** |
+| Head / tree | `062475a992efe6426a06354fb2eb5758fb947945` / **`bbfb6547e7866d6eadcd461e6483414a1c1117a3`** (reproduced by `git am` on a fresh `d708b75e`) |
+| Code | `functions/shared/solverSupportRecord.mjs` (new, server-only, imports nothing): `admitSolverSupportFlag`, `withSolverSupportRecord`, `withSolverSupportEvidence`, `solverSupportIgnoredDescriptor`. `submissionIngestion.mjs` and `responseCheckpointFinalizer.mjs`: one admission, one stamp on the stored record, one on the evidence event, and the descriptor in the return. The input `solverSupportDistrictOn` defaults to false. Nothing else under `functions/` or `src/` changes |
+| Zero first-load bytes | The first byte-exact compare found +358 raw (attemptPolicy and others) and then +287 (the App chunk, from `attemptEvidenceEvent.mjs`). Both were fixed: `attemptPolicy.mjs`, `attemptEvidenceEvent.mjs`, `practiceMastery.mjs` and every `src/` file are `main`'s text, and the stamps happen in the server-only builders. **Byte-exact against slice 0: signIn, studentHome, teacherHome raw +0, gzip +0, 0 files differ** |
+| What an admitted attempt costs (3b on) | The stored `isMathematicallyIndependent: false` already gives mastery 0.75 (`SUPPORTED_CREDIT`), no independent success, not counted for the Recovery gate (`attemptWasIndependent` reads it), and "Supported attempt" for the teacher. Each is tested both ways. The Recovery gate's own key and the device side move to slices 5/6 |
+| Golden | 639 scenarios through both builders: 4 roles × 4 assignments × 9 flags × 2 answers × 2 builders, plus a recovered draft per role and flag, plus the recorders. Made on `main` `e281c2f33`. Switch not passed or off: 0 differ. Switch on: exactly the admitted Classwork/Practice, setting-on, not-secure, plain-true scenarios differ, in exactly the listed fields; no score, status, attempt count or credit moves |
+| Recovered draft (lead's ask) | Per role and flag, with the switch and the setting on, the stored output equals `main`'s golden. The recovery envelope is pinned as `record: null` with no `supportUsage`. Its mutation is red |
+| The in-transit edge | Confirmed by the integrator as a stated, logged consequence: a flag that is not admitted is dropped and the work kept (refusing the submission would lose a student's work). The descriptor names where and why |
+| Emulator suite | `tests/integration/solverSupportRecord.test.mjs` (own prefix, class and assignment). Real `ingestStudentSubmissions` (setting off and on) and `sweepStudentResponseCheckpoints`: every flag variant stores its control's documents |
+| Tests / mutations | 16 unit tests; all 14 mutations on the record and builder lines red, plus 4 on the evidence stamp |
+| Gates on this head | lint exit 0; ledger 15 hunks, all (b) (`--base d708b75e`); test:platform **21,584 pass, 0 fail, 3 skipped**; build:firebase 0; test:rules 414/0; test:challenge-finish **667 pass, 0 fail**; callable-boundaries 80/0; callable-isolation 5/0; functions manifest against `e281c2f33`: 272/272, every definition identical |
+| The earlier finish failure | On `15dfaf47` one test failed: `tests/integration/studentAnswerHistoryCapture.test.mjs:191`, "stamping and the switch on: both attempts are kept, the wrong one first, with the district, and the teacher's decision beside them". Assertion `deepEqual` on `record.attempts`: only `[1, false, '7', 'submission']` was found, and `[2, true, '9', 'submission']` was missing. It ran as part of `test:challenge-finish`, where node runs every `tests/integration/*.test.mjs` file in parallel on one emulator; slice 2's `test:platform` (no emulator) was running at the same time. It passed alone on that head, and it passed in this head's full run. Base runs without 3a (the lead's ask): the counts follow below |
+
 ## SLICE 2: AUDIT TAKE, nothing owed (lanes lead, 23:32 UTC, on sha256 `6ce3fd2f…b44f`, tree `33895445e30d`). Do not touch that patch.
 
 **Open points for slice 5 (the wiring), not a recut now:**
@@ -305,6 +324,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 00:27 UTC: slice 3a ready for audit (row above), all gates green on the final head, first load byte-identical. The flake runs (base without 3a) and 3b's emulator run are under way.
 - 2026-12-20 23:40 UTC: slice 2 audit TAKE recorded, with two open points for slice 5 (above). Asked for the studentAnswerHistoryCapture failure: exact case and three runs each on the base without 3a; queued after the 3a gates.
 - 2026-12-20 23:29 UTC: slice 2 re-cut for the second audit delta (row above, final head, all gates green). 3b go-ahead recorded and 3b built on the new 3a head. Slice 3a: its full gates on `15dfaf47` were green apart from two things. The byte-exact first load showed +287 raw in the App chunk, from `attemptEvidenceEvent.mjs`, which the device loads; that file is `main`'s again and the builders stamp the evidence event (`withSolverSupportEvidence`; 639 scenarios identical to the previous cut, switch on and off). And one answer-history emulator test failed in the full run but passed alone (a shared-emulator flake, to be confirmed). Gates re-running on `062475a9`; the 3a row follows, then 3b's.
 - 2026-12-20 20:17 UTC: rulings recorded (slice 0 TAKE; slice 1 TAKE; the 3a/3b split agreed). The 3b plan and the slice 5 note are above. Slice 2 re-cut for the `cost` notes line. Slice 3a's full gates are running.
