@@ -37,3 +37,13 @@ export const teachersOfStudent = (student) => {
   const email = rosterTeacherEmailOf(student);
   return email ? [{ email, primary: true }] : [];
 };
+
+/**
+ * How a query of the student records asks for the students of a class, as
+ * [field, operator, value] for `where(...)`. Today: the one class on the
+ * student's record. The day a student's classes are a list (the design's
+ * shape B, docs/plans/2026-12-10-memberships-as-records-design.md), this
+ * becomes ['classIds', 'array-contains', classId] and its callers do not
+ * change. Asked by listClassTechniqueStages (functions/gradingFunctions.js).
+ */
+export const studentsOfClassFilter = (classId) => ['classId', '==', text(classId)];

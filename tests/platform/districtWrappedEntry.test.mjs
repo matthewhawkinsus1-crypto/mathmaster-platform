@@ -63,16 +63,20 @@ const liveChallengeDb = () => documentDb({
 });
 const PROMPT = '# MathMaster Honors-depth repair\n\nRepair the depth of this assignment.';
 
-test('entry.js: the Honors repair names the teacher on its audit rows only by a verified email (the audit, callerEmail)', async () => {
+test('entry.js: the Honors repair names the teacher on its audit rows by account id only: no email is written, verified or not (the audit, 2026-12-19)', async () => {
   const run = async (token) => {
     const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, {});
     assert.equal(outcome.ok ?? !outcome.error, true, JSON.stringify(outcome));
-    const audits = Object.entries(seed).filter(([path]) => path.startsWith('assignmentAiAudit/')).map(([, data]) => data.teacherEmail);
+    const audits = Object.entries(seed).filter(([path]) => path.startsWith('assignmentAiAudit/')).map(([, data]) => data);
     assert.ok(audits.length > 0, 'an audit row is written');
-    return [...new Set(audits)];
+    return audits;
   };
-  assert.deepEqual(await run({ email: TEACHER, email_verified: true }), [TEACHER]);
-  assert.deepEqual(await run({ email: 'Mallory@Example.org', email_verified: false }), [null], 'an unverified email is not stored as the teacher\'s');
+  for (const token of [{ email: TEACHER, email_verified: true }, { email: 'Mallory@Example.org', email_verified: false }]) {
+    // eslint-disable-next-line no-await-in-loop
+    const audits = await run(token);
+    assert.ok(audits.every((row) => row.teacherUid === 'u-teacher' && !Object.keys(row).some((key) => /email/i.test(key))), 'the account id is there and no email field is');
+    assert.doesNotMatch(JSON.stringify(audits), /@/);
+  }
 });
 
 test('entry.js: the three callables, wrapped, behave exactly as before', async () => {

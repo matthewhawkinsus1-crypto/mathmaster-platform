@@ -1,6 +1,20 @@
 {
   "indexes": [
     {
+      "collectionGroup": "aiLessonImports",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "district",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "expiresAtMs",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "gradeTransferSnapshots",
       "queryScope": "COLLECTION",
       "fields": [

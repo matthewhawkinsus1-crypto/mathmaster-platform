@@ -23,6 +23,8 @@ import { lessonSupportsPassThroughErrors, validateLessonSupportsV5 } from './les
 import { stepAlgebraReplayErrors } from '../supports/workedExample/stepAlgebraReplay.js';
 import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js';
 import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
+// Calculator technique items: compiled only with the switch on (functions/shared/learningDesignSwitches.mjs).
+import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
 
 const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
 const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
@@ -1196,6 +1198,9 @@ const readableInequalityIntent = (q = {}) => [q.inequality, q.inequalityText, q.
 const resolveIntentType = (q, actions) => {
   const hint = clean(q.toolHint || q.destination || q.intentType || q.questionType);
   if (hint) return hint;
+  // A calculator technique item: the student solves on the question's own graphing calculator, by a
+  // named routine (functions/shared/calculatorTechniques/catalog.mjs). Only with the switch on.
+  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && actions.includes('solveByGraphingEachSide')) return 'calculatorTechnique';
   // Matrix work is its own lab. It is decided before the systems rules below,
   // which would otherwise send a system written as A·X = B to the Systems
   // Workspace or to a symbolic answer box.
@@ -2443,6 +2448,10 @@ const compileOne = (q, index, repairs) => {
       out = copyCommon(q, { type, equation: q.equationModel || q.equation, equationLatex: q.equationLatex, leftExpression: q.leftExpression, rightExpression: q.rightExpression, mode: q.mode, targetForm: q.targetForm, workspaceDifficulty: q.workspaceDifficulty });
       break;
     default:
+      if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) && type === 'calculatorTechnique') {
+        out = copyCommon(q, { type, toolId: type, calculatorTechnique: q.calculatorTechnique });
+        break;
+      }
       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);
   }
   Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
