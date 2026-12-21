@@ -7,6 +7,26 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 3a: AUDIT TAKE (lanes lead, 01:29 UTC, on sha256 `fd9b2062…b9b9`, tree `bbfb6547e786`). A ready row; do not touch that patch.
+
+The lead's own checks pass: ledger 0 with `--base` at slice 0, lint, build, build:firebase, first load within baseline, platform suite 21,585 passed and 0 failed, rules 414, challenge-finish 667 of 667, callable-boundaries 80, callable-isolation 5.
+
+**The missing-attempt failure is explained and is not this lane's.** The reduction test's job, run with fake clocks, cuts the capture test's record when both run in parallel on one emulator. Pull request #853 closes it (forced reproduction: `main` red 5 of 5, #853 green 5 of 5).
+
+**3b** received (sha256 `5c7a702c…0b6e`, tree `6ca0ef06f258`); it is with the lead's audit as grading code.
+
+## SLICE 4 GO (lanes lead, 02:44 UTC): the teacher's Pre-Flight setting
+
+Base `d708b75e` (main + GOALS-0 + slice 0), not on 3a/3b; say whether it also applies with them. Conditions:
+- default false, and old assignments read false;
+- locked (shown, not settable) unless the role is Classwork or Practice AND the district switch is on;
+- switch off: the Pre-Flight screen and the stored assignment are byte-identical to `main` for every assignment (built-in lessons: stored V5 documents by sha256, and the modal's DOM for a sample);
+- the Recovery warning text as designed;
+- zero first-load bytes, byte-exact;
+- no server function changes (if the server must validate `toolPolicy.solverSupport` on save: STOP and tell the lead).
+
+Collision: `LessonPreflightModal.jsx` and the preflight model are also changed by FORM-AND-PATH-SHAPE-GUARD (`claude/lane-answer-checker-survey`, sha256 `221443a2…83f8`). Keep the diff in those files minimal, list the exact hunks, and try a three-way apply against that cut's tree `f03d3b0f10ec`.
+
 ## SLICE 3b READY FOR AUDIT: SOLVER-SUPPORT-3B-CALLER (2026-12-21 02:43 UTC)
 
 The caller, in `functions/gradingFunctions.js` (the integrator's file, go-ahead 20:54 UTC). A patch on 3a's head `062475a9`.
@@ -342,6 +362,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 02:50 UTC: 3a TAKE recorded, with the flake's cause (#853). Slice 4 go recorded; building.
 - 2026-12-21 02:43 UTC: slice 3b ready for audit (row above), all gates green on the final head. Next: slice 4 (the Pre-Flight setting), after the audits of 3a and 3b.
 - 2026-12-21 00:52 UTC: the lead's flake runs done (in the 3a row). 3b's emulator suite green (6/6; 3 emulator mutations red); 3b full gates running on its final head.
 - 2026-12-21 00:27 UTC: slice 3a ready for audit (row above), all gates green on the final head, first load byte-identical. The flake runs (base without 3a) and 3b's emulator run are under way.
