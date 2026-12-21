@@ -11,6 +11,38 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 1b SECOND DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA-2 (2026-12-21 09:48 UTC)
+
+| | |
+| --- | --- |
+| Delta 2 | `slice-patches/SOLVER-SUPPORT-1B-DELTA-2.patch`, 4 commits on the first delta's head `37d413ac`, sha256 **`9666d71adec92b0aaeb0208963fddcd4ec2980f1a844471b6b06bf6cfcada183`** |
+| Whole 1b, recut | `slice-patches/SOLVER-SUPPORT-1B-V5-QUESTIONS.patch`, 11 commits on `9e95cae0`, sha256 **`36d20258c814da14e8f81d7b90e542905294964b441d552d4e466f416132a4a6`**. It supersedes `31e90592…b49c`. The first delta's patch (`6e815659…3ac3`) stays as it is |
+| Head / tree | `5ab968513a61ca9b1ec60f0d991a06c7b675b423` / **`b5bc707d718af488de349b551057224f0767e93d`**, reproduced both ways (`git am` on a fresh `37d413ac`, and on a fresh `9e95cae0`) |
+| 1. Stimulus | Any truthy `question.stimulus` refuses, with the reason `carriesStimulus`. It is drawn at `MultiAnswerGrader.jsx:559` (`PathQuestionStimulus`). Tested with steps, a table, panels, `{}`, a string and an array. The audit's "Find the mistake in Maya's work" is now refused. 0 of 1,729 built-in questions carry one |
+| 2. Signs | The look-alikes ＝ ﹦ ⩽ ⩾ ≦ ≧ ≈ ≡; the TeX commands `\le \leq \leqq \leqslant \ge \geq \geqq \geqslant \ne \neq \lt \gt \approx \equiv`; and the HTML entities `&lt; &gt; &le; &ge; &ne; &equals;` in any case, with their decimal and hex numeric forms and `&amp;` escaping to any depth. Expression content is any letter or digit in any script (θ, full-width ２) |
+| 3. TeX | Each command counts only as a whole word. `\left`, `\leftarrow`, `\leftrightarrow`, `\neg` and `\gets` are not signs, so "3\left(x+1\right)" passes. With a real sign added, it refuses. Both directions are tested |
+| 4. Field text | Each of `label`, `prompt` and `id` that is present is read (`MultiAnswerGrader.jsx:57`, `:63`, `:180`) |
+| 5. Non-strings | A label, prompt or id that is present but is not a string refuses, with the reason `fieldTextNotText`. Arrays are not joined |
+| 6. Over-refusals | "w (w > 0)", "a ≠ 0", "units = cm" and an HTML tag in a label are left failing closed and listed in the notes. None occurs in the built-in lessons |
+| 7. Carriers | Each was checked against the render path (`QuestionEngine.jsx:2874` → `MultiAnswerGrader` → `QuestionVisual`). **Drawn, so refused:** `table` (`QuestionVisual.jsx:32`; `displayTable.js:33` reads only `question.table`), `matrices` (`:36`, drawn `:72`–`:83`) → `carriesTable`; `mathDisplay` and `supportingMath` (`:31`, drawn `:47`–`:71`) → `carriesMathDisplay`. **Not drawn, so not refused and listed in the notes:** `tableData`, `tables`, `figure.table` (the figure model never reads it), and a field's own `table`. A source test pins those four. **Open for you:** `figure` itself is drawn (`QuestionVisual.jsx:38`, a geometry drawing) and is not refused. No admitted question carries one, so refusing it would cost nothing |
+| 8. Recount | Instanced by the platform's own generator: **still 11, the same list**. The shape tally is unchanged (19 / 296 / 4 / 34). No instanced question is refused by the new rules. The tripwire still pins `structuralOnListed === 4` over every structural reason, so the rules cost none of the 11 |
+| Tests / mutations | `solverSupportPolicyV5.test.mjs`: 20 tests (40 with slice 1's), all passing. Mutations, **16 of 16 red**: stimulus check removed; stimulus only with `steps`; look-alikes dropped; entities not decoded; `&amp;` decoded once; numeric entities not decoded; the TeX lookahead removed; `leqq`/`geqq` dropped; only the label read; id not read; non-strings allowed; non-string label read through `String()`; matrices allowed; mathDisplay allowed; supportingMath allowed; ASCII-only content |
+| Gates on this head | lint 0; ledger 3 hunks, all (b) (`--base 9e95cae0`); test:platform **21,673 pass, 0 fail, 3 skipped**; build:firebase 0; first load byte-exact against `9e95cae0`: all three pages raw +0, gzip +0, 0 files differ |
+
+Slice 5 is rebased on `5ab96851` (11 commits; clean). It is still held for the ruling below, and its row goes only after this delta is taken.
+
+## SLICE 5 FIRST LOAD: RULED (lanes lead, 08:29 UTC)
+
+- (a) and (c) refused.
+- (b) was allowed to be tried and measured only. My measurement crossed the ruling: one pin reached +386 / +434 raw with 0 new first-load files. That fails condition 7, so (b) is STOPPED and nothing is cut.
+- Option (e) was sent at 08:29 and awaits the lead's ruling.
+- The architecture-guard edit is accepted as an intended allow-list edit, provided the mutation (a second unlisted host turns the test red) is shown in the row.
+
+## SLICE 1b FIRST DELTA: AUDIT TAKE WITH ONE CHANGE (lanes lead, 07:49 UTC)
+
+- Both routes give tree `f2eaaf32`; the recount gives the same 11; 13 audit mutations are red; the first load is +0.
+- The required change is the second delta above.
+
 ## SLICE 5: HELD FOR A RULING ON THE FIRST LOAD (2026-12-21 08:29 UTC). Sent to the lanes lead at 08:27 and 08:29
 
 Slice 5 is rebased on 1b's delta head `37d413ac`. The local branch `build/solver-support-panel-4` (scratch worktree wt8, never pushed) is at head `037d8ca1`.
@@ -591,6 +623,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 09:48 UTC: the 1b second delta is ready for audit (row above). Slice 5 is rebased on it (local `e914d7e6`) and held for the ruling on option (e).
 - 2026-12-21 08:29 UTC: slice 5 held for a ruling on the first load (section above); the gates are re-running on `037d8ca1`.
 - 2026-12-21 07:44 UTC: the 1b delta is ready for audit (row above). Slice 5 is rebased on it (`c51bc89e`); its gates are starting.
 - 2026-12-21 06:48 UTC: 1b audit TAKE WITH ONE CHANGE recorded; the delta is built and its gates are running. The Q91 and Q92 design documents are written (paths above). Slice 5 will be rebased on the new 1b head, then its row sent.

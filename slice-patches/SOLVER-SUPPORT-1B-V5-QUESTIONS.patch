@@ -1,8 +1,8 @@
 From d491df020af37c44b51649b832b77f8f7f946f8e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:04:52 +0000
-Subject: [PATCH 1/7] Solver as a support, slice 1b: the resolver also reads an
- assignment's own question shape (V5), failing closed
+Subject: [PATCH 01/11] Solver as a support, slice 1b: the resolver also reads
+ an assignment's own question shape (V5), failing closed
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -235,7 +235,7 @@ index 00000000..53abecfc
 From f5f458e04e346491c2c70f55ed256090e227b6e8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:05:14 +0000
-Subject: [PATCH 2/7] Solver as a support, slice 1b: ledger records, and the
+Subject: [PATCH 02/11] Solver as a support, slice 1b: ledger records, and the
  notes with the recount
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -323,7 +323,7 @@ index 1e4b97e5..5efe8fbc 100644
 From 9ba7128ebeeb332a49aface180e27806c3c49869 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:34:11 +0000
-Subject: [PATCH 3/7] Solver as a support, slice 1b: the error-analysis item
+Subject: [PATCH 03/11] Solver as a support, slice 1b: the error-analysis item
  refused by name in both copies, and a tripwire over every built-in lesson
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -458,7 +458,7 @@ index 53abecfc..f88098c3 100644
 From 3e4b7a20dfd2b613dd31a25d0d624c399488534b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:34:11 +0000
-Subject: [PATCH 4/7] Solver as a support, slice 1b: the notes for the owner
+Subject: [PATCH 04/11] Solver as a support, slice 1b: the notes for the owner
  (story items, the error-analysis marker, teacher-built assignments, the
  systems items)
 
@@ -508,7 +508,7 @@ index a86abaef..2c63dac6 100644
 From 48cc6aa632f127d76421620a128386aab6d2d42f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 05:34:17 +0000
-Subject: [PATCH 5/7] Solver as a support, slice 1b: re-box
+Subject: [PATCH 05/11] Solver as a support, slice 1b: re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
@@ -533,7 +533,7 @@ index 5efe8fbc..e1135f36 100644
 From f180a4afde094e9b407a76065e246e8e150a14f3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 06:47:16 +0000
-Subject: [PATCH 6/7] Solver as a support, slice 1b (audit delta): the two
+Subject: [PATCH 06/11] Solver as a support, slice 1b (audit delta): the two
  label-equation items refused by name; structural refusals (an equation in an
  answer label, a table); the type exactly as named and any truthy secure
  refused; the tripwire reads labels too
@@ -718,7 +718,7 @@ index f88098c3..e7589358 100644
 From 37d413ac79807aa480c7fb6d7bd730f8e8bde925 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 06:47:24 +0000
-Subject: [PATCH 7/7] Solver as a support, slice 1b (audit delta): notes (the
+Subject: [PATCH 07/11] Solver as a support, slice 1b (audit delta): notes (the
  counts corrected, the delta, the owner's points) and re-box
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
@@ -783,6 +783,413 @@ index e1135f36..2c1e4006 100644
 -{"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
 +{"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
 +{"key":"f51ff11b9268a947","at":"+100,3","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
+ ]
+-- 
+2.43.0
+
+
+From 64fee1933e3705be28d593b1e35cc14e689a83af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 09:04:41 +0000
+Subject: [PATCH 08/11] Solver as a support, slice 1b (second audit delta):
+ stimulus, look-alike signs and entities, whole TeX commands, every field
+ text, other drawn carriers
+
+- A truthy question.stimulus refuses (carriesStimulus): the multiAnswer
+  screen draws it as another student's work (MultiAnswerGrader.jsx:559).
+- Relation signs include the look-alikes, whole TeX commands (\left and
+  \leftarrow are not signs) and HTML entities at any escaping depth;
+  content is any letter or digit in any script.
+- Each of a field's label, prompt and id is read; one present that is
+  not a string refuses (fieldTextNotText).
+- matrices refuse (carriesTable); mathDisplay and supportingMath refuse
+  (carriesMathDisplay): QuestionVisual draws them.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ src/platform/policies/solverSupportPolicy.js  |  85 ++++++++++++--
+ tests/platform/solverSupportPolicyV5.test.mjs | 107 +++++++++++++++++-
+ 2 files changed, 177 insertions(+), 15 deletions(-)
+
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index 56280e35..e2cd079a 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -100,6 +100,10 @@ export const SOLVER_SUPPORT_REASONS = Object.freeze({
+   // Slice 1b, structural refusals of an assignment question (V5).
+   LABEL_HOLDS_EQUATION: 'labelHoldsEquation',
+   CARRIES_TABLE: 'carriesTable',
++  // Slice 1b, second audit delta.
++  FIELD_TEXT_NOT_TEXT: 'fieldTextNotText',
++  CARRIES_STIMULUS: 'carriesStimulus',
++  CARRIES_MATH_DISPLAY: 'carriesMathDisplay',
+ });
+ 
+ /*
+@@ -210,16 +214,45 @@ export const v5SolvingStandardOf = (question = {}) => {
+ const v5FamilyKey = (question) => familyKey(question?.familyId ?? question?.questionFamily?.familyId ?? '');
+ 
+ /*
+- * An answer field's label that itself holds an equation or a relation, not a
+- * bare target. A relation sign (=, <, >, ≤, ≥, ≠) with expression content
+- * (a letter or a digit) on BOTH sides of it: "4(2x − k) = 8x − 12 has … when
+- * k =" holds one; "w =", "x =", "The value of x + y" and "JK (units)" do not.
++ * An answer field's text that itself holds an equation or a relation, not a
++ * bare target. A relation sign with expression content (a letter or a digit,
++ * in any script) on BOTH sides of it: "4(2x − k) = 8x − 12 has … when k ="
++ * holds one; "w =", "x =", "The value of x + y" and "JK (units)" do not.
++ *
++ * The signs: = < > ≤ ≥ ≠, their look-alikes ＝ ﹦ ⩽ ⩾ ≦ ≧ ≈ ≡, and the TeX
++ * commands \le \leq \leqq \leqslant \ge \geq \geqq \geqslant \ne \neq \lt \gt \approx
++ * \equiv, each only as a whole command: `\left`, `\leftarrow` and `\neg`
++ * are not signs, so "3\left(x+1\right)" is a pure expression. HTML entities
++ * are read as the sign they stand for (&lt; &gt; &le; &ge; &ne; &equals;,
++ * their numeric forms, and escaped again as &amp;lt;).
++ *
++ * Fail closed: a side condition ("w (w > 0)", "a ≠ 0", "units = cm") refuses
++ * too; those are known over-refusals (docs/plans/switch-ledger/notes/
++ * solver-support-slice1b.md).
+  */
+-const RELATION_SIGN = /=|<|>|≤|≥|≠|\\le|\\ge|\\ne/;
+-const CONTENT = /[0-9A-Za-z]/;
++const RELATION_SIGN = /=|<|>|≤|≥|≠|＝|﹦|⩽|⩾|≦|≧|≈|≡|\\(?:leqslant|geqslant|leqq|geqq|leq|geq|neq|le|ge|ne|lt|gt|approx|equiv)(?![A-Za-z])/u;
++const CONTENT = /[\p{L}\p{N}]/u;
++const NAMED_SIGN = Object.freeze({ lt: '<', gt: '>', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', equals: '=' });
++const codePoint = (value) => {
++  try { return String.fromCodePoint(value); } catch { return '\uFFFD'; }
++};
++const decodeEntities = (text) => {
++  let decoded = text;
++  // &amp;amp;lt; → &amp;lt; → &lt;, as deep as it is escaped.
++  for (let previous = ''; previous !== decoded;) {
++    previous = decoded;
++    decoded = decoded.replace(/&amp;/gi, '&');
++  }
++  return decoded
++    .replace(/&#(\d+);?/g, (_, digits) => codePoint(Number(digits)))
++    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => codePoint(Number.parseInt(hex, 16)))
++    .replace(/&(lt|gt|leq|le|geq|ge|neq|ne|equals)(?![A-Za-z]);?/gi, (_, name) => NAMED_SIGN[name.toLowerCase()]);
++};
++/** Absent (null, undefined) holds nothing; a text is read; anything else is unknown, and unknown means yes. */
+ export const labelHoldsEquation = (label) => {
+-  const text = String(label ?? '');
+-  const parts = text.split(RELATION_SIGN);
++  if (label === null || label === undefined) return false;
++  if (typeof label !== 'string') return true;
++  const parts = decodeEntities(label).split(RELATION_SIGN);
+   if (parts.length < 2) return false;
+   for (let index = 0; index < parts.length - 1; index += 1) {
+     if (CONTENT.test(parts[index]) && CONTENT.test(parts[index + 1])) return true;
+@@ -227,6 +260,24 @@ export const labelHoldsEquation = (label) => {
+   return false;
+ };
+ 
++/*
++ * What the multiAnswer student screen shows of a field: `label || id` on the
++ * box (MultiAnswerGrader.jsx:57, :63), and `prompt` where a label is read
++ * elsewhere (MultiAnswerGrader.jsx:180). Each of the three that is present
++ * is read; one present that is not a string refuses the question.
++ */
++const FIELD_TEXTS = Object.freeze(['label', 'prompt', 'id']);
++const fieldTextRefusal = (field) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  if (!isObject(field)) return R.FIELD_TEXT_NOT_TEXT;
++  for (const key of FIELD_TEXTS) {
++    const value = field[key];
++    if (value === null || value === undefined) continue;
++    if (typeof value !== 'string') return R.FIELD_TEXT_NOT_TEXT;
++  }
++  return FIELD_TEXTS.some((key) => labelHoldsEquation(field[key])) ? R.LABEL_HOLDS_EQUATION : null;
++};
++
+ /** The reason a V5 question is refused, or null when its shape may be offered. */
+ export const v5QuestionRefusal = (question = {}) => {
+   const R = SOLVER_SUPPORT_REASONS;
+@@ -243,10 +294,20 @@ export const v5QuestionRefusal = (question = {}) => {
+   if (typeof question.type !== 'string' || !SOLVER_SUPPORT_V5_TYPES.includes(question.type)) return R.NOT_A_TYPED_RESPONSE;
+   const fields = Array.isArray(question.answerFields) ? question.answerFields : [];
+   if (!fields.length || !fields.every((field) => SOLVER_SUPPORT_V5_INPUT_PROFILES.includes(clean(field?.inputProfile)))) return R.NOT_A_TYPED_RESPONSE;
+-  // Structural refusals: an equation in an answer field's label (the solver
+-  // would give the answer it asks for), and a question that carries a table.
+-  if (fields.some((field) => labelHoldsEquation(field?.label))) return R.LABEL_HOLDS_EQUATION;
+-  if (question.table) return R.CARRIES_TABLE;
++  // Structural refusals: an equation in what a field shows (the solver would
++  // give the answer it asks for), and anything else the multiAnswer screen
++  // draws beside the prompt that the set-up check never reads:
++  //   - stimulus: another student's work to find the error in
++  //     (MultiAnswerGrader.jsx:559, PathQuestionStimulus);
++  //   - table and matrices (QuestionVisual.jsx:32 and :36);
++  //   - mathDisplay or supportingMath (QuestionVisual.jsx:31).
++  for (const field of fields) {
++    const refusal = fieldTextRefusal(field);
++    if (refusal) return refusal;
++  }
++  if (question.stimulus) return R.CARRIES_STIMULUS;
++  if (question.table || question.matrices) return R.CARRIES_TABLE;
++  if (question.mathDisplay || question.supportingMath) return R.CARRIES_MATH_DISPLAY;
+   return null;
+ };
+ 
+diff --git a/tests/platform/solverSupportPolicyV5.test.mjs b/tests/platform/solverSupportPolicyV5.test.mjs
+index e7589358..db9ba4f6 100644
+--- a/tests/platform/solverSupportPolicyV5.test.mjs
++++ b/tests/platform/solverSupportPolicyV5.test.mjs
+@@ -151,6 +151,9 @@ test('the refused list: the error-analysis item in both copies, and the two labe
+ // "which step is wrong", "how many solutions") unless it is on the refused list.
+ const ERROR_ANALYSIS = /infinitely many|no solution|solution type|\berror\b|\bmistake|\bflaw|incorrect step|who is correct|which step is wrong|step is wrong|\bcorrect (the|this|their|his|her|a|that)\b|student'?s? (work|solution|claim)|a student (says|solves|writes|claims)|\bhow many solutions\b/i;
+ const LESSONS = 'teacher-import-jsons';
++// Every structural refusal (slice 1b and its two audit deltas).
++const STRUCTURAL = [R.LABEL_HOLDS_EQUATION, R.CARRIES_TABLE, R.FIELD_TEXT_NOT_TEXT, R.CARRIES_STIMULUS, R.CARRIES_MATH_DISPLAY];
++
+ test('the tripwire: no admitted built-in question reads like error analysis, unless it is on the refused list', async () => {
+   const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+   const files = [];
+@@ -182,8 +185,8 @@ test('the tripwire: no admitted built-in question reads like error analysis, unl
+         const key = `${question.sectionId}|${question.questionId}`;
+         if (wording && refused.has(key)) caught += 1;
+         // The structural rules cost no built-in question that every other gate admits: what they touch is on the refused list.
+-        const structural = (Array.isArray(question.answerFields) ? question.answerFields : []).some((field) => labelHoldsEquation(field?.label)) || Boolean(question.table);
+-        if (structural && v5QuestionRefusal({ ...question, sectionId: 'none', questionId: 'none', table: undefined, answerFields: (question.answerFields || []).map((field) => ({ ...field, label: 'x =' })) }) === null) {
++        const unlisted = v5QuestionRefusal({ ...question, sectionId: 'none', questionId: 'none' });
++        if (STRUCTURAL.includes(unlisted)) {
+           assert.ok(refused.has(key), `${file} ${key}: a structural refusal outside the refused list`);
+           structuralOnListed += 1;
+         }
+@@ -196,7 +199,8 @@ test('the tripwire: no admitted built-in question reads like error analysis, unl
+     assert.ok(admitted >= 15, `${admitted} questions admitted by shape`);
+     assert.equal(caught, 4, 'every refused item reads like it, and the list holds them');
+     assert.deepEqual(leaks, []);
+-    // q21 (a table) in both copies, and m3l1h-pr-9 and pr-10 (equations in labels): the structural rules alone would refuse them too.
++    // q21 (a table) in both copies, and m3l1h-pr-9 and pr-10 (equations in labels): the structural rules alone would refuse them too,
++    // and they refuse nothing else: not one of the admitted questions is lost to them.
+     assert.equal(structuralOnListed, 4);
+   } finally {
+     await server.close();
+@@ -228,3 +232,100 @@ test('hardening: the type exactly as named (no trimming, no array), and any trut
+   for (const secure of [true, 1, 'yes', 'false', {}, []]) assert.equal(offer({ ...V5, secure }).reason, R.RUNTIME_MODE, JSON.stringify(secure));
+   for (const secure of [false, 0, '', null, undefined]) assert.equal(offer({ ...V5, secure }).offered, true, String(secure));
+ });
++
++// SECOND AUDIT DELTA (lanes lead, 07:49 UTC).
++
++test('a question carrying a stimulus (another student\'s work to find the error in) refuses, whatever it holds', () => {
++  const stimuli = [
++    { steps: ['3(x + 2) = 15', '3x + 2 = 15', '3x = 13'] },
++    { table: { columns: [{ key: 'step', label: 'Step' }], rows: [{ step: '3x + 2 = 15' }] } },
++    { panels: [{ title: 'Maya', steps: ['2x = 8', 'x = 6'] }] },
++    {},
++    'Find the mistake in Maya\'s work.',
++    ['3x + 2 = 15'],
++  ];
++  for (const stimulus of stimuli) assert.deepEqual({ ...offer({ ...V5, stimulus }) }, { offered: false, reason: R.CARRIES_STIMULUS }, JSON.stringify(stimulus));
++  // The audit's constructed item: offered before this delta.
++  const maya = { ...V5, prompt: 'Find the mistake in Maya\'s work. What should x be in 3(x + 2) = 15?', stimulus: { steps: ['3x + 2 = 15', '3x = 13'] } };
++  assert.equal(offer(maya).reason, R.CARRIES_STIMULUS);
++  for (const stimulus of [undefined, null, false, '', 0]) assert.equal(offer({ ...V5, stimulus }).offered, true, String(stimulus));
++});
++
++test('relation signs: the look-alikes, TeX commands and HTML entities count; a sign on one side only does not', () => {
++  const holds = [
++    'x ＝ 3', 'x ﹦ 3', 'x ⩽ 3', 'x ⩾ 3', 'x ≦ 3', 'x ≧ 3', 'x ≈ 3', 'x ≡ 3',
++    'x &lt; 3', 'x &gt; 3', 'x &le; 3', 'x &ge; 3', 'x &ne; 3', 'x &equals; 3', 'x &LT; 3',
++    'x &#60; 3', 'x &#x3c; 3', 'x &#X3C; 3', 'x &#62; 3', 'x &#8804; 3', 'x &#x2264; 3', 'x &#8805; 3', 'x &#8800; 3', 'x &#61; 3',
++    'x &amp;lt; 3', 'x &amp;amp;lt; 3', 'x &amp;#60; 3',
++    'x \\le 3', 'x \\leq 3', 'x\\leqslant 3', 'x \\ge 3', 'x\\geq 2', 'x \\geqslant 2', 'x \\ne 1', 'x \\neq 1', 'x \\lt 3', 'x \\gt 3', 'x \\approx 3', 'x \\equiv 3', 'x \\leqq 3', 'x \\geqq 3',
++    'θ = 30', '２x = ６',
++  ];
++  for (const label of holds) {
++    assert.equal(labelHoldsEquation(label), true, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, label);
++  }
++  for (const label of ['x &lt;', '&lt; 5 &gt;', 'x ＝', '≈ 3', '\\le 3', 'x \\ge', 'AT&T units', 'x &amp; y']) {
++    assert.equal(labelHoldsEquation(label), false, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).offered, true, label);
++  }
++});
++
++test('TeX: \\left, \\leftarrow and \\neg are not signs, so a pure expression label passes; a real sign beside them still refuses', () => {
++  for (const label of ['3\\left(x+1\\right)', '\\left(2x - 4\\right)', 'x \\leftarrow y', '\\neg p', 'x \\gets y', '\\leftrightarrow']) {
++    assert.equal(labelHoldsEquation(label), false, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).offered, true, label);
++  }
++  for (const label of ['3\\left(x+1\\right) \\le 9', '3\\left(x+1\\right) = 9', '\\left(x\\right) \\geq 2', '3\\left(x+1\\right)\\ne 0']) {
++    assert.equal(labelHoldsEquation(label), true, label);
++    assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label }] }).reason, R.LABEL_HOLDS_EQUATION, label);
++  }
++});
++
++test('what the screen shows of a field: label, prompt and id are each read when present', () => {
++  const refuses = [
++    { inputProfile: 'number', label: 'x', prompt: 'when 2x = 6, x =' },
++    { inputProfile: 'number', prompt: 'when 2x = 6, x =' },
++    { inputProfile: 'number', id: '2x=6' },
++    { inputProfile: 'number', label: 'x =', id: 'x<3' },
++    { inputProfile: 'number', label: '', id: 'y = 2' },
++  ];
++  for (const field of refuses) assert.equal(offer({ ...V5, answerFields: [field] }).reason, R.LABEL_HOLDS_EQUATION, JSON.stringify(field));
++  for (const field of [{ inputProfile: 'number', id: 'w', label: 'w', prompt: 'w =' }, { inputProfile: 'number', id: 'x' }, { inputProfile: 'number' }, { inputProfile: 'number', label: null, prompt: undefined }]) {
++    assert.equal(offer({ ...V5, answerFields: [field] }).offered, true, JSON.stringify(field));
++  }
++});
++
++test('a label, prompt or id present but not a string refuses: unknown means no (arrays are not joined)', () => {
++  for (const key of ['label', 'prompt', 'id']) {
++    for (const value of [5, 0, {}, { text: 'x' }, ['x'], ['x', '=', '3'], true, false]) {
++      assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', [key]: value }] }).reason, R.FIELD_TEXT_NOT_TEXT, `${key}: ${JSON.stringify(value)}`);
++    }
++  }
++  assert.equal(labelHoldsEquation(['x', '=', '3']), true, 'not joined, and unknown');
++  assert.equal(labelHoldsEquation({}), true);
++  assert.equal(labelHoldsEquation(7), true);
++  // A field that is not an object at all fails the profile check first.
++  assert.equal(offer({ ...V5, answerFields: [null] }).reason, R.NOT_A_TYPED_RESPONSE);
++});
++
++test('the other carriers the multiAnswer screen draws refuse: table, matrices, mathDisplay, supportingMath', () => {
++  for (const matrices of [{ A: { rows: [[1, 2], [3, 4]] } }, {}, 'A']) assert.equal(offer({ ...V5, matrices }).reason, R.CARRIES_TABLE, JSON.stringify(matrices));
++  for (const key of ['mathDisplay', 'supportingMath']) {
++    for (const value of ['3(w + 3) = 2(w − 8)', { value: 'x + 1', format: 'latex' }, {}]) assert.equal(offer({ ...V5, [key]: value }).reason, R.CARRIES_MATH_DISPLAY, `${key}: ${JSON.stringify(value)}`);
++    for (const value of [undefined, null, '']) assert.equal(offer({ ...V5, [key]: value }).offered, true, `${key}: ${String(value)}`);
++  }
++});
++
++test('the carriers the multiAnswer screen does not draw: tableData, tables, figure.table and a field\'s own table are read nowhere on its render path', () => {
++  const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++  // The multiAnswer screen: MultiAnswerGrader (QuestionEngine.jsx renders it for `multiAnswer`), the visual it draws, and the table model.
++  for (const file of ['src/MultiAnswerGrader.jsx', 'src/QuestionVisual.jsx', 'src/platform/question/displayTable.js', 'src/platform/figures/questionFigure.js']) {
++    const source = readFileSync(path.join(ROOT, file), 'utf8');
++    assert.doesNotMatch(source, /\btableData\b|\.tables\b|figure\??\.table\b|field\??\.table\b/, file);
++  }
++  // Not drawn, so not refused (the notes list them).
++  for (const extra of [{ tableData: [[1, 2]] }, { tables: [{ rows: [] }] }, { figure: { type: 'triangle', table: { rows: [] } } }]) {
++    assert.equal(offer({ ...V5, ...extra }).offered, true, JSON.stringify(extra));
++  }
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number', label: 'w', table: { rows: [] } }] }).offered, true);
++});
+-- 
+2.43.0
+
+
+From 2a1f4f0f1d4445604a08bda3e6963b36757bcf0d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 09:04:41 +0000
+Subject: [PATCH 09/11] Solver as a support, slice 1b (second audit delta):
+ notes (the carriers against the render path, the over-refusals, the recount)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice1b.md           | 43 +++++++++++++++++++
+ 1 file changed, 43 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice1b.md b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+index 072d7658..1d9fa2ea 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice1b.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+@@ -96,3 +96,46 @@ Admitted by shape: 23. Of these, **13 hold an equation the set-up check carries:
+ - **The refusal key does not follow a copy.** `SOLVER_SUPPORT_V5_REFUSED` is keyed on section id + question id. A teacher who copies q21 into another assignment's section gets an item the list does not know. On that copy, only the structural rules (here, its table) or a marker can refuse it.
+ - **The audit built three items that the first cut OFFERED:** a "which step is wrong" item, a "who is correct" item, and an item with an equation in its answer label. The label rule now stops the third. The first two pass unless they carry a table: the resolver has no wording rule, by design, so only the marker closes them.
+ - **"Lee got x = 5 for 2x + 3 = 13. What should x be?" still passes**: one number field, a bare label, no table, a solvable equation in the prompt. Only a marker closes it.
++
++## The audit's second delta (lanes lead, 2026-12-21 07:49 UTC)
++
++**1. A stimulus refuses.** Any truthy `question.stimulus` refuses, with the reason `carriesStimulus`. The multiAnswer screen draws it with `<PathQuestionStimulus stimulus={question.stimulus} />` (`src/MultiAnswerGrader.jsx:559`), the component that carries "another student's work to find the error in" (`steps`, `table.rows`, `panels[]`).
++- The audit's constructed "Find the mistake in Maya's work", with `stimulus.steps`, was offered. It is now refused.
++- Tested with steps, a table, panels, an empty object, a string and an array.
++- 0 of the built-in questions carry a stimulus.
++
++**2. Relation signs.** These now count as signs:
++- the look-alikes ＝ ﹦ ⩽ ⩾ ≦ ≧ ≈ ≡;
++- the TeX commands `\le` `\leq` `\leqq` `\leqslant` `\ge` `\geq` `\geqq` `\geqslant` `\ne` `\neq` `\lt` `\gt` `\approx` `\equiv`;
++- the HTML entities `&lt;` `&gt;` `&le;` `&ge;` `&ne;` `&equals;` in any case, their numeric forms (decimal and hex), and any depth of `&amp;` escaping (`&amp;lt;`, `&amp;amp;lt;`).
++
++Expression content is now any letter or digit in any script (θ, full-width ２), not ASCII only.
++
++**3. TeX.** A command counts only as a whole word (`(?![A-Za-z])`). So `\left`, `\leftarrow`, `\leftrightarrow`, `\neg` and `\gets` are not signs, and "3\left(x+1\right)" passes as a pure expression. "3\left(x+1\right) \le 9" refuses. Both directions are tested.
++
++**4. What the screen shows of a field.** Each of `label`, `prompt` and `id` that is present is read:
++- the box shows `field.label || field.id` (`src/MultiAnswerGrader.jsx:57`, `:63`);
++- `field.prompt` stands in for a label at `src/MultiAnswerGrader.jsx:180`.
++
++**5. Unknown means no.** If a label, prompt or id is present but is not a string (a number, an object, an array, a boolean), the question is refused with the reason `fieldTextNotText`. Arrays are no longer joined.
++
++**6. Known over-refusals, left failing closed.** These labels refuse although the field asks for a bare value: "w (w > 0)", "a ≠ 0", "units = cm", and an HTML tag in a label ("<b>x</b> = …"). None occurs in the built-in lessons.
++
++**7. Other carriers, checked against the render path.** QuestionEngine renders a `multiAnswer` question with `MultiAnswerGrader` (`src/QuestionEngine.jsx:2874`). That screen draws `QuestionVisual` (`src/MultiAnswerGrader.jsx:558`) and the stimulus (`:559`).
++
++| Carrier | Drawn on the multiAnswer screen? | Here |
++| --- | --- | --- |
++| `table` | Yes: `src/QuestionVisual.jsx:32` (`displayTableFor`, which reads only `question.table`: `src/platform/question/displayTable.js:33`) | refuses (`carriesTable`, the first delta) |
++| `matrices` | Yes: `src/QuestionVisual.jsx:36` (`readDisplayMatrices`), drawn at `:72`–`:83` | refuses (`carriesTable`) |
++| `mathDisplay`, `supportingMath` | Yes: `src/QuestionVisual.jsx:31`, drawn at `:47`–`:71` | refuses (`carriesMathDisplay`) |
++| `stimulus` | Yes: `src/MultiAnswerGrader.jsx:559` | refuses (`carriesStimulus`) |
++| `tableData` | No: read nowhere on this path (it is a tool-capability key: `src/platform/workView/workViewCapabilities.js:5`) | not refused |
++| `tables` | No: read nowhere on this path | not refused |
++| `figure.table` | No: `figure` is drawn (`src/QuestionVisual.jsx:38`, a geometry drawing), but the figure model never reads a `table` key (`src/platform/figures/questionFigure.js`) | not refused |
++| A field's own `table` | No: `MultiAnswerGrader` never reads `field.table` | not refused |
++
++A source test pins the "No" rows. It fails if `tableData`, `.tables`, `figure.table` or `field.table` appears in MultiAnswerGrader, QuestionVisual, displayTable or questionFigure.
++
++**Open, for the lead:** a drawn `figure` (a triangle, angles on a line) is shown beside the prompt and is not refused. It is a drawing, not a table or another student's work. Refusing it would be the fail-closed choice; no admitted built-in question carries one.
++
++**8. The recount, re-run after this delta** (instanced by the platform's own generator, as before): still **11, the same list**. The shape tally is unchanged: 19 admitted, 296 notATypedResponse, 4 excludedItem, 34 role. No instanced question is refused by the new rules, and the tripwire pins that the structural rules touch only the 4 questions already on the refused list.
+-- 
+2.43.0
+
+
+From 94a21630baf17b237e3d504a95e075c0be603f9c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 09:04:52 +0000
+Subject: [PATCH 10/11] Solver as a support, slice 1b (second audit delta):
+ re-box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../src/platform/policies/solverSupportPolicy.js.json     | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index 2c1e4006..ada9ce8c 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,6 +1,6 @@
+ [
+-{"key":"408579a67d7be096","at":"+157,96","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+-{"key":"8c4693fca57575ac","at":"+1,206 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it)."},
+-{"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+-{"key":"f51ff11b9268a947","at":"+100,3","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in an answer label, a table). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
++{"key": "87fafcbd219247e7", "at": "+161,153", "box": "b", "what": "slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key": "8bfd44fc7ad62032", "at": "+100,7", "box": "b", "what": "slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key": "8c4693fca57575ac", "at": "+1,206 (added)", "box": "b", "what": "New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it)."},
++{"key": "a9879fd9401506d5", "at": "+235,10", "box": "b", "what": "slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
+ ]
+-- 
+2.43.0
+
+
+From 5ab968513a61ca9b1ec60f0d991a06c7b675b423 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 09:05:01 +0000
+Subject: [PATCH 11/11] Solver as a support, slice 1b (second audit delta): the
+ stale hunk pruned
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../src/platform/policies/solverSupportPolicy.js.json      | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index ada9ce8c..48baeb4c 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,6 +1,5 @@
+ [
+-{"key": "87fafcbd219247e7", "at": "+161,153", "box": "b", "what": "slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+-{"key": "8bfd44fc7ad62032", "at": "+100,7", "box": "b", "what": "slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+-{"key": "8c4693fca57575ac", "at": "+1,206 (added)", "box": "b", "what": "New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it)."},
+-{"key": "a9879fd9401506d5", "at": "+235,10", "box": "b", "what": "slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
++{"key":"87fafcbd219247e7","at":"+161,153","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"8bfd44fc7ad62032","at":"+100,7","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; exactly multiAnswer with only number fields; no truthy secure; Classwork or Practice; the bank's excluded and not-yet lists; refused by name: the error-analysis item and the two label-equation items; structural refusals: an equation in a field's label, prompt or id (look-alike signs, whole TeX commands, HTML entities), a field text that is not a string, a stimulus, a table or matrices, a mathDisplay or supportingMath). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
  ]
 -- 
 2.43.0
