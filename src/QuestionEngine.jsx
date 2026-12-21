@@ -125,6 +125,9 @@ const ATTEMPT_RESULT_FOCUS = Object.freeze({ [ATTEMPT_RESULT_FOCUS_ATTRIBUTE]: '
 // Read by a screen reader, not shown.
 const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' });
 // "Show a hint" and "See a similar problem worked", wherever they are offered.
+// Asks exampleOpensByItself every condition but the example's own fade, which
+// only the played example knows (a Step Algebra example played when wanted).
+const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
 const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
 import QuestionModuleBoundary from './QuestionModuleBoundary';
 import QuestionResolutionBoundary, { QuestionResolutionFailure, questionFailureContext, recordQuestionResolutionDiagnostic } from './QuestionResolutionBoundary';
@@ -789,6 +792,10 @@ function QuestionEngineBody({
   // the teacher, never help asked for and never a grade (supportUseMemory.js).
   const [referenceCardShown, setReferenceCardShown] = useState(false);
   const [similarOpen, setSimilarOpen] = useState(false);
+  // The question whose Step Algebra example has been played because it was
+  // opened (by the student, or by itself): it stays played once closed, so
+  // opening it again plays nothing twice.
+  const [exampleReplayFor, setExampleReplayFor] = useState(null);
   // The graded work behind the feedback on screen, kept beside it for the
   // display-only miss message (missDiagnosis.js). Never sent anywhere.
   const [gradedForDisplay, setGradedForDisplay] = useState(null);
@@ -2197,6 +2204,34 @@ function QuestionEngineBody({
     activityRole: resolvedActivityPolicy?.role,
     hintsAllowed: hintControlAllowed,
   });
+  /*
+   * A STEP ALGEBRA EXAMPLE IS PLAYED WHEN IT IS WANTED, NOT ON EVERY ARRIVAL.
+   * Played, its every move runs on the engine: about 200 parses and a third of
+   * a second at 4x CPU, in the render that puts the question on screen
+   * (studentRuntimePerformance.mjs; docs/plans/2026-12-19-step-algebra-parse-
+   * count.md). Unplayed (examplePlayer.js `playStepAlgebra`), the example is
+   * there or not exactly as the played one is, so "Try a similar one" is
+   * offered just as before; what is shown is always the played example. It is
+   * played in the render that needs it:
+   *   - where it may open by itself here (every condition of
+   *     exampleOpensByItself but its own fade holds): on arrival, exactly as
+   *     before, so the pop-up and the question still arrive together;
+   *   - when the student opens it (the press's render plays it);
+   *   - once the question is closed (Practise one like this avoids its problem);
+   *   - and from then on for this question.
+   */
+  const exampleMayOpenByItself = exampleOpensByItself({
+    rule: exampleRule,
+    newSkill: workedExampleContext?.newSkill === true,
+    fadeTurn: workedExampleContext?.fadeTurn === true,
+    example: EXAMPLE_THAT_HANDS_OVER,
+    alreadyUsed: restoredSupport.workedExampleUsed || workedExampleUsed,
+    alreadyShown: restoredSupport.workedExampleShown || workedExampleShown,
+    attemptCount: record.attemptCount,
+    totalAttempts: record.totalAttempts,
+    locked,
+  });
+  const playStepAlgebraExample = similarOpen || locked || exampleMayOpenByItself || exampleReplayFor === processedQuestion;
   const similarExample = useMemo(
     () => (exampleRule.offered ? workedExampleFor(processedQuestion, {
       seed: Number(record.variantIndex) || 0,
@@ -2205,8 +2240,9 @@ function QuestionEngineBody({
       assignmentProblems: workedExampleContext?.assignmentProblems,
       coveringExample: workedExampleContext?.coveringExample,
       subSkills: exampleRule.subSkills,
+      playStepAlgebra: playStepAlgebraExample,
     }) : null),
-    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext],
+    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
   );
   // SPOT THE MISTAKE (WE-F): after an example, wherever the section shows one
   // (so never on a DOL, quiz or test), built from this question's own common
@@ -2264,6 +2300,7 @@ function QuestionEngineBody({
   const openSimilarExample = () => {
     if (!similarExample) return;
     setExampleOpenedByItself(false);
+    setExampleReplayFor(processedQuestion);
     setSimilarOpen(true);
     setWorkedExampleUsed(true);
   };
@@ -2292,6 +2329,7 @@ function QuestionEngineBody({
   useEffect(() => {
     if (!exampleOpensNow) return;
     setExampleOpenedByItself(true);
+    setExampleReplayFor(processedQuestion);
     setSimilarOpen(true);
     setWorkedExampleShown(true);
     setExampleAnnouncement(EXAMPLE_OPENED_ANNOUNCEMENT);
