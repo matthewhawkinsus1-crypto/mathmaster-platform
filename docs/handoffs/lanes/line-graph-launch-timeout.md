@@ -541,6 +541,30 @@ It has the fault, the fix, why the read is a query, what B1 still rides on, and 
   `documentId() == 'current'`, because `documentId` would change the 380 KB Firestore SDK chunk on every
   first-load path (+3 bytes, a new hash). The `kind` form leaves that chunk byte for byte main's.
 
+**On main `d65260fb4b86` (#875).** The patch applies cleanly:
+
+- tree `ef09eae23cba4090c995ac4c7a0999e917c0b19f` alone;
+- tree `1d405df19ff693bbf9e595efa7a717af432d0995` with both earlier patches, in either order.
+
+#875 touches only Solver Race files and their ledger records, none of this slice's. On that base, the slice's
+unit tests and `switchLedger.test.mjs` pass (26 of 26), and `ledger:switches` is clean.
+
+**The `kind == 'final'` query: who may run it.** The lead accepted it in place of `documentId()`.
+`tests/rules/liveChallengeFinalStandingsReadRules.test.mjs` runs exactly that query (the app's own
+`finalStandingsQuery` and `readFinalStandingsFromServer`) through the real `firestore.rules`:
+
+- test 1: a student invited to the room may run it and gets the final;
+- test 2: a student invited to another room, and a signed-out caller, may not;
+- test 3: the room's student may not run it for another room;
+- test 4: the room's teacher may, another teacher may not.
+
+**The `kind == 'final'` query: no composite index needed.** It is one equality filter on one field
+(`kind`), on one collection (`liveChallengeRooms/{room}/standings`, not a collection group), with no
+`orderBy` beyond the implicit `__name__`. Firestore serves that from the single-field index it builds for
+every field automatically. `firestore.indexes.json` on `d65260fb` has no composite index on `standings` and
+no `fieldOverrides` exempting `kind`, so that automatic index exists. The emulator does not enforce indexes,
+so this rests on that reasoning and that file, not on a test.
+
 **The lead's conditions.**
 
 1. **The read is a real round trip with the listener open.** This is held by
