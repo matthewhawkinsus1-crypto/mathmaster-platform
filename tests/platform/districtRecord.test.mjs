@@ -150,10 +150,12 @@ test('a feature a record does not store reads as off, and the record stays valid
     assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
   }
   // The case the audit measured: a record written before the newest feature that is on existed (here aiAssist,
-  // on for today's district: left out of the record, it reads as off). The newest of all, recommendations, is
-  // off for every district, so the loop above already drops it.
-  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-2), ['aiAssist', 'recommendations']);
+  // on for today's district: left out of the record, it reads as off). The two newest, recommendations and
+  // studentGoals (added after it, the goal-setting build), are off for every district, so the loop above already
+  // drops them.
+  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-3), ['aiAssist', 'recommendations', 'studentGoals']);
   assert.equal(districtRecordFromProfile(current).record.features.recommendations, false);
+  assert.equal(districtRecordFromProfile(current).record.features.studentGoals, false);
   const beforeNewest = copy(districtRecordFromProfile(current));
   assert.equal(beforeNewest.record.features.aiAssist, true);
   delete beforeNewest.record.features.aiAssist;

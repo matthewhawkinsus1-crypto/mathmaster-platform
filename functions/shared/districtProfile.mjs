@@ -116,6 +116,12 @@ export const PLATFORM_DEFAULT_PROFILE = Object.freeze({
     // default) the tracker records and messages, and posts nowhere
     // (decision log 2026-12-09, D5). Its shape: disciplineFormProblems.
     disciplineForm: null,
+    // Whether a student may add a line in their own words to a goal
+    // (studentGoals). Off: every goal is built from choices and no student
+    // types anything. A setting OF studentGoals, so on needs it on; and it is
+    // not to be turned on for any district until the readiness report reads the
+    // time-to-live policy that deletes the words as ACTIVE (line 14).
+    studentGoalOwnWords: false,
   }),
   // Every switch off. A stored record that names none of the server-only ones reads them as off and stays valid.
   features: Object.freeze(Object.fromEntries([...DISTRICT_FEATURE_IDS, ...SERVER_ONLY_FEATURE_IDS].map((id) => [id, false]))),
@@ -290,6 +296,7 @@ export const districtProfileProblems = (profile) => {
   if (typeof settings.familyGradebookName !== 'string' || !settings.familyGradebookName.trim() || settings.familyGradebookName.length > 60) say('settings.familyGradebookName must be text of 1 to 60 characters.');
   disciplineFormProblems(settings.disciplineForm ?? null).forEach(say);
   if (settings.disciplineForm === undefined) say('settings.disciplineForm must be an object, or null for a district with no form.');
+  if (typeof settings.studentGoalOwnWords !== 'boolean') say('settings.studentGoalOwnWords must be true or false.');
 
   Object.keys(features).filter((key) => !DISTRICT_FEATURES[key] && !SERVER_ONLY_FEATURES[key]).forEach((key) => say(`Unknown feature switch "${key}". Add it to DISTRICT_FEATURES first.`));
   SERVER_ONLY_FEATURE_IDS.forEach((id) => {
@@ -304,6 +311,8 @@ export const districtProfileProblems = (profile) => {
   });
   // The form is a setting OF the tracker: a form with no tracker would never be filled in.
   if (settings.disciplineForm && features.disciplineTracker !== true) say('settings.disciplineForm is given but features.disciplineTracker is off: the form is filled in by the discipline tracker.');
+  // The words are a part OF a goal: words with no goals would never be asked for.
+  if (settings.studentGoalOwnWords === true && features.studentGoals !== true) say('settings.studentGoalOwnWords is on but features.studentGoals is off: the words belong to a goal.');
   return problems;
 };
 

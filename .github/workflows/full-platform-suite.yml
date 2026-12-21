@@ -381,6 +381,15 @@ jobs:
         timeout-minutes: 10
         run: npm run test:student-deletion:emulator
 
+      # A student permanently deleted stays deleted when a teacher links the Classroom roster
+      # (tests/integration/rosterLinkDeletedStudent): every route by which a deleted student's id
+      # could reach linkClassroomRosterBatch, built by the real writers and the real deletion,
+      # including a link committed while the deletion runs. About 15 seconds.
+      - name: Certify that a Classroom roster link never writes back a deleted student
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:roster-link-deleted-student:emulator
+
       # Two runs of the every-minute Classroom push drain at once, against real
       # Firestore: the lease is taken before the queue is read and outlasts a
       # run, and an entry changed since it was read is neither released again

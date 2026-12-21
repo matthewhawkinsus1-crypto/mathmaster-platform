@@ -17,9 +17,19 @@
 // (`&server=1`): Home at rest, opening the assignment, a basic answer (focus,
 // a key, Submit), Next, a choice (pick, Submit), Next, a typed expression
 // (focus, four keys, Submit), Next, a Step Algebra question (Work View opened,
-// closed, opened again, closed), a hint, Read aloud, and going offline and
+// closed, opened again, closed), a hint (the work bar's Hint opens the hint
+// panel, its "Show a hint" shows the hint), Read aloud, and going offline and
 // back. Chromebook 1366x768 and phone 390x844 (touch: its keys are the
-// number keypad's), each at 4x CPU.
+// number keypad's), each at 4x CPU; DEVICES=phone-360,phone-430 adds the
+// student view design's two phone sizes, 360x740 and 430x932
+// (docs/plans/2026-12-14-student-view-build-plan.md, section 2).
+//
+// GRADES (the student view build's slice 0). In a timing run, two short flows
+// per device, each a fresh page: Home, then the Grades link until its rows are
+// drawn (open-grades); and the same with the harness's TEAMS grades
+// (`&teamsGrades=1`, fakeMyTeamsGradesService.js) until the "My TEAMS grade"
+// block is drawn (open-grades-teams). Each measures; neither has a budget,
+// and neither changes a window of the student flow.
 //
 // Each interaction's target is found before its window opens and pressed by
 // raw input, and readiness is polled with querySelector, so no selector
@@ -99,6 +109,8 @@ const NEXT_BUDGET = { questionEngineRenders: 5, componentRenders: 320 };
 const DEVICE_OPTIONS = {
   chromebook: { viewport: { width: 1366, height: 768 } },
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 },
+  'phone-360': { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 },
+  'phone-430': { viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 },
 };
 
 // ------------------------------------------------------------------ the page
@@ -221,7 +233,13 @@ const appMeasures = createAppRenderMeasures(DIST);
 // question is on screen (the idle steps) is reported beside it.
 const STEP_ALGEBRA_FIRST_RENDER_BUDGET = { simplify: 5, parse: 100, clientParse: 0 };
 const MATHJS_CALLS = {
-  simplify: [{ source: /node_modules\/mathjs\/lib\/esm\/function\/algebra\/simplify\.js$/, text: /^function _simplify\(/ }],
+  // One run of simplify: mathjs's own, and, since safeMath's instance simplifies
+  // through simplifyFirstMatch.mjs (#624), that one's run. Counting mathjs's
+  // alone read 0 from then on.
+  simplify: [
+    { source: /node_modules\/mathjs\/lib\/esm\/function\/algebra\/simplify\.js$/, text: /^function _simplify\(/ },
+    { source: /^functions\/shared\/algebra\/simplifyFirstMatch\.mjs$/, text: /^function simplifyExpression\(/ },
+  ],
   parse: [
     { source: /^functions\/shared\/algebra\/safeMath\.mjs$/, text: /^export const parse = / },
     { source: /^src\/platform\/math\/mathjs\.js$/, text: /^export const parse = / },
@@ -271,7 +289,7 @@ const TRACE_DIR = process.env.TRACE_DIR || null;
 if (TRACE_DIR) mkdirSync(TRACE_DIR, { recursive: true });
 let traceWindows = 0;
 
-const runFlow = async (browser, device, mode) => {
+const runFlow = async (browser, device, mode, { grades = null } = {}) => {
   const context = await newSchoolContext(browser, DEVICE_OPTIONS[device]);
   await context.addInitScript(instrument, mode === 'counts');
   const page = await context.newPage();
@@ -290,7 +308,7 @@ const runFlow = async (browser, device, mode) => {
     await cdp.send('Profiler.enable');
     await cdp.send('Profiler.setSamplingInterval', { interval: 200 });
   }
-  const phone = device === 'phone';
+  const phone = DEVICE_OPTIONS[device].hasTouch === true;
 
   const now = () => page.evaluate(() => performance.now());
   // Two frames, then no long task for `quietMs` (at most `maxMs`).
@@ -454,7 +472,7 @@ const runFlow = async (browser, device, mode) => {
   };
 
   // ------------------------------------------------------------ the flow
-  await page.goto(`${ORIGIN}${PAGE}?reset=1&as=student&studentId=${STUDENT}&questions=runtime&server=1`);
+  await page.goto(`${ORIGIN}${PAGE}?reset=1&as=student&studentId=${STUDENT}&questions=runtime&server=1${grades === 'teams' ? '&teamsGrades=1' : ''}`);
   await page.waitForFunction(() => window.__studentRuntimePerf.has('button', 'Start Warm-Up'), null, { polling: 50, timeout: 120_000 });
   const homeAt = await now();
   await quiet(500, 10_000);
@@ -466,6 +484,18 @@ const runFlow = async (browser, device, mode) => {
   const button = (pattern) => page.getByRole('button', { name: pattern }).filter({ visible: true });
   const answerBox = () => page.locator('.mathmaster-question-engine math-field').filter({ visible: true }).first();
   const press = (locator) => () => pointAt(locator);
+  // Grades, from the student's navigation (a link): ready when its rows are
+  // drawn, or, with TEAMS grades, when the "My TEAMS grade" block is.
+  const gradesLink = () => page.getByRole('link', { name: 'Grades', exact: true }).filter({ visible: true }).first();
+  const openGrades = (name, ready) => measure(name, { prepare: press(gradesLink()), action: pressAt, ready: () => until(ready), quietMs: 600, maxMs: 10_000 });
+  if (grades) {
+    const name = grades === 'teams' ? 'open-grades-teams' : 'open-grades';
+    await openGrades(name, grades === 'teams' ? '[data-teams-grade]' : '[data-grade-status]');
+    await context.close();
+    if (problems.length) findings.push(`${device} ${mode} (${name}): console errors: ${[...new Set(problems)].slice(0, 3).join(' | ')}`);
+    // Only its Grades window: its Home is the student flow's, measured there.
+    return { device, mode, flow: name, interactions: interactions.filter((entry) => entry.name === name) };
+  }
   const KEY_NAMES = { '+': 'plus sign' };
   const keypadKey = (key) => page.getByRole('button', { name: `Insert ${KEY_NAMES[key] || key}`, exact: true }).filter({ visible: true }).first();
   // Each key is measured on its own: the window opens once the last key's
@@ -561,9 +591,28 @@ const runFlow = async (browser, device, mode) => {
     await measure('workview-reopen', { prepare: press(opener()), action: pressAt, ready: () => until(open), quietMs: 600, maxMs: 10_000 });
     await close('workview-close-again');
   } else ['workview-open', 'workview-close', 'workview-reopen', 'workview-close-again'].forEach((name) => skipped(name, 'no Work View opener'));
-  const hint = () => button(/^(💡 )?Hint$|Show a hint/).first();
-  if (await hint().count()) await measure('hint', { prepare: press(hint()), action: pressAt, ready: () => until('.mathmaster-question-engine', 'Which operation is applied to x last') });
-  else skipped('hint', 'no hint on this question in this build');
+  // A hint is two presses: the work bar's Hint opens the hint panel at the
+  // top of the work (QuestionEngine, FB10), and the panel's "Show a hint"
+  // shows the first hint (HintPanel.jsx). `hint` is the bar's press, ready
+  // when that panel is open; `hint-reveal` the panel's press, ready when the
+  // hint is on screen. An older build showed the hint on the first press, and
+  // one older still named its opener "Show a hint": hint-reveal is then
+  // skipped.
+  const hintText = 'Which operation is applied to x last';
+  const topHintPanel = '.mathmaster-top-panel-row [data-hint-panel]';
+  const hint = async () => {
+    const bar = page.locator('button[data-hint-control]').filter({ visible: true }).first();
+    return (await bar.count()) ? bar : button(/^(💡 )?Hint$|Show a hint/).first();
+  };
+  const hintOrPanel = () => page.waitForFunction(([panel, text]) => window.__studentRuntimePerf.has(panel, null)
+    || window.__studentRuntimePerf.has('.mathmaster-question-engine', text), [topHintPanel, hintText], { polling: 50, timeout: 30_000 });
+  if (await (await hint()).count()) {
+    await measure('hint', { prepare: async () => pointAt(await hint()), action: pressAt, ready: hintOrPanel });
+    const reveal = () => page.locator(`${topHintPanel} button`).filter({ hasText: /^Show a hint$/ }).filter({ visible: true }).first();
+    if (await page.evaluate((text) => window.__studentRuntimePerf.has('.mathmaster-question-engine', text), hintText)) skipped('hint-reveal', 'this build shows the hint when Hint is pressed');
+    else if (await reveal().count()) await measure('hint-reveal', { prepare: press(reveal()), action: pressAt, ready: () => until('.mathmaster-question-engine', hintText) });
+    else throw new Error('Hint opened no panel with "Show a hint", and no hint is on screen');
+  } else ['hint', 'hint-reveal'].forEach((name) => skipped(name, 'no hint on this question in this build'));
   const readAloud = () => button(/Read aloud/).first();
   if (await readAloud().count()) await measure('read-aloud', { prepare: press(readAloud()), action: pressAt });
   else skipped('read-aloud', 'no Read aloud on this question in this build');
@@ -589,6 +638,55 @@ const runFlow = async (browser, device, mode) => {
     });
   } else skipped('clock-tick-class-ends', 'no raised hand on offer in the hint panel');
 
+  // A STEP ALGEBRA QUESTION WHOSE EXAMPLE DOES NOT OPEN BY ITSELF, measured
+  // apart, after everything above, so nothing above changes. The Classwork
+  // tool above is the first question on its skill: its worked example opens by
+  // itself on arrival, so that step holds the example's replay too. On Practice
+  // the example is offered on request ("Try a similar one"), as it is on most
+  // Step Algebra questions a student meets: everywhere but the first two on a
+  // skill in Classwork (studentRuntimeLesson.js, rt-practice-tool). Its name is
+  // not next-to-…, so no budget of a Next (NEXT_BUDGET, App's own renders)
+  // counts it: reported, with what Next to it asks of mathjs, not held.
+  const nextQuestion = () => page.getByRole('button', { name: 'Next question', exact: true }).filter({ visible: true }).first();
+  // The bell above moved the page's clock on 55 minutes, so the app asks
+  // whether the student is still working (its idle check runs every second,
+  // useActiveTimeClock.js, so the question can come a moment after the bell);
+  // they say they are, unmeasured.
+  const back = page.getByRole('button', { name: /Yes, I.m Back/ }).filter({ visible: true }).first();
+  await back.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+  if (await back.count()) {
+    await pressAt(await pointAt(back));
+    await quiet(600, 10_000);
+  }
+  if (await nextQuestion().count()) {
+    await pressAt(await pointAt(nextQuestion()));
+    await until('.mathmaster-question-engine', 'slope of the line through');
+    await quiet(600, 10_000);
+    const practiceCalls = mode === 'counts' && DIST ? createCallCounter(cdp, DIST) : null;
+    let practiceFirstCalls = null;
+    const toPracticeTool = await measure('arrive-practice-tool', {
+      prepare: async () => {
+        const point = await pointAt(nextQuestion());
+        await practiceCalls?.start();
+        return point;
+      },
+      action: pressAt,
+      ready: async () => {
+        await until('.mathmaster-question-engine', 'Solve 4x \\+ 7 = 23');
+        await until('.mathmaster-question-engine', 'Target: isolate x');
+        if (practiceCalls) practiceFirstCalls = await practiceCalls.take({ stop: false });
+      },
+      quietMs: 600,
+      maxMs: 15_000,
+    });
+    if (practiceCalls) {
+      toPracticeTool.mathjs = mathjsCallsIn(practiceFirstCalls);
+      toPracticeTool.mathjsAfter = mathjsCallsIn(await practiceCalls.take());
+      const said = (calls) => `simplify ${calls.simplify}, parse ${calls.parse} (${calls.clientParse} through the client's instance)`;
+      console.log(`  ${device} arrive-practice-tool mathjs: on screen ${said(toPracticeTool.mathjs)}; after it ${said(toPracticeTool.mathjsAfter)}`);
+    }
+  } else skipped('arrive-practice-tool', 'no Next question to the Practice section in this build');
+
   await context.close();
   if (problems.length) findings.push(`${device} ${mode}: console errors: ${[...new Set(problems)].slice(0, 3).join(' | ')}`);
   return { device, mode, typed, interactions };
@@ -607,6 +705,16 @@ for (let run = 1; run <= RUNS; run += 1) {
       } catch (error) {
         findings.push(`${device} ${mode} run ${run}: the flow stopped: ${String(error.message).split('\n')[0]}`);
         results.runs.push({ run, device, mode, error: String(error.message).split('\n')[0] });
+      }
+      if (mode !== 'timing') continue;
+      for (const grades of ['list', 'teams']) {
+        const flow = grades === 'teams' ? 'open-grades-teams' : 'open-grades';
+        try {
+          results.runs.push({ run, ...(await runFlow(browser, device, mode, { grades })) });
+        } catch (error) {
+          findings.push(`${device} ${mode} run ${run} (${flow}): the flow stopped: ${String(error.message).split('\n')[0]}`);
+          results.runs.push({ run, device, mode, flow, error: String(error.message).split('\n')[0] });
+        }
       }
     }
   }
