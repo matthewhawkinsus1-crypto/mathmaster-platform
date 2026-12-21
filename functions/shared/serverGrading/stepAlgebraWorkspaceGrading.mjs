@@ -69,7 +69,7 @@ import {
   restorableRelationState,
   verifyRelationCandidates,
 } from '../toolMath/algebra-relations/algebraRelationFoundation.mjs';
-import { inequalitySolutionRepresentationStages } from '../toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
+import { candidateChecksAsked, inequalitySolutionRepresentationStages } from '../toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
 import {
   LITERAL_WORKSPACE_SURFACE,
   buildLiteralWorkspaceQuestion,
@@ -366,13 +366,21 @@ export const gradeRelationWorkspace = (question = {}, work = {}) => {
       relationText: final ? relationStateToText(final) : '',
     }));
   }
-  const sameSolutions = summary.solved && relationMatchesOriginal({ original: pristine, final, summary });
+  // A question that does not ask for candidate checks (a Solver Race round,
+  // `verifyCandidates: false`: candidateChecksAsked) grades the relation itself
+  // as the answer: a split's extraneous candidate is not a right value there,
+  // so "x = 1 OR x = -11" for 2|x + 5| + 5 = -7 is not finished work; the
+  // student concludes "No solution". The flag absent, this is exactly as before.
+  const checksAsked = candidateChecksAsked(relationQuestion);
+  const absoluteCandidates = summary.kind === 'values' && relationStateContainsAbsoluteValue(pristine)
+    ? verifyRelationCandidates(pristine, summary.values, pristine.variable)
+    : [];
+  const sameSolutions = summary.solved && relationMatchesOriginal({ original: pristine, final, summary })
+    && (checksAsked || absoluteCandidates.every(({ valid }) => valid));
 
   // Candidate verification: the workspace's own rule, recomputed on the
   // ORIGINAL relation the server holds.
-  const candidates = summary.kind === 'values' && relationStateContainsAbsoluteValue(pristine)
-    ? verifyRelationCandidates(pristine, summary.values, pristine.variable)
-    : [];
+  const candidates = checksAsked ? absoluteCandidates : [];
   const choices = new Map((Array.isArray(work?.candidateChecks) ? work.candidateChecks : [])
     .filter(isObject)
     .map((entry) => [text(entry.candidate), typed(entry.choice)]));
