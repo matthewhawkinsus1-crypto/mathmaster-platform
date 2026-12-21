@@ -7,6 +7,19 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-21T12:33Z: Holds on `32db78572` (#857 merged); the pair's recut taken
+
+- **The pair's recut on main: TAKE.** `FORM-AND-PATH-SHAPE-GUARD.on-main.patch`, tree `9242f6f9c`, was taken by the audit at 11:56 UTC; the audit and the lanes lead each reproduced the tree. SERVER-KEY-FORM-CHECK is with the audit now.
+- **#857 (Solver Race fixes) merged; main is `32db78572d2947bcaffb4c42465f97160b7b6a2f`. Both patches hold, with no recut.**
+  - **Trees:** both apply cleanly with `git apply --index`, and give `19e98a12c` (the pair) and `3b7e104ba` (with the server-key check on top). These are the lanes lead's two trees, confirmed.
+  - **What #857 changed:** in `pathToolContracts.mjs` it touches only the `stepAlgebra` contract's `sanitizePublicQuestion`, which now lets two fields through for a Solver Race question. A box that asks for a form is a `responseFields` box on the response contract, which #857 does not touch, and no form box sits in a step-algebra question. Its other files are Solver Race and relation-workspace files; none of them is a file the two patches touch, or a key-in-form path.
+  - **The release:** `node scripts/build-course-path-release-v2.mjs --verify` on `32db78572` with the pair: "The committed release manifest matches the built-in course content". The committed release id `course-path-v2-ae29536d56d74986` (content hash `ae29536d…9862`) is still the built one.
+  - **Tests, on `32db78572` with both patches:** 156 passed, 0 failed. They are:
+    - the path-release files: `pathReleaseIdempotentBuild`, `pathReleaseV2AdminWiring`, `pathReleaseV2Artifact`, `pathReleaseV2Job`, `pathReleaseV2Plan`;
+    - the shape-guard and form files: `pathShapeGuard`, `typedEntryGuard`, `typedEntryScreens`, `answerFormRules`, `answerFormLoading`, `answerFormKeyWrites`, `fairAnswerForms`;
+    - the server-key file `answerFormKeyCheck`, with the screen-against-server comparison: 0 differences.
+  - The server-key emulator files `answerFormKeyServer` and `answerFormKeyServerUnchanged`: 21 passed, 0 failed. The no-answerForm record is still byte-identical.
+
 ### 2026-12-21T12:24Z: DELIVERED, recut 2 of 2: SERVER-KEY-FORM-CHECK on the recut pair
 
 **The row.** `slice-patches/SERVER-KEY-FORM-CHECK.patch`. The file is unchanged, for the reason below.
