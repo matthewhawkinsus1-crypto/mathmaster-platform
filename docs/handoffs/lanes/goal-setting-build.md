@@ -11,6 +11,57 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 13:55 UTC: the after-filing variant of S1, S1b and S1c (kept beside the current cuts; which lands first is the integrator's call)
+
+**Base.** `main` `32db78572d2947bcaffb4c42465f97160b7b6a2f` + LEDGER-FILING-32DB785:
+- source: `claude/lane-integrator-housekeeping` @ `cf79917be3f5`, `slice-patches/LEDGER-FILING-32DB785.patch`;
+- sha256 checked: `9ca4671fd8ca452c9d81100618a856b1fa944c2f4e72925d1d2d17927a46f592`;
+- applied with `git am`, giving tree **`9dd043fc8df9`** (as stated). The commit here is
+  `ebd0af1580d555d7948d2dfa8cf749a88c7c8abf`: `git am` stamps a new commit date, so it is not `e24d981f7458`, which is not
+  fetchable from that branch, but the tree is the same.
+- **The filing touches no notes file:** its file list has nothing under `docs/plans/switch-ledger/notes/`. It deletes
+  `functions/shared/districtFeatureGate.mjs.json` (#858's row goes to `on-main/pr858.json`).
+
+| Slice | Patch | Base | Head | Tree (reproduced by applying to a clean base) | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| S1 after filing | `slice-patches/S1.after-filing.patch` | filing `ebd0af1580d555d7948d2dfa8cf749a88c7c8abf` (tree `9dd043fc8df9`) | `367725dc0fdf2a909d550187d907bf5276c1e618` | `75fbfdda3238406a7a0b6dfcc7218bac0213b733` | `032d63e302985abf1edcd31927713c4c275e6629274e98f4291940b0be1a3642` |
+| S1b after filing | `slice-patches/S1b.after-filing.patch` | S1 after filing `367725dc…` | `e7f6fd3e291171face6d6bdca931012d966db2c9` | `e6ba6ac95c865c548e5d34ed0abbb056151430f6` | `8df8d6d5c8cc53f095fd81f035f89b1926ccaa1f05004335d30336fd61cdd6df` |
+| S1c after filing | `slice-patches/S1c.after-filing.patch` | S1b after filing `e7f6fd3e…` | `2c2d60eb2039e62597b722d88a22759215c49720` | `c3d9b260486c0de8cd26d57ebeb42b0de8ac2c47` | `3c59f73708373211345dfb1a6ffe7c0cb4944c30e16692e94d4ad62cda3eef76` |
+
+**What differs from the current cuts:**
+- **S1:** the gate-list record is ADDED with only S1's own row, the same row as in the current S1. The rest of S1 is
+  applied unchanged.
+- **S1b and S1c apply unchanged, byte for byte.** Their patches have the same sha256 as the current cuts (`8df8d6d5…` and
+  `3c59f737…`); only their bases, heads and trees are new.
+- **Outside `docs/plans/switch-ledger/`, every cut is byte-identical to the current one.** The
+  `git diff --binary <base> <head> -- . ':(exclude)docs/plans/switch-ledger'` hashes are equal, current and after:
+  - S1: `44c38c8723742ef0`;
+  - S1b: `f8e4d9ffb5576c4e`;
+  - S1c: `3c9d3b0b6a46a722`.
+
+**Checks per head.** `ledger:switches --base <parent>` exits 0 for all three, with none gone and none unboxed.
+`switchLedger.test.mjs` passes 14 of 14 and lint is 0 on all three. The emulator suites were not re-run: the code is the
+same.
+
+| Head | ledger | ON THE BASE notes |
+| --- | --- | --- |
+| S1 `367725dc` | exit 0 | **0** |
+| S1b `e7f6fd3e` | exit 0 | **4** |
+| S1c `2c2d60eb` | exit 0 | **17** |
+
+**Not met as asked: "zero ON THE BASE notes" for S1b and S1c.** Every one of those notes is a row of the PARENT slice
+that is still in the live records:
+- for S1b, S1's 4 rows: `admin.js` deletion list, `mathPathFunctions.js` ×2, gate list;
+- for S1c, S1's 4 plus S1b's 13.
+
+The tool calls a row "the merge base's entry" when the base already has it. The current cuts show the same counts (4 and
+17). The notes would go only if S1b deleted S1's rows and S1c deleted S1b's, and then the stack as a whole would lose its
+boxes. Once each parent is merged, the filing script moves its rows to `on-main/`, and the next slice shows 0.
+**Recommendation:** accept them, as the parent's rows in a stack. The alternative is a ruling on what each child should
+do with them.
+
+S2 does not start.
+
 ## 2026-12-21 13:53 UTC: S1 audit TAKE on main; the ledger filing heads-up
 
 - **S1 recut on `f3156b0b`: audit TAKE (13:52 UTC).** Tree `10d60416` was reproduced by the audit and by the lanes lead.
