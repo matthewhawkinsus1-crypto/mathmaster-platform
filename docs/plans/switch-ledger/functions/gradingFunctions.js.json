@@ -1,0 +1,4 @@
+[
+{"key":"1efb86fcdcaa4f09","at":"+9","box":"c","what":"R5-PRE2: the import of refuseUnissuedDistrict beside districtStampFor, for the one call below; loading the name changes nothing"},
+{"key":"92fdfc90b6030f4e","at":"+1086,2","box":"b","what":"R5-PRE2, behind claimRequired (off): ingestStudentSubmissions asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"}
+]

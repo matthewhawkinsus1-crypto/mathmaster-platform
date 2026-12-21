@@ -498,7 +498,8 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
 
   let classPeriod = null;
   let joinMembership = null;
-  const stamp = await districtStampFor(request.auth);
+  // `beforeSignIn`: an ID with no roster record gets this sign-in's own refusals (functions/lib/districtStamp.js).
+  const stamp = await districtStampFor(request.auth, { beforeSignIn: true });
 
   if (needsSetup) {
     const rawCode = request.data?.classCode;
@@ -1266,6 +1267,8 @@ exports.setClassStatus = onCall(withCallerDistrict("setClassStatus", async (requ
         `${members.size} student${members.size === 1 ? " is" : "s are"} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`,
       );
     }
+    // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+    await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
     await ref.delete();
     await writeAdminAudit(db, actor, "class_deleted", classId, { name: snapshot.data()?.name || null });
     return { classId, deleted: true, memberCount: 0 };
@@ -2096,6 +2099,8 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   const studentRef = db.collection("grades").doc(studentId);
   const studentSnapshot = await studentRef.get();
   if (!studentSnapshot.exists) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   // A disabled account must stop working NOW, not when its token happens to
   // expire, so the linked Firebase user is disabled and its sessions revoked.
@@ -2233,7 +2238,8 @@ exports.setTeacherAccess = onCall(withCallerDistrict("setTeacherAccess", async (
   const ref = db.collection(authLib.TEACHER_COLLECTION).doc(email);
   const existing = await ref.get();
   const uid = existing.data()?.uid || null;
-
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
   if (uid) {
     if (active) {
       await getAuth().updateUser(uid, { disabled: false });
@@ -2276,6 +2282,8 @@ exports.setAssignmentRepairerAccess = onCall(withCallerDistrict("setAssignmentRe
   if (!snapshot.exists || snapshot.data()?.active === false) throw new HttpsError("failed-precondition", "Assignment Repairer access can only be changed for an active teacher.");
   const enabled = request.data?.enabled === true;
   const uid = snapshot.data()?.uid || null;
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
   if (uid) {
     const userRecord = await getAuth().getUser(uid);
     await assignClaims(uid, { ...userRecord.customClaims, role: "teacher", assignmentRepairer: enabled }, snapshot.data() ?? null);
@@ -2504,6 +2512,8 @@ exports.resetPreproductionTestData = onCall(withCallerDistrict("resetPreproducti
       `Pre-production reset requires the exact confirmation ${adminPolicy.preproductionResetConfirmation()}.`,
     );
   }
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   // Delete student Firebase Auth identities first. Teacher/root identities are
   // protected independently by both UID and email.
@@ -3202,6 +3212,8 @@ exports.permanentlyDeleteStudent = Object.assign(onCall(withCallerDistrict("perm
       `Deleting the kept records too requires the exact confirmation ${studentKeptRecords().keptRecordsConfirmation(studentId)}.`,
     );
   }
+  // Before the first write: with claimRequired on, a caller with no district is refused here, not part-way.
+  await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
 
   const run = async () => {
     const { results, notFound, failed } = await runPermanentDeletions({ db, actor, students: [{ studentId, studentKey }], deleteKept });
@@ -3898,6 +3910,8 @@ exports.combineStudentAccounts = onCall({ timeoutSeconds: 300 }, withCallerDistr
   if (retireNow.exists && retireMergedInto === keepId) {
     const mergeId = String(retireNow.data()?.mergeId || "").trim() || null;
     if (dryRun || !mergeId) return { dryRun, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId };
+    // Before the merge is finished again: with claimRequired on, a caller with no district is refused here, not part-way.
+    await refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true });
     const afterCommit = await finishAccountMerge(db, { retireId, keepId, mergeRef: db.collection(merge.ACCOUNT_MERGE_COLLECTION).doc(mergeId) });
     return { dryRun: false, alreadyCombined: true, mergeId, keepStudentId: keepId, retireStudentId: retireId, afterCommit };
   }
