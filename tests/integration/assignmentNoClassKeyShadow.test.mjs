@@ -256,6 +256,15 @@ test('with knownDistrictsFromRecords on (R7) and the rules enforced, a library i
     await FLAG.set({ enforced: false });
     await fireShadow('akn-r7-unenforced');
     assert.equal(await keyDocument('akn-r7-unenforced'), null, 'enforced false: refused');
+    // The enforced rules need exactly true (districtEnforced()): any other value the server refuses too.
+    for (const enforced of ['true', 1, 'yes', {}]) {
+      // eslint-disable-next-line no-await-in-loop
+      await FLAG.set({ enforced });
+      // eslint-disable-next-line no-await-in-loop
+      await fireShadow('akn-r7-unenforced');
+      // eslint-disable-next-line no-await-in-loop
+      assert.equal(await keyDocument('akn-r7-unenforced'), null, `enforced ${JSON.stringify(enforced)}: not true, refused`);
+    }
     // Enforced: the stamped one runs as its own district, the same shadow as main's; one with none is refused still.
     await FLAG.set({ enforced: true });
     await assignmentRef('akn-r7-stamped').set(stamped());
