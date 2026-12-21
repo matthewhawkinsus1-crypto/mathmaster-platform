@@ -1,5 +1,0 @@
-[
-{"key":"85814eb199b0ad04","at":"+421,5","box":"d","what":"workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
-{"key":"caf1f2f5b4530cc8","at":"+427","box":"d","what":"workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
-{"key":"f1208e9233fd8cda","at":"+445","box":"d","what":"workedExampleFor's `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed (its text steps), there exactly where the played example is; the default plays it as before. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"}
-]
