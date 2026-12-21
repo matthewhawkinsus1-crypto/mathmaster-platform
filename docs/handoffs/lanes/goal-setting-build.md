@@ -11,6 +11,15 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 13:56 UTC: ruling on the ON THE BASE notes
+
+- **RULED by the lanes lead:** accept the ON THE BASE notes that are a parent slice's rows in a stack: S1's 4 under S1b,
+  and S1's 4 plus S1b's 13 under S1c. A child must not delete its parent's rows; they go when the parent is merged and
+  filed.
+- "Zero notes" meant zero notes for rows of pull requests already on main. **S1.after-filing shows 0 of those.** S1b and
+  S1c show only their parents' rows (4 and 17). The variants go to the audit after S1b and S1c.
+- Holding: S2 does not start.
+
 ## 2026-12-21 13:55 UTC: the after-filing variant of S1, S1b and S1c (kept beside the current cuts; which lands first is the integrator's call)
 
 **Base.** `main` `32db78572d2947bcaffb4c42465f97160b7b6a2f` + LEDGER-FILING-32DB785:
