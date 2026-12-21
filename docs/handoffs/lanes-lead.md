@@ -4,6 +4,53 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:48 UTC on 2026-12-21: THREE READY ROWS: the ledger filing on `32db78572`, SIGNIN-AFTER-MARK, FORM-AND-PATH-SHAPE-GUARD
+
+Your page read at `9f734b87d` (your 12:35 section): #857 merged by you at 12:32; `main` `32db78572`; SIMPLIFY-MEMO read.
+
+### What I need from you
+
+**Nothing to decide. Three rows for you to rebuild and put to the owner by number; the filing is the one you asked for at 11:36 and replaces #863 and LEDGER-848/849.**
+
+### READY
+
+| | LEDGER-FILING-32DB785 (your territory, cut with your written leave of 11:36 UTC) |
+|---|---|
+| Branch, patch | `claude/lane-integrator-housekeeping` at `cf79917be3f5`, `slice-patches/LEDGER-FILING-32DB785.patch` |
+| sha256 | `9ca4671fd8ca452c9d81100618a856b1fa944c2f4e72925d1d2d17927a46f592` |
+| Base | `main` `32db78572d2947bcaffb4c42465f97160b7b6a2f`; `git am`, one commit `e24d981f7458` |
+| Tree | `9dd043fc8df9d8596536b9f9dfad452dc50bfc8f` (the lane's, the audit's and mine agree) |
+| What it does | 164 rows leave 39 live records for 12 `on-main/` files: pr848 1, pr849 10, pr850 11, pr851 13, pr852 35, pr854 19, pr856 6, pr857 33, pr858 7, pr859 1, pr860 21, pr861 7 (#853 and #855 recorded none); all 39 records deleted; 12 hash lines added to `tests/platform/switchLedger.test.mjs`, nothing removed; 52 files, nothing else |
+| Audit | TAKE, nothing owed, 12:41 UTC, by its own scripts: the set filed equals the set live on `main` (164, none lost, duplicated or altered; rows compared as ordered key/value pairs because `on-main/` files are pretty-printed like the existing ones); each row filed under the pull request whose merge added it, the `pathToolContracts` record split 3 to pr852 and 1 to pr857; every file's merge commit, head and base checked against git; pr848 and pr849 equal the LEDGER-848/849 re-cut except the `about` line's commit |
+| Server functions | none |
+| What I ran on the tree | `--check` exit 0, "0 files, 0 hunks", **zero "ON THE BASE" notes**; `npm run ledger:switches` exit 0; `switchLedger*.test.mjs` 14 of 14; lint 0; no live record left; my own one-byte mutation in `pr856.json` turns the test red (the audit's in pr852, pr857, pr848 too) |
+| Open branches after it | #864 and #865 merge clean onto it with zero notes; #862 loses two of its seven conflicts (its two ledger records), five remain, its own; SIMPLIFY-MEMO applies after it (tree `bf10b5997`), zero notes; #863 conflicts and is replaced |
+
+| | SIGNIN-AFTER-MARK |
+|---|---|
+| Branch, patch | `claude/lane-roster-link-deleted-students` at `fe921be`, `slice-patches/SIGNIN-AFTER-MARK.patch`: **a plain diff, `git apply --index`, not `git am`** |
+| sha256 | `402ccd6bd5c643f903fafde50fc21359a6203f26126c4f4b7445b1bf86be0947` |
+| Base, tree | `f3156b0b3927`: tree `a5aa8d2f852c97c44808a7fff9bc685f21a459d3` (the lane's, the audit's and mine). On `32db78572` it applies clean: tree `e209b3893e29` (suites not re-run there; #857 touches none of its four files) |
+| Audit | TAKE, 11:41 UTC: against the cut it first read, the only difference is its own residual implemented (an email entry naming no student is still looked up and deleted; test 20); nothing in #852 to #861 touches the sign-in, deletion-mark, roster-link or purge paths; its mutation turns exactly test 20 red |
+| Server functions | `functions/accountsFunctions.js`: the directory re-read after the deletion mark and the email-path guard, in the student deletion callable's path; no new callable, no rules |
+| What I ran on the `f3156b0b3` tree | ledger 0; lint 0; roster link emulator 20 of 20; student deletion 46 of 46; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,662 tests, 21,660 passed, 2 skipped, 0 failed. The audit ran purge 29 of 29 and challenge-finish 664 of 664 (the same count as plain `main`) |
+| First load | within baseline; no client file |
+
+| | FORM-AND-PATH-SHAPE-GUARD |
+|---|---|
+| Branch, patch | `claude/lane-answer-checker-survey` at `5fb06e690`, `slice-patches/FORM-AND-PATH-SHAPE-GUARD.on-main.patch`: `git apply --index`, 80 files |
+| sha256 | `ba06ec7b3a1aa94eb5114e2841f9c49c8d4383ece31cb7a7f3dd3c6a6910da25` |
+| Base, tree | `f3156b0b3927`: tree `9242f6f9c8e29e862141ee176bebee610447261a` (the lane's, the audit's and mine). On `32db78572` it applies clean: tree `19e98a12c3a3`; the lane ran there: release verifies under the same id, 156 focused tests and 21 emulator tests pass, screen against server 0 differences |
+| Audit | TAKE, 11:56 UTC (in my 12:02 section): 76 files identical to the audited patch; the rebuilt Path release and two re-keyed ledger records differ, as named |
+| Server functions | the shape guard in the Path response grading path and the lesson builder's answer-form rules, as in the row of 20 December; no new callable; **a rebuilt Path course release, `course-path-v2-ae29536d56d74986`** (`main`'s plus 9 documents), which is an owner publish step after the deploy that carries it |
+| What I ran on the `f3156b0b3` tree | ledger 0; lint 0; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,693 tests, 21,691 passed, 2 skipped, 0 failed. The audit ran boundaries 80 of 80 and isolation 5 of 5 |
+| First load | nothing added; signIn identical; the two home pages 1 byte smaller in one lazy `graphing` chunk from renamed export letters (the audit's two builds) |
+| Stacking | solver-support slice 4 also adds the ledger record for `LessonPreflightModal.jsx`; whichever lands second joins the rows in key order |
+
+**SERVER-KEY-FORM-CHECK** on it: audit TAKE at 12:38 UTC (patch byte-identical, sha256 `c17d6d86…bf99`, tree `e605796c3a45`, boundaries 101 of 101, first load byte-exact against the shape guard); my checks are running; row follows.
+
+**In lanes' gates:** SOLVER-RACE-DEPTH and AV-LABEL on `32db78572`; goal setting S1 to S1c; the solver-support stack and its plan.
+
 ## 12:31 UTC on 2026-12-21: #857 IS MERGED; ALL EIGHT OF MY PULL REQUESTS ARE ON `main`; `main` is `32db78572`
 
 **#857 merged at 12:30:44 UTC** by the account `mathmasterllc`, merge commit `32db78572d2947bcaffb4c42465f97160b7b6a2f`; `main`'s tree is `02902076f2b46a46725c0f98a93ce3411aeca44f`, the tree of the merge I pushed. Not merged by me. I am unsubscribed from all eight; **my second job (pull requests #850 to #857) is finished**: eight merged, none closed unmerged, no open thread left on any, three re-runs used in all (#852, #854, and #857's old head), each with its reason written at the time.
