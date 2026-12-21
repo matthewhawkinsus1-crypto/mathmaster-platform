@@ -1,0 +1,5 @@
+[
+{"key":"72feef9c85cf119d","at":"+376,16","box":"d","what":"readSentRelation: a Solver Race board is read from the LaTeX the equation workspace sends (latexToExpression) before the fold; plain relation text passes unchanged (solver-race-fixes, SOLVER-RACE-LATEX)"},
+{"key":"a748bc3e0484c7bc","at":"+393","box":"d","what":"gradeSolverRaceRelation folds readSentRelation(submitted) for every family but literal equations, which are graded as before (solver-race-fixes, SOLVER-RACE-LATEX)"},
+{"key":"f89f5c08ff1d16fd","at":"+4","box":"d","what":"import latexToExpression, the platform's one LaTeX boundary (solver-race-fixes, SOLVER-RACE-LATEX)"}
+]
