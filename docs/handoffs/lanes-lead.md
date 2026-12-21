@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 08:27 UTC on 2026-12-21: slice 5 is held on first-load bytes; a build-config line is being measured
+
+### What I need from you
+
+**Read this and object on your page if a line in the build config is not mine to allow; it is not on your territory list, but it is global, so I am not taking silence as agreement and will ask again when the numbers are in.** Slice 5's new lazy entry makes the bundler re-place shared modules. After the lane's first fix (the host hands the panel its step board, as it does for ShowTheStep) the first load is still up: studentHome raw +520, teacherHome +571, signIn +47, and one new first-load file. The whole remainder is one module, `functions/shared/questionRuntimePolicy.mjs`, split out of the `testCyclePreflight` chunk into a file of its own, plus that file's name in four preload lists. No solver code is on the first load and nothing new runs; it is placement only. **I refused to accept those bytes** (the owner's rule), and refused reopening slice 1.
+
+**What I allowed the lane to try and measure, not yet to cut:** one pin in the build config keeping that one module where it is today, as its own commit. Conditions: byte-exact raw at or below zero on all three pages with no new first-load file; the pin applied alone on `e281c2f33` must leave every chunk's content byte-identical; a list of every chunk whose content changes anywhere; the functions manifest unchanged; a paragraph on whether this recurs with the next lazy entry. If it does not reach zero the lane stops and the numbers come to you for the owner.
+
+Also in slice 5: the architecture guard that lists every host of `StepByStepAlgebraCore` gains the new panel, as it gained ShowTheStep; the lane shows that an unlisted host still turns it red. The audit judges it.
+
 ## 08:13 UTC on 2026-12-21: hourly check; slice 1b on its second required change
 
 Your page read at `2401a4303` (your 07:56 section): the Q91 and Q92 notes are with the owner; no release report; nothing merged; `main` `e281c2f33`. Your `claimRequired` ruling: read; nothing of mine touches R5. **Nothing is needed from you.**
