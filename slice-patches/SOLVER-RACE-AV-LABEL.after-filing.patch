@@ -1,0 +1,817 @@
+From 39b9e4d9b138e8a09be0549b513b2d5e8d1cb47c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:07:00 +0000
+Subject: [PATCH 1/4] Solver Race: the absolute-value focuses labelled Algebra
+ II (the owner's Q82)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Each family names its TEKS expectation (solverRaceCourse.mjs); the course
+and its name come from texasStandards.mjs. "· Algebra II" beside the two
+absolute-value focuses in the launch screen's picker, on the projector for
+an absolute-value round, and on the class memory card; the dry run names
+the family instead of its id. Under the picker, for Mixed, a line naming
+the Algebra II rounds the race will deal, from its own family plan.
+Display text only: nothing hidden, disabled or stored, no server change.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/liveChallengeClassMemory.mjs |   8 +-
+ functions/shared/solverRaceCourse.mjs         |  82 ++++++++++++++
+ .../liveChallenge/ChallengeDryRun.jsx         |   3 +-
+ .../LiveChallengeArenaProjector.jsx           |   3 +-
+ .../liveChallenge/LiveChallengeTeacher.jsx    |   6 +-
+ tests/platform/solverRaceCourse.test.mjs      | 102 ++++++++++++++++++
+ 6 files changed, 198 insertions(+), 6 deletions(-)
+ create mode 100644 functions/shared/solverRaceCourse.mjs
+ create mode 100644 tests/platform/solverRaceCourse.test.mjs
+
+diff --git a/functions/shared/liveChallengeClassMemory.mjs b/functions/shared/liveChallengeClassMemory.mjs
+index 08e65a89..6e3e3e6a 100644
+--- a/functions/shared/liveChallengeClassMemory.mjs
++++ b/functions/shared/liveChallengeClassMemory.mjs
+@@ -51,6 +51,7 @@ import { DEFAULT_SPRINT_LENGTH, LINE_ROUND_LIMITS, LINE_SPRINT_LENGTHS, normaliz
+ import { DEFAULT_LINE_TRIES, LINE_FORM_LABELS, LINE_GRAPH_FORMAT, LINE_GRAPH_FORMAT_IDS, LINE_GRAPH_MODE_IDS, lineGraphFormatOfMode } from './lineGraphRules.mjs';
+ import { CHALLENGE_MODE_ID, CLASSIC_SETUP_CHOICES } from './liveChallengeModes.mjs';
+ import { canonicalSolverRaceDifficulty, canonicalSolverRaceFocus } from './solverRace.mjs';
++import { solverRaceCourseSuffix } from './solverRaceCourse.mjs';
+ 
+ export const CLASS_MEMORY_COLLECTION = 'liveChallengeClassMemory';
+ export const CLASS_MEMORY_VERSION = 1;
+@@ -85,8 +86,11 @@ export const SOLVER_RACE_FOCUS_LABEL = Object.freeze({
+   linearEquation: 'Linear Equations',
+   literalEquation: 'Literal Equations',
+   linearInequality: 'Linear Inequalities',
+-  absoluteValueEquation: 'Absolute Value Equations',
+-  absoluteValueInequality: 'Absolute Value Inequalities',
++  // Display only (SOLVER-RACE-AV-LABEL, the owner's Q82): a focus of another
++  // course than Algebra I is named with it, from the TEKS mapping. The card
++  // and the launch screen's picker show this text; nothing stores or compares it.
++  absoluteValueEquation: `Absolute Value Equations${solverRaceCourseSuffix('absoluteValueEquation')}`,
++  absoluteValueInequality: `Absolute Value Inequalities${solverRaceCourseSuffix('absoluteValueInequality')}`,
+ });
+ const SOLVER_RACE_LADDER = Object.freeze({
+   harder: Object.freeze({ foundation: 'developing', developing: 'advanced', advanced: 'challenge', ramp: 'challenge', challenge: null }),
+diff --git a/functions/shared/solverRaceCourse.mjs b/functions/shared/solverRaceCourse.mjs
+new file mode 100644
+index 00000000..08074495
+--- /dev/null
++++ b/functions/shared/solverRaceCourse.mjs
+@@ -0,0 +1,82 @@
++/*
++ * THE COURSE OF A SOLVER RACE FOCUS (SOLVER-RACE-AV-LABEL, the owner's Q82).
++ *
++ * The absolute-value focuses stay available to every class and are labelled
++ * Algebra II. Each family names its TEKS student expectation here; the course
++ * and its name come only from the repository's TEKS mapping
++ * (texasStandards.mjs), never from a second list of courses.
++ *
++ * Display only: nothing here is stored, sent to the server or compared with a
++ * stored value. It lives apart from solverRace.mjs, which the student shell
++ * reaches, so the TEKS mapping is loaded only where a label is drawn.
++ */
++import { getTexasCourse, getTexasStandard } from './texasStandards.mjs';
++import { solverRaceFamilyPlan } from './solverRace.mjs';
++
++export const SOLVER_RACE_FAMILY_TEKS = Object.freeze({
++  linearEquation: 'A.5A',
++  literalEquation: 'A.12E',
++  linearInequality: 'A.5B',
++  absoluteValueEquation: 'A2.6E',
++  absoluteValueInequality: 'A2.6F',
++});
++
++const FAMILY_NAME = Object.freeze({
++  linearEquation: 'Linear Equations',
++  literalEquation: 'Literal Equations',
++  linearInequality: 'Linear Inequalities',
++  absoluteValueEquation: 'Absolute Value Equations',
++  absoluteValueInequality: 'Absolute Value Inequalities',
++});
++
++/** Solver Race is an Algebra I game: a focus of any other course says so. */
++const HOME_COURSE = 'algebra1';
++
++/** { teks, courseId, label } for a family, or null (mixed, or unknown). */
++export const solverRaceFocusCourse = (focus) => {
++  const code = Object.hasOwn(SOLVER_RACE_FAMILY_TEKS, String(focus || '')) ? SOLVER_RACE_FAMILY_TEKS[focus] : null;
++  const standard = code ? getTexasStandard(code) : null;
++  const course = standard ? getTexasCourse(standard.courseId) : null;
++  return course ? { teks: standard.code, courseId: course.id, label: course.label } : null;
++};
++
++/** " · Algebra II" after a family of another course; '' otherwise. */
++export const solverRaceCourseSuffix = (focus) => {
++  const course = solverRaceFocusCourse(focus);
++  return course && course.courseId !== HOME_COURSE ? ` · ${course.label}` : '';
++};
++
++/** A family's name with its course when it is not Algebra I; null if unknown. */
++export const solverRaceFamilyLabel = (family) => (
++  Object.hasOwn(FAMILY_NAME, String(family || '')) ? `${FAMILY_NAME[family]}${solverRaceCourseSuffix(family)}` : null
++);
++
++/**
++ * The hint under the focus picker for a mixed race of `roundCount` rounds:
++ * which rounds come from another course, from the race's own family plan.
++ * '' when none does.
++ */
++export const solverRaceMixedCourseHint = (roundCount) => {
++  const plan = solverRaceFamilyPlan(roundCount, 'mixed');
++  const rounds = plan.map((family, index) => ({ family, round: index + 1 })).filter(({ family }) => solverRaceCourseSuffix(family));
++  if (!rounds.length) return '';
++  const families = [...new Set(rounds.map(({ family }) => family))];
++  const courses = [...new Set(families.map((family) => solverRaceFocusCourse(family).label))];
++  const names = families.map((family) => FAMILY_NAME[family]).join(' and ');
++  const first = rounds[0].round, last = rounds[rounds.length - 1].round, total = plan.length;
++  const contiguous = last - first + 1 === rounds.length;
++  const where = contiguous && last === total
++    ? (rounds.length === 1 ? `the last round of ${total}` : `the last ${rounds.length} of ${total} rounds`)
++    : `rounds ${rounds.map(({ round }) => round).join(', ')} of ${total}`;
++  return `Mixed includes ${names} (${courses.join(', ')}): ${where}.`;
++};
++
++/**
++ * The projector's suffix for the round on screen: the round's own family (a
++ * mixed race moves through families), else a single-family room's focus.
++ */
++export const solverRaceRoundCourseSuffix = (room = {}) => solverRaceCourseSuffix(
++  room?.currentQuestion?.challengeFamily
++    || room?.currentQuestion?.tool?.challengeFamily
++    || (room?.challengeMode === 'solverRace' ? room?.solverRaceFocus : ''),
++);
+diff --git a/src/components/liveChallenge/ChallengeDryRun.jsx b/src/components/liveChallenge/ChallengeDryRun.jsx
+index 0246143e..e0bcc906 100644
+--- a/src/components/liveChallenge/ChallengeDryRun.jsx
++++ b/src/components/liveChallenge/ChallengeDryRun.jsx
+@@ -7,6 +7,7 @@ import {
+   gradeChallengeDryRunResponse,
+   swapChallengeDryRunRound,
+ } from '../../platform/liveChallenge/liveChallengeService.js';
++import { solverRaceFamilyLabel } from '../../../functions/shared/solverRaceCourse.mjs';
+ import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
+ 
+ /*
+@@ -183,7 +184,7 @@ export default function ChallengeDryRun({ courseId, standardCode, questionStyle
+           <strong style={{ display: 'block', fontSize: 'calc(17 * var(--mm-px))' }}>Dry run — no students are in this</strong>
+           {dryRun.challengeMode === 'solverRace' && (
+             <span style={{ display: 'block', color: 'var(--mm-primary-text)', fontWeight: 800 }}>
+-              Round {roundIndex + 1} of {dryRun.rounds.length} · {round?.question?.tool?.challengeFamily || 'Solver Race'} · {round?.question?.tool?.difficultyBand || ''}
++              Round {roundIndex + 1} of {dryRun.rounds.length} · {solverRaceFamilyLabel(round?.question?.tool?.challengeFamily) || round?.question?.tool?.challengeFamily || 'Solver Race'} · {round?.question?.tool?.difficultyBand || ''}
+             </span>
+           )}
+           <span style={{ color: 'var(--mm-warning-text)' }}>
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index d282c535..65374d2e 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -34,6 +34,7 @@ import {
+   rushRaceRanked,
+   stackedResultsPlan,
+ } from '../../platform/liveChallenge/liveChallengeProjectorModel.js';
++import { solverRaceRoundCourseSuffix } from '../../../functions/shared/solverRaceCourse.mjs';
+ import { SOLUTION_STATE, answerSummaryLabel, projectorSteps, solutionStateMessage, solutionTitle } from '../../platform/liveChallenge/challengeSolutionModel.js';
+ 
+ /*
+@@ -563,7 +564,7 @@ function CountdownView({ room, clock }) {
+ 
+ /** A classic round: the shared question (from GO), the clock, who has locked in, the live board. */
+ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, joinedCount, answeredCount, rows }) {
+-  const family = projectorFamilyLabel(room);
++  const family = `${projectorFamilyLabel(room)}${solverRaceRoundCourseSuffix(room)}`;
+   const difficulty = projectorDifficultyLabel(room);
+   const accent = familyAccent(room);
+   const locked = clock.stage === CHALLENGE_STAGE.ROUND_LOCKED;
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 3a6b51f7..fbf30916 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -20,6 +20,7 @@ import { rushConfigProblem } from '../../../functions/shared/graphFeatureRushCon
+ import { INEQUALITY_RUSH_MODE_ID, RUSH_MODE_ID, SYSTEMS_RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mjs';
+ import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
+ import { CLASSIC_SETUP_CHOICES, getChallengeMode } from '../../../functions/shared/liveChallengeModes.mjs';
++import { solverRaceMixedCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
+ import { LINE_GRAPH_MODE_IDS } from '../../../functions/shared/lineGraphRules.mjs';
+ import { LiveChallengeAudioDirector } from '../../platform/liveChallenge/liveChallengeAudio.js';
+ import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
+@@ -1278,10 +1279,11 @@ export default function LiveChallengeTeacher({
+                   <option value="linearEquation">Linear Equations</option>
+                   <option value="literalEquation">Literal Equations</option>
+                   <option value="linearInequality">Linear Inequalities</option>
+-                  <option value="absoluteValueEquation">Absolute Value Equations</option>
+-                  <option value="absoluteValueInequality">Absolute Value Inequalities</option>
++                  <option value="absoluteValueEquation">Absolute Value Equations · Algebra II</option>
++                  <option value="absoluteValueInequality">Absolute Value Inequalities · Algebra II</option>
+                 </select>
+                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Linear Equations → Literal Equations → Linear Inequalities → Absolute Value Equations → Absolute Value Inequalities.</span>
++                {solverRaceFocus === 'mixed' && solverRaceMixedCourseHint(roundCount) && <span data-testid="solver-race-mixed-course-hint" style={{ display: 'block', marginTop: 4, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{solverRaceMixedCourseHint(roundCount)}</span>}
+               </label>}
+               {challengeMode === 'solverRace' && <label style={{ fontWeight: 800 }}>Difficulty
+                 <select value={solverRaceDifficulty} onChange={(event) => setSolverRaceDifficulty(event.target.value)} style={field}>
+diff --git a/tests/platform/solverRaceCourse.test.mjs b/tests/platform/solverRaceCourse.test.mjs
+new file mode 100644
+index 00000000..7c08c64e
+--- /dev/null
++++ b/tests/platform/solverRaceCourse.test.mjs
+@@ -0,0 +1,102 @@
++/*
++ * SOLVER-RACE-AV-LABEL (the owner's Q82): the absolute-value focuses stay
++ * available and are labelled Algebra II. The course of each focus comes from
++ * the repository's TEKS mapping (texasStandards.mjs); the label is display
++ * text only.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { getTexasStandard } from '../../functions/shared/texasStandards.mjs';
++import { SOLVER_RACE_FAMILIES, SOLVER_RACE_FOCUS, solverRaceFamilyPlan } from '../../functions/shared/solverRace.mjs';
++import { CLASSIC_SETUP_CHOICES } from '../../functions/shared/liveChallengeModes.mjs';
++import {
++  SOLVER_RACE_FAMILY_TEKS,
++  solverRaceFamilyLabel,
++  solverRaceFocusCourse,
++  solverRaceMixedCourseHint,
++  solverRaceRoundCourseSuffix,
++} from '../../functions/shared/solverRaceCourse.mjs';
++import { SOLVER_RACE_FOCUS_LABEL, classMemoryDetail } from '../../functions/shared/liveChallengeClassMemory.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const ALGEBRA_II_FAMILIES = ['absoluteValueEquation', 'absoluteValueInequality'];
++
++test('each Solver Race family names a known TEKS expectation, and its course is the mapping\'s', () => {
++  assert.deepEqual(Object.keys(SOLVER_RACE_FAMILY_TEKS).sort(), [...SOLVER_RACE_FAMILIES].sort(), 'every family, no other');
++  for (const family of SOLVER_RACE_FAMILIES) {
++    const standard = getTexasStandard(SOLVER_RACE_FAMILY_TEKS[family]);
++    assert.ok(standard, `${family}: ${SOLVER_RACE_FAMILY_TEKS[family]} is in texasStandards.mjs`);
++    const course = solverRaceFocusCourse(family);
++    assert.equal(course.courseId, standard.courseId, family);
++    assert.equal(course.teks, standard.code, family);
++  }
++  assert.deepEqual(
++    Object.fromEntries(SOLVER_RACE_FAMILIES.map((family) => [family, solverRaceFocusCourse(family).label])),
++    {
++      linearEquation: 'Algebra I',
++      literalEquation: 'Algebra I',
++      linearInequality: 'Algebra I',
++      absoluteValueEquation: 'Algebra II',
++      absoluteValueInequality: 'Algebra II',
++    },
++  );
++  assert.equal(solverRaceFocusCourse('mixed'), null, 'mixed is no one course');
++  assert.equal(solverRaceFocusCourse('toString'), null, 'no inherited name is a family');
++});
++
++test('the launch screen\'s focus picker names Algebra II beside exactly the absolute-value focuses; nothing hidden or disabled', () => {
++  const teacher = read('src/components/liveChallenge/LiveChallengeTeacher.jsx');
++  const start = teacher.indexOf('Race focus');
++  const picker = teacher.slice(start, teacher.indexOf('</select>', start));
++  const options = [...picker.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)].map(([, value, attributes, text]) => ({ value, attributes, text }));
++  assert.deepEqual(options.map(({ value }) => value), [...SOLVER_RACE_FOCUS], 'every focus offered, in order');
++  for (const { value, attributes, text } of options) {
++    assert.equal(attributes.trim(), '', `${value}: no disabled or hidden option`);
++    assert.equal(/Algebra II/.test(text), ALGEBRA_II_FAMILIES.includes(value), `${value}: "${text}"`);
++    assert.equal(text, SOLVER_RACE_FOCUS_LABEL[value], `${value}: named the way the class memory card names it`);
++    if (value !== 'mixed') assert.equal(text, solverRaceFamilyLabel(value), `${value}: the label the TEKS mapping gives`);
++  }
++});
++
++test('the projector adds Algebra II to an absolute-value round only, the round\'s own family first; the dry run names the family', () => {
++  const round = (challengeFamily, extra = {}) => ({ challengeMode: 'solverRace', solverRaceFocus: 'mixed', currentQuestion: { challengeFamily }, ...extra });
++  assert.equal(solverRaceRoundCourseSuffix(round('absoluteValueEquation')), ' · Algebra II');
++  assert.equal(solverRaceRoundCourseSuffix(round('absoluteValueInequality')), ' · Algebra II');
++  for (const family of ['linearEquation', 'literalEquation', 'linearInequality']) assert.equal(solverRaceRoundCourseSuffix(round(family)), '', family);
++  assert.equal(solverRaceRoundCourseSuffix(round('linearEquation', { solverRaceFocus: 'absoluteValueEquation' })), '', 'the round on screen, not the room');
++  assert.equal(solverRaceRoundCourseSuffix({ challengeMode: 'solverRace', solverRaceFocus: 'absoluteValueInequality', currentQuestion: { tool: { challengeFamily: 'absoluteValueInequality' } } }), ' · Algebra II', 'the tool\'s family');
++  assert.equal(solverRaceRoundCourseSuffix({ challengeMode: 'solverRace', solverRaceFocus: 'absoluteValueEquation' }), ' · Algebra II', 'between rounds: the focus');
++  assert.equal(solverRaceRoundCourseSuffix({ challengeMode: 'standard', solverRaceFocus: 'absoluteValueEquation' }), '', 'not a Solver Race');
++  assert.equal(solverRaceRoundCourseSuffix({}), '');
++  assert.match(read('src/components/liveChallenge/LiveChallengeArenaProjector.jsx'), /const family = `\$\{projectorFamilyLabel\(room\)\}\$\{solverRaceRoundCourseSuffix\(room\)\}`;/);
++  assert.match(read('src/components/liveChallenge/ChallengeDryRun.jsx'), /\{solverRaceFamilyLabel\(round\?\.question\?\.tool\?\.challengeFamily\) \|\| round\?\.question\?\.tool\?\.challengeFamily \|\| 'Solver Race'\}/);
++});
++
++test('the mixed hint names the Algebra II rounds a mixed race of every allowed length deals, from its own family plan', () => {
++  const counts = [...new Set([...CLASSIC_SETUP_CHOICES.roundCounts, ...Array.from({ length: 18 }, (_, index) => index + 3)])];
++  for (const count of counts) {
++    const plan = solverRaceFamilyPlan(count, 'mixed');
++    const rounds = plan.map((family, index) => (ALGEBRA_II_FAMILIES.includes(family) ? index + 1 : null)).filter(Boolean);
++    const hint = solverRaceMixedCourseHint(count);
++    if (!rounds.length) { assert.equal(hint, '', `${count} rounds: no Algebra II round, no hint`); continue; }
++    assert.deepEqual(rounds, Array.from({ length: rounds.length }, (_, index) => plan.length - rounds.length + index + 1), `${count} rounds: they come last`);
++    const where = rounds.length === 1 ? `the last round of ${plan.length}` : `the last ${rounds.length} of ${plan.length} rounds`;
++    assert.ok(hint.endsWith(`(Algebra II): ${where}.`), `${count} rounds: "${hint}"`);
++    const families = ALGEBRA_II_FAMILIES.filter((family) => plan.includes(family));
++    assert.ok(hint.startsWith(`Mixed includes ${families.map((family) => solverRaceFamilyLabel(family).replace(' · Algebra II', '')).join(' and ')} `), hint);
++  }
++  assert.equal(solverRaceMixedCourseHint(10), 'Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds.');
++  assert.equal(solverRaceMixedCourseHint(20), 'Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 8 of 20 rounds.');
++  // Shown under the picker for Mixed only, from the race's round count.
++  assert.match(read('src/components/liveChallenge/LiveChallengeTeacher.jsx'), /\{solverRaceFocus === 'mixed' && solverRaceMixedCourseHint\(roundCount\) && <span data-testid="solver-race-mixed-course-hint"[^>]*>\{solverRaceMixedCourseHint\(roundCount\)\}<\/span>\}/);
++});
++
++test('the class memory card names an absolute-value race with Algebra II, and an Algebra I race as before', () => {
++  const memory = (focus) => ({ version: 1, game: 'solverRace', settings: { focus, difficulty: 'developing', timingMode: 'timed', roundCount: 10, roundSeconds: 45 }, results: { completedPerStudent: 7, weakest: null } });
++  assert.equal(classMemoryDetail(memory('absoluteValueEquation')), 'Absolute Value Equations · Algebra II · 7 rounds solved per student');
++  assert.equal(classMemoryDetail(memory('absoluteValueInequality')), 'Absolute Value Inequalities · Algebra II · 7 rounds solved per student');
++  assert.equal(classMemoryDetail(memory('linearInequality')), 'Linear Inequalities · 7 rounds solved per student');
++  assert.equal(classMemoryDetail(memory('mixed')), 'Mixed Solver Race · 7 rounds solved per student');
++});
+-- 
+2.43.0
+
+
+From 0db207f34b8350aa0ac78e126e9fddb890caaef1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:07:51 +0000
+Subject: [PATCH 2/4] Switch ledger: SOLVER-RACE-AV-LABEL, ten hunks, box d;
+ the notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../shared/liveChallengeClassMemory.mjs.json  |  4 ++
+ .../shared/solverRaceCourse.mjs.json          |  3 ++
+ .../switch-ledger/notes/solver-race-fixes.md  | 45 +++++++++++++++++++
+ .../liveChallenge/ChallengeDryRun.jsx.json    |  4 ++
+ .../LiveChallengeArenaProjector.jsx.json      |  4 ++
+ .../LiveChallengeTeacher.jsx.json             |  5 +++
+ 6 files changed, 65 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
+new file mode 100644
+index 00000000..44341942
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2c807b4b44140d0c","at":"+54","box":"d","what":"class memory: imports the course suffix for its label table (display text only) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"7f7cd35b20476022","at":"+89,5","box":"d","what":"class memory: the absolute-value focus labels carry \" · Algebra II\" from the TEKS mapping; display text, never stored or compared (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json
+new file mode 100644
+index 00000000..2e676655
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"53be72ca819acbd9","at":"+1,82 (added)","box":"d","what":"solverRaceCourse.mjs (new): each family's TEKS code; course and label from texasStandards.mjs; the mixed hint; the projector suffix (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index d606a964..d1b3a17f 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -349,3 +349,48 @@ On #857's head the ledger merged `rampSequence` with B1's `bandRotation` into on
+ - `+548`: the ramp call in `planSolverRace`.
+ 
+ No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a501f`), repaired by `a045bbb3`.
++
++## SOLVER-RACE-AV-LABEL: the absolute-value focuses labelled Algebra II (the owner's Q82)
++
++The owner's answer: the absolute-value focuses stay available and are labelled Algebra II, and no new absolute-value equations go into Algebra I levels. The lanes lead gave the go with rulings, at 20:01 UTC on 2026-12-20. All hunks are box d: display text only, with no switch, no server function change and no stored field.
++
++**Where the course comes from.** `functions/shared/solverRaceCourse.mjs` (new) names each family's TEKS expectation:
++
++| Family | TEKS |
++| --- | --- |
++| linearEquation | A.5A |
++| literalEquation | A.12E |
++| linearInequality | A.5B |
++| absoluteValueEquation | A2.6E |
++| absoluteValueInequality | A2.6F |
++
++The course and its name come only from `texasStandards.mjs`, through `getTexasStandard` and `getTexasCourse`; there is no second list of courses. The module stays out of `solverRace.mjs`, which the student shell reaches. Only these files import it:
++- the teacher-side files: the launch screen, the projector and the dry run;
++- the class memory label table.
++
++**What a teacher sees.**
++- **The launch screen's focus picker:** "Absolute Value Equations · Algebra II" and "Absolute Value Inequalities · Algebra II". The other options are unchanged, and none is hidden or disabled.
++- **Under the picker, for Mixed only,** a line naming the Algebra II rounds, from `solverRaceFamilyPlan` for the chosen round count. At 10 rounds it reads "Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds."; at 20 rounds, the last 8. At 3 rounds no line is shown: a 3-round mixed race deals no absolute-value round.
++- **The projector:** an absolute-value round's family label gets " · Algebra II". The round's own family comes first, so a mixed race labels only its absolute-value rounds.
++- **The class memory card:** the same suffix on its focus label. `SOLVER_RACE_FOCUS_LABEL` is the card's table; the existing test in `liveChallengeClassMemory.test.mjs` requires the picker to name each focus exactly as the card does, and it still passes unchanged.
++- **The dry run:** the family's label, in place of the raw id it printed.
++
++**Server neutral.**
++- `node scripts/functions-manifest.mjs --compare 4e20a6f3` reports 272 functions on each side, every definition identical.
++- The only `functions/` files touched are `liveChallengeClassMemory.mjs` (two label strings and one import) and the new module.
++- The server uses these class-memory exports: `buildClassMemory`, `memoryIsNewer`, `classMemoryReportFromResult`, `writeClassMemoryFromResult`, `classMemoryId` and `classMemoryGameOfMode`. None reaches `SOLVER_RACE_FOCUS_LABEL`. Its only reader is `detailPrefix` → `classMemoryDetail`, which only `ClassMemoryCard.jsx` calls, and nothing stores or compares its text.
++- `solverRace.mjs`, `liveChallengeModes.mjs` and `liveChallengeFunctions.js` are untouched.
++
++**Mixed, today.** `solverRaceFamilyPlan` gives each family an equal, contiguous share, so an Algebra I class choosing "Mixed Solver Race" gets 2 rounds in 5 from Algebra II, at the end. The line under the picker now says so. Nothing beyond the label is built; the two options for the owner are in the lane's status file.
++
++**Tests (`solverRaceCourse.test.mjs`, 5).** Ten mutations, each red:
++- a TEKS code changed (`A2.6E` → `A.6E`);
++- the suffix never given;
++- one picker option without its label;
++- an option `disabled`;
++- the projector without the focus fallback;
++- the projector reading the room's focus before the round's family;
++- the hint from a plan one round short;
++- the hint shown for every focus;
++- the card table without the suffix;
++- the dry run printing the raw id.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json
+new file mode 100644
+index 00000000..8f8cbf61
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeDryRun.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6acfa6d2eb952ef5","at":"+187","box":"d","what":"dry run: the family's label (with its course) in place of the raw family id (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"dfe4868decd89432","at":"+10","box":"d","what":"dry run: imports the family label (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+new file mode 100644
+index 00000000..a9f7607b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"44cba70b5cd6db3a","at":"+567","box":"d","what":"projector: the round's family label with \" · Algebra II\" when its course is not Algebra I (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"d4762a65e16ff8ef","at":"+37","box":"d","what":"projector: imports the course suffix (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+new file mode 100644
+index 00000000..83e101dc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"4f7fe730bab8e37b","at":"+1286","box":"d","what":"launch screen: under the focus picker, for Mixed only, the line naming the Algebra II rounds the race deals, from solverRaceFamilyPlan (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"5c3e38bddd5e0761","at":"+23","box":"d","what":"launch screen: imports the mixed hint (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"aa3ab7a996c7bb55","at":"+1282,2","box":"d","what":"launch screen: the two absolute-value focus options read \"· Algebra II\"; nothing hidden or disabled (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++]
+-- 
+2.43.0
+
+
+From 665afe7f2f9e117535780ce0f5718d43c0f95f45 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:13:11 +0000
+Subject: [PATCH 3/4] Solver Race Algebra II label: first load byte for byte;
+ liveChallengeClassMemory untouched
+
+liveChallengeClassMemory.mjs is on the first load (liveChallengeService),
+so its label table is back as it was and the class memory card adds the
+course through solverRaceMemoryDetail; solverRaceCourse.mjs imports none
+of the first load's modules but the ones it already shared. The picker's
+two absolute-value options sit under an "Algebra II" heading, and the
+line under the picker names the course of a chosen absolute-value focus
+(the heading is out of sight once the list closes) or, for Mixed, the
+Algebra II rounds. The existing class memory test still holds the picker
+to the card's names, unchanged.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/liveChallengeClassMemory.mjs |  8 +---
+ functions/shared/solverRaceCourse.mjs         | 32 +++++++++++++-
+ .../liveChallenge/ClassMemoryCard.jsx         |  4 +-
+ .../liveChallenge/LiveChallengeTeacher.jsx    | 10 +++--
+ tests/platform/solverRaceCourse.test.mjs      | 42 +++++++++++++------
+ 5 files changed, 71 insertions(+), 25 deletions(-)
+
+diff --git a/functions/shared/liveChallengeClassMemory.mjs b/functions/shared/liveChallengeClassMemory.mjs
+index 6e3e3e6a..08e65a89 100644
+--- a/functions/shared/liveChallengeClassMemory.mjs
++++ b/functions/shared/liveChallengeClassMemory.mjs
+@@ -51,7 +51,6 @@ import { DEFAULT_SPRINT_LENGTH, LINE_ROUND_LIMITS, LINE_SPRINT_LENGTHS, normaliz
+ import { DEFAULT_LINE_TRIES, LINE_FORM_LABELS, LINE_GRAPH_FORMAT, LINE_GRAPH_FORMAT_IDS, LINE_GRAPH_MODE_IDS, lineGraphFormatOfMode } from './lineGraphRules.mjs';
+ import { CHALLENGE_MODE_ID, CLASSIC_SETUP_CHOICES } from './liveChallengeModes.mjs';
+ import { canonicalSolverRaceDifficulty, canonicalSolverRaceFocus } from './solverRace.mjs';
+-import { solverRaceCourseSuffix } from './solverRaceCourse.mjs';
+ 
+ export const CLASS_MEMORY_COLLECTION = 'liveChallengeClassMemory';
+ export const CLASS_MEMORY_VERSION = 1;
+@@ -86,11 +85,8 @@ export const SOLVER_RACE_FOCUS_LABEL = Object.freeze({
+   linearEquation: 'Linear Equations',
+   literalEquation: 'Literal Equations',
+   linearInequality: 'Linear Inequalities',
+-  // Display only (SOLVER-RACE-AV-LABEL, the owner's Q82): a focus of another
+-  // course than Algebra I is named with it, from the TEKS mapping. The card
+-  // and the launch screen's picker show this text; nothing stores or compares it.
+-  absoluteValueEquation: `Absolute Value Equations${solverRaceCourseSuffix('absoluteValueEquation')}`,
+-  absoluteValueInequality: `Absolute Value Inequalities${solverRaceCourseSuffix('absoluteValueInequality')}`,
++  absoluteValueEquation: 'Absolute Value Equations',
++  absoluteValueInequality: 'Absolute Value Inequalities',
+ });
+ const SOLVER_RACE_LADDER = Object.freeze({
+   harder: Object.freeze({ foundation: 'developing', developing: 'advanced', advanced: 'challenge', ramp: 'challenge', challenge: null }),
+diff --git a/functions/shared/solverRaceCourse.mjs b/functions/shared/solverRaceCourse.mjs
+index 08074495..8e718707 100644
+--- a/functions/shared/solverRaceCourse.mjs
++++ b/functions/shared/solverRaceCourse.mjs
+@@ -7,8 +7,10 @@
+  * (texasStandards.mjs), never from a second list of courses.
+  *
+  * Display only: nothing here is stored, sent to the server or compared with a
+- * stored value. It lives apart from solverRace.mjs, which the student shell
+- * reaches, so the TEKS mapping is loaded only where a label is drawn.
++ * stored value. It lives apart from solverRace.mjs and liveChallengeClassMemory.mjs,
++ * which the student shell and the first load reach, so the TEKS mapping is
++ * loaded only where a label is drawn: the teacher's launch screen, projector,
++ * dry run and class memory card.
+  */
+ import { getTexasCourse, getTexasStandard } from './texasStandards.mjs';
+ import { solverRaceFamilyPlan } from './solverRace.mjs';
+@@ -80,3 +82,29 @@ export const solverRaceRoundCourseSuffix = (room = {}) => solverRaceCourseSuffix
+     || room?.currentQuestion?.tool?.challengeFamily
+     || (room?.challengeMode === 'solverRace' ? room?.solverRaceFocus : ''),
+ );
++
++/**
++ * The line under the launch screen's focus picker: for Mixed, the rounds that
++ * come from another course (solverRaceMixedCourseHint); for a focus of another
++ * course, its course and TEKS (the picker's group heading is out of sight once
++ * the list closes); '' otherwise.
++ */
++export const solverRaceFocusCourseHint = (focus, roundCount) => {
++  if (focus === 'mixed') return solverRaceMixedCourseHint(roundCount);
++  const course = solverRaceCourseSuffix(focus) ? solverRaceFocusCourse(focus) : null;
++  return course ? `${FAMILY_NAME[focus]}: ${course.label} (TEKS ${course.teks}).` : '';
++};
++
++/**
++ * The class memory card's second line (`detail`, from classMemoryDetail), with
++ * a Solver Race focus of another course named with it. The card's text only:
++ * the memory's stored settings and liveChallengeClassMemory.mjs are untouched
++ * (that module is on the first load, and importing it here would split it into
++ * a chunk of its own).
++ */
++export const solverRaceMemoryDetail = (memory, detail = '') => {
++  const focus = memory?.game === 'solverRace' ? String(memory?.settings?.focus || '') : '';
++  const label = Object.hasOwn(FAMILY_NAME, focus) ? FAMILY_NAME[focus] : null;
++  const suffix = label ? solverRaceCourseSuffix(focus) : '';
++  return suffix && String(detail).startsWith(label) ? `${label}${suffix}${String(detail).slice(label.length)}` : detail;
++};
+diff --git a/src/components/liveChallenge/ClassMemoryCard.jsx b/src/components/liveChallenge/ClassMemoryCard.jsx
+index 30c26f00..266011ea 100644
+--- a/src/components/liveChallenge/ClassMemoryCard.jsx
++++ b/src/components/liveChallenge/ClassMemoryCard.jsx
+@@ -6,6 +6,7 @@ import {
+   setupFromMemory,
+   suggestNextSettings,
+ } from '../../../functions/shared/liveChallengeClassMemory.mjs';
++import { solverRaceMemoryDetail } from '../../../functions/shared/solverRaceCourse.mjs';
+ import { CONSOLE_ANNOUNCEMENT } from '../../platform/liveChallenge/consoleAnnouncements.js';
+ 
+ /*
+@@ -28,7 +29,8 @@ export default function ClassMemoryCard({ memory, onUse, onAnnounce = null }) {
+   const next = useMemo(() => suggestNextSettings(memory), [memory]);
+   if (!memory?.settings || typeof onUse !== 'function') return null;
+   const sentence = classMemorySentence(memory, next);
+-  const detail = classMemoryDetail(memory);
++  // A Solver Race card names an Algebra II focus with its course (SOLVER-RACE-AV-LABEL).
++  const detail = solverRaceMemoryDetail(memory, classMemoryDetail(memory));
+   const offerSuggestion = Boolean(next) && !sameSettings(next.settings, memory.settings);
+   const use = (settings, words) => {
+     const setup = setupFromMemory(memory.game, settings);
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index fbf30916..eff80863 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -20,7 +20,7 @@ import { rushConfigProblem } from '../../../functions/shared/graphFeatureRushCon
+ import { INEQUALITY_RUSH_MODE_ID, RUSH_MODE_ID, SYSTEMS_RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mjs';
+ import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
+ import { CLASSIC_SETUP_CHOICES, getChallengeMode } from '../../../functions/shared/liveChallengeModes.mjs';
+-import { solverRaceMixedCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
++import { solverRaceFocusCourseHint } from '../../../functions/shared/solverRaceCourse.mjs';
+ import { LINE_GRAPH_MODE_IDS } from '../../../functions/shared/lineGraphRules.mjs';
+ import { LiveChallengeAudioDirector } from '../../platform/liveChallenge/liveChallengeAudio.js';
+ import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
+@@ -1279,11 +1279,13 @@ export default function LiveChallengeTeacher({
+                   <option value="linearEquation">Linear Equations</option>
+                   <option value="literalEquation">Literal Equations</option>
+                   <option value="linearInequality">Linear Inequalities</option>
+-                  <option value="absoluteValueEquation">Absolute Value Equations · Algebra II</option>
+-                  <option value="absoluteValueInequality">Absolute Value Inequalities · Algebra II</option>
++                  <optgroup label="Algebra II">
++                    <option value="absoluteValueEquation">Absolute Value Equations</option>
++                    <option value="absoluteValueInequality">Absolute Value Inequalities</option>
++                  </optgroup>
+                 </select>
+                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Linear Equations → Literal Equations → Linear Inequalities → Absolute Value Equations → Absolute Value Inequalities.</span>
+-                {solverRaceFocus === 'mixed' && solverRaceMixedCourseHint(roundCount) && <span data-testid="solver-race-mixed-course-hint" style={{ display: 'block', marginTop: 4, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{solverRaceMixedCourseHint(roundCount)}</span>}
++                {solverRaceFocusCourseHint(solverRaceFocus, roundCount) && <span data-testid="solver-race-course-hint" style={{ display: 'block', marginTop: 4, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{solverRaceFocusCourseHint(solverRaceFocus, roundCount)}</span>}
+               </label>}
+               {challengeMode === 'solverRace' && <label style={{ fontWeight: 800 }}>Difficulty
+                 <select value={solverRaceDifficulty} onChange={(event) => setSolverRaceDifficulty(event.target.value)} style={field}>
+diff --git a/tests/platform/solverRaceCourse.test.mjs b/tests/platform/solverRaceCourse.test.mjs
+index 7c08c64e..7e429777 100644
+--- a/tests/platform/solverRaceCourse.test.mjs
++++ b/tests/platform/solverRaceCourse.test.mjs
+@@ -15,6 +15,8 @@ import {
+   SOLVER_RACE_FAMILY_TEKS,
+   solverRaceFamilyLabel,
+   solverRaceFocusCourse,
++  solverRaceFocusCourseHint,
++  solverRaceMemoryDetail,
+   solverRaceMixedCourseHint,
+   solverRaceRoundCourseSuffix,
+ } from '../../functions/shared/solverRaceCourse.mjs';
+@@ -46,18 +48,26 @@ test('each Solver Race family names a known TEKS expectation, and its course is
+   assert.equal(solverRaceFocusCourse('toString'), null, 'no inherited name is a family');
+ });
+ 
+-test('the launch screen\'s focus picker names Algebra II beside exactly the absolute-value focuses; nothing hidden or disabled', () => {
++test('the launch screen\'s focus picker groups exactly the absolute-value focuses under Algebra II, and says so once chosen; nothing hidden or disabled', () => {
+   const teacher = read('src/components/liveChallenge/LiveChallengeTeacher.jsx');
+   const start = teacher.indexOf('Race focus');
+   const picker = teacher.slice(start, teacher.indexOf('</select>', start));
+-  const options = [...picker.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)].map(([, value, attributes, text]) => ({ value, attributes, text }));
++  const options = [...picker.matchAll(/<option value="([^"]+)"([^>]*)>([^<]*)<\/option>/g)].map(({ 1: value, 2: attributes, 3: text, index }) => ({ value, attributes, text, index }));
+   assert.deepEqual(options.map(({ value }) => value), [...SOLVER_RACE_FOCUS], 'every focus offered, in order');
+-  for (const { value, attributes, text } of options) {
++  const groups = [...picker.matchAll(/<optgroup label="([^"]+)">[\s\S]*?<\/optgroup>/g)].map(({ 0: whole, 1: label, index }) => ({ label, start: index, end: index + whole.length }));
++  for (const { value, attributes, text, index } of options) {
+     assert.equal(attributes.trim(), '', `${value}: no disabled or hidden option`);
+-    assert.equal(/Algebra II/.test(text), ALGEBRA_II_FAMILIES.includes(value), `${value}: "${text}"`);
+     assert.equal(text, SOLVER_RACE_FOCUS_LABEL[value], `${value}: named the way the class memory card names it`);
+-    if (value !== 'mixed') assert.equal(text, solverRaceFamilyLabel(value), `${value}: the label the TEKS mapping gives`);
++    const group = groups.find(({ start: from, end }) => index > from && index < end);
++    const course = solverRaceFocusCourse(value);
++    assert.equal(group?.label ?? null, ALGEBRA_II_FAMILIES.includes(value) ? course.label : null, `${value}: under ${group?.label ?? 'no heading'}`);
+   }
++  assert.deepEqual(groups.map(({ label }) => label), ['Algebra II'], 'one heading');
++  // The heading is out of sight once the list closes: the line under it says it.
++  assert.equal(solverRaceFocusCourseHint('absoluteValueEquation', 10), 'Absolute Value Equations: Algebra II (TEKS A2.6E).');
++  assert.equal(solverRaceFocusCourseHint('absoluteValueInequality', 20), 'Absolute Value Inequalities: Algebra II (TEKS A2.6F).');
++  for (const focus of ['linearEquation', 'literalEquation', 'linearInequality']) assert.equal(solverRaceFocusCourseHint(focus, 10), '', focus);
++  assert.match(teacher, /\{solverRaceFocusCourseHint\(solverRaceFocus, roundCount\) && <span data-testid="solver-race-course-hint"[^>]*>\{solverRaceFocusCourseHint\(solverRaceFocus, roundCount\)\}<\/span>\}/);
+ });
+ 
+ test('the projector adds Algebra II to an absolute-value round only, the round\'s own family first; the dry run names the family', () => {
+@@ -89,14 +99,22 @@ test('the mixed hint names the Algebra II rounds a mixed race of every allowed l
+   }
+   assert.equal(solverRaceMixedCourseHint(10), 'Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds.');
+   assert.equal(solverRaceMixedCourseHint(20), 'Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 8 of 20 rounds.');
+-  // Shown under the picker for Mixed only, from the race's round count.
+-  assert.match(read('src/components/liveChallenge/LiveChallengeTeacher.jsx'), /\{solverRaceFocus === 'mixed' && solverRaceMixedCourseHint\(roundCount\) && <span data-testid="solver-race-mixed-course-hint"[^>]*>\{solverRaceMixedCourseHint\(roundCount\)\}<\/span>\}/);
++  // The line under the picker, for Mixed, from the race's round count.
++  for (const count of counts) assert.equal(solverRaceFocusCourseHint('mixed', count), solverRaceMixedCourseHint(count), `${count} rounds`);
+ });
+ 
+-test('the class memory card names an absolute-value race with Algebra II, and an Algebra I race as before', () => {
++test('the class memory card names an absolute-value race with Algebra II, and every other card as before', () => {
+   const memory = (focus) => ({ version: 1, game: 'solverRace', settings: { focus, difficulty: 'developing', timingMode: 'timed', roundCount: 10, roundSeconds: 45 }, results: { completedPerStudent: 7, weakest: null } });
+-  assert.equal(classMemoryDetail(memory('absoluteValueEquation')), 'Absolute Value Equations · Algebra II · 7 rounds solved per student');
+-  assert.equal(classMemoryDetail(memory('absoluteValueInequality')), 'Absolute Value Inequalities · Algebra II · 7 rounds solved per student');
+-  assert.equal(classMemoryDetail(memory('linearInequality')), 'Linear Inequalities · 7 rounds solved per student');
+-  assert.equal(classMemoryDetail(memory('mixed')), 'Mixed Solver Race · 7 rounds solved per student');
++  assert.equal(solverRaceMemoryDetail(memory('absoluteValueEquation'), classMemoryDetail(memory('absoluteValueEquation'))), 'Absolute Value Equations · Algebra II · 7 rounds solved per student');
++  assert.equal(solverRaceMemoryDetail(memory('absoluteValueInequality'), classMemoryDetail(memory('absoluteValueInequality'))), 'Absolute Value Inequalities · Algebra II · 7 rounds solved per student');
++  for (const focus of ['mixed', 'linearEquation', 'literalEquation', 'linearInequality']) assert.equal(solverRaceMemoryDetail(memory(focus), classMemoryDetail(memory(focus))), classMemoryDetail(memory(focus)), focus);
++  const rush = { version: 1, game: 'inequalityRush', settings: { focus: 'absoluteValueEquation' }, results: { completedPerStudent: 5, weakest: null } };
++  assert.equal(solverRaceMemoryDetail(rush, classMemoryDetail(rush)), classMemoryDetail(rush), 'another game\'s card untouched');
++  assert.equal(solverRaceMemoryDetail(null, ''), '');
++  assert.equal(solverRaceMemoryDetail(rush, 'Absolute Value Equations · 5 per student'), 'Absolute Value Equations · 5 per student', 'only a Solver Race card');
++  // The card's name for a family is the class memory's own.
++  for (const family of SOLVER_RACE_FAMILIES) assert.equal(solverRaceFamilyLabel(family).replace(' · Algebra II', ''), SOLVER_RACE_FOCUS_LABEL[family], family);
++  const card = read('src/components/liveChallenge/ClassMemoryCard.jsx');
++  assert.match(card, /const detail = solverRaceMemoryDetail\(memory, classMemoryDetail\(memory\)\);/);
++  assert.equal(card.match(/classMemoryDetail\(/g).length, 1, 'the card reads its line once, through the label');
+ });
+-- 
+2.43.0
+
+
+From a3a030a983b1d9834298ea48363afdfef6130b7f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:13:35 +0000
+Subject: [PATCH 4/4] Switch ledger: SOLVER-RACE-AV-LABEL rework, six hunks
+ re-boxed (d); the notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../shared/liveChallengeClassMemory.mjs.json  |  4 --
+ .../shared/solverRaceCourse.mjs.json          |  2 +-
+ .../switch-ledger/notes/solver-race-fixes.md  | 46 ++++++++++++-------
+ .../liveChallenge/ClassMemoryCard.jsx.json    |  4 ++
+ .../LiveChallengeTeacher.jsx.json             |  6 +--
+ 5 files changed, 37 insertions(+), 25 deletions(-)
+ delete mode 100644 docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ClassMemoryCard.jsx.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
+deleted file mode 100644
+index 44341942..00000000
+--- a/docs/plans/switch-ledger/functions/shared/liveChallengeClassMemory.mjs.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-[
+-{"key":"2c807b4b44140d0c","at":"+54","box":"d","what":"class memory: imports the course suffix for its label table (display text only) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
+-{"key":"7f7cd35b20476022","at":"+89,5","box":"d","what":"class memory: the absolute-value focus labels carry \" · Algebra II\" from the TEKS mapping; display text, never stored or compared (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
+-]
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json
+index 2e676655..313918c4 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceCourse.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"53be72ca819acbd9","at":"+1,82 (added)","box":"d","what":"solverRaceCourse.mjs (new): each family's TEKS code; course and label from texasStandards.mjs; the mixed hint; the projector suffix (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++{"key":"a4c42f106ff3670d","at":"+1,110 (added)","box":"d","what":"solverRaceCourse.mjs (new): each family's TEKS code; course and name from texasStandards.mjs; the picker line, the mixed hint, the projector suffix and the card label; imports nothing of the first load's it did not already share (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index d1b3a17f..d03d63aa 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -352,7 +352,7 @@ No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a5
+ 
+ ## SOLVER-RACE-AV-LABEL: the absolute-value focuses labelled Algebra II (the owner's Q82)
+ 
+-The owner's answer: the absolute-value focuses stay available and are labelled Algebra II, and no new absolute-value equations go into Algebra I levels. The lanes lead gave the go with rulings, at 20:01 UTC on 2026-12-20. All hunks are box d: display text only, with no switch, no server function change and no stored field.
++The owner's answer: the absolute-value focuses stay available and are labelled Algebra II, and no new absolute-value equations go into Algebra I levels. The lanes lead gave the go with rulings at 20:01 UTC on 2026-12-20. Every hunk is box d: display text only, with no switch, no server function change and no stored field.
+ 
+ **Where the course comes from.** `functions/shared/solverRaceCourse.mjs` (new) names each family's TEKS expectation:
+ 
+@@ -364,33 +364,45 @@ The owner's answer: the absolute-value focuses stay available and are labelled A
+ | absoluteValueEquation | A2.6E |
+ | absoluteValueInequality | A2.6F |
+ 
+-The course and its name come only from `texasStandards.mjs`, through `getTexasStandard` and `getTexasCourse`; there is no second list of courses. The module stays out of `solverRace.mjs`, which the student shell reaches. Only these files import it:
+-- the teacher-side files: the launch screen, the projector and the dry run;
+-- the class memory label table.
++The course and its name come only from `texasStandards.mjs` (`getTexasStandard`, `getTexasCourse`); there is no second list of courses.
++- **Who imports it:** only the teacher-side files, all in the lazy teacher screen: the launch screen, the projector, the dry run and the class memory card. It is never imported into `solverRace.mjs`, which the student shell reaches.
++- **What it imports:** nothing of the first load that the teacher chunk did not already share.
++
++**Why the class memory label table is untouched (the first cut changed it).** `liveChallengeClassMemory.mjs` is on the first load, through `liveChallengeService.js`.
++- The first cut added the suffix to its `SOLVER_RACE_FOCUS_LABEL`. The housekeeping lane's exact compare showed +55 bytes raw on `studentHome` and `teacherHome` (`liveChallengeService` +41, `studentScreenPrefetch` +42).
++- Importing that module from the new one split it into its own chunk and changed the first-load preload lists.
++
++So the card adds the course itself, through `solverRaceMemoryDetail(memory, classMemoryDetail(memory))`. The family names it uses are tested equal to the card table's.
+ 
+ **What a teacher sees.**
+-- **The launch screen's focus picker:** "Absolute Value Equations · Algebra II" and "Absolute Value Inequalities · Algebra II". The other options are unchanged, and none is hidden or disabled.
+-- **Under the picker, for Mixed only,** a line naming the Algebra II rounds, from `solverRaceFamilyPlan` for the chosen round count. At 10 rounds it reads "Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds."; at 20 rounds, the last 8. At 3 rounds no line is shown: a 3-round mixed race deals no absolute-value round.
+-- **The projector:** an absolute-value round's family label gets " · Algebra II". The round's own family comes first, so a mixed race labels only its absolute-value rounds.
+-- **The class memory card:** the same suffix on its focus label. `SOLVER_RACE_FOCUS_LABEL` is the card's table; the existing test in `liveChallengeClassMemory.test.mjs` requires the picker to name each focus exactly as the card does, and it still passes unchanged.
+-- **The dry run:** the family's label, in place of the raw id it printed.
++- **The launch screen's focus picker.** The two absolute-value options sit under an `<optgroup label="Algebra II">`. Their own text is unchanged, so the existing test in `liveChallengeClassMemory.test.mjs`, which holds the picker to the card's names, passes unchanged. No option is hidden or disabled.
++- **The line under the picker.** The heading is out of sight once the list closes, so:
++  - a chosen absolute-value focus gets "Absolute Value Equations: Algebra II (TEKS A2.6E)." (or Inequalities, A2.6F);
++  - Mixed gets the Algebra II rounds from `solverRaceFamilyPlan` for the chosen count: at 10 rounds, "Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds."; at 20 rounds, the last 8;
++  - a 3-round mixed race, which deals no absolute-value round, gets no line, and neither do the Algebra I focuses.
++- **The projector.** An absolute-value round's family label gets " · Algebra II". The round's own family comes first, so a mixed race labels only its absolute-value rounds.
++- **The class memory card.** "Absolute Value Equations · Algebra II · 7 rounds solved per student".
++- **The dry run.** The family's label (with its course) replaces the raw id it printed.
+ 
+ **Server neutral.**
+ - `node scripts/functions-manifest.mjs --compare 4e20a6f3` reports 272 functions on each side, every definition identical.
+-- The only `functions/` files touched are `liveChallengeClassMemory.mjs` (two label strings and one import) and the new module.
+-- The server uses these class-memory exports: `buildClassMemory`, `memoryIsNewer`, `classMemoryReportFromResult`, `writeClassMemoryFromResult`, `classMemoryId` and `classMemoryGameOfMode`. None reaches `SOLVER_RACE_FOCUS_LABEL`. Its only reader is `detailPrefix` → `classMemoryDetail`, which only `ClassMemoryCard.jsx` calls, and nothing stores or compares its text.
+-- `solverRace.mjs`, `liveChallengeModes.mjs` and `liveChallengeFunctions.js` are untouched.
++- No `functions/` file is changed except the new module, which no server file imports.
++- For 1,440 rooms (6 focuses × 5 difficulties × 6 round counts × 8 seeds), the room's mode config, its planned questions, their public payloads and the class memory written after it hash to the same value on both trees (`d96d1a37…`).
+ 
+-**Mixed, today.** `solverRaceFamilyPlan` gives each family an equal, contiguous share, so an Algebra I class choosing "Mixed Solver Race" gets 2 rounds in 5 from Algebra II, at the end. The line under the picker now says so. Nothing beyond the label is built; the two options for the owner are in the lane's status file.
++**Mixed, today.** `solverRaceFamilyPlan` gives each family an equal, contiguous share, so an Algebra I class choosing "Mixed Solver Race" gets 2 rounds in 5 from Algebra II, at the end. The line under the picker now says so. Nothing beyond the label is built; the owner's two options are in the lane's status file.
+ 
+-**Tests (`solverRaceCourse.test.mjs`, 5).** Ten mutations, each red:
++**Tests (`solverRaceCourse.test.mjs`, 5).** Fourteen mutations, each red:
+ - a TEKS code changed (`A2.6E` → `A.6E`);
+ - the suffix never given;
+-- one picker option without its label;
++- one absolute-value option outside the group;
++- the group's heading not the mapping's ("Algebra 2");
+ - an option `disabled`;
++- no line for a chosen absolute-value focus;
++- the line never shown;
+ - the projector without the focus fallback;
+ - the projector reading the room's focus before the round's family;
+ - the hint from a plan one round short;
+-- the hint shown for every focus;
+-- the card table without the suffix;
++- the card without the label;
++- the card label on another game's card;
++- the card not using the helper;
+ - the dry run printing the raw id.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ClassMemoryCard.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ClassMemoryCard.jsx.json
+new file mode 100644
+index 00000000..ff8d0c5d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ClassMemoryCard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3bc425546668f093","at":"+9","box":"d","what":"class memory card: imports the course label helper (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"a85ef663aa4bba21","at":"+32,2","box":"d","what":"class memory card: its line through solverRaceMemoryDetail, an Algebra II focus named with its course; liveChallengeClassMemory.mjs untouched (first load) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 83e101dc..f223e98c 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"4f7fe730bab8e37b","at":"+1286","box":"d","what":"launch screen: under the focus picker, for Mixed only, the line naming the Algebra II rounds the race deals, from solverRaceFamilyPlan (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
+-{"key":"5c3e38bddd5e0761","at":"+23","box":"d","what":"launch screen: imports the mixed hint (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
+-{"key":"aa3ab7a996c7bb55","at":"+1282,2","box":"d","what":"launch screen: the two absolute-value focus options read \"· Algebra II\"; nothing hidden or disabled (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
++{"key":"1e1e36575700780d","at":"+23","box":"d","what":"launch screen: imports the line under the focus picker (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"3203a423905d4188","at":"+1282,4","box":"d","what":"launch screen: the two absolute-value focus options under an \"Algebra II\" heading; their text, and every other option, unchanged; nothing hidden or disabled (solver-race-fixes, SOLVER-RACE-AV-LABEL)"},
++{"key":"c7fb42e0f1d61312","at":"+1288","box":"d","what":"launch screen: the line under the focus picker: a chosen absolute-value focus's course and TEKS, or Mixed's Algebra II rounds from solverRaceFamilyPlan (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
+ ]
+-- 
+2.43.0
+

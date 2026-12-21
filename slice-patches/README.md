@@ -9,6 +9,8 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | B1 SOLVER-RACE-VARIETY (recut 2) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`; recut `f064ea30`, `62f179a7`; recut 2 `cec94067`, `5dfb2e43` | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` (on main `e281c2f33`) | 6 | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` |
 | DEPTH SOLVER-RACE-DEPTH (recut on main) | `SOLVER-RACE-DEPTH.patch` | main `32db78572d2947bcaffb4c42465f97160b7b6a2f` (#857 merged) | `a57e399328cdbd7c781aa0830158d7a23ea66ef7`; branch commits `43c68897`, `02331828` (leaves a test unparseable; do not bisect into it), `a045bbb3`, `4a0485fd`, `8ed06ea8`, `de18d087`, `a57e3993` | `502a933d4081f15c858dcd24a526121c04ca64d3` | 7 | `e0eb310d2eaf609a5550d14f3a41732afd6e1ef46669d8101192931dc7229653` |
 | AV-LABEL SOLVER-RACE-AV-LABEL (recut, stacked) | `SOLVER-RACE-AV-LABEL.patch` | DEPTH's head `a57e399328cdbd7c781aa0830158d7a23ea66ef7` (tree `502a933d`) | `eb79df33a62fbb5e5eabc64ee4e8b401aa68bcc1`; branch commits `38e4ca75`, `7db3cc99`, `e6e3fc40`, `eb79df33` | `957705d5d811da43758de6d0c2ca0fce41deb9ff` | 4 | `ce9a31b412f715040d474fb0e3209396b86b3da76f53339b5bf8aacf9fd02a50` |
+| DEPTH after-filing (variant) | `SOLVER-RACE-DEPTH.after-filing.patch` | main `32db78572d29` + LEDGER-FILING-32DB785 (sha256 `9ca4671f…f592`; tree `9dd043fc8df9`) | `05291301020adad12a88822528d34c0f6fe41827` | `cd03dd4a99d5a8eb3bd6eb4e52f5c2889587d5bd` | 7 | `c97e50eeea5766e6a7fba4d30ad4cd169cc29d2e2540a1c32b3902dd7349017a` |
+| AV-LABEL after-filing (variant) | `SOLVER-RACE-AV-LABEL.after-filing.patch` | DEPTH after-filing `05291301` | `a3a030a983b1d9834298ea48363afdfef6130b7f` | `3e669c1785f431f79f7eef389aa48440177903cd` | 4 | `c5621f14a7c47097752ef3bb8469236bfbe08fb259902312be7d881b57d59670` |
 
 The recut of 21 Dec replaced DEPTH (was sha256 `36e750f4…9ca2`, tree `119a4b92` on #857's head `9c0d950c`) and AV-LABEL (was `12e47e3d…9848`, tree `da4a210a`). What changed: see "Recut on main 32db7857" below.
 
@@ -210,6 +212,14 @@ Foundation divide draws its divisor and quotient: d in 2..9, k in ±2..9, x = d�
 | exact first load against DEPTH | n/a | 0 raw bytes, 0 files differ (signIn, studentHome, teacherHome) |
 
 The suite, finish, launch, verify, build and first-load runs were on `de18d087` and `5381b321`. Their code is identical to `a57e3993` and `eb79df33`: the trees differ only under `docs/plans/switch-ledger/`. Lint, ledger, manifest, rooms and the exact compare were rerun on the new heads. No test in pathAnswerHistory or in the answer-history reduction or capture tests failed, and nothing failed anywhere.
+
+## After-filing variants (for when LEDGER-FILING-32DB785 lands first)
+
+The lanes lead asked for these at 14:39 UTC on 21 Dec. They sit beside the current patches, and the integrator decides which lands first. The base is main `32db7857` plus the filing patch `LEDGER-FILING-32DB785.patch` (`claude/lane-integrator-housekeeping` at `cf79917b`), whose sha256 `9ca4671f…f592` was checked. Applied with plain `git am`, the filing gives tree `9dd043fc8df9`.
+
+- **DEPTH after-filing.** The filing deletes the live `solverRace.mjs.json` and `solverRaceSolutions.mjs.json`, because #857's rows go to `on-main/pr857.json`. Here those two files are ADDED with only DEPTH's own rows: 7 and 10, one per hunk. In each commit that touches them, the file holds that commit's rows minus every key on main `32db7857`. No row of main's had been changed by DEPTH. Everything outside `docs/plans/switch-ledger/` is byte-identical to the current DEPTH patch (`git diff` compared: identical), and so are the notes. The same 7 commits, messages and author dates. Ledger `--base` the filing: exit 0, 17 hunks all d, none gone, none unboxed, 0 "ON THE BASE"; `--write-pending` changes nothing. `switchLedger.test.mjs` 14/14 (the filing's version). Lint 0.
+- **AV-LABEL after-filing.** Applies unchanged with plain `git am`. The patch is the current AV-LABEL patch byte for byte, except the four `From <commit id>` header lines. Ledger `--base` DEPTH after-filing: exit 0, none gone, none unboxed. Its 17 "ON THE BASE" notes are all DEPTH's own rows (a child does not delete its parent's rows), with none from a merged pull request. `switchLedger.test.mjs` 14/14. Lint 0.
+- **Not rerun:** the suites. The code is the same as the gated cuts.
 
 ## SOLVER-RACE-DEPTH (the owner's Q63: the thin levels get more equations)
 

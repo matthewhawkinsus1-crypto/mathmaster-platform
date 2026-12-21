@@ -1,0 +1,980 @@
+From 40fdf087d1d4c9c8f7cbb9c665e27632802f658f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:33:46 +0000
+Subject: [PATCH 1/7] Solver Race depth: literal equations with a number; a
+ second Challenge linear inequality
+
+The owner's Q63: Live Challenge's borrowing from a neighbouring level
+stays; its cause, a level with too few equations, is fixed.
+
+- Literal equations, every level: by key a literal structure was one
+  equation (letters only rename), so a literal race left its level within
+  2 to 5 rounds. Each structure is now also dealt with one parameter a
+  whole number 2..9 (A.12E; y always kept; at most two letters besides x
+  below Advanced; one Challenge form has two numbers). 36, 34, 35 and 89
+  distinct equations by level; no literal race borrows at 10 or 20 rounds.
+  The literal grader is unchanged and reads every form.
+- Linear inequalities, Challenge: distributed_flip, a(x - h) + b op cx + d
+  with c > a (A.5B: distribution, x on both sides, a flip), built so the
+  answer is always one ray.
+- Absolute-value equations and inequalities are Algebra II in the
+  repository's TEKS mapping (A2.6E, A2.6F): nothing added; their Challenge
+  levels still deal one equation a race and borrow the rest.
+
+Files: functions/shared/solverRace.mjs, functions/shared/solverRaceSolutions.mjs,
+tests/platform/solverRace.test.mjs, tests/platform/solverRaceDepth.test.mjs.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/solverRace.mjs          |  54 ++++-
+ functions/shared/solverRaceSolutions.mjs |  40 +++-
+ tests/platform/solverRace.test.mjs       |   7 +-
+ tests/platform/solverRaceDepth.test.mjs  | 243 +++++++++++++++++++++++
+ 4 files changed, 331 insertions(+), 13 deletions(-)
+ create mode 100644 tests/platform/solverRaceDepth.test.mjs
+
+diff --git a/functions/shared/solverRace.mjs b/functions/shared/solverRace.mjs
+index 98ba9793..0d3d8472 100644
+--- a/functions/shared/solverRace.mjs
++++ b/functions/shared/solverRace.mjs
+@@ -68,6 +68,7 @@ export const SOLVER_RACE_CATALOG = Object.freeze([
+   q('both_sides','linearInequality','advanced',2,'5*x-7 > 2*x+8','x','x > 5',['subtract','divide'],['variablesBothSides']),
+   q('compound','linearInequality','advanced',2,'-3 < 2*x+1 <= 9','x','-2 < x <= 4',['subtract','divide'],['compoundRelation']),
+   q('fraction_negative','linearInequality','challenge',3,'(2-x)/3 >= 4','x','x <= -10',['multiply','subtract'],['fractionCoefficient','negativeDivisionFlip']),
++  q('distributed_flip','linearInequality','challenge',4,'2*(x-1)+3 >= 5*x-8','x','x <= 3',['distribute','subtract','divide'],['parentheses','variablesBothSides','negativeDivisionFlip']),
+ 
+   q('basic','absoluteValueEquation','foundation',1,'|x| = 6','x','x = -6 OR x = 6',['split'],['absoluteValueSplit']),
+   q('translated','absoluteValueEquation','foundation',2,'|x-3| = 5','x','x = -2 OR x = 8',['split','add'],['absoluteValueSplit']),
+@@ -157,6 +158,38 @@ const subCenter = (variable, center) => center < 0 ? `${variable}+${-center}` :
+ const relation = (variable, operator, value) => `${variable} ${operator} ${value}`;
+ const reverseInequality = (operator) => ({ '<': '>', '<=': '>=', '>': '<', '>=': '<=' })[operator];
+ 
++/*
++ * LITERAL EQUATIONS WITH A NUMBER (SOLVER-RACE-DEPTH, the owner's Q63). By key
++ * a literal structure is one equation (its letters are only renamed), so a
++ * literal race ran out within 2 to 5 rounds and left its level. Each structure
++ * is now also dealt with one parameter a whole number 2..9 (never 0 or 1):
++ * still a formula solved for x with the other letters treated as numbers
++ * (A.12E), y always kept, at most two letters besides x below Advanced (one
++ * Challenge form has two numbers and two letters). The
++ * literal grader reads these unchanged (the lane's probe: every equivalent
++ * spelling credited, a flipped sign or order refused).
++ *   [equation, answer, the numbered letter] for a drawn n, in the catalogue's letters.
++ */
++const LITERAL_NUMBERED = Object.freeze({
++  subtract_a: [(n) => [`y = x + ${n}`, `x = y - ${n}`, { a: n }]],
++  add_a: [(n) => [`y = x - ${n}`, `x = y + ${n}`, { a: n }]],
++  divide_a: [(n) => [`y = ${n}*x`, `x = y/${n}`, { a: n }]],
++  multiply_a: [(n) => [`y = x/${n}`, `x = ${n}*y`, { a: n }]],
++  two_step: [(n) => [`y = ${n}*x + b`, `x = (y-b)/${n}`, { a: n }], (n) => [`y = a*x + ${n}`, `x = (y-${n})/a`, { b: n }]],
++  grouped: [(n) => [`y = ${n}*(x+b)`, `x = y/${n}-b`, { a: n }], (n) => [`y = a*(x+${n})`, `x = y/a-${n}`, { b: n }]],
++  invisible_negative: [(n) => [`y = ${n}-x`, `x = ${n}-y`, { b: n }]],
++  negative_multi: [(n) => [`y = b-${n}*x`, `x = (b-y)/${n}`, { a: n }], (n) => [`y = ${n}-a*x`, `x = (${n}-y)/a`, { b: n }]],
++  // L given as a number: the perimeter's known side, folded (P = 12 + 2W).
++  perimeter: [(n) => [`P = ${2 * n}+2*W`, `W = (P-${2 * n})/2`, { L: n }]],
++  fraction_group: [
++    (n) => [`y = (${n}*x-b)/c`, `x = (c*y+b)/${n}`, { a: n }],
++    (n) => [`y = (a*x-${n})/c`, `x = (c*y+${n})/a`, { b: n }],
++    (n) => [`y = (a*x-b)/${n}`, `x = (${n}*y+b)/a`, { c: n }],
++    // Challenge only: two numbers, two letters still (y and c).
++    (n, m) => [`y = (${n}*x-${m})/c`, `x = (c*y+${m})/${n}`, { a: n, b: m }],
++  ],
++});
++
+ const renameLiteral = (question, draw) => {
+   const sets = [
+     { x: 'n', y: 'q', a: 'k', b: 'd', c: 'm', P: 'T', L: 'r', W: 's' },
+@@ -167,10 +200,16 @@ const renameLiteral = (question, draw) => {
+   const rename = (value) => String(value).replace(/[A-Za-z]+/g, (token) => names[token] || token);
+   const solveFor = names[question.solveFor] || question.solveFor;
+   const key = question.id.replace(`solverRace_${question.challengeFamily}_`, '');
++  // The letter form, or one of the structure's numbered forms, each equally likely.
++  const forms = LITERAL_NUMBERED[key] || [];
++  const form = draw.int(0, forms.length);
++  const [equation, expected, numbers] = form === 0
++    ? [question.equation, question.expectedFinalRelation, {}]
++    : forms[form - 1](draw.int(2, 9), draw.int(2, 9));
+   return {
+     ...question,
+-    solutionReview: solverRaceSolutionReview({ family: 'literalEquation', key, names }), equation: rename(question.equation), equationLatex: rename(question.equationLatex),
+-    expectedFinalRelation: rename(question.expectedFinalRelation), solveFor, variable: solveFor,
++    solutionReview: solverRaceSolutionReview({ family: 'literalEquation', key, names, numbers }), equation: rename(equation), equationLatex: rename(equation),
++    expectedFinalRelation: rename(expected), solveFor, variable: solveFor,
+     prompt: `Solve for ${solveFor} using the algebra workspace.`,
+     objective: { ...question.objective, variable: solveFor },
+   };
+@@ -282,6 +321,17 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
+     if (key === 'negative_flip') { const a = -draw.int(2, 7), b = draw.signed(1, 9); equation = `${add(`${a}*x`, b)} ${op} ${a * x + b}`; expectedFinalRelation = relation('x', reverseInequality(op), x); params = { x, a, b, op }; }
+     if (key === 'both_sides') { const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(1, 8), d = (a - b) * x + c; equation = `${add(`${a}*x`, c)} ${op} ${add(times(b, 'x'), d)}`; expectedFinalRelation = relation('x', op, x); params = { x, a, b, c, d, op }; }
+     if (key === 'compound') { const low = x - draw.int(2, 7), high = x + draw.int(2, 7), a = draw.int(2, 5), b = draw.signed(1, 6); equation = `${a * low + b} < ${add(`${a}*x`, b)} <= ${a * high + b}`; expectedFinalRelation = `${low} < x <= ${high}`; params = { x, low, high, a, b }; }
++    if (key === 'distributed_flip') {
++      // a(x - h) + b op c·x + d with c > a: distribute, gather x on one side and
++      // divide by a - c < 0, so the sign flips. Built from x and the numbers, the
++      // coefficients can never cancel (c > a), and d is whatever keeps x the
++      // boundary: one ray, never all reals or the empty set.
++      const a = draw.int(2, 5), c = a + draw.int(1, 4), h = draw.signed(1, 6), b = draw.signed(1, 8);
++      const d = a * (x - h) + b - c * x;
++      equation = `${add(`${a}*(${subCenter('x', h)})`, b)} ${op} ${d === 0 ? `${c}*x` : add(`${c}*x`, d)}`;
++      expectedFinalRelation = relation('x', reverseInequality(op), x);
++      params = { x, a, b, c, d, h, op };
++    }
+     if (key === 'fraction_negative') {
+       const d = draw.int(2, 6), rhs = draw.signed(2, 8), c = x + d * rhs;
+       // Construct from an integer right-hand side so students never receive a
+diff --git a/functions/shared/solverRaceSolutions.mjs b/functions/shared/solverRaceSolutions.mjs
+index d9678ca1..868b1da3 100644
+--- a/functions/shared/solverRaceSolutions.mjs
++++ b/functions/shared/solverRaceSolutions.mjs
+@@ -219,6 +219,16 @@ const linearInequality = (key, p) => {
+         `Divide all three parts by $${num(a)}$ (positive, so the signs stay): $${num(low)} < x \\le ${num(high)}$.`,
+       ], `$${num(low)} < x \\le ${num(high)}$`);
+     }
++    case 'distributed_flip': {
++      const { a, b, c, d, h } = p;
++      const constant = b - a * h;
++      return done([
++        start(`${num(a)}(${shifted('x', h)})${plus(b)} ${op(p.op)} ${lin(c, 'x', d)}`),
++        `Distribute $${num(a)}$ and combine the constants: $${lin(a, 'x', constant)} ${op(p.op)} ${lin(c, 'x', d)}$.`,
++        `Subtract $${term(c)}$ from both sides: $${lin(a - c, 'x', constant)} ${op(p.op)} ${num(d)}$.`,
++        ...isolateLinear({ a: a - c, k: constant, right: d, relation: p.op }),
++      ], `$x ${op(flip(p.op))} ${num(X)}$`);
++    }
+     case 'fraction_negative': {
+       const { c, d, rhs } = p;
+       return done([
+@@ -359,8 +369,11 @@ const absoluteValueInequality = (key, p) => {
+   }
+ };
+ 
+-const literalEquation = (key, names) => {
+-  const v = (letter) => names[letter] || letter;
++const literalEquation = (key, names, numbers = {}) => {
++  // A parameter the round deals as a number is written as that number
++  // (SOLVER-RACE-DEPTH), and needs no "≠ 0" proviso.
++  const v = (letter) => (numbers[letter] != null ? String(numbers[letter]) : names[letter] || letter);
++  const nonZero = (letter) => (numbers[letter] != null ? '' : ` (with $${v(letter)} \\neq 0$)`);
+   const [X, Y, A, B, C] = ['x', 'y', 'a', 'b', 'c'].map(v);
+   const start = (latex) => `Start with $${latex}$.`;
+   const done = (steps, solved, target = X) => review('literalEquation', steps, `$${target} = ${solved}$`);
+@@ -370,19 +383,19 @@ const literalEquation = (key, names) => {
+     case 'add_a':
+       return done([start(`${Y} = ${X} - ${A}`), `Add $${A}$ to both sides: $${Y} + ${A} = ${X}$.`], `${Y} + ${A}`);
+     case 'divide_a':
+-      return done([start(`${Y} = ${A}${X}`), `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${Y}}{${A}} = ${X}$.`], `\\frac{${Y}}{${A}}`);
++      return done([start(`${Y} = ${A}${X}`), `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${Y}}{${A}} = ${X}$.`], `\\frac{${Y}}{${A}}`);
+     case 'multiply_a':
+       return done([start(`${Y} = \\frac{${X}}{${A}}`), `Multiply both sides by $${A}$: $${A}${Y} = ${X}$.`], `${A}${Y}`);
+     case 'two_step':
+       return done([
+         start(`${Y} = ${A}${X} + ${B}`),
+         `Subtract $${B}$ from both sides: $${Y} - ${B} = ${A}${X}$.`,
+-        `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${Y} - ${B}}{${A}} = ${X}$.`,
++        `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${Y} - ${B}}{${A}} = ${X}$.`,
+       ], `\\frac{${Y} - ${B}}{${A}}`);
+     case 'grouped':
+       return done([
+         start(`${Y} = ${A}(${X} + ${B})`),
+-        `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${Y}}{${A}} = ${X} + ${B}$.`,
++        `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${Y}}{${A}} = ${X} + ${B}$.`,
+         `Subtract $${B}$ from both sides: $\\frac{${Y}}{${A}} - ${B} = ${X}$.`,
+       ], `\\frac{${Y}}{${A}} - ${B}`);
+     case 'invisible_negative':
+@@ -395,10 +408,19 @@ const literalEquation = (key, names) => {
+       return done([
+         start(`${Y} = ${B} - ${A}${X}`),
+         `Subtract $${B}$ from both sides: $${Y} - ${B} = -${A}${X}$.`,
+-        `Divide both sides by $-${A}$ (with $${A} \\neq 0$): $\\frac{${B} - ${Y}}{${A}} = ${X}$.`,
++        `Divide both sides by $-${A}$${nonZero('a')}: $\\frac{${B} - ${Y}}{${A}} = ${X}$.`,
+       ], `\\frac{${B} - ${Y}}{${A}}`);
+     case 'perimeter': {
+       const [P, L, W] = ['P', 'L', 'W'].map(v);
++      if (numbers.L != null) {
++        // The known side as a number, folded as the round deals it: P = 12 + 2W.
++        const twice = num(2 * numbers.L);
++        return done([
++          start(`${P} = ${twice} + 2${W}`),
++          `Subtract $${twice}$ from both sides: $${P} - ${twice} = 2${W}$.`,
++          `Divide both sides by $2$: $\\frac{${P} - ${twice}}{2} = ${W}$.`,
++        ], `\\frac{${P} - ${twice}}{2}`, W);
++      }
+       return done([
+         start(`${P} = 2${L} + 2${W}`),
+         `Subtract $2${L}$ from both sides: $${P} - 2${L} = 2${W}$.`,
+@@ -410,7 +432,7 @@ const literalEquation = (key, names) => {
+         start(`${Y} = \\frac{${A}${X} - ${B}}{${C}}`),
+         `Multiply both sides by $${C}$: $${C}${Y} = ${A}${X} - ${B}$.`,
+         `Add $${B}$ to both sides: $${C}${Y} + ${B} = ${A}${X}$.`,
+-        `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${C}${Y} + ${B}}{${A}} = ${X}$.`,
++        `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${C}${Y} + ${B}}{${A}} = ${X}$.`,
+       ], `\\frac{${C}${Y} + ${B}}{${A}}`);
+     default:
+       return null;
+@@ -422,13 +444,13 @@ const literalEquation = (key, names) => {
+  * parameters it was generated with, or null for a structure this file does
+  * not know (that round then publishes "no worked solution", as before).
+  */
+-export const solverRaceSolutionReview = ({ family, key, params = {}, names = {} } = {}) => {
++export const solverRaceSolutionReview = ({ family, key, params = {}, names = {}, numbers = {} } = {}) => {
+   try {
+     if (family === 'linearEquation') return linearEquation(key, params);
+     if (family === 'linearInequality') return linearInequality(key, params);
+     if (family === 'absoluteValueEquation') return absoluteValueEquation(key, params);
+     if (family === 'absoluteValueInequality') return absoluteValueInequality(key, params);
+-    if (family === 'literalEquation') return literalEquation(key, names);
++    if (family === 'literalEquation') return literalEquation(key, names, numbers);
+   } catch {
+     return null;
+   }
+diff --git a/tests/platform/solverRace.test.mjs b/tests/platform/solverRace.test.mjs
+index d8589865..331c6e52 100644
+--- a/tests/platform/solverRace.test.mjs
++++ b/tests/platform/solverRace.test.mjs
+@@ -21,7 +21,8 @@ test('catalog provides at least eight explicit structural families per solver fa
+   assert.deepEqual(solverRaceCatalogCounts(), {
+     linearEquation: 14,
+     literalEquation: 10,
+-    linearInequality: 8,
++    // 9 since SOLVER-RACE-DEPTH: a second Challenge structure (distributed_flip) so the level fills a race.
++    linearInequality: 9,
+     absoluteValueEquation: 8,
+     absoluteValueInequality: 8,
+   });
+@@ -473,7 +474,9 @@ test('a swap\'s last resort never hands back a neighbour or the round it replace
+   const literal = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === 'literalEquation');
+   const structure = literal.find((entry) => entry.id.endsWith('perimeter'));
+   // Every literal equation of this match is taken, so the draw can only be a repeat (the last resort).
+-  const usedKeys = new Set(literal.flatMap((entry) => solverRaceEquationKey(generateSolverRaceQuestion(entry, 'all'))));
++  // Since SOLVER-RACE-DEPTH a literal structure also deals numbered forms, so "every" is every draw
++  // over enough seeds to reach each form, not one draw per structure.
++  const usedKeys = new Set(literal.flatMap((entry) => Array.from({ length: 2000 }, (_, index) => solverRaceEquationKey(generateSolverRaceQuestion(entry, `all-${index}`)))));
+   const seedKey = 'swap-last-resort';
+   const firstDraw = generateSolverRaceQuestion(structure, seedKey);
+   assert.ok(solverRaceEquationKey(firstDraw), 'the first draw is a literal equation');
+diff --git a/tests/platform/solverRaceDepth.test.mjs b/tests/platform/solverRaceDepth.test.mjs
+new file mode 100644
+index 00000000..bff58926
+--- /dev/null
++++ b/tests/platform/solverRaceDepth.test.mjs
+@@ -0,0 +1,243 @@
++/*
++ * SOLVER RACE DEPTH (SOLVER-RACE-DEPTH, the owner's Q63: Live Challenge's
++ * borrowing from a neighbouring level stays; its cause, a level with too few
++ * equations, is fixed).
++ *
++ * Literal equations dealt one equation per structure by key (letters only
++ * rename), so a literal race left its level within 2 to 5 rounds; each
++ * structure is now also dealt with one parameter a whole number 2..9. Linear
++ * inequalities at Challenge gain a second structure (distribute, x on both
++ * sides, divide by a negative: A.5B). Absolute-value equations and
++ * inequalities are Algebra II in the repository's own TEKS mapping
++ * (A2.6E, A2.6F, functions/shared/texasStandards.mjs), so no absolute-value
++ * structure is added: their Challenge levels still deal one equation a race
++ * and borrowing covers the rest.
++ *
++ * These tests prove:
++ *   - every focus and level fills a 10- and a 20-round race from its own
++ *     level, except the two absolute-value Challenge levels;
++ *   - the unchanged literal grader credits every reasonable spelling of a
++ *     numbered form and refuses a flipped sign or order, and the round
++ *     screen agrees;
++ *   - every dealt question of every structure (VERIFY_SEEDS per structure;
++ *     the delivery ran 300, 14,700 questions) is issuable, credits its own
++ *     answer, has an answer that satisfies the dealt relation, keeps every
++ *     fraction in lowest terms, and has a worked solution that starts from
++ *     the equation as dealt, whose every step holds at the answer, and whose
++ *     last line is the answer.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { create, all } from 'mathjs';
++
++import {
++  DIFFICULTY_BANDS,
++  SOLVER_RACE_CATALOG,
++  SOLVER_RACE_FAMILIES,
++  generateSolverRaceQuestion,
++  planSolverRace,
++  solverRaceEquationKey,
++} from '../../functions/shared/solverRace.mjs';
++import { buildPublicToolPayload, getPathToolContract } from '../../functions/shared/pathToolContracts.mjs';
++import { gradeEquationWorkspace, equationWorkspaceWork } from '../../functions/shared/serverGrading/stepAlgebraWorkspaceGrading.mjs';
++import { equationLatexOrText } from '../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
++import { latexToExpression } from '../../functions/shared/algebra/latexToExpression.mjs';
++import { issuedScreenQuestion } from './helpers/solverRaceBoards.mjs';
++
++const math = create(all);
++const contract = getPathToolContract('stepAlgebra');
++const VERIFY_SEEDS = Number(process.env.SOLVER_RACE_VERIFY_SEEDS || 40);
++const keyOf = (id) => id.replace(/^solverRace_[A-Za-z]+_/, '');
++const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
++
++// ---- Every level fills its races ---------------------------------------------------------
++
++const THIN_BY_TEKS = new Set(['absoluteValueEquation/challenge', 'absoluteValueInequality/challenge']);
++
++test('every focus and level fills 10- and 20-round races from its own level, except the two absolute-value Challenge levels', () => {
++  const borrowed = [];
++  for (const family of SOLVER_RACE_FAMILIES) {
++    for (const band of DIFFICULTY_BANDS) {
++      for (const roundCount of [10, 20]) {
++        for (let seed = 0; seed < 60; seed += 1) {
++          const race = planSolverRace({ roundCount, focus: family, difficulty: band, seed: `depth-${seed}` });
++          const outside = race.findIndex((question) => question.difficultyBand !== band);
++          if (outside >= 0 && !THIN_BY_TEKS.has(`${family}/${band}`)) borrowed.push(`${family}/${band}/${roundCount}/depth-${seed}: round ${outside + 1}`);
++        }
++      }
++    }
++  }
++  assert.deepEqual(borrowed.slice(0, 10), [], `${borrowed.length} races borrowed`);
++  // Mixed races: Foundation, Developing and Advanced fill from their level; Challenge borrows only for its absolute-value rounds.
++  for (const band of ['foundation', 'developing', 'advanced']) {
++    for (let seed = 0; seed < 40; seed += 1) {
++      const race = planSolverRace({ roundCount: 20, focus: 'mixed', difficulty: band, seed: `depth-mixed-${seed}` });
++      assert.ok(race.every((question) => question.difficultyBand === band), `mixed/${band}/depth-mixed-${seed}`);
++    }
++  }
++  for (let seed = 0; seed < 40; seed += 1) {
++    const race = planSolverRace({ roundCount: 20, focus: 'mixed', difficulty: 'challenge', seed: `depth-mixed-${seed}` });
++    const outside = race.filter((question) => question.difficultyBand !== 'challenge');
++    assert.ok(outside.every((question) => question.challengeFamily.startsWith('absoluteValue')), `mixed/challenge/depth-mixed-${seed}: only absolute-value rounds borrow`);
++  }
++});
++
++test('each literal level and linear inequalities at Challenge can deal at least 20 distinct equations', () => {
++  for (const [family, band] of [['literalEquation', 'foundation'], ['literalEquation', 'developing'], ['literalEquation', 'advanced'], ['literalEquation', 'challenge'], ['linearInequality', 'challenge']]) {
++    const keys = new Set();
++    for (const structure of SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === family && entry.difficultyBand === band)) {
++      for (let index = 0; index < 1500; index += 1) keys.add(solverRaceEquationKey(generateSolverRaceQuestion(structure, `count-${index}`)));
++    }
++    assert.ok(keys.size >= 20, `${family}/${band}: ${keys.size}`);
++  }
++});
++
++// ---- Literal numbered forms: the unchanged grader reads them ---------------------------------
++
++const literal = (suffix) => SOLVER_RACE_CATALOG.find((entry) => entry.id === `solverRace_literalEquation_${suffix}`);
++const numbered = (suffix, equation, solveFor, expected) => ({
++  ...literal(suffix), equation, equationLatex: equation, solveFor, variable: solveFor,
++  objective: { ...literal(suffix).objective, variable: solveFor }, expectedFinalRelation: expected,
++});
++const serverSays = (question, left, right) => contract.gradeStudentResponse(contract.buildPrivateGradingDefinition(question), { finalEquation: equationLatexOrText({ left, right }) }).isCorrect === true;
++const screenSays = (question, left, right) => {
++  const part = gradeEquationWorkspace(issuedScreenQuestion(question), equationWorkspaceWork({ equation: { left, right } })).parts.find((entry) => entry.id === 'algebra-objective');
++  return Boolean(part?.isComplete && part?.isCorrect === true);
++};
++const SPELLINGS = [
++  [numbered('two_step', 'y = 3*x + b', 'x', 'x = (y-b)/3'), 'x', ['(y - b) / 3', '(y-b)/3', 'y/3 - b/3', '(1/3) * (y - b)'], ['(b - y) / 3', '(y + b) / 3']],
++  [numbered('two_step', 'y = a*x + 5', 'x', 'x = (y-5)/a'), 'x', ['(y - 5) / a', 'y/a - 5/a'], ['(5 - y) / a']],
++  [numbered('grouped', 'y = 3*(x+b)', 'x', 'x = y/3-b'), 'x', ['y / 3 - b', '(y - 3*b) / 3'], ['b - y/3']],
++  [numbered('invisible_negative', 'y = 9-x', 'x', 'x = 9-y'), 'x', ['9 - y', '-y + 9'], ['y - 9']],
++  [numbered('negative_multi', 'y = b-4*x', 'x', 'x = (b-y)/4'), 'x', ['(b - y) / 4', 'b/4 - y/4'], ['(y - b) / 4']],
++  [numbered('perimeter', 'P = 12+2*W', 'W', 'W = (P-12)/2'), 'W', ['(P - 12) / 2', '(P - 2*6) / 2', 'P/2 - 6'], ['(12 - P) / 2']],
++  [numbered('subtract_a', 'y = x + 7', 'x', 'x = y-7'), 'x', ['y - 7', '-7 + y'], ['7 - y']],
++  [numbered('add_a', 'y = x - 4', 'x', 'x = y+4'), 'x', ['y + 4', '4 + y'], ['y - 4']],
++  [numbered('divide_a', 'y = 4*x', 'x', 'x = y/4'), 'x', ['y / 4', '(1/4) * y'], ['4 / y']],
++  [numbered('multiply_a', 'y = x/3', 'x', 'x = 3*y'), 'x', ['3 * y', 'y * 3'], ['y / 3']],
++  [numbered('fraction_group', 'y = (3*x-b)/c', 'x', 'x = (c*y+b)/3'), 'x', ['(c*y + b) / 3', '(y*c + b)/3', 'c*y/3 + b/3'], ['(c*y - b) / 3']],
++  [numbered('fraction_group', 'y = (4*x-5)/c', 'x', 'x = (c*y+5)/4'), 'x', ['(c*y + 5) / 4', 'c*y/4 + 5/4'], ['(c*y - 5) / 4']],
++];
++
++test('a numbered literal form: every reasonable spelling credited by the server and the screen, a flipped sign or order refused', () => {
++  const problems = [];
++  for (const [question, variable, right, wrong] of SPELLINGS) {
++    for (const spelling of right) {
++      if (!serverSays(question, variable, spelling) || !screenSays(question, variable, spelling)) problems.push(`${question.equation}: ${variable} = ${spelling} refused`);
++    }
++    for (const spelling of wrong) {
++      if (serverSays(question, variable, spelling) || screenSays(question, variable, spelling)) problems.push(`${question.equation}: ${variable} = ${spelling} credited`);
++    }
++  }
++  assert.deepEqual(problems, []);
++});
++
++// ---- The verification run ----------------------------------------------------------------------
++
++const asMath = (text) => latexToExpression(String(text))
++  .replace(/\\le\b|≤/g, '<=').replace(/\\ge\b|≥/g, '>=')
++  .replace(/\\text\{[^}]*\}/g, ' ')
++  .replace(/\|([^|]+)\|/g, 'abs($1)');
++// Literal LaTeX writes a product by juxtaposition (kn, cy): read each run of single letters as their product.
++// A letter before a bracket is a product too (k(x + d)): literal formulas here have no functions.
++const asLiteralMath = (text) => asMath(text).replace(/[A-Za-z]{2,}/g, (run) => run.split('').join('*')).replace(/([A-Za-z0-9)])\s*\(/g, '$1*(');
++const RELATION = /(<=|>=|<|>|=)/;
++const relationParts = (text) => {
++  const pieces = asMath(text).split(RELATION).map((piece) => piece.trim());
++  return { expressions: pieces.filter((_, index) => index % 2 === 0), relations: pieces.filter((_, index) => index % 2 === 1) };
++};
++const holds = (text, scope, read = asMath) => {
++  const pieces = read(text).split(RELATION).map((piece) => piece.trim());
++  const expressions = pieces.filter((_, index) => index % 2 === 0);
++  const relations = pieces.filter((_, index) => index % 2 === 1);
++  const values = expressions.map((expression) => math.evaluate(expression, scope));
++  return relations.every((relation, index) => {
++    const [a, b] = [values[index], values[index + 1]];
++    return { '=': Math.abs(a - b) < 1e-7, '<': a < b - 1e-9, '<=': a <= b + 1e-9, '>': a > b + 1e-9, '>=': a >= b - 1e-9 }[relation];
++  });
++};
++// The truth set of a relation (or an OR of relations, or a special answer) on a fine grid.
++const truthAt = (text, variable, value) => {
++  if (/^no solution$/i.test(text.trim())) return false;
++  if (/^all real numbers$/i.test(text.trim())) return true;
++  return text.split(/\s+OR\s+/).some((branch) => holds(branch, { [variable]: value }));
++};
++const GRID = Array.from({ length: 4 * 90 + 1 }, (_, index) => -90 + index / 2);
++const sameTruthSet = (a, b, variable) => GRID.every((value) => truthAt(a, variable, value) === truthAt(b, variable, value));
++const fractionsInLowestTerms = (text) => [...String(text).matchAll(/\\frac\{(-?\d+)\}\{(\d+)\}|(?<![\w.])(-?\d+)\/(\d+)(?![\w.])/g)]
++  .every((match) => { const n = Number(match[1] ?? match[3]); const d = Number(match[2] ?? match[4]); return d > 1 && gcd(n, d) === 1; });
++const stepRelations = (step) => [...String(step).matchAll(/\$([^$]+)\$/g)].map((match) => match[1]).filter((latex) => RELATION.test(asMath(latex)));
++
++const verifyQuestion = (question) => {
++  const problems = [];
++  const where = `${keyOf(question.id)} ${question.equation}`;
++  const payload = buildPublicToolPayload(question);
++  if (!payload) return [`${where}: not issuable`];
++  const variable = question.variable || 'x';
++  const family = question.challengeFamily;
++  const sent = ['linearEquation', 'literalEquation'].includes(family)
++    ? { finalEquation: equationLatexOrText({ left: variable, right: question.expectedFinalRelation.split('=').slice(1).join('=').trim() }) }
++    : { finalRelation: question.expectedFinalRelation };
++  if (contract.gradeStudentResponse(contract.buildPrivateGradingDefinition(question), sent).isCorrect !== true) problems.push(`${where}: its own answer is not credited`);
++  if (!fractionsInLowestTerms(question.equation)) problems.push(`${where}: a fraction not in lowest terms`);
++  const review = question.solutionReview;
++  if (!review?.reasoning?.length) return [...problems, `${where}: no worked solution`];
++  const steps = review.reasoning;
++  if (!/^Start with \$/.test(steps[0])) problems.push(`${where}: the solution does not start from the equation`);
++  if (!steps.every(fractionsInLowestTerms)) problems.push(`${where}: a step's fraction not in lowest terms`);
++  if (family === 'literalEquation') {
++    // The answer satisfies the dealt equation, and every step holds, for sampled values of the other letters.
++    const answer = asLiteralMath(question.expectedFinalRelation.split('=')[1]);
++    const holdsLiteral = (text, scope) => holds(text, scope, asLiteralMath);
++    const letters = [...new Set(`${question.equation}`.match(/[A-Za-z]/g))].filter((letter) => letter !== variable);
++    for (let sample = 0; sample < 4; sample += 1) {
++      const scope = Object.fromEntries(letters.map((letter, index) => [letter, 2 + ((sample * 7 + index * 3) % 11)]));
++      scope[variable] = math.evaluate(answer, scope);
++      if (!holdsLiteral(question.equation, scope)) problems.push(`${where}: the answer does not satisfy the equation`);
++      if (!holdsLiteral(steps[0].match(/\$([^$]+)\$/)[1], scope)) problems.push(`${where}: the start is not the dealt equation`);
++      for (const relation of steps.flatMap(stepRelations)) if (!holdsLiteral(relation, scope)) problems.push(`${where}: a step does not hold: ${relation}`);
++      const off = { ...scope, [variable]: scope[variable] + 1 };
++      if (holdsLiteral(question.equation, off)) problems.push(`${where}: the equation also holds beside the answer`);
++      const summary = review.answerSummary.replace(/\$/g, '');
++      if (!holdsLiteral(summary.includes('=') ? summary : `${variable} = ${summary}`, scope)) problems.push(`${where}: the last line is not the answer`);
++    }
++    return problems;
++  }
++  // Numeric families: the dealt relation, its stated answer, the start and every step share one truth set.
++  if (!sameTruthSet(question.equation.replace(/\bOR\b/g, ' OR '), question.expectedFinalRelation, variable)) problems.push(`${where}: the answer is not the dealt relation's solution set`);
++  const start = steps[0].match(/\$([^$]+)\$/)?.[1];
++  if (!start || !sameTruthSet(start, question.equation, variable)) problems.push(`${where}: the start is not the dealt equation`);
++  for (const step of steps.slice(1)) {
++    const relations = stepRelations(step);
++    if (!relations.length) continue;
++    const joined = relations.join(' OR ');
++    if (!/\bor\b|split/i.test(step) && relations.length === 1 && !sameTruthSet(relations[0], question.equation, variable)) problems.push(`${where}: a step changes the solution set: ${relations[0]}`);
++    if (/\bor\b|split/i.test(step) && !sameTruthSet(joined, question.equation, variable) && !/never|no number/i.test(step)) problems.push(`${where}: a split changes the solution set: ${joined}`);
++  }
++  const summary = review.answerSummary.split(/Check:/)[0].replace(/\$/g, '').replace(/\s+or\s+/gi, ' OR ').trim().replace(/\.$/, '');
++  if (!sameTruthSet(summary, question.expectedFinalRelation, variable)) problems.push(`${where}: the last line is not the answer (${summary})`);
++  return problems;
++};
++
++test(`every dealt question of every structure, ${VERIFY_SEEDS} seeds each: issuable, self-grading, its answer the dealt relation's, lowest terms, and its worked solution from the equation to the answer`, () => {
++  const problems = [];
++  let checked = 0;
++  for (const structure of SOLVER_RACE_CATALOG) {
++    for (let seed = 0; seed < VERIFY_SEEDS; seed += 1) {
++      checked += 1;
++      problems.push(...verifyQuestion(generateSolverRaceQuestion(structure, `verify-${seed}`)));
++    }
++  }
++  assert.ok(checked >= SOLVER_RACE_CATALOG.length * VERIFY_SEEDS);
++  assert.deepEqual([...new Set(problems)].slice(0, 12), [], `${problems.length} problems over ${checked} questions`);
++});
++
++test('the new Challenge inequality always flips to one ray, never all reals or the empty set', () => {
++  const structure = SOLVER_RACE_CATALOG.find((entry) => entry.id === 'solverRace_linearInequality_distributed_flip');
++  for (let seed = 0; seed < 400; seed += 1) {
++    const question = generateSolverRaceQuestion(structure, `flip-${seed}`);
++    const [, a, c] = question.equation.match(/^(\d+)\*\(.*?\)[+-]\d+ (?:<=|>=|<|>) (\d+)\*x/) || [];
++    assert.ok(Number(c) > Number(a), `${question.equation}: x on both sides with the larger coefficient on the right`);
++    assert.match(question.expectedFinalRelation, /^x (?:<=|>=|<|>) -?\d+$/, question.equation);
++  }
++});
+-- 
+2.43.0
+
+
+From f8e1d81b39972285604f563f1185178d745d4398 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:33:59 +0000
+Subject: [PATCH 2/7] Solver Race depth test: two lint warnings (an unused
+ helper; startsWith)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ tests/platform/solverRaceDepth.test.mjs | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/tests/platform/solverRaceDepth.test.mjs b/tests/platform/solverRaceDepth.test.mjs
+index bff58926..d055e853 100644
+--- a/tests/platform/solverRaceDepth.test.mjs
++++ b/tests/platform/solverRaceDepth.test.mjs
+@@ -142,9 +142,6 @@ const asMath = (text) => latexToExpression(String(text))
+ // A letter before a bracket is a product too (k(x + d)): literal formulas here have no functions.
+ const asLiteralMath = (text) => asMath(text).replace(/[A-Za-z]{2,}/g, (run) => run.split('').join('*')).replace(/([A-Za-z0-9)])\s*\(/g, '$1*(');
+ const RELATION = /(<=|>=|<|>|=)/;
+-const relationParts = (text) => {
+-  const pieces = asMath(text).split(RELATION).map((piece) => piece.trim());
+-  return { expressions: pieces.filter((_, index) => index % 2 === 0), relations: pieces.filter((_, index) => index % 2 === 1) };
+ };
+ const holds = (text, scope, read = asMath) => {
+   const pieces = read(text).split(RELATION).map((piece) => piece.trim());
+@@ -183,7 +180,7 @@ const verifyQuestion = (question) => {
+   const review = question.solutionReview;
+   if (!review?.reasoning?.length) return [...problems, `${where}: no worked solution`];
+   const steps = review.reasoning;
+-  if (!/^Start with \$/.test(steps[0])) problems.push(`${where}: the solution does not start from the equation`);
++  if (!steps[0].startsWith('Start with $')) problems.push(`${where}: the solution does not start from the equation`);
+   if (!steps.every(fractionsInLowestTerms)) problems.push(`${where}: a step's fraction not in lowest terms`);
+   if (family === 'literalEquation') {
+     // The answer satisfies the dealt equation, and every step holds, for sampled values of the other letters.
+-- 
+2.43.0
+
+
+From d1c7ddb224e3b9cf0c072ff084d7a7469fd910dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:34:50 +0000
+Subject: [PATCH 3/7] Solver Race depth test: restore the line the previous
+ commit's removal broke
+
+The previous commit removed an unused helper and left its closing brace,
+so the file did not parse. Lint clean, 5 of 5 pass.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ tests/platform/solverRaceDepth.test.mjs | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/tests/platform/solverRaceDepth.test.mjs b/tests/platform/solverRaceDepth.test.mjs
+index d055e853..3f02636b 100644
+--- a/tests/platform/solverRaceDepth.test.mjs
++++ b/tests/platform/solverRaceDepth.test.mjs
+@@ -142,7 +142,6 @@ const asMath = (text) => latexToExpression(String(text))
+ // A letter before a bracket is a product too (k(x + d)): literal formulas here have no functions.
+ const asLiteralMath = (text) => asMath(text).replace(/[A-Za-z]{2,}/g, (run) => run.split('').join('*')).replace(/([A-Za-z0-9)])\s*\(/g, '$1*(');
+ const RELATION = /(<=|>=|<|>|=)/;
+-};
+ const holds = (text, scope, read = asMath) => {
+   const pieces = read(text).split(RELATION).map((piece) => piece.trim());
+   const expressions = pieces.filter((_, index) => index % 2 === 0);
+-- 
+2.43.0
+
+
+From f26bd4751b9f212db28287df96cf332c40786fbf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 16:35:33 +0000
+Subject: [PATCH 4/7] Switch ledger: SOLVER-RACE-DEPTH, fifteen hunks, box d;
+ the notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../functions/shared/solverRace.mjs.json      |   7 ++
+ .../shared/solverRaceSolutions.mjs.json       |  12 ++
+ .../switch-ledger/notes/solver-race-fixes.md  | 114 ++++++++++++++++++
+ 3 files changed, 133 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+new file mode 100644
+index 00000000..7a60f44b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"9194f9fc0fd4db10","at":"+161,32","box":"d","what":"LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+new file mode 100644
+index 00000000..f6022269
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/solverRaceSolutions.mjs.json
+@@ -0,0 +1,12 @@
++[
++{"key":"1f7aa3be28497d7b","at":"+453","box":"d","what":"worked solution: the literal numbers passed through (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"21706d678ab5759d","at":"+415,9","box":"d","what":"worked solution, perimeter with the known side a number: P = 12 + 2W (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"234f36b58e97e710","at":"+386","box":"d","what":"worked solution, literal divide: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"3aa9b5518ec86a73","at":"+398","box":"d","what":"worked solution, literal grouped: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"92cbf723255a35d8","at":"+372,5","box":"d","what":"worked solution, literal: a numbered parameter written as its number (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"9c7a1d355c198eff","at":"+393","box":"d","what":"worked solution, literal two-step: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"a1131abf9e9885de","at":"+411","box":"d","what":"worked solution, literal negative multi: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"e521db43513d041e","at":"+447","box":"d","what":"solverRaceSolutionReview takes the literal numbers (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"edf4954f1606982b","at":"+222,10","box":"d","what":"worked solution of distributed_flip: distribute, gather x, divide by a negative and flip (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"f6e573e0c46f8909","at":"+435","box":"d","what":"worked solution, literal fraction group: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index b96614d1..5784eee9 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -197,3 +197,117 @@ The whole-number divide of the first recut took a divisor of x, falling back to
+ - **Inside a race:** Foundation linear races stay 10/10 and 20/20 distinct, with 0 exact repeats over 1,000 races. A 20-round mixed Foundation race stays 20/20 distinct. No round leaves Foundation.
+ - **The range of x.** |x| now reaches 81 (`x/9 = 9`), larger than the ±2..12 every other structure draws. No document states a cap on x for Foundation or for Solver Race. ±2..12 is the generator's one shared draw (`draw.signed(2, 12)`), not a stated Foundation rule, so the ruling's range is built as given. Keeping within ±12 would need d in 2..6: 24 equations, still never ±1, races still 10/10 and 20/20 distinct (measured, not built). That is the alternative if the owner wants ±12 kept.
+ - **Proof.** The part-3 test pins "the right side is never ±1". Putting the first recut's draw back turns it red.
++
++## SOLVER-RACE-DEPTH: the thin levels get more equations (the owner's Q63)
++
++Box d, on the lanes lead's ruling: the owner decided the fix in Q63 (16:03 UTC on 20 Dec). Live Challenge's borrowing from a neighbouring level stays as it is; its cause, a level with too few equations, is fixed. Q64 stands: Foundation right sides are whole numbers. Base: #857's head `9c0d950c4ab4` (A1 + C1 + B1).
++
++**Files changed:**
++- `functions/shared/solverRace.mjs`;
++- `functions/shared/solverRaceSolutions.mjs`;
++- `tests/platform/solverRace.test.mjs` (two pins, below);
++- `tests/platform/solverRaceDepth.test.mjs` (new);
++- ledger records and these notes.
++
++Nothing under `functions/shared/serverGrading`, `functions/gradingFunctions.js` or `src/platform/grading`, and no grader component. The literal grader is unchanged: it reads every numbered form (proof below). No switch, no server function, nothing in the first load.
++
++**What is added, and why each is its level** (the repository's own TEKS mapping, `functions/shared/texasStandards.mjs`):
++- **Literal equations, every level: numbered forms** (A.12E, "solve mathematical and scientific formulas and literal equations for a specified variable"). Each literal structure is also dealt with one parameter a whole number 2..9, never 0 or 1. The letter form stays, each form is equally likely, y always stays, and the equation is still solved for x treating the other letters as numbers.
++  - **Foundation:** `y = x + 7`, `y = x − 4`, `y = 4x`, `y = x/3`. These are one inverse operation on a formula with one other letter, as the level's letter forms are. They are not Developing, which needs two operations.
++  - **Developing:** `y = 3x + b`, `y = ax + 5`, `y = 3(x + b)`, `y = a(x + 5)`. These are two inverse operations with at most two letters besides x, the same as the level's letter forms. They are not Advanced, which adds a negative coefficient on x or a formula with three letters.
++  - **Advanced:**
++    - `y = 9 − x`, `y = b − 4x` and `y = 9 − ax`: a negative coefficient on x, this level's skill;
++    - `P = 12 + 2W`: the perimeter formula with the known side a number, folded as the round deals it.
++    - None of these is Challenge, which clears a fraction first.
++  - **Challenge:** `y = (3x − b)/c`, `y = (ax − 5)/c`, `y = (ax − b)/4` and `y = (4x − 5)/c`. Each clears a denominator, then two inverse operations; the last has two numbers and still two letters. That is the level's fraction-group skill, the top of the family.
++- **Linear inequalities, Challenge: `distributed_flip`,** `a(x − h) + b op cx + d` with c > a (A.5B, "solve linear inequalities in one variable, including distribution and variables on both sides"). It needs distribution, x on both sides and a division by a negative with the flip: three ideas in one, against Advanced's two (x on both sides, or a compound). It is built from the answer x and the drawn numbers: d is whatever keeps x the boundary, and c > a is drawn as c = a + (1..4). So the coefficients never cancel and the answer is always one ray: never all reals, never the empty set, with no rejection sampling. Integers only.
++
++**Left out, by the TEKS mapping (the lanes lead's condition 3).** The repository maps "solve absolute value linear equations" and "solve absolute value linear inequalities" to Algebra II (A2.6E, A2.6F). The planned Challenge additions `a|bx − c| + d = e`, `−a|x − c| + d = e`, `a|bx − c| + d ≤ e` and `−a|x − c| + d < e` are therefore not built.
++- The absolute-value equation and inequality Challenge levels still hold one structure each, with one answer ("no solution"). They deal **one equation a race** and borrow from round 2, as before. Borrowing covers the rest, as Q63 keeps it.
++- So a mixed Challenge race still borrows, for its absolute-value rounds only (a test holds that).
++- For the owner, not acted on: every absolute-value structure in Solver Race is Algebra II content by that same mapping. The families predate this lane.
++
++**Measured** (`planSolverRace`, 400 seeds per row, a single focus at a fixed level; "borrow" = a round dealt outside the chosen level; distinct equations by key, the way a race counts them):
++
++| Focus | Level | Distinct equations (before → after) | Races that borrow, 10 rounds | First borrowed round, 10 | Races that borrow, 20 rounds | First borrowed round, 20 |
++| --- | --- | --- | --- | --- | --- | --- |
++| linearEquation | foundation | 788 → 788 | 0% → 0% | — → — | 0% → 0% | — → — |
++| linearEquation | developing | 7584 → 7584 | 0% → 0% | — → — | 0% → 0% | — → — |
++| linearEquation | advanced | 14341 → 14341 | 0% → 0% | — → — | 0% → 0% | — → — |
++| linearEquation | challenge | 10089 → 10089 | 0% → 0% | — → — | 0% → 0% | — → — |
++| literalEquation | foundation | 4 → 36 | 100% → 0% | round 5 → — | 100% → 0% | round 5 → — |
++| literalEquation | developing | 2 → 34 | 100% → 0% | round 3 → — | 100% → 0% | round 3 → — |
++| literalEquation | advanced | 3 → 35 | 100% → 0% | round 4 → — | 100% → 0% | round 4 → — |
++| literalEquation | challenge | 1 → 89 | 100% → 0% | round 2 → — | 100% → 0% | round 2 → — |
++| linearInequality | foundation | 2102 → 2102 | 0% → 0% | — → — | 0% → 0% | — → — |
++| linearInequality | developing | 6501 → 6501 | 0% → 0% | — → — | 0% → 0% | — → — |
++| linearInequality | advanced | 7108 → 7108 | 0% → 0% | — → — | 0% → 0% | — → — |
++| linearInequality | challenge | 1423 → 5393 | 0% → 0% | — → — | 3.8% → 0% | round 19 → — |
++| absoluteValueEquation | foundation | 152 → 152 | 0% → 0% | — → — | 0% → 0% | — → — |
++| absoluteValueEquation | developing | 4204 → 4204 | 0% → 0% | — → — | 0% → 0% | — → — |
++| absoluteValueEquation | advanced | 1148 → 1148 | 0% → 0% | — → — | 0% → 0% | — → — |
++| absoluteValueEquation | challenge | 2145 → 2145 | 100% → 100% | round 2 → round 2 | 100% → 100% | round 2 → round 2 |
++| absoluteValueInequality | foundation | 152 → 152 | 0% → 0% | — → — | 0% → 0% | — → — |
++| absoluteValueInequality | developing | 3772 → 3772 | 0% → 0% | — → — | 0% → 0% | — → — |
++| absoluteValueInequality | advanced | 3198 → 3198 | 0% → 0% | — → — | 0% → 0% | — → — |
++| absoluteValueInequality | challenge | 576 → 576 | 100% → 100% | round 2 → round 2 | 100% → 100% | round 2 → round 2 |
++| mixed | foundation | — | 0% → 0% | — | 0% → 0% | — |
++| mixed | developing | — | 0% → 0% | — | 100% → 0% | — |
++| mixed | advanced | — | 0% → 0% | — | 100% → 0% | — |
++| mixed | challenge | — | 100% → 100% | — | 100% → 100% | — |
++
++An absolute-value Challenge level's "distinct equations" (2,145 and 576) are equations, but each has the one answer "no solution", and a race deals one answer once. So these levels give one round a race.
++
++**Literal numbered forms read by the unchanged grader** (the lanes lead's condition 1), in `solverRaceDepth.test.mjs`. Each answer was sent as the equation workspace sends it (LaTeX). Every equivalent spelling below is credited by the server, and the round screen calls the board solved and correct:
++
++| Form | Credited | Refused (sign or order flipped) |
++| --- | --- | --- |
++| `y = 3x + b` | `x = (y − b)/3`, `x = (y-b)/3`, `x = y/3 − b/3`, `x = (1/3)(y − b)` | `x = (b − y)/3`, `x = (y + b)/3` |
++| `y = ax + 5` | `(y − 5)/a`, `y/a − 5/a` | `(5 − y)/a` |
++| `y = 3(x + b)` | `y/3 − b`, `(y − 3b)/3` | `b − y/3` |
++| `y = 9 − x` | `x = 9 − y`, `x = −y + 9` | `x = y − 9` |
++| `y = b − 4x` | `(b − y)/4`, `b/4 − y/4` | `(y − b)/4` |
++| `P = 12 + 2W` | `W = (P − 12)/2`, `W = (P − 2·6)/2`, `W = P/2 − 6` | `(12 − P)/2` |
++| `y = x + 7` | `y − 7`, `−7 + y` | `7 − y` |
++| `y = x − 4` | `y + 4`, `4 + y` | `y − 4` |
++| `y = 4x` | `y/4`, `(1/4)y` | `4/y` |
++| `y = x/3` | `3y`, `y·3` | `y/3` |
++| `y = (3x − b)/c` | `(cy + b)/3`, `(yc + b)/3`, `cy/3 + b/3` | `(cy − b)/3` |
++| `y = (4x − 5)/c` | `(cy + 5)/4`, `cy/4 + 5/4` | `(cy − 5)/4` |
++
++No equivalent spelling tried was refused.
++
++**The verification run** (the lanes lead's condition 5; `solverRaceDepth.test.mjs`, "every dealt question", run at `SOLVER_RACE_VERIFY_SEEDS=300`): 49 structures × 300 seeds = **14,700 questions, 0 problems**. The suite runs it at 40 seeds. For each dealt question it checks:
++- issuable (`buildPublicToolPayload`);
++- its own answer, sent as its workspace sends it, credited by the server;
++- the answer satisfies the dealt relation (numeric: the same truth set on a grid of 361 points; literal: the dealt equation holds at the answer for sampled letters and fails beside it);
++- every fraction in the equation and in the worked steps in lowest terms;
++- the worked solution starts from the equation as dealt, every step holds at the answer (numeric: the same truth set; literal: each step holds at the answer for sampled letters), and the last line is the answer.
++
++**Tests and mutations.** `tests/platform/solverRaceDepth.test.mjs` has 5 tests:
++- every focus and level fills 10- and 20-round races from its own level, except the two absolute-value Challenge levels;
++- mixed Foundation, Developing and Advanced races fill from their level, and a mixed Challenge race borrows only for its absolute-value rounds;
++- each literal level and linear inequalities at Challenge deal at least 20 distinct equations;
++- the spelling table above;
++- the verification run;
++- the new Challenge inequality always flips to one ray.
++
++Each mutation below is red:
++
++| Mutation | Red |
++| --- | --- |
++| a wrong worked step | the verification |
++| a wrong numbered answer | the verification |
++| the flip forgotten | the verification |
++| no numbered forms | the borrowing and count tests |
++| a solution start that is not the dealt equation | the verification |
++
++**Two pins in `solverRace.test.mjs`, behaviour kept:**
++- The catalogue counts now hold `linearInequality: 9` (a field the slice adds, with a comment).
++- The swap test's "every literal equation of this match is taken" now takes every draw over 2,000 seeds per structure, not one: the numbered forms mean one draw per structure no longer exhausts the literal pool. The test still reaches the last resort it exists for.
++
++**B1's rules kept and re-run** (`solverRaceVariety.test.mjs`, 10 of 10):
++- no fixed-answer opener while the band has another structure;
++- never the same structure twice in a row while the band has another usable;
++- steps in lowest terms;
++- whole-number Foundation right sides.
+-- 
+2.43.0
+
+
+From bb68b9f252ac94048ad19ebc5c49e8ff9623bd0c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 17:31:44 +0000
+Subject: [PATCH 5/7] Solver Race depth: a focused ramp keeps the band sequence
+ it had
+
+A focused ramp walks the family's catalogue, so the second Challenge
+linear inequality also added a ramp round at Challenge and reshaped the
+default linear-inequality race (10 rounds FFFFDDAAAC became FFFDDDAACC).
+The ramp now walks the catalogue without it, and Challenge rounds deal
+the band's structures in turn from a seeded start. Every focus's ramp
+deals the band sequence it dealt on 9c0d950c, pinned at 10 and 20 rounds.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ functions/shared/solverRace.mjs         | 25 ++++++++++++++-
+ tests/platform/solverRaceDepth.test.mjs | 41 +++++++++++++++++++++++++
+ 2 files changed, 65 insertions(+), 1 deletion(-)
+
+diff --git a/functions/shared/solverRace.mjs b/functions/shared/solverRace.mjs
+index 0d3d8472..77ad3bcc 100644
+--- a/functions/shared/solverRace.mjs
++++ b/functions/shared/solverRace.mjs
+@@ -508,6 +508,29 @@ const bandRotation = (pool, count, seed) => {
+   return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
+ };
+ 
++/*
++ * A STRUCTURE THAT JOINS ITS BAND'S RAMP ROUNDS (SOLVER-RACE-DEPTH, the
++ * lanes lead's ruling on the audit). A focused ramp walks the family's
++ * catalogue in order, so every structure added to a family would also add
++ * ramp rounds at its band and reshape the default race. A structure listed
++ * here adds no rounds: the ramp walks the catalogue without it (the band
++ * sequence stays as it was before the structure existed), and the rounds of
++ * its band are then dealt in turn, from a seeded start, from all of that
++ * band's structures, so it appears only inside its own band's rounds.
++ */
++const RAMP_JOINS_BAND_ROUNDS = new Set(['solverRace_linearInequality_distributed_flip']);
++const rampSequence = (familyCatalog, count, seed) => {
++  const spine = familyCatalog.filter((entry) => !RAMP_JOINS_BAND_ROUNDS.has(entry.id));
++  const walk = count === spine.length ? spine : compressedSequence(spine, count);
++  const seen = new Map();
++  return walk.map((planned) => {
++    const band = familyCatalog.filter((entry) => entry.difficultyBand === planned.difficultyBand);
++    if (!band.some((entry) => RAMP_JOINS_BAND_ROUNDS.has(entry.id))) return planned;
++    const occurrence = seen.get(planned.difficultyBand) || 0;
++    seen.set(planned.difficultyBand, occurrence + 1);
++    return band[(hash(`${seed}|ramp|${planned.difficultyBand}`) + occurrence) % band.length];
++  });
++};
+ 
+ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 'ramp', seed = '' } = {}) => {
+   const families = solverRaceFamilyPlan(roundCount, focus);
+@@ -522,7 +545,7 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty =
+       ? familyCatalog
+       : familyCatalog.filter((entry) => entry.difficultyBand === selectedDifficulty);
+     const sequence = selectedDifficulty === 'ramp'
+-      ? (families.length === ordered.length ? ordered : compressedSequence(ordered, families.length))
++      ? rampSequence(familyCatalog, families.length, seed)
+       : bandRotation(ordered, families.length, seed);
+     const usedKeys = new Set();
+     let previous = null;
+diff --git a/tests/platform/solverRaceDepth.test.mjs b/tests/platform/solverRaceDepth.test.mjs
+index 3f02636b..e4ad7627 100644
+--- a/tests/platform/solverRaceDepth.test.mjs
++++ b/tests/platform/solverRaceDepth.test.mjs
+@@ -237,3 +237,44 @@ test('the new Challenge inequality always flips to one ray, never all reals or t
+     assert.match(question.expectedFinalRelation, /^x (?:<=|>=|<|>) -?\d+$/, question.equation);
+   }
+ });
++
++/*
++ * THE DEFAULT RAMP KEEPS ITS SHAPE (the lanes lead's ruling on the audit).
++ * A focused ramp walks the family's catalogue, so a new structure would add
++ * rounds at its band. Pinned here, per focus, at 10 and 20 rounds: the band
++ * each round asks for, exactly as on #857's head 9c0d950c (read there with
++ * the same walk), and the band each round is dealt. They are the same, except
++ * where a level still runs out: the two absolute-value Challenge levels, whose
++ * second Challenge round at 20 rounds borrows Advanced as on 9c0d950c. (On
++ * 9c0d950c the 20-round literal ramp also borrowed, from round 5:
++ * FFFFDDAAACDDAAAAAACA; with the numbered forms it is dealt as asked.)
++ */
++const RAMP_BANDS_ON_9C0D950C = {
++  mixed: { 10: 'FFFFDDDAAC', 20: 'FFFFFFFFDDDDDDAAAAAC' },
++  linearEquation: { 10: 'FFFDDAAACC', 20: 'FFFFFFDDDDAAAAAACCCC' },
++  literalEquation: { 10: 'FFFFDDAAAC', 20: 'FFFFFFFFDDDDAAAAAACC' },
++  linearInequality: { 10: 'FFFFDDAAAC', 20: 'FFFFFFFDDDDDDAAAAACC' },
++  absoluteValueEquation: { 10: 'FFDDDDAAAC', 20: 'FFFFFDDDDDDDDAAAAACC' },
++  absoluteValueInequality: { 10: 'FFDDDDAAAC', 20: 'FFFFFDDDDDDDDAAAAACC' },
++};
++const STILL_BORROWS = { absoluteValueEquation: { 20: 'FFFFFDDDDDDDDAAAAACA' }, absoluteValueInequality: { 20: 'FFFFFDDDDDDDDAAAAACA' } };
++
++test('a ramp of 10 and of 20 rounds deals, for every focus, the band sequence it dealt on 9c0d950c; the new structure only inside Challenge rounds', () => {
++  assert.deepEqual(Object.keys(RAMP_BANDS_ON_9C0D950C).sort(), ['mixed', ...SOLVER_RACE_FAMILIES].sort());
++  const letters = (plan) => plan.map((question) => question.difficultyBand[0].toUpperCase()).join('');
++  for (const [focus, byCount] of Object.entries(RAMP_BANDS_ON_9C0D950C)) {
++    for (const count of [10, 20]) {
++      const expected = STILL_BORROWS[focus]?.[count] || byCount[count];
++      let flipRaces = 0;
++      for (let seed = 0; seed < 60; seed += 1) {
++        const plan = planSolverRace({ roundCount: count, focus, difficulty: 'ramp', seed: `ramp-${seed}` });
++        assert.equal(letters(plan), expected, `${focus}, ${count} rounds, seed ${seed}`);
++        const flips = plan.filter((question) => question.familyId === 'solverRace_linearInequality_distributed_flip');
++        flips.forEach((question) => assert.equal(question.difficultyBand, 'challenge'));
++        if (flips.length) flipRaces += 1;
++      }
++      // The new structure takes its turn in Challenge rounds; it adds none.
++      if (focus === 'linearInequality') assert.ok(flipRaces >= 20, `${count} rounds: the new inequality dealt in ${flipRaces}/60 ramps`);
++    }
++  }
++});
+-- 
+2.43.0
+
+
+From ae9aa9bd18baf4e8c832fa5a4432944868f81e55 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 17:32:06 +0000
+Subject: [PATCH 6/7] Switch ledger: SOLVER-RACE-DEPTH audit delta, two hunks,
+ box d; the notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../functions/shared/solverRace.mjs.json      |  2 ++
+ .../switch-ledger/notes/solver-race-fixes.md  | 30 +++++++++++++++++++
+ 2 files changed, 32 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+index 7a60f44b..63a6fe7c 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -1,7 +1,9 @@
+ [
++{"key":"43ebba865985dfbe","at":"+547,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-VARIETY; SOLVER-RACE-DEPTH audit)"},
+ {"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"9194f9fc0fd4db10","at":"+161,32","box":"d","what":"LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"b977b51c91ae2d07","at":"+490,45","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another, round 1 never a fixed-answer item while the band has another (SOLVER-RACE-VARIETY recut); rampSequence: a structure in RAMP_JOINS_BAND_ROUNDS adds no ramp rounds and takes its turn in its own band's rounds (SOLVER-RACE-DEPTH audit) (solver-race-fixes)"},
+ {"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index 5784eee9..dc291bb6 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -311,3 +311,33 @@ Each mutation below is red:
+ - never the same structure twice in a row while the band has another usable;
+ - steps in lowest terms;
+ - whole-number Foundation right sides.
++
++### SOLVER-RACE-DEPTH, audit delta: the default ramp keeps its shape
++
++The lanes lead's audit ruled on one side effect. A focused ramp walks the family's catalogue in order (`planSolverRace` → `compressedSequence`). Adding `distributed_flip` therefore also added a Challenge ramp round and reshaped the default linear-inequality race:
++- 10 rounds: `FFFFDDAAAC` became `FFFDDDAACC`;
++- 20 rounds: `FFFFFFFDDDDDDAAAAACC` became `FFFFFFDDDDDAAAAACCCC`.
++
++The owner did not ask for that.
++
++**Box d, two hunks in `solverRace.mjs`:**
++- `rampSequence` and `RAMP_JOINS_BAND_ROUNDS`, which the ledger merges with B1's `bandRotation` hunk;
++- the ramp call in `planSolverRace`.
++
++**Why this fix, the smallest one.** The ramp walks the catalogue without the structures in `RAMP_JOINS_BAND_ROUNDS` (only `distributed_flip`), so every band sequence is the one 9c0d950c dealt. The rounds of a band holding such a structure (linear inequality Challenge) are then dealt in turn, from a seeded start, from all of that band's structures:
++- the new inequality appears only in Challenge rounds, about half the 10-round ramps and every 20-round ramp;
++- every other band's rounds are unchanged byte for byte (400 seeds; the linear-inequality differences are only in Challenge rounds);
++- every other focus deals exactly what it dealt (400 of 400 races byte-identical for linear equations and both absolute-value families);
++- no focus is built from band quotas, so no other focus could move.
++
++**The literal ramp.** The numbered forms are drawn inside each structure, not added to the catalogue, so the walk is the same and so is the band asked for each round:
++- 10 rounds: `FFFFDDAAAC`;
++- 20 rounds: `FFFFFFFFDDDDAAAAAACC`.
++
++On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing `FFFFDDAAACDDAAAAAACA` in 100% of races. It now deals the sequence it asks for, with 0% borrowing, which is Q63's fix. The new forms appear only inside their own structure's rounds.
++
++**Test (`solverRaceDepth.test.mjs`).** For every focus at 10 and 20 rounds, over 60 seeds, it pins the band sequence from 9c0d950c, dealt as asked. The two absolute-value 20-round ramps are the exceptions: they still borrow Advanced on the last round, exactly as on 9c0d950c. The test also requires the new inequality only in Challenge rounds, in at least 20 of 60 ramps. Mutations, each red:
++- the ramp walking the whole catalogue again (`linearInequality, 10 rounds`: `FFFDDDAACC` dealt, `FFFFDDAAAC` expected);
++- the new structure never taking its turn (`dealt in 0/60 ramps`).
++
++**The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
+-- 
+2.43.0
+
+
+From 05291301020adad12a88822528d34c0f6fe41827 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 14:33:33 +0000
+Subject: [PATCH 7/7] Switch ledger: SOLVER-RACE-DEPTH recut on main, two
+ records regenerated, box d
+
+With #857 on main, bandRotation is the base's and the diff splits the
+ramp hunks differently. --write-pending --prune replaced +490,45 and
++547,3 with +511,23 (RAMP_JOINS_BAND_ROUNDS, rampSequence) and +548 (the
+ramp call), each box d with the same reason. No code changed.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../switch-ledger/functions/shared/solverRace.mjs.json    | 4 ++--
+ docs/plans/switch-ledger/notes/solver-race-fixes.md       | 8 ++++++++
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+index 63a6fe7c..96d864bd 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -1,9 +1,9 @@
+ [
+-{"key":"43ebba865985dfbe","at":"+547,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-VARIETY; SOLVER-RACE-DEPTH audit)"},
++{"key":"678d5143f2c5193c","at":"+511,23","box":"d","what":"RAMP_JOINS_BAND_ROUNDS and rampSequence: a structure in the set adds no ramp rounds and takes its turn in its own band's rounds (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857, where bandRotation is on main)"},
+ {"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"9194f9fc0fd4db10","at":"+161,32","box":"d","what":"LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+-{"key":"b977b51c91ae2d07","at":"+490,45","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another, round 1 never a fixed-answer item while the band has another (SOLVER-RACE-VARIETY recut); rampSequence: a structure in RAMP_JOINS_BAND_ROUNDS adds no ramp rounds and takes its turn in its own band's rounds (SOLVER-RACE-DEPTH audit) (solver-race-fixes)"},
++{"key":"b50308b850003028","at":"+548","box":"d","what":"single-family race: the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857)"},
+ {"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index dc291bb6..d606a964 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -341,3 +341,11 @@ On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing
+ - the new structure never taking its turn (`dealt in 0/60 ramps`).
+ 
+ **The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
++
++### SOLVER-RACE-DEPTH, recut on main 32db7857: two records regenerated
++
++On #857's head the ledger merged `rampSequence` with B1's `bandRotation` into one hunk (`+490,45`) and boxed the ramp call as `+547,3`. With #857 on main, `bandRotation` is the base's, so the diff splits differently. `--write-pending --prune` dropped those two records and wrote two new ones, each boxed d with the same reason as above:
++- `+511,23`: `RAMP_JOINS_BAND_ROUNDS` and `rampSequence`;
++- `+548`: the ramp call in `planSolverRace`.
++
++No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a501f`), repaired by `a045bbb3`.
+-- 
+2.43.0
+

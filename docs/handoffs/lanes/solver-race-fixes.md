@@ -39,6 +39,10 @@
 - **The plain `git am` check.** On a fresh worktree of `32db7857`, both patches apply with plain `git am`, and the trees are `502a933d` and `957705d5`.
 - **Tree `2505b0b3`**, the stack tree from this morning's run on the merged tree, was the first attempt's tree, and its code matched. The delivered tree differs from it only by DEPTH's two ledger records and its notes paragraph.
 - **The answer-history tests (#853 is on main).** Nothing failed: 0 failed in the platform suite and challenge-finish on both cuts.
+- **After-filing variants (the lead, 14:39 UTC), delivered beside the current patches.** The base is main `32db7857` + LEDGER-FILING-32DB785 (tree `9dd043fc8df9`).
+  - **DEPTH after-filing:** `slice-patches/SOLVER-RACE-DEPTH.after-filing.patch`, 7 commits. Head `05291301020adad12a88822528d34c0f6fe41827`, tree `cd03dd4a99d5a8eb3bd6eb4e52f5c2889587d5bd`, sha256 `c97e50eeea5766e6a7fba4d30ad4cd169cc29d2e2540a1c32b3902dd7349017a`. The two record files are added with only DEPTH's rows (7 + 10); everything outside them is byte-identical to the current DEPTH patch. Ledger 0, with 0 "ON THE BASE".
+  - **AV-LABEL after-filing:** `slice-patches/SOLVER-RACE-AV-LABEL.after-filing.patch`. Head `a3a030a983b1d9834298ea48363afdfef6130b7f`, tree `3e669c1785f431f79f7eef389aa48440177903cd`, sha256 `c5621f14a7c47097752ef3bb8469236bfbe08fb259902312be7d881b57d59670`. It is the current patch byte for byte apart from the `From <id>` lines. Ledger 0; its only "ON THE BASE" notes are DEPTH's 17 rows.
+  - Both: switchLedger tests 14/14 and lint 0. Detail is in `slice-patches/README.md`, "After-filing variants".
 - **Next.** The lead's audit and rebuild of each cut. The worktrees `wtd` and `wtr` stay in the scratchpad until then.
 
 ## 21 Dec: after the second release (main `f3156b0b3927`), #857 in conflict; this lane's read-only answer
