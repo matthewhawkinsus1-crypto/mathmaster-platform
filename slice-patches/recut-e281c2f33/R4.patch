@@ -1,4 +1,4 @@
-From f87cd5fc1a794af52422d74567152816dfda56af Mon Sep 17 00:00:00 2001
+From a4a07d66317bbdda32a618b37c4ab6e1c33c3c2d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:52:53 +0000
 Subject: [PATCH 1/5] R4: the role-wide lists ask by district
@@ -100,7 +100,7 @@ index e6713060f1..eaf24a9dd2 100644
 2.43.0
 
 
-From 395540e90fedc521d19e6167c3a420c6a5f50e15 Mon Sep 17 00:00:00 2001
+From 5fa666693a7e0d645792a484d4eff18a4a40fe3a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:53:07 +0000
 Subject: [PATCH 2/5] R4: the switch ledger's boxes and notes
@@ -153,7 +153,7 @@ index 3d2323b986..5f41435d87 100644
 2.43.0
 
 
-From b844cee671924511d0bd14e3607397d442450dda Mon Sep 17 00:00:00 2001
+From 5e3bef21b8fe9012e5645256c7ecbc8aa87e821a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 08:30:38 +0000
 Subject: [PATCH 3/5] R4 notes: a class without district leaves the teacher's
@@ -185,7 +185,7 @@ index 9680434112..02bb397514 100644
 2.43.0
 
 
-From 0b9f5918a6bbf64973e4971fa627da862402be76 Mon Sep 17 00:00:00 2001
+From d7afe0f41586ec3e3355060f74b85f40ccc8b51f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:52:58 +0000
 Subject: [PATCH 4/5] R4: a student's lists that fail to load say so, in the
@@ -541,7 +541,7 @@ index 0000000000..5d06f04dca
 2.43.0
 
 
-From 47cdecca52844721dff82fb5325daaa3ad37ac17 Mon Sep 17 00:00:00 2001
+From 82d074fd68d51a61e941d9c402fdcf7dd801309e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:53:25 +0000
 Subject: [PATCH 5/5] R4: the switch ledger's boxes and notes for row 8

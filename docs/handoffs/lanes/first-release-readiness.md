@@ -1,6 +1,28 @@
-STATE: R1′–R4 re-cut on main e281c2f33 GATED GREEN (R4 47cdecca52); with audit four; DRAFTROSTER TAKE WITH CHANGES (its (1) settled by the lead's order, (2) settled by option (b) inside R2, (3) the owner's)
+STATE: R1′–R4 re-cut on main e281c2f33, GATED GREEN again (R4 82d074fd68): F1 closed in R2, the integration fixtures brought in line with R1 and R2, the gate now runs all 38 emulator suites; with audit four; DRAFTROSTER TAKE WITH CHANGES (its (1) settled by the lead's order, (2) settled by option (b) inside R2, (3) the owner's)
 
-## 2026-12-20: the re-cut on main e281c2f33, gated
+## 2026-12-21: the re-cut on main e281c2f33, re-gated after F1 and the integration fixtures
+
+This replaces the table in the next section. Patches in `slice-patches/recut-e281c2f33/`, applied in order with `git am` on main `e281c2f33` (checked: the trees below come out).
+
+| Patch | Head | Commits | Tree | sha256 |
+| --- | --- | --- | --- | --- |
+| R1′ | `f115b3add8` | 3 | `fe145ecd8f405a79a40d086492e91f602c7045f2` | `9ef57f33047103630ef60dcb6751f443ae27129baabd4bd5e4cc059bf8920159` |
+| R2 | `52a9a6539e` | 14 | `e455dce6a31bacbacf45535c0ce291295a915712` | `a37decbaf66e9a4ddb86b4f165c22b897eedbe230ec96cb8ce76ca269e9dead5` |
+| R3 | `1b69f5b6d4` | 2 | `d72c67d099e24fca2f885823ea15e47c9c3d4cbe` | `2b717d9596d69cdc9dc53fcc2517764b6014429ee9372f8ede05e2ebf96d0789` |
+| R4 | `82d074fd68` | 5 | `7738836b315ef8a28443f77da238321729a2ef1d` | `28f7af4dffa54d2e3be840733ba9044cb1eb652f5967722914870ba1c4e0157f` |
+
+What changed since the table below:
+
+- **R2, audit four's F1, closed where it starts (`3e29ce1e25`, the lead's 19:17 and 19:18 ruling).** The district-record tools refuse a second active district while the rules' flag is not enforced. The first district's own record stays writable, and an undo of an end mark that would make a second district active is refused too. While knownDistrictsFromRecords is off, no claim is issued for any district but the one known: that was already true as shipped (`accountDistrictId` knows only the checked-in district), and the audit's forged row is pinned as refused. Readiness line 20 reads NOT READY while more than one district is active and the flag is off. Server-written placements are named as a later finding, not built. R2's operator steps, the January order and the break plan step 26 wait for line 20. Scripts, docs and tests only; no server function changed by it.
+- **R1′ gains `f115b3add8` (test-only).** R1′'s tree alone failed four platform tests and two `test:challenge-finish` tests, all answer-history tests that need stamping off. They now name `stampNewWrites` off. The platform copy was fixed inside R2 before (`4f8561c471`) and has moved here. R1′'s code is unchanged.
+- **R2 gains `52a9a6539e` (test-only, 49 integration fixture files).** R2 ships issueDistrictClaim and requestDistrictFromAccount on, and the fixtures of six emulator suites predated that (348 of 661 failed in `test:challenge-finish`). Each class is now stamped with its district, and each roster row names its class and that class's teacher. With R2's two switches turned off, the unfixed suites give main's results and R2's refusal appears 0 times, so the check can't be reached with the switches off. Two fixtures go beyond stamping: `assignmentKeyShadow` assigns its unsplittable assignment to a class (with R2 on, an assignment in no class has no district, and its key-shadow trigger does not run), and `gradeWritesPerSubmit` seeds its roster rows stamped (otherwise the grade trigger's one stamp-from-class write shows in the per-Submit ledger).
+- **The gate had holes, now closed.** Seven emulator suites weren't in it: `test:challenge-finish`, `test:test-cycle-certification`, `test:secure-exam-navigation`, `test:secure-exam-auto-finalize`, `test:canonical-persistence`, `test:grade-authority` and `test:demo-people-writer:emulator`. It now runs every emulator script in `package.json`.
+- **One full gate on R4 `82d074fd68`:** platform and tools 23,666 tests, 23,664 pass, 0 fail, 2 skipped. Rules 413/0. Lint, both builds and the ledger pass. 38 emulator suites, 1,207 tests, 1,206 pass. The one failure is main's own: `test:challenge-finish` #496 ("with a clock: nothing before the year has ended…", `studentAnswerHistoryReduction.test.mjs`, expected 1, actual 6). It fails the same way on main `e281c2f33`, passed in two of the other runs, and is in a file this stack does not touch. The 21 CI tools steps all exit 0.
+- **First load at R4:** student 691.4 KB, teacher 802.5 KB (gzip), unchanged.
+- **Server functions changed:** as listed below, plus the F1 record tools in `scripts/lib/` (`districtSecondActive.mjs`, `districtRecordWriter.mjs`, `districtEndMark.mjs`, readiness line 20 in `districtReadiness.mjs`).
+- **Owed:** the owner's ruling on rows with no classId, and main's flaky #496 (not this lane's).
+
+## 2026-12-20: the re-cut on main e281c2f33, gated (superseded by the section above)
 
 Patches in `slice-patches/recut-e281c2f33/`, applied in order with `git am` on main `e281c2f33`. This table replaces the older one below for the current stack.
 

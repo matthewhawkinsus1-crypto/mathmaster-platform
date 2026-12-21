@@ -1,7 +1,7 @@
-From bdcb9299231cf4bb6ed5c6155c03d421f0a9c3c1 Mon Sep 17 00:00:00 2001
+From de963cccf0d70604fef84a1cd37d288b557138ea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:45:08 +0000
-Subject: [PATCH 01/12] R2: give each sign-in its district, and decide each
+Subject: [PATCH 01/14] R2: give each sign-in its district, and decide each
  request's district from the caller's own record
 
 Release R2, as the January order (step G 26) and the critical-path page
@@ -4216,10 +4216,10 @@ index 3111509e6a..578ede58ab 100644
 2.43.0
 
 
-From 0a7fb79d8d3f9c2fbb2bd13510f23799e2abbd82 Mon Sep 17 00:00:00 2001
+From 1d38bfc93d65aecd40d525d9a11c7ce090a7fc3f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:46:54 +0000
-Subject: [PATCH 02/12] R2: the switch ledger's boxes and notes
+Subject: [PATCH 02/14] R2: the switch ledger's boxes and notes
 
 The two switch lines are box (a), the owner's go-ahead G4, held until the
 owner's yes; the comment above them is box (c). Notes:
@@ -4272,10 +4272,10 @@ index 0000000000..ff52f5a04b
 2.43.0
 
 
-From 39005ab0132ed7f9469d0184b267d7f9180bd34c Mon Sep 17 00:00:00 2001
+From 08e8ee55970e8ec3a03eba97befb8e625619b89f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 09:36:31 +0000
-Subject: [PATCH 03/12] R2: audit four's tests: stand-ins that meant R2 off now
+Subject: [PATCH 03/14] R2: audit four's tests: stand-ins that meant R2 off now
  say so, and a class's district is the server's
 
 Audit four (row d123772bc) found that a test written before R2,
@@ -4597,10 +4597,10 @@ index 0000000000..cefbb05f8d
 2.43.0
 
 
-From 94c0b2f4530acd8655cc943712d24c5a2e0428c7 Mon Sep 17 00:00:00 2001
+From 7b78f843a1fd86b1eb41f29046fa464c5a89e62e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:04:44 +0000
-Subject: [PATCH 04/12] R2: a student's district is their class's, and a failed
+Subject: [PATCH 04/14] R2: a student's district is their class's, and a failed
  read says "try again"
 
 Audit four's verdict on R2 and the lead's ruling (2026-12-19). A teacher can
@@ -6858,10 +6858,10 @@ index 578ede58ab..6a2414fb07 100644
 2.43.0
 
 
-From 74786ac60edf6da0668494831d93e575e3427e54 Mon Sep 17 00:00:00 2001
+From 08b617ec67afe368529ddddc910288b39137b8ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:05:07 +0000
-Subject: [PATCH 05/12] R2: the switch ledger's boxes for a student's district
+Subject: [PATCH 05/14] R2: the switch ledger's boxes for a student's district
  from their class
 
 The server hunks are box (b): they do nothing unless an R2 switch is on. One
@@ -6949,10 +6949,10 @@ index 63b66f358b..c500c2c1c4 100644
 2.43.0
 
 
-From c3d231af23c747b107b735daf9d4729ae847cf2a Mon Sep 17 00:00:00 2001
+From 9be6120f69bb5998c3ba90d26f32572201119eab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:06:29 +0000
-Subject: [PATCH 06/12] R2: the switch ledger: R1's comment hunk on the shipped
+Subject: [PATCH 06/14] R2: the switch ledger: R1's comment hunk on the shipped
  switches is R2's now
 
 On main 0b74d2ebec the two commits touch the same comment, so its one hunk is
@@ -6978,10 +6978,10 @@ index 0d109dc689..62a10a68ae 100644
 2.43.0
 
 
-From 5d57c423b9a1329139071217fc26e6ee4d6e471e Mon Sep 17 00:00:00 2001
+From a97caccbb11cfdf1bcef33cbba15600e6a7d01cd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:23:14 +0000
-Subject: [PATCH 07/12] R2: tests main added before R2 now name its switches
+Subject: [PATCH 07/14] R2: tests main added before R2 now name its switches
  off, and the pins record #839's refusals
 
 On main 0b74d2ebec: unissuedDistrictRefusedFirst's off cases stand R2's two
@@ -7228,10 +7228,10 @@ index 1059800ceb..01aac98b7c 100644
 2.43.0
 
 
-From 9133dd117ff40ed7e7eeec3a4a14635eaf39ab9c Mon Sep 17 00:00:00 2001
+From 37722d850b05c5ec156f93103fbe6c9ed6976f2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 13:10:47 +0000
-Subject: [PATCH 08/12] R2: the switch ledger on main e281c2f33: the hunks
+Subject: [PATCH 08/14] R2: the switch ledger on main e281c2f33: the hunks
  merged with DEACT's currentDistrictRequest
 
 The cherry-pick onto main (with #835, DEACT) merged R2's imports and roster read
@@ -7279,10 +7279,10 @@ index b60b943d03..56d3f9a62f 100644
 2.43.0
 
 
-From 0c2074d5bd3d406148f4aa544c5f3f003f86a7f0 Mon Sep 17 00:00:00 2001
+From 9c45306b3b131a3855b81d093e81f6cdf746bed4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 15:27:01 +0000
-Subject: [PATCH 09/12] R2 option (b): a student's class decides the district
+Subject: [PATCH 09/14] R2 option (b): a student's class decides the district
  only when the class is taught by the teacher the row names; otherwise
  unavailable, with a message a campus administrator can act on
 
@@ -8160,21 +8160,20 @@ index fa0a520c7c..d49a0e3f40 100644
 2.43.0
 
 
-From 4f8561c47132fbd152789f0f5846c8032da9b4e0 Mon Sep 17 00:00:00 2001
+From 0083d5fb5ec462ecf05efed9941df682a8d67017 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:13:19 +0000
-Subject: [PATCH 10/12] R2: tests main added before R2 brought in line with
+Subject: [PATCH 10/14] R2: tests main added before R2 brought in line with
  stamping and the class-derived district; the wrapped-functions proof forgets
  the kept capture switch between runs
 
 No assertion loosened: the switches-off tests now name the switch off; fixtures seed a stamped class whose teacher the row names.
 ---
- .../helpers/wrappedFunctionsHarness.mjs       | 12 ++++
- .../helpers/wrappedFunctionsProof.mjs         |  8 ++-
- tests/platform/studentAnswerHistory.test.mjs  | 60 ++++++++++++-------
- .../studentDeactivationTruth.test.mjs         | 17 +++++-
- .../testItemAnalysisCallable.test.mjs         | 24 +++++++-
- 5 files changed, 93 insertions(+), 28 deletions(-)
+ .../helpers/wrappedFunctionsHarness.mjs       | 12 ++++++++++
+ .../helpers/wrappedFunctionsProof.mjs         |  8 ++++++-
+ .../studentDeactivationTruth.test.mjs         | 17 ++++++++++---
+ .../testItemAnalysisCallable.test.mjs         | 24 +++++++++++++++++--
+ 4 files changed, 55 insertions(+), 6 deletions(-)
 
 diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
 index 24fde6a4cf..ed681345a8 100644
@@ -8233,118 +8232,6 @@ index e494fb15ea..b76c29d3e2 100644
      shipped = await runOnce(modules.shipped, name, input, options);
    } finally {
      restoreShipped();
-diff --git a/tests/platform/studentAnswerHistory.test.mjs b/tests/platform/studentAnswerHistory.test.mjs
-index 348468626b..9f12ccc21c 100644
---- a/tests/platform/studentAnswerHistory.test.mjs
-+++ b/tests/platform/studentAnswerHistory.test.mjs
-@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
- 
- import * as history from '../../functions/shared/studentAnswerHistory.mjs';
- import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
-+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
- 
- const require = createRequire(import.meta.url);
- const store = require('../../functions/lib/studentAnswerHistoryStore.js');
-@@ -137,14 +138,20 @@ test('a switch is on only when it is exactly true', () => {
-   assert.deepEqual(history.captureSwitchesFromFlag(null), history.CAPTURES_ALL_OFF);
- });
- 
--test('stamping off (as shipped): the writer reads nothing and writes nothing, not even the switch', async () => {
-+// Stamping (stampNewWrites) ships on since R1; "off" is named here, as it shipped before R1.
-+const STAMPING_OFF = Object.freeze({ stampNewWrites: false });
-+
-+test('stamping off (as shipped before R1): the writer reads nothing and writes nothing, not even the switch', async () => {
-   store.resetCaptureSwitchCache();
--  const db = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: true } });
--  const outcome = await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
--  assert.equal(outcome, 'off');
--  assert.deepEqual(db.calls, []);
--  assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: {} }), 'off');
--  assert.deepEqual(db.calls, []);
-+  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
-+  try {
-+    const db = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: true } });
-+    const outcome = await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
-+    assert.equal(outcome, 'off');
-+    assert.deepEqual(db.calls, []);
-+    assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: {} }), 'off');
-+    assert.deepEqual(db.calls, []);
-+  } finally { restore(); store.resetCaptureSwitchCache(); }
- });
- 
- test('stamping on, switch off: one read of the switch and no write', async () => {
-@@ -214,6 +221,9 @@ test('an override is recorded only beside an existing record; it never starts on
- });
- 
- test('combining accounts copies the retired history into the kept account, in time order, once', async () => {
-+  // The records are the current district's: stamping is on as shipped (R1), and a write never moves a record
-+  // between districts (districtTenancy.mjs stampDistrict), so the copy is written in the district they name.
-+  const D1 = resolveDistrictProfile().id;
-   const db = fakeDb();
-   const retired = history.appendHistoryAttempt(
-     history.newHistoryRecord({ ...base, studentId: 'old', schoolYear: '2026-27', now: new Date(0) }),
-@@ -223,15 +233,15 @@ test('combining accounts copies the retired history into the kept account, in ti
-     history.newHistoryRecord({ ...base, studentId: 'new', schoolYear: '2026-27', now: new Date(0) }),
-     history.buildHistoryAttempt(attempt({ submissionId: 'k1', occurredAt: '2026-12-01T10:00:00Z', attemptNumber: 1 })),
-   );
--  db.docs.set('studentAnswerHistory/old__a1__q0__v0', { ...retired, district: 'd1' });
--  db.docs.set('studentAnswerHistory/new__a1__q0__v0', { ...kept, district: 'd1' });
--  db.docs.set('studentAnswerHistory/old__path__ps1__qi1', { ...history.newHistoryRecord({ kind: 'path', studentId: 'old', pathSessionId: 'ps1', questionInstanceId: 'qi1' }), district: 'd1' });
-+  db.docs.set('studentAnswerHistory/old__a1__q0__v0', { ...retired, district: D1 });
-+  db.docs.set('studentAnswerHistory/new__a1__q0__v0', { ...kept, district: D1 });
-+  db.docs.set('studentAnswerHistory/old__path__ps1__qi1', { ...history.newHistoryRecord({ kind: 'path', studentId: 'old', pathSessionId: 'ps1', questionInstanceId: 'qi1' }), district: D1 });
-   const first = await store.copyAnswerHistoryToKeptAccount(db, { keepStudentId: 'new', retireStudentId: 'old' });
-   assert.deepEqual(first, { copied: 2, alreadyCopied: 0 });
-   const combined = db.docs.get('studentAnswerHistory/new__a1__q0__v0');
-   assert.deepEqual(combined.attempts.map((entry) => entry.submissionId), ['r1', 'k1'], 'the earliest attempt first');
-   assert.equal(combined.studentId, 'new');
--  assert.equal(combined.district, 'd1');
-+  assert.equal(combined.district, D1);
-   assert.ok(db.docs.has('studentAnswerHistory/new__path__ps1__qi1'), 'Path history is copied too');
-   assert.ok(db.docs.has('studentAnswerHistory/old__a1__q0__v0'), 'the retired record is left as it is');
-   assert.deepEqual(await store.copyAnswerHistoryToKeptAccount(db, { keepStudentId: 'new', retireStudentId: 'old' }), { copied: 0, alreadyCopied: 2 });
-@@ -338,15 +348,18 @@ test('the C1 writers do nothing, and read nothing, while stamping is off', async
-   const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
-   const { calls } = db;
-   store.resetCaptureSwitchCache();
--  assert.equal(await store.recordAssignmentAttempt(db, {
--    studentId: 's1', assignmentId: 'a1', questionIndex: 0, built: built(), response: { value: '1' },
--  }), 'off');
--  assert.equal(await store.recordRecoveryAttempts(db, {
--    studentId: 's1', assignmentId: 'a1', section: 'classwork', action: 'practice',
--    payload: { practiceIndex: 0, response: { value: '1' } }, outcome: { changed: true, response: { isCorrect: true } },
--  }), 'off');
--  assert.equal(await store.recordAssignmentOverride(db, { studentId: 's1', assignmentId: 'a1', questionIndex: 0, override: { kind: 'x' } }), 'off');
--  assert.deepEqual(calls, []);
-+  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
-+  try {
-+    assert.equal(await store.recordAssignmentAttempt(db, {
-+      studentId: 's1', assignmentId: 'a1', questionIndex: 0, built: built(), response: { value: '1' },
-+    }), 'off');
-+    assert.equal(await store.recordRecoveryAttempts(db, {
-+      studentId: 's1', assignmentId: 'a1', section: 'classwork', action: 'practice',
-+      payload: { practiceIndex: 0, response: { value: '1' } }, outcome: { changed: true, response: { isCorrect: true } },
-+    }), 'off');
-+    assert.equal(await store.recordAssignmentOverride(db, { studentId: 's1', assignmentId: 'a1', questionIndex: 0, override: { kind: 'x' } }), 'off');
-+    assert.deepEqual(calls, []);
-+  } finally { restore(); store.resetCaptureSwitchCache(); }
- });
- 
- /* ---------------------------------------------- C2: a My Math Path attempt */
-@@ -375,8 +388,11 @@ test('the C2 writer does nothing, and reads nothing, while stamping is off; with
-   const input = { studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: 'sub-1', grading: { isCorrect: true, score: 1, attemptNumber: 1 }, response: {} };
-   store.resetCaptureSwitchCache();
-   const db = fakeDb({ flag: { pathAnswerHistory: true } });
--  assert.equal(await store.recordPathAttempt(db, input), 'off');
--  assert.deepEqual(db.calls, []);
-+  const restoreOff = standInDistrictTenancyForTest(STAMPING_OFF);
-+  try {
-+    assert.equal(await store.recordPathAttempt(db, input), 'off');
-+    assert.deepEqual(db.calls, []);
-+  } finally { restoreOff(); store.resetCaptureSwitchCache(); }
-   const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
-   try {
-     store.resetCaptureSwitchCache();
 diff --git a/tests/platform/studentDeactivationTruth.test.mjs b/tests/platform/studentDeactivationTruth.test.mjs
 index 7bab10ff20..d7f67e7087 100644
 --- a/tests/platform/studentDeactivationTruth.test.mjs
@@ -8458,10 +8345,10 @@ index 58936515f2..0b266458c3 100644
 2.43.0
 
 
-From e7e51954324714519d8e8f84c7cb600f68bd1078 Mon Sep 17 00:00:00 2001
+From 2e26775169d5084d5b212a6b1161acb8b795ea7a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:54:22 +0000
-Subject: [PATCH 11/12] R2: readiness line 19, roster rows not naming their
+Subject: [PATCH 11/14] R2: readiness line 19, roster rows not naming their
  class's teacher (read-only, counts only); R2's switches wait for it to read
  zero or each row to be explained
 
@@ -8881,10 +8768,10 @@ index 3dcd4039d0..969d96d80e 100644
 2.43.0
 
 
-From 2cc5bbb2425392b264ed2eb383080c3a893a4a94 Mon Sep 17 00:00:00 2001
+From ea40e19ef60c66c27b45b4e4384396bbeb00d70f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:54:23 +0000
-Subject: [PATCH 12/12] R2: emulator seeds name their class's teacher; the
+Subject: [PATCH 12/14] R2: emulator seeds name their class's teacher; the
  window where R2 is on and the rules switch off is tested; the path-journey
  test names stamping off
 
@@ -9049,6 +8936,2294 @@ index 1670c3ba2c..7a4b7422c3 100644
  test('a row\'s class is trusted only when its teacher is the row\'s: a rightful row reads its class\'s district (the emails compared trimmed and lower-cased); a row naming no teacher, or a class with none, is "unavailable"; the class is read once', async () => {
    const classes = {
      'classes/c-b': { teacherOfRecord: B_TEACHER, [DISTRICT_FIELD]: B },
+-- 
+2.43.0
+
+
+From 3e29ce1e253bfc2d8ac0880d4666dfe23a07c3fc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 20:40:28 +0000
+Subject: [PATCH 13/14] R2: no second active district while the rules' flag is
+ off (audit four's F1, closed where it starts): the record tools refuse it,
+ readiness line 20, the forged row pinned as refused; server-written
+ placements named as a later finding
+
+---
+ .../2026-12-12-fresh-start-break-plan.md      |   2 +-
+ docs/plans/2026-12-14-january-switch-order.md |   2 +-
+ .../notes/r2-sign-in-district.md              |  10 +
+ scripts/lib/districtEndMark.mjs               |   5 +
+ scripts/lib/districtReadiness.mjs             |  31 +++-
+ scripts/lib/districtRecordWriter.mjs          |  13 ++
+ scripts/lib/districtSecondActive.mjs          |  59 ++++++
+ .../districtEndMark/districtEndMark.test.mjs  |  36 +++-
+ .../districtReadiness.test.mjs                |  41 ++++-
+ .../districtRecords/districtRecords.test.mjs  |  62 +++++++
+ .../twoDistrictRehearsal.rehearsal.mjs        |  15 +-
+ tests/platform/districtCompleteness.test.mjs  |   7 +-
+ tests/platform/districtReadiness.test.mjs     |  62 +++++++
+ tests/platform/districtSecondActive.test.mjs  | 174 ++++++++++++++++++
+ .../studentDistrictFromClass.test.mjs         |  57 +++++-
+ 15 files changed, 567 insertions(+), 9 deletions(-)
+ create mode 100644 scripts/lib/districtSecondActive.mjs
+ create mode 100644 tests/platform/districtSecondActive.test.mjs
+
+diff --git a/docs/plans/2026-12-12-fresh-start-break-plan.md b/docs/plans/2026-12-12-fresh-start-break-plan.md
+index c5adaa80b3..a452ca2157 100644
+--- a/docs/plans/2026-12-12-fresh-start-break-plan.md
++++ b/docs/plans/2026-12-12-fresh-start-break-plan.md
+@@ -90,7 +90,7 @@ The vouch flag (`--checkout-vouched-by`) is **not rehearsed**: the tool refuses
+ 25. **Way back:** the backfill has an undo; stamping off is a release.
+ 
+ ### G. The first switches, exercised with a made-up class (last days of the break)
+-26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`). Not before readiness line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained (R2).
++26. Release with the sign-in claim issued (`issueDistrictClaim`) and one district per request on (`requestDistrictFromAccount`). Not before readiness line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained (R2). And not before readiness line 20 reads READY: only one district record is active until the rules' flag reads enforced.
+ 27. As a teacher, with a made-up class of a few students: sign in by PIN and by Google, assign, answer, grade, push a grade to a test Classroom course, let the scheduled jobs run for a day.
+ 28. Release with per-district jobs on (`scopeJobWalks`), once the standing readiness count (line 11) has been at zero for a day. Run the readiness report from the released checkout: it judges the switches of the code it is run from (line 5), with `--expect` for each switch that release turns on (KG11).
+ 29. **Check:** the readiness report is clean, with two exceptions. Line 3 still names the nine of step 23. Line 6 names staff accounts that have not signed in since step 26; these are cleared in January, step 3. Nothing in the logs is refused that should not be.
+diff --git a/docs/plans/2026-12-14-january-switch-order.md b/docs/plans/2026-12-14-january-switch-order.md
+index 323c2b7853..34fcecd97e 100644
+--- a/docs/plans/2026-12-14-january-switch-order.md
++++ b/docs/plans/2026-12-14-january-switch-order.md
+@@ -28,7 +28,7 @@
+ | When | Switches | Its check |
+ |---|---|---|
+ | F 22 | `stampNewWrites`, `dualWriteDistrictSettings`, and the creation-stamp trigger (`stampCreatedAskTeacherQuestion`) | readiness with `--expect dualWriteDistrictSettings=true`: line 4 READY after the settings copy (22a). Without the `--expect`, line 4 reads NOTED, not READY (KG16) |
+-| G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | **Before the release** (A1): readiness with `--expect requestDistrictFromAccount=true` reads line 14 READY, so every class, class code and staff record carries a district (backfilled at F 23). And line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained: with either switch on, a student whose roster record does not name their class's teacher of record is refused at sign-in (R2). Then the made-up class works end to end (G 27) |
++| G 26 | `issueDistrictClaim`, `requestDistrictFromAccount` | **Before the release** (A1): readiness with `--expect requestDistrictFromAccount=true` reads line 14 READY, so every class, class code and staff record carries a district (backfilled at F 23). And line 19 ("roster rows not naming their class's teacher") reads zero, or each row it counts is explained: with either switch on, a student whose roster record does not name their class's teacher of record is refused at sign-in (R2). And line 20 reads READY: R2's switches go on only while exactly one active district record exists, until the rules' flag reads enforced (audit four's F1; the record tools refuse a second active district until then). Then the made-up class works end to end (G 27) |
+ 
+ G 28 (`scopeJobWalks`) is no longer in the break: it is step 4a below (finding J1, the lead, 2026-12-16).
+ 
+diff --git a/docs/plans/switch-ledger/notes/r2-sign-in-district.md b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
+index 7524978261..7e13b7310f 100644
+--- a/docs/plans/switch-ledger/notes/r2-sign-in-district.md
++++ b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
+@@ -27,6 +27,14 @@ So the backfill comes first, and readiness lines 3, 12, 14 and 16 must read READ
+ 
+ **R2's switches do not go on until readiness line 19 reads zero, or each row it counts is explained** (the lead, 2026-12-20). Line 19 ("roster rows not naming their class's teacher") counts the student records (`grades`) in a class of the district, or in a class with no district yet, whose `assignedTeacherEmail` is not the class's `teacherOfRecord`, or that name no teacher. It counts them by reason: names no teacher; in a class with no teacher of record; names another teacher. It compares exactly as the server does (`rosterMembership.teachersOfStudent` and `teachersOfClass`, trimmed and lower-cased), so the report and the server cannot disagree. With either R2 switch on, each such student's sign-in is refused `unavailable` (`STUDENT_CLASS_TAUGHT_BY_ANOTHER`, below). Rows the server wrote agree, because it copies `assignedTeacherEmail` from the class; older or hand-edited rows may not. The line is read-only and shows counts only, never a person. It is NOT READY above zero once `issueDistrictClaim` or `requestDistrictFromAccount` is on in the checkout or expected (`--expect requestDistrictFromAccount=true`). Rows with no `classId` are not this line's: they are line 12's, or the owner's. The operator runs it at the step; nobody runs it against production from a lane.
+ 
++**R2's switches go on only while exactly one active district record exists, until the rules' flag reads enforced** (the lead's ruling on audit four's F1, 2026-12-20). Readiness line 20 ("one active district until the rules enforce") says so: it is NOT READY when more than one district's record says active, `platformFlags/districtTenancy` does not read `enforced: true`, and `issueDistrictClaim` or `requestDistrictFromAccount` is on in the checkout or expected. It is READY at one active record (or none), or with the flag enforced. Counts only.
++
++**Audit four's F1, closed where it starts (the lead's ruling, 2026-12-20).** With the rules' flag off, a teacher of district A can create a roster row naming district B's class *and* B's teacher of record. Option (b) then trusts B's class, so the student's sign-ins would be issued `{ district: B }`. The audit's probe got B only because its test stood B in as a district the platform knows (`standInDistrictProfilesForTest`).
++- **Already true in production code.** With `knownDistrictsFromRecords` off (as shipped), the server knows only the program's own list, which has one district: the profile's (`resolveDistrictProfile`). `studentRecordFromClass` refuses a class naming any other district through `accountDistrictId`, before any claim, token or write: "This account is not assigned to a district." (`permission-denied`). `signInClaims` makes the same check again. `tests/platform/studentDistrictFromClass.test.mjs` ("audit four's forged row ... with NO district stood in") pins this with the audit's exact rows, for the PIN sign-in, the linked Google sign-in and the Google link. A Google link whose row names B itself is answered as an id not on the roster.
++- **No second active district while the flag is off.** The record writer (`scripts/lib/districtRecordWriter.mjs`, so `scripts/write-district-record.mjs`) refuses to *create* an active record while another district's record is active and the flag is not exactly `enforced: true`. The end mark's undo (`scripts/lib/districtEndMark.mjs`) refuses to put a district back to active in the same case. Both use `scripts/lib/districtSecondActive.mjs`. The refusal reads: "A second active district is refused while the rules do not keep districts apart: <ids> already has an active record, and platformFlags/districtTenancy does not exist. The record of "<id>" is made active only once the rules' flag reads enforced (scripts/set-district-rules-flag.mjs, step 6 of the January switch order). Nothing was written." Not refused: the one active district's own record (created, or found unchanged), a record written with another status, and anything once the flag reads enforced. No function of the server writes `districts/{id}`.
++
++**The audit's other option, a named finding, not built: the server trusts only server-written placements.** The server would take a student's class (and so their district) only from a placement no browser can write. For example `classJoinedAt`: today's rules refuse it on every browser create of a roster row (`classJoinedAtAbsentOnClientCreate`, `firestore.rules`), and keep it unchanged on update. But today nothing in `functions/`, `src/` or `scripts/` writes it. So this option needs a server writer (every place the server puts a student in a class) and a backfill of every existing row, before any sign-in could rely on it. It would close the planted row for good, including the `saveClass` case above, without depending on the rules' flag. It is not built: the ruling above closes F1 for January.
++
+ **What G4's question to the owner should say.**
+ - R2 turns on two switches: the label on every sign-in (`issueDistrictClaim`) and each request read in its caller's own record's district (`requestDistrictFromAccount`).
+ - With R2 on, a class with no district stops its grade triggers, Classroom sync included, and its students cannot sign in. So readiness lines 3, 12, 14 and 16 must be READY first.
+@@ -48,6 +56,7 @@ So the backfill comes first, and readiness lines 3, 12, 14 and 16 must read READ
+ - A row with no `classId` keeps the answer it had before: refused, `permission-denied`, "This student's class is not assigned to a district yet. Ask your teacher." (`STUDENT_CLASS_HAS_NO_DISTRICT`).
+ - The class's teachers come from the same single read as its district, kept for the same minute. With both R2 switches off, `studentRecordFromClass` returns the record before anything is read, and the roster read keeps its three-field mask. With a switch on, `readStudentRosterPresence` also reads `assignedTeacherEmail`.
+ - Box (b): it does nothing unless an R2 switch is on.
++- **What option (b) does not close (audit four's verdict).** Option (b) alone does not close the window in which R2 is on and the rules' flag is off. It stops a row naming another teacher's class. It does not stop a row that also names that class's own teacher: a teacher of A can create a row naming B's class and B's teacher of record, and then the row agrees with its class. That case is closed by no second active district existing while the rules' flag is off: the record tools refuse to make a second district active until the flag reads enforced, readiness line 20 is NOT READY if one exists, and with `knownDistrictsFromRecords` off the server knows only the profile's district, so such a row is refused "This account is not assigned to a district." (above, "Audit four's F1, closed where it starts").
+ 
+ **Other server readers of a grades row's `classId` (listed, not changed).** "Protected" means the reader goes through `studentRecordFromClass`, so an attacker's row is refused there. "Not protected" means it reads the row's `classId` itself. Each line says what a row created by a teacher in district A and naming district B's class could make that reader do.
+ 
+@@ -60,6 +69,7 @@ So the backfill comes first, and readiness lines 3, 12, 14 and 16 must read READ
+ *Not protected:*
+ - `accountsFunctions.js` `requireStudentsTeacherForAccount` (`resetStudentPasscode`, `unlinkStudentAccount`). It accepts the row's `assignedTeacherEmail`, or else the `teacherOfRecord` of the row's `classId`. The attacking teacher named on the row can still reset that row's PIN or unlink it. The credential is written in the caller's district. Every sign-in after that is now refused `unavailable`. If the attacker names B's teacher on the row instead, the check passes in `studentRecordFromClass`, but then `requireStudentsTeacherForAccount` refuses the attacker, and the rules' `teachesStudent()` no longer lets them read or update the row.
+ - `accountsFunctions.js` `studentSignIn` first-time setup: `joinCodeMatchesRoster` compares the row's `classId` with the class code's class. It only narrows who can set the PIN (it needs B's class code). It decides no district.
++- `accountsFunctions.js` `studentSignIn` first-time setup with B's class code (`joinCodeMatchesRoster`), for a row naming B's class **and B's teacher** (audit four's verdict). The class code's class is the row's `classId`, and the row's teacher is the class's, so neither this check nor option (b) refuses it: whoever holds B's class code can set the row's PIN. What then stops the sign-in from being issued district B is that no second district is active and known while the rules' flag is off (the server knows only the profile's district, so the row is refused "This account is not assigned to a district."; with `requestDistrictFromAccount` on, the first check above makes that refusal before the setup; with only `issueDistrictClaim` on, the PIN is written first, as the protected list says). Once a second district is active and known, this row signs in as B: that is why the rules' flag must read enforced first.
+ - `lib/districtRequest.js` `withRecordDistrict` → `anchorsOf` (`rosterMembership.classIdsOfStudent`) for every grade trigger (`syncGradeToClassroom` and the others). The row's triggers run as district B. With `stampNewWrites` on, `syncGradeToClassroom` stamps the row `district: B` from its class (`stampFromAnchor`). That row's sign-in is still refused, because its teacher is not the class's.
+ - `accountsFunctions.js` `saveClass`. A change of teacher or period on B's class rewrites `assignedTeacherEmail` and `classPeriod` on every row whose `classId` is that class, so an attacker's row then names B's teacher. **After that, the row passes this check.** The attacking teacher has lost the row (no reset, no read), and the student shows up on B's teacher's roster. But anyone who already holds that row's PIN could then sign in as a B student. The PIN could have been set, for example, during the `issueDistrictClaim`-only case above, with B's class code.
+ - `accountsFunctions.js` `setClassStatus`, `migrateClassesFromPeriods`, `backfillRecordAuthorization`, `migrateAssignmentPrivacy` and `reauthorizeStudentRecords` (operator or administrator passes over the roster). They take the row's `classId` as its class. A planted row is restamped or reauthorized as a member of B's class.
+diff --git a/scripts/lib/districtEndMark.mjs b/scripts/lib/districtEndMark.mjs
+index 5563261cec..6f9c5fa6ae 100644
+--- a/scripts/lib/districtEndMark.mjs
++++ b/scripts/lib/districtEndMark.mjs
+@@ -35,6 +35,7 @@ import path from 'node:path';
+ import { DISTRICT_STATUSES, districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
+ import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+ import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
++import { secondActiveDistrictProblem } from './districtSecondActive.mjs';
+ 
+ export const END_MARK_RECEIPT_FILE = 'district-end-receipt.json';
+ /** The commit answered an error, and the record, read again, shows the change: it was written. */
+@@ -205,6 +206,10 @@ export const applyPlan = async ({
+     ? planEnd({ project, district, found: await readDistrict(db, district), endedAt, today })
+     : planUndo({ project, district, found: await readDistrict(db, district), receipt });
+   if (read.reasons.length) throw new DistrictEndMarkRefused(read.reasons);
++  // F1 (scripts/lib/districtSecondActive.mjs): an undo that puts a district back to active is refused while another
++  // district's record is active and the rules' flag is not enforced. Marking ended never makes a district active.
++  const second = await secondActiveDistrictProblem({ db, district, status: read.after?.status });
++  if (second) throw new DistrictEndMarkRefused([second]);
+   if (read.fingerprint !== fingerprint) {
+     throw new DistrictEndMarkRefused([`The plan fingerprint is ${read.fingerprint}, not ${fingerprint}: the record is not what the dry run read, or the dry run was for something else. Run the dry run again and read it.`]);
+   }
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index bee34750dd..b80604462c 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -68,6 +68,16 @@
+  *                                  and a class of another district (that district's report). READY at none;
+  *                                  otherwise NOT READY once issueDistrictClaim or requestDistrictFromAccount is
+  *                                  to go on or is on, else NOTED. (Lines 14 to 18 are taken on other branches.)
++ *  20. one active district until   how many districts' records say active (lines 1 and 2), and the rules' flag
++ *      the rules enforce           (line 7): while platformFlags/districtTenancy is not `enforced: true`, the
++ *                                  browser rules let a teacher of one district create a roster row naming another
++ *                                  district's class and its teacher, and with issueDistrictClaim or
++ *                                  requestDistrictFromAccount on, that student's district is that class's
++ *                                  (audit four's F1). The record tools refuse a second active district while the
++ *                                  flag is off (scripts/lib/districtSecondActive.mjs); this line finds one already
++ *                                  there. READY at one active record or none, or with the flag enforced; otherwise
++ *                                  NOT READY once issueDistrictClaim or requestDistrictFromAccount is to go on or
++ *                                  is on, else NOTED. Counts only.
+  *
+  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
+  * what a switch should be at a given step is the runbook's to say, and the tool
+@@ -96,6 +106,7 @@ import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCar
+ import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+ import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
++import { ACTIVE, RULES_FLAG_PATH } from './districtSecondActive.mjs';
+ 
+ const functionsRequire = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../functions/index.js'));
+ const districtRecords = functionsRequire('./lib/districtRecords.js');
+@@ -111,7 +122,7 @@ export const browserCarriesDistrictInThisCheckout = () => BROWSER_CARRIES_DISTRI
+ 
+ export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
+ export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
+-export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
++export { RULES_FLAG_PATH };
+ 
+ /** The names `--expect` takes: every switch this checkout's code has, and the rules' flag. */
+ export const EXPECTABLE_NAMES = Object.freeze([
+@@ -486,6 +497,24 @@ export const readinessLines = (facts) => {
+         + `while issueDistrictClaim or requestDistrictFromAccount is on, ${taught.rows === 1 ? 'that student\'s' : 'each such student\'s'} sign-in is refused "unavailable". `
+         + 'Correct each record, or explain it, before either switch goes on. Student records in no class are line 12\'s'));
+   }
++
++  // 20. One active district until the rules enforce (audit four's F1). With the flag off, a teacher's browser can
++  // name another district's class and its teacher on a roster row, and with issueDistrictClaim or
++  // requestDistrictFromAccount on, the student is then in that district. Counts only: no person.
++  const activeRecords = [facts.record, ...facts.others].filter((entry) => entry?.found && entry.status === ACTIVE).length;
++  const rulesEnforced = facts.rulesFlag?.exists === true && facts.rulesFlag.enforced === true;
++  if (rulesEnforced) {
++    lines.push(line(20, 'one active district until the rules enforce', READINESS.READY, `the rules' flag reads enforced, so the rules keep the ${plural(activeRecords, 'active district')} apart`));
++  } else if (activeRecords <= 1) {
++    lines.push(line(20, 'one active district until the rules enforce', READINESS.READY, `${plural(activeRecords, 'district record')} ${activeRecords === 1 ? 'says' : 'say'} active, and the rules' flag does not read enforced: no second district exists to be reached`));
++  } else {
++    const claimSide = expect.issueDistrictClaim === true || expect.requestDistrictFromAccount === true
++      || facts.switches.tenancy?.issueDistrictClaim === true || facts.switches.tenancy?.requestDistrictFromAccount === true;
++    lines.push(line(20, 'one active district until the rules enforce', claimSide ? READINESS.NOT_READY : READINESS.NOTED,
++      `${activeRecords} district records say active, and the rules' flag does not read enforced (${facts.rulesFlag?.exists ? `enforced is ${JSON.stringify(facts.rulesFlag.enforced ?? null)}` : 'it does not exist'}): `
++      + 'a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, '
++      + 'that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on'));
++  }
+   return lines;
+ };
+ 
+diff --git a/scripts/lib/districtRecordWriter.mjs b/scripts/lib/districtRecordWriter.mjs
+index 9dcb65f2c5..25b0808102 100644
+--- a/scripts/lib/districtRecordWriter.mjs
++++ b/scripts/lib/districtRecordWriter.mjs
+@@ -25,6 +25,15 @@
+ // Writing the current district's own record again is unaffected: with no
+ // other district's record there, nothing is asked, and it stays "unchanged".
+ //
++// NO SECOND ACTIVE DISTRICT WHILE THE RULES' FLAG IS OFF (audit four's F1;
++// scripts/lib/districtSecondActive.mjs). When it would CREATE an active record
++// while another district's record is active, executing refuses unless
++// platformFlags/districtTenancy says `enforced: true`: the browser rules keep
++// districts apart only then. A record written with another status (set up,
++// suspended, ended) is not refused by this, and neither is the one active
++// district's own record, created or found "unchanged" (this script never
++// updates a record).
++//
+ // `db` is the Admin SDK's Firestore (or anything with collection/doc/get/batch).
+ 
+ import { createHash } from 'node:crypto';
+@@ -34,6 +43,7 @@ import path from 'node:path';
+ import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
+ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { completenessProblems } from './districtCompleteness.mjs';
++import { secondActiveDistrictProblem } from './districtSecondActive.mjs';
+ import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
+ 
+ export const DISTRICT_RECORDS_COLLECTION = 'districts';
+@@ -99,6 +109,9 @@ export const writeDistrictRecord = async ({
+   const found = await Promise.all(refs.map((ref) => ref.get()));
+   const existing = found.map((snapshot) => (snapshot.exists ? snapshot.data() : null));
+   if (existing.every((data) => data === null)) {
++    // F1: a second active district only once the rules keep districts apart.
++    const second = await secondActiveDistrictProblem({ db, district: profile.id, status: writes[0].data.status });
++    if (second) throw new DistrictRecordRefused(second);
+     const batch = db.batch();
+     // create, not set: if a record appears between the read and the write, the write fails.
+     writes.forEach((write, index) => batch.create(refs[index], write.data));
+diff --git a/scripts/lib/districtSecondActive.mjs b/scripts/lib/districtSecondActive.mjs
+new file mode 100644
+index 0000000000..d79a83f920
+--- /dev/null
++++ b/scripts/lib/districtSecondActive.mjs
+@@ -0,0 +1,59 @@
++// ONE ACTIVE DISTRICT UNTIL THE RULES KEEP DISTRICTS APART (audit four's F1;
++// the lead's ruling: close it where it starts).
++//
++// While the rules' district flag (platformFlags/districtTenancy, `enforced`:
++// firestore.rules.district-draft districtEnforced()) is absent or anything but
++// true, the browser rules let a teacher of one district create a roster row
++// naming another district's class and that class's teacher. A second district
++// must therefore not exist while the flag is off. "Exist" is an ACTIVE record:
++// a record being set up, suspended or ended serves no one (the reader lists
++// only active records, functions/lib/districtRecords.js listActiveDistrictIds).
++//
++//   secondActiveDistrictProblem({ db, district, status })
++//       null, or why writing `district`'s record with `status` is refused:
++//       `status` is active, the flag is not enforced, and ANOTHER district's
++//       record is active. Writing a record that is not active is never refused
++//       here, and neither is the one active district's own record.
++//
++// Used by every tool that can make a district's record active: the record
++// writer (scripts/lib/districtRecordWriter.mjs, when it creates a record) and
++// the end mark's undo (scripts/lib/districtEndMark.mjs, when it puts a status
++// back to active). No function of the server writes districts/{id}.
++//
++// READS ONLY: the flag document, the ids under districts/, and those records.
++// `db` is the Admin SDK's Firestore (or anything with collection/doc/get).
++
++export const RULES_FLAG_PATH = 'platformFlags/districtTenancy';
++const DISTRICT_RECORDS = 'districts';
++export const ACTIVE = 'active';
++
++/** Whether the rules' flag document, as read, says enforced (exactly true). */
++export const rulesFlagEnforced = (snapshot) => Boolean(snapshot?.exists) && snapshot.data()?.enforced === true;
++
++/** What the flag document says, in words, for a refusal. */
++const flagWords = (snapshot) => (snapshot?.exists
++  ? `${RULES_FLAG_PATH}.enforced is ${JSON.stringify(snapshot.data()?.enforced ?? null)}`
++  : `${RULES_FLAG_PATH} does not exist`);
++
++/** The ids of the districts other than `district` whose record is there and says active, sorted. */
++export const otherActiveDistricts = async (db, district) => {
++  const ids = (await db.collection(DISTRICT_RECORDS).listDocuments()).map((ref) => ref.id).filter((id) => id !== district).sort();
++  const active = [];
++  for (const id of ids) {
++    const snapshot = await db.doc(`${DISTRICT_RECORDS}/${id}`).get(); // eslint-disable-line no-await-in-loop
++    if (snapshot.exists && snapshot.data()?.status === ACTIVE) active.push(id);
++  }
++  return active;
++};
++
++export const secondActiveDistrictProblem = async ({ db, district, status }) => {
++  if (status !== ACTIVE) return null;
++  const flag = await db.doc(RULES_FLAG_PATH).get();
++  if (rulesFlagEnforced(flag)) return null;
++  const others = await otherActiveDistricts(db, district);
++  if (!others.length) return null;
++  return `A second active district is refused while the rules do not keep districts apart: ${others.join(', ')} already `
++    + `${others.length === 1 ? 'has an active record' : 'have active records'}, and ${flagWords(flag)}. `
++    + `The record of "${district}" is made active only once the rules' flag reads enforced (scripts/set-district-rules-flag.mjs, `
++    + 'step 6 of the January switch order). Nothing was written.';
++};
+diff --git a/tests/integration/districtEndMark/districtEndMark.test.mjs b/tests/integration/districtEndMark/districtEndMark.test.mjs
+index bed4981b50..8e29b3aa2b 100644
+--- a/tests/integration/districtEndMark/districtEndMark.test.mjs
++++ b/tests/integration/districtEndMark/districtEndMark.test.mjs
+@@ -6,7 +6,10 @@
+ // script, as an operator types it: a dry run that writes nothing and prints a
+ // plan fingerprint; every refusal before a write; the mark, which changes
+ // status and endedAt on one record and nothing else anywhere; and the undo
+-// from the mark's receipt, which puts the two fields back.
++// from the mark's receipt, which puts the two fields back. And audit four's F1:
++// with the rules' flag not enforced, the undo that would make LEAVING active
++// again beside STAYING is refused, nothing written; with the flag enforced it
++// undoes.
+ //
+ //   npm run test:district-end-mark:emulator
+ //
+@@ -45,6 +48,7 @@ const db = getFirestore(initializeApp({ projectId: PROJECT }, 'end-mark-emulator
+ const LEAVING = 'end-mark-leaving';
+ const STAYING = 'end-mark-staying';
+ const ENDED_ON = '2026-10-30';
++const RULES_FLAG = 'platformFlags/districtTenancy';
+ 
+ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'district-end-mark-'));
+ test.after(() => fs.rmSync(work, { recursive: true, force: true }));
+@@ -82,6 +86,10 @@ let receiptFile;
+ test.before(async () => {
+   const response = await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+   assert.equal(response.status, 200);
++  // Two active districts, so the rules' flag enforced first: the writer makes a second active district only then
++  // (audit four's F1, scripts/lib/districtSecondActive.mjs). The mark never reads it; its undo does, when it would
++  // put a district back to active (the F1 test below takes the flag away).
++  await db.doc(RULES_FLAG).set({ enforced: true });
+   for (const id of [LEAVING, STAYING]) {
+     const profile = buildDistrictProfile(id, { name: `End Mark ${id}`, shortName: id, state: 'TX' });
+     // A second district's record is written only with the current district complete (gap 8): this database holds
+@@ -180,6 +188,32 @@ test('the undo: from the receipt, the two fields back as they were and nothing e
+   assert.match(twice.stderr, /no longer what the mark made it/);
+ });
+ 
++test('F1: with the rules\' flag not enforced, an undo that would make a second district active is refused, nothing written; the mark itself is not; with the flag enforced the undo works', async () => {
++  assert.deepEqual(await everything(), start, 'from where the undo left it');
++  const markOut = newDir('f1-mark');
++  const marked = script(markArgs(writes(fingerprintOf(script(markArgs())), markOut)));
++  assert.equal(marked.status, 0, `${marked.stdout}\n${marked.stderr}`);
++  const undoArgs = (extra = []) => ['--undo', '--receipt', path.join(markOut, END_MARK_RECEIPT_FILE), '--project', PROJECT, '--district', LEAVING, ...extra];
++  try {
++    for (const flag of [null, { enforced: false }]) {
++      if (flag === null) await db.doc(RULES_FLAG).delete(); // eslint-disable-line no-await-in-loop
++      else await db.doc(RULES_FLAG).set(flag); // eslint-disable-line no-await-in-loop
++      const before = await everything(); // eslint-disable-line no-await-in-loop
++      const out = newDir('f1-undo');
++      const refused = script(undoArgs(writes(fingerprintOf(script(undoArgs())), out)));
++      assert.equal(refused.status, 1, `${JSON.stringify(flag)}: ${refused.stdout}`);
++      assert.ok(refused.stderr.includes(`A second active district is refused while the rules do not keep districts apart: ${STAYING} already has an active record, and ${flag === null ? `${RULES_FLAG} does not exist` : `${RULES_FLAG}.enforced is false`}. The record of "${LEAVING}" is made active only once the rules' flag reads enforced`), refused.stderr);
++      assert.deepEqual(await everything(), before, 'nothing written'); // eslint-disable-line no-await-in-loop
++      assert.equal(fs.existsSync(path.join(out, END_MARK_RECEIPT_FILE)), false, 'refused before its receipt');
++    }
++  } finally {
++    await db.doc(RULES_FLAG).set({ enforced: true });
++  }
++  const undone = script(undoArgs(writes(fingerprintOf(script(undoArgs())), newDir('f1-undo-enforced'))));
++  assert.equal(undone.status, 0, `${undone.stdout}\n${undone.stderr}`);
++  assert.deepEqual(await everything(), start);
++});
++
+ test('the receipt exists before the write: a failure after the commit says WRITTEN and the pending receipt still undoes it; a failure before it says not written (audit finding 7)', async () => {
+   assert.deepEqual(await everything(), start, 'from where the undo left it');
+   const fingerprint = fingerprintOf(script(markArgs()));
+diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
+index a476329059..8ba82730be 100644
+--- a/tests/integration/districtReadiness/districtReadiness.test.mjs
++++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
+@@ -22,6 +22,8 @@
+ //      a row in a class with the teacher in other letters and spacing agrees; a row in no class, or naming a class
+ //      that is not there, is not this line's; another district's report does not count this district's rows; ready
+ //      once each row is corrected, with nothing written by the report.
++//  10. line 20, one active district until the rules enforce (audit four's F1): a second active record with the
++//      rules' flag off is not ready (R2 on in this checkout), counts only; ready once the flag reads enforced.
+ //
+ //   npm run test:district-readiness:emulator
+ //
+@@ -36,13 +38,13 @@ import os from 'node:os';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { buildDistrictProfile, resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
+ import { DISTRICT_SETTINGS_PLACES, SHARED_SETTINGS_DOCS, districtSettingsPath } from '../../../functions/shared/sharedSettingsDocs.mjs';
+ import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+ import { countAllCollections } from '../../../scripts/lib/districtCompleteness.mjs';
+ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtReadiness.mjs';
+-import { writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
++import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
+ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+ import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
+ 
+@@ -333,3 +335,38 @@ test('8. the gatherer hands in this checkout\'s browser switch, and the schedule
+   assert.equal(why({ BROWSER_CARRIES_DISTRICT: true }).includes('BROWSER_CARRIES_DISTRICT is off'), false);
+   assert.deepEqual(await everything(), before, 'gathering wrote nothing');
+ });
++
++test('10. line 20, one active district until the rules enforce (audit four\'s F1): a second active record with the flag off is NOT READY (R2 on in this checkout), READY once the flag reads enforced; counts only, nothing written', async () => {
++  const LINE_20 = 'one active district until the rules enforce';
++  // As test 2 leaves it: one active record, the flag false. READY.
++  const flag = db.doc('platformFlags/districtTenancy');
++  const flagBefore = (await flag.get()).data();
++  const alone = byTopic(json(['--district', CURRENT, '--project', PROJECT]).report)[LINE_20];
++  assert.deepEqual([alone.number, alone.status, alone.why], [20, 'ready', '1 district record says active, and the rules\' flag does not read enforced: no second district exists to be reached']);
++  // A second active record already there (written past the record tools, which now refuse it: tests/integration/districtRecords).
++  const second = buildDistrictProfile('readiness-second-district', { name: 'Second', shortName: 'Second', state: 'TX' });
++  const writes = districtRecordWrites(second);
++  await seedEmulator(db, Object.fromEntries(writes.map((entry) => [entry.path, entry.data])), { project: PROJECT });
++  try {
++    const before = await everything();
++    assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'R2 on in this checkout');
++    const { status, report } = json(['--district', CURRENT, '--project', PROJECT]);
++    assert.equal(status, 1);
++    const twoWhy = '2 district records say active, and the rules\' flag does not read enforced (enforced is false): a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on';
++    assert.deepEqual([byTopic(report)[LINE_20].status, byTopic(report)[LINE_20].why], ['not ready', twoWhy]);
++    const text = run(['--district', CURRENT, '--project', PROJECT]);
++    assert.ok(text.stdout.includes(`NOT READY 20. ${LINE_20}: ${twoWhy}\n`), text.stdout);
++    // The second district's own report says the same (gathered here: the program's own list does not name it).
++    const ofSecond = readinessLines(await gatherReadiness({ db, auth, district: second.id, project: PROJECT })).find((entry) => entry.number === 20);
++    assert.deepEqual([ofSecond.status, ofSecond.why], ['not ready', twoWhy]);
++    assertNoPerson(text.stdout + JSON.stringify(report));
++    assert.deepEqual(await everything(), before, 'nothing was written');
++    // The flag enforced: READY.
++    await flag.set({ enforced: true });
++    const enforced = byTopic(json(['--district', CURRENT, '--project', PROJECT]).report)[LINE_20];
++    assert.deepEqual([enforced.status, enforced.why], ['ready', 'the rules\' flag reads enforced, so the rules keep the 2 active districts apart']);
++  } finally {
++    await flag.set(flagBefore);
++    for (const entry of [...writes].reverse()) await db.doc(entry.path).delete(); // eslint-disable-line no-await-in-loop
++  }
++});
+diff --git a/tests/integration/districtRecords/districtRecords.test.mjs b/tests/integration/districtRecords/districtRecords.test.mjs
+index e922e9f0bb..ccdf60e04c 100644
+--- a/tests/integration/districtRecords/districtRecords.test.mjs
++++ b/tests/integration/districtRecords/districtRecords.test.mjs
+@@ -14,6 +14,10 @@
+ // the write needs its fingerprint, a file changed since is refused, and the documents are the ones its profile
+ // makes; the reader then lists it (the server itself does not know it until knownDistrictsFromRecords).
+ //
++// And audit four's F1: with the rules' flag not enforced, the real script refuses to make a second district active
++// (REFUSED, the receipt "not written", nothing written); a record not active is written; with the flag enforced the
++// same command writes it.
++//
+ //   npm run test:district-records:emulator
+ //
+ // EMULATOR ONLY: a demo- project with FIRESTORE_EMULATOR_HOST set.
+@@ -63,7 +67,13 @@ const DISTRICTS = {
+   'records-ended': { status: 'ended', endedAt: '2026-06-30' },
+ };
+ 
++// THE RULES' FLAG, ENFORCED, for the suite's fixture: the reader is tested over two active districts (and more), and
++// the writer makes a second active district only once platformFlags/districtTenancy says `enforced: true` (audit
++// four's F1, scripts/lib/districtSecondActive.mjs). The reader never reads the flag. The last test takes it away.
++const RULES_FLAG = 'platformFlags/districtTenancy';
++
+ test.before(async () => {
++  await db.doc(RULES_FLAG).set({ enforced: true });
+   for (const [id, options] of Object.entries(DISTRICTS)) assert.equal((await write(id, options)).outcome, 'written');
+   // A record that fails its own checks, written around the writer (which would refuse it).
+   await db.doc('districts/records-malformed').set({ id: 'records-malformed', status: 'active', version: 1 });
+@@ -320,3 +330,55 @@ test('a record write leaves a receipt: pending before the write, then its outcom
+   await db.doc('districts/receipt-sixth-isd').delete();
+   fs.rmSync(work, { recursive: true, force: true });
+ });
++
++test('F1: with the rules\' flag not enforced, the real script refuses a second ACTIVE district (nothing written, the receipt "not written"); with it enforced, the same command writes it', async () => {
++  const fixture = path.join(repoRoot, 'tests/platform/fixtures/madeUpDistrictProfile.json');
++  const sound = { ...JSON.parse(fs.readFileSync(fixture, 'utf8')), id: 'records-f1-isd', name: 'Records F1 ISD' };
++  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'district-record-f1-'));
++  const profileFile = path.join(work, 'profile.json');
++  fs.writeFileSync(profileFile, JSON.stringify(sound));
++  const script = (args) => spawnSync(process.execPath, ['scripts/write-district-record.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
++  const completenessFile = path.join(work, 'completeness.json');
++  fs.writeFileSync(completenessFile, JSON.stringify(await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT })));
++  const dry = script(['--profile', profileFile, '--project', PROJECT]);
++  assert.equal(dry.status, 0, dry.stderr);
++  const fingerprint = new RegExp(`PLAN FINGERPRINT for project ${PROJECT}: ([0-9a-f]{16})`).exec(dry.stdout)[1];
++  let receipts = 0;
++  const execute = () => {
++    const out = path.join(work, `receipt-${receipts += 1}`);
++    return { ...script(['--profile', profileFile, '--execute', '--project', PROJECT, '--confirm-project', PROJECT, '--plan', fingerprint, '--completeness', completenessFile,
++      '--operator', 'Test Operator', '--out', out]), out };
++  };
++  const exists = async () => [(await db.doc(`districts/${sound.id}`).get()).exists, (await db.doc(`districts/${sound.id}/settings/policy`).get()).exists];
++  try {
++    for (const flag of [null, { enforced: false }, { enforced: 'true' }]) {
++      if (flag === null) await db.doc(RULES_FLAG).delete(); // eslint-disable-line no-await-in-loop
++      else await db.doc(RULES_FLAG).set(flag); // eslint-disable-line no-await-in-loop
++      const refused = execute();
++      assert.equal(refused.status, 1, `${JSON.stringify(flag)}: ${refused.stdout}`);
++      assert.match(refused.stderr, /^REFUSED\. A second active district is refused while the rules do not keep districts apart: [^\n]*records-active-a, records-malformed already have active records, and /m);
++      // records-active-b is suspended by the test above; a record marked active that fails its checks counts as active here.
++      assert.doesNotMatch(refused.stderr, /records-active-b|records-setup|records-suspended|records-ended/);
++      assert.match(refused.stderr, flag === null ? /platformFlags\/districtTenancy does not exist\./ : new RegExp(`platformFlags/districtTenancy\\.enforced is ${JSON.stringify(JSON.stringify(flag.enforced)).slice(1, -1)}\\.`));
++      assert.match(refused.stderr, /The record of "records-f1-isd" is made active only once the rules' flag reads enforced \(scripts\/set-district-rules-flag\.mjs, step 6 of the January switch order\)\. Nothing was written\./);
++      const receipt = JSON.parse(fs.readFileSync(path.join(refused.out, RECORD_RECEIPT_FILE), 'utf8'));
++      assert.equal(receipt.status, 'not written');
++      assert.deepEqual(await exists(), [false, false], 'nothing written'); // eslint-disable-line no-await-in-loop
++    }
++    // A record that is not active is written with the flag off (through the writer: the script writes active only).
++    const setup = await writeDistrictRecord({
++      db, profile: profileOf('records-f1-setup'), options: { status: 'setup' }, execute: true, project: PROJECT,
++      completeness: await countAllCollections({ db, district: resolveDistrictProfile().id, project: PROJECT }),
++    });
++    assert.equal(setup.outcome, 'written');
++    // The flag enforced: the same command writes it.
++    await db.doc(RULES_FLAG).set({ enforced: true });
++    const written = execute();
++    assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
++    assert.equal(JSON.parse(fs.readFileSync(path.join(written.out, RECORD_RECEIPT_FILE), 'utf8')).status, 'written');
++    assert.deepEqual(await exists(), [true, true]);
++  } finally {
++    await db.doc(RULES_FLAG).set({ enforced: true });
++    fs.rmSync(work, { recursive: true, force: true });
++  }
++});
+diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+index 4e08015b50..2ab2f68ebb 100644
+--- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
++++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+@@ -536,6 +536,19 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
+   const complete = countAll();
+   assert.equal(complete.status, 0, complete.stdout);
+   assert.equal(complete.report.withoutDistrict, 0);
++  // Audit four's F1, closed where it starts: with A complete, B is still refused while the rules' flag
++  // (platformFlags/districtTenancy) is not enforced, since the browser rules let a teacher of A name B's class on a
++  // roster row until then (scripts/lib/districtSecondActive.mjs). Nothing is written.
++  assert.equal((await db.doc('platformFlags/districtTenancy').get()).exists, false);
++  const noFlag = writeB(['--completeness', complete.file]);
++  assert.equal(noFlag.status, 1, noFlag.stdout);
++  assert.match(noFlag.stderr, new RegExp(`A second active district is refused while the rules do not keep districts apart: ${A} already has an active record, and platformFlags/districtTenancy does not exist\\.`));
++  assert.equal((await db.doc(`districts/${B}`).get()).exists, false, 'B not written');
++  // The January order's step 6 before a second district: the rules' flag enforced, as the flag tool writes it
++  // (scripts/set-district-rules-flag.mjs; written directly here, since its readiness reports are not this step's).
++  // The rules this rehearsal loads are today's deployed file, which does not read the flag: no rule decision below
++  // changes. It stays on: the steps after this one measure a second district with the flag on, as January has it.
++  await db.doc('platformFlags/districtTenancy').set({ enforced: true });
+   // With A complete, counted in this project in the last 30 minutes: written, by the script, as the profile file says.
+   const written = writeB(['--completeness', complete.file]);
+   assert.equal(written.status, 0, `${written.stdout}\n${written.stderr}`);
+@@ -544,7 +557,7 @@ test('3a. district B\'s record, by the real script from a profile file (gap 4, c
+   const records = reader();
+   assert.deepEqual(await records.listActiveDistrictIds(), [B, A].sort());
+   assert.equal((await records.districtAllowsSignIn(B)).allowed, true);
+-  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then written by the script (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
++  saw('3a record B', { builtInList: 'refused: no district profile', fromFile: 'dry run, fingerprint, said inert; refused until A is complete (gap 8 closed), then refused while the rules\' flag is not enforced (F1 closed), then written by the script with the flag enforced (gap 4 closed)', leftInA: left, readerActive: [B, A].sort() });
+ });
+ 
+ test('3b. once B has a record, A\'s typed backfill is refused, naming the anchors mode (gap 16: with two districts the backfill runs from anchors); the claims tool still refuses', async () => {
+diff --git a/tests/platform/districtCompleteness.test.mjs b/tests/platform/districtCompleteness.test.mjs
+index 1ae9a3f21f..eebaf2a718 100644
+--- a/tests/platform/districtCompleteness.test.mjs
++++ b/tests/platform/districtCompleteness.test.mjs
+@@ -75,8 +75,13 @@ test('the writer writes a second district\'s record only with a report proving t
+   await assert.rejects(write(database(), { completeness: await reportOf(database(), { at: minutesBefore(45) }) }), /under 30 minutes old/);
+   await assert.rejects(write(database(), { completeness: await reportOf(database(), { project: 'demo-elsewhere' }) }), /counted in the project "demo-elsewhere"/);
+   await assert.rejects(write(database({ none: 1 }), { completeness: await reportOf(database({ none: 1 })) }), /Records without a district remain: presence \(1\)/);
++  // With A complete, B is written only with the rules' flag enforced (audit four's F1: no second active district while
++  // the rules do not keep districts apart; tests/platform/districtSecondActive.test.mjs holds the refusal).
+   const db = database();
+-  assert.equal((await write(db, { completeness: await reportOf(db) })).outcome, 'written');
++  const completeness = await reportOf(db);
++  await assert.rejects(write(db, { completeness }), /A second active district is refused while the rules do not keep districts apart/);
++  db.put('platformFlags/districtTenancy', { enforced: true });
++  assert.equal((await write(db, { completeness })).outcome, 'written');
+   // The current district's own record, written again with no other district's there, needs no report: "unchanged".
+   const alone = database();
+   assert.equal((await writeDistrictRecord({ db: alone, profile: resolveDistrictProfile(), execute: true })).outcome, 'unchanged');
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 969d96d80e..e343a71764 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -24,6 +24,9 @@
+ //      teachersOfStudent / teachersOfClass), this district's classes only (and those with no district yet), by
+ //      reason; READY at none, NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected,
+ //      else NOTED; counts only;
++//  20. one active district until the rules enforce: READY at one active record or none, or with the rules' flag
++//      enforced; more than one with the flag off is NOT READY once issueDistrictClaim or requestDistrictFromAccount
++//      is on or expected, else NOTED; counts only;
+ //   the report is ready only when no line is NOT READY; the text ends saying which.
+ 
+ import assert from 'node:assert/strict';
+@@ -66,6 +69,8 @@ test('a district with everything in place: every line ready or noted, and the re
+     [7, 'rules flag', 'noted'], [8, 'known to the server', 'ready'], [9, 'scheduled jobs', 'ready'], [10, 'records no pass walks', 'noted'], [11, 'records stamped in time', 'ready'],
+     [12, 'grades in no class', 'ready'], [13, 'first links: classes and class codes', 'ready'],
+     [19, 'roster rows not naming their class\'s teacher', 'ready'],
++    // Line 20 (audit four's F1): one active district, the flag absent: READY.
++    [20, 'one active district until the rules enforce', 'ready'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -557,6 +562,63 @@ test('19. roster rows not naming their class\'s teacher: the server\'s own compa
+   });
+ });
+ 
++test('20. one active district until the rules enforce: more than one active record with the rules\' flag off is NOT READY once issueDistrictClaim or requestDistrictFromAccount is on or expected; READY at one or none, or with the flag enforced', () => {
++  const TOPIC = 'one active district until the rules enforce';
++  const other = (id, status) => ({ id, found: true, status, problems: [] });
++  const off = (facts) => { facts.switches.tenancy = { ...facts.switches.tenancy, issueDistrictClaim: false, requestDistrictFromAccount: false }; };
++  const judged = (setup) => {
++    const facts = READY_FACTS();
++    setup(facts);
++    const report = readinessReport(facts);
++    return { line: topic(report.lines, TOPIC), ready: report.ready, text: readinessText(report) };
++  };
++  const TWO_WHY = '2 district records say active, and the rules\' flag does not read enforced (it does not exist): a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on';
++  // READY: one active (others not active, or none), or none at all.
++  for (const [why, setup, expected] of [
++    ['one active, no other', (facts) => { facts.switches.tenancy.issueDistrictClaim = true; }, '1 district record says active, and the rules\' flag does not read enforced: no second district exists to be reached'],
++    ['one active, others set up, suspended, ended or unreadable', (facts) => {
++      facts.switches.tenancy.issueDistrictClaim = true;
++      facts.others = [other('district-b', 'setup'), other('district-c', 'suspended'), other('district-d', 'ended'), { id: 'district-e', found: false }];
++    }, '1 district record says active, and the rules\' flag does not read enforced: no second district exists to be reached'],
++    ['none active', (facts) => { facts.switches.tenancy.issueDistrictClaim = true; facts.record = { found: false }; facts.others = [other('district-b', 'setup')]; },
++      '0 district records say active, and the rules\' flag does not read enforced: no second district exists to be reached'],
++  ]) {
++    const { line } = judged(setup);
++    assert.deepEqual([line.number, line.status, line.why], [20, READINESS.READY, expected], why);
++  }
++  // Two active, the flag enforced: READY, whatever the switches.
++  for (const tenancy of [{ issueDistrictClaim: true, requestDistrictFromAccount: true }, { issueDistrictClaim: false, requestDistrictFromAccount: false }]) {
++    const { line } = judged((facts) => { Object.assign(facts.switches.tenancy, tenancy); facts.others = [other('district-b', 'active')]; facts.rulesFlag = { exists: true, enforced: true }; });
++    assert.deepEqual([line.status, line.why], [READINESS.READY, 'the rules\' flag reads enforced, so the rules keep the 2 active districts apart']);
++  }
++  // Two active, the flag off (absent, false, or not exactly true), either switch on in this checkout or expected: NOT READY.
++  for (const setup of [
++    (facts) => { off(facts); facts.switches.tenancy.issueDistrictClaim = true; },
++    (facts) => { off(facts); facts.switches.tenancy.requestDistrictFromAccount = true; },
++    (facts) => { off(facts); facts.expect = { issueDistrictClaim: true }; },
++    (facts) => { off(facts); facts.expect = { requestDistrictFromAccount: true }; },
++  ]) {
++    const { line, ready, text } = judged((facts) => { setup(facts); facts.others = [other('district-b', 'active')]; });
++    assert.deepEqual([line.number, line.status, line.why], [20, READINESS.NOT_READY, TWO_WHY]);
++    assert.equal(ready, false);
++    assert.ok(text.includes(`NOT READY 20. ${TOPIC}: ${TWO_WHY}\n`), text);
++  }
++  for (const [flag, words] of [[{ exists: true, enforced: false }, 'enforced is false'], [{ exists: true, enforced: 'true' }, 'enforced is "true"'], [{ exists: true }, 'enforced is null']]) {
++    const { line } = judged((facts) => { facts.switches.tenancy.issueDistrictClaim = true; facts.others = [other('district-b', 'active'), other('district-c', 'active')]; facts.rulesFlag = flag; });
++    assert.equal(line.status, READINESS.NOT_READY, JSON.stringify(flag));
++    assert.ok(line.why.startsWith(`3 district records say active, and the rules' flag does not read enforced (${words}): `), line.why);
++  }
++  // Neither switch on nor expected on: NOTED, the same words; expected off is not "to go on".
++  for (const setup of [off, (facts) => { off(facts); facts.expect = { issueDistrictClaim: false, requestDistrictFromAccount: false }; }]) {
++    const { line, ready } = judged((facts) => { setup(facts); facts.others = [other('district-b', 'active')]; });
++    assert.deepEqual([line.status, line.why], [READINESS.NOTED, TWO_WHY]);
++    assert.equal(ready, true);
++  }
++  // Counts only: no person, and no district id but in a topic.
++  const { line } = judged((facts) => { facts.switches.tenancy.issueDistrictClaim = true; facts.others = [other('district-b', 'active')]; });
++  assert.doesNotMatch(line.why, /district-a|district-b|@/);
++});
++
+ // Beside the lines, the record and line 6's counts as facts, for a tool that must not read the lines' words
+ // (scripts/lib/districtRulesFlag.mjs: another district's record valid whatever its status; line 6 NOTED only for no accounts).
+ test('the report\'s facts: the record (found, valid, status, active) and line 6\'s counts for each kind of account', () => {
+diff --git a/tests/platform/districtSecondActive.test.mjs b/tests/platform/districtSecondActive.test.mjs
+new file mode 100644
+index 0000000000..6aaa206a2a
+--- /dev/null
++++ b/tests/platform/districtSecondActive.test.mjs
+@@ -0,0 +1,174 @@
++// NO SECOND ACTIVE DISTRICT WHILE THE RULES' FLAG IS OFF (audit four's F1; the lead's ruling: close it where it
++// starts). With platformFlags/districtTenancy absent or not `enforced: true`, the browser rules let a teacher of one
++// district create a roster row naming another district's class and that class's teacher, and R2's sign-ins then put
++// the student in that district. So every tool that can make a district's record active refuses to make a SECOND one
++// active while the flag is off (scripts/lib/districtSecondActive.mjs):
++//
++//   - the record writer (scripts/lib/districtRecordWriter.mjs writeDistrictRecord), when it would create one;
++//   - the end mark's undo (scripts/lib/districtEndMark.mjs applyPlan), when it would put a status back to active.
++//
++// Not refused: the one active district's own record (created, or found "unchanged"); a record written with a
++// status other than active; a second active district once the flag reads enforced. Refused: nothing written.
++// On fake databases; the emulator suite (tests/integration/districtRecords) runs the real script.
++
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import test from 'node:test';
++
++import { buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
++import { districtRecordWrites, writeDistrictRecord } from '../../scripts/lib/districtRecordWriter.mjs';
++import { END_MARK_RECEIPT_KIND, applyPlan, planEnd } from '../../scripts/lib/districtEndMark.mjs';
++import { RULES_FLAG_PATH, otherActiveDistricts, rulesFlagEnforced, secondActiveDistrictProblem } from '../../scripts/lib/districtSecondActive.mjs';
++import { RULES_FLAG_PATH as READINESS_RULES_FLAG_PATH } from '../../scripts/lib/districtReadiness.mjs';
++import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
++
++const CURRENT = resolveDistrictProfile();
++const NORTH = buildDistrictProfile('north-district', { name: 'North', shortName: 'North', state: 'TX' });
++const PROJECT = 'demo-second-active';
++const REFUSED = /^A second active district is refused while the rules do not keep districts apart: /;
++
++/** A database holding `records` ({ profile, status }) and, unless undefined, the rules' flag document `flag`. */
++const database = ({ records = [], flag } = {}) => {
++  const seed = {};
++  for (const { profile, status = 'active' } of records) {
++    districtRecordWrites(profile, { status }).forEach((write) => { seed[write.path] = write.data; });
++  }
++  if (flag !== undefined) seed[RULES_FLAG_PATH] = flag;
++  const db = new FakeDistrictDatabase(seed);
++  // The writer creates in a batch; the fake's batch sets (whether a create fails over an existing record is the
++  // writer's own test's, districtRecord.test.mjs).
++  db.batch = () => {
++    const pending = [];
++    return { create: (ref, data) => pending.push([ref.path, data]), commit: async () => { pending.forEach(([documentPath, data]) => db.put(documentPath, data)); db.calls.push({ op: 'commit' }); } };
++  };
++  db.runTransaction = async (work) => work({ getAll: (...refs) => db.getAll(...refs), update: (ref, data) => ref.update(data) });
++  return db;
++};
++const write = (db, profile, options = {}) => writeDistrictRecord({ db, profile, options, execute: true, project: PROJECT, currentDistrict: CURRENT.id, completeness: null });
++
++test('the flag is the readiness report\'s own path, and reads enforced only when exactly true', () => {
++  assert.equal(RULES_FLAG_PATH, 'platformFlags/districtTenancy');
++  assert.equal(READINESS_RULES_FLAG_PATH, RULES_FLAG_PATH, 'one path for the report, the flag tool and this check');
++  const snapshot = (data) => ({ exists: data !== undefined, data: () => data });
++  assert.equal(rulesFlagEnforced(snapshot({ enforced: true })), true);
++  for (const data of [undefined, {}, { enforced: false }, { enforced: 'true' }, { enforced: 1 }, null]) {
++    assert.equal(rulesFlagEnforced(snapshot(data)), false, JSON.stringify(data));
++  }
++});
++
++test('the check: refused only for an ACTIVE record while ANOTHER district\'s is active and the flag is not enforced', async () => {
++  const two = database({ records: [{ profile: CURRENT }, { profile: NORTH, status: 'setup' }] });
++  assert.deepEqual(await otherActiveDistricts(two, NORTH.id), [CURRENT.id]);
++  assert.deepEqual(await otherActiveDistricts(two, CURRENT.id), [], 'a record being set up is not active');
++  for (const flag of [undefined, { enforced: false }, { enforced: 'true' }, {}]) {
++    const db = database({ records: [{ profile: CURRENT }], flag });
++    const problem = await secondActiveDistrictProblem({ db, district: NORTH.id, status: 'active' });
++    assert.match(problem ?? '', REFUSED, JSON.stringify(flag));
++    assert.ok(problem.includes(`${CURRENT.id} already has an active record`), problem);
++    assert.ok(problem.includes(flag === undefined ? `${RULES_FLAG_PATH} does not exist` : `${RULES_FLAG_PATH}.enforced is ${JSON.stringify(flag.enforced ?? null)}`), problem);
++    assert.ok(problem.endsWith('The record of "north-district" is made active only once the rules\' flag reads enforced (scripts/set-district-rules-flag.mjs, step 6 of the January switch order). Nothing was written.'), problem);
++    for (const status of ['setup', 'suspended', 'ended']) {
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal(await secondActiveDistrictProblem({ db, district: NORTH.id, status }), null, `${status}: not active, not refused`);
++    }
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await secondActiveDistrictProblem({ db, district: CURRENT.id, status: 'active' }), null, 'the one active district\'s own record');
++  }
++  // Other records that are not active do not count; the flag enforced allows a second.
++  const notActive = database({ records: [{ profile: CURRENT, status: 'suspended' }] });
++  assert.equal(await secondActiveDistrictProblem({ db: notActive, district: NORTH.id, status: 'active' }), null);
++  const enforced = database({ records: [{ profile: CURRENT }], flag: { enforced: true } });
++  assert.equal(await secondActiveDistrictProblem({ db: enforced, district: NORTH.id, status: 'active' }), null);
++  // Two others active: both named.
++  const third = buildDistrictProfile('south-district', { name: 'South', shortName: 'South', state: 'TX' });
++  const crowded = database({ records: [{ profile: CURRENT }, { profile: NORTH }] });
++  assert.ok((await secondActiveDistrictProblem({ db: crowded, district: third.id, status: 'active' })).includes(`${[NORTH.id, CURRENT.id].sort().join(', ')} already have active records`));
++});
++
++test('the writer: the first district\'s record is created, and found "unchanged" again, with the flag off', async () => {
++  const empty = database();
++  assert.equal((await write(empty, CURRENT)).outcome, 'written', 'the first district\'s record, created');
++  assert.equal((await write(empty, CURRENT)).outcome, 'unchanged', 'and again: unchanged');
++  // Its own record, once a second district (not active) has one, with gap 8 answered: "unchanged", not refused by F1.
++  const withSetup = database({ records: [{ profile: CURRENT }, { profile: NORTH, status: 'setup' }] });
++  assert.equal((await writeF1(withSetup, CURRENT)).outcome, 'unchanged');
++  // Even with two active already there (made before this check, or with the flag on and then off): its own record
++  // found unchanged is not a write, and is not refused.
++  const twoActive = database({ records: [{ profile: CURRENT }, { profile: NORTH }] });
++  assert.equal((await writeF1(twoActive, CURRENT)).outcome, 'unchanged');
++});
++
++test('the writer: a SECOND active district\'s record is refused while the flag is off (absent, false, not exactly true), and nothing is written', async () => {
++  for (const flag of [undefined, { enforced: false }, { enforced: 'true' }]) {
++    const db = database({ records: [{ profile: CURRENT }], flag });
++    const before = db.dump();
++    // Without a completeness report gap 8 refuses first, as before; F1 is asked of a write gap 8 lets through.
++    // eslint-disable-next-line no-await-in-loop
++    const gap8 = await write(db, NORTH).catch((error) => error);
++    assert.match(gap8.message, /Another district already has a record/);
++    // eslint-disable-next-line no-await-in-loop
++    const f1 = await writeF1(db, NORTH).catch((error) => error);
++    assert.equal(f1.name, 'DistrictRecordRefused', JSON.stringify(flag));
++    assert.match(f1.message, REFUSED);
++    assert.deepEqual(db.dump(), before, 'nothing is written');
++    assert.equal(db.calls.filter((call) => call.op === 'commit').length, 0, 'no commit');
++  }
++});
++
++test('the writer: a second district\'s record NOT active is written with the flag off; an active one once the flag reads enforced', async () => {
++  const db = database({ records: [{ profile: CURRENT }] });
++  assert.equal((await writeF1(db, NORTH, { status: 'setup' })).outcome, 'written', 'set up: not active, not refused');
++  assert.equal((await writeF1(db, NORTH, { status: 'setup' })).outcome, 'unchanged');
++  const enforced = database({ records: [{ profile: CURRENT }], flag: { enforced: true } });
++  assert.equal((await writeF1(enforced, NORTH)).outcome, 'written', 'the flag enforced: a second active district');
++});
++
++/** writeDistrictRecord with gap 8 satisfied: a completeness check that finds nothing wrong (its own tests are districtCompleteness.test.mjs). */
++async function writeF1(db, profile, options = {}) {
++  const { countAllCollections } = await import('../../scripts/lib/districtCompleteness.mjs');
++  const now = new Date();
++  const completeness = await countAllCollections({ db, district: CURRENT.id, project: PROJECT, now: () => now });
++  return writeDistrictRecord({ db, profile, options, execute: true, project: PROJECT, completeness, currentDistrict: CURRENT.id, now: () => now });
++}
++
++test('the end mark\'s undo: putting a district back to active is refused while another is active and the flag is off; allowed with the flag enforced or no other active; the mark itself never refused', async () => {
++  const run = async (db, args) => {
++    const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'second-active-'));
++    fs.rmSync(outDir, { recursive: true });
++    return applyPlan({ db, project: PROJECT, district: NORTH.id, operator: 'Unit Operator', outDir, confirmWrites: true, today: '2026-12-11', ...args });
++  };
++  const ended = (flag, current = 'active') => {
++    const db = database({ records: [{ profile: CURRENT, status: current }, { profile: NORTH }], flag });
++    return db;
++  };
++  // The mark: NORTH ended (never makes a district active), then its undo.
++  const markThenUndo = async (db) => {
++    const { record, settings } = districtRecordFromProfile(NORTH);
++    const plan = planEnd({ project: PROJECT, district: NORTH.id, found: { record: { ...record, ...(await db.doc(`districts/${NORTH.id}`).get()).data() }, settings }, endedAt: '2026-10-30', today: '2026-12-11' });
++    await run(db, { action: 'end', endedAt: '2026-10-30', fingerprint: plan.fingerprint });
++    assert.equal((await db.doc(`districts/${NORTH.id}`).get()).data().status, 'ended', 'the mark is never refused');
++    const receipt = { kind: END_MARK_RECEIPT_KIND, action: 'end', status: 'written', project: PROJECT, district: NORTH.id, before: plan.before, after: plan.after };
++    const { planUndo } = await import('../../scripts/lib/districtEndMark.mjs');
++    const undo = planUndo({ project: PROJECT, district: NORTH.id, found: { record: (await db.doc(`districts/${NORTH.id}`).get()).data(), settings }, receipt });
++    return run(db, { action: 'undo', receipt, fingerprint: undo.fingerprint }).then(() => null, (error) => error);
++  };
++  for (const flag of [undefined, { enforced: false }]) {
++    const db = ended(flag);
++    // eslint-disable-next-line no-await-in-loop
++    const refused = await markThenUndo(db);
++    assert.equal(refused?.name, 'DistrictEndMarkRefused', JSON.stringify(flag));
++    assert.equal(refused.reasons.length, 1);
++    assert.match(refused.reasons[0], REFUSED);
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal((await db.doc(`districts/${NORTH.id}`).get()).data().status, 'ended', 'nothing is written: still ended');
++  }
++  for (const [why, db] of [['the flag enforced', ended({ enforced: true })], ['no other district active', ended(undefined, 'suspended')]]) {
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await markThenUndo(db), null, why);
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal((await db.doc(`districts/${NORTH.id}`).get()).data().status, 'active', `${why}: undone`);
++  }
++});
+diff --git a/tests/platform/studentDistrictFromClass.test.mjs b/tests/platform/studentDistrictFromClass.test.mjs
+index 7a4b7422c3..03ecbae6f8 100644
+--- a/tests/platform/studentDistrictFromClass.test.mjs
++++ b/tests/platform/studentDistrictFromClass.test.mjs
+@@ -38,7 +38,8 @@ import { createRequire } from 'node:module';
+ 
+ import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+-import { DISTRICT_FIELD, DISTRICT_TENANCY, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD, DISTRICT_TENANCY, districtTenancy, requestDistrict, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const {
+@@ -640,3 +641,57 @@ test('the wrapper, both R2 switches off: a throwing reader is never asked', asyn
+   } finally { restore(); restoreAnchors(); restoreAccounts(); }
+   assert.deepEqual(asked, []);
+ });
++
++// AUDIT FOUR'S FORGED ROW, WITHOUT A SECOND DISTRICT STOOD IN (the lead's ruling on F1, part 2). A teacher of here
++// creates a row naming district B's class AND B's own teacher, so the class trusts it (option (b)). The probe the
++// audit ran signed the student into B only because the test stood B in as a district the platform knows
++// (asShipped: standInDistrictProfilesForTest). As shipped, with knownDistrictsFromRecords off, the server knows only
++// the checked-in list, which is one district: the profile's (resolveDistrictProfile). A class naming any other is
++// refused as a record naming one is (accountDistrictId, through studentRecordFromClass), before any claim is set,
++// any token minted or anything written. Not one district other than the profile's is ever issued.
++const FORGED = Object.freeze({ klass: B, classTeacher: B_TEACHER, rowTeacher: B_TEACHER });
++
++test('audit four\'s forged row, as shipped and with NO district stood in: naming district B\'s class and B\'s teacher, the PIN sign-in, the linked Google sign-in and the Google link are refused "not assigned to a district", nothing written, no claims, never district B', async () => {
++  assert.equal(DISTRICT_TENANCY.issueDistrictClaim, true, 'R2 ships the district claim on');
++  assert.equal(DISTRICT_TENANCY.requestDistrictFromAccount, true, 'R2 ships the request\'s district from the account on');
++  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, false, 'the server learns no district from records');
++  assert.deepEqual(programDistrictIds(), [HERE], 'the program\'s own list is one district, the profile\'s');
++  assert.equal(resolveDistrictProfile().id, HERE);
++  assert.notEqual(B, HERE);
++  // No district is stood in, and none is known from records: the switches in force are the shipped ones.
++  assert.deepEqual(districtTenancy(), DISTRICT_TENANCY);
++  for (const row of [undefined, B]) {
++    const where = `row ${row}`;
++    const pinDb = school({ ...FORGED, row });
++    const pinAuth = fakeAdminAuth();
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await refusal(pinSignIn(pinDb, pinAuth)), UNKNOWN_DISTRICT, `PIN sign-in, ${where}`);
++    assert.deepEqual(pinDb.writes, [], `PIN sign-in, ${where}: nothing is written`);
++    assert.equal(pinAuth.claims.size, 0, `PIN sign-in, ${where}: no claims`);
++    assert.equal(pinAuth.users.size, 0, `PIN sign-in, ${where}: no sign-in account made`);
++
++    const googleDb = linkedSchool({ ...FORGED, row });
++    const googleAuth = fakeAdminAuth();
++    // eslint-disable-next-line no-await-in-loop
++    assert.equal(await refusal(resolveGoogle(googleDb, googleAuth)), UNKNOWN_DISTRICT, `linked Google sign-in, ${where}`);
++    assert.deepEqual(googleDb.writes, [], `linked Google sign-in, ${where}: nothing written`);
++    assert.equal(googleAuth.claims.size, 0, `linked Google sign-in, ${where}: no claims`);
++    assert.equal(googleAuth.users.size, 0, `linked Google sign-in, ${where}: no sign-in account made`);
++
++    const linkDb = school({ ...FORGED, row });
++    const linkAuth = fakeAdminAuth();
++    // eslint-disable-next-line no-await-in-loop
++    const linked = await refusal(link(linkDb, linkAuth));
++    // A row naming B itself is answered before as an id not on the roster (the audit's SI2b: a guess learns nothing of
++    // another district); a row naming none, by its class, as above. Either way, never linked.
++    if (row === B) assert.match(linked ?? '', NOT_ON_ROSTER, `Google link, ${where}`);
++    else assert.equal(linked, UNKNOWN_DISTRICT, `Google link, ${where}`);
++    assert.equal(linkAuth.claims.size, 0, `Google link, ${where}: no claims`);
++    assert.deepEqual(writesBut(linkDb, 'authThrottle'), [], `Google link, ${where}: nothing but the guess throttle is written`);
++  }
++  // The same forged row with B stood in (the audit's probe) IS signed into B: the refusal above is the known list's.
++  await asShipped(async () => {
++    const auth = fakeAdminAuth();
++    assert.deepEqual(tokenClaims(await pinSignIn(school(FORGED), auth)), claimsOf(B), 'the audit\'s probe, with B stood in');
++  });
++});
+-- 
+2.43.0
+
+
+From 52a9a6539ea7cb0e567b529aa2c82daa83a1e6f5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 23:12:04 +0000
+Subject: [PATCH 14/14] R2: the integration fixtures seeded as R2 finds the
+ data: each class stamped with its district as the backfill stamps it, each
+ roster row naming its class and that class's teacher as the server writes it
+
+Test-only, for the six emulator suites outside the :emulator set (challenge-finish, test-cycle-certification, secure-exam-navigation, secure-exam-auto-finalize, canonical-persistence, grade-authority). R2 ships issueDistrictClaim and requestDistrictFromAccount on, so a student with no district claim is placed by their roster row's class; these fixtures predate that. With R2's two switches off, the same suites give main's results (the refusal appears 0 times). No assertion or expected value changed, and no student token is given a district claim.
+
+Two fixtures go beyond stamping a class: assignmentKeyShadow's unsplittable assignment is now assigned to a class (with R2 on, an assignment in no class has no district and its trigger does not run), and gradeWritesPerSubmit's followed roster rows carry the district as the backfill leaves them (otherwise the grade trigger's one stamp-from-class write shows in the per-Submit ledger).
+---
+ tests/integration/assignmentKeyShadow.test.mjs |  9 ++++++++-
+ .../canonicalPersistenceHarness.mjs            |  6 ++++++
+ tests/integration/classroomPushPacing.test.mjs |  5 ++++-
+ tests/integration/deviceReportBounds.test.mjs  |  7 ++++++-
+ .../districtDol2CorrectionsSteps.test.mjs      |  4 ++++
+ .../districtDol2SecureReviewSteps.test.mjs     |  4 ++++
+ tests/integration/dolExtraTimeServer.test.mjs  |  4 +++-
+ .../integration/gradeWritesPerSubmit.test.mjs  | 12 +++++++++++-
+ tests/integration/graphFeatureRush.test.mjs    |  4 +++-
+ .../graphFeatureRushDomainRange.test.mjs       |  5 ++++-
+ .../graphFeatureRushWrongTaps.test.mjs         |  5 ++++-
+ tests/integration/inequalityRush.test.mjs      |  5 ++++-
+ tests/integration/lineGraph.test.mjs           |  4 +++-
+ .../liveChallengeAccommodationPrivacy.test.mjs |  5 ++++-
+ .../liveChallengeClassMemory.test.mjs          |  5 ++++-
+ tests/integration/liveChallengeEngine.test.mjs |  5 ++++-
+ .../liveChallengeExperience.test.mjs           |  8 ++++++++
+ .../liveChallengeHardening.test.mjs            |  7 +++++--
+ tests/integration/liveChallengeRecap.test.mjs  |  5 ++++-
+ .../liveChallengeSeatNames.test.mjs            |  5 ++++-
+ .../liveChallengeServerSweep.test.mjs          |  7 +++++--
+ tests/integration/liveChallengeShell.test.mjs  |  5 ++++-
+ .../liveChallengeStandings.test.mjs            |  5 ++++-
+ .../misconceptionEvidenceRecovery.test.mjs     |  5 ++++-
+ tests/integration/modelingLabAttempts.test.mjs |  8 +++++++-
+ .../integration/pathChoiceIdEndToEnd.test.mjs  |  4 ++++
+ .../integration/pathExamStyleFinalize.test.mjs |  5 ++++-
+ .../pathIndependentFirstTry.test.mjs           |  4 ++++
+ .../pathResponseClassConcurrency.test.mjs      |  5 ++++-
+ tests/integration/pathRichToolStorage.test.mjs |  7 ++++++-
+ .../pathSessionRecapEndToEnd.test.mjs          |  4 ++++
+ .../profileChangeClassroomResend.test.mjs      |  5 ++++-
+ .../recoveryAnswerDraftsCrossDevice.test.mjs   |  5 ++++-
+ .../sectionRecoveryPlatformFailure.test.mjs    |  7 +++++--
+ .../secureExamAutoFinalize.test.mjs            |  4 ++++
+ .../integration/secureExamNavigation.test.mjs  | 10 ++++++++++
+ .../securityReview20261128.test.mjs            | 10 ++++++++--
+ tests/integration/stepEvidenceMastery.test.mjs |  4 ++++
+ .../studentAnswerHistoryCapture.test.mjs       |  4 ++++
+ .../studentAssignmentOverrides.test.mjs        | 12 ++++++++----
+ tests/integration/systemsRush.test.mjs         |  5 ++++-
+ tests/integration/teacherExtension.test.mjs    |  7 +++++--
+ .../testCycleCertification.test.mjs            | 18 ++++++++++++++++++
+ tests/integration/testCycleFewerItems.test.mjs |  4 ++++
+ .../testCycleLifecycleSecurity.test.mjs        |  6 ++++++
+ .../testCycleReviewProgress.test.mjs           |  4 ++++
+ .../testCycleRichToolCertification.test.mjs    |  4 ++++
+ .../testCycleSecureWorkflow.test.mjs           |  4 ++++
+ ...testCycleWaiveReviewBeforeSessions.test.mjs |  4 ++++
+ 49 files changed, 251 insertions(+), 39 deletions(-)
+
+diff --git a/tests/integration/assignmentKeyShadow.test.mjs b/tests/integration/assignmentKeyShadow.test.mjs
+index 8b0ce593e5..21d9e4107a 100644
+--- a/tests/integration/assignmentKeyShadow.test.mjs
++++ b/tests/integration/assignmentKeyShadow.test.mjs
+@@ -24,6 +24,8 @@ import { fileURLToPath } from 'node:url';
+ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+ import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
+ import { ASSIGNMENT_KEYS_COLLECTION, mergeAssignment, splitAssignment } from '../../functions/shared/assignmentKeySplit.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -73,6 +75,9 @@ const rebuilt = async (id) => {
+ };
+ 
+ test.before(async () => {
++  // The lessons' class, stamped with the district as the backfill stamps every class: with R2 on, the trigger runs in
++  // the district the assignment's class gives (districtRequest.js withRecordDistrict), and refuses when it gives none.
++  await db.collection('classes').doc('akx-class').set({ name: 'Key shadow class', status: 'active', [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   await Promise.all(Object.keys(LESSONS).flatMap((id) => [assignmentRef(id).delete(), keysRef(id).delete()]));
+   await Promise.all(['akx-broken', 'akx-gone'].flatMap((id) => [assignmentRef(id).delete(), keysRef(id).delete()]));
+ });
+@@ -131,7 +136,9 @@ test('a deleted assignment loses its key document; a split that refuses stores i
+   await fire('akx-gone');
+   assert.equal((await keysRef('akx-gone').get()).exists, false);
+ 
+-  await assignmentRef('akx-broken').set({ schemaVersion: 5, sections: [{ id: 'dol', role: 'dol', questions: [{ type: 'literal', prompt: 'x + 1 = 3', acceptedAnswers: ['2'] }] }] });
++  // Assigned to the lessons' class, as a saved assignment is: with R2 on, an assignment in no class has no district,
++  // and its trigger does not run (districtRequest.js withRecordDistrict).
++  await assignmentRef('akx-broken').set({ schemaVersion: 5, assignedClassIds: ['akx-class'], sections: [{ id: 'dol', role: 'dol', questions: [{ type: 'literal', prompt: 'x + 1 = 3', acceptedAnswers: ['2'] }] }] });
+   await fire('akx-broken');
+   const keys = (await keysRef('akx-broken').get()).data();
+   assert.equal(keys.status, 'unsplittable');
+diff --git a/tests/integration/canonicalPersistenceHarness.mjs b/tests/integration/canonicalPersistenceHarness.mjs
+index ed67364b2d..f80b54f15a 100644
+--- a/tests/integration/canonicalPersistenceHarness.mjs
++++ b/tests/integration/canonicalPersistenceHarness.mjs
+@@ -16,6 +16,9 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ export const repo = path.resolve(here, '../..');
+ const require = createRequire(import.meta.url);
+@@ -163,10 +166,13 @@ export const seedFixture = async () => {
+   await db.collection('classes').doc(CLASS_ID).set({
+     name: 'Canonical Persistence — Period 1', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
++    // Stamped as the backfill stamps every class; the rows below name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+   });
+   await db.collection('classes').doc(OTHER_CLASS_ID).set({
+     name: 'Canonical Persistence — Period 2', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active',
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+   });
+   for (const studentId of [STUDENT_A, STUDENT_B, STUDENT_C]) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/classroomPushPacing.test.mjs b/tests/integration/classroomPushPacing.test.mjs
+index 39fa931b7f..a7f074f4b5 100644
+--- a/tests/integration/classroomPushPacing.test.mjs
++++ b/tests/integration/classroomPushPacing.test.mjs
+@@ -28,6 +28,8 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+ import { certAssignment, db, fns, repo, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
+ // The harness put its Classroom stub in place of lib/classroom.js; both
+@@ -114,7 +116,8 @@ const cleanup = async () => {
+ 
+ before(async () => {
+   await cleanup();
+-  await db.collection('classes').doc(CLASS).set({ name: 'Pacing — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Pacing — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+   // Due yesterday, late work open until tomorrow: a manual retry posts now.
+   await db.collection('assignments').doc(ASSIGNMENT).set({
+     ...certAssignment(),
+diff --git a/tests/integration/deviceReportBounds.test.mjs b/tests/integration/deviceReportBounds.test.mjs
+index 5af5dbd212..3c3885f72c 100644
+--- a/tests/integration/deviceReportBounds.test.mjs
++++ b/tests/integration/deviceReportBounds.test.mjs
+@@ -29,6 +29,8 @@ import path from 'node:path';
+ import {
+   certAssignment, db, fns, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync, studentRequest,
+ } from './canonicalPersistenceHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+@@ -45,6 +47,8 @@ const REPORTS = 'studentDevicePersistenceReports';
+ before(async () => {
+   assert.ok(MAX_DEVICE_REPORTS_PER_STUDENT > 0 && DEVICE_REPORT_STALE_MS > 0, 'the bounds are exported constants');
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Device bounds', course: 'algebra1', courseLevel: 'standard', period: 'Period 7', teacherOfRecord: TEACHER, status: 'active',
+   });
+   await db.collection('assignments').doc(ASSIGNMENT_ID).set({ ...certAssignment(), title: 'Device bounds', assignedClassIds: [CLASS_ID] });
+@@ -117,7 +121,8 @@ test('a student keeps at most the capped number of device rows; the row holding
+ 
+ test('every stored queue count is clamped', async () => {
+   const studentId = `${P}clamp`;
+-  await db.collection('grades').doc(studentId).set({ classId: CLASS_ID, gradesByAssignment: {} });
++  // The row names its class's teacher, as the server writes it (classModel membershipFieldsFor).
++  await db.collection('grades').doc(studentId).set({ classId: CLASS_ID, assignedTeacherEmail: TEACHER, gradesByAssignment: {} });
+   await report(studentId, 'clamp-device', { [ASSIGNMENT_ID]: 1e12 }, { queued: 1e12, needsReview: 1e12, retired: -5, queuedByKind: { ordinary: 1e15 } });
+   const [row] = await rowsOf(studentId);
+   const data = row.data();
+diff --git a/tests/integration/districtDol2CorrectionsSteps.test.mjs b/tests/integration/districtDol2CorrectionsSteps.test.mjs
+index a046cfdd4a..2adf09731c 100644
+--- a/tests/integration/districtDol2CorrectionsSteps.test.mjs
++++ b/tests/integration/districtDol2CorrectionsSteps.test.mjs
+@@ -30,6 +30,8 @@ import { createRequire } from 'node:module';
+ import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readCorrectionPlan, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+ import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const secureItems = require('../../functions/lib/secureItems.js');
+@@ -74,6 +76,8 @@ const wrongResponses = (questionInstance, answers) => Object.fromEntries(questio
+ 
+ before(async () => {
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'CT02 Corrections', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 4', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+diff --git a/tests/integration/districtDol2SecureReviewSteps.test.mjs b/tests/integration/districtDol2SecureReviewSteps.test.mjs
+index dc889ec8cc..976508257f 100644
+--- a/tests/integration/districtDol2SecureReviewSteps.test.mjs
++++ b/tests/integration/districtDol2SecureReviewSteps.test.mjs
+@@ -32,6 +32,8 @@ import { createRequire } from 'node:module';
+ import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+ import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const secureItems = require('../../functions/lib/secureItems.js');
+@@ -74,6 +76,8 @@ const assertNoSteps = (payload, lines, where) => {
+ 
+ before(async () => {
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'CT02 Algebra I', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+diff --git a/tests/integration/dolExtraTimeServer.test.mjs b/tests/integration/dolExtraTimeServer.test.mjs
+index 42f3b33685..42c3eb3760 100644
+--- a/tests/integration/dolExtraTimeServer.test.mjs
++++ b/tests/integration/dolExtraTimeServer.test.mjs
+@@ -42,6 +42,8 @@ import {
+   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
+   studentAssignmentOverrideId,
+ } from '../../functions/shared/studentAssignmentOverrides.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+@@ -199,7 +201,7 @@ before(async () => {
+   await db.collection('settings').doc('classSchedule').set({ modifiedSchedules: { [TODAY]: { periods: schedulePeriods() } } }, { merge: true });
+   for (const klass of CLASSES) {
+     // eslint-disable-next-line no-await-in-loop
+-    await db.collection('classes').doc(klass.classId).set({ name: klass.period, period: klass.period, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++    await db.collection('classes').doc(klass.classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: klass.period, period: klass.period, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+   }
+   for (const student of Object.values(STUDENTS)) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/gradeWritesPerSubmit.test.mjs b/tests/integration/gradeWritesPerSubmit.test.mjs
+index e85136ee0e..b0b52ea566 100644
+--- a/tests/integration/gradeWritesPerSubmit.test.mjs
++++ b/tests/integration/gradeWritesPerSubmit.test.mjs
+@@ -56,6 +56,8 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+ import { FieldPath as ClientFieldPath, doc, runTransaction, serverTimestamp, updateDoc } from 'firebase/firestore';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const PROJECT = 'mathmaster-grade-writes';
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'FIRESTORE_EMULATOR_HOST must be set: this suite must never reach a real project.');
+@@ -523,13 +525,19 @@ before(async () => {
+   aligned.sections.forEach((section) => section.questions.forEach((question) => { question.masteryEvidenceKeys = ['texas:A.5A']; }));
+   await db.collection('assignments').doc(ASSIGNMENT_ID).set(aligned);
+   await seedRosteredStudent(CLASSWORK_STUDENT);
++  // Every roster row here is stamped with the district as the backfill stamps it: with R2 on, the grade trigger stamps
++  // an unstamped row from its class once (districtRequest.js stampFromAnchor), a write that is no Submit's.
++  await db.collection('grades').doc(CLASSWORK_STUDENT).update({ [DISTRICT_FIELD]: resolveDistrictProfile().id });
+ 
+   await Promise.all(certFamilies({ prefix: TC_PREFIX }).map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
+   await db.collection('classes').doc(TC_CLASS).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Grade writes Test Cycle', course: 'algebra1', courseLevel: 'standard', period: 'Period 4', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   await db.collection('grades').doc(TC_STUDENT).set({
+     displayName: TC_STUDENT, classId: TC_CLASS, classPeriod: 'Period 4', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {},
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+   });
+   await db.collection('assignments').doc(TC_ASSIGNMENT).set(certAssignment({ prefix: TC_PREFIX, classIds: [TC_CLASS], assignmentId: TC_ASSIGNMENT }));
+   // Posted to Classroom, so the release below reaches it (nothing before the
+@@ -541,7 +549,8 @@ before(async () => {
+   });
+   await db.collection('classroomRosterLinks').doc(rosterLinkDocumentId(TC_COURSE, TC_STUDENT)).set({ courseId: TC_COURSE, studentId: TC_STUDENT, googleUserId: `google-${TC_STUDENT}` });
+ 
+-  await db.collection('classes').doc(RC_CLASS).set({ name: 'Grade writes Recovery', period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(RC_CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Grade writes Recovery', period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active', course: 'algebra1' });
+   await db.collection('assignments').doc(RC_ASSIGNMENT.id).set(recoveryAssignmentDoc(RC_ASSIGNMENT));
+   for (const sectionKey of ['whole', 'dol']) {
+     // eslint-disable-next-line no-await-in-loop
+@@ -556,6 +565,7 @@ before(async () => {
+   await db.collection('grades').doc(RC_STUDENT).set({
+     displayName: RC_STUDENT, classId: RC_CLASS, classPeriod: 'Period 2', assignedTeacherEmail: TEACHER_EMAIL, status: 'active',
+     gradesByAssignment: { [RC_ASSIGNMENT.id]: ORIGINAL_DOL },
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+   });
+   await db.collection('classroomRosterLinks').doc(rosterLinkDocumentId(RC_COURSE, RC_STUDENT)).set({ courseId: RC_COURSE, studentId: RC_STUDENT, googleUserId: `google-${RC_STUDENT}` });
+ });
+diff --git a/tests/integration/graphFeatureRush.test.mjs b/tests/integration/graphFeatureRush.test.mjs
+index 70795266c2..6c8145be26 100644
+--- a/tests/integration/graphFeatureRush.test.mjs
++++ b/tests/integration/graphFeatureRush.test.mjs
+@@ -15,6 +15,8 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -59,7 +61,7 @@ const privatePlayer = async (roomId, studentId) => (await privateRef(roomId).col
+ 
+ for (const [, entry] of Object.entries(CLASSES)) {
+   // eslint-disable-next-line no-await-in-loop
+-  await db.collection('classes').doc(entry.id).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Rush ${entry.id}` });
++  await db.collection('classes').doc(entry.id).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Rush ${entry.id}` });
+ }
+ for (const key of Object.keys(CLASSES)) {
+   const batch = db.batch();
+diff --git a/tests/integration/graphFeatureRushDomainRange.test.mjs b/tests/integration/graphFeatureRushDomainRange.test.mjs
+index ea146905df..bf40e1ac8d 100644
+--- a/tests/integration/graphFeatureRushDomainRange.test.mjs
++++ b/tests/integration/graphFeatureRushDomainRange.test.mjs
+@@ -15,6 +15,8 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -49,7 +51,8 @@ const privateRef = (roomId) => db.collection('liveChallengePrivate').doc(roomId)
+ const roomOf = async (roomId) => (await roomRef(roomId).get()).data() || {};
+ const privatePlayer = async (roomId, studentId) => (await privateRef(roomId).collection('players').doc(studentId).get()).data() || null;
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: CLASS_ID, name: 'Domain and range pair' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: CLASS_ID, name: 'Domain and range pair' });
+ await Promise.all([A, B].map((studentId, index) => db.collection('grades').doc(studentId).set({
+   assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: CLASS_ID, firstName: `Range${index + 1}`, lastName: 'Student',
+ })));
+diff --git a/tests/integration/graphFeatureRushWrongTaps.test.mjs b/tests/integration/graphFeatureRushWrongTaps.test.mjs
+index d43c35e52b..ee89140f16 100644
+--- a/tests/integration/graphFeatureRushWrongTaps.test.mjs
++++ b/tests/integration/graphFeatureRushWrongTaps.test.mjs
+@@ -14,6 +14,8 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -49,7 +51,8 @@ const privateRef = (roomId) => db.collection('liveChallengePrivate').doc(roomId)
+ const roomOf = async (roomId) => (await roomRef(roomId).get()).data() || {};
+ const privatePlayer = async (roomId, studentId) => (await privateRef(roomId).collection('players').doc(studentId).get()).data() || null;
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: CLASS_ID, name: 'Wrong taps' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: CLASS_ID, name: 'Wrong taps' });
+ await db.collection('grades').doc(A).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: CLASS_ID, firstName: 'Taps', lastName: 'Student' });
+ 
+ const identityOf = async (roomId) => {
+diff --git a/tests/integration/inequalityRush.test.mjs b/tests/integration/inequalityRush.test.mjs
+index 591fe33824..5102316646 100644
+--- a/tests/integration/inequalityRush.test.mjs
++++ b/tests/integration/inequalityRush.test.mjs
+@@ -15,6 +15,8 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -51,7 +53,8 @@ const privateRef = (roomId) => db.collection('liveChallengePrivate').doc(roomId)
+ const roomOf = async (roomId) => (await roomRef(roomId).get()).data() || {};
+ const privatePlayer = async (roomId, studentId) => (await privateRef(roomId).collection('players').doc(studentId).get()).data() || null;
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra2', period: CLASS_ID, name: 'Inequality pair' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra2', period: CLASS_ID, name: 'Inequality pair' });
+ await Promise.all([A, B].map((studentId, index) => db.collection('grades').doc(studentId).set({
+   assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: CLASS_ID, firstName: `Ineq${index + 1}`, lastName: 'Student',
+ })));
+diff --git a/tests/integration/lineGraph.test.mjs b/tests/integration/lineGraph.test.mjs
+index db4b045992..7cb3545fa7 100644
+--- a/tests/integration/lineGraph.test.mjs
++++ b/tests/integration/lineGraph.test.mjs
+@@ -25,6 +25,8 @@ import { fileURLToPath } from 'node:url';
+ 
+ import * as Q from '../../functions/shared/graphFeatureRational.mjs';
+ import { latticePointsInView, slopeOf, yInterceptOf } from '../../functions/shared/lineGraphMath.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -74,7 +76,7 @@ const publicRow = async (roomId, studentId) => {
+ 
+ for (const entry of Object.values(CLASSES)) {
+   // eslint-disable-next-line no-await-in-loop
+-  await db.collection('classes').doc(entry.id).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Lines ${entry.id}` });
++  await db.collection('classes').doc(entry.id).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: entry.id, name: `Lines ${entry.id}` });
+ }
+ for (const key of Object.keys(CLASSES)) {
+   const batch = db.batch();
+diff --git a/tests/integration/liveChallengeAccommodationPrivacy.test.mjs b/tests/integration/liveChallengeAccommodationPrivacy.test.mjs
+index 6aa33e4971..7727ab7fb0 100644
+--- a/tests/integration/liveChallengeAccommodationPrivacy.test.mjs
++++ b/tests/integration/liveChallengeAccommodationPrivacy.test.mjs
+@@ -12,6 +12,8 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -79,7 +81,8 @@ await Promise.all(bank.map((item) => {
+     ...item, id, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, SUITE_ALIGNMENT_KEY],
+   });
+ }));
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Accommodations Period 4' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Accommodations Period 4' });
+ for (const [index, studentId] of [R1, R2, R3].entries()) {
+   // eslint-disable-next-line no-await-in-loop
+   await db.collection('grades').doc(studentId).set({
+diff --git a/tests/integration/liveChallengeClassMemory.test.mjs b/tests/integration/liveChallengeClassMemory.test.mjs
+index 07d64ba64c..5fd609a1cb 100644
+--- a/tests/integration/liveChallengeClassMemory.test.mjs
++++ b/tests/integration/liveChallengeClassMemory.test.mjs
+@@ -15,6 +15,8 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -51,7 +53,8 @@ const roomOf = async (roomId) => (await roomRef(roomId).get()).data() || {};
+ const privatePlayer = async (roomId, studentId) => (await privateRef(roomId).collection('players').doc(studentId).get()).data() || null;
+ const memoryOf = async (game) => (await db.collection('liveChallengeClassMemory').doc(memoryRules.classMemoryId(CLASS_ID, game)).get()).data() || null;
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Period 5' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Period 5' });
+ await Promise.all([A, B].map((studentId, index) => db.collection('grades').doc(studentId).set({
+   assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '5', firstName: `Memory${index + 1}`, lastName: 'Student',
+ })));
+diff --git a/tests/integration/liveChallengeEngine.test.mjs b/tests/integration/liveChallengeEngine.test.mjs
+index f034418953..b342cb83f4 100644
+--- a/tests/integration/liveChallengeEngine.test.mjs
++++ b/tests/integration/liveChallengeEngine.test.mjs
+@@ -15,6 +15,8 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -87,7 +89,8 @@ await Promise.all(bank.map((item) => {
+     ...item, id, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, ENGINE_ALIGNMENT_KEY],
+   });
+ }));
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '4', name: 'Engine Period 4' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '4', name: 'Engine Period 4' });
+ for (const [index, studentId] of [S1, S2, S3].entries()) {
+   // eslint-disable-next-line no-await-in-loop
+   await db.collection('grades').doc(studentId).set({
+diff --git a/tests/integration/liveChallengeExperience.test.mjs b/tests/integration/liveChallengeExperience.test.mjs
+index 2cb769ae8a..256362391e 100644
+--- a/tests/integration/liveChallengeExperience.test.mjs
++++ b/tests/integration/liveChallengeExperience.test.mjs
+@@ -11,6 +11,8 @@ import { createRequire } from 'node:module';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -38,6 +40,7 @@ const TEACHER = 'option-b-teacher@example.com';
+ const ROOM = 'option-b-experience-room';
+ const STUDENT = 'option-b-student';
+ const PLAYER_KEY = 'option-b-public-player';
++const CLASS_ID = 'option-b-class';
+ 
+ const teacherRequest = (data) => ({
+   auth: { uid: 'option-b-teacher-uid', token: { role: 'teacher', email: TEACHER, email_verified: true } },
+@@ -133,10 +136,15 @@ const seed = async () => {
+     status: 'running',
+     teacherEmail: TEACHER,
+   });
++  // The student's class, stamped with the district as the backfill stamps every class, and the row naming its teacher,
++  // as the server writes it: with R2 on, a student's district is their class's (districtRequest.js studentRecordFromClass).
++  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', name: 'Option B class' });
+   await db.collection('grades').doc(STUDENT).set({
+     studentId: STUDENT,
+     firstName: 'Ada',
+     lastName: 'Lovelace',
++    classId: CLASS_ID,
++    assignedTeacherEmail: TEACHER,
+   });
+ };
+ 
+diff --git a/tests/integration/liveChallengeHardening.test.mjs b/tests/integration/liveChallengeHardening.test.mjs
+index 4d34910ed3..e37a0fb625 100644
+--- a/tests/integration/liveChallengeHardening.test.mjs
++++ b/tests/integration/liveChallengeHardening.test.mjs
+@@ -25,6 +25,8 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -93,8 +95,9 @@ await Promise.all(bank.map((item) => {
+     ...item, id, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, SUITE_ALIGNMENT_KEY],
+   });
+ }));
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Hardening Period 2' });
+-await db.collection('classes').doc(OTHER_CLASS_ID).set({ teacherOfRecord: 'someone-else@example.com', status: 'active', course: 'algebra1', period: '5', name: 'Elsewhere Period 5' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '2', name: 'Hardening Period 2' });
++await db.collection('classes').doc(OTHER_CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'someone-else@example.com', status: 'active', course: 'algebra1', period: '5', name: 'Elsewhere Period 5' });
+ const FIRST = ['Ana', 'Ben', 'Cara', 'Dev', 'Eli', 'Fay', 'Gus', 'Hana', 'Ivy', 'Jon', 'Kai', 'Lia'];
+ for (const [index, studentId] of STUDENTS.entries()) {
+   // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/liveChallengeRecap.test.mjs b/tests/integration/liveChallengeRecap.test.mjs
+index ab2b0d16ad..8a76f2c5c2 100644
+--- a/tests/integration/liveChallengeRecap.test.mjs
++++ b/tests/integration/liveChallengeRecap.test.mjs
+@@ -22,6 +22,8 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -91,7 +93,8 @@ await Promise.all(bank.map((item) => {
+     ...item, id, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, SUITE_ALIGNMENT_KEY],
+   });
+ }));
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Recap Period 3' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Recap Period 3' });
+ for (const [index, studentId] of [R1, R2, R3].entries()) {
+   // eslint-disable-next-line no-await-in-loop
+   await db.collection('grades').doc(studentId).set({
+diff --git a/tests/integration/liveChallengeSeatNames.test.mjs b/tests/integration/liveChallengeSeatNames.test.mjs
+index cca4c8235f..91a5d863dc 100644
+--- a/tests/integration/liveChallengeSeatNames.test.mjs
++++ b/tests/integration/liveChallengeSeatNames.test.mjs
+@@ -21,6 +21,8 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -77,7 +79,8 @@ const boardName = async (roomId, studentId) => {
+ };
+ const codeNameOf = (roomId, slot) => challenge.challengeAlias(slot, parseInt((require('node:crypto')).createHash('sha256').update(roomId).digest('hex').slice(0, 6), 16));
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Seat Names Period 5' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Seat Names Period 5' });
+ for (const [studentId, firstName, lastName] of ROSTER) {
+   // eslint-disable-next-line no-await-in-loop
+   await db.collection('grades').doc(studentId).set({ assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '5', firstName, lastName });
+diff --git a/tests/integration/liveChallengeServerSweep.test.mjs b/tests/integration/liveChallengeServerSweep.test.mjs
+index 3877394d94..027bc23b59 100644
+--- a/tests/integration/liveChallengeServerSweep.test.mjs
++++ b/tests/integration/liveChallengeServerSweep.test.mjs
+@@ -23,6 +23,8 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -120,7 +122,8 @@ await Promise.all(bank.map((item) => {
+ const seedClass = async (tag, studentCount = 2) => {
+   const teacher = `sweep-${tag}-teacher@example.com`;
+   const classId = `sweep-${tag}-class`;
+-  await db.collection('classes').doc(classId).set({ teacherOfRecord: teacher, status: 'active', course: 'algebra1', period: '3', name: `Sweep ${tag}` });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: teacher, status: 'active', course: 'algebra1', period: '3', name: `Sweep ${tag}` });
+   const students = [];
+   for (let index = 0; index < studentCount; index += 1) {
+     const studentId = `sweep-${tag}-s${index + 1}`;
+@@ -804,7 +807,7 @@ test("a teacher's other class: a student added there is not pulled into this cla
+   const klass = await seedClass('late-two-classes');
+   const otherClassId = 'sweep-late-two-classes-other';
+   // The same teacher's second class, with no game of its own.
+-  await db.collection('classes').doc(otherClassId).set({ teacherOfRecord: klass.teacher, status: 'active', course: 'algebra1', period: '5', name: 'Sweep other' });
++  await db.collection('classes').doc(otherClassId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: klass.teacher, status: 'active', course: 'algebra1', period: '5', name: 'Sweep other' });
+   const { roomId } = await create(klass);
+   const late = await lateStudent('other-class');
+   await call('setStudentClass', rootRequest({ studentId: late, classId: otherClassId }));
+diff --git a/tests/integration/liveChallengeShell.test.mjs b/tests/integration/liveChallengeShell.test.mjs
+index 9d84e94539..fa420eb5c3 100644
+--- a/tests/integration/liveChallengeShell.test.mjs
++++ b/tests/integration/liveChallengeShell.test.mjs
+@@ -23,6 +23,8 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -101,7 +103,8 @@ await Promise.all(bank.map((item) => {
+     ...item, id, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, SHELL_ALIGNMENT_KEY],
+   });
+ }));
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '6', name: 'Shell Period 6' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '6', name: 'Shell Period 6' });
+ for (const [index, studentId] of [S1, S2, S3].entries()) {
+   // eslint-disable-next-line no-await-in-loop
+   await db.collection('grades').doc(studentId).set({
+diff --git a/tests/integration/liveChallengeStandings.test.mjs b/tests/integration/liveChallengeStandings.test.mjs
+index 22e3fc24f4..9a591366a6 100644
+--- a/tests/integration/liveChallengeStandings.test.mjs
++++ b/tests/integration/liveChallengeStandings.test.mjs
+@@ -33,6 +33,8 @@ import { randomUUID } from 'node:crypto';
+ import { readdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -87,7 +89,8 @@ const seedClass = async (size) => {
+     classId: `standings-suite-${key}`,
+     students: Array.from({ length: size }, (_, index) => `standings-suite-${key}-s${index + 1}`),
+   };
+-  await db.collection('classes').doc(entry.classId).set({ teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: key, name: `Standings ${key}` });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(entry.classId).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: entry.teacher, status: 'active', course: 'algebra1', period: key, name: `Standings ${key}` });
+   const batch = db.batch();
+   entry.students.forEach((studentId, index) => batch.set(db.collection('grades').doc(studentId), {
+     assignedTeacherEmail: entry.teacher, classId: entry.classId, classPeriod: key, firstName: `Kid${index + 1}`, lastName: 'Standings',
+diff --git a/tests/integration/misconceptionEvidenceRecovery.test.mjs b/tests/integration/misconceptionEvidenceRecovery.test.mjs
+index 9f6a6abed9..43c12b099d 100644
+--- a/tests/integration/misconceptionEvidenceRecovery.test.mjs
++++ b/tests/integration/misconceptionEvidenceRecovery.test.mjs
+@@ -27,6 +27,8 @@ import { db, fns, refusal, studentRequest, teacherRequest } from './canonicalPer
+ import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
+ import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
+ import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const P = 'mevrec-';
+ const TEACHER = 'mevrec.teacher@desotoisd.org';
+@@ -102,7 +104,8 @@ const cleanup = async () => {
+ 
+ before(async () => {
+   await cleanup();
+-  await db.collection('classes').doc(CLASS).set({ name: 'Misconception evidence — Period 4', period: 'Period 4', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Misconception evidence — Period 4', period: 'Period 4', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+   await db.collection('assignments').doc(ASSIGNMENT_ID).set(assignmentDoc());
+   for (const studentId of STUDENTS) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/modelingLabAttempts.test.mjs b/tests/integration/modelingLabAttempts.test.mjs
+index b6de8ad39b..e1d30c22be 100644
+--- a/tests/integration/modelingLabAttempts.test.mjs
++++ b/tests/integration/modelingLabAttempts.test.mjs
+@@ -27,6 +27,8 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ 
+ import { db, fns, refusal, repo, studentRequest } from './canonicalPersistenceHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+@@ -34,6 +36,7 @@ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+ const P = 'mlab-';
+ const CLASS_ID = `${P}class`;
+ const OTHER_CLASS_ID = `${P}class-other`;
++const TEACHER = `${P}teacher@example.test`;
+ const LAB_ID = `${P}lab`;
+ const DAY = 24 * 60 * 60 * 1000;
+ const iso = (ms) => new Date(ms).toISOString();
+@@ -60,7 +63,10 @@ async function seed(name, { classIds = [CLASS_ID], dueAt = iso(Date.now() + 7 *
+     dueAt,
+   });
+   await db.collection('modelingLabDefinitions').doc(labId).set({ ...labDefinition(assignmentId), labId });
+-  await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: 'Lab Period' });
++  // The student's class, stamped with the district as the backfill stamps every class, and the row naming its teacher,
++  // as the server writes it: with R2 on, a student's district is their class's (districtRequest.js studentRecordFromClass).
++  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, period: 'Lab Period', status: 'active' });
++  await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: 'Lab Period', assignedTeacherEmail: TEACHER });
+   return { assignmentId, studentId, labId };
+ }
+ 
+diff --git a/tests/integration/pathChoiceIdEndToEnd.test.mjs b/tests/integration/pathChoiceIdEndToEnd.test.mjs
+index 8b58128280..4b11fe591c 100644
+--- a/tests/integration/pathChoiceIdEndToEnd.test.mjs
++++ b/tests/integration/pathChoiceIdEndToEnd.test.mjs
+@@ -26,6 +26,8 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -108,6 +110,8 @@ const seedSession = async ({ studentId, sessionId, item }) => {
+   await db.collection('pathSessions').doc(sessionId).delete().catch(() => {});
+   const prior = await db.collection('pathSubmissions').where('sessionId', '==', sessionId).get();
+   await Promise.all(prior.docs.map((entry) => entry.ref.delete()));
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'choice-harness@example.com', period: '2', status: 'active' });
+   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: '2', assignedTeacherEmail: 'choice-harness@example.com' });
+   const now = Date.now();
+   await db.collection('pathSessions').doc(sessionId).set({
+diff --git a/tests/integration/pathExamStyleFinalize.test.mjs b/tests/integration/pathExamStyleFinalize.test.mjs
+index e778435852..1cd58d6a2f 100644
+--- a/tests/integration/pathExamStyleFinalize.test.mjs
++++ b/tests/integration/pathExamStyleFinalize.test.mjs
+@@ -32,6 +32,8 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -217,7 +219,8 @@ const pathEvidence = async (studentId) => (
+     .filter((event) => event.source?.kind === 'myMathPath')
+ );
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, period: '3' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, period: '3' });
+ await seedStudent({ ...EXAM, examStyle: true });
+ await seedStudent({ ...COURSE, examStyle: false });
+ 
+diff --git a/tests/integration/pathIndependentFirstTry.test.mjs b/tests/integration/pathIndependentFirstTry.test.mjs
+index 56008bd099..a0844d5e1d 100644
+--- a/tests/integration/pathIndependentFirstTry.test.mjs
++++ b/tests/integration/pathIndependentFirstTry.test.mjs
+@@ -26,6 +26,8 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { masteryChecklist } from '../../functions/shared/masteryRule.mjs';
+ import { buildPrivateSupport } from '../../functions/shared/pathSolutionSupport.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -105,6 +107,8 @@ const resetStudent = async (studentId, sessionId) => {
+   await db.collection('pathSessions').doc(sessionId).delete().catch(() => {});
+   const prior = await db.collection('pathSubmissions').where('sessionId', '==', sessionId).get();
+   await Promise.all(prior.docs.map((entry) => entry.ref.delete()));
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'independence-harness@example.com', period: '2', status: 'active' });
+   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: '2', assignedTeacherEmail: 'independence-harness@example.com' });
+   const now = Date.now();
+   await db.collection('pathSessions').doc(sessionId).set({
+diff --git a/tests/integration/pathResponseClassConcurrency.test.mjs b/tests/integration/pathResponseClassConcurrency.test.mjs
+index 80f1b13612..31fa77ade4 100644
+--- a/tests/integration/pathResponseClassConcurrency.test.mjs
++++ b/tests/integration/pathResponseClassConcurrency.test.mjs
+@@ -29,6 +29,8 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -126,7 +128,8 @@ const request = ({ studentId, sessionId, questionInstanceId, submissionId, answe
+ const submit = (student) => functionsIndex.submitPathResponse.run(request(student))
+   .then((result) => ({ student, result, error: null }), (error) => ({ student, result: null, error }));
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, period: '3' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, period: '3' });
+ await Promise.all(students.map(async (student) => {
+   await db.recursiveDelete(db.collection('grades').doc(student.studentId)).catch(() => {});
+   await db.collection('grades').doc(student.studentId).set({
+diff --git a/tests/integration/pathRichToolStorage.test.mjs b/tests/integration/pathRichToolStorage.test.mjs
+index 4b8a7fdad9..7004e54172 100644
+--- a/tests/integration/pathRichToolStorage.test.mjs
++++ b/tests/integration/pathRichToolStorage.test.mjs
+@@ -23,6 +23,8 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -104,7 +106,10 @@ test('a Data Modeling Lab item: a wrong answer with a try left is written back,
+   const family = bank.find((entry) => entry.id === BANK_FAMILY_BY_TOOL.dataModelingLab);
+   const item = await issuedItem(family, { questionInstanceId, attemptsAllowed: 2 });
+   assert.ok(storage.holdsNestedArray(item), 'the lab item nests arrays');
+-  await db.collection('grades').doc(studentId).set({ studentId, classId: `${PREFIX}class`, classPeriod: '3' });
++  // The student's class, stamped with the district as the backfill stamps every class, and the row naming its teacher,
++  // as the server writes it: with R2 on, a student's district is their class's (districtRequest.js studentRecordFromClass).
++  await db.collection('classes').doc(`${PREFIX}class`).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: `${PREFIX}teacher@example.test`, period: '3', status: 'active' });
++  await db.collection('grades').doc(studentId).set({ studentId, classId: `${PREFIX}class`, classPeriod: '3', assignedTeacherEmail: `${PREFIX}teacher@example.test` });
+   await db.collection('pathSessions').doc(sessionId).set({
+     sessionId, studentId, status: 'active', sessionKind: 'practice', courseId: 'algebra1',
+     classId: `${PREFIX}class`, classPeriod: '3', requiredQuestions: 5,
+diff --git a/tests/integration/pathSessionRecapEndToEnd.test.mjs b/tests/integration/pathSessionRecapEndToEnd.test.mjs
+index 455fad3721..0f7fa8437c 100644
+--- a/tests/integration/pathSessionRecapEndToEnd.test.mjs
++++ b/tests/integration/pathSessionRecapEndToEnd.test.mjs
+@@ -36,6 +36,8 @@ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const repo = path.resolve(here, '../..');
+@@ -116,6 +118,8 @@ const seedSession = async ({ studentId, sessionId, item, sessionKind = 'practice
+   await db.collection('pathSessions').doc(sessionId).delete().catch(() => {});
+   const prior = await db.collection('pathSubmissions').where('sessionId', '==', sessionId).get();
+   await Promise.all(prior.docs.map((entry) => entry.ref.delete()));
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: 'recap-harness@example.com', period: '2', status: 'active' });
+   await db.collection('grades').doc(studentId).set({ studentId, classId: CLASS_ID, classPeriod: '2', assignedTeacherEmail: 'recap-harness@example.com' });
+   const now = Date.now();
+   await db.collection('pathSessions').doc(sessionId).set({
+diff --git a/tests/integration/profileChangeClassroomResend.test.mjs b/tests/integration/profileChangeClassroomResend.test.mjs
+index 339491fc25..d32dc38811 100644
+--- a/tests/integration/profileChangeClassroomResend.test.mjs
++++ b/tests/integration/profileChangeClassroomResend.test.mjs
+@@ -35,6 +35,8 @@ import {
+   db, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync,
+ } from './canonicalPersistenceHarness.mjs';
+ import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const requireFromFunctions = createRequire(path.join(repo, 'functions/index.js'));
+ const { gradeSyncDocumentId, rosterLinkDocumentId } = requireFromFunctions('./lib/publication.js');
+@@ -153,7 +155,8 @@ const cleanup = async () => {
+ 
+ before(async () => {
+   await cleanup();
+-  await db.collection('classes').doc(CLASS).set({ name: 'Profile resend — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Profile resend — Period 1', period: 'Period 1', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+   for (const id of [SYNCED, FRESH, FULL]) {
+     // eslint-disable-next-line no-await-in-loop
+     await db.collection('assignments').doc(id).set(assignmentDoc(id));
+diff --git a/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs b/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs
+index 737c9cabbe..aa882cf113 100644
+--- a/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs
++++ b/tests/integration/recoveryAnswerDraftsCrossDevice.test.mjs
+@@ -41,6 +41,8 @@ import {
+   recoveryAnswerKey,
+   recoveryDraftDocumentId,
+ } from '../../src/platform/recovery/recoveryAnswerDrafts.js';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+@@ -191,7 +193,8 @@ const cleanup = async () => {
+ 
+ before(async () => {
+   await cleanup();
+-  await db.collection('classes').doc(CLASS).set({ name: 'Recovery drafts — Period 3', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Recovery drafts — Period 3', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+   await db.collection('assignments').doc(ASSIGNMENT.id).set(assignmentDoc(ASSIGNMENT));
+   for (const studentId of STUDENTS) {
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/integration/sectionRecoveryPlatformFailure.test.mjs b/tests/integration/sectionRecoveryPlatformFailure.test.mjs
+index 213fbfad63..e8e088fa31 100644
+--- a/tests/integration/sectionRecoveryPlatformFailure.test.mjs
++++ b/tests/integration/sectionRecoveryPlatformFailure.test.mjs
+@@ -38,6 +38,8 @@ import {
+ import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
+ import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
+ import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));
+@@ -184,8 +186,9 @@ const cleanup = async () => {
+ 
+ before(async () => {
+   await cleanup();
+-  await db.collection('classes').doc(CLASS).set({ name: 'Recovery P0 — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
+-  await db.collection('classes').doc(OTHER_CLASS).set({ name: 'Other — Period 5', period: 'Period 5', teacherOfRecord: OTHER_TEACHER, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Recovery P0 — Period 2', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active', course: 'algebra1' });
++  await db.collection('classes').doc(OTHER_CLASS).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Other — Period 5', period: 'Period 5', teacherOfRecord: OTHER_TEACHER, status: 'active', course: 'algebra1' });
+   for (const key of Object.keys(ASSIGNMENTS)) {
+     // eslint-disable-next-line no-await-in-loop
+     await db.collection('assignments').doc(ASSIGNMENTS[key].id).set(assignmentDoc(ASSIGNMENTS[key]));
+diff --git a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+index 5d2867985b..207b1ddf51 100644
+--- a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
++++ b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+@@ -43,6 +43,8 @@ import {
+ import {
+   admin, db, fns, readRecord, readSession, studentRequest, teacherRequest, TEACHER_EMAIL,
+ } from '../testCycleCertificationHarness.mjs';
++import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ 
+ const { createRequire } = await import('node:module');
+ const require = createRequire(import.meta.url);
+@@ -128,6 +130,8 @@ before(async () => {
+   }));
+   await Promise.all([[PRACTICE_CLASS, 'Period 2'], [COURSE_CLASS, 'Period 3'], [HOLD_CLASS, 'Period 4']].map(([classId, period]) => (
+     db.collection('classes').doc(classId).set({
++      // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++      [DISTRICT_FIELD]: resolveDistrictProfile().id,
+       name: `Auto-finalize ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active',
+     })
+   )));
+diff --git a/tests/integration/secureExamNavigation.test.mjs b/tests/integration/secureExamNavigation.test.mjs
+index ad73ab28a1..0130fd2dac 100644
+--- a/tests/integration/secureExamNavigation.test.mjs
++++ b/tests/integration/secureExamNavigation.test.mjs
+@@ -34,6 +34,8 @@ import {
+   db, fns, readRecord, readCorrectionPlan, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
+ } from './testCycleCertificationHarness.mjs';
+ import { createRequire } from 'node:module';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)('../../functions/shared/rolePolicyIdentity.cjs');
+ 
+@@ -131,6 +133,8 @@ before(async () => {
+     return db.collection('pathQuestionBank').doc(id).set(fields);
+   }));
+   await db.collection('classes').doc(NAV_CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Navigation Algebra I', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+@@ -575,6 +579,8 @@ test('a course Test: skipped questions are zero over the PLAN, held until releas
+ 
+ test('the answers wait for everyone the Test is assigned to: a period with no sessions open, a student who joins later, a reset', async () => {
+   await Promise.all([ROSTER_P1, ROSTER_P3].map((classId, index) => db.collection('classes').doc(classId).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: `Roster Algebra I ${index ? 'P3' : 'P1'}`, course: 'algebra1', courseLevel: 'standard',
+     period: index ? 'Period 3' : 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   })));
+@@ -942,6 +948,8 @@ test('a record holder past the 400 the teacher\'s table reads is still on the li
+ 
+ test('the roster the review re-check caches only ever holds the answers: a student who joins closes them at once', async () => {
+   await db.collection('classes').doc(CACHE_CLASS).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Cache Algebra I', course: 'algebra1', courseLevel: 'standard', period: 'Period 5', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   const enroll = (studentId) => db.collection('grades').doc(studentId).set({
+@@ -992,6 +1000,8 @@ let raceSessions = null;
+ const raceSetup = () => {
+   raceSessions ||= (async () => {
+     await db.collection('classes').doc(RACE_CLASS).set({
++      // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++      [DISTRICT_FIELD]: resolveDistrictProfile().id,
+       name: 'Race Algebra I', course: 'algebra1', courseLevel: 'standard', period: 'Period 6', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+     });
+     await Promise.all([RACE_STARTER, RACE_TAKER].map((studentId) => db.collection('grades').doc(studentId).set({
+diff --git a/tests/integration/securityReview20261128.test.mjs b/tests/integration/securityReview20261128.test.mjs
+index 8a02bf89ba..8216bb5176 100644
+--- a/tests/integration/securityReview20261128.test.mjs
++++ b/tests/integration/securityReview20261128.test.mjs
+@@ -29,6 +29,8 @@ import assert from 'node:assert/strict';
+ import crypto from 'node:crypto';
+ 
+ import { db, fns, refusal, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const { certAssignment, certFamilies } = await import('../fixtures/testCycleCertificationFixture.mjs');
+ 
+@@ -54,6 +56,8 @@ const read = async (path) => (await db.doc(path).get()).data() || null;
+ 
+ before(async () => {
+   await db.collection('classes').doc(CLASS_A).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Security review — Period 1', course: 'algebra1', courseLevel: 'standard', period: 'Period 1',
+     teacherOfRecord: TEACHER_A, status: 'active',
+   });
+@@ -64,7 +68,8 @@ before(async () => {
+   }
+   // Student 3's row knows their Google account from the Classroom roster.
+   await db.collection('grades').doc(STUDENT_3).set({ googleEmail: 'secrev.student3@example.test' }, { merge: true });
+-  await db.collection('classJoinCodes').doc(JOIN_CODE).set({ code: JOIN_CODE, classId: CLASS_A, classPeriod: 'Period 1', active: true });
++  // The class's join code, stamped with its class's district as the backfill stamps it.
++  await db.collection('classJoinCodes').doc(JOIN_CODE).set({ code: JOIN_CODE, classId: CLASS_A, classPeriod: 'Period 1', active: true, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   await db.collection('studentCredentials').doc(STUDENT_1.toUpperCase()).set({ studentIdKey: STUDENT_1.toUpperCase(), hash: 'h', salt: 's' });
+   await db.collection('studentDirectory').doc('secrev.student2@example.test').set({ email: 'secrev.student2@example.test', studentId: STUDENT_2, uid: 'uid-s2' });
+ });
+@@ -119,7 +124,8 @@ test('A1: wrong class codes are throttled per signed-in account', async () => {
+ test('A3: a course mapping stops counting when its class moves to another teacher', async () => {
+   const teacherUid = `uid-${TEACHER_A}`;
+   const roomClass = `${P}-class-moving`;
+-  await db.collection('classes').doc(roomClass).set({ name: 'Moving', period: 'Period 2', teacherOfRecord: TEACHER_A, status: 'active' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(roomClass).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Moving', period: 'Period 2', teacherOfRecord: TEACHER_A, status: 'active' });
+   const student = `${P}-student-moving`;
+   await db.collection('grades').doc(student).set({ displayName: student, classId: roomClass, classPeriod: 'Period 2', assignedTeacherEmail: TEACHER_A, status: 'active' });
+   await fns.saveClassroomCourseMapping.run(teacherRequest({ courseId: COURSE, courseName: 'Course', classId: roomClass }, TEACHER_A));
+diff --git a/tests/integration/stepEvidenceMastery.test.mjs b/tests/integration/stepEvidenceMastery.test.mjs
+index 340dda6d86..5860bbd813 100644
+--- a/tests/integration/stepEvidenceMastery.test.mjs
++++ b/tests/integration/stepEvidenceMastery.test.mjs
+@@ -24,6 +24,8 @@
+  */
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const { db, fns, studentRequest } = await import('./canonicalPersistenceHarness.mjs');
+ const { buildSubmissionEnvelope, normalizeStepWork } = await import('../../functions/shared/submissionEnvelope.mjs');
+@@ -61,6 +63,8 @@ const STUDENTS = ['first-try', 'after-attempt', 'literal', 'replacement'].map((n
+ 
+ before(async () => {
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Step evidence — Period 1', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+diff --git a/tests/integration/studentAnswerHistoryCapture.test.mjs b/tests/integration/studentAnswerHistoryCapture.test.mjs
+index 5663a61d14..7e20f71893 100644
+--- a/tests/integration/studentAnswerHistoryCapture.test.mjs
++++ b/tests/integration/studentAnswerHistoryCapture.test.mjs
+@@ -21,6 +21,8 @@ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import path from 'node:path';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const { db, fns, repo, studentRequest, teacherRequest, refusal } = await import('./canonicalPersistenceHarness.mjs');
+ const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+@@ -49,6 +51,8 @@ const seed = async () => {
+     await Promise.all(found.docs.map((entry) => entry.ref.delete()));
+   }
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Answer history — Period 1', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+diff --git a/tests/integration/studentAssignmentOverrides.test.mjs b/tests/integration/studentAssignmentOverrides.test.mjs
+index 37b6077201..f6a6484890 100644
+--- a/tests/integration/studentAssignmentOverrides.test.mjs
++++ b/tests/integration/studentAssignmentOverrides.test.mjs
+@@ -75,6 +75,8 @@ import {
+   planStudentDolGrant,
+   runStudentControlsCalls,
+ } from '../../src/platform/assessment/dolAttemptGrantClient.js';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
+@@ -216,8 +218,9 @@ const teardown = async () => {
+ 
+ before(async () => {
+   await teardown();
+-  await db.collection('classes').doc(CLASS_A).set({ name: 'SAO Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+-  await db.collection('classes').doc(CLASS_B).set({ name: 'SAO Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
++  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
+   for (const [id, classId, teacher] of [[S1, CLASS_A, TEACHER_A], [S2, CLASS_A, TEACHER_A], [S3, CLASS_B, TEACHER_B]]) {
+     // eslint-disable-next-line no-await-in-loop
+     await db.collection('grades').doc(id).set({
+@@ -229,8 +232,9 @@ before(async () => {
+   await db.collection('assignments').doc(CLOSED).set(closedAssignment());
+   await db.collection('assignments').doc(OPEN).set(openAssignment());
+   const roster = db.batch();
+-  roster.set(db.collection('classes').doc(CLASS_DOL), { name: 'SAO DOL', period: 'Period 3', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+-  roster.set(db.collection('classes').doc(CLASS_DOL_2), { name: 'SAO DOL 2', period: 'Period 4', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  roster.set(db.collection('classes').doc(CLASS_DOL), { [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO DOL', period: 'Period 3', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
++  roster.set(db.collection('classes').doc(CLASS_DOL_2), { [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'SAO DOL 2', period: 'Period 4', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+   [...DOL_ROSTER, ...DOL_ROSTER_2].forEach(({ id, classId }) => roster.set(db.collection('grades').doc(id), {
+     displayName: id, classId, classPeriod: classId === CLASS_DOL ? 'Period 3' : 'Period 4',
+     assignedTeacherEmail: TEACHER_A, status: 'active', gradesByAssignment: {},
+diff --git a/tests/integration/systemsRush.test.mjs b/tests/integration/systemsRush.test.mjs
+index f26d1b919b..d1a809e19f 100644
+--- a/tests/integration/systemsRush.test.mjs
++++ b/tests/integration/systemsRush.test.mjs
+@@ -18,6 +18,8 @@ import { createRequire } from 'node:module';
+ import { randomUUID } from 'node:crypto';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const require = createRequire(import.meta.url);
+@@ -56,7 +58,8 @@ const roomOf = async (roomId) => (await roomRef(roomId).get()).data() || {};
+ const privatePlayer = async (roomId, studentId) => (await privateRef(roomId).collection('players').doc(studentId).get()).data() || null;
+ const memoryOf = async () => (await db.collection('liveChallengeClassMemory').doc(memoryRules.classMemoryId(CLASS_ID, 'systemsRush')).get()).data() || null;
+ 
+-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Period 3' });
++// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '3', name: 'Period 3' });
+ await Promise.all([A, B].map((studentId, index) => db.collection('grades').doc(studentId).set({
+   assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '3', firstName: `Systems${index + 1}`, lastName: 'Student',
+ })));
+diff --git a/tests/integration/teacherExtension.test.mjs b/tests/integration/teacherExtension.test.mjs
+index ac53961194..e62f3b21e7 100644
+--- a/tests/integration/teacherExtension.test.mjs
++++ b/tests/integration/teacherExtension.test.mjs
+@@ -27,6 +27,8 @@ import {
+ } from '../../functions/shared/studentAssignmentOverrides.mjs';
+ import { MAX_TEACHER_EXTENSION_DAYS } from '../../functions/shared/teacherExtension.mjs';
+ import { assignmentFinalCloseAt } from '../../functions/shared/sectionDeadline.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const P = 'tex-';
+ const TEACHER_A = 'tex.teacher.a@desotoisd.org';
+@@ -108,8 +110,9 @@ const teardown = async () => {
+ 
+ before(async () => {
+   await teardown();
+-  await db.collection('classes').doc(CLASS_A).set({ name: 'TEX Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
+-  await db.collection('classes').doc(CLASS_B).set({ name: 'TEX Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
++  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++  await db.collection('classes').doc(CLASS_A).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'TEX Period 1', period: 'Period 1', teacherOfRecord: TEACHER_A, status: 'active', course: 'algebra1' });
++  await db.collection('classes').doc(CLASS_B).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'TEX Period 2', period: 'Period 2', teacherOfRecord: TEACHER_B, status: 'active', course: 'algebra1' });
+   for (const [id, classId, teacher] of [[LOCKED, CLASS_A, TEACHER_A], [CLASSMATE, CLASS_A, TEACHER_A], [OTHER, CLASS_B, TEACHER_B]]) {
+     // eslint-disable-next-line no-await-in-loop
+     await db.collection('grades').doc(id).set({
+diff --git a/tests/integration/testCycleCertification.test.mjs b/tests/integration/testCycleCertification.test.mjs
+index e49e26d9da..46a2480854 100644
+--- a/tests/integration/testCycleCertification.test.mjs
++++ b/tests/integration/testCycleCertification.test.mjs
+@@ -40,6 +40,8 @@ import {
+   OTHER_TEACHER_EMAIL, TEACHER_EMAIL, admin,
+ } from './testCycleCertificationHarness.mjs';
+ import { withinOneSchoolDay } from './support/schoolDay.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ // The tests that place a Test day relative to "today" (J, K, L, M) each run
+@@ -113,10 +115,14 @@ before(async () => {
+   }));
+ 
+   await db.collection('classes').doc(CERT_CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Certification Algebra I — Period 1', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   await db.collection('classes').doc(CERT_OTHER_CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Certification Algebra I — Period 2', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 2', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+@@ -1053,6 +1059,8 @@ test('I43+I44: every surface reads the same canonical recorded grade', async ()
+ 
+ test('teacher scoping: another teacher can neither see nor release this class\'s course tests', async () => {
+   await db.collection('classes').doc('cert-class-foreign').set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Foreign', course: 'algebra1', period: 'P9', teacherOfRecord: OTHER_TEACHER_EMAIL, status: 'active',
+   });
+   const listed = await fns.listProctorExamSessions.run(
+@@ -1174,6 +1182,8 @@ test('J: a Test day is never scheduled into a meeting that has ended, and an unr
+   t.after(cleanup);
+ 
+   await db.collection('classes').doc(CLASS).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Certification PR21', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   await db.collection('grades').doc(STUDENT).set({
+@@ -1298,6 +1308,8 @@ test('K: a preview of a Test whose session is not open describes it and opens no
+   });
+ 
+   await db.collection('classes').doc(CLASS).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Certification PR20', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   await db.collection('grades').doc(STUDENT).set({
+@@ -1410,6 +1422,8 @@ test('L: a reopen of a stranded day runs like any window: who sat it does Correc
+   });
+ 
+   await db.collection('classes').doc(CLASS).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Certification PR21L', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   for (const studentId of [SAT, ABSENT]) {
+@@ -1547,6 +1561,8 @@ test('M: the first Test start records the class sitting; a day that stops resolv
+   });
+ 
+   await db.collection('classes').doc(CLASS).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Certification Sitting M', course: 'algebra1', courseLevel: 'standard', period: PERIOD, teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   for (const studentId of [SAT, ABSENT]) {
+@@ -1686,6 +1702,8 @@ test('N: a miss on the Test is recorded server-side, hidden until release, and n
+   });
+   await Promise.all(familyIds.map((id, index) => db.collection('pathQuestionBank').doc(id).set(lineFamily(id, index))));
+   await db.collection('classes').doc(CLASS).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Certification Mistaken', course: 'algebra1', courseLevel: 'standard', period: 'CERT MISTAKEN Period', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   await db.collection('grades').doc(STUDENT).set({
+diff --git a/tests/integration/testCycleFewerItems.test.mjs b/tests/integration/testCycleFewerItems.test.mjs
+index 06094f554c..2f3ad39f23 100644
+--- a/tests/integration/testCycleFewerItems.test.mjs
++++ b/tests/integration/testCycleFewerItems.test.mjs
+@@ -47,6 +47,8 @@ import { withClassTestDay } from '../../functions/shared/testCycleAvailability.m
+ import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
+ import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
+ import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const PREFIX = 'tc15_';
+ const CLASS_F = 'tc15-class-f';
+@@ -174,6 +176,8 @@ before(async () => {
+     [CLASS_F, PERIOD_F],
+     [CLASS_W, PERIOD_W],
+   ].map(([classId, period]) => db.collection('classes').doc(classId).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: `TC15 ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   })));
+   await Promise.all(Object.values(ROSTER).map(([studentId, classId, period, profile]) => db.collection('grades').doc(studentId).set({
+diff --git a/tests/integration/testCycleLifecycleSecurity.test.mjs b/tests/integration/testCycleLifecycleSecurity.test.mjs
+index d9f9f1df1c..cf58c4217a 100644
+--- a/tests/integration/testCycleLifecycleSecurity.test.mjs
++++ b/tests/integration/testCycleLifecycleSecurity.test.mjs
+@@ -33,6 +33,8 @@ import {
+   db, fns, readRecord, readSession, refusal, sitSecureExam, studentRequest, teacherRequest,
+   OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
+ } from './testCycleCertificationHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const PREFIX = 'advlc_';
+ const CLASS_ID = 'advlc-class-1';
+@@ -150,10 +152,14 @@ before(async () => {
+     return db.collection('pathQuestionBank').doc(id).set(fields);
+   }));
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Lifecycle Period 1', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   await db.collection('classes').doc(OTHER_CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Lifecycle Period 2 (other teacher)', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 2', teacherOfRecord: OTHER_TEACHER_EMAIL, status: 'active',
+   });
+diff --git a/tests/integration/testCycleReviewProgress.test.mjs b/tests/integration/testCycleReviewProgress.test.mjs
+index fd6033102c..f167b45c17 100644
+--- a/tests/integration/testCycleReviewProgress.test.mjs
++++ b/tests/integration/testCycleReviewProgress.test.mjs
+@@ -24,6 +24,8 @@ import assert from 'node:assert/strict';
+ 
+ import { CERT_TARGETS, certAssessmentPolicy, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const PREFIX = 'trvp_';
+ const CLASS_ID = 'trvp-class-1';
+@@ -80,6 +82,8 @@ const card = () => fns.getStudentTestCycle.run(studentRequest(STUDENT, { assignm
+ before(async () => {
+   await Promise.all(families().map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Review Progress Period 1', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+diff --git a/tests/integration/testCycleRichToolCertification.test.mjs b/tests/integration/testCycleRichToolCertification.test.mjs
+index d11f63f32a..2d333831f5 100644
+--- a/tests/integration/testCycleRichToolCertification.test.mjs
++++ b/tests/integration/testCycleRichToolCertification.test.mjs
+@@ -48,6 +48,8 @@ import { assistanceKeysIn } from '../../functions/shared/questionRuntimePolicy.m
+ import {
+   db, fns, readCorrectionPlan, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL, OTHER_TEACHER_EMAIL,
+ } from './testCycleCertificationHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ const secureItems = require('../../functions/lib/secureItems.js');
+@@ -162,6 +164,8 @@ before(async () => {
+     generator: { parameters: { a: { type: 'int', min: 1, max: 5 } } },
+   });
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Rich Period 1', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
+   await db.collection('grades').doc(STUDENT).set({
+diff --git a/tests/integration/testCycleSecureWorkflow.test.mjs b/tests/integration/testCycleSecureWorkflow.test.mjs
+index ffdc73fadc..81578f5917 100644
+--- a/tests/integration/testCycleSecureWorkflow.test.mjs
++++ b/tests/integration/testCycleSecureWorkflow.test.mjs
+@@ -47,6 +47,8 @@ import { withClassTestDay, withFollowUpClose } from '../../functions/shared/test
+ import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
+ import { shiftDateKey } from '../../src/platform/attendance/classMeetings.js';
+ import { withinOneSchoolDay } from './support/schoolDay.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const PREFIX = 'stcw_';
+ const PERIOD_A = 'STCW Period A';
+@@ -210,6 +212,8 @@ before(async () => {
+     [CLASS_W, PERIOD_W, TEACHER_EMAIL],
+   ];
+   await Promise.all(classes.map(([classId, period, teacherOfRecord]) => db.collection('classes').doc(classId).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: `Secure Workflow ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord, status: 'active',
+   })));
+   await Promise.all(Object.values(ROSTER).map(([studentId, classId]) => db.collection('grades').doc(studentId).set({
+diff --git a/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs b/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs
+index 78e9e6fa0e..8499c4e446 100644
+--- a/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs
++++ b/tests/integration/testCycleWaiveReviewBeforeSessions.test.mjs
+@@ -26,6 +26,8 @@ import assert from 'node:assert/strict';
+ 
+ import { CERT_TARGETS, certAssessmentPolicy, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
+ import { db, fns, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const PREFIX = 'wrbs_';
+ const CLASS_ID = 'wrbs-class-1';
+@@ -46,6 +48,8 @@ const familyIdsFor = (targetId) => families()
+ before(async () => {
+   await Promise.all(families().map(({ id, ...fields }) => db.collection('pathQuestionBank').doc(id).set(fields)));
+   await db.collection('classes').doc(CLASS_ID).set({
++    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
++    [DISTRICT_FIELD]: resolveDistrictProfile().id,
+     name: 'Waive Review Period 1', course: 'algebra1', courseLevel: 'standard',
+     period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
+   });
 -- 
 2.43.0
 
