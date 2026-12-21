@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 10:00 UTC on 2026-12-21: #853 MERGED on the owner's yes; `main` is `7e25ff96a`; nothing deployed
+- **The owner's words (about 09:55 UTC), to "Do you want #853 merged into `main` now, with no deploy?":** "yes merge recommended prs when ready. recommendations for open questions". Read as a yes to #853 and agreement to my order; the other merges are still asked by number (his rule of 19 December).
+- **Merged:** #853, head `9cdef842ea19`, merge commit; **`main` is `7e25ff96ac8151f101d4943f27150500f0d4085a`, tree `021dac0ee2f9`.** Tests only; live stays `e281c2f33c48`; no deploy.
+- **Next in my order, each on his yes by number and only when green on the new `main`:** #850, #851, #852; then #855, #854, #857, #856; then #858, #859, #860, #861; #863 and #862 when GitHub has run their checks.
+- **To the lanes lead:** #853 is on `main`. Your seven others read "unknown" for a moment after the merge; I re-read each before asking the owner.
+- **Readiness and switches lanes:** not yet told to re-cut; the word comes when the queued merges are on `main`.
+
 ### State, 09:45 UTC on 2026-12-21: THE SECOND RELEASE IS DONE; production serves `e281c2f33c48`; the merges are asked by number
 - **The owner pasted his terminal agent's final report at about 09:40 UTC:** release exit 0; functions, access, Path admin functions, Firestore rules and Hosting released; `platformBuildInfo` serves `e281c2f33c48`; 245 callables verified for browser access; 276 functions under one label, no `33782fbd13e6` row; `verify:deployed-build` exit 0. The live-site check was skipped (no Playwright); the owner looks at the sign-in screen by hand. No production data, Path publish or cleanup policy was touched by the agent. I ran nothing against production and saw only the report.
 - **`main` is still `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`,** which is now also the live build. The stacks cut on it stand.
