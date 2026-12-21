@@ -35,10 +35,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
+import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher, EXPECTED_WITHOUT_DISTRICT_CODE } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
+import { readinessReasons } from '../../scripts/lib/districtRulesFlag.mjs';
 
 const counts = (overrides = {}) => ({ accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0, ...overrides });
 const READY_FACTS = () => ({
@@ -705,4 +706,22 @@ test('14. the reader: not known in the emulator or when the read fails, else the
   const failed = await readGoalWordsTtl({ project: 'demo-x', readField: reader(() => { throw new Error('PERMISSION_DENIED'); }) });
   assert.equal(failed.state, null);
   assert.match(failed.reason, /could not be read: PERMISSION_DENIED/);
+});
+
+test('3. authThrottle records without a district are expected: said apart on a READY line, which never makes line 3 NOT READY, and the rules-flag tool accepts it; every other collection stays strict', () => {
+  const facts = READY_FACTS();
+  facts.completeness.report.collections.push({ collection: 'authThrottle', none: 3 });
+  const lines = readinessLines(facts);
+  const throttle = topic(lines, 'backfill authThrottle');
+  assert.deepEqual([throttle.status, throttle.code], [READINESS.READY, EXPECTED_WITHOUT_DISTRICT_CODE]);
+  assert.equal(throttle.why, '3 records without a district, expected and not counted against readiness: a wrong guess at a student ID on no roster is counted with no district: nothing says which district a mistyped ID belongs to (counted now)');
+  assert.ok(lines.filter((entry) => entry.number === 3).every((entry) => entry.status === READINESS.READY), 'line 3 stays READY');
+  const report = readinessReport(facts);
+  const lineThree = readinessReasons({ report, project: facts.project, district: facts.district, now: new Date(facts.checkedAt) }).filter((reason) => /line 3/.test(reason));
+  assert.deepEqual(lineThree, [], 'the rules-flag tool finds nothing on line 3');
+  // The same count in any other collection is NOT READY, and the tool refuses it.
+  facts.completeness.report.collections.find((entry) => entry.collection === 'classes').none = 3;
+  assert.deepEqual([topic(readinessLines(facts), 'backfill classes').status, topic(readinessLines(facts), 'backfill classes').why], [READINESS.NOT_READY, '3 records without a district (counted now)']);
+  assert.match(readinessReasons({ report: readinessReport(facts), project: facts.project, district: facts.district, now: new Date(facts.checkedAt) }).join(' '), /Readiness line 3 \(backfill classes\) is NOT READY: 3 records without a district/);
+  assert.equal(topic(readinessLines(facts), 'backfill authThrottle').status, READINESS.READY);
 });

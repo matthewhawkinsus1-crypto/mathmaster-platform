@@ -112,7 +112,7 @@ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
-import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
 import { ACTIVE, RULES_FLAG_PATH } from './districtSecondActive.mjs';
@@ -131,6 +131,8 @@ export const browserCarriesDistrictInThisCheckout = () => BROWSER_CARRIES_DISTRI
 
 export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
 export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
+/** Line 3's code for a count of records that may carry no district by design (EXPECTED_WITHOUT_DISTRICT). */
+export const EXPECTED_WITHOUT_DISTRICT_CODE = 'expected-without-district';
 export { RULES_FLAG_PATH };
 
 /** The names `--expect` takes: every switch this checkout's code has, and the rules' flag. */
@@ -353,7 +355,15 @@ export const readinessLines = (facts) => {
   if (completeness.handedIn && completeness.problems.length) {
     lines.push(line(3, 'completeness report', READINESS.NOT_READY, `${age}: ${completeness.problems.join(' ')}`));
   }
+  // A collection whose records may carry no district by design (EXPECTED_WITHOUT_DISTRICT: authThrottle) has its
+  // count said apart, and its line stays READY: it never makes line 3 NOT READY. Every other collection is strict.
   for (const entry of completeness.report.collections ?? []) {
+    if (entry.none && Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, entry.collection)) {
+      lines.push(line(3, `backfill ${entry.collection}`, READINESS.READY,
+        `${plural(entry.none, 'record')} without a district, expected and not counted against readiness: ${EXPECTED_WITHOUT_DISTRICT[entry.collection]} (${age})`,
+        EXPECTED_WITHOUT_DISTRICT_CODE));
+      continue;
+    }
     lines.push(entry.none
       ? line(3, `backfill ${entry.collection}`, READINESS.NOT_READY, `${plural(entry.none, 'record')} without a district (${age})`)
       : line(3, `backfill ${entry.collection}`, READINESS.READY, `every record carries a district (${age})`));
