@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-9b384eb9b572eec5",
-  "contentHash": "9b384eb9b572eec55da01cc0344e30ddb13377a884bb0f104568af239f40cc68",
+  "releaseId": "course-path-v2-34404d8fa2350ddb",
+  "contentHash": "34404d8fa2350ddb3c7e6748a2ff1b5c41162d58dd02d064dbbcfad2ed183448",
   "questionCount": 1161,
   "courses": [
     "grade6",
@@ -30,8 +30,8 @@
     {
       "courseId": "grade7",
       "file": "grade7_pathQuestionBank_seed.json",
-      "sha256": "58e5678b10064fbc011cea8e776302da94dc3a4aa0906e0c6a542ad8be4f1b6e",
-      "bytes": 429971
+      "sha256": "163edb4c705ad2df99aec73fc1bf012a6eee39a0189512e1775c5c750900522b",
+      "bytes": 429682
     },
     {
       "courseId": "grade8",
@@ -5685,7 +5685,7 @@
       "id": "mm_gen_7_7_4A_graph-point",
       "familyId": "mathmaster:7.4A:gen-graph-point",
       "courseId": "grade7",
-      "contentHash": "bceed52f23aa2d574643c003233c63a1d5c51214cf2ac3125dffcc17f177c95a",
+      "contentHash": "fec433408d196443d0bcd2dc47efdee53fbddecdeda69f747680978dd10fa5b1",
       "samples": 12
     },
     {
@@ -6308,7 +6308,7 @@
       "id": "mm_gen_7_7_7_graph-point",
       "familyId": "mathmaster:7.7:gen-graph-point",
       "courseId": "grade7",
-      "contentHash": "c83fa0d6e166472ff913287f3f7beed060d96a3d9fbabe31e40847849891ecc1",
+      "contentHash": "aa210a99c9cfb59f0961cc58fb7494831250cb665ca6881ca6259b228e15db54",
       "samples": 12
     },
     {
@@ -8182,10 +8182,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-20T01:57:57.089Z",
+    "builtAt": "2026-12-20T13:11:19.662Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "dc295921a9a4bf16c93ea56c2aa6ee0db7761c01",
+    "gitCommit": "ac58b82b12f0e4ba88dc2cb7f0d48fe54709ead3",
     "nodeVersion": "v22.23.5",
-    "certificationMs": 1328
+    "certificationMs": 1109
   }
 }
