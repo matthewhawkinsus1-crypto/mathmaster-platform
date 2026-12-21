@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 19:05 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 19:50 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -27,6 +27,7 @@ Last refreshed: 19:05 UTC on 2026-12-21, by the integrator `session_01CM3eFmViZa
 | Q106 | **ACTION, a merge: #874**, the browser-test timing fix: tests only, one file, no product code. Opened 2026-12-21 on your yes to Q105. | Yes, when its checks are green. |
 | Q107 | From the break calendar: with R6 going on Saturday 9 January, the weekly Path grades job first runs with district-scoped walks on Monday 11 January at 07:00 Chicago, over a real school week. Accept that first run as first seen, or run it once by hand before? | Run it once by hand against the made-up class on Sunday 10 January (I will ask you for that run by number that day), then read Monday's run as soon as it ends, before school. |
 | Q108 | **ACTION, build only:** cut the one-line change that turns the pasted-list rostering screen on (`PASTED_LIST_ROSTERING`), audited, to go out in R2's release, so every real student can be created again from pasted lists instead of one at a time before Tuesday 5 January. Opening and merging it would each be asked by number. | Yes. Re-rostering by hand is the step most likely to break the January dates. |
+| Q109 | **ACTION, open a pull request: SOLVER-RACE-DEPTH**, the lanes lead's first piece: two server files of Solver Race (`functions/shared/solverRace.mjs`, `solverRaceSolutions.mjs`: the single-family ramp joins the band rounds; the worked-solution depth cases), no new callable, no rules, first load byte-exact. Audited TAKE; rebuilt by the integrator on `main` `ce4c0e42b415` as tree `61ed1a760b7a`: ledger 0, lint 0, platform 21,885 passed, 0 failed, 2 skipped. Merging would be asked separately. | Yes. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 

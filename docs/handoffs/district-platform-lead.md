@@ -205,6 +205,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 19:50 UTC on 2026-12-21: the lanes lead's piece 1 rebuilt and run on the new `main` (Q109); the timeout lane's findings and my rulings
+
+- **SOLVER-RACE-DEPTH** (`slice-patches/SOLVER-RACE-DEPTH.after-filing.patch` on `claude/lane-solver-race-fixes`, sha256 `c97e50ee…017a`): applied by me on `main` `ce4c0e42b415`, tree `61ed1a760b7a`, 7 files. My run: ledger 0, lint 0, platform 21,887 tests, 21,885 passed, 0 failed, 2 skipped. Put to the owner as **Q109** (open it as a pull request). **SOLVER-RACE-AV-LABEL** on it: tree `9ab9fb76d451` (sha256 `c5621f14…`); my run started 19:50.
+- **Timeout lane** (`claude/lane-line-graph-launch-timeout` at `de6202a`, page `docs/handoffs/lanes/line-graph-launch-timeout.md`; not checked by me):
+  - #866's failure: one device's Listen stream died 2.5 s into the first test with a framing desync (the "length" bytes are from inside a response body); all devices of a worker share one HTTP/2 connection in the harness. Where the desync arises is not established.
+  - #867's old failure reproduced unloaded and named by the new diagnostics: one screen's standings listener, attached just before the finish commit, got a late and stale first snapshot and never the final; the server held final; no SDK error. Read by the lane as a lost delivery in the emulator or client SDK watch path.
+  - Diagnostics patch: sha256 `06fd168b…`, 4 files under `tests/`, tree `aa22600c4856` on `ce4c0e42b415` (to gain `openedAt`; final sha to come).
+  - **My rulings:** the diagnostics patch is the deliverable; A (fail at once on a Listen RESOURCE_EXHAUSTED or framing error, saying "test transport fault, not the product") is built as a second patch, loosening nothing; B (one connection per device) is measured only; C (re-attach on error) refused, it could hide a real lost delivery; a scratch-only server-read probe allowed. **Asked, read-only:** what a real student would see if production ever had the #867 shape, and whether the product recovers without a reload; if not, a sketch of the smallest product guard, which would be a question for the owner.
+- #862: the lesson import lane has not yet sent its merge.
+
 ### State, 19:15 UTC on 2026-12-21: #866 MERGED (Q98); calendar questions E and F ruled; a gap in the demo district's way back
 
 - **#866 merged at 19:11 UTC** as `main` `ce4c0e42b415c4ef851f377fac42bb851d34177a`, tree `f3f825c69fc0`. The one re-run passed (attempt 2: 98 passed, 4 skipped, none failed on both pages; clean). Decisions page has the entry. The lesson import lane has the word to make its one real merge for #862 on `2d21d12c1f28` and this `main`; I verify, run ledger, lint and the platform suite, push it to the pull request and merge when green (Q85).
