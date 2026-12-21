@@ -1,0 +1,17 @@
+== main's code (scripts/, functions/shared/latePassBonus.mjs as on main ce4c0e42), this patch's tests
+test:district-messaging-switches:emulator exit=1 tests=17 pass=15 fail=2 secs=7
+not ok 15 - R5-PRE4: with claimRequired on, the current district's run is started for the district it names, and writes exactly what it writes with claimRequired off
+not ok 17 - R5-PRE4: the current district's run handed no district helper is refused before the receipt's folder is made or anything is written; another district's run needs none
+(node:29144) MetadataLookupWarning: received unexpected error = Request failed with status code 403 code = UNKNOWN
+# (node:29208) MetadataLookupWarning: received unexpected error = Request failed with status code 403 code = UNKNOWN
+not ok 3 - the bonus, with claimRequired on: a run for no district writes nothing; a run for its district pays
+    +   failed: 2
+    failed: 2
+# pass 2
+# fail 1
+not ok 7 - the script: a dry run unless --execute, a project always named, --yes only against the emulator
+not ok 8 - R5-PRE4, the script: --district names the run's district; with claimRequired on a run for no district is refused before anything is read
+not ok 9 - R5-PRE4, the run: with claimRequired on a run for no district pays nothing and writes nothing; started for its district it pays, each record carrying it
+not ok 10 - R5-PRE4, the run: a run for a district pays that district's students only; a class naming none is the current district's until claimRequired is on
+# pass 7
+# fail 4

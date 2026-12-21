@@ -1,3 +1,37 @@
+From 446b0bb20aa94abe6ea6a30d190c8476d514adc7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 21:00:00 +0000
+Subject: [PATCH] R5-PRE4: two operator tools start their writes for the
+ district they name
+
+A writer handed no caller stamps with the district of the run it is inside;
+outside any run it is the current district until claimRequired is on, and a
+refusal after. Two operator tools reached such a writer outside any run: the
+unused-Late-Pass bonus (every payment "failed", nothing written) and the
+messaging switches tool for the current district (refused before any database
+write, its receipt left pending). The bonus tool now takes --district: its
+students only are paid and each credit carries it; left out, the run is as
+before, and with claimRequired on it is refused before anything is read. The
+messaging tool's current-district run goes through the library inside a run
+of the district it names. It turns no switch on. With claimRequired off (as
+shipped) a run of either tool with the same arguments writes what it wrote.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../functions/shared/latePassBonus.mjs.json   |  12 +++
+ ...pre4-operator-tools-name-their-district.md |  28 +++++
+ functions/shared/latePassBonus.mjs            |  34 ++++--
+ scripts/lib/districtMessagingSwitches.mjs     |  21 ++--
+ scripts/lib/latePassBonus.mjs                 |  24 ++++-
+ scripts/pay-late-pass-bonus.mjs               |   7 +-
+ scripts/set-district-messaging-switches.mjs   |   9 +-
+ .../districtMessagingSwitches.test.mjs        |  71 +++++++++++-
+ .../integration/latePassBonusAndStep.test.mjs |  38 +++++++
+ tests/platform/latePassBonus.test.mjs         | 101 +++++++++++++++++-
+ 10 files changed, 326 insertions(+), 19 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md
+
 diff --git a/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json b/docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
 new file mode 100644
 index 00000000..7b7f03bd
@@ -564,3 +598,6 @@ index ed322faa..7bbfa84b 100644
 +    assert.equal(await writesOf(switches, { district: CURRENT_DISTRICT_ID }), await writesOf(switches, {}));
 +  }
 +});
+-- 
+2.43.0
+
