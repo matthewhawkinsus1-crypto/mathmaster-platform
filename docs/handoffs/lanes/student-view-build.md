@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (20 December, 23:59 UTC)
+## Where it stands (21 December, 12:30 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -65,7 +65,12 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - `test:platform`: 21,605 pass, 0 fail.
   - The patch, re-cut: 31 files, sha256 `75919440…`, tree `b085a8f2…`. The off build is still main's; switch on: signIn +172, studentHome +1,195, teacherHome +1,210, no file added.
 - **The builder audit: TAKE on C1** (the lead, 00:13 UTC). **The patch, re-cut once** with C1 and its CI step: 33 files, sha256 `d537e49e…`, tree `6e8f6374…` after `git am` on `07e81fff`; every file matches `578c7e6a`; `test:platform` on that tree: 21,605 pass, 0 fail.
-- **Now: the lane stops until the builder audit checks the CI step's delta** (the workflow step, the two `ciAreas.mjs` lines, the check's `process.exit`). Then slice 1c, whose first item is the toast under the identity bar on a phone; then N1 (the Grades mechanism) before slice 2b.
+- **SV-1a is merged (#861); main is `f3156b0b3`.** The lead (11:35 UTC 21 Dec) asked for 1b re-cut on it, with no change of behaviour.
+  - Main is merged into this branch (`2a87ee3a`, `-m`). The 10 add/add conflicts were all 1b's own files, resolved to main plus the patch.
+  - **The re-cut changes three ledger records only.** The ledger re-keys 1b's hunks against main's 1a; each gets box (b) (`docs/plans/switch-ledger/src/app/student/...`). No code line differs from the old patch.
+  - The patch: `slice-patches/SV-1b-on-f3156b0b3.patch`, sha256 `46a2c377…`, tree `1ee16d21…`.
+  - The gate: ledger exit 0; lint exit 0; off build identical to `f3156b0b3`'s own by `diff -r` (782 files); switch on, signIn +175, studentHome +1,168, teacherHome +1,168, no file added; the browser step passes. `test:platform` and the builds are in the delivery.
+- **Now: the lane stops until the builder audit checks the re-cut's delta** (three ledger records).
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 

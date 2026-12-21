@@ -4,6 +4,41 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 
 **Not to be turned on for any student before slice 1c.** With the switch on, a toast placed at today's identity bar's published offset sits under that bar at the top of a phone page (below, "Known switch-on fault"). The switch's row says so.
 
+## Re-cut on `main` `f3156b0b3` (21 December, the lead's 11:35 UTC instruction)
+
+SV-1a is merged (#861), so 1b is re-cut on `main` `f3156b0b3927023562dc2a7988ade0728235befc` itself, with no change of behaviour. **This is the patch to take.** The sections below it describe the earlier cut, on `e281c2f33` plus SV-1a, with the results measured there.
+
+| | |
+| --- | --- |
+| File | `slice-patches/SV-1b-on-f3156b0b3.patch` (`git format-patch --base=f3156b0b3927023562dc2a7988ade0728235befc`) |
+| sha256 | `46a2c3777f26a964c95ba9f2efc12adf8b59195ca6cd871f6f4569c1b5ba2e35` |
+| Applies on | `main` `f3156b0b3` |
+| Tree after `git am` | `1ee16d2160b445534bf901eb6ad90b4d8329dfa8` (commit `69447211` in a scratch worktree) |
+| Files | the same 33 |
+
+**What the re-cut changed, exactly: three ledger records, and nothing else.**
+- The old patch applies on `f3156b0b3` with no conflict, and its diff is the same line for line (the same `git patch-id`). Between `07e81fff` (the old base) and `f3156b0b3`, the only one of the 33 files that differs is `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: main gained one line, away from 1b's hunk.
+- But the switch ledger keys each hunk against its merge base. With main holding 1a, 1b's hunks in three files are now measured from 1a, not from nothing, so the ledger re-keys them (9 hunks, 4 records gone). In `docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json`, `studentFrameSlot.js.json` and `studentShellViews.jsx.json`, each new record is box (b), with the gone record's reason, now saying "on main's 1a". With the old records, the ledger on `main` plus the patch would not have exited 0.
+- `git diff` of the old patch on `f3156b0b3` against this re-cut: those 3 files, 9 lines in, 4 out. **No line of `src/`, `tests/`, `.github/`, `scripts/`, `vite.config.js` or `package.json` differs.**
+- The lane's branch has `main` `f3156b0b3` merged in (`2a87ee3a`, with `-m`). Its ten add/add conflicts were all in 1b's own files, each resolved to main plus the patch. The merged branch is the patch's tree plus the lane's own documents, and no other file differs.
+
+**The gate, on the patch's own tree (`main` `f3156b0b3` + this patch):**
+- `npm run ledger:switches` against `origin/main`: **exit 0**, "Every hunk has a box, none is unexplained" (on the patch tree and on the branch).
+- `npm run lint`: exit 0. No warning is on a line of 1b's; `src/App.jsx`'s six warnings are main's own, also six on `f3156b0b3`.
+- `npm run test:platform`: PLATFORM RESULT TO COME.
+- `npm run build` and `npm run build:firebase`: BUILDS RESULT TO COME.
+- **Off build against `f3156b0b3`'s own exact build: `diff -r` IDENTICAL, 782 files**, the manifest included (`VITE_MATHMASTER_GIT_SHA=000000000000`, `VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z`, `slice-patches/runner/exactbuild.sh`). Nothing is added to the first load with the switch off.
+- **First-load bytes with the switch on** (flipped in a scratch copy only), exact gzip against `f3156b0b3`'s own build:
+
+| Path | `main` `f3156b0b3` | SV-1b, switch on | Change | Files |
+| --- | --- | --- | --- | --- |
+| `signIn` | 136,886 | 137,061 | +175 | 19 → 19 |
+| `studentHome` | 707,546 | 708,714 | **+1,168** | 193 → 193 |
+| `teacherHome` | 821,250 | 822,418 | **+1,168** | 232 → 232 |
+
+  Sign-in's +175 is the stated cost: 173 bytes in `clientDiagnostics.js` (1a's `import()`, kept by the lead's ruling), and +2 in the entry from the renamed later files it lists. `npm run budget:exact` with the switch on is within baseline: `signIn` 133.8 KB in 19 files, `studentHome` 692.1 KB in 193, `teacherHome` 803.1 KB in 232.
+- **The browser step**, `node tests/browser/newStudentViewBarText.mjs` on the patch tree (it starts its own harness with the switch forced on): **exit 0, all 12 cases**, the same figures as before. 58 s, with `test:platform` running beside it. **Playwright 1.63.0 here; CI uses 1.55.0.**
+
 ## The patch
 
 | | |

@@ -1,0 +1,2239 @@
+From 694472116f7c30cc3a467824cd8247f44f402e29 Mon Sep 17 00:00:00 2001
+From: MathMaster student view lane <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 11:32:21 +0000
+Subject: [PATCH] Student view slice 1b: the frame's first part, behind
+ NEW_STUDENT_VIEW (off)
+
+The rail (laptop, tablet) or the bottom bar (phone), and a top bar, not
+pinned, with the one Up place, the breadcrumb and the save status; today's
+identity bar stays the one pinned bar (the integrator lead's ruling A). App
+hands the frame its routes in one folded statement after
+createStudentShellViews; the shell's fold gains one prop, `frame`. Off, the
+build is byte for byte main's (diff -r of two exact builds). On a phone the
+bottom bar follows its content at any browser text size, and the page's
+bottom padding follows the bar (the builder audit's C1); a browser check
+measures it at 100 to 200 percent text, as the last step of
+pass3-student-screens-2, with the switch forced on for that test only. Not to be turned
+on for any student before slice 1c.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiGcRgzXaqff9EMMZe
+---
+ .../student-runtime-browser-gates.yml         |   5 +
+ ...2-11-what-changes-with-every-switch-off.md |   2 +-
+ .../switch-ledger/notes/student-view-build.md |  59 ++++
+ docs/plans/switch-ledger/src/App.jsx.json     |   3 +
+ .../student/next/StudentFrameChrome.js.json   |   6 +-
+ .../student/next/StudentFrameParts.jsx.json   |   3 +
+ .../app/student/next/studentFrameSlot.js.json |   3 +-
+ .../app/student/studentShellViews.jsx.json    |   6 +-
+ .../student/next/studentNext.css.json         |   3 +
+ .../nextView/studentFrameLayout.js.json       |   3 +
+ .../nextView/studentFrameLevel.js.json        |   3 +
+ .../nextView/studentFramePlaces.js.json       |   3 +
+ .../nextView/studentFrameSupport.js.json      |   3 +
+ scripts/lib/ciAreas.mjs                       |   3 +
+ src/App.jsx                                   |   4 +
+ src/app/student/next/StudentFrameChrome.js    | 125 +++++++-
+ src/app/student/next/StudentFrameParts.jsx    | 200 +++++++++++++
+ src/app/student/next/studentFrameSlot.js      |  10 +-
+ src/app/student/studentShellViews.jsx         |  21 +-
+ src/components/student/next/studentNext.css   | 160 +++++++++++
+ .../student/nextView/studentFrameLayout.js    |  76 +++++
+ .../student/nextView/studentFrameLevel.js     |  49 ++++
+ .../student/nextView/studentFramePlaces.js    |  93 ++++++
+ .../student/nextView/studentFrameSupport.js   |  54 ++++
+ tests/browser/newStudentViewBarText.mjs       | 150 ++++++++++
+ .../newStudentView.vite.config.mjs            |  18 ++
+ .../platform/forcedColorsStylesheet.test.mjs  |   1 +
+ tests/platform/newStudentViewFold.test.mjs    |  55 +++-
+ .../newStudentViewFrameModels.test.mjs        | 202 +++++++++++++
+ .../newStudentViewFrameParts.test.mjs         | 147 ++++++++++
+ .../newStudentViewFrameRoutes.test.mjs        | 267 ++++++++++++++++++
+ .../newStudentViewFrameStyles.test.mjs        | 106 +++++++
+ tests/platform/studentFrameSlot.test.mjs      |  14 +-
+ 33 files changed, 1831 insertions(+), 26 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentFrameSupport.js.json
+ create mode 100644 src/app/student/next/StudentFrameParts.jsx
+ create mode 100644 src/components/student/next/studentNext.css
+ create mode 100644 src/platform/student/nextView/studentFrameLayout.js
+ create mode 100644 src/platform/student/nextView/studentFrameLevel.js
+ create mode 100644 src/platform/student/nextView/studentFramePlaces.js
+ create mode 100644 src/platform/student/nextView/studentFrameSupport.js
+ create mode 100644 tests/browser/newStudentViewBarText.mjs
+ create mode 100644 tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+ create mode 100644 tests/platform/newStudentViewFrameModels.test.mjs
+ create mode 100644 tests/platform/newStudentViewFrameParts.test.mjs
+ create mode 100644 tests/platform/newStudentViewFrameRoutes.test.mjs
+ create mode 100644 tests/platform/newStudentViewFrameStyles.test.mjs
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 2ba1239e..01f19a0f 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -659,6 +659,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/toolChoiceGroups.mjs
++      - name: The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newStudentViewBarText.mjs
+ 
+   # The secure screens (results, navigation, access parity, the tools' Tab
+   # round) against stubbed services. secureResults and secureExamNavigation
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 15bcdae6..0705181e 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | off | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is off as shipped", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+-| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome draws nothing yet and marks the page `<html data-student-view="new">`); a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
+index 6e62b175..78b90d91 100644
+--- a/docs/plans/switch-ledger/notes/student-view-build.md
++++ b/docs/plans/switch-ledger/notes/student-view-build.md
+@@ -45,3 +45,62 @@ module with side effects of its own (`clientDiagnostics.js`: App gained an
+ `import "./clientDiagnostics-…js"`); and an unfolded `import()` of it (the
+ JavaScript was identical, but the manifest listed it among App's dynamic
+ imports).
++
++## Slice 1b: every hunk is (b)
++
++- **`src/platform/student/nextView/studentFramePlaces.js`**,
++  **`studentFrameLayout.js`**, **`studentFrameSupport.js`**: new files read
++  only by the new view's later files (the chrome behind the slot's folded
++  `lazy()`). Nothing today's first load imports them
++  (`tests/platform/newStudentViewFrameModels.test.mjs`, its last test, holds
++  that the shell, the slot and App never name them). Off, they are not
++  emitted.
++- **`src/app/student/next/StudentFrameParts.jsx`**: a new later file, the
++  frame's drawn parts. Only `StudentFrameChrome.js` imports it, and that is
++  fetched by the slot's folded `lazy()`. Off, it is not emitted.
++- **`src/components/student/next/studentNext.css`**: the frame's stylesheet,
++  a new later file imported only by the chrome. Off, it is not emitted; on,
++  every rule is an `sv-` class or sits under `html[data-student-view='new']`,
++  so today's view is not touched by it
++  (`tests/platform/newStudentViewFrameStyles.test.mjs`).
++- **`src/platform/student/nextView/studentFrameLevel.js`**: a new later
++  file, where the student is as a `navigationModel.js` level, from App's own
++  state. Only the chrome imports it. Off, it is not emitted.
++- **`src/app/student/studentShellViews.jsx`**: the fold gains its one prop,
++  `frame`, built inside the folded branch. Off, the expression folds to
++  `today` and the object goes with it.
++- **`src/App.jsx`** (added to 1b by the lead's ruling A, with V2): one
++  statement, `if (globalThis.__NEW_STUDENT_VIEW__)
++  renderStudentIdentityShell.routes = { … }`, straight after the shell is
++  made. Off, the build drops it whole: the off build is `main`'s by `diff -r`
++  of two exact builds. **V1 is not to be retried**: a folded trailing
++  argument to `createStudentShellViews`
++  (`globalThis.__NEW_STUDENT_VIEW__ ? { … } : undefined`) leaves `,void 0)`
++  in App's chunk, and every hash after it moves.
++- **`studentFrameSlot.js`**, **`StudentFrameChrome.js`**,
++  **`StudentFrameParts.jsx`**, **`studentNext.css`**: changed in 1b; each is
++  still reached only through the folds above, and off none is emitted.
++- **`studentShellViews.jsx`'s second import**, `studentPathFor` from
++  `../routes/appUrl.js`: read only inside the folded return, as
++  `frame.pathFor`. Off, the build drops it (`diff -r` of two exact builds).
++  It is there so that the frame's own files import nothing from `appUrl.js`:
++  when the chrome's parts imported it, the build split `appUrl` into a file
++  of its own and named it in the entry's preload list, so with the switch on
++  every page's first load grew, sign-in's included
++  (`newStudentViewFrameModels.test.mjs` holds it). With the switch on, the
++  sign-in page is still 173 gzip bytes larger: 1a's boundary fetches
++  `clientDiagnostics.js` by `import()`, which makes the build add that
++  module's namespace object. The integrator lead kept that cost (19:04 UTC),
++  because the device record of a chrome that fails to download depends on it.
++- **The phone's bottom bar at large text (SV-1b, the builder audit's C1, the
++  integrator's ruling of 20 December).** The bar was a fixed 64px while its
++  labels grew with the browser's text size, so from 125% they left the bar
++  and at 200% on a 360 phone they overlapped. The bar now has a minimum
++  height, not a fixed one; it wraps its places onto a second row, and a place
++  is never narrower than its label. The chrome measures the bar (a
++  ResizeObserver) and writes `--sv-bar-height`, which the page's bottom
++  padding and scroll padding read. Both hunks stay in box (b): they are in
++  the chrome and its stylesheet, which are not emitted while the switch is
++  off. The off build is still `main` `e281c2f33`'s by `diff -r`.
++  Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
++  browser by `tests/browser/newStudentViewBarText.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+new file mode 100644
+index 00000000..1351e181
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"81f80fda11c07b95","at":"+3926,4","box":"b","what":"The new student view's one statement in App (slice 1b, the lead's ruling A with V2): `if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin }`, straight after createStudentShellViews. NEW_STUDENT_VIEW is false: the build drops the statement whole, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 9c62cab2..56d92736 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"2e334199be16b6bf","at":"+1,21 (added)","box":"b","what":"New later file, fetched only by studentFrameSlot.js's folded lazy() on a device opted in while NEW_STUDENT_VIEW is on: off, it is not emitted (two exact builds, diff -r: identical). tests/platform/studentFrameSlot.test.mjs"}
++{"key":"1582f036c7acf994","at":"+44,33","box":"b","what":"Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"},
++{"key":"b102e6e944e7b8d5","at":"+35,8","box":"b","what":"Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"},
++{"key":"cbdf781a6e831748","at":"+83,49","box":"b","what":"Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"},
++{"key":"da49a565006d2038","at":"+5,14","box":"b","what":"Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"},
++{"key":"db5430cdfd08c84c","at":"+20,14","box":"b","what":"Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+new file mode 100644
+index 00000000..909da3de
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1249973724b661fa","at":"+1,200 (added)","box":"b","what":"The frame's drawn parts (slice 1b). A later file imported only by StudentFrameChrome.js; off, it is not emitted. tests/platform/newStudentViewFrameParts.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index b6f5ac97..7cff6630 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"1ef85b3fc5410a7c","at":"+1,94 (added)","box":"b","what":"New file, called only from the shell's folded return (NEW_STUDENT_VIEW false): with the switch off nothing calls it and the build leaves it out (two exact builds, diff -r: identical). tests/platform/newStudentViewFold.test.mjs, studentFrameSlot.test.mjs"}
++{"key":"13d8b2dabbd3b8d9","at":"+86,6","box":"b","what":"Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"},
++{"key":"236cd57902fcd6cd","at":"+95","box":"b","what":"Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+index 894a82da..e3c87275 100644
+--- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"149d65664a8e50ce","at":"+29","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
+-{"key":"52324e4d093aa443","at":"+380,3","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
+-{"key":"87856c8981506c37","at":"+321","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"}
++{"key":"62b82e29723356a6","at":"+30","box":"b","what":"Slice 1b on main's 1a: `import { studentPathFor } from '../routes/appUrl.js'`, read only inside the fold (frame.pathFor), so the chrome imports nothing from appUrl. NEW_STUDENT_VIEW is false: off, the build is byte for byte main's (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameModels.test.mjs"},
++{"key":"87856c8981506c37","at":"+321","box":"b","what":"The new student view's fold (the student view build, slice 1a): today's shell held as `today` and returned through `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today`, and the helper's import. NEW_STUDENT_VIEW is false (newStudentViewSwitch.js): the build folds the expression to `today` and drops the import, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs"},
++{"key":"ef3ef2d2521d1f36","at":"+382,18","box":"b","what":"Slice 1b on main's 1a: the new student view's fold gains its one prop, `<StudentFrameSlot frame={{…}}>{today}</StudentFrameSlot>`, the frame built inside the consequent of `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)`. NEW_STUDENT_VIEW is false: the build folds the expression to `today`, the frame object with it, so the whole build is byte for byte main's (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFold.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+new file mode 100644
+index 00000000..8e0a6ab9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b63f561594616c8b","at":"+1,160 (added)","box":"b","what":"The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn; the phone's bottom bar follows its content at any text size (the builder audit's C1). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json
+new file mode 100644
+index 00000000..fc3f0be6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLayout.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4c223c2feae6fb69","at":"+1,76 (added)","box":"b","what":"New file the new view's later files read: which layout the frame draws, by width in em. Nothing today's first load imports it; only the chrome behind studentFrameSlot.js's folded lazy() will, on a device opted in while NEW_STUDENT_VIEW is on, so off it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json
+new file mode 100644
+index 00000000..c189adf6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameLevel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0be6c29ef44a9025","at":"+1,49 (added)","box":"b","what":"A new later file (slice 1b): where the student is, as a navigationModel.js level, from App's own state. Read only by StudentFrameChrome.js, which the slot's folded lazy() fetches. Off, it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json
+new file mode 100644
+index 00000000..6e00fc77
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1538cba05b0d334e","at":"+1,93 (added)","box":"b","what":"New file the new view's later files read: the frame's six places, its Up place from resolveBack, and the breadcrumb's trail. Nothing today's first load imports it; only the chrome behind studentFrameSlot.js's folded lazy() will, on a device opted in while NEW_STUDENT_VIEW is on, so off it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameSupport.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameSupport.js.json
+new file mode 100644
+index 00000000..a8f9a8ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameSupport.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6e8ef1bc2c81f01e","at":"+1,54 (added)","box":"b","what":"New file the new view's later files read: what the frame draws for each accommodation. Nothing today's first load imports it; only the chrome behind studentFrameSlot.js's folded lazy() will, on a device opted in while NEW_STUDENT_VIEW is on, so off it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"}
++]
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6652cff2..345e6a6b 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -307,6 +307,9 @@ export const CI_AREAS = {
+   ],
+   'student-runtime-browser-gates': [
+     'src/**',
++    // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
++    'tests/browser/newStudentViewBarText.mjs',
++    'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+     // mathEntryContract grades typed radicals on these lessons' own keys,
+diff --git a/src/App.jsx b/src/App.jsx
+index 310d092c..990036f0 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -3923,6 +3923,10 @@ function App() {
+     studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
+     openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
+   );
++  // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): this
++  // render's routes for its frame, set on this render's shell. Off, the build
++  // folds the statement away whole.
++  if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };
+   const [renderAssignmentWorkspace] = createAssignmentWorkspaceView(
+     user, studentClassPoints, hasPracticePassFor, studentRequiredFor, assignmentResultRoute,
+     activeClassroomSectionKey, setActiveClassroomSectionKey, setActiveView, setTeacherTab, liveTeachingSession,
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 45adb17e..4bc96289 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -2,20 +2,131 @@
+  * THE NEW STUDENT VIEW'S CHROME: a later file, fetched only on a device opted
+  * in while the build's switch is on (studentFrameSlot.js).
+  *
+- * Slice 1a: it draws nothing yet. While it is mounted the page carries
+- * <html data-student-view="new">, which the frame's stylesheet will need
+- * (slice 1b); before it arrives, and after a failure, the page is today's.
+- * The rail, the top bar, the bottom bar and the rest come in slices 1b and 1c
++ * While it is mounted the page carries <html data-student-view="new">, which
++ * the frame's stylesheet needs, and <html data-student-layout="…">, the one
++ * layout studentFrameLayout.js chose. Before it arrives, and after a failure,
++ * the page is today's.
++ *
++ * Slice 1b draws the frame's first part around today's screen: the rail (a
++ * laptop or tablet) or the bottom bar (a phone), and a top bar with what
++ * today's identity bar lacks: the one Up place, the breadcrumb and the save
++ * status. Today's identity bar stays the one pinned bar (the integrator
++ * lead's ruling A): the top bar is not sticky and draws no second points chip
++ * or account, so a scrolled page is today's. It also leaves one empty slot
++ * above the top bar, for a pass that must stay on screen on every page (the
++ * design check, section 4). Full screen, the More sheet, the notice row and
++ * the live chip are slice 1c
+  * (docs/plans/2026-12-19-student-view-build-design-check.md, section 8).
++ *
++ * `frame` is what the shell's folded return hands the slot: App's routes
++ * (navigateStudent, openStudentOriginLevel and where the student is) and what
++ * the shell already knows (the accommodations, the save status, the
++ * late-or-missing count, a secure exam in progress). The chrome decides
++ * nothing of its own: where to go is App's navigateStudent, with the names
++ * today's StudentGlobalNav hands it, and the places and the Up place are
++ * today's navigationModel.js.
++ *
++ * With no frame, or during a secure exam, it draws nothing: a rail is a way
++ * out of a locked test. The stylesheet lays the page out as a frame only
++ * where the top bar is drawn.
++ *
++ * Plain JS (createElement, no JSX), as the slot is.
+  */
+-import { useEffect } from 'react';
++import { Fragment, createElement as h, useEffect } from 'react';
++import { StudentFrameBreadcrumb, StudentFramePlaces, StudentUpPlace } from './StudentFrameParts.jsx';
++import { LEVEL } from '../../../platform/student/navigationModel.js';
++import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
++import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
++import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
++import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
++import '../../../components/student/next/studentNext.css';
+ 
+-export default function StudentFrameChrome() {
++/** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
++export const STUDENT_BAR_HEIGHT = '--sv-bar-height';
++
++/** What the frame draws for what the shell handed it, or null when it draws nothing. */
++export const studentFrameView = (frame, layout) => {
++  if (!frame || frame.secureExam === true || !frame.routes) return null;
++  const { routes } = frame;
++  const where = studentFrameLevelFor({
++    activeView: frame.activeView,
++    dashboardMode: routes.studentDashboardMode,
++    resultRoute: routes.assignmentResultRoute,
++    testCycleOrigin: routes.activeTestCycleOrigin,
++  });
++  const place = studentFramePlaceFor(where.level, { origin: where.origin });
++  const support = studentFrameSupport(frame.support);
++  const phone = layout === STUDENT_LAYOUT.PHONE;
++  const save = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
++  return {
++    where,
++    place,
++    support,
++    phone,
++    // A screen that owns its own exit keeps it in slice 1b: the Up place names the place there.
++    up: where.ownsItsExit ? { kind: 'place', label: place.label } : studentUpPlace(where.level, { origin: where.origin }),
++    crumbs: support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [],
++    counts: { [LEVEL.ASSIGNMENTS]: Math.max(0, Number(frame.lateOrMissing) || 0) },
++    // On a phone the top bar says only what is wrong; "All work saved" is in More (slice 1c).
++    save: save && (!phone || save.tone !== 'saved') ? save : null,
++  };
++};
++
++export default function StudentFrameChrome({ frame = null }) {
++  const layout = useStudentFrameLayout();
+   useEffect(() => {
+     const root = typeof document !== 'undefined' ? document.documentElement : null;
+     if (!root) return undefined;
+     root.dataset.studentView = 'new';
+     return () => { delete root.dataset.studentView; };
+   }, []);
+-  return null;
++  useEffect(() => {
++    const root = typeof document !== 'undefined' ? document.documentElement : null;
++    if (!root) return undefined;
++    root.dataset.studentLayout = layout;
++    return () => { delete root.dataset.studentLayout; };
++  }, [layout]);
++
++  const view = studentFrameView(frame, layout);
++  const drawsBar = Boolean(view && view.phone);
++  // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
++  // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
++  useEffect(() => {
++    const root = typeof document !== 'undefined' ? document.documentElement : null;
++    const bar = drawsBar && root ? document.querySelector('[data-student-frame-places="bar"]') : null;
++    if (!bar) return undefined;
++    const write = () => root.style.setProperty(STUDENT_BAR_HEIGHT, `${Math.ceil(bar.getBoundingClientRect().height)}px`);
++    write();
++    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(write) : null;
++    observer?.observe(bar);
++    return () => { observer?.disconnect(); root.style.removeProperty(STUDENT_BAR_HEIGHT); };
++  }, [drawsBar]);
++
++  if (!view) return null;
++  const { routes } = frame;
++  const go = (level) => {
++    if (isStudentFramePlace(level)) routes.navigateStudent?.(level);
++    else routes.openStudentOriginLevel?.(level);
++  };
++  const supportClass = view.support.classNames.join(' ');
++  const places = (variant) => h(StudentFramePlaces, {
++    variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass, pathFor: frame.pathFor,
++  });
++
++  return h(
++    Fragment,
++    null,
++    // A pass that must stay on screen on every page has its place here (the design check, section 4). Empty in 1b.
++    h('div', { className: 'sv-pinned', 'data-student-frame-pinned': '' }),
++    !view.phone && places('rail'),
++    h(
++      'header',
++      { className: supportClass ? `sv-top ${supportClass}` : 'sv-top', 'data-student-frame-top': layout },
++      h(StudentUpPlace, { up: view.up, onUp: go }),
++      view.crumbs.length > 1 && h(StudentFrameBreadcrumb, { crumbs: view.crumbs, onOpen: go }),
++      h('div', { className: 'sv-top__grow' }),
++      view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.text),
++    ),
++    view.phone && places('bar'),
++  );
+ }
+diff --git a/src/app/student/next/StudentFrameParts.jsx b/src/app/student/next/StudentFrameParts.jsx
+new file mode 100644
+index 00000000..68b74bd0
+--- /dev/null
++++ b/src/app/student/next/StudentFrameParts.jsx
+@@ -0,0 +1,200 @@
++/*
++ * THE NEW STUDENT VIEW'S FRAME, PART ONE: the rail, the bottom bar, the Up
++ * place, the breadcrumb and the account button (the build's slice 1b;
++ * docs/plans/2026-12-14-student-view-design.md, "The one 'up a level'
++ * place"; the design check, sections 5 and 8).
++ *
++ * A later file: only StudentFrameChrome.js imports it, and that is fetched
++ * by studentFrameSlot.js's folded lazy() on a device opted in while the
++ * build's switch is on. With the switch off it is not emitted.
++ *
++ * These parts draw; they decide nothing. Which place is current and what the
++ * Up place says come from studentFramePlaces.js (today's resolveBack), which
++ * layout is drawn from studentFrameLayout.js, what an accommodation leaves
++ * out from studentFrameSupport.js. Going somewhere is the caller's `onOpen`,
++ * the same destination names today's StudentGlobalNav hands App.
++ *
++ * Every place is a real link to its own address (today's AX41), so a middle
++ * click or a long press opens it in a new tab; a plain press stays in the
++ * page. Icons are drawn, never emoji (the teacher view's audit: emoji drew
++ * as empty boxes on a machine with no emoji font).
++ */
++import { useEffect, useRef, useState } from 'react';
++import Dialog from '../../../ui/Dialog.jsx';
++import { STUDENT_DESTINATION_DASHBOARD_MODE } from '../../../platform/student/navigationModel.js';
++import { LOGOUT_RISK_MESSAGE } from '../../../platform/student/logoutGuard.js';
++import { STUDENT_FRAME_PLACES, STUDENT_PHONE_BAR_PLACES } from '../../../platform/student/nextView/studentFramePlaces.js';
++
++const ICON_PATHS = {
++  home: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
++  assignments: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>,
++  grades: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
++  mathPath: <><circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H14a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h5.5" /></>,
++  rewards: <><rect x="3" y="8" width="18" height="13" rx="1" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1" /></>,
++  secureExams: <><path d="M9 3h6l1 3H8z" /><rect x="5" y="5" width="14" height="16" rx="2" /><path d="M9 12l2 2 4-4" /></>,
++  up: <path d="M15 5l-7 7 7 7" />,
++  star: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" />,
++};
++
++export function StudentFrameIcon({ name }) {
++  return (
++    <svg className="sv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={name === 'up' ? 2.4 : 2} aria-hidden="true" focusable="false">
++      {ICON_PATHS[name]}
++    </svg>
++  );
++}
++
++// A press with a modifier, or not the main button, opens the address elsewhere, as the browser would.
++const opensElsewhere = (event) => event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
++
++// `pathFor` is appUrl.js's studentPathFor, handed over by the shell's fold (frame.pathFor): imported here, it made the
++// build split appUrl into a file of its own and name it in the entry's preload list, on every page, sign-in included.
++const placeHref = (pathFor, id) => (pathFor ? pathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[id] }) : undefined);
++
++/**
++ * The places: the rail on a laptop or tablet, the bottom bar on a phone.
++ * `counts` is the badge per place (Assignments: late or missing); an
++ * accommodation that declutters draws none (studentFrameSupport.js).
++ */
++export function StudentFramePlaces({ variant = 'rail', current = null, counts = {}, countBadges = true, onOpen = null, className = '', pathFor = null }) {
++  const places = variant === 'bar' ? STUDENT_FRAME_PLACES.filter((place) => STUDENT_PHONE_BAR_PLACES.includes(place.id)) : STUDENT_FRAME_PLACES;
++  return (
++    <nav aria-label="Student places" className={[variant === 'bar' ? 'sv-bar' : 'sv-rail', className].filter(Boolean).join(' ')} data-student-frame-places={variant}>
++      {variant === 'rail' && <div className="sv-rail__mark" aria-hidden="true">M</div>}
++      {places.map((place) => {
++        const active = current === place.id;
++        const count = countBadges ? Math.max(0, Number(counts[place.id]) || 0) : 0;
++        return (
++          <a
++            key={place.id}
++            href={placeHref(pathFor, place.id)}
++            className="sv-place"
++            data-place={place.id}
++            aria-current={active ? 'page' : undefined}
++            onClick={(event) => {
++              if (opensElsewhere(event)) return;
++              event.preventDefault();
++              if (!active) onOpen?.(place.id);
++            }}
++          >
++            <StudentFrameIcon name={place.id} />
++            <span className="sv-place__label">{place.label}</span>
++            {count > 0 && (
++              <span className="sv-badge" data-place-count={count}>
++                <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
++                <span className="mm-visually-hidden"> {count} late or missing</span>
++              </span>
++            )}
++          </a>
++        );
++      })}
++    </nav>
++  );
++}
++
++/**
++ * The one "up a level" place: the first thing in the top bar on every screen.
++ * On a place it is the place's name with no arrow; below one it is a button
++ * naming the level above (studentUpPlace).
++ *
++ * The design makes the place's name the page's heading. While today's screens
++ * are drawn inside the frame they keep their own <h1> (slice 1b), so the name
++ * is drawn as one only where the screen has none (`asHeading`): a page has one
++ * heading at its top, not two. The new screens (slices 2 to 4) draw none of
++ * their own, and the frame's becomes the heading.
++ */
++export function StudentUpPlace({ up, onUp = null, asHeading = false }) {
++  if (!up) return null;
++  if (up.kind !== 'up') {
++    const Tag = asHeading ? 'h1' : 'span';
++    return <Tag className="sv-up sv-up--place" data-student-up="place">{up.label}</Tag>;
++  }
++  return (
++    <button type="button" className="sv-up" data-student-up={up.level} aria-label={up.name} onClick={() => onUp?.(up.level)}>
++      <StudentFrameIcon name="up" />
++      <span>{up.label}</span>
++    </button>
++  );
++}
++
++/** The whole path, laptop only, each crumb but the last a link; none for a student who declutters. */
++export function StudentFrameBreadcrumb({ crumbs = [], onOpen = null }) {
++  if (crumbs.length < 2) return null;
++  return (
++    <nav aria-label="You are here" className="sv-crumbs">
++      <ol>
++        {crumbs.map((crumb, index) => {
++          const last = index === crumbs.length - 1;
++          return (
++            <li key={`${crumb.level}-${index}`}>
++              {last ? (
++                <span aria-current="location">{crumb.label}</span>
++              ) : (
++                <button type="button" className="sv-crumbs__link" onClick={() => onOpen?.(crumb.level)}>{crumb.label}</button>
++              )}
++            </li>
++          );
++        })}
++      </ol>
++    </nav>
++  );
++}
++
++/**
++ * The account button: the student's initials, and Log Out. Like today's
++ * identity bar (StudentIdentityBar.jsx), Log Out asks first while
++ * describeLogoutRisk (logoutGuard.js) says this device holds work that has not
++ * been sent, and never blocks: "Log out anyway" is one press away.
++ */
++export function StudentFrameAccount({ name = 'Student', context = '', onLogout = null, logoutRisk = null }) {
++  const [open, setOpen] = useState(false);
++  const [confirming, setConfirming] = useState(false);
++  const buttonRef = useRef(null);
++  const logoutRef = useRef(null);
++  const stayRef = useRef(null);
++  const initials = String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('') || 'S';
++  // The queue drained while the question was open: nothing is at risk now.
++  useEffect(() => { if (!logoutRisk) setConfirming(false); }, [logoutRisk]);
++  const close = () => { setOpen(false); buttonRef.current?.focus(); };
++  const pressLogout = () => {
++    if (logoutRisk) setConfirming(true);
++    else onLogout?.();
++  };
++  const stay = () => { setConfirming(false); logoutRef.current?.focus(); };
++  return (
++    <div className="sv-account">
++      <button
++        ref={buttonRef}
++        type="button"
++        className="sv-account__me"
++        aria-label={`${name}${context ? `, ${context}` : ''}. Account and Log out`}
++        aria-haspopup="dialog"
++        aria-expanded={open}
++        onClick={() => setOpen((value) => !value)}
++      >
++        {initials}
++      </button>
++      {open && (
++        <Dialog role="dialog" onClose={close} initialFocusRef={logoutRef} aria-label="Account" className="sv-account__panel" data-student-account="open">
++          <p className="sv-account__who"><strong>{name}</strong>{context ? <span>{context}</span> : null}</p>
++          {onLogout && (
++            <button ref={logoutRef} type="button" className="sv-button" onClick={pressLogout} aria-haspopup={logoutRisk ? 'dialog' : undefined}>
++              Log Out
++            </button>
++          )}
++          {onLogout && confirming && logoutRisk && (
++            // Today's question, in the same shared Dialog: focus starts on the
++            // safe action, Escape means "Stay", and focus returns to Log Out.
++            <Dialog role="alertdialog" onClose={stay} initialFocusRef={stayRef} aria-labelledby="sv-logout-risk-message" data-logout-confirm="open" className="sv-account__confirm">
++              <p id="sv-logout-risk-message">{logoutRisk.message || LOGOUT_RISK_MESSAGE}</p>
++              <div className="sv-account__choices">
++                <button ref={stayRef} type="button" className="sv-button sv-button--primary" onClick={stay}>Stay and let it send</button>
++                <button type="button" className="sv-button" onClick={() => { setConfirming(false); onLogout?.(); }}>Log out anyway</button>
++              </div>
++            </Dialog>
++          )}
++        </Dialog>
++      )}
++    </div>
++  );
++}
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+index 2e2a8c74..ab64c41c 100644
+--- a/src/app/student/next/studentFrameSlot.js
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -83,12 +83,16 @@ class StudentFrameBoundary extends Component {
+   }
+ }
+ 
+-/** Today's screen, with the new view's chrome beside it once that has loaded. */
+-export function StudentFrameSlot({ children, chrome = StudentFrameChrome }) {
++/**
++ * Today's screen, with the new view's chrome beside it once that has loaded.
++ * `frame` is what the shell's fold hands the chrome (StudentFrameChrome.js):
++ * it goes to the chrome only, so today's screen is drawn as it always is.
++ */
++export function StudentFrameSlot({ children, chrome = StudentFrameChrome, frame = null }) {
+   return createElement(
+     'div',
+     { 'data-student-frame-slot': '' },
+-    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, chrome ? createElement(chrome) : null)),
++    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, chrome ? createElement(chrome, { frame }) : null)),
+     children,
+   );
+ }
+diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
+index 91ef8642..b110c4de 100644
+--- a/src/app/student/studentShellViews.jsx
++++ b/src/app/student/studentShellViews.jsx
+@@ -27,6 +27,7 @@ import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../compone
+ import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
+ import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
+ import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
++import { studentPathFor } from '../routes/appUrl.js';
+ 
+ export function createStudentShellViews(
+   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
+@@ -378,8 +379,24 @@ export function createStudentShellViews(
+     </div>
+     );
+     // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): off,
+-    // the build folds this to `return today` and leaves studentFrameSlot.js out.
+-    return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;
++    // the build folds this to `return today` and leaves studentFrameSlot.js out,
++    // with the frame's one prop: built here, inside the fold, so nothing of it
++    // is left in the off build. `routes` is what App hands the shell for it
++    // (App.jsx, the one folded statement after createStudentShellViews).
++    return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (
++      <StudentFrameSlot
++        frame={{
++          routes: renderStudentIdentityShell.routes, pathFor: studentPathFor,
++          activeView,
++          secureExam: secureExamActive,
++          support: getStudentSupportPresentation(user?.profile),
++          saveStatus: studentSaveStatusNow(),
++          lateOrMissing: studentLateOrMissingNow(),
++        }}
++      >
++        {today}
++      </StudentFrameSlot>
++    ) : today;
+   };
+ 
+   // A student screen with no main landmark of its own (NAV-15).
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+new file mode 100644
+index 00000000..123f6836
+--- /dev/null
++++ b/src/components/student/next/studentNext.css
+@@ -0,0 +1,160 @@
++/*
++ * THE NEW STUDENT VIEW'S FRAME (docs/plans/2026-12-14-student-view-design.md;
++ * the design check, sections 2 and 5; the build's slice 1b).
++ *
++ * Loaded only with the frame's own chrome (src/app/student/next/
++ * StudentFrameChrome.js), a later file fetched on a device opted in while the
++ * build's switch is on: never on today's page, and never while it is off.
++ * Every rule is an `sv-` class the frame draws, or sits under
++ * html[data-student-view='new'], which the chrome sets while it is mounted, so
++ * today's view cannot be touched by this sheet. Colours are the theme's
++ * tokens only.
++ *
++ * The layout is the one studentFrameLayout.js chose, written on the page as
++ * <html data-student-layout="phone|tablet|wide">: one answer, so this sheet
++ * and the components never disagree.
++ *
++ * Layers stay below 1000, the restroom pass timer's (RestroomPassTimer.jsx,
++ * on the integrator's branch: position fixed, z-index 1000), so a timer is
++ * always drawn over the frame (the design check, section 4).
++ */
++
++/* ------------------------------------------------------------ The frame around today's screen */
++html[data-student-view='new'] { --sv-rail: calc(96 * var(--mm-px)); --sv-top: 56px; --sv-bar: 64px; scroll-padding-top: calc(var(--sv-top) + 16px); }
++html[data-student-view='new'] #root { width: auto; max-width: none; border-inline: 0; }
++/* Laid out as a frame only where the chrome drew its top bar: with no frame (a secure exam) the page is today's. */
++html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
++  display: grid; grid-template-columns: var(--sv-rail) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
++  min-height: 100vh; background: var(--mm-page-bg);
++}
++html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
++html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
++html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
++  grid-column: 1; padding-bottom: var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom)));
++}
++html[data-student-view='new'][data-student-layout='phone'] {
++  --sv-top: 52px; scroll-padding-bottom: calc(var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom))) + 12px);
++}
++
++/* The one empty place above the top bar, for a pass that stays on screen on every page (the design check, section 4). */
++.sv-pinned { grid-column: 2; grid-row: 1; min-width: 0; }
++.sv-pinned:empty { display: none; }
++html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
++
++/* ------------------------------------------------------------ Icons (drawn, not emoji) */
++.sv-icon { width: 22px; height: 22px; flex: 0 0 auto; }
++/* No colour of its own under forced colours: an icon is drawn in currentColor, so it takes its words' forced colour
++   (HighlightText in the current place, src/theme/forcedColors.css; LinkText or ButtonText elsewhere). */
++
++/* ------------------------------------------------------------ Rail (laptop, Chromebook, tablet) */
++.sv-rail {
++  grid-column: 1; grid-row: 1 / -1; position: sticky; top: 0; z-index: 30; align-self: start;
++  height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0;
++  background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
++}
++.sv-rail__mark {
++  width: 34px; height: 34px; margin: 2px auto 8px; border-radius: 10px; display: grid; place-items: center;
++  background: var(--mm-primary); color: var(--mm-on-primary); font-weight: 900; font-size: calc(16 * var(--mm-px));
++}
++.sv-place {
++  position: relative; box-sizing: border-box; width: calc(88 * var(--mm-px)); min-height: 56px; padding: 6px 2px; border-radius: 10px;
++  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
++  color: var(--mm-text-muted); font-size: calc(11.5 * var(--mm-px)); font-weight: 800; text-align: center; text-decoration: none;
++  /* A word breaks only if it cannot fit at all (very large browser text): never "Assignmen|ts" at 100%. */
++  overflow-wrap: break-word;
++}
++.sv-place:hover { background: var(--mm-surface-hover); color: var(--mm-text-strong); }
++.sv-place[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
++.sv-place:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
++.sv-badge {
++  position: absolute; top: 5px; right: 10px; min-width: 18px; min-height: calc(18 * var(--mm-px)); padding: 0 5px; box-sizing: border-box;
++  border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
++  font-size: calc(10.5 * var(--mm-px)); font-weight: 900; line-height: calc(18 * var(--mm-px)); text-align: center;
++}
++@media (forced-colors: active) { .sv-place[aria-current='page'] { outline: 2px solid Highlight; outline-offset: -2px; } .sv-badge { border: 1px solid CanvasText; } }
++
++/* ------------------------------------------------------------ Top bar and the one Up place */
++.sv-top {
++  /* Not sticky (the lead's ruling A for 1b): today's identity bar stays the one pinned bar, so a scrolled page is today's. */
++  grid-column: 2; grid-row: 2; box-sizing: border-box; min-height: var(--sv-top);
++  display: flex; align-items: center; gap: 12px; padding: 6px 16px;
++  background: var(--mm-surface); border-bottom: 1px solid var(--mm-border-soft); text-align: left;
++}
++html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; gap: 8px; }
++.sv-top__grow { flex: 1 1 auto; }
++.sv-saved { font-size: calc(13 * var(--mm-px)); font-weight: 800; color: var(--mm-success-text); }
++.sv-saved[data-save-tone='saving'] { color: var(--mm-text-muted); }
++.sv-saved[data-save-tone='offline'], .sv-saved[data-save-tone='attention'] { color: var(--mm-warning-text); }
++.sv-up {
++  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 10px 0 4px;
++  border: 0; border-radius: 9px; background: transparent; color: var(--mm-text-strong);
++  font: inherit; font-size: calc(16 * var(--mm-px)); font-weight: 800; cursor: pointer; white-space: nowrap;
++}
++.sv-up:hover { background: var(--mm-surface-hover); }
++.sv-up:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++.sv-up--place { cursor: default; padding-left: 4px; font-size: calc(18 * var(--mm-px)); letter-spacing: normal; }
++.sv-up--place:hover { background: transparent; }
++.sv-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); }
++.sv-crumbs li + li::before { content: '›'; margin-right: 4px; }
++.sv-crumbs__link { min-height: 32px; padding: 0 4px; border: 0; background: transparent; color: var(--mm-link, var(--mm-primary-text)); font: inherit; text-decoration: underline; cursor: pointer; }
++.sv-crumbs__link:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 1px; }
++html[data-student-layout='phone'] .sv-crumbs { display: none; }
++
++/* ------------------------------------------------------------ The account button (a part kept for slice 1c's More; not drawn in 1b) */
++.sv-account { position: relative; }
++.sv-account__me {
++  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; cursor: pointer;
++  border: 1px solid var(--mm-border); background: var(--mm-surface); color: var(--mm-text-strong);
++  font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 900;
++}
++.sv-account__me:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++.sv-account__panel, .sv-account__confirm {
++  position: fixed; top: calc(var(--sv-top) + 6px); right: clamp(8px, 3vw, 22px); z-index: 900;
++  width: min(360px, calc(100vw - 16px)); box-sizing: border-box; display: grid; gap: 10px; padding: 14px;
++  border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface-raised, var(--mm-surface));
++  color: var(--mm-text); box-shadow: var(--mm-shadow-lg); text-align: left;
++}
++.sv-account__confirm { z-index: 910; border-color: var(--mm-warning-border, var(--mm-border)); }
++.sv-account__who { margin: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
++.sv-account__who span { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); }
++.sv-account__confirm p { margin: 0; font-weight: 700; }
++.sv-account__choices { display: flex; flex-wrap: wrap; gap: 8px; }
++.sv-button {
++  flex: 1 1 auto; min-height: 44px; padding: 10px 14px; border-radius: 9px; border: 2px solid var(--mm-border);
++  background: var(--mm-surface-control, var(--mm-surface)); color: var(--mm-text); font: inherit; font-weight: 800; cursor: pointer;
++}
++.sv-button--primary { border-color: transparent; background: var(--mm-info-text); color: var(--mm-surface); font-weight: 900; }
++.sv-button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++
++/* ------------------------------------------------------------ Bottom bar (phone) */
++.sv-bar {
++  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; box-sizing: border-box;
++  min-height: calc(var(--sv-bar) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
++  display: flex; flex-wrap: wrap; justify-content: space-around; align-items: stretch; align-content: center;
++  background: var(--mm-surface); border-top: 1px solid var(--mm-border-soft);
++}
++/* The bar's height follows its content: at a large browser text size a place is never narrower than its label's
++   widest line, so the places wrap onto a second row rather than overlap, cut or split a word ("Assignmen|ts"). The
++   chrome measures the bar, and the page's bottom padding follows it (--sv-bar-height). */
++.sv-bar .sv-place { width: auto; flex: 1 1 0; min-width: max-content; min-height: 56px; }
++
++/* ------------------------------------------------------------ The frame with an accommodation (studentFrameSupport.js) */
++/*
++ * The chrome puts today's support classes on each part of the frame (the rail, the top bar, the bottom bar), so
++ * App.css's own rules for them reach the frame as they reach today's screens: 120% text, full-strength words, 2px
++ * edges on every control. The frame's sizes are its own, so larger text is written out for them here.
++ */
++.mathmaster-support-large-text .sv-place { font-size: calc(14 * var(--mm-px)); }
++.mathmaster-support-large-text .sv-up { font-size: calc(19 * var(--mm-px)); }
++.mathmaster-support-large-text .sv-up--place { font-size: calc(21.5 * var(--mm-px)); }
++.mathmaster-support-large-text .sv-crumbs ol { font-size: calc(15.5 * var(--mm-px)); }
++.mathmaster-support-large-text .sv-account__me { font-size: calc(17 * var(--mm-px)); }
++.mathmaster-support-high-contrast .sv-place,
++.mathmaster-support-high-contrast .sv-crumbs ol { color: var(--mm-text-strong); }
++.sv-rail.mathmaster-support-high-contrast,
++.sv-top.mathmaster-support-high-contrast,
++.sv-bar.mathmaster-support-high-contrast { border-color: var(--mm-text-strong); }
++.mathmaster-support-high-contrast .sv-place[aria-current='page'] { outline: 2px solid var(--mm-text-strong); outline-offset: -2px; }
++
++/* The frame has no animation it needs: nothing here slides. */
++@media (prefers-reduced-motion: reduce) { .sv-rail *, .sv-top *, .sv-bar * { transition: none !important; animation: none !important; } }
+diff --git a/src/platform/student/nextView/studentFrameLayout.js b/src/platform/student/nextView/studentFrameLayout.js
+new file mode 100644
+index 00000000..c9b5e96b
+--- /dev/null
++++ b/src/platform/student/nextView/studentFrameLayout.js
+@@ -0,0 +1,76 @@
++/*
++ * WHICH LAYOUT THE NEW STUDENT VIEW DRAWS (docs/plans/2026-12-14-student-view-design.md,
++ * "Which layout a screen gets"; the design check, section 5; the build's slice 1b).
++ *
++ * Read only by the new view's later files, so with the build's switch off
++ * nothing imports this.
++ *
++ *   phone   under 600 px wide, or a phone turned sideways (under 500 px tall
++ *           on a touch screen): the bottom bar, the phone's own design
++ *   tablet  600 to 1023 px: the rail, in one column
++ *   wide    1024 px and wider: the laptop and Chromebook design
++ *
++ * The widths are written in em, 37.5em and 64em, never px. A media query's em
++ * is the browser's own text size, so a student who sets 200% text on a
++ * 1366-px Chromebook (42.7em wide) gets the tablet layout, not the wide one
++ * with its text spilling out. The height is in px: it says what the device
++ * is (a phone on its side), not how much text fits.
++ *
++ * One answer for the whole frame, chosen here and written on the page as
++ * <html data-student-layout="…">, so the stylesheet and the components never
++ * disagree about which layout is drawn.
++ */
++import { useSyncExternalStore } from 'react';
++
++export const STUDENT_LAYOUT = Object.freeze({ PHONE: 'phone', TABLET: 'tablet', WIDE: 'wide' });
++
++export const STUDENT_LAYOUT_TABLET_FROM_EM = 37.5;
++export const STUDENT_LAYOUT_WIDE_FROM_EM = 64;
++export const STUDENT_LAYOUT_SIDEWAYS_BELOW_PX = 500;
++
++export const STUDENT_LAYOUT_QUERIES = Object.freeze({
++  tabletUp: `(min-width: ${STUDENT_LAYOUT_TABLET_FROM_EM}em)`,
++  wide: `(min-width: ${STUDENT_LAYOUT_WIDE_FROM_EM}em)`,
++  sidewaysPhone: `(max-height: ${STUDENT_LAYOUT_SIDEWAYS_BELOW_PX - 0.02}px) and (pointer: coarse)`,
++});
++
++/** The layout for what the three queries answer. */
++export const studentLayoutFromQueries = ({ tabletUp = false, wide = false, sidewaysPhone = false } = {}) => {
++  if (sidewaysPhone) return STUDENT_LAYOUT.PHONE;
++  if (wide) return STUDENT_LAYOUT.WIDE;
++  if (tabletUp) return STUDENT_LAYOUT.TABLET;
++  return STUDENT_LAYOUT.PHONE;
++};
++
++/**
++ * The same answer from a window's size, as the browser would give it: `textPx`
++ * is the browser's text size (16 by default, 32 at 200%). For tests and for
++ * reasoning; the page asks the browser (useStudentFrameLayout).
++ */
++export const studentLayoutForSize = ({ width, height, coarsePointer = false, textPx = 16 }) => studentLayoutFromQueries({
++  tabletUp: width / textPx >= STUDENT_LAYOUT_TABLET_FROM_EM,
++  wide: width / textPx >= STUDENT_LAYOUT_WIDE_FROM_EM,
++  sidewaysPhone: coarsePointer && height < STUDENT_LAYOUT_SIDEWAYS_BELOW_PX,
++});
++
++const queryLists = () => {
++  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
++  return Object.fromEntries(Object.entries(STUDENT_LAYOUT_QUERIES).map(([key, query]) => [key, window.matchMedia(query)]));
++};
++
++export const currentStudentLayout = () => {
++  const lists = queryLists();
++  if (!lists) return STUDENT_LAYOUT.WIDE;
++  return studentLayoutFromQueries(Object.fromEntries(Object.entries(lists).map(([key, list]) => [key, list.matches])));
++};
++
++const subscribe = (onChange) => {
++  const lists = queryLists();
++  if (!lists) return () => {};
++  const all = Object.values(lists);
++  all.forEach((list) => list.addEventListener?.('change', onChange));
++  return () => all.forEach((list) => list.removeEventListener?.('change', onChange));
++};
++
++/** The layout now, redrawn when the window, the text size or the device's turn changes it. */
++export const useStudentFrameLayout = () => useSyncExternalStore(subscribe, currentStudentLayout, () => STUDENT_LAYOUT.WIDE);
+diff --git a/src/platform/student/nextView/studentFrameLevel.js b/src/platform/student/nextView/studentFrameLevel.js
+new file mode 100644
+index 00000000..e1fe92f2
+--- /dev/null
++++ b/src/platform/student/nextView/studentFrameLevel.js
+@@ -0,0 +1,49 @@
++/*
++ * WHERE THE STUDENT IS, FOR THE NEW STUDENT VIEW'S FRAME (the build's slice 1b).
++ *
++ * Read only by the new view's later files, so with the build's switch off
++ * nothing imports this.
++ *
++ * Pure. App holds where the student is as screen state, not as a level:
++ * `activeView` ('dashboard', 'assignmentResult', 'assignment'), the dashboard's
++ * mode, the result's route and the Test Cycle card's origin. This turns that
++ * state into today's navigation level and the origin the level was opened
++ * from (navigationModel.js), so the frame's places, Up place and breadcrumb
++ * read today's model and nothing new.
++ *
++ * `ownsItsExit`: the screen draws its own way out today, which also does its
++ * own work on the way (the assignment saves and leaves its work view; a Test
++ * Cycle card and Live Challenge have their own Exit). In slice 1b the frame's
++ * Up place only names the place there, and today's control stays. The frame
++ * takes those over in slices 5 and 6, which hide the screen's own control in
++ * the frame (the design check, section 8).
++ */
++import { LEVEL, normalizeOrigin } from '../navigationModel.js';
++
++const DASHBOARD_LEVEL = Object.freeze({
++  assignments: LEVEL.HOME,
++  assignmentsCenter: LEVEL.ASSIGNMENTS,
++  grades: LEVEL.GRADES,
++  rewards: LEVEL.REWARDS,
++  mathPath: LEVEL.MATH_PATH,
++  secureExams: LEVEL.SECURE_EXAMS,
++  liveChallenge: LEVEL.LIVE_CHALLENGE,
++  testCycle: LEVEL.TEST_CYCLE,
++});
++
++const OWNS_ITS_EXIT = new Set([LEVEL.ASSIGNMENT, LEVEL.TEST_CYCLE, LEVEL.LIVE_CHALLENGE]);
++
++export const studentFrameLevelFor = ({ activeView = 'dashboard', dashboardMode = 'assignments', resultRoute = null, testCycleOrigin = null } = {}) => {
++  let level = LEVEL.HOME;
++  let origin = null;
++  if (activeView === 'assignmentResult' && resultRoute) {
++    level = LEVEL.ASSIGNMENT_RESULT;
++    origin = normalizeOrigin(level, resultRoute.origin);
++  } else if (activeView === 'assignment') {
++    level = LEVEL.ASSIGNMENT;
++  } else if (activeView === 'dashboard') {
++    level = DASHBOARD_LEVEL[dashboardMode] || LEVEL.HOME;
++    if (level === LEVEL.TEST_CYCLE) origin = normalizeOrigin(level, testCycleOrigin);
++  }
++  return Object.freeze({ level, origin, ownsItsExit: OWNS_ITS_EXIT.has(level) });
++};
+diff --git a/src/platform/student/nextView/studentFramePlaces.js b/src/platform/student/nextView/studentFramePlaces.js
+new file mode 100644
+index 00000000..83576457
+--- /dev/null
++++ b/src/platform/student/nextView/studentFramePlaces.js
+@@ -0,0 +1,93 @@
++/*
++ * THE NEW STUDENT VIEW'S PLACES AND ITS ONE "UP A LEVEL" PLACE
++ * (docs/plans/2026-12-14-student-view-design.md, "The information
++ * architecture" and "The one 'up a level' place"; the build's slice 1b).
++ *
++ * Read only by the new view's later files, which a device that is not opted
++ * in never loads, so with the build's switch off nothing imports this.
++ *
++ * Pure: no React, no storage, no clock. The levels, their parents and the
++ * Back destination are today's navigationModel.js: this file only decides
++ * where they are drawn.
++ *
++ * - The rail (laptop and tablet) has six places, in the pictures' order and
++ *   with the pictures' names. The phone's bottom bar has four of them and
++ *   More (slice 1c), which holds Rewards and Tests.
++ * - Every level belongs to one place, the one marked as current: a question
++ *   of an assignment is in Assignments. A screen with more than one parent
++ *   (a result, a Test Cycle card) is in the place it was opened from. A level
++ *   under no place but Home (College & Career, Live Challenge) is in Home, as
++ *   today's tree and resolveBack have it, so the rail and the Up place agree.
++ * - The Up place is the first thing in the top bar on every screen. On a
++ *   place itself it is that place's name, as the page's heading, with no
++ *   arrow; one level down it is a button naming the level above, as the
++ *   student came (resolveBack).
++ */
++import { LEVEL, LEVEL_LABEL, breadcrumb, normalizeOrigin, resolveBack } from '../navigationModel.js';
++
++export const STUDENT_FRAME_PLACES = Object.freeze([
++  Object.freeze({ id: LEVEL.HOME, label: 'Home' }),
++  Object.freeze({ id: LEVEL.ASSIGNMENTS, label: 'Assignments' }),
++  Object.freeze({ id: LEVEL.GRADES, label: 'Grades' }),
++  Object.freeze({ id: LEVEL.MATH_PATH, label: 'My Path' }),
++  Object.freeze({ id: LEVEL.REWARDS, label: 'Rewards' }),
++  Object.freeze({ id: LEVEL.SECURE_EXAMS, label: 'Tests' }),
++]);
++
++/** The phone's bottom bar, before its More (slice 1c). */
++export const STUDENT_PHONE_BAR_PLACES = Object.freeze([LEVEL.HOME, LEVEL.ASSIGNMENTS, LEVEL.GRADES, LEVEL.MATH_PATH]);
++
++const PLACE_BY_ID = new Map(STUDENT_FRAME_PLACES.map((place) => [place.id, place]));
++
++// "this assignment" is written to sit inside a sentence; on a button it starts one.
++const sentenceStart = (words) => (words ? words.charAt(0).toUpperCase() + words.slice(1) : words);
++
++export const isStudentFramePlace = (level) => PLACE_BY_ID.has(level);
++
++/** The place a level is in: the one the rail and the bottom bar mark as current. */
++export const studentFramePlaceFor = (level, { origin = null } = {}) => {
++  if (PLACE_BY_ID.has(level)) return PLACE_BY_ID.get(level);
++  // A level with more than one parent is in the place it was opened from.
++  const from = origin ? normalizeOrigin(level, origin) : null;
++  const path = from && from !== level ? [...breadcrumb(from), level] : breadcrumb(level);
++  for (let i = path.length - 2; i >= 0; i -= 1) {
++    if (PLACE_BY_ID.has(path[i])) return PLACE_BY_ID.get(path[i]);
++  }
++  return PLACE_BY_ID.get(LEVEL.HOME);
++};
++
++/**
++ * What the Up place draws for a level.
++ *
++ * { kind: 'place', label }            a place itself: its name, as a heading
++ * { kind: 'up', level, label, name }  a button: `label` is what it says
++ *                                      ("‹ Assignments" without the arrow),
++ *                                      `name` its accessible name
++ *
++ * `parentTitle` is the level above's own title when it is not a place (an
++ * assignment's name above its question): "‹ Lesson 4", not "‹ this
++ * assignment". Without one, the level's own words are used.
++ */
++export const studentUpPlace = (level, { origin = null, parentTitle = '' } = {}) => {
++  if (PLACE_BY_ID.has(level)) return { kind: 'place', label: PLACE_BY_ID.get(level).label };
++  const back = resolveBack(level, { origin });
++  if (!back) return { kind: 'place', label: PLACE_BY_ID.get(LEVEL.HOME).label };
++  const title = String(parentTitle || '').trim();
++  const words = PLACE_BY_ID.get(back.level)?.label || title || LEVEL_LABEL[back.level] || back.shortLabel;
++  return { kind: 'up', level: back.level, label: sentenceStart(words), name: `Up to ${words}` };
++};
++
++/**
++ * The breadcrumb's trail (laptop only; none for a student who declutters):
++ * Home down to the level, each a place's name or the level's own words, the
++ * screen with more than one parent under the place it was opened from.
++ * `titles` names a level by its own title ({ assignment: 'Lesson 4' }).
++ */
++export const studentFrameCrumbs = (level, { origin = null, titles = {} } = {}) => {
++  const from = origin ? normalizeOrigin(level, origin) : null;
++  const path = from && from !== level ? [...breadcrumb(from), level] : breadcrumb(level);
++  return path.map((step) => ({
++    level: step,
++    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(LEVEL_LABEL[step] || step),
++  }));
++};
+diff --git a/src/platform/student/nextView/studentFrameSupport.js b/src/platform/student/nextView/studentFrameSupport.js
+new file mode 100644
+index 00000000..2302935f
+--- /dev/null
++++ b/src/platform/student/nextView/studentFrameSupport.js
+@@ -0,0 +1,54 @@
++/*
++ * WHAT THE NEW STUDENT VIEW'S FRAME DRAWS FOR A STUDENT'S ACCOMMODATIONS
++ * (docs/plans/2026-12-19-student-view-build-design-check.md, section 5, and
++ * its table "The rest of the accommodations"; the build's slice 1b).
++ *
++ * Read only by the new view's later files, so with the build's switch off
++ * nothing imports this.
++ *
++ * Pure. It takes what getStudentSupportPresentation (src/studentSupport.js)
++ * returns, the one place today's screens read accommodations from, and says
++ * what the frame's own parts do. Inside a question nothing changes: today's
++ * QuestionEngine reads the same presentation itself.
++ *
++ * - Large text: the frame carries today's `mathmaster-support-large-text`.
++ *   With the em widths (studentFrameLayout.js), larger text also moves a
++ *   screen to the roomier layout.
++ * - High contrast: the frame carries today's `mathmaster-support-high-contrast`.
++ * - Declutter: the frame is new clutter, so it draws less: no breadcrumb, no
++ *   points chip in the top bar (points stay on Rewards), no count badges on
++ *   the rail or the bottom bar (the counts stay in the Assignments tabs), and
++ *   one notice at a time. The Up place, the place names and the save status
++ *   stay: they are how a student moves and knows the work is safe.
++ * - No countdowns: the live chip and the phone's live bar show no time left
++ *   (slice 1c draws them; the rule is here so it is decided once).
++ * - Visual chunking: on a phone the task is not folded to one line (slice 5).
++ * - No idle timer: the frame draws no idle overlay of its own, ever; today's
++ *   one call in the question frame keeps the rule.
++ * - Inclusion turns on six of these at once (studentSupport.js), so an
++ *   inclusion student gets all six together. Nothing here reads `inclusion`
++ *   itself: the presentation already carries what it means.
++ */
++export const STUDENT_FRAME_SUPPORT_CLASS = Object.freeze({
++  largeText: 'mathmaster-support-large-text',
++  highContrast: 'mathmaster-support-high-contrast',
++});
++
++export const studentFrameSupport = (presentation = null) => {
++  const support = presentation && typeof presentation === 'object' ? presentation : {};
++  const declutter = support.declutter === true;
++  return Object.freeze({
++    classNames: Object.freeze([
++      support.largeText === true ? STUDENT_FRAME_SUPPORT_CLASS.largeText : null,
++      support.highContrast === true ? STUDENT_FRAME_SUPPORT_CLASS.highContrast : null,
++    ].filter(Boolean)),
++    breadcrumb: !declutter,
++    pointsChip: !declutter,
++    countBadges: !declutter,
++    noticeLimit: declutter ? 1 : Infinity,
++    countdownTime: support.hideCountdowns !== true,
++    foldTaskOnPhone: support.visualChunking !== true,
++    // Never: the frame has no idle overlay for anyone (the design check, section 5).
++    idleOverlay: false,
++  });
++};
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+new file mode 100644
+index 00000000..2e7a9acc
+--- /dev/null
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -0,0 +1,150 @@
++/*
++ * THE NEW STUDENT VIEW'S PHONE BOTTOM BAR AT LARGE BROWSER TEXT (slice 1b; the
++ * builder audit's C1, the integrator's ruling of 20 December).
++ *
++ * With the build switch on (the harness config below defines it; the app's own
++ * switch stays false), a phone student on the new view, at the browser text
++ * sizes 100, 125, 150 and 200 percent (Chromium's default font size, what the
++ * text-size setting changes: Page.setFontSizes), on 360 and 430 wide phones:
++ *   - every place is on the screen and inside the bar's box;
++ *   - no label is cut (wider than its own box or its place) and no two labels
++ *     overlap;
++ *   - the page's bottom padding is at least the bar's real height, so nothing
++ *     of the page is hidden behind the bar;
++ *   - the page does not scroll sideways.
++ * Also for a student with the large-text accommodation (the frame's own 120%
++ * labels), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
++ *
++ *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
++ *
++ * It starts its own harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs, the switch forced on
++ * for this test only) on port 5289 and stops it at the end, as secureResults.mjs does. With
++ * NEW_STUDENT_VIEW_HARNESS_ORIGIN set, it uses that server instead. CI runs it in
++ * student-runtime-browser-gates / pass3-student-screens-2.
++ *
++ * Fonts: CI draws system-ui in DejaVu Sans, wider than Inter. Where system-ui is Inter, run with
++ * FONTCONFIG_FILE="$PWD/tests/browser/support/ciFonts.conf" (an absolute path) to measure what CI measures.
++ */
++import { spawn } from 'node:child_process';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5289;
++const ORIGIN = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++const SHOTS = arg('shots');
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++
++// The harness with the switch forced on, started here unless a server was named.
++if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
++  const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
++    cwd: repo, stdio: 'ignore', detached: true,
++  });
++  // Stopped at the end, on a failure and on a signal: the server is its own process group.
++  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++  let up = false;
++  for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++    try { up = (await fetch(`${ORIGIN}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
++    if (!up) await wait(500);
++  }
++  if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
++}
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++// The harness's synthetic students: 910002 has no accommodation; 910005 has all six (large text among them).
++const STUDENTS = [['default', '910002', [1, 1.25, 1.5, 2]], ['large-text', '910005', [1.5, 2]]];
++const PHONES = [[360, 740], [430, 932]];
++const failures = [];
++
++const measure = () => {
++  const bar = document.querySelector('[data-student-frame-places="bar"]');
++  const shell = document.querySelector('[data-authenticated-student-shell]');
++  if (!bar || !shell) return { missing: !bar ? 'the bottom bar' : "today's screen" };
++  const b = bar.getBoundingClientRect();
++  const inside = (r, o) => r.left >= o.left - 0.5 && r.right <= o.right + 0.5 && r.top >= o.top - 0.5 && r.bottom <= o.bottom + 0.5;
++  const screen = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
++  const places = [...bar.querySelectorAll('.sv-place')].map((place) => {
++    const r = place.getBoundingClientRect();
++    const label = place.querySelector('.sv-place__label');
++    const l = label.getBoundingClientRect();
++    return {
++      label: label.textContent,
++      inBar: inside(r, b),
++      onScreen: inside(r, screen),
++      labelInPlace: inside(l, r),
++      cut: label.scrollWidth > label.clientWidth + 0.5 || place.scrollWidth > place.clientWidth + 0.5,
++      box: [l.left, l.right, l.top, l.bottom],
++    };
++  });
++  const overlaps = [];
++  places.forEach((one, i) => places.slice(i + 1).forEach((two) => {
++    const [a, c] = [one.box, two.box];
++    if (a[0] < c[1] - 0.5 && c[0] < a[1] - 0.5 && a[2] < c[3] - 0.5 && c[2] < a[3] - 0.5) overlaps.push(`${one.label} / ${two.label}`);
++  }));
++  return {
++    root: getComputedStyle(document.documentElement).fontSize,
++    barHeight: b.height,
++    padding: parseFloat(getComputedStyle(shell).paddingBottom),
++    places,
++    overlaps,
++    sideways: document.documentElement.scrollWidth > window.innerWidth,
++  };
++};
++
++for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of PHONES) for (const scale of scales) {
++  const name = `${who} ${width}x${height} at ${scale * 100}%`;
++  const context = await newSchoolContext(browser, { viewport: { width, height }, isMobile: true, hasTouch: true, colorScheme: 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  await context.route('**/*', (route) => {
++    const url = route.request().url();
++    if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
++    return route.abort();
++  });
++  const page = await context.newPage();
++  if (scale !== 1) {
++    const cdp = await context.newCDPSession(page);
++    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: Math.round(13 * scale) } });
++  }
++  // The first page waits for the harness to bundle the app.
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${studentId}&studentView=new`, { waitUntil: 'load', timeout: 180000 });
++  await page.waitForSelector('[data-student-frame-places="bar"] .sv-place', { timeout: 90000 });
++  await page.evaluate(() => document.fonts.ready);
++  await page.waitForTimeout(500);
++  const m = await page.evaluate(measure);
++  const problems = [];
++  if (m.missing) problems.push(`no ${m.missing}`);
++  else {
++    if (m.root !== `${16 * scale}px`) problems.push(`the root font size is ${m.root}, not ${16 * scale}px: the text size did not apply`);
++    if (m.places.length < 4) problems.push(`${m.places.length} places in the bar`);
++    for (const p of m.places) {
++      if (!p.onScreen) problems.push(`"${p.label}" is off the screen`);
++      if (!p.inBar) problems.push(`"${p.label}" is outside the bar`);
++      if (!p.labelInPlace) problems.push(`"${p.label}"'s label is outside its place`);
++      if (p.cut) problems.push(`"${p.label}" is cut`);
++    }
++    if (m.overlaps.length) problems.push(`labels overlap: ${m.overlaps.join(', ')}`);
++    if (m.padding < m.barHeight - 0.5) problems.push(`the page's bottom padding ${m.padding}px is less than the bar's ${m.barHeight}px`);
++    if (m.sideways) problems.push('the page scrolls sideways');
++  }
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `bar-${who}-phone${width}-${scale * 100}.png`) });
++  console.log(`${problems.length ? '✗' : '✓'} ${name}: bar ${m.barHeight?.toFixed(1)}px, bottom padding ${m.padding?.toFixed(1)}px${problems.length ? ` — ${problems.join('; ')}` : ''}`);
++  if (problems.length) failures.push(`${name}: ${problems.join('; ')}`);
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n${failures.map((f) => `  ${f}`).join('\n')}`);
++  process.exit(1);
++}
++console.log('\nThe bottom bar holds at every text size measured.');
++process.exit(0);
+diff --git a/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+new file mode 100644
+index 00000000..f892b506
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/newStudentView.vite.config.mjs
+@@ -0,0 +1,18 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs, the real app with in-memory
++ * fakes) with the new student view's build switch defined ON, for the browser
++ * checks of the frame (tests/browser/newStudentViewBarText.mjs). Test only:
++ * the app's own vite.config.js defines the switch from
++ * src/platform/student/newStudentViewSwitch.js, which stays false
++ * (tests/platform/newStudentViewFold.test.mjs, test 1).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__NEW_STUDENT_VIEW__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-new-student-view`,
++};
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 82a84016..4ac9bbb6 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -509,6 +509,7 @@ const NOT_A_DRAWING = [
+   ['src/components/staar/staarIcons.jsx', 'data-staar-icon', 'the STAAR screen\'s toolbar glyphs, in currentColor, and its flag and ▲ marks, decoration beside their words'],
+   ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
+   ['src/components/calculator/graphing/calcIcons.jsx', 'data-gc-icon', 'the graphing calculator\'s button icons, in currentColor; each button has its name'],
++  ['src/app/student/next/StudentFrameParts.jsx', 'className="sv-icon"', 'the new student view\'s place icons, in currentColor, aria-hidden beside each place\'s name'],
+ ];
+ 
+ test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {
+diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
+index 2489eb5f..04f786ec 100644
+--- a/tests/platform/newStudentViewFold.test.mjs
++++ b/tests/platform/newStudentViewFold.test.mjs
+@@ -1,5 +1,6 @@
+-// THE NEW STUDENT VIEW'S SWITCH AND ITS FOLD (the student view build, slice 1a;
+-// docs/plans/2026-12-19-student-view-build-design-check.md, section 2).
++// THE NEW STUDENT VIEW'S SWITCH AND ITS FOLD (the student view build, slices
++// 1a and 1b; docs/plans/2026-12-19-student-view-build-design-check.md,
++// section 2).
+ //
+ // With the switch off the build must be byte for byte main's. That holds only
+ // for one shape of the fold, so the shape is held here, read from the syntax
+@@ -9,9 +10,16 @@
+ //   globalThis.__NEW_STUDENT_VIEW__ from it;
+ // - renderStudentIdentityShell keeps its name and its one body: today's shell
+ //   is `const today = <div data-authenticated-student-shell …>`, and the
+-//   function's last statement is the one folded return. A wrapper or a
+-//   rename builds differently (the audit's C1);
++//   function's last statement is the one folded return, whose one prop,
++//   `frame`, is built inside the fold (1b). A wrapper or a rename builds
++//   differently (the audit's C1);
+ // - nothing else in the shell's file reaches the new view;
++// - App.jsx reaches it in one statement only (1b, the lead's ruling A with
++//   V2): `if (globalThis.__NEW_STUDENT_VIEW__)
++//   renderStudentIdentityShell.routes = { … }`, straight after the shell is
++//   made, with no else, and `.routes` is read nowhere else in App.jsx. A
++//   folded trailing argument to createStudentShellViews instead (V1) leaves
++//   `,void 0)` in App's chunk and every hash after it moves: tried, do not;
+ // - in studentFrameSlot.js every lazy() and import() sits in the consequent of
+ //   a `globalThis.__NEW_STUDENT_VIEW__ ?` test, every top-level statement is a
+ //   declaration with nothing to run, and the only static imports are ones the
+@@ -32,6 +40,13 @@ const root = new URL('../../', import.meta.url);
+ const raw = (file) => readFileSync(new URL(file, root), 'utf8');
+ const SHELL = 'src/app/student/studentShellViews.jsx';
+ const SLOT = 'src/app/student/next/studentFrameSlot.js';
++const APP = 'src/App.jsx';
++const FOLDED_RETURN = 'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? (<StudentFrameSlot frame={{ '
++  + 'routes: renderStudentIdentityShell.routes, pathFor: studentPathFor, activeView, secureExam: secureExamActive, '
++  + 'support: getStudentSupportPresentation(user?.profile), saveStatus: studentSaveStatusNow(), lateOrMissing: studentLateOrMissingNow(), '
++  + '}} > {today} </StudentFrameSlot>) : today;';
++const APP_STATEMENT = 'if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { '
++  + 'navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin };';
+ 
+ const walk = (node, visit, parents = []) => {
+   if (!node || typeof node.type !== 'string') return;
+@@ -64,7 +79,7 @@ test('NEW_STUDENT_VIEW is off as shipped, and the build folds it', () => {
+   assert.match(config, /^\s*'globalThis\.__NEW_STUDENT_VIEW__': JSON\.stringify\(NEW_STUDENT_VIEW\),$/m);
+ });
+ 
+-test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as `today`, one folded return', () => {
++test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as `today`, one folded return with its one prop', () => {
+   const source = raw(SHELL);
+   const declarations = shellFunction(source);
+   assert.equal(declarations.length, 1, 'renderStudentIdentityShell is declared once, under that name (a rename or a wrapper builds differently)');
+@@ -89,8 +104,34 @@ test('the fold has its one shape: renderStudentIdentityShell, today\'s shell as
+   assert.equal(returns.length, 1, 'the function returns in one place');
+   const last = statements[statements.length - 1];
+   assert.equal(last, returns[0], 'the folded return is the function\'s last statement');
+-  assert.equal(squash(source.slice(last.start, last.end)),
+-    'return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;');
++  assert.equal(squash(source.slice(last.start, last.end)), FOLDED_RETURN);
++});
++
++test('App.jsx reaches the new view in one folded statement, straight after the shell is made', () => {
++  const source = raw(APP);
++  const ast = parseAst(source, { lang: 'jsx', sourceType: 'module' });
++  const touching = [];
++  walk(ast, (node, parents) => {
++    if (node.type === 'IfStatement' && isSwitch(node.test)) touching.push({ node, parents });
++  });
++  assert.equal(touching.length, 1, 'one statement in App.jsx tests the switch');
++  const [{ node, parents }] = touching;
++  assert.equal(squash(source.slice(node.start, node.end)), APP_STATEMENT);
++  assert.equal(node.alternate, null, 'nothing runs with the switch off');
++
++  const block = parents[parents.length - 1];
++  const before = block.body[block.body.indexOf(node) - 1];
++  assert.equal(before?.type, 'VariableDeclaration', 'the statement follows the shell\'s making');
++  const made = before.declarations[0];
++  assert.equal(made.init?.type, 'CallExpression');
++  assert.equal(made.init.callee?.name, 'createStudentShellViews');
++  assert.ok(made.id.elements.some((element) => element?.name === 'renderStudentIdentityShell'),
++    'the routes go on the shell this render just made, not one kept from an earlier render');
++
++  const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
++    .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
++  assert.deepEqual(mentions, [APP_STATEMENT], 'nothing else in App.jsx names the switch, the routes or the frame');
++  assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
+ });
+ 
+ test('nothing else in the shell\'s file reaches the new view', () => {
+diff --git a/tests/platform/newStudentViewFrameModels.test.mjs b/tests/platform/newStudentViewFrameModels.test.mjs
+new file mode 100644
+index 00000000..7c8fd5b2
+--- /dev/null
++++ b/tests/platform/newStudentViewFrameModels.test.mjs
+@@ -0,0 +1,202 @@
++// THE NEW STUDENT VIEW'S FRAME, ITS PURE PARTS (the student view build, slice
++// 1b: docs/plans/2026-12-19-student-view-build-design-check.md, sections 5
++// and 8): the places and the one Up place, the layout and its em widths, and
++// what the frame draws for each accommodation.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { LEVEL, resolveBack } from '../../src/platform/student/navigationModel.js';
++import {
++  STUDENT_FRAME_PLACES,
++  STUDENT_PHONE_BAR_PLACES,
++  studentFramePlaceFor,
++  studentUpPlace,
++} from '../../src/platform/student/nextView/studentFramePlaces.js';
++import {
++  STUDENT_LAYOUT,
++  STUDENT_LAYOUT_QUERIES,
++  studentLayoutForSize,
++  studentLayoutFromQueries,
++} from '../../src/platform/student/nextView/studentFrameLayout.js';
++import { STUDENT_FRAME_SUPPORT_CLASS, studentFrameSupport } from '../../src/platform/student/nextView/studentFrameSupport.js';
++import { getStudentSupportPresentation } from '../../src/studentSupport.js';
++
++test('the rail has the pictures\' six places in order, and the phone bar four of them', () => {
++  assert.deepEqual(STUDENT_FRAME_PLACES.map((place) => place.label), ['Home', 'Assignments', 'Grades', 'My Path', 'Rewards', 'Tests']);
++  assert.deepEqual(STUDENT_PHONE_BAR_PLACES, [LEVEL.HOME, LEVEL.ASSIGNMENTS, LEVEL.GRADES, LEVEL.MATH_PATH]);
++  for (const id of STUDENT_PHONE_BAR_PLACES) assert.ok(STUDENT_FRAME_PLACES.some((place) => place.id === id), id);
++});
++
++test('every level is in one place; a result is in the place it was opened from', () => {
++  assert.equal(studentFramePlaceFor(LEVEL.ASSIGNMENT_QUESTION).id, LEVEL.ASSIGNMENTS);
++  assert.equal(studentFramePlaceFor(LEVEL.PATH_QUESTION).id, LEVEL.MATH_PATH);
++  assert.equal(studentFramePlaceFor(LEVEL.PRACTICE_HISTORY).id, LEVEL.MATH_PATH);
++  assert.equal(studentFramePlaceFor(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }).id, LEVEL.GRADES);
++  assert.equal(studentFramePlaceFor(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.HOME }).id, LEVEL.HOME);
++  assert.equal(studentFramePlaceFor(LEVEL.ASSIGNMENT_RESULT).id, LEVEL.ASSIGNMENTS);
++  assert.equal(studentFramePlaceFor(LEVEL.TEST_CYCLE, { origin: LEVEL.SECURE_EXAMS }).id, LEVEL.SECURE_EXAMS);
++  // An origin the level does not accept is ignored, as resolveBack ignores it.
++  assert.equal(studentFramePlaceFor(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.REWARDS }).id, LEVEL.ASSIGNMENTS);
++  // Under no place but Home: in Home, where resolveBack sends its Up.
++  assert.equal(studentFramePlaceFor(LEVEL.CCMR).id, LEVEL.HOME);
++  assert.equal(studentFramePlaceFor(LEVEL.LIVE_CHALLENGE).id, LEVEL.HOME);
++  for (const place of STUDENT_FRAME_PLACES) assert.equal(studentFramePlaceFor(place.id), place);
++});
++
++test('the Up place: a place\'s own name with no arrow, else the level above from resolveBack', () => {
++  for (const place of STUDENT_FRAME_PLACES) assert.deepEqual(studentUpPlace(place.id), { kind: 'place', label: place.label });
++  // Its destination is resolveBack's, for every level and every origin it accepts.
++  for (const level of Object.values(LEVEL)) {
++    if (STUDENT_FRAME_PLACES.some((place) => place.id === level)) continue;
++    for (const origin of [null, LEVEL.HOME, LEVEL.ASSIGNMENTS, LEVEL.GRADES, LEVEL.SECURE_EXAMS, LEVEL.REWARDS]) {
++      const up = studentUpPlace(level, { origin });
++      const back = resolveBack(level, { origin });
++      assert.equal(up.kind, 'up', `${level} from ${origin}`);
++      assert.equal(up.level, back.level, `${level} from ${origin}`);
++    }
++  }
++  assert.deepEqual(studentUpPlace(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }), { kind: 'up', level: LEVEL.GRADES, label: 'Grades', name: 'Up to Grades' });
++  assert.deepEqual(studentUpPlace(LEVEL.PRACTICE_HISTORY), { kind: 'up', level: LEVEL.MATH_PATH, label: 'My Path', name: 'Up to My Path' });
++  // The level above by its own title when it is not a place, else its own words.
++  assert.deepEqual(studentUpPlace(LEVEL.ASSIGNMENT_QUESTION, { parentTitle: 'Lesson 4' }), { kind: 'up', level: LEVEL.ASSIGNMENT, label: 'Lesson 4', name: 'Up to Lesson 4' });
++  assert.deepEqual(studentUpPlace(LEVEL.ASSIGNMENT_QUESTION), { kind: 'up', level: LEVEL.ASSIGNMENT, label: 'This assignment', name: 'Up to this assignment' });
++  // A title never renames a place.
++  assert.equal(studentUpPlace(LEVEL.ASSIGNMENT, { parentTitle: 'Lesson 4' }).label, 'Assignments');
++});
++
++test('the layout is chosen by width in em: phone, tablet from 37.5em, wide from 64em', () => {
++  assert.deepEqual(STUDENT_LAYOUT_QUERIES, {
++    tabletUp: '(min-width: 37.5em)',
++    wide: '(min-width: 64em)',
++    sidewaysPhone: '(max-height: 499.98px) and (pointer: coarse)',
++  });
++  // The pictures' three sizes.
++  assert.equal(studentLayoutForSize({ width: 1366, height: 768 }), STUDENT_LAYOUT.WIDE);
++  assert.equal(studentLayoutForSize({ width: 360, height: 740, coarsePointer: true }), STUDENT_LAYOUT.PHONE);
++  assert.equal(studentLayoutForSize({ width: 430, height: 932, coarsePointer: true }), STUDENT_LAYOUT.PHONE);
++  // The edges.
++  assert.equal(studentLayoutForSize({ width: 599, height: 900 }), STUDENT_LAYOUT.PHONE);
++  assert.equal(studentLayoutForSize({ width: 600, height: 900 }), STUDENT_LAYOUT.TABLET);
++  assert.equal(studentLayoutForSize({ width: 1023, height: 768 }), STUDENT_LAYOUT.TABLET);
++  assert.equal(studentLayoutForSize({ width: 1024, height: 768 }), STUDENT_LAYOUT.WIDE);
++  // A phone on its side is still a phone; a laptop window as short is not.
++  assert.equal(studentLayoutForSize({ width: 844, height: 390, coarsePointer: true }), STUDENT_LAYOUT.PHONE);
++  assert.equal(studentLayoutForSize({ width: 844, height: 390, coarsePointer: false }), STUDENT_LAYOUT.TABLET);
++  assert.equal(studentLayoutForSize({ width: 1024, height: 768, coarsePointer: true }), STUDENT_LAYOUT.WIDE);
++});
++
++test('at 200% text a 1366-px Chromebook gets the tablet layout, and a tablet the phone\'s', () => {
++  assert.equal(studentLayoutForSize({ width: 1366, height: 768, textPx: 32 }), STUDENT_LAYOUT.TABLET);
++  assert.equal(studentLayoutForSize({ width: 1920, height: 1080, textPx: 32 }), STUDENT_LAYOUT.TABLET);
++  assert.equal(studentLayoutForSize({ width: 2560, height: 1440, textPx: 32 }), STUDENT_LAYOUT.WIDE);
++  assert.equal(studentLayoutForSize({ width: 1024, height: 768, textPx: 32 }), STUDENT_LAYOUT.PHONE);
++  assert.equal(studentLayoutForSize({ width: 820, height: 1180, textPx: 24 }), STUDENT_LAYOUT.PHONE);
++  assert.equal(studentLayoutForSize({ width: 1024, height: 768, textPx: 24 }), STUDENT_LAYOUT.TABLET);
++});
++
++test('the queries\' answers decide the layout, a sideways phone first', () => {
++  assert.equal(studentLayoutFromQueries({}), STUDENT_LAYOUT.PHONE);
++  assert.equal(studentLayoutFromQueries({ tabletUp: true }), STUDENT_LAYOUT.TABLET);
++  assert.equal(studentLayoutFromQueries({ tabletUp: true, wide: true }), STUDENT_LAYOUT.WIDE);
++  assert.equal(studentLayoutFromQueries({ tabletUp: true, wide: true, sidewaysPhone: true }), STUDENT_LAYOUT.PHONE);
++});
++
++const frameFor = (accommodations = [], extra = {}) => studentFrameSupport(getStudentSupportPresentation({ accommodations, ...extra }));
++
++test('with no accommodation the frame draws all of its parts and no support class', () => {
++  const frame = frameFor();
++  assert.deepEqual(frame.classNames, []);
++  assert.equal(frame.breadcrumb, true);
++  assert.equal(frame.pointsChip, true);
++  assert.equal(frame.countBadges, true);
++  assert.equal(frame.noticeLimit, Infinity);
++  assert.equal(frame.countdownTime, true);
++  assert.equal(frame.foldTaskOnPhone, true);
++  assert.equal(frame.idleOverlay, false);
++  assert.deepEqual(studentFrameSupport(null), frame);
++});
++
++test('large text and high contrast put today\'s two support classes on the frame, and nothing else', () => {
++  assert.deepEqual(frameFor(['large-text']).classNames, [STUDENT_FRAME_SUPPORT_CLASS.largeText]);
++  assert.deepEqual(frameFor(['high-contrast']).classNames, [STUDENT_FRAME_SUPPORT_CLASS.highContrast]);
++  assert.deepEqual(STUDENT_FRAME_SUPPORT_CLASS, { largeText: 'mathmaster-support-large-text', highContrast: 'mathmaster-support-high-contrast' });
++  for (const accommodation of ['large-text', 'high-contrast']) {
++    const frame = frameFor([accommodation]);
++    assert.equal(frame.breadcrumb && frame.pointsChip && frame.countBadges && frame.countdownTime && frame.foldTaskOnPhone, true, accommodation);
++  }
++});
++
++test('declutter draws less: no breadcrumb, points chip or count badges, one notice at a time', () => {
++  const frame = frameFor(['declutter-ui']);
++  assert.equal(frame.breadcrumb, false);
++  assert.equal(frame.pointsChip, false);
++  assert.equal(frame.countBadges, false);
++  assert.equal(frame.noticeLimit, 1);
++  assert.deepEqual(frame.classNames, []);
++  assert.equal(frame.countdownTime, true);
++});
++
++test('an inclusion student gets all six together in the frame', () => {
++  const frame = frameFor([], { inclusionStatus: true });
++  assert.deepEqual(frame.classNames, [STUDENT_FRAME_SUPPORT_CLASS.largeText, STUDENT_FRAME_SUPPORT_CLASS.highContrast]);
++  assert.equal(frame.breadcrumb, false);
++  assert.equal(frame.pointsChip, false);
++  assert.equal(frame.countBadges, false);
++  assert.equal(frame.noticeLimit, 1);
++  assert.equal(frame.countdownTime, false);
++  assert.equal(frame.foldTaskOnPhone, false);
++  assert.equal(frame.idleOverlay, false);
++});
++
++test('the frame\'s pure parts are later files: nothing today\'s first load imports names them', () => {
++  for (const file of ['src/app/student/studentShellViews.jsx', 'src/app/student/next/studentFrameSlot.js', 'src/App.jsx']) {
++    const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++    for (const name of ['studentFramePlaces', 'studentFrameLayout', 'studentFrameSupport', 'studentFrameLevel', 'StudentFrameParts', 'studentNext.css']) {
++      assert.equal(source.includes(name), false, `${file} names ${name}`);
++    }
++  }
++});
++
++test('the breadcrumb runs from Home to the level, by place names, under the place a result was opened from', async () => {
++  const { studentFrameCrumbs } = await import('../../src/platform/student/nextView/studentFramePlaces.js');
++  assert.deepEqual(studentFrameCrumbs(LEVEL.HOME), [{ level: LEVEL.HOME, label: 'Home' }]);
++  assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_QUESTION, { titles: { [LEVEL.ASSIGNMENT]: 'Lesson 4' } }).map((crumb) => crumb.label), ['Home', 'Assignments', 'Lesson 4', 'This question']);
++  assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }).map((crumb) => crumb.level), [LEVEL.HOME, LEVEL.GRADES, LEVEL.ASSIGNMENT_RESULT]);
++  assert.deepEqual(studentFrameCrumbs(LEVEL.PATH_QUESTION).map((crumb) => crumb.label), ['Home', 'My Path', 'This session', 'This question']);
++  // Its last crumb but one is where the Up place goes.
++  for (const [level, origin] of [[LEVEL.ASSIGNMENT_RESULT, LEVEL.GRADES], [LEVEL.ASSIGNMENT_QUESTION, null], [LEVEL.TEST_CYCLE, LEVEL.SECURE_EXAMS]]) {
++    const crumbs = studentFrameCrumbs(level, { origin });
++    assert.equal(crumbs.at(-2).level, studentUpPlace(level, { origin }).level, level);
++  }
++});
++
++test('App\'s screen state is today\'s level, with the origin it was opened from', async () => {
++  const { studentFrameLevelFor } = await import('../../src/platform/student/nextView/studentFrameLevel.js');
++  const at = (state) => { const { level, origin, ownsItsExit } = studentFrameLevelFor(state); return [level, origin, ownsItsExit]; };
++  assert.deepEqual(at({}), [LEVEL.HOME, null, false]);
++  assert.deepEqual(at({ dashboardMode: 'assignmentsCenter' }), [LEVEL.ASSIGNMENTS, null, false]);
++  assert.deepEqual(at({ dashboardMode: 'grades' }), [LEVEL.GRADES, null, false]);
++  assert.deepEqual(at({ dashboardMode: 'rewards' }), [LEVEL.REWARDS, null, false]);
++  assert.deepEqual(at({ dashboardMode: 'mathPath' }), [LEVEL.MATH_PATH, null, false]);
++  assert.deepEqual(at({ dashboardMode: 'secureExams' }), [LEVEL.SECURE_EXAMS, null, false]);
++  assert.deepEqual(at({ dashboardMode: 'liveChallenge' }), [LEVEL.LIVE_CHALLENGE, null, true]);
++  assert.deepEqual(at({ dashboardMode: 'testCycle', testCycleOrigin: LEVEL.GRADES }), [LEVEL.TEST_CYCLE, LEVEL.GRADES, true]);
++  assert.deepEqual(at({ dashboardMode: 'somethingNew' }), [LEVEL.HOME, null, false]);
++  assert.deepEqual(at({ activeView: 'assignmentResult', resultRoute: { origin: LEVEL.GRADES } }), [LEVEL.ASSIGNMENT_RESULT, LEVEL.GRADES, false]);
++  // An origin the result does not accept is today's default parent.
++  assert.deepEqual(at({ activeView: 'assignmentResult', resultRoute: { origin: LEVEL.REWARDS } }), [LEVEL.ASSIGNMENT_RESULT, LEVEL.ASSIGNMENTS, false]);
++  assert.deepEqual(at({ activeView: 'assignment' }), [LEVEL.ASSIGNMENT, null, true]);
++  // A place's level, and the Up place, agree with what the level says.
++  const { level, origin } = studentFrameLevelFor({ activeView: 'assignmentResult', resultRoute: { origin: LEVEL.HOME } });
++  assert.equal(studentFramePlaceFor(level, { origin }).id, LEVEL.HOME);
++  assert.equal(studentUpPlace(level, { origin }).level, LEVEL.HOME);
++});
++
++test('the frame\'s own files import nothing from appUrl.js: the shell hands studentPathFor over (frame.pathFor)', () => {
++  // Imported by the chrome's parts, appUrl was split into a file of its own, named in the entry's preload list: with the
++  // switch on, every page's first load grew, sign-in's included (SV-1b, the integrator lead's question).
++  const own = ['src/app/student/next/StudentFrameChrome.js', 'src/app/student/next/StudentFrameParts.jsx', 'src/app/student/next/studentFrameSlot.js',
++    'src/platform/student/nextView/studentFramePlaces.js', 'src/platform/student/nextView/studentFrameLayout.js',
++    'src/platform/student/nextView/studentFrameSupport.js', 'src/platform/student/nextView/studentFrameLevel.js'];
++  for (const file of own) assert.doesNotMatch(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), /routes\/appUrl/, file);
++});
+diff --git a/tests/platform/newStudentViewFrameParts.test.mjs b/tests/platform/newStudentViewFrameParts.test.mjs
+new file mode 100644
+index 00000000..cdd41616
+--- /dev/null
++++ b/tests/platform/newStudentViewFrameParts.test.mjs
+@@ -0,0 +1,147 @@
++// THE NEW STUDENT VIEW'S FRAME, ITS DRAWN PARTS (the student view build,
++// slice 1b: docs/plans/2026-12-19-student-view-build-design-check.md,
++// sections 5 and 8): the rail and the bottom bar, the one Up place, and the
++// account button whose Log Out still asks first while work is unsent.
++//
++// React really mounts each part (react-dom/client on helpers/minimalDom.mjs).
++// The JSX file is compiled by Vite's SSR loader, with React itself left to
++// node, so the parts and the test share one React. A press is the handler
++// React put on the element, called as the browser would call it.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { LEVEL } from '../../src/platform/student/navigationModel.js';
++import { LOGOUT_RISK_MESSAGE } from '../../src/platform/student/logoutGuard.js';
++import { studentUpPlace } from '../../src/platform/student/nextView/studentFramePlaces.js';
++import { STUDENT_DESTINATION_DASHBOARD_MODE } from '../../src/platform/student/navigationModel.js';
++import { studentPathFor } from '../../src/app/routes/appUrl.js';
++
++// helpers/minimalDom.mjs matches tag names only: the rest is walked here.
++const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
++const find = (node, test) => elements(node).filter(test);
++const withAttr = (name, value = undefined) => (element) => element.hasAttribute?.(name) && (value === undefined || element.getAttribute(name) === value);
++const buttonSaying = (node, words) => find(node, (element) => element.localName === 'button' && element.textContent === words)[0];
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++const withParts = async (run) => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  const restoreDom = installMinimalDom({});
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  const React = (await import('react')).default;
++  const { createRoot } = await import('react-dom/client');
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const reactRoot = createRoot(container);
++  try {
++    const parts = await server.ssrLoadModule('/src/app/student/next/StudentFrameParts.jsx');
++    const draw = async (element) => { await React.act(async () => { reactRoot.render(element); }); };
++    const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
++    const press = async (node, event = {}) => {
++      const pressed = { button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...event };
++      await React.act(async () => { propsOf(node).onClick(pressed); });
++      return pressed;
++    };
++    await run({ React, parts, draw, press, container });
++  } finally {
++    await React.act(async () => { reactRoot.unmount(); });
++    restoreDom();
++    await server.close();
++  }
++};
++
++test('the rail draws the six places as links, marks the current one, and opens a place by its destination', async () => {
++  await withParts(async ({ React, parts, draw, press, container }) => {
++    const opened = [];
++    await draw(React.createElement(parts.StudentFramePlaces, { current: LEVEL.GRADES, counts: { [LEVEL.ASSIGNMENTS]: 2 }, onOpen: (id) => opened.push(id), pathFor: studentPathFor }));
++    const nav = container.querySelector('nav');
++    assert.equal(nav.getAttribute('aria-label'), 'Student places');
++    const links = container.querySelectorAll('a');
++    assert.deepEqual(links.map((link) => link.getAttribute('data-place')), [LEVEL.HOME, LEVEL.ASSIGNMENTS, LEVEL.GRADES, LEVEL.MATH_PATH, LEVEL.REWARDS, LEVEL.SECURE_EXAMS]);
++    // Each is a real address (today's AX41), so it opens in a new tab too.
++    // The same addresses today's StudentGlobalNav links to.
++    assert.deepEqual(links.map((link) => link.getAttribute('href')), links.map((link) => studentPathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[link.getAttribute('data-place')] })));
++    assert.equal(links[0].getAttribute('href'), '/');
++    assert.deepEqual(links.map((link) => link.getAttribute('aria-current')), [null, null, 'page', null, null, null]);
++    // The count is for the eye; its words are in the link's name.
++    const [badge] = find(links[1], withAttr('data-place-count'));
++    assert.equal(badge.getAttribute('data-place-count'), '2');
++    assert.match(badge.textContent, /2 late or missing/);
++    const press1 = await press(links[0]);
++    assert.equal(press1.defaultPrevented, true);
++    assert.deepEqual(opened, [LEVEL.HOME]);
++    // The current place does not open again; a press with a modifier is the browser's.
++    await press(links[2]);
++    const ctrl = await press(links[3], { ctrlKey: true });
++    assert.equal(ctrl.defaultPrevented, false);
++    assert.deepEqual(opened, [LEVEL.HOME]);
++  });
++});
++
++test('the phone\'s bar draws its four places; a decluttered frame draws no count badge', async () => {
++  await withParts(async ({ React, parts, draw, container }) => {
++    await draw(React.createElement(parts.StudentFramePlaces, { variant: 'bar', current: LEVEL.HOME, counts: { [LEVEL.ASSIGNMENTS]: 3 } }));
++    assert.deepEqual(container.querySelectorAll('a').map((link) => link.getAttribute('data-place')), [LEVEL.HOME, LEVEL.ASSIGNMENTS, LEVEL.GRADES, LEVEL.MATH_PATH]);
++    assert.equal(container.querySelector('nav').getAttribute('data-student-frame-places'), 'bar');
++    assert.equal(find(container, withAttr('data-place-count')).length, 1);
++    await draw(React.createElement(parts.StudentFramePlaces, { variant: 'bar', current: LEVEL.HOME, counts: { [LEVEL.ASSIGNMENTS]: 3 }, countBadges: false }));
++    assert.equal(find(container, withAttr('data-place-count')).length, 0);
++  });
++});
++
++test('the Up place is the place\'s name on a place, and below one a button naming the level above', async () => {
++  await withParts(async ({ React, parts, draw, press, container }) => {
++    // While today's screen keeps its own <h1>, the place's name is not a second one.
++    await draw(React.createElement(parts.StudentUpPlace, { up: studentUpPlace(LEVEL.GRADES) }));
++    assert.equal(container.querySelectorAll('h1').length, 0);
++    assert.equal(container.querySelector('span').textContent, 'Grades');
++    assert.equal(container.querySelectorAll('button').length, 0);
++    await draw(React.createElement(parts.StudentUpPlace, { up: studentUpPlace(LEVEL.GRADES), asHeading: true }));
++    const heading = container.querySelector('h1');
++    assert.equal(heading.textContent, 'Grades');
++    const went = [];
++    await draw(React.createElement(parts.StudentUpPlace, { up: studentUpPlace(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }), onUp: (level) => went.push(level) }));
++    const up = container.querySelector('button');
++    assert.equal(up.getAttribute('aria-label'), 'Up to Grades');
++    assert.equal(up.textContent, 'Grades');
++    assert.equal(container.querySelectorAll('h1').length, 0);
++    await press(up);
++    assert.deepEqual(went, [LEVEL.GRADES]);
++  });
++});
++
++test('Log Out asks first while work is unsent, and never blocks: "Log out anyway" is one press away', async () => {
++  await withParts(async ({ React, parts, draw, press, container }) => {
++    let loggedOut = 0;
++    const account = (logoutRisk) => React.createElement(parts.StudentFrameAccount, { name: 'Riley Moreno', context: 'Period 2', onLogout: () => { loggedOut += 1; }, logoutRisk });
++    const risk = { message: LOGOUT_RISK_MESSAGE };
++    await draw(account(risk));
++    const [me] = find(container, (element) => element.getAttribute?.('class') === 'sv-account__me');
++    assert.equal(me.textContent, 'RM');
++    assert.equal(me.getAttribute('aria-label'), 'Riley Moreno, Period 2. Account and Log out');
++    await press(me);
++    const logout = buttonSaying(container, 'Log Out');
++    assert.ok(logout, 'the account panel offers Log Out');
++    await press(logout);
++    assert.equal(loggedOut, 0, 'with work unsent, Log Out asks before it logs out');
++    const [question] = find(container, withAttr('data-logout-confirm', 'open'));
++    assert.ok(question);
++    assert.equal(question.getAttribute('role'), 'alertdialog');
++    assert.match(question.textContent, /hasn't been sent yet/);
++    const stay = buttonSaying(container, 'Stay and let it send');
++    await press(stay);
++    assert.equal(loggedOut, 0);
++    assert.equal(find(container, withAttr('data-logout-confirm', 'open')).length, 0);
++    await press(logout);
++    await press(buttonSaying(container, 'Log out anyway'));
++    assert.equal(loggedOut, 1);
++    // Nothing unsent: Log Out logs out at once.
++    await draw(account(null));
++    await press(buttonSaying(container, 'Log Out'));
++    assert.equal(loggedOut, 2);
++    assert.equal(find(container, withAttr('data-logout-confirm', 'open')).length, 0);
++  });
++});
+diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
+new file mode 100644
+index 00000000..42329640
+--- /dev/null
++++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
+@@ -0,0 +1,267 @@
++// THE NEW STUDENT VIEW'S ROUTES ARE THIS RENDER'S (the student view build,
++// slice 1b; the integrator lead's conditions on V2).
++//
++// App hands the frame its routes as a property on the shell function it has
++// just made (App.jsx, the one folded statement after createStudentShellViews,
++// whose shape newStudentViewFold.test.mjs holds). A property on a function is
++// not a context, so three things are held here:
++//
++// - createStudentShellViews makes a new shell function on every call (every
++//   render of App), so nothing set on one render's shell is seen by the
++//   next, nor by another student's render; App's own statement, read from
++//   App.jsx and run, sets the routes on the shell it is given;
++// - the chrome reads the routes it is drawn with, never ones it kept: after
++//   App's state moves (studentDashboardMode, the result's origin), a press
++//   goes to the new render's navigateStudent with the new place;
++// - with the switch on and no routes yet (the statement not run), the chrome
++//   draws no navigation and does not throw.
++//
++// The JSX is compiled by Vite's SSR loader with React left to node, so the
++// chrome and the test share one React (as newStudentViewFrameParts.test.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { LEVEL } from '../../src/platform/student/navigationModel.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
++const SHELL = 'src/app/student/studentShellViews.jsx';
++
++const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
++const find = (node, test) => elements(node).filter(test);
++
++const memoryStorage = (initial = {}) => {
++  const values = new Map(Object.entries(initial));
++  return {
++    getItem: (key) => (values.has(key) ? values.get(key) : null),
++    setItem: (key, value) => { values.set(key, String(value)); },
++    removeItem: (key) => { values.delete(key); },
++    key: (index) => [...values.keys()][index] ?? null,
++    get length() { return values.size; },
++    clear: () => values.clear(),
++  };
++};
++
++const withVite = async (run, { optedIn = [] } = {}) => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  const localStorage = memoryStorage(Object.fromEntries(optedIn.map((id) => [`mathmaster:newStudentView:${id}`, 'on'])));
++  const restoreDom = installMinimalDom({ localStorage, sessionStorage: memoryStorage() });
++  const hadSwitch = Object.prototype.hasOwnProperty.call(globalThis, '__NEW_STUDENT_VIEW__');
++  const switchBefore = globalThis.__NEW_STUDENT_VIEW__;
++  globalThis.__NEW_STUDENT_VIEW__ = true;
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  try {
++    await run({ server });
++  } finally {
++    if (hadSwitch) globalThis.__NEW_STUDENT_VIEW__ = switchBefore;
++    else delete globalThis.__NEW_STUDENT_VIEW__;
++    restoreDom();
++    await server.close();
++  }
++};
++
++// createStudentShellViews's parameters, by name, as its file declares them.
++const shellParameters = () => {
++  const source = readFileSync(path.join(root, SHELL), 'utf8');
++  let names = null;
++  const walk = (node) => {
++    if (!node || typeof node.type !== 'string' || names) return;
++    if (node.type === 'FunctionDeclaration' && node.id?.name === 'createStudentShellViews') { names = node.params.map((param) => param.name); return; }
++    for (const value of Object.values(node)) for (const child of (Array.isArray(value) ? value : [value])) if (child && typeof child.type === 'string') walk(child);
++  };
++  walk(parseAst(source, { lang: 'jsx', sourceType: 'module' }));
++  return names;
++};
++
++// App's own statement, as App.jsx has it, made runnable on a given shell.
++const appStatement = () => {
++  const source = readFileSync(path.join(root, 'src/App.jsx'), 'utf8');
++  const line = source.split('\n').map((text) => text.trim()).find((text) => text.startsWith('if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes'));
++  assert.ok(line, 'App.jsx has its one folded statement');
++  const names = ['navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode', 'assignmentResultRoute', 'activeTestCycleOrigin'];
++  const run = new Function('renderStudentIdentityShell', ...names, line);
++  return (shell, routes) => run(shell, ...names.map((name) => routes[name]));
++};
++
++const shellArguments = (names, { user, activeView = 'dashboard' }) => {
++  const known = {
++    user,
++    studentClassPoints: { unavailable: false, account: { balance: 12 } },
++    activeView,
++    studentOutboxDepth: 0,
++    studentPendingGradeCount: 0,
++    studentNeedsReviewCount: 0,
++    studentPersistenceStatus: 'saved',
++    studentUnstoredAssignmentIds: [],
++    secureExamActive: false,
++    studentRecord: {},
++    handleLogout: () => {},
++    studentSaveStatusNow: () => ({ tone: 'saved', text: 'All work saved' }),
++    studentLateOrMissingNow: () => 0,
++    renderMemo: (key, deps, make) => make(),
++  };
++  return names.map((name) => (name in known ? known[name] : undefined));
++};
++
++const routesFor = (label, state) => {
++  const calls = [];
++  return {
++    label,
++    calls,
++    navigateStudent: (level) => calls.push(['navigateStudent', level]),
++    openStudentOriginLevel: (level) => calls.push(['openStudentOriginLevel', level]),
++    studentDashboardMode: 'assignments',
++    assignmentResultRoute: null,
++    activeTestCycleOrigin: null,
++    ...state,
++  };
++};
++
++test('each render makes its own shell, and App\'s statement puts this render\'s routes on it, shared with no other render', async () => {
++  await withVite(async ({ server }) => {
++    const { createStudentShellViews } = await server.ssrLoadModule(`/${SHELL}`);
++    const { StudentFrameSlot } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
++    const names = shellParameters();
++    assert.equal(names.length, 36);
++    const setRoutes = appStatement();
++    // As App unpacks it: the sixth of what createStudentShellViews returns.
++    const shellOf = (views) => views[5];
++    const render = (user, routes) => {
++      const views = createStudentShellViews(...shellArguments(names, { user }));
++      const shell = shellOf(views);
++      setRoutes(shell, routes);
++      return shell;
++    };
++
++    const ada = { id: '910004', role: 'student', firstName: 'Ada', profile: { inclusionStatus: false, accommodations: ['large-text'], modifications: [] } };
++    const ben = { id: '910005', role: 'student', firstName: 'Ben' };
++    const first = routesFor('first', { studentDashboardMode: 'grades' });
++    const second = routesFor('second', { studentDashboardMode: 'rewards' });
++    const shellA = render(ada, first);
++    const shellB = render(ben, second);
++    assert.notEqual(shellA, shellB, 'a new shell function on every render');
++    const fresh = shellOf(createStudentShellViews(...shellArguments(names, { user: ada })));
++    assert.equal(fresh.routes, undefined, 'a shell just made carries no routes from an earlier render');
++
++    const frameOf = (element) => {
++      assert.equal(element.type, StudentFrameSlot, 'an opted-in student\'s screen is in the slot');
++      return element.props.frame;
++    };
++    const frameA = frameOf(shellA('content'));
++    const frameB = frameOf(shellB('content'));
++    assert.equal(frameA.routes, shellA.routes);
++    assert.equal(frameA.routes.studentDashboardMode, 'grades');
++    assert.equal(frameA.routes.navigateStudent, first.navigateStudent);
++    assert.equal(frameB.routes.studentDashboardMode, 'rewards');
++    assert.equal(frameB.routes.navigateStudent, second.navigateStudent);
++    assert.equal(frameA.support.largeText, true);
++    assert.equal(frameB.support.largeText, false, 'each render\'s frame is its own student\'s');
++    assert.deepEqual(Object.keys(frameA.routes).sort(), ['activeTestCycleOrigin', 'assignmentResultRoute', 'navigateStudent', 'openStudentOriginLevel', 'studentDashboardMode']);
++  }, { optedIn: ['910004', '910005'] });
++});
++
++const withChrome = async (run) => {
++  await withVite(async ({ server }) => {
++    const React = (await import('react')).default;
++    const { createRoot } = await import('react-dom/client');
++    const { default: StudentFrameChrome } = await server.ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
++    const container = document.createElement('div');
++    document.body.appendChild(container);
++    const caught = [];
++    const reactRoot = createRoot(container, { onCaughtError: (error) => caught.push(error), onUncaughtError: (error) => caught.push(error) });
++    const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
++    const draw = async (frame) => { await React.act(async () => { reactRoot.render(React.createElement(StudentFrameChrome, { frame })); }); };
++    const press = async (node) => {
++      const event = { button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
++      await React.act(async () => { propsOf(node).onClick(event); });
++    };
++    try {
++      await run({ draw, press, container, caught });
++    } finally {
++      await React.act(async () => { reactRoot.unmount(); });
++    }
++  });
++};
++
++const frameWith = (routes, extra = {}) => ({
++  routes,
++  activeView: 'dashboard',
++  secureExam: false,
++  support: {},
++  saveStatus: { tone: 'saved', text: 'All work saved' },
++  lateOrMissing: 0,
++  ...extra,
++});
++const placeLinks = (container) => find(container, (element) => element.localName === 'a' && element.hasAttribute('data-place'));
++const current = (container) => placeLinks(container).filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.getAttribute('data-place'));
++
++test('after App\'s state moves, the chrome draws and goes by the new render\'s routes, never the ones it was first drawn with', async () => {
++  await withChrome(async ({ draw, press, container, caught }) => {
++    const first = routesFor('first', { studentDashboardMode: 'grades' });
++    await draw(frameWith(first));
++    assert.deepEqual(current(container), [LEVEL.GRADES]);
++
++    // studentDashboardMode moves: the current place follows, and a press is the new render's.
++    // (My Path, not Rewards: the phone's bar has no Rewards until 1c's More, and
++    // this page's layout is whichever studentFrameLayout.js finds.)
++    const second = routesFor('second', { studentDashboardMode: 'mathPath' });
++    await draw(frameWith(second));
++    assert.deepEqual(current(container), [LEVEL.MATH_PATH]);
++    await press(placeLinks(container).find((link) => link.getAttribute('data-place') === LEVEL.GRADES));
++    assert.deepEqual(second.calls, [['navigateStudent', LEVEL.GRADES]]);
++    assert.deepEqual(first.calls, [], 'the first render\'s routes are never called once a later render has drawn');
++
++    // The result page's origin moves: Up goes to the new origin, by the new render's routes.
++    const fromGrades = routesFor('fromGrades', { assignmentResultRoute: { assignmentId: 'a1', origin: LEVEL.GRADES } });
++    await draw(frameWith(fromGrades, { activeView: 'assignmentResult' }));
++    // (A result opens from Assignments, Grades or Home: navigationModel.js's ORIGIN_CANDIDATES.)
++    const fromHome = routesFor('fromHome', { assignmentResultRoute: { assignmentId: 'a1', origin: LEVEL.HOME } });
++    await draw(frameWith(fromHome, { activeView: 'assignmentResult' }));
++    const [up] = find(container, (element) => element.localName === 'button' && element.hasAttribute('data-student-up'));
++    assert.equal(up.getAttribute('data-student-up'), LEVEL.HOME);
++    await press(up);
++    assert.deepEqual(fromHome.calls, [['navigateStudent', LEVEL.HOME]]);
++    assert.deepEqual(fromGrades.calls, []);
++    assert.deepEqual(caught, []);
++  });
++});
++
++test('with the switch on and no routes yet, the chrome draws no navigation and does not throw', async () => {
++  await withChrome(async ({ draw, container, caught }) => {
++    await draw(frameWith(undefined));
++    assert.deepEqual(caught, [], 'no routes is not an error');
++    assert.equal(placeLinks(container).length, 0, 'no places');
++    assert.equal(find(container, (element) => element.localName === 'button').length, 0, 'no Up, no account');
++    assert.equal(container.querySelectorAll('header').length, 0, 'no top bar, so the stylesheet keeps today\'s layout (it lays out a frame only where the top bar is)');
++    // And when the routes come, on the next render, the frame is drawn.
++    await draw(frameWith(routesFor('later', {})));
++    assert.equal(placeLinks(container).length > 0, true);
++    assert.deepEqual(caught, []);
++  });
++});
++
++test('during a secure exam the chrome draws nothing, routes or not: a rail is a way out of a locked test', async () => {
++  await withChrome(async ({ draw, container, caught }) => {
++    await draw(frameWith(routesFor('exam', {}), { secureExam: true }));
++    assert.equal(elements(container).length, 0);
++    assert.deepEqual(caught, []);
++  });
++});
++
++test('the top bar draws only what today\'s identity bar lacks: Up, the breadcrumb, the save status; no points chip and no account', async () => {
++  await withChrome(async ({ draw, container }) => {
++    const routes = routesFor('top', { assignmentResultRoute: { assignmentId: 'a1', origin: LEVEL.GRADES } });
++    await draw(frameWith(routes, { activeView: 'assignmentResult', saveStatus: { tone: 'attention', text: 'Not saved yet' } }));
++    const [top] = container.querySelectorAll('header');
++    assert.ok(top);
++    assert.equal(find(top, (element) => element.hasAttribute('data-student-up')).length, 1, 'the one Up place');
++    assert.equal(find(top, (element) => element.getAttribute('role') === 'status')[0]?.textContent, 'Not saved yet');
++    assert.equal(find(top, (element) => /sv-points|sv-account/.test(element.getAttribute('class') || '')).length, 0, 'no second points chip or account');
++    assert.equal(find(top, (element) => element.localName === 'button').length, 1, 'Up is the top bar\'s one button');
++  });
++});
+diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
+new file mode 100644
+index 00000000..a719cea6
+--- /dev/null
++++ b/tests/platform/newStudentViewFrameStyles.test.mjs
+@@ -0,0 +1,106 @@
++// THE NEW STUDENT VIEW'S STYLESHEET (the student view build, slice 1b:
++// src/components/student/next/studentNext.css). Nothing here lays a page out,
++// so the sheet is held by its rules (helpers/cssRules.mjs):
++//   - it cannot reach today's page: every selector is a frame class (`sv-`)
++//     or sits under html[data-student-view='new'], which only the mounted
++//     chrome sets;
++//   - every layer stays below 1000, the restroom pass timer's, so a timer is
++//     always drawn over the frame (the design check, section 4);
++//   - the layouts it draws are the three studentFrameLayout.js chooses;
++//   - today's two support classes reach the frame's own sizes.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { parseCss } from './helpers/cssRules.mjs';
++import { STUDENT_LAYOUT } from '../../src/platform/student/nextView/studentFrameLayout.js';
++import { STUDENT_FRAME_SUPPORT_CLASS } from '../../src/platform/student/nextView/studentFrameSupport.js';
++
++const sheet = readFileSync(new URL('../../src/components/student/next/studentNext.css', import.meta.url), 'utf8');
++const rules = parseCss(sheet);
++const selectors = rules.flatMap((rule) => rule.selectors);
++
++test('every selector is the frame\'s own or under html[data-student-view=\'new\']', () => {
++  assert.ok(selectors.length > 20);
++  for (const selector of selectors) {
++    const scoped = selector.startsWith("html[data-student-view='new']") || /^(\.mathmaster-support-[a-z-]+ )?\.sv-[a-z]/.test(selector)
++      || /^\.sv-[a-z_-]+\.mathmaster-support-/.test(selector) || /^html\[data-student-layout='[a-z]+'\] \.sv-/.test(selector);
++    assert.ok(scoped, selector);
++  }
++});
++
++test('every layer of the frame is below the restroom pass timer\'s 1000', () => {
++  const layers = rules.filter((rule) => rule.declarations['z-index']);
++  assert.ok(layers.length >= 4);
++  for (const rule of layers) {
++    const value = Number(rule.declarations['z-index'].value);
++    assert.ok(Number.isFinite(value) && value < 1000, `${rule.selectors.join(', ')}: z-index ${rule.declarations['z-index'].value}`);
++  }
++});
++
++test('the sheet draws the layouts studentFrameLayout.js chooses, and no width of its own', () => {
++  const named = [...sheet.matchAll(/data-student-layout='([a-z]+)'/g)].map((match) => match[1]);
++  assert.ok(named.length > 0);
++  for (const layout of named) assert.ok(Object.values(STUDENT_LAYOUT).includes(layout), layout);
++  // The layout is chosen once, in script: a width query here could disagree with it.
++  for (const rule of rules) {
++    for (const atRule of rule.atRules) assert.doesNotMatch(atRule, /width/, `${rule.selectors.join(', ')} sits in ${atRule}`);
++  }
++});
++
++test('large text and high contrast reach the frame\'s own sizes and edges', () => {
++  const under = (cls) => rules.filter((rule) => rule.selectors.some((selector) => selector.includes(`.${cls}`)));
++  const large = under(STUDENT_FRAME_SUPPORT_CLASS.largeText);
++  for (const part of ['.sv-place', '.sv-up', '.sv-crumbs ol']) {
++    assert.ok(large.some((rule) => rule.selectors.some((selector) => selector.endsWith(part)) && rule.declarations['font-size']), part);
++  }
++  const contrast = under(STUDENT_FRAME_SUPPORT_CLASS.highContrast);
++  for (const part of ['.sv-rail', '.sv-top', '.sv-bar']) {
++    assert.ok(contrast.some((rule) => rule.selectors.includes(`${part}.${STUDENT_FRAME_SUPPORT_CLASS.highContrast}`) && rule.declarations['border-color']), part);
++  }
++});
++
++test('the top bar is not pinned: today\'s identity bar stays the one pinned bar (the lead\'s ruling A for 1b)', () => {
++  const topRules = rules.filter((rule) => rule.selectors.some((selector) => /\.sv-top\b(?![-_])/.test(selector)));
++  assert.ok(topRules.length > 0);
++  for (const rule of topRules) {
++    const position = rule.declarations.position?.value;
++    assert.ok(!position || !/sticky|fixed/.test(position), `${rule.selectors.join(', ')}: position ${position}`);
++  }
++});
++
++test('an icon has no colour of its own: it takes its words\' colour, so under forced colours the current place\'s icon is HighlightText', () => {
++  // src/theme/forcedColors.css paints a current place Highlight with HighlightText words and lets an <svg> inherit;
++  // a colour on .sv-icon (it was CanvasText) drew the current place's icon at 1.1:1 to 1.5:1 (SV-1b's forced-colours check).
++  const iconRules = rules.filter((rule) => rule.selectors.some((selector) => /\.sv-icon\b(?![-_])/.test(selector)));
++  assert.ok(iconRules.length > 0);
++  for (const rule of iconRules) {
++    for (const name of ['color', 'stroke', 'fill', 'forced-color-adjust']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')} ${rule.atRules.join(' ')}: ${name}`);
++  }
++});
++
++test('the phone\'s bottom bar follows its content, and the page\'s bottom padding follows the bar (the builder audit\'s C1)', () => {
++  // At 125% browser text and above a 64px bar held labels that grew past it: at 200% on a 360 phone they overlapped and
++  // "My Path" fell off the screen. The measurement in a browser is tests/browser/newStudentViewBarText.mjs.
++  const of = (pattern) => rules.filter((rule) => rule.selectors.some((selector) => pattern.test(selector)));
++  const barRules = of(/^\.sv-bar(\.[a-z-]+)?$/);
++  assert.ok(barRules.length > 0);
++  for (const rule of barRules) {
++    assert.equal(rule.declarations.height, undefined, `${rule.selectors.join(', ')}: a fixed height`);
++    assert.equal(rule.declarations['max-height'], undefined, `${rule.selectors.join(', ')}: a maximum height`);
++  }
++  const bar = of(/^\.sv-bar$/).find((rule) => rule.declarations.display);
++  assert.match(bar.declarations['flex-wrap']?.value || '', /^wrap$/, 'the bar wraps its places onto a second row');
++  const barPlace = of(/^\.sv-bar \.sv-place$/);
++  assert.ok(barPlace.length > 0);
++  for (const rule of barPlace) {
++    assert.equal(rule.declarations['min-width']?.value, 'max-content', 'a place in the bar is never narrower than its label');
++    for (const name of ['height', 'max-height', 'max-width', 'overflow']) assert.equal(rule.declarations[name], undefined, `${rule.selectors.join(', ')}: ${name}`);
++  }
++  const padded = of(/data-student-layout='phone'\] \[data-student-frame-slot\]:has\(> \.sv-top\) > \[data-authenticated-student-shell\]$/);
++  assert.ok(padded.some((rule) => (rule.declarations['padding-bottom']?.value || '').startsWith('var(--sv-bar-height,')), 'the page\'s bottom padding is the bar\'s measured height');
++  // The chrome is what measures the bar and writes that height, under the same name.
++  const chrome = readFileSync(new URL('../../src/app/student/next/StudentFrameChrome.js', import.meta.url), 'utf8');
++  assert.match(chrome, /^export const STUDENT_BAR_HEIGHT = '--sv-bar-height';$/m);
++  assert.match(chrome, /new ResizeObserver\(write\)/);
++  assert.match(chrome, /root\.style\.setProperty\(STUDENT_BAR_HEIGHT, `\$\{Math\.ceil\(bar\.getBoundingClientRect\(\)\.height\)\}px`\)/);
++});
+diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
+index 0847db34..30c61291 100644
+--- a/tests/platform/studentFrameSlot.test.mjs
++++ b/tests/platform/studentFrameSlot.test.mjs
+@@ -32,6 +32,16 @@ const memoryStorage = (initial = {}) => {
+ };
+ 
+ const OPT_IN = 'mathmaster:newStudentView:910004';
++
++let viteServer = null;
++const chromeLoader = async () => {
++  if (viteServer) return viteServer;
++  const { createServer } = await import('vite');
++  const root = new URL('../../', import.meta.url).pathname;
++  viteServer = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  return viteServer;
++};
++test.after(async () => { await viteServer?.close(); });
+ const DIAGNOSTICS = 'mm:client-diagnostics';
+ 
+ const openSlot = async () => {
+@@ -47,7 +57,9 @@ const openSlot = async () => {
+   const React = (await import('react')).default;
+   const { createRoot } = await import('react-dom/client');
+   const slot = await import(`../../src/app/student/next/studentFrameSlot.js?render=${Math.random()}`);
+-  const { default: StudentFrameChrome } = await import('../../src/app/student/next/StudentFrameChrome.js');
++  // The chrome imports its parts (.jsx) and its stylesheet, so it is loaded
++  // the way the build loads it: through Vite, with React left as node's own.
++  const { default: StudentFrameChrome } = await (await chromeLoader()).ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
+   const { act, createElement, lazy, useEffect, useState } = React;
+   const settle = async () => {
+     for (let round = 0; round < 6; round += 1) await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); });
+
+base-commit: f3156b0b3927023562dc2a7988ade0728235befc
+-- 
+2.43.0
+
