@@ -1,0 +1,238 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #852 changed (merged as 7bde4415f, its head b7edad65c), against the main it was merged into (619868a54): its 35 entries still in the live records on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "b7edad65c",
+ "base": "619868a54",
+ "files": {
+  "functions/lib/mathPath.js": [
+   {
+    "key": "5497bc06ea8847ba",
+    "at": "+781",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "c261e9280b701699",
+    "at": "+786,3",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): valuesEquivalent reads the typed answer without one trailing full stop, for every Path comparison. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   }
+  ],
+  "functions/shared/answerEquivalence.mjs": [
+   {
+    "key": "54dfbcf06b050d5c",
+    "at": "+2426,7",
+    "box": "d",
+    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
+   },
+   {
+    "key": "5940e98110eb53bc",
+    "at": "+25",
+    "box": "d",
+    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
+   },
+   {
+    "key": "67ca1c7cbf9d41fb",
+    "at": "+2333,20",
+    "box": "d",
+    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
+   },
+   {
+    "key": "bd4ee201cda615ad",
+    "at": "+2361,3",
+    "box": "d",
+    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
+   },
+   {
+    "key": "c21af17ddf85e7a2",
+    "at": "+28",
+    "box": "d",
+    "what": "Q30a/Q30b (answer-checker survey; owner 2026-12-19, accepted): sameValue reads one trailing full stop away (Q30a) and reads an absolute-value inequality with its sides swapped the right way round (Q30b). A fix: no switch. Tests: tests/platform/trailingFullStop.test.mjs, tests/platform/absoluteValueInequalitySidesSwapped.test.mjs (red on main); survey: only the intended verdicts change."
+   }
+  ],
+  "functions/shared/answerUtils.mjs": [
+   {
+    "key": "3b11c6ffdeec0170",
+    "at": "+343,3",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "42e724974a477d7f",
+    "at": "+335",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "4a9c76c7e72f363e",
+    "at": "+26",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "deed9a470831f5af",
+    "at": "+340",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   }
+  ],
+  "functions/shared/numericSetCredit.mjs": [
+   {
+    "key": "71a4909a22b43160",
+    "at": "+2",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "c8fc98ae00146160",
+    "at": "+6,3",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): partial set credit reads the entry without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   }
+  ],
+  "functions/shared/ordinaryResponseGrading.mjs": [
+   {
+    "key": "0c3efc8e467cf2d8",
+    "at": "+208,3",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "0c3efc8e467cf2d8#2",
+    "at": "+251,3",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "2931aba7c12d5ca5",
+    "at": "+258",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "2bc04c93ea645ce3",
+    "at": "+214,5",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "3a2f680764c8cf15",
+    "at": "+255",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "8db2bb230542fc4b",
+    "at": "+184,2",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   },
+   {
+    "key": "9fe1bf44ee3c0e0e",
+    "at": "+44",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): the fraction, ordered-pair and system graders read the entry without one trailing full stop (screen and server share them). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."
+   }
+  ],
+  "functions/shared/pathGraphingGrading.mjs": [
+   {
+    "key": "37131f7332ec5505",
+    "at": "+114,3",
+    "box": "d",
+    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
+   },
+   {
+    "key": "4c9b56968d397336",
+    "at": "+88,5",
+    "box": "d",
+    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
+   },
+   {
+    "key": "a6a494cdbfd08a9d",
+    "at": "+129,21",
+    "box": "d",
+    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
+   },
+   {
+    "key": "e556ed4423578e7b",
+    "at": "+12,2",
+    "box": "d",
+    "what": "Q30e lines (answer-checker survey; owner 2026-12-19, accepted): a Path graphed line is right only through points on the key line (to 1e-6) when two grid points lie exactly on it (targetReachableOnGrid at the same precision); the private definition carries the public snapStep and graphBounds. A fix: no switch. Test: tests/platform/pathGraphingPointsOnLine.test.mjs (red on main); survey: the 4 A.2G/A.3C questions accept no wrong pair and refuse no right one."
+   }
+  ],
+  "functions/shared/pathToolContracts.mjs": [
+   {
+    "key": "13b6ff0f2b805b9b",
+    "at": "+1136",
+    "box": "d",
+    "what": "Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."
+   },
+   {
+    "key": "8cb3cc545eeeb25e",
+    "at": "+324,3",
+    "box": "d",
+    "what": "Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."
+   },
+   {
+    "key": "f0133cdb9362cd68",
+    "at": "+1127,6",
+    "box": "d",
+    "what": "Q30e typed numbers (answer-checker survey; owner 2026-12-19, accepted): a typed Function Investigation analysis answer is compared at 1e-6, not the 0.28 plotting tolerance. A fix: no switch. Test: tests/platform/pathTypedAnalysisExact.test.mjs (red on main); survey: the 24 questions refuse 0.25 off, nothing else changes."
+   }
+  ],
+  "functions/shared/typedEntryGuard.mjs": [
+   {
+    "key": "2309a0fd3780885b",
+    "at": "+160,2",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."
+   },
+   {
+    "key": "eb0a6c7b57c4789f",
+    "at": "+168,32",
+    "box": "d",
+    "what": "Q30a (answer-checker survey; owner 2026-12-19, accepted): withoutTrailingFullStop drops exactly one trailing full stop of a typed answer, never a decimal point, not when a key ends with one, never from an over-long entry (#558); typedEntryNotice reads the entry as the grader does. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main); survey: the 835 B2 questions flip, nothing else."
+   }
+  ],
+  "src/platform/assessment/unfinishedAnswer.js": [
+   {
+    "key": "25455a2ea2ae926e",
+    "at": "+33,2",
+    "box": "d",
+    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
+   },
+   {
+    "key": "71d9bd8126289d13",
+    "at": "+22",
+    "box": "d",
+    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
+   }
+  ],
+  "src/platform/interaction/answerShapeGuard.js": [
+   {
+    "key": "036f929876323dbc",
+    "at": "+2",
+    "box": "d",
+    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
+   },
+   {
+    "key": "41dd1d56df951193",
+    "at": "+77,3",
+    "box": "d",
+    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
+   },
+   {
+    "key": "8253e9c0065c9032",
+    "at": "+30,2",
+    "box": "d",
+    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
+   },
+   {
+    "key": "e4ea384b124be43f",
+    "at": "+34,5",
+    "box": "d",
+    "what": "Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the device's shape and fraction-form guards read the entry without one trailing full stop, as the grader does (`2 1/2.` was held back on screen and right on the server; `3 1/2.` got round the SAT mixed-number rule). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."
+   }
+  ]
+ }
+}

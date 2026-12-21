@@ -1,6 +1,0 @@
-[
-{"key":"3b11c6ffdeec0170","at":"+343,3","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
-{"key":"42e724974a477d7f","at":"+335","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
-{"key":"4a9c76c7e72f363e","at":"+26","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."},
-{"key":"deed9a470831f5af","at":"+340","box":"d","what":"Q30a (answer-checker survey; owner 2026-12-19, accepted): matchesFieldAnswer reads the typed answer without one trailing full stop. A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs (red on main)."}
-]
