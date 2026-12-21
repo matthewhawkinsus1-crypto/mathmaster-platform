@@ -5,7 +5,7 @@ assert a.keys()==b.keys()
 ans=lambda r: r['outcome']['failed']['message'] if 'failed' in r['outcome'] else 'answered'
 d=[k for k in a if a[k]!=b[k]]
 print(len(a),'runs;',len(a)-len(d),'identical in everything;',len(d),'differ')
-for sw in ['every switch off','R1 and R2 on','claimRequired on']:
+for sw in ['every switch off','R1 and R2 on','claimRequired on','claimRequired on alone','claimRequired on, R1 on, requestDistrictFromAccount off']:
     ks=[k for k in a if k.startswith(sw+' |')]
     print(f'{sw}: {len(ks)} runs, {sum(1 for k in ks if a[k]!=b[k])} differ')
 for k in d:

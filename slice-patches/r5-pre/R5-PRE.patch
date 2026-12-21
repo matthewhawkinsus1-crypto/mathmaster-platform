@@ -1,6 +1,6 @@
-From 697340f966edc7c8007465796b135e941dde5ecc Mon Sep 17 00:00:00 2001
+From 0cec88bcb23e1493a63121b43e0d4db330c63101 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 23:00:00 +0000
+Date: Mon, 21 Dec 2026 00:45:00 +0000
 Subject: [PATCH] R5-PRE: a student ID that is not on the roster is told what
  it is told today
 
@@ -12,6 +12,12 @@ district." and the first-time fields never opened. For such a request the
 sign-in's stamp now waits to refuse until it is used, which is after the
 sign-in's own refusals, and a wrong guess is counted unstamped, as a first
 sign-in awaiting its district already has it counted.
+
+Both apply only with requestDistrictFromAccount on as well (audit four's
+finding): with it off nothing settles a PIN sign-in's district, every PIN
+sign-in would be such a request, and a student on the roster would be signed
+in where they are refused today. In that pair, which no release reaches,
+every call is as before this change.
 
 Six root-administrator callables wrote before their first stamp
 (setStudentAccountStatus, resetPreproductionTestData, setClassStatus,
@@ -32,13 +38,13 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../functions/shared/districtTenancy.mjs.json |   3 +
  .../notes/r5-pre-sign-in-id-not-on-roster.md  |  36 +++
  functions/accountsFunctions.js                |  16 +-
- functions/lib/districtStamp.js                |  41 ++-
+ functions/lib/districtStamp.js                |  43 ++-
  functions/shared/districtTenancy.mjs          |   3 +
- ...adminWithoutDistrictWritesNothing.test.mjs | 144 +++++++++++
+ ...adminWithoutDistrictWritesNothing.test.mjs | 144 ++++++++++
  .../helpers/serverCallableHarness.mjs         |   3 +-
- .../studentSignInIdNotOnRoster.test.mjs       | 235 ++++++++++++++++++
+ .../studentSignInIdNotOnRoster.test.mjs       | 269 ++++++++++++++++++
  .../unissuedDistrictRefusedFirst.test.mjs     |  17 +-
- 11 files changed, 507 insertions(+), 9 deletions(-)
+ 11 files changed, 543 insertions(+), 9 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/accountsFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/districtStamp.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
@@ -62,7 +68,7 @@ index 00000000..460daedb
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/districtStamp.js.json b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
 new file mode 100644
-index 00000000..9a2d94cc
+index 00000000..8f9240b8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/districtStamp.js.json
 @@ -0,0 +1,10 @@
@@ -72,8 +78,8 @@ index 00000000..9a2d94cc
 +{"key":"87ca2f4dc22d89e0","at":"+88,6","box":"b","what":"R5-PRE, behind claimRequired (off): the sign-in's stamp (beforeSignIn) for a request that nothing gives a district waits to refuse until it is used; a stamp is refused for want of a district only with claimRequired on. Every other refusal is thrown as before (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps)"},
 +{"key":"95f36e44bcba8525","at":"+49,6","box":"b","what":"R5-PRE, behind claimRequired (off): the comment and the opening of the same guess-counter branch (tests/platform/studentSignInIdNotOnRoster.test.mjs)"},
 +{"key":"ad37bd3f03251375","at":"+112,6","box":"c","what":"R5-PRE: a comment only, what onlyWhenClaimRequired is for"},
++{"key":"b773da7d699ee79e","at":"+23,10","box":"b","what":"R5-PRE: requestHasNoDistrictYet, asked only where a stamp has been refused, which for want of a district is only with claimRequired on (off), and true only with requestDistrictFromAccount on as well (off); and the option's name in the signature, which changes nothing until a caller passes it (tests/platform/studentSignInIdNotOnRoster.test.mjs)"},
 +{"key":"bf616ea4b26d0696","at":"+86","box":"c","what":"R5-PRE: the catch of the plain stamp written as two statements: an error that is not a district refusal is rethrown as it was, and a district refusal is thrown as the same HttpsError (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps; tests/platform/districtStamping.test.mjs)"},
-+{"key":"e1a98ef3a13f7beb","at":"+23,8","box":"b","what":"R5-PRE: requestHasNoDistrictYet, asked only where a stamp has been refused, which for want of a district is only with claimRequired on (off); and the option's name in the signature, which changes nothing until a caller passes it (tests/platform/studentSignInIdNotOnRoster.test.mjs)"},
 +{"key":"ec3cff5198c88317","at":"+119","box":"c","what":"R5-PRE: the option's name in the early refusal's signature; without the option every call is as before (tests/platform/unissuedDistrictRefusedFirst.test.mjs)"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
@@ -87,7 +93,7 @@ index 00000000..723f787a
 +]
 diff --git a/docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md b/docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md
 new file mode 100644
-index 00000000..430d69cc
+index 00000000..7df63c5a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r5-pre-sign-in-id-not-on-roster.md
 @@ -0,0 +1,36 @@
@@ -99,7 +105,7 @@ index 00000000..430d69cc
 +
 +## The change
 +
-+Both parts are in `functions/lib/districtStamp.js`, and both are reached only with `claimRequired` on. A request "that nothing gives a district" is one the wrapper began with no sign-in and no record has settled since; a sign-in naming a district the platform does not have is not one, and neither is code outside any request.
++Both parts are in `functions/lib/districtStamp.js`, and both are reached only with `claimRequired` on. A request "that nothing gives a district" is one the wrapper began with no sign-in and no record has settled since; a sign-in naming a district the platform does not have is not one, and neither is code outside any request. And only with `requestDistrictFromAccount` on as well (audit four, 2026-12-21): with it off nothing settles a PIN sign-in's district from its roster record, so every PIN sign-in would be such a request, and a student on the roster would be signed in where the code before refuses them. With `claimRequired` on and `requestDistrictFromAccount` off, a pair no release reaches, every call is as before this change.
 +
 +- **b**, behind `claimRequired` (off): the sign-in's own stamp (`{ beforeSignIn: true }`, asked by `studentSignIn` on the line where it always asked). For a request that nothing gives a district, the refusal waits until the stamp is used. It never is: the sign-in's own refusals come first, and a sign-in that reaches the PIN write has had its district settled from its roster record.
 +- **b**, behind `claimRequired` (off): the guess counter. Such a request's wrong guesses are counted unstamped, as a first sign-in awaiting its district already has them counted. Refused, a class code could be tried against such an ID without limit.
@@ -113,7 +119,7 @@ index 00000000..430d69cc
 +
 +## Tests
 +
-+`tests/platform/studentSignInIdNotOnRoster.test.mjs`: five tries with an ID that is not on the roster, each with every switch off, with R1 and R2 on, and with `claimRequired` on: the same answers, and the same database after but for the counter's district; a first sign-in on the roster still stamps its PIN record; the lockout after eight wrong class codes; and both stamps, with the plain one beside them, per kind of request and per set of switches (one row of fifteen changes). Mutations, each red: the sign-in asking as any writer; the counter refused again; an unknown district treated as none; code outside a request treated as none; the waiting refusal never coming; the sign-in's stamp waiting for every request; the PIN record not stamped; the counter never stamped; the stamp taken only where the PIN is written.
++`tests/platform/studentSignInIdNotOnRoster.test.mjs`: five tries with an ID that is not on the roster, each with every switch off, with R1 and R2 on, and with `claimRequired` on: the same answers, and the same database after but for the counter's district; a first sign-in on the roster still stamps its PIN record; the lockout after eight wrong class codes; and both stamps, with the plain one beside them, per kind of request and per set of switches (one row of fifteen changes). A fifth test holds the pair `claimRequired` on with `requestDistrictFromAccount` off: every PIN sign-in refused when it asks for its stamp, nothing written, no guess counted. Mutations, each red: the sign-in asking as any writer; the counter refused again; an unknown district treated as none; code outside a request treated as none; the waiting refusal never coming; the sign-in's stamp waiting for every request; the PIN record not stamped; the counter never stamped; the stamp taken only where the PIN is written; the refusal waiting with `requestDistrictFromAccount` off too.
 +
 +## Left as it is
 +
@@ -197,10 +203,10 @@ index b5e96a96..9889029b 100644
    const run = async () => {
      const { results, notFound, failed } = await runPermanentDeletions({ db, actor, students: [{ studentId, studentKey }], deleteKept });
 diff --git a/functions/lib/districtStamp.js b/functions/lib/districtStamp.js
-index 9bb3018c..dadc9c64 100644
+index 9bb3018c..dd66ea83 100644
 --- a/functions/lib/districtStamp.js
 +++ b/functions/lib/districtStamp.js
-@@ -20,7 +20,14 @@ const { HttpsError } = require("firebase-functions/v2/https");
+@@ -20,7 +20,16 @@ const { HttpsError } = require("firebase-functions/v2/https");
  
  let tenancy = null;
  
@@ -208,15 +214,17 @@ index 9bb3018c..dadc9c64 100644
 +/**
 + * Whether the request now running is one whose stamp is refused only for want of a district: a request the
 + * wrapper began with no sign-in that nothing has settled since. Not one whose sign-in names a district the
-+ * platform does not have, and not code outside any request.
++ * platform does not have, and not code outside any request. Only with requestDistrictFromAccount on: off,
++ * nothing settles a request before sign-in from its roster record, so every PIN sign-in would be one.
 + */
-+const requestHasNoDistrictYet = () => tenancy.requestIsRunning() && !tenancy.requestNamesUnknownDistrict();
++const requestHasNoDistrictYet = () => tenancy.districtTenancy().requestDistrictFromAccount === true
++  && tenancy.requestIsRunning() && !tenancy.requestNamesUnknownDistrict();
 +
 +async function districtStampFor(auth = null, { guessCounter = false, storedDecides = false, beforeSignIn = false } = {}) {
    if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
    // A STAFF RECORD WRITTEN AT SIGN-IN (finding A2 of the real-shape sweep): with claimRequired off, an account
    // whose record names no district is the current district's only BECAUSE it names none. A record of a later
-@@ -40,8 +47,20 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+@@ -40,8 +49,20 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
    // what was typed or by the signed-in account (`googleLink_<uid>`) and holds no district data. A first
    // sign-in awaiting its district has nothing yet that says its district, so its wrong guesses are counted
    // unstamped: refusing the write would leave them uncounted, and class codes guessed unthrottled.
@@ -238,7 +246,7 @@ index 9bb3018c..dadc9c64 100644
      return (place, record, options) => (tenancy.requestAwaitsDistrict() ? record : stamp(place, record, options));
    }
    // A first sign-in awaiting its district (KG14, functions/lib/districtRequest.js FIRST_SIGN_IN_CALLABLES):
-@@ -61,9 +80,14 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+@@ -61,9 +82,14 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
    try {
      stamp = tenancy.districtStamper(auth);
    } catch (error) {
@@ -255,7 +263,7 @@ index 9bb3018c..dadc9c64 100644
    }
    // `options.stored`: the record already stored at `place`, when the writer holds it (a snapshot or its data).
    return (place, record, options) => {
-@@ -86,10 +110,17 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
+@@ -86,10 +112,17 @@ async function districtStampFor(auth = null, { guessCounter = false, storedDecid
   * errors answered "internal". Called right after the callable's own role check, this gives the same
   * refusal first. Switch off (as shipped): nothing is decided here, as before. A known district, or
   * a request with none, passes. The same decision requestDistrict() makes, with the same words.
@@ -461,10 +469,10 @@ index 675030ea..ed6c44fa 100644
      getFirestore: () => db,
 diff --git a/tests/platform/studentSignInIdNotOnRoster.test.mjs b/tests/platform/studentSignInIdNotOnRoster.test.mjs
 new file mode 100644
-index 00000000..b5f9ddf7
+index 00000000..0750357b
 --- /dev/null
 +++ b/tests/platform/studentSignInIdNotOnRoster.test.mjs
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,269 @@
 +// A STUDENT ID THAT IS NOT ON THE ROSTER IS TOLD WHAT IT IS TOLD TODAY, WHATEVER THE DISTRICT SWITCHES SAY.
 +//
 +// What a student sees today, typing a student ID that is not on the roster (a mistyped ID, or a student
@@ -699,6 +707,40 @@ index 00000000..b5f9ddf7
 +      'outside any request': [ASKED, ASKED, ASKED],
 +    },
 +  });
++});
++
++// THE PAIR NO RELEASE REACHES: claimRequired ON WITH requestDistrictFromAccount OFF (audit four, 2026-12-21).
++// A PIN sign-in has no sign-in behind it, and with requestDistrictFromAccount off nothing settles its district
++// from the roster record. Were the waiting refusal to apply there, EVERY PIN sign-in would be a request that
++// nothing gives a district: a student on the roster would be signed in where the code before this change
++// refuses them. So it applies only with requestDistrictFromAccount on; in this pair every PIN sign-in is
++// refused when it asks for its stamp, with nothing read past that, nothing written and no account touched.
++test('with claimRequired on and requestDistrictFromAccount off, every PIN sign-in is refused when it asks for its stamp, as before this change: nothing waits and nothing is counted', async () => {
++  const { seed, classCode } = await seedWithClassCode();
++  // The student on the roster, with their PIN set by a first sign-in, every switch off.
++  const withPin = await withSwitches(ALL_OFF, () => stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: ON_ROSTER, classCode, passcode: PIN }, rawRequest: { headers: {} } }, seed));
++  assert.equal(withPin.outcome.failed, undefined);
++  const NO_DISTRICT = 'permission-denied: This account is not assigned to a district.';
++  const tries = {
++    'on the roster, PIN set, the right PIN': [{ studentId: ON_ROSTER, passcode: PIN }, withPin.seed],
++    'on the roster, PIN set, a wrong PIN': [{ studentId: ON_ROSTER, passcode: '9731' }, withPin.seed],
++    'on the roster, first time, the class\'s code': [{ studentId: ON_ROSTER, classCode, passcode: PIN }, seed],
++    'not on the roster, no class code': [{ studentId: NOT_ON_ROSTER, passcode: PIN }, seed],
++    'not on the roster, a class code that is not one': [{ studentId: NOT_ON_ROSTER, classCode: classCode === 'QQQQQQ' ? 'WWWWWW' : 'QQQQQQ', passcode: PIN }, seed],
++    'a PIN but no roster record, a wrong PIN': [{ studentId: HAS_A_PIN, passcode: '9731' }, seed],
++  };
++  for (const [name, switches] of Object.entries({
++    'claimRequired on alone': { ...ALL_OFF, claimRequired: true },
++    'claimRequired and stamping on': { ...ALL_OFF, stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, claimRequired: true },
++  })) {
++    for (const [label, [data, from]] of Object.entries(tries)) {
++      const before = JSON.stringify(documentDb(from).dump());
++      const ran = await withSwitches(switches, () => signIn(data, from));
++      assert.equal(ran.answer, NO_DISTRICT, `${label}, ${name}`);
++      assert.equal(JSON.stringify(ran.after), before, `${label}, ${name}: nothing written, no guess counted`);
++      assert.deepEqual(ran.accounts, [], `${label}, ${name}: no sign-in account is made or changed`);
++    }
++  }
 +});
 diff --git a/tests/platform/unissuedDistrictRefusedFirst.test.mjs b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
 index 1059800c..8c70f767 100644

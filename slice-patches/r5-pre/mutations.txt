@@ -16,3 +16,8 @@ PRE-M10-permanentlyDeleteStudent-does-not-ask-first -> RED: adminWithoutDistrict
 PRE-M11-asked-with-claimRequired-off-too -> RED: adminWithoutDistrictWritesNothing(6)
 PRE-M12-the-option-stops-every-refusal -> RED: adminWithoutDistrictWritesNothing(13)
 PRE-M13-asked-before-the-callables-own-refusals -> RED: adminWithoutDistrictWritesNothing(1) unissuedDistrictRefusedFirst(1)
+
+# Run on the re-cut of 2026-12-21 (the narrowing). The eighteen above were run on the cut before it, which differs from it in one condition of functions/lib/districtStamp.js; M3 and M4 mutate that line and were run again:
+PRE-M3-rerun-an-unknown-district-treated-as-none -> RED: studentSignInIdNotOnRoster(1)
+PRE-M4-rerun-code-outside-a-request-treated-as-none -> RED: studentSignInIdNotOnRoster(1)
+PRE-M14-the-refusal-waits-with-requestDistrictFromAccount-off-too -> RED: studentSignInIdNotOnRoster(1)

@@ -1,6 +1,6 @@
 # R5-PRE: a student ID that is not on the roster is told what it is told today
 
-**Status: GATED GREEN on this exact tree (2026-12-20, 22:53 to 23:45 UTC), with one suite that failed under load and passed alone, set out under "The gate". Delivered to audit four for an adversarial read.**
+**Status: RE-CUT on 2026-12-21 after audit four's read, and NOT YET GATED: the full gate is running on the new tree. The first cut (tree `dea0160e…`, sha256 `b567fa98…`) was gated green and delivered; audit four returned it TAKE WITH CHANGES; the integrator ruled the change, set out under "The re-cut". Not yet back with audit four.**
 
 One commit on bare `main` `e281c2f33`. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes before R5, and stands alone: it needs none of R1 to R4.
 
@@ -12,19 +12,29 @@ Made on the integrator's ruling of 2026-12-20 (Question 2, answer (b)), after th
 |---|---|
 | Base | `main` `e281c2f33` |
 | Patch | [`R5-PRE.patch`](R5-PRE.patch), 11 files |
-| sha256 of the patch | `b567fa9847b4fc3e336e00cfd4ca1678efec15c6af2cb1d588826892ecc83f28` |
-| Tree after it | `dea0160e2d636d2121b34d654033525c05e51b33` |
-| Commit, as this lane built it | `697340f966edc7c8007465796b135e941dde5ecc` (the id depends on who applies it; the tree is the check) |
+| sha256 of the patch | `babf587968f2fd4beb2dbd7fbfcbcfe09c26bcad56da2bfef1983e6e965c2fd9` |
+| Tree after it | `2beccb705a80e4b2237d5fb43316962082a0c9ce` |
+| Commit, as this lane built it | `0cec88bcb23e1493a63121b43e0d4db330c63101` (the id depends on who applies it; the tree is the check) |
 
 To rebuild:
 
 ```bash
 git checkout --detach e281c2f33
 git am --committer-date-is-author-date slice-patches/r5-pre/R5-PRE.patch
-git rev-parse HEAD^{tree}    # dea0160e2d636d2121b34d654033525c05e51b33
+git rev-parse HEAD^{tree}    # 2beccb705a80e4b2237d5fb43316962082a0c9ce
 ```
 
 Outside tests and documents it touches three files: `functions/accountsFunctions.js` (seven lines changed or added, plus comments), `functions/lib/districtStamp.js` and `functions/shared/districtTenancy.mjs` (one new export, three lines). Nothing under `src/`, no rule, no index.
+
+## The re-cut (2026-12-21)
+
+Audit four found a pair of switch settings the first cut's proof did not cover: `claimRequired` on with `requestDistrictFromAccount` off. A PIN sign-in has no sign-in behind it, and with `requestDistrictFromAccount` off nothing settles its district from the roster record. So the first cut's "refuse only when the stamp is used" reached every PIN sign-in there, not only an ID with no roster record: a student on the roster with a PIN was signed in, and a wrong PIN was answered and counted, where `main` refuses both with "This account is not assigned to a district." Reproduced here ([`pairProbe.mjs`](pairProbe.mjs)): 12 of 84 calls differed from `main` in each of two such settings.
+
+The integrator ruled: narrow it. The waiting refusal and the unstamped counter now apply only when `requestDistrictFromAccount` is on as well (one condition, `functions/lib/districtStamp.js`, `requestHasNoDistrictYet`). In the pair, this patch is `main` exactly: 0 of 84 differ in each setting. A fifth test pins it, and the first cut's code turns that test red (M14).
+
+The pair is an operator's fault and not a release: `claimRequired` is never on while `requestDistrictFromAccount` is off. R5 goes on after R2, and comes off before R2 on the way back; R5's operator steps say so, and its readiness command names `requestDistrictFromAccount=true` as expected so that the report's line 5 judges it. **A gap, named and not patched here:** the readiness report on `main` has no line of its own that reads NOT READY for "`claimRequired` on while `requestDistrictFromAccount` is off". Its line 9 (`jobWalksReadiness`, `functions/shared/districtTenancy.mjs:155`) judges `scopeJobWalks` against `requestDistrictFromAccount`, not `claimRequired`. The integrator has been told; the tool is the readiness lane's.
+
+Audit four's second point (the commit message's last line) was withdrawn by the integrator: this lane's commits end with only their session link.
 
 ## The fault
 
@@ -68,13 +78,17 @@ Nothing. `claimRequired` is off on `main`, and every new branch is behind it.
 
 ## Proof that nothing changes with the switches as shipped
 
-**The same calls on `main` and on R5-PRE, everything compared.** [`signInRuns.mjs`](signInRuns.mjs) runs 84 calls under three sets of switches in whichever checkout it is run from, and writes for each the answer, the database after, the reads and writes counted, the log, the request's identity and every sign-in-account call. [`compare.py`](compare.py) compares two such files. The result is in [`compare.txt`](compare.txt):
+**The same calls on `main` and on R5-PRE, everything compared.** [`signInRuns.mjs`](signInRuns.mjs) runs 84 calls under five sets of switches in whichever checkout it is run from, and writes for each the answer, the database after, the reads and writes counted, the log, the request's identity and every sign-in-account call. [`compare.py`](compare.py) compares two such files. The result is in [`compare.txt`](compare.txt):
 
 | Switches | Runs | Differ in anything |
 |---|---|---|
 | every switch off | 84 | 0 |
 | R1 and R2 on, `claimRequired` off | 84 | 0 |
-| `claimRequired` on | 84 | 24, each one intended |
+| `claimRequired` on, with R1 and R2 on | 84 | 24, each one intended |
+| `claimRequired` on alone (a pair no release reaches) | 84 | 0 |
+| `claimRequired` on with R1 on and `requestDistrictFromAccount` off (the same pair) | 84 | 0 |
+
+420 runs in all, 396 identical in everything.
 
 The 84 calls: the PIN sign-in 17 ways (an ID not on the roster with no code, a wrong code, the class's code; an ID with a PIN and no roster record; an ID on the roster, first time and again, right and wrong; by callers already signed in, one with an unknown district label), the Google link 3 ways, and the six administrator callables in 16 calls, each by four callers (the root administrator with no label, with this district's label, with a label naming an unknown district, and a teacher).
 
@@ -96,14 +110,15 @@ python3 slice-patches/r5-pre/compare.py /tmp/runs-main.json /tmp/runs-r5pre.json
 
 ## Proof that it works with `claimRequired` on
 
-- `tests/platform/studentSignInIdNotOnRoster.test.mjs` (4 tests): five tries with an ID that is not on the roster, under each set of switches: the same five answers as today, the same database after but for the counter's district; a first sign-in on the roster still stamps its PIN record; the lockout comes after eight wrong class codes as today; and all three stamps per kind of request and per set of switches (one row of fifteen changes).
+- `tests/platform/studentSignInIdNotOnRoster.test.mjs` (5 tests; the fifth holds the pair `claimRequired` on with `requestDistrictFromAccount` off: six PIN sign-ins, each refused when it asks for its stamp, nothing written, no guess counted, no account touched): five tries with an ID that is not on the roster, under each set of switches: the same five answers as today, the same database after but for the counter's district; a first sign-in on the roster still stamps its PIN record; the lockout comes after eight wrong class codes as today; and all three stamps per kind of request and per set of switches (one row of fifteen changes).
 - `tests/platform/adminWithoutDistrictWritesNothing.test.mjs` (25 tests): per callable, refused with nothing written; the work still done with the switch off, and with it on for an administrator of this district; the callable's own refusals first, in their own words; the case left as it is; the dry runs.
 - **On this lane's stack, switches as shipped there** (`main` + the re-cut R1 to R4 + R5, tree `ebf442a0`, with R5-PRE applied over it; nothing stood in): [`as-shipped-on-stack.txt`](as-shipped-on-stack.txt). An unknown ID with no class code: "First time here? Enter your class code and choose a PIN." With a wrong code: "That class code is not valid. Ask your teacher for the current one." With the class's code: "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in." A student on the roster signs in.
-- The fault test this lane wrote first ([`../r5-fault/`](../r5-fault/)) fails on `main` and passes on R5-PRE.
+- The fault test this lane wrote first ([`../r5-fault/`](../r5-fault/)) fails on `main` and passes on R5-PRE (run again on the re-cut's code: passes).
+- The on-stack run above was made with the first cut. The re-cut differs from it only where `requestDistrictFromAccount` is off, and it is on in that stack; it will be run again when R5 is restacked.
 
 ## Mutations
 
-Each was made in the final tree, the named tests run, and the file restored. Full output: [`mutations.txt`](mutations.txt).
+Each was made in the tree, the named tests run, and the file restored. Full output: [`mutations.txt`](mutations.txt). M1 to M13 (eighteen mutations) were run on the first cut. The re-cut differs from it in one condition of one line, so the two that mutate that line (M3, M4) were run again on the re-cut and are red in `studentSignInIdNotOnRoster`, and M14 is new. M3 on the re-cut is no longer red in `districtWrappedAccounts` (it was, twice, on the first cut); the likely reason, not checked case by case, is that those cases run with `requestDistrictFromAccount` off, where the narrowed code never waits. The other sixteen were not run again.
 
 | Mutation | Red |
 |---|---|
@@ -120,74 +135,17 @@ Each was made in the final tree, the named tests run, and the file restored. Ful
 | M11 asked with `claimRequired` off too | `adminWithoutDistrictWritesNothing` (6) |
 | M12 the option stops every refusal | `adminWithoutDistrictWritesNothing` (13) |
 | M13 asked before the callable's own refusals | `adminWithoutDistrictWritesNothing` (1), `unissuedDistrictRefusedFirst` (1) |
+| M14 the narrowing removed: the refusal waits with `requestDistrictFromAccount` off too (the first cut) | `studentSignInIdNotOnRoster` (1) |
 
 ## The gate
 
-All on tree `dea0160e2d636d2121b34d654033525c05e51b33`; the checkout was clean at the start and at the end of the run.
+RUNNING on the re-cut's tree `2beccb705a80e4b2237d5fb43316962082a0c9ce` (started 00:37 UTC, 2026-12-21), in sequence: the platform and tools tests, lint, both builds, the manifest, then the 35 emulator suites with nothing running beside them. Done on this tree so far: the switch ledger (exit 0: 15 hunks, (b) 12, (c) 3, none unboxed), the 420-run comparison, the three mutations and 35 pinned tests.
 
-| Check | Result |
-|---|---|
-| `npm run lint` | exit 0; 0 errors, 696 warnings. Bare `main`: exit 0, 0 errors, 696 warnings. |
-| `npm run build` | exit 0; 781 files, byte-identical to `main`'s |
-| `npm run check:first-load` | exit 0, within baseline, same bytes as `main` |
-| `npm run build:firebase` | exit 0 |
-| functions manifest against `e281c2f33` | exit 0; 272 of 272 identical |
-| `npm run ledger:switches` | exit 0; 15 hunks, none unboxed |
-| platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`: the files `npm run test:platform` runs, plus `tests/tools/`, run directly and not through that script's failure explainer) | exit 0; 23,621 tests, 23,617 pass, 0 fail, 4 skipped |
-| the 35 emulator suites, first run | 34 exit 0; 1,488 tests, 1,485 pass, 3 fail, all 3 in one suite |
-| `test:live-challenge-launch:emulator`, run again alone | exit 0; 10 of 10 |
-
-The four skipped platform tests skip themselves on `main` too: two need git history this clone does not have (they say so), and two run only when an emulator is up (`tests/platform/retroactiveAccommodationEmulator.test.mjs:20`).
-
-**The one suite that failed, and why it is called green.** In the first run `test:live-challenge-launch:emulator` failed 3 of 10: two with "Finish or cancel your current Live Challenge before creating another one." and the certification report that counts them. That run had the 23,621 platform tests running beside it on the same machine; the suite is a timed one (64 students, an endurance run with jitter). Run again alone on this same tree it passed 10 of 10 (240 seconds); bare `main` alone, 10 of 10 (237 seconds). Every branch the patch adds runs only with `claimRequired` on, and it is off in that suite. It was not run under the same load on `main`, so that the failure is load and not this patch is an inference from the clean reruns, not a measurement.
-
-The emulator suites, first run:
-
-| Suite | Exit | Tests | Pass | Fail |
-|---|---|---|---|---|
-| `test:live-challenge-launch:emulator` (under load; see below) | 1 | 10 | 7 | 3 |
-| `test:challenge-finish` | 0 | 664 | 664 | 0 |
-| `test:demo-people-writer:emulator` | 0 | 18 | 18 | 0 |
-| `test:rules` | 0 | 411 | 411 | 0 |
-| `test:path-release:emulator` | 0 | 4 | 4 | 0 |
-| `test:identity-repair:emulator` | 0 | 4 | 4 | 0 |
-| `test:account-merge:emulator` | 0 | 7 | 7 | 0 |
-| `test:district-export-purge:emulator` | 0 | 6 | 6 | 0 |
-| `test:district-messaging-switches:emulator` | 0 | 14 | 14 | 0 |
-| `test:district-backfill:emulator` | 0 | 11 | 11 | 0 |
-| `test:district-settings-copy:emulator` | 0 | 9 | 9 | 0 |
-| `test:district-backfill-undo:emulator` | 0 | 3 | 3 | 0 |
-| `test:district-settings-read:emulator` | 0 | 8 | 8 | 0 |
-| `test:district-readiness:emulator` | 0 | 8 | 8 | 0 |
-| `test:unverified-teacher-sign-ins:emulator` | 0 | 4 | 4 | 0 |
-| `test:callable-isolation:emulator` | 0 | 5 | 5 | 0 |
-| `test:student-purge:emulator` | 0 | 29 | 29 | 0 |
-| `test:two-district-rehearsal:emulator` | 0 | 28 | 28 | 0 |
-| `test:district-jobs:emulator` | 0 | 15 | 15 | 0 |
-| `test:record-district:emulator` | 0 | 13 | 13 | 0 |
-| `test:district-records:emulator` | 0 | 6 | 6 | 0 |
-| `test:outside-ids:emulator` | 0 | 11 | 11 | 0 |
-| `test:schools:emulator` | 0 | 6 | 6 | 0 |
-| `test:teacher-tokens:emulator` | 0 | 4 | 4 | 0 |
-| `test:district-end-mark:emulator` | 0 | 7 | 7 | 0 |
-| `test:my-path-journey:emulator` | 0 | 12 | 12 | 0 |
-| `test:district-guard:emulator` | 0 | 11 | 11 | 0 |
-| `test:student-deletion:emulator` | 0 | 46 | 46 | 0 |
-| `test:classroom-push-drain:emulator` | 0 | 6 | 6 | 0 |
-| `test:path-choice-report:emulator` | 0 | 5 | 5 | 0 |
-| `test:classroom-regrade-report:emulator` | 0 | 7 | 7 | 0 |
-| `test:line-graph-launch:emulator` | 0 | 4 | 4 | 0 |
-| `test:warmup-reopen:emulator` | 0 | 1 | 1 | 0 |
-| `test:secure-exam-auto-finalize` | 0 | 11 | 11 | 0 |
-| `test:callable-boundaries:emulator` | 0 | 80 | 80 | 0 |
+The first cut's gate, for the record (tree `dea0160e…`): platform and tools tests 23,621 with 0 failing and 4 skipped; lint 0 errors, 696 warnings, as `main`; the build's 781 files byte-identical to `main`'s; first load unchanged; the manifest 272 of 272 identical; 35 emulator suites, of which `test:live-challenge-launch:emulator` failed 3 of 10 beside the platform tests and passed 10 of 10 alone, on that tree and on bare `main`. Audit four ran it alone as well: 10 of 10.
 
 ### NOT RUN
 
-- The browser journeys (`npm run test:browser` and the other Playwright suites): not run. The patch changes nothing under `src/` and the built site is byte-identical.
-- The CI workflow itself, and its tools job as CI runs it: not run here; the commands above are the same ones, run by hand.
-- `test:live-challenge-launch:emulator` on bare `main` under the same load as the failing run: not run.
-- Anything against a real Firebase project: nothing was, by rule. Emulators only.
-- The patch on top of the readiness lane's newest re-cut (R4 ending `82d074fd68`, not yet gated by that lane): not run. On the re-cut of 19:10 the code applied cleanly under and over it (see below).
+Everything named as RUNNING above, until it finishes. Also: the browser journeys; the CI workflow itself; anything against a real Firebase project (emulators only, by rule); the patch on the readiness lane's gated re-cut (R4 `82d074fd68`).
 
 ## Order with the re-cut R1 to R4
 

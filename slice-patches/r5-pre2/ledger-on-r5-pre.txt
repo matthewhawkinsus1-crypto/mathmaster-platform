@@ -1,4 +1,4 @@
-Off-means-off ledger: ed008b51 against the merge base 26c50934 (26c50934), stamp call and request wrapper taken out.
+Off-means-off ledger: b4ad9618 against the merge base 8fac1b42 (8fac1b42a4154e532352f2d4956d9e1ff9f58891), stamp call and request wrapper taken out.
 3 files, 5 hunks.
   (a) owner-approved visible change: 0
   (b) behind a switch that is off, or loaded by nothing: 3
@@ -7,7 +7,7 @@ Off-means-off ledger: ed008b51 against the merge base 26c50934 (26c50934), stamp
   (e) unexplained: 0
   without a box: 0
 
-### The answer: `ed008b51` against the merge base `26c50934` (26c50934)
+### The answer: `b4ad9618` against the merge base `8fac1b42` (8fac1b42a4154e532352f2d4956d9e1ff9f58891)
 
 **5 hunks in 3 files under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
 

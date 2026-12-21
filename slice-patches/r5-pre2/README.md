@@ -1,6 +1,6 @@
 # R5-PRE2: three more callables refuse a caller with no district before they write
 
-**Status: NOT YET GATED. Written, tested, mutated and compared; its full gate has not started (it runs after R5-PRE's, one emulator run at a time). Not delivered to audit four.**
+**Status: NOT YET GATED. Re-cut on 2026-12-21 on the re-cut R5-PRE; written, tested, mutated and compared on this tree. Its full gate runs after R5-PRE's. Not delivered to audit four.**
 
 One commit on R5-PRE. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes after R5-PRE and before R5. It must not be merged without R5-PRE: it calls the option R5-PRE adds (`onlyWhenClaimRequired`).
 
@@ -10,20 +10,20 @@ Made on the integrator's ruling of 2026-12-20 on R5-PRE's finding 5: the callabl
 
 | | |
 |---|---|
-| Base | `main` `e281c2f33` + R5-PRE (tree `dea0160e2d636d2121b34d654033525c05e51b33`) |
+| Base | `main` `e281c2f33` + R5-PRE (the re-cut of 2026-12-21, tree `2beccb705a80e4b2237d5fb43316962082a0c9ce`) |
 | Patch | [`R5-PRE2.patch`](R5-PRE2.patch), 10 files |
-| sha256 of the patch | `2c4a3e7bdf8942ef812449fbb45ed292e19685aa3889115e6786fef2a2681373` |
-| Tree after it | `aeb7666365ebaa209070d1123854760f9ceb0ddc` |
-| Commit, as this lane built it | `90c2cdaf4f1b8298e32c60e07592cb21be58e547` (the id depends on who applies it; the tree is the check) |
+| sha256 of the patch | `3f898503e63e449f015184de251c2dbf865f780ecd4fe8c2ccb654f6957562d0` |
+| Tree after it | `7a9f8799a4475de90a9dc7198d34b6a178314d37` |
+| Commit, as this lane built it | `b258b87dcbd7dd1fa19bdd5ed5773e9348645113` (the id depends on who applies it; the tree is the check) |
 
 To rebuild:
 
 ```bash
 git checkout --detach e281c2f33
 git am --committer-date-is-author-date slice-patches/r5-pre/R5-PRE.patch
-git rev-parse HEAD^{tree}    # dea0160e2d636d2121b34d654033525c05e51b33
+git rev-parse HEAD^{tree}    # 2beccb705a80e4b2237d5fb43316962082a0c9ce
 git am --committer-date-is-author-date slice-patches/r5-pre2/R5-PRE2.patch
-git rev-parse HEAD^{tree}    # aeb7666365ebaa209070d1123854760f9ceb0ddc
+git rev-parse HEAD^{tree}    # 7a9f8799a4475de90a9dc7198d34b6a178314d37
 ```
 
 Outside tests and documents it touches three files, eight lines in all: `functions/gradingFunctions.js`, `functions/testCycleFunctions.js` (in each, the helper's name added to an import, and a comment and one call) and `functions/accountsFunctions.js` (a comment and one call). Nothing under `src/`, no rule, no index.
@@ -51,10 +51,11 @@ With R5 on, a person of the current district still sees nothing change, provided
 
 [`runs.mjs`](runs.mjs) runs the three callables in a checkout and prints everything each run does: the answer, the whole database after, reads and writes counted, the log, the district of every database touch, every call to the sign-in service. It was run on R5-PRE and on this patch, and the two outputs compared by [`compare.py`](compare.py). Result, [`compare.txt`](compare.txt):
 
-- 321 runs: 107 calls (six inputs by five callers, seven by six, seven by five), each with every switch off, with R1 and R2 on, and with `claimRequired` on.
+- 535 runs: 107 calls (six inputs by five callers, seven by six, seven by five), each under five sets of switches: every switch off; R1 and R2 on; `claimRequired` on with them; and two settings of the pair no release reaches, `claimRequired` on with `requestDistrictFromAccount` off.
 - Every switch off: 107 runs, 0 differ in anything.
 - R1 and R2 on: 107 runs, 0 differ in anything.
-- `claimRequired` on: 18 of 107 differ, all of them a caller with no district, or with a label naming a district the platform does not have, now refused first: eight of `ingestStudentSubmissions`, eight of `updateTestCycleAudience`, two of `combineStudentAccounts` (same refusal as before, three fewer reads, the sessions not ended again).
+- `claimRequired` on alone: 107 runs, 0 differ. `claimRequired` on with R1 on and `requestDistrictFromAccount` off: 107 runs, 0 differ. In that pair the three ask nothing (`refuseUnissuedDistrict` decides nothing while `requestDistrictFromAccount` is off), so a caller with no district is answered part-way exactly as on R5-PRE and on `main`. That is what the integrator asked to be checked; a test pins it.
+- `claimRequired` on, with R1 and R2 on: 18 of 107 differ, all of them a caller with no district, or with a label naming a district the platform does not have, now refused first: eight of `ingestStudentSubmissions`, eight of `updateTestCycleAudience`, two of `combineStudentAccounts` (same refusal as before, three fewer reads, the sessions not ended again).
 
 Two of the eighteen change what the caller is told and wrote nothing before: a student with no district who sends only an answer the server cannot read, and a teacher with no district who adds only a class that already has the Test. Both were answered before; both are now refused with the district's words. That is R5's own rule for such a caller, reached a few lines earlier.
 
@@ -62,15 +63,15 @@ Two of the eighteen change what the caller is told and wrote nothing before: a s
 
 ## Tests
 
-`tests/platform/callerWithoutDistrictWritesNothing.test.mjs`, new, 14 tests. For each of the three: refused with `claimRequired` on, nothing written, no write attempted and nothing done to a sign-in account; the work done by a caller of this district with it on or off, and by a caller with no label with it off; the callable's own refusals first, in their own words, under all three sets of switches; and the case left as it is. For `oauthCallback`: the refusal, Google not called, nothing left but the used-up state; and the connection made for a state of this district.
+`tests/platform/callerWithoutDistrictWritesNothing.test.mjs`, new, 15 tests. For each of the three: refused with `claimRequired` on, nothing written, no write attempted and nothing done to a sign-in account; the work done by a caller of this district with it on or off, and by a caller with no label with it off; the callable's own refusals first, in their own words, under all three sets of switches; and the case left as it is. For `oauthCallback`: the refusal, Google not called, nothing left but the used-up state; and the connection made for a state of this district. One more holds the pair `claimRequired` on with `requestDistrictFromAccount` off: the three ask nothing and answer as before.
 
 `tests/platform/unissuedDistrictRefusedFirst.test.mjs`: the list of who may call the helper, now twelve callers, nine of them only once `claimRequired` is on.
 
-`tests/platform/studentSignInIdNotOnRoster.test.mjs`, one test added (five in all): the integrator's condition (ii) on Question 4. See [`../r5-pre/README.md`](../r5-pre/README.md), "Question 4, ruled".
+`tests/platform/studentSignInIdNotOnRoster.test.mjs`, one test added (six in all, with the re-cut R5-PRE's fifth): the integrator's condition (ii) on Question 4. See [`../r5-pre/README.md`](../r5-pre/README.md), "Question 4, ruled".
 
 ## Mutations
 
-Each was applied to this patch's tree, the named tests run, and the tree restored. All fourteen are red. [`mutations.txt`](mutations.txt).
+Each was applied to this patch's tree, the named tests run, and the tree restored. All fifteen are red, run on this re-cut's tree. [`mutations.txt`](mutations.txt).
 
 | | Mutation | Red in |
 |---|---|---|
@@ -83,14 +84,17 @@ Each was applied to this patch's tree, the named tests run, and the tree restore
 | M12 | A sign-in that succeeds leaves the guess counter | `studentSignInIdNotOnRoster` (1) |
 | M13 | A stamped guess refuses when it meets an unstamped counter | `studentSignInIdNotOnRoster` (1) |
 | M14 | The unstamped counter is stamped the current district's | `studentSignInIdNotOnRoster` (3) |
+| M15 | The three ask with `requestDistrictFromAccount` off too | `callerWithoutDistrictWritesNothing` (1) |
 
 ## The gate
 
-NOT YET RUN on this tree: lint, `npm run build`, `npm run build:firebase`, the functions manifest, the whole of `test:platform`, `test:rules` and the other 34 emulator suites. Run so far: the switch ledger (exit 0, above), the mutations, and 524 platform tests in the files nearest the change (the `districtWrapped*` proofs, the request coverage and guard tests, the merge and Test Cycle tests), all passing.
+NOT YET RUN on this tree: lint, `npm run build`, `npm run build:firebase`, the functions manifest, the whole of `test:platform`, `test:rules` and the other 34 emulator suites. Run on this tree so far: the switch ledger (exit 0, above), the fifteen mutations, the 535-run comparison, and 125 platform tests in the files nearest the change.
+
+For the record, on the first cut (tree `aeb76663…`, on the first R5-PRE), before it was stopped for the re-cut: platform and tools tests 23,636 with 0 failing and 4 skipped; lint exit 0; the build's 781 files byte-identical to `main`'s; first load within baseline; the manifest 272 of 272 identical; 16 of 35 emulator suites done, all 16 green.
 
 ### NOT RUN
 
-Everything in the paragraph above.
+Everything in the first paragraph above. Also the browser journeys, the CI workflow itself, and anything against a real Firebase project.
 
 ## What is left as it is
 

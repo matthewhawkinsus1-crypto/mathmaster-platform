@@ -17,7 +17,9 @@ const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const WEDNESDAY = NOW - 3 * 86_400_000;
 const ALL_OFF = { stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
 const EARLIER = { stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, requestDistrictFromAccount: true };
-const SWITCHES = { 'every switch off': ALL_OFF, 'R1 and R2 on': { ...EARLIER, claimRequired: false }, 'claimRequired on': { ...EARLIER, claimRequired: true } };
+// The last two are a pair no release reaches (audit four, 2026-12-21): claimRequired on with requestDistrictFromAccount off.
+const SWITCHES = { 'every switch off': ALL_OFF, 'R1 and R2 on': { ...EARLIER, claimRequired: false }, 'claimRequired on': { ...EARLIER, claimRequired: true },
+  'claimRequired on alone': { ...ALL_OFF, claimRequired: true }, 'claimRequired on, R1 on, requestDistrictFromAccount off': { ...EARLIER, requestDistrictFromAccount: false, claimRequired: true } };
 const withSwitches = async (switches, run) => { const restore = standInDistrictTenancyForTest(switches); try { return await run(); } finally { restore(); } };
 const everything = (ran) => JSON.parse(JSON.stringify({ outcome: ran.outcome.failed ? { failed: { code: ran.outcome.failed.code, message: ran.outcome.failed.message, details: ran.outcome.failed.details ?? null } } : { answered: ran.outcome.answered ?? ran.outcome }, after: ran.after, touched: ran.touched, wrote: ran.wrote, logged: ran.logged, requests: ran.requests, auth: ran.auth }, (key, value) => (typeof value === 'bigint' ? String(value) : value)));
 const run = async (spec, name, request, seed) => everything(await runOnce(modulesOf(spec).wrapped, name, { ...request, rawRequest: { headers: {} } }, { makeDb: () => documentDb(seed), dump: (db) => db.dump(), nowMs: spec.nowMs, users: spec.users ?? {}, firstDraw: spec.firstDraw ?? 0 }));

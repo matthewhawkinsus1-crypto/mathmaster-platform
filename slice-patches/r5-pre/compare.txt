@@ -1,7 +1,9 @@
-252 runs; 228 identical in everything; 24 differ
+420 runs; 396 identical in everything; 24 differ
 every switch off: 84 runs, 0 differ
 R1 and R2 on: 84 runs, 0 differ
 claimRequired on: 84 runs, 24 differ
+claimRequired on alone: 84 runs, 0 differ
+claimRequired on, R1 on, requestDistrictFromAccount off: 84 runs, 0 differ
 - claimRequired on | PIN sign-in, ID not on the roster, no class code
     main  : This account is not assigned to a district. | reads 5 writes 0
     R5-PRE: First time here? Enter your class code and choose a PIN. | reads 5 writes 0

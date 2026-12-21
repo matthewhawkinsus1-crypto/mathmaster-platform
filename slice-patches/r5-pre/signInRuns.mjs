@@ -31,7 +31,9 @@ const BASE = {
 };
 const ALL_OFF = { stampNewWrites: false, dualWriteDistrictSettings: false, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
 const EARLIER = { stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, requestDistrictFromAccount: true };
-const SWITCHES = { 'every switch off': ALL_OFF, 'R1 and R2 on': { ...EARLIER, claimRequired: false }, 'claimRequired on': { ...EARLIER, claimRequired: true } };
+// The last two are a pair no release reaches (audit four, 2026-12-21): claimRequired on with requestDistrictFromAccount off.
+const SWITCHES = { 'every switch off': ALL_OFF, 'R1 and R2 on': { ...EARLIER, claimRequired: false }, 'claimRequired on': { ...EARLIER, claimRequired: true },
+  'claimRequired on alone': { ...ALL_OFF, claimRequired: true }, 'claimRequired on, R1 on, requestDistrictFromAccount off': { ...EARLIER, requestDistrictFromAccount: false, claimRequired: true } };
 const withSwitches = async (switches, run) => { const restore = standInDistrictTenancyForTest(switches); try { return await run(); } finally { restore(); } };
 
 const issued = await withSwitches(ALL_OFF, () => stateAfter(ACCOUNTS, 'issueClassJoinCode', { data: { classId: 'c1' }, auth: CALLERS.teacher }, BASE));

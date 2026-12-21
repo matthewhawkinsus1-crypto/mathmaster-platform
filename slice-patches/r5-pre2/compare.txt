@@ -1,7 +1,9 @@
-321 runs; 303 identical in everything; 18 differ
+535 runs; 517 identical in everything; 18 differ
 every switch off: 107 runs, 0 differ
 R1 and R2 on: 107 runs, 0 differ
 claimRequired on: 107 runs, 18 differ
+claimRequired on alone: 107 runs, 0 differ
+claimRequired on, R1 on, requestDistrictFromAccount off: 107 runs, 0 differ
 - claimRequired on | ingestStudentSubmissions, time and an answer, by the student, no label
     R5-PRE : answered | reads 3 writes 1
     R5-PRE2: This account is not assigned to a district. | reads 0 writes 0

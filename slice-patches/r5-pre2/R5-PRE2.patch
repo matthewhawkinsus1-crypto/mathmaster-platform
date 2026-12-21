@@ -1,6 +1,6 @@
-From 90c2cdaf4f1b8298e32c60e07592cb21be58e547 Mon Sep 17 00:00:00 2001
+From b258b87dcbd7dd1fa19bdd5ed5773e9348645113 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sun, 20 Dec 2026 23:30:00 +0000
+Date: Mon, 21 Dec 2026 01:00:00 +0000
 Subject: [PATCH] R5-PRE2: three more callables refuse a caller with no
  district before they write
 
@@ -22,6 +22,9 @@ district is refused before Google is called, and only the single-use state
 is used up. One test is added for the guess counter R5-PRE counts unstamped:
 a student added to the roster afterwards is never refused for it.
 
+With claimRequired on and requestDistrictFromAccount off, a pair no release
+reaches, the three ask nothing and answer as before; a test holds that.
+
 With the switches as shipped nothing changes: every new call decides nothing
 unless claimRequired is on. No switch changes value. The ledger records and
 their note are in docs/plans/switch-ledger/. Cut on the integrator's ruling
@@ -32,14 +35,14 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../functions/accountsFunctions.js.json       |   1 +
  .../functions/gradingFunctions.js.json        |   4 +
  .../functions/testCycleFunctions.js.json      |   4 +
- .../notes/r5-pre2-three-more-refuse-first.md  |  26 ++
+ .../notes/r5-pre2-three-more-refuse-first.md  |  28 ++
  functions/accountsFunctions.js                |   2 +
  functions/gradingFunctions.js                 |   4 +-
  functions/testCycleFunctions.js               |   4 +-
- ...allerWithoutDistrictWritesNothing.test.mjs | 326 ++++++++++++++++++
+ ...allerWithoutDistrictWritesNothing.test.mjs | 347 ++++++++++++++++++
  .../studentSignInIdNotOnRoster.test.mjs       |  55 +++
  .../unissuedDistrictRefusedFirst.test.mjs     |  12 +-
- 10 files changed, 433 insertions(+), 5 deletions(-)
+ 10 files changed, 456 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/gradingFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/functions/testCycleFunctions.js.json
  create mode 100644 docs/plans/switch-ledger/notes/r5-pre2-three-more-refuse-first.md
@@ -77,10 +80,10 @@ index 00000000..430124d3
 +]
 diff --git a/docs/plans/switch-ledger/notes/r5-pre2-three-more-refuse-first.md b/docs/plans/switch-ledger/notes/r5-pre2-three-more-refuse-first.md
 new file mode 100644
-index 00000000..37de4acb
+index 00000000..9c3f535b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r5-pre2-three-more-refuse-first.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,28 @@
 +# R5-PRE2, three more callables that wrote before a caller with no district was refused: why each box
 +
 +## What was found (the sweep of R5-PRE, then measured by test, 2026-12-20)
@@ -105,6 +108,8 @@ index 00000000..37de4acb
 +`tests/platform/studentSignInIdNotOnRoster.test.mjs` gains one test, for the guess counter R5-PRE counts unstamped: a student added to the roster after guesses were counted against their ID is answered, counted, locked out and let in exactly as with every switch off. It changes no code.
 +
 +## Left as it is
++
++With `claimRequired` on and `requestDistrictFromAccount` off, a pair no release reaches, `refuseUnissuedDistrict` decides nothing, so the three ask nothing and answer a caller with no district part-way, as before this change. The same test pins it.
 +
 +With `claimRequired` off, a caller whose label names a district the platform does not have is still answered part-way by these three, as before. No sign-in the platform issues carries such a label.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
@@ -166,10 +171,10 @@ index b50685ed..f8757cb1 100644
      await assignmentSnapshot.ref.update({
 diff --git a/tests/platform/callerWithoutDistrictWritesNothing.test.mjs b/tests/platform/callerWithoutDistrictWritesNothing.test.mjs
 new file mode 100644
-index 00000000..f6638e5f
+index 00000000..7218bdd0
 --- /dev/null
 +++ b/tests/platform/callerWithoutDistrictWritesNothing.test.mjs
-@@ -0,0 +1,326 @@
+@@ -0,0 +1,347 @@
 +// A CALLER WITH NO DISTRICT IS REFUSED BEFORE ANYTHING IS WRITTEN, ONCE claimRequired IS ON: THE FOUR
 +// CALLABLES THE SWEEP FOUND BY READING, EACH MEASURED HERE.
 +//
@@ -457,6 +462,27 @@ index 00000000..f6638e5f
 +});
 +
 +// ---------------------------------------------------------------------------------------------------------
++// THE PAIR NO RELEASE REACHES: claimRequired on with requestDistrictFromAccount off (audit four, 2026-12-21).
++// ---------------------------------------------------------------------------------------------------------
++// refuseUnissuedDistrict decides nothing while requestDistrictFromAccount is off, whatever claimRequired says
++// (functions/lib/districtStamp.js). So in that pair the three ask nothing, and a caller with no district is
++// answered part-way exactly as before this change. The pair is an operator's fault, not a release: claimRequired
++// is never on while requestDistrictFromAccount is off.
++const PAIR_SWITCHES = { ...ALL_OFF, stampNewWrites: true, dualWriteDistrictSettings: true, issueDistrictClaim: true, claimRequired: true };
++
++test('with claimRequired on and requestDistrictFromAccount off the three ask nothing: a caller with no district is answered part-way, as before this change', async () => {
++  const work = await ingest(PAIR_SWITCHES, ADA);
++  assert.equal(work.answer, 'answered');
++  assert.deepEqual({ receipts: receipts(work), wrote: work.wrote }, HALF);
++  const audience = await addTo(PAIR_SWITCHES, CALLERS.teacher);
++  assert.equal(audience.answer, 'answered');
++  assert.deepEqual({ added: added(audience), wrote: audience.wrote }, PART);
++  const merge = await finish(PAIR_SWITCHES, ROOT);
++  assert.equal(merge.answer, NO_DISTRICT);
++  assert.deepEqual({ writes: merge.writes, accounts: merge.accounts }, { writes: 0, accounts: ['revokeRefreshTokens'] });
++});
++
++// ---------------------------------------------------------------------------------------------------------
 +// oauthCallback: measured, and left as it is.
 +// ---------------------------------------------------------------------------------------------------------
 +const STATE = 'aa11bb22cc33dd44ee55ff6677889900';
@@ -497,12 +523,12 @@ index 00000000..f6638e5f
 +  }
 +});
 diff --git a/tests/platform/studentSignInIdNotOnRoster.test.mjs b/tests/platform/studentSignInIdNotOnRoster.test.mjs
-index b5f9ddf7..9c6f3a53 100644
+index 0750357b..ce222c1f 100644
 --- a/tests/platform/studentSignInIdNotOnRoster.test.mjs
 +++ b/tests/platform/studentSignInIdNotOnRoster.test.mjs
-@@ -233,3 +233,58 @@ test('the two stamps of the PIN sign-in, per kind of request: changed only for a
-     },
-   });
+@@ -267,3 +267,58 @@ test('with claimRequired on and requestDistrictFromAccount off, every PIN sign-i
+     }
+   }
  });
 +
 +// THE UNSTAMPED COUNTER NEVER TURNS INTO A DISTRICT REFUSAL (the integrator's condition on counting it
