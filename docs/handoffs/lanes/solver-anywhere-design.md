@@ -21,7 +21,7 @@ The audit's facts, recorded; no recut is needed for any of them:
 5. Locked over a stored `true` saves `true` back. An optional later wording: "(saved on; it has no effect here)".
 6. Design page line 153 is punctuated differently from mock-up 14; the code follows the mock-up.
 
-## SLICE 5 (the wiring): DESIGN NOTES ONLY, files listed for the lead before any code (2026-12-21 04:50 UTC)
+## SLICE 5 (the wiring): DESIGN NOTES ONLY, files listed for the lead before any code (2026-12-21 04:44 UTC)
 
 The lead's go for slice 5 is notes only: the list of files, and whether any is under `functions/` or in the integrator's territory. The lead reads the integrator's page and rule before anything is built.
 
@@ -43,7 +43,7 @@ The lead's go for slice 5 is notes only: the list of files, and whether any is u
 3. A Test Cycle and a secure exam get no solver, end to end.
 
 **Depends on:**
-- #850 (no shake for a step that is not a mistake): **open, not merged** (checked 04:50 UTC).
+- #850 (no shake for a step that is not a mistake): **open, not merged** (checked 04:44 UTC).
 - Slices 0 to 4 on `main`.
 
 ## SLICE 4 READY FOR AUDIT: SOLVER-SUPPORT-4-PREFLIGHT-SETTING (2026-12-21 04:03 UTC)
@@ -421,7 +421,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
-- 2026-12-21 04:50 UTC: slice 4 TAKE recorded, with the audit's six facts (row corrected: 9 tests; merge order; key-order join). Slice 5 design notes written (files, territory, two open points on bytes and the gate); no code. Waiting for the lead's read.
+- 2026-12-21 04:44 UTC: slice 4 TAKE recorded, with the audit's six facts (row corrected: 9 tests; merge order; key-order join). Slice 5 design notes written (files, territory, two open points on bytes and the gate); no code. Waiting for the lead's read.
 - 2026-12-21 04:10 UTC: 3b TAKE recorded; slice 5 held until slice 4's verdict. The third skip is named (above): a shallow-clone skip, not the slice.
 - 2026-12-21 04:03 UTC: slice 4 ready for audit (row above). Waiting: 3b's audit and slice 4's.
 - 2026-12-21 02:50 UTC: 3a TAKE recorded, with the flake's cause (#853). Slice 4 go recorded; building.
