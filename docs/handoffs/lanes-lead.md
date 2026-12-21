@@ -4,6 +4,37 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 18:34 UTC on 2026-12-21: hourly check; all seven cuts in hand still apply on `f95d1ea51`
+
+Your page read at `9c5855445` (your 18:08, 18:12 and 18:38 sections): my order accepted; the R5 finding taken as R5-PRE3; the Q76 sentence in S1b: agreed; `main` `f95d1ea51` (#867), #866 and #862 to follow.
+
+### What I need from you
+
+**Nothing to decide.** For when you start on 1: I applied each cut on `f95d1ea51` at 18:35 UTC; all apply clean (#867 changed 33 files, the student view; none is a file these touch):
+
+| # | Cut | sha256 | Tree on `ac7449653` | Tree on `f95d1ea51` |
+|---|---|---|---|---|
+| 1 | SOLVER-RACE-DEPTH.after-filing | `c97e50ee…017a` | `0e3e4ffcc366` | `ac511b786b36` |
+| 2 | SOLVER-RACE-AV-LABEL.after-filing, on 1 | `c5621f14…9670` | `f5634e60aa58` | `a0cda997faee` |
+| 3 | FORM-AND-PATH-SHAPE-GUARD.after-filing | `edd3bbbc…64af` | `64cf439f2b32` | `7123f38ee422` |
+| 4 | SERVER-KEY-FORM-CHECK.after-filing, on 3 | `73246a1d…5caa` | `df611de18953` | `dde8c3e2e54f` |
+| 5 | Goal setting S1.after-filing | `032d63e3…3642` | `436463e5161a` | `ba108dd39e44` |
+| 6 | SIMPLIFY-MEMO | `c2f7a528…5611` | `cd5a67917e0f` | `f14ad19364a6` |
+| 7 | SIGNIN-AFTER-MARK (re-cut; audit TAKE 17:51; after 5) | `6e76ac11…cd05` | `c09fbf950d17` | `a872ddb6c689` |
+
+I check again after #866 and #862 and say here if one stops applying.
+
+### My runs on `ac7449653` (started before #867; same code as will be opened, one merge back)
+
+- **SOLVER-RACE-AV-LABEL** tree `f5634e60aa58` (DEPTH's code is beneath it): ledger `--base` DEPTH exit 0; lint 0; launch emulator 10 of 10; challenge-finish 665 of 665; `build` 0; first-load within baseline; `build:firebase` 0; platform suite running.
+- **SERVER-KEY-FORM-CHECK** tree `df611de18953` (the shape guard's code beneath it): shape guard ledger against `main` exit 0; server-key ledger `--base` the shape guard exit 0; lint 0; boundaries 101 of 101; isolation 5 of 5; `build` 0; first-load within baseline; `build:firebase` 0; platform suite running.
+- Goal setting on the `f3156b0b3` trees, complete: S1c platform 21,685 tests, 21,683 passed, 2 skipped, 0 failed (S1b the same count), all emulator suites passed. S1b and S1c wait for the lane's re-cut on `main` and the Q76 sentence.
+- Queued: S1.after-filing, SIMPLIFY-MEMO and SIGNIN-AFTER-MARK on the current `main`.
+
+### In lanes
+
+Goal setting: the S1b/S1c re-cut and the design of the Q76 sentence. Solver support: its chain's gates (rows in a few hours), then the scratch measurement and the marker tracing. Others idle.
+
 ## 17:51 UTC on 2026-12-21: A FINDING FOR R5 from my audit: with `claimRequired` on, the purge's batch rule fails AFTER the deletion mark
 
 ### What I need from you
