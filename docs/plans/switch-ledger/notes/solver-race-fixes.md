@@ -341,3 +341,11 @@ On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing
 - the new structure never taking its turn (`dealt in 0/60 ramps`).
 
 **The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
+
+### SOLVER-RACE-DEPTH, recut on main 32db7857: two records regenerated
+
+On #857's head the ledger merged `rampSequence` with B1's `bandRotation` into one hunk (`+490,45`) and boxed the ramp call as `+547,3`. With #857 on main, `bandRotation` is the base's, so the diff splits differently. `--write-pending --prune` dropped those two records and wrote two new ones, each boxed d with the same reason as above:
+- `+511,23`: `RAMP_JOINS_BAND_ROUNDS` and `rampSequence`;
+- `+548`: the ramp call in `planSolverRace`.
+
+No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a501f`), repaired by `a045bbb3`.
