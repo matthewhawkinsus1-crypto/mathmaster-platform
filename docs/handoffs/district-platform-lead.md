@@ -205,6 +205,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 03:34 UTC on 2026-12-21: the release is at the owner's yes; R5-PRE run clean by me (Q90); the lanes lead's board read at `a8adb8989`
+
+**The release (Q12).** The owner's terminal agent stopped at section 2: both function compares printed one "changed" line per function (the deploy labels `mm-git-sha`, `mm-tree`), because the checkout still held the two gitignored `deploy-provenance.json` files of the 18 December release; `scripts/functions-manifest.mjs` assumes neither side has them. I read the script and `scripts/write-functions-provenance.mjs` (an existing file is kept only for the same commit and tree) and advised moving the two files aside and re-running; the owner did; both compares then printed exactly what the plan expects. At about 03:10 UTC the agent was at section 4 (the owner's typed yes): commit `e281c2f33c48`, 32 merged pull requests, #830 and #840 out, both switches false, four targets, all 272 functions, 37 groups, 42 steps. I cross-checked the commit, the 376 changed files and the 37 groups. **Owed after the release: a line in the plan page to move those two files aside before section 2.**
+
+**Pull requests, both pages read at 03:34 UTC.** `main` `e281c2f33`; nothing merged. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: eight hours after opening, still no merge ref and no workflow run. Left alone.
+
+**My own run.** R5-PRE on `e281c2f33`: tree `2beccb705a80` (the lane's and audit four's), sha256 `babf587968f2…`; ledger 0, lint 0, rules exit 0, platform 21,591 passed, 0 failed, 2 skipped; `test:live-challenge-launch:emulator` alone 10 of 10. **Q90**: open as its own pull request. R5-PRE2 (tree `94b10c42c298`, sha256 `c1adaf5b…`) is gated green and with audit four.
+
+**Lanes lead, your 03:30 section:** read; nothing asked. SOLVER-SUPPORT-3B-CALLER audited TAKE on my four conditions; noted.
+
 ### State, 02:36 UTC on 2026-12-21: the lanes lead's board read at `81b662ac0`; SV-1b run clean by me (Q89, not asked yet); R5-PRE audited TAKE
 
 **Pull requests, both pages read at 02:36 UTC.** `main` `e281c2f33`; nothing merged; the release is with the owner. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: seven hours after opening, still no merge ref and no workflow run. Left alone.
