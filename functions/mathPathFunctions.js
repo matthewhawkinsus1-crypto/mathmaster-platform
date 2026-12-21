@@ -8,7 +8,7 @@ const fs = require("fs");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor } = require("./lib/districtStamp");
 const path = require("path");
-const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -1480,6 +1480,87 @@ exports.setMyCcmrPlan = onCall(withCallerDistrict("setMyCcmrPlan", (request) => 
   });
   return { success: true, plan: ccmrPlan.publicCcmrPlan(saved) };
 })));
+
+/*
+ * STUDENT GOALS ("Pick, plan, look back": docs/plans/2026-12-20-student-goal-setting-design.md on
+ * claude/lane-goal-setting-design; the owner's Q48). Three callables for the signed-in student: the
+ * suggestions, setting a goal, and the goals with their progress. All behind the studentGoals switch, off for
+ * every district: refused before any read. And only where the district is KNOWN, not assumed (the design, 5.2):
+ * stamping on, the sign-in carrying its district, and the student's class naming the same one; otherwise
+ * refused before anything is written, so a goal always carries its district from its first write. The records
+ * are functions/lib/studentGoalStore.js's; the rule is functions/shared/studentGoals.mjs.
+ */
+const STUDENT_GOALS_UNAVAILABLE = "Goals are not available for your class yet.";
+let studentGoalStore = null;
+const goalStore = () => {
+  if (!studentGoalStore) studentGoalStore = require("./lib/studentGoalStore");
+  return studentGoalStore;
+};
+
+/** The student, their class and their district, once the switch and the known district are checked. */
+async function goalContext(request) {
+  const { studentId } = requireStudent(request);
+  await requireDistrictFeature("studentGoals", request.auth);
+  const db = getFirestore();
+  const studentSnapshot = await db.collection("grades").doc(studentId).get();
+  if (!studentSnapshot.exists) throw new HttpsError("not-found", "Your MathMaster student record is unavailable.");
+  const student = studentSnapshot.data() || {};
+  // A deactivated account: its sessions are revoked, but a token issued before stays valid up to an hour and a callable
+  // does not ask the sign-in service again, so the roster row decides (as Class Rewards does).
+  if (student.status === "disabled") throw new HttpsError("permission-denied", "Your account is turned off. Ask your teacher.");
+  const classRecord = await loadStudentClass(db, student);
+  const tenancy = await import("./shared/districtTenancy.mjs");
+  const claimed = request.auth?.token?.[tenancy.DISTRICT_FIELD];
+  const known = tenancy.districtTenancy().stampNewWrites === true
+    && typeof claimed === "string" && claimed !== ""
+    && classRecord?.[tenancy.DISTRICT_FIELD] === claimed;
+  if (!known) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  const ownWordsAllowed = tenancy.districtProfileOf(claimed).settings?.studentGoalOwnWords === true;
+  return { db, studentId, student, classRecord, ownWordsAllowed };
+}
+
+const goalStoreError = (error) => {
+  if (error?.code === "invalid-argument" || error?.code === "failed-precondition") return new HttpsError(error.code, error.message);
+  return error;
+};
+
+/** The skills the student is close on, "a skill I keep missing", and whether a goal is already running. Reads only. */
+exports.suggestMyGoals = onCall(withCallerDistrict("suggestMyGoals", async (request) => {
+  const { db, studentId, classRecord, ownWordsAllowed } = await goalContext(request);
+  const suggestions = await goalStore().suggestGoals(db, { studentId, classId: classRecord?.classId || null, now: Date.now() });
+  return { success: true, ...suggestions, ownWordsAllowed };
+}));
+
+/** Set the student's goal in their class: one running at a time; stamped with its district at its first write. */
+exports.setMyGoal = onCall(withCallerDistrict("setMyGoal", async (request) => {
+  const { db, studentId, student, classRecord, ownWordsAllowed } = await goalContext(request);
+  // Not until merges and resets handle goal records (S1b): see GOAL_WRITES_UNLOCKED.
+  const { GOAL_WRITES_UNLOCKED } = await import("./shared/studentGoals.mjs");
+  if (!GOAL_WRITES_UNLOCKED) throw new HttpsError("failed-precondition", STUDENT_GOALS_UNAVAILABLE);
+  try {
+    const goal = await goalStore().setGoal(db, {
+      // The district of the caller's own sign-in stamps the goal (the audit's defect A).
+      auth: request.auth,
+      studentId,
+      classId: classRecord?.classId || null,
+      teacherEmails: [classRecord?.teacherOfRecord, student.assignedTeacherEmail],
+      data: request.data || {},
+      ownWordsAllowed,
+      now: Date.now(),
+      Timestamp,
+    });
+    return { success: true, goal };
+  } catch (error) {
+    throw goalStoreError(error);
+  }
+}));
+
+/** The student's running goal with its progress read now, and their ended goals; settles any whose end has passed. */
+exports.getMyGoal = onCall(withCallerDistrict("getMyGoal", async (request) => {
+  const { db, studentId, classRecord, ownWordsAllowed } = await goalContext(request);
+  const goals = await goalStore().goalsFor(db, { studentId, classId: classRecord?.classId || null, now: Date.now() });
+  return { success: true, ...goals, ownWordsAllowed };
+}));
 
 /**
  * Teacher-only weekly Path progress for one real class.

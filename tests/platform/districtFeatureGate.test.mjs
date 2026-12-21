@@ -73,7 +73,8 @@ Module._load = loadModule;
 const TEACHER = 'teacher@example.org';
 const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
 const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
-const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend']);
+// The goal callables (studentGoals) are a student's own too.
+const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'getMyGoal', 'setMyGoal', 'suggestMyGoals']);
 const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
 const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
 const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };

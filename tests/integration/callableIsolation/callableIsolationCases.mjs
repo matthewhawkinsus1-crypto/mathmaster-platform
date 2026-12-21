@@ -389,6 +389,11 @@ export const CALLABLES = Object.freeze({
   getMyWeeklyPathHistory: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own weekly goals and sessions; takes nothing.') },
   getMyWeeklyPathCompletions: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own sessions of a week they name; takes no record id.') },
   setMyCcmrPlan: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own college-and-career test plan; takes no record id.') },
+  // Student goals (S1 of the goal-setting build): behind studentGoals, off for every district, and only where the
+  // caller's district is known; the student is the caller (the id comes from the sign-in) and none takes a record id.
+  getMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own goals; takes no record id (behind studentGoals, off).') },
+  setMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal, a skill they name; takes no record id (behind studentGoals, off).') },
+  suggestMyGoals: { module: 'mathPathFunctions.js', ...noRecordId('Suggests skills from the caller\'s own record; takes no record id (behind studentGoals, off).') },
   resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },

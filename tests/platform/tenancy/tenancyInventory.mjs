@@ -314,7 +314,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     getClassroomConnectionStatus getDisciplineSettings getGoogleAuthUrl getGoogleClassroomDiagnostics
     getGraphFeatureRushRound getLatePassClassSummary getLineGraphRound getLiveChallengeExperience
     getLiveChallengeHostRoster getLiveChallengeMatchRecap getMyMathPathSkillProgress
-    getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
+    getMyGoal getMyPathSessionRecap getMyTeamsGrades getMyWeeklyPathCompletions getMyWeeklyPathHistory
     getStudentPersistenceRecoveryReport getStudentRewards getStudentSecureExamReview
     getStudentTeamsGrades getStudentTestCycle getStudentWeeklyPathGoalSnapshot getTeacherTestCyclePlans
     getTeacherWeeklyPathCompletions getTeamsSyncMirror getTeamsSyncState getTestCycleOperation getTestItemAnalysis
@@ -350,7 +350,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     runWeeklyPathClassroomSyncNow saveClass saveClassRewardCatalog saveClassroomCourseMapping
     saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
     setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail
-    setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setStudentAccountStatus
+    setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setMyGoal setStudentAccountStatus
     setStudentAssignmentControls setStudentClass setStudentName setStudentPathIntervention
     setStudentSisId setTeacherAccess setTeamsLongGameNotices setTeamsNoticeSwitch setTeamsSyncCategory
     setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
@@ -360,7 +360,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     startMyMathPathSession startSecureExamSession storeLessonNotesPdf submitDisciplineFormsNow
     submitDisciplineFormsOnSchedule submitGraphFeatureRushAttempts submitLineGraphAttempts
     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse
-    submitTestCycleCorrectionResponse swapChallengeDryRunRound sweepStudentResponseCheckpoints
+    submitTestCycleCorrectionResponse suggestMyGoals swapChallengeDryRunRound sweepStudentResponseCheckpoints
     syncGradeToClassroom syncSectionGradeToClassroom syncStudentGrowthRewards teacherTestCycleAction
     teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
