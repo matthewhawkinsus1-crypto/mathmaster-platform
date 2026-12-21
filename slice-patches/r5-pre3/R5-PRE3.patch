@@ -1,0 +1,194 @@
+From 0c789bf5ccdf6554509952e09e632ddfb7c1967e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 20:00:00 +0000
+Subject: [PATCH] R5-PRE3: the batch deletion started for no district is
+ refused before the deletion mark
+
+permanentlyDeleteStudents (the fresh-start purge's rule) stamps what it writes
+with no caller: its district is the one its run was started for. Started for
+none, with claimRequired on, its first stamp was refused after the deletion
+mark, leaving the student's row marked and both sign-in accounts alive (the
+lanes lead's audit, 2026-12-21; reproduced in the emulators). It now asks
+first, with refuseUnissuedDistrict(null, { onlyWhenClaimRequired: true }),
+before anything is read or written. It turns no switch on. With claimRequired
+off (as shipped) nothing is asked and every run is as before. A run started
+for its district, as scripts/purge-students.mjs starts it, finishes with
+claimRequired on.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../lib/studentDeletionBatch.js.json          |  5 ++
+ .../r5-pre3-batch-deletion-refuses-first.md   | 23 ++++++++++
+ functions/lib/studentDeletionBatch.js         | 10 ++++
+ .../studentDeletion/studentDeletion.test.mjs  | 46 +++++++++++++++++++
+ .../unissuedDistrictRefusedFirst.test.mjs     | 12 +++--
+ 5 files changed, 93 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
+ create mode 100644 docs/plans/switch-ledger/notes/r5-pre3-batch-deletion-refuses-first.md
+
+diff --git a/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
+new file mode 100644
+index 00000000..40944072
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentDeletionBatch.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"20ee9e469f105afd","at":"+188,6","box":"b","what":"R5-PRE3, behind claimRequired (off): permanentlyDeleteStudents asks refuseUnissuedDistrict with onlyWhenClaimRequired before anything is read or written; with claimRequired off that decides nothing, so every run is as before (tests/integration/studentDeletion/studentDeletion.test.mjs, the last case)"},
++{"key":"e6352e6857437a9f","at":"+104","box":"c","what":"R5-PRE3: the import of refuseUnissuedDistrict, for the one call below; loading the name changes nothing"},
++{"key":"e7b631ec3d4e2ac9","at":"+45,3","box":"c","what":"R5-PRE3: three comment lines in the contract, saying what the call below does"}
++]
+diff --git a/docs/plans/switch-ledger/notes/r5-pre3-batch-deletion-refuses-first.md b/docs/plans/switch-ledger/notes/r5-pre3-batch-deletion-refuses-first.md
+new file mode 100644
+index 00000000..06325230
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/r5-pre3-batch-deletion-refuses-first.md
+@@ -0,0 +1,23 @@
++# R5-PRE3, the batch deletion started for no district: why each box
++
++## What was found (the lanes lead's audit, 2026-12-21; reproduced by this lane the same day)
++
++`permanentlyDeleteStudents` (`functions/lib/studentDeletionBatch.js`), the rule the fresh-start purge runs, stamps what it writes with no caller. Its district is the one its run was started for: its contract says "run it inside the request wrapper's helper for the district named in the plan", and the operator's tool does (`scripts/purge-students.mjs`, `runInDistrict`).
++
++Started for no district, with `claimRequired` on, its first stamp is refused, "This account is not assigned to a district.". That stamp comes after the deletion mark. Measured in the emulators on `main` `f95d1ea51`, with `stampNewWrites`, `issueDistrictClaim`, `requestDistrictFromAccount` and `claimRequired` stood in on: the student's result is "failed"; the roster row is still there and carries the mark (`permanentDeletionReceipt`, `permanentDeletionStartedAt`, `permanentDeletionLiveChallengeTargets`); twelve documents have changed (the row, the Live Challenge records and the class-points records of the first stages); both sign-in accounts, the PIN one and the Google one, are alive.
++
++Started for its district, as the tool starts it, the same run finishes with `claimRequired` on (the same test; and the purge tool's own suite, `npm run test:student-purge:emulator`, 29 of 29 over release R5).
++
++Today only a test starts the rule with no district. The fix makes the half-done state impossible for any caller that does.
++
++## The fix, and the boxes
++
++One call, before anything is read or written: `refuseUnissuedDistrict(null, { onlyWhenClaimRequired: true })`, the helper R5-PRE added and R5-PRE2 uses. It refuses a run that nothing has given a district, in a dry run and a real one, with the refusal's own words and code.
++
++- **b** (`+188`): the call. `onlyWhenClaimRequired` returns before anything is decided while `claimRequired` is off (`functions/lib/districtStamp.js`), and it is off on `main`. So with every switch as shipped, and with releases R1 to R4 on, every run is as before. The test's last part holds that with `claimRequired` off and R2's switches on.
++- **c** (`+104`): the import of the name.
++- **c** (`+45`): three comment lines in the contract.
++
++## What it does not change
++
++A run started for a district the platform knows: nothing is refused. A run started for one it does not know never reaches the rule (`withEachDistrict` refuses it first, as before). The single deletion, `permanentlyDeleteStudent`, is a callable inside a request and was fixed by R5-PRE.
+diff --git a/functions/lib/studentDeletionBatch.js b/functions/lib/studentDeletionBatch.js
+index 378dbd39..58bc90e5 100644
+--- a/functions/lib/studentDeletionBatch.js
++++ b/functions/lib/studentDeletionBatch.js
+@@ -42,6 +42,9 @@
+  *   No district is taken: records are stamped through districtStampFor() as everywhere
+  *   (nothing is stamped while stamping is off); run it inside the request wrapper's
+  *   helper for the district named in the plan.
++ *   With claimRequired on, a run started outside that helper has no district, and is refused
++ *   (permission-denied, "This account is not assigned to a district.") before anything is read or
++ *   written, in a dry run and a real one; with it off, such a run is the current district's.
+  *
+  * WHAT IT GIVES: { results, totals, byCollection }, one result per student, in the order given:
+  *   { studentId, status: "done", receipt, counts, keptRecords, deletedAuthUsers }
+@@ -98,6 +101,7 @@
+ 
+ const authLib = require("./auth");
+ const dryRunWrites = require("./dryRunWrites");
++const { refuseUnissuedDistrict } = require("./districtStamp");
+ 
+ /** The deletion permanentlyDeleteStudent runs, which it carries under this symbol. */
+ const runner = () => require("../accountsFunctions").permanentlyDeleteStudent[Symbol.for("mathmaster.permanentDeletions")];
+@@ -181,6 +185,12 @@ async function permanentlyDeleteStudents({
+   if (onStudentDone !== null && typeof onStudentDone !== "function") throw new Error("onStudentDone must be a function.");
+   const scope = scopeFrom(expectedScope);
+   const given = studentsFrom(studentIds);
++  // A RUN STARTED FOR NO DISTRICT, ONCE claimRequired IS ON (R5-PRE3): refused here, before anything is read or
++  // written. The deletion stamps what it writes with no caller, so its district is the one its run was started
++  // for (above: "run it inside the request wrapper's helper"). Started with none, its first stamp was refused,
++  // and that stamp comes after the deletion mark: the row was left marked, with the sign-in accounts alive.
++  // With claimRequired off nothing is asked, and such a run is the current district's, as before.
++  await refuseUnissuedDistrict(null, { onlyWhenClaimRequired: true });
+   // The expected scope (the connectors lane's P1b): each roster row read before anything is written, and a student
+   // whose row says another district or class now is refused, with nothing written for them.
+   const outOfScope = new Map();
+diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
+index b44a4c96..bc6e9d35 100644
+--- a/tests/integration/studentDeletion/studentDeletion.test.mjs
++++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
+@@ -1059,3 +1059,49 @@ test('the fresh-start purge: a batch that deletes the kept records too leaves no
+   const left = [...new Set(Object.entries(after).filter(([place, data]) => namesAStudent(place + JSON.stringify(data))).map(([place]) => (place.split('/')[0] in KEPT ? place.split('/')[0] : collectionOf(place))))].sort();
+   assert.deepEqual(left, Object.keys(LEFTOVERS).filter((name) => left.includes(name)).sort(), `left naming a student, beyond LEFTOVERS: ${left.join(', ')}`);
+ });
++
++/*
++ * THE BATCH RULE WITH NO DISTRICT, ONCE claimRequired IS ON (R5-PRE3; the lanes lead's audit of 2026-12-21).
++ * The rule stamps what it writes through districtStampFor(), with no caller: its district is the one its run was
++ * started for (the request wrapper's helper, as scripts/purge-students.mjs starts it). Started with none, and
++ * with claimRequired on, the first stamp is refused, and that stamp came AFTER the deletion mark: the student's
++ * row was left marked, with both sign-in accounts alive. Now the rule asks first, and refuses before anything
++ * is read or written. With claimRequired off nothing is asked, as before.
++ */
++test('the batch contract: with claimRequired on, a run started for no district is refused before the deletion mark, nothing changed; started for its district, it finishes', async () => {
++  const { standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
++  const { permanentlyDeleteStudents } = require(path.join(repo, 'functions/lib/studentDeletionBatch.js'));
++  const { withEachDistrict } = require(path.join(repo, 'functions/lib/districtRequest.js'));
++  const accounts = async () => (await auth.listUsers(1000)).users.map((user) => user.uid).sort();
++  const NO_DISTRICT = (error) => error?.code === 'permission-denied' && error?.message === 'This account is not assigned to a district.';
++  await seedWorlds();
++  const before = await everything();
++  const accountsBefore = await accounts();
++  assert.ok(accountsBefore.includes(`student:${STUDENT.toUpperCase()}`) && accountsBefore.includes(GOOGLE_UID), 'both of the student\'s sign-in accounts are seeded');
++  const required = standInDistrictTenancyForTest({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true, claimRequired: true });
++  try {
++    for (const dryRun of [true, false]) {
++      await assert.rejects(permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT], dryRun }), NO_DISTRICT, `${dryRun ? 'a dry run' : 'a real run'} started for no district is refused`);
++      assert.deepEqual(await everything(), before, `${dryRun ? 'a dry run' : 'a real run'}: nothing was written; the row is not marked`);
++      assert.deepEqual(await accounts(), accountsBefore, `${dryRun ? 'a dry run' : 'a real run'}: every sign-in account is still there`);
++    }
++    // Started for its district, as the operator's tool starts it: it finishes.
++    const { results } = await withEachDistrict('student-deletion-suite', async () => [DEFAULT_DISTRICT], () => permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] }))();
++    assert.deepEqual(results.map((result) => [result.studentId, result.status]), [[STUDENT, 'done']]);
++    assert.equal((await db.doc(`grades/${STUDENT}`).get()).exists, false, 'the roster row is gone');
++    const accountsAfter = await accounts();
++    assert.ok(!accountsAfter.includes(`student:${STUDENT.toUpperCase()}`) && !accountsAfter.includes(GOOGLE_UID), 'both sign-in accounts are gone');
++  } finally {
++    required();
++  }
++  // claimRequired off, the other switches on as release R2 ships them: nothing is asked, and a run started for no
++  // district finishes as the current district's, as before.
++  await seedWorlds();
++  const notRequired = standInDistrictTenancyForTest({ stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true, claimRequired: false });
++  try {
++    const { results } = await permanentlyDeleteStudents({ db, auth, actor: BATCH_ACTOR, studentIds: [STUDENT] });
++    assert.deepEqual(results.map((result) => [result.studentId, result.status]), [[STUDENT, 'done']]);
++  } finally {
++    notRequired();
++  }
++});
+diff --git a/tests/platform/unissuedDistrictRefusedFirst.test.mjs b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+index aa21ce1c..f8ba9992 100644
+--- a/tests/platform/unissuedDistrictRefusedFirst.test.mjs
++++ b/tests/platform/unissuedDistrictRefusedFirst.test.mjs
+@@ -112,7 +112,7 @@ const callersOf = (source) => {
+ const BACKEND = readdirSync(new URL('../../functions/', import.meta.url))
+   .filter((name) => /\.js$/.test(name));
+ 
+-test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each; and, only once claimRequired is on, from the six administrator callables that write before their first stamp and the three that wrote and then failed quietly', () => {
++test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each; and, only once claimRequired is on, from the six administrator callables that write before their first stamp and the three that wrote and then failed quietly; and from the batch deletion, the one caller outside a callable', () => {
+   const all = BACKEND.flatMap((file) => callersOf(readFunction(file)).map((name) => `${file}: ${name}`)).sort();
+   assert.deepEqual(all, [
+     // R5-PRE2: combineStudentAccounts (finishing a merge already committed), ingestStudentSubmissions and
+@@ -140,12 +140,18 @@ test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, m
+       .map((match) => [...source.slice(0, match.index).matchAll(/withCallerDistrict\("([A-Za-z]+)"/g)].at(-1)[1]);
+   }).sort();
+   assert.deepEqual(conditional, ['combineStudentAccounts', 'ingestStudentSubmissions', 'permanentlyDeleteStudent', 'resetPreproductionTestData', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setTeacherAccess', 'updateTestCycleAudience']);
+-  // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it).
++  // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it), but for one
++  // (R5-PRE3): the batch deletion (lib/studentDeletionBatch.js) asks once, with no caller and only once
++  // claimRequired is on, before anything is read or written. It runs outside any callable, for the district its
++  // run was started for; its own proof is tests/integration/studentDeletion (the last case, in the emulators).
++  const BATCH_DELETION = 'lib/studentDeletionBatch.js';
+   for (const folder of ['lib', 'shared']) {
+     for (const file of readdirSync(new URL(`../../functions/${folder}/`, import.meta.url)).filter((name) => /\.(c?js|mjs)$/.test(name))) {
+-      assert.deepEqual(callersOf(readFunction(`${folder}/${file}`)), [], `${folder}/${file}`);
++      assert.deepEqual(callersOf(readFunction(`${folder}/${file}`)), `${folder}/${file}` === BATCH_DELETION ? ['(outside any wrapped callable)'] : [], `${folder}/${file}`);
+     }
+   }
++  assert.equal(readFunction(BATCH_DELETION).split('await refuseUnissuedDistrict(').length - 1, 1, 'the batch deletion asks once');
++  assert.match(readFunction(BATCH_DELETION), /^ {2}await refuseUnissuedDistrict\(null, \{ onlyWhenClaimRequired: true \}\);$/m);
+   // The detector sees a call in a callable, and a call out of one.
+   assert.deepEqual(callersOf('exports.a = onCall({}, withCallerDistrict("a", async (r) => {\n  await refuseUnissuedDistrict(r.auth);\n}));'), ['a']);
+   assert.deepEqual(callersOf('async function f() {\n  await refuseUnissuedDistrict(x);\n}'), ['(outside any wrapped callable)']);
+-- 
+2.43.0
+

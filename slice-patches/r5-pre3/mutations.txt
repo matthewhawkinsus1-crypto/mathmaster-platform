@@ -1,0 +1,12 @@
+PRE3-M1 the batch rule does not ask first
+test:student-deletion:emulator exit=1 tests=47 pass=46 fail=1 secs=113
+not ok 47 - the batch contract: with claimRequired on, a run started for no district is refused before the deletion mark
+  error: 'Missing expected rejection (NO_DISTRICT): a dry run started for no district is refused'
+  code: 'ERR_ASSERTION'
+# fail 1
+PRE3-M2 the batch rule refuses even a run started for its district
+test:student-deletion:emulator exit=1 tests=47 pass=46 fail=1 secs=115
+not ok 47 - the batch contract: with claimRequired on, a run started for no district is refused before the deletion mark
+  error: 'This account is not assigned to a district.'
+  code: 'permission-denied'
+# fail 1

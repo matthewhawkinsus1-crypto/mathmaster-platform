@@ -1,0 +1,13 @@
+not ok 47 - the batch contract: with claimRequired on, a run started for no district is refused before the deletion mark, nothing changed; started for its district, it finishes
+  ---
+  duration_ms: 1420.981291
+  type: 'test'
+  location: '/tmp/claude-0/s/279606858501/scratchpad/wt-pre3/tests/integration/studentDeletion/studentDeletion.test.mjs:1071:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection (NO_DISTRICT): a dry run started for no district is refused'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/claude-0/s/279606858501/scratchpad/wt-pre3/tests/integration/studentDeletion/studentDeletion.test.mjs:1084:7)
+    async Test.run (node:internal/test_runner/test:1054:7)
