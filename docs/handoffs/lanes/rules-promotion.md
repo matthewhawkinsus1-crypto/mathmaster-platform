@@ -111,3 +111,7 @@ For the current district (600 students and 6 teachers, 20 school days a month), 
 - the price, the us-central1 list price on Google's Firestore pricing page, checked today. The database's own region was not checked; it is the functions' region.
 
 Not counted: the documents the app itself reads, which the promotion doesn't change, and Google's free 50,000 reads a day.
+
+## 2026-12-21: re-cut on main ac7449653
+
+On the owner's yes ("open the calendar, rules promotion and timeout lanes"), relayed by the lead. The patches, the gate and the report are in `slice-patches/recut-ac74496/README.md`. The landing version is DRAFTROSTER, then the promotion, then the two district tests: tree `cff9e0e10`, gated, every step 0. **Waiting** for #867, #866 and #862 to reach `main`. The final cut is made on top of them, and #862 changes both rules files.
