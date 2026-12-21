@@ -11,6 +11,16 @@ origin/main `fb879ab`. No pull request, merge or deploy from this lane.
 
 ## Log (newest first, UTC)
 
+### 2026-12-21 11:49 UTC: LEDGER-FILING-F3156B0 held; recut once #857 is on main
+
+- **The ruling.** The lanes lead pushed the merge of main into #857 at 11:48 UTC: head `6273d5380ccc`, tree `02902076f2b4`, `pathToolContracts.mjs.json` as the union of four rows. The integrator merges #857 once its checks are green. This cut, on `f3156b0b3`, would then meet a modify/delete on that record, and #857's 33 rows would need a second filing. So it is not sent to the audit.
+- **What comes next.** When #857 is on main, recut once on that main as LEDGER-FILING-<short sha>:
+  - the same 11 files, plus `pr857.json` with #857's 33 rows;
+  - the same script and proofs: byte for byte, 100% attribution, every live record empty and deleted, 0 notes, the test's hash lines, two one-byte mutations;
+  - the same note on open branches (#864, #865, SIMPLIFY-MEMO).
+- **The script is kept** as `slice-patches/tools/file-ledger-to-on-main.mjs`. It takes `<pr> <merge> <head> <base> <main sha> <since> <filed on>` and is run in merge order. The merge list for `f3156b0b3` is `slice-patches/tools/merges-f3156b0.txt`.
+- Idle until the new main.
+
 ### 2026-12-21 11:48 UTC: LEDGER-FILING-F3156B0, one filing patch for the 131 entries on main
 
 - **CALLABLE-ISOLATION-ID** is open as #865 (head `0d107ec22b68`, tree `acdad1e2773c`). The audit took all four recuts.
@@ -223,7 +233,7 @@ The lanes lead asked whether #853 (ANSWER-HISTORY-TEST-ISOLATION, `claude/pr-ans
 | 10 LEDGER-848 | SUPERSEDED by LEDGER-FILING-F3156B0 (2026-12-21); audit TAKE (lanes lead); the integrator's written go-ahead (its lead page, 15:09 UTC); a ready row for it to take | `slice-patches/LEDGER-848.patch` | `slice-patches/SIMPLIFY-MEMO.patch` |
 | 11 LEDGER-849 | SUPERSEDED by LEDGER-FILING-F3156B0 (2026-12-21); done, 1 commit, STACKED on LEDGER-848's commit 5a6bc64d7 | `slice-patches/LEDGER-849.patch` |
 | 12 CAPTURE-INTERFERENCE (read-only check) | done: #853 already closes it; nothing built (ANSWER-HISTORY-CAPTURE-ISOLATION not needed) | log entry below |
-| 13 LEDGER-FILING-F3156B0 | done, 1 commit; replaces LEDGER-848, LEDGER-849 and #863 | `slice-patches/LEDGER-FILING-F3156B0.patch` |
+| 13 LEDGER-FILING-F3156B0 | HELD (lanes lead, 11:51 UTC): not sent to the audit; recut ONCE on the main that has #857, as LEDGER-FILING-<short sha>, with pr857.json added | `slice-patches/LEDGER-FILING-F3156B0.patch` |
 
 ## Patches
 
