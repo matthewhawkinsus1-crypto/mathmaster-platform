@@ -173,6 +173,12 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     joinRefusedFor: null,
     clock: { offsetMs: 0, rttMs: 0, jitterMs: 0, quality: 'reconnecting', sampleCount: 0 },
     errors: [],
+    // When each listener last delivered here (epoch ms, on arrival, before any
+    // simulated delay), for a failure message: a listener that went quiet.
+    heardAt: {},
+    // When each listener was last attached (epoch ms): with heardAt, whether a
+    // listener has delivered anything since it was (re)opened.
+    openedAt: {},
     // Per room: rounds this device had on screen as roundActive, with when.
     seen: {},
     stops: { room: null, standings: null, self: null, summary: null, players: null, invite: null },
@@ -333,6 +339,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   const clockReady = () => device.clock.sampleCount > 0 || device.clock.quality === 'degraded';
 
   const onRoom = (next, { fromCache = false } = {}) => {
+    device.heardAt.room = Date.now();
     tally.snapshots += 1;
     if (profile.trace) tally.trace.roomSnapshots.push(Date.now());
     // How long after the server wrote the room this device heard it.
@@ -437,6 +444,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   };
   const delivered = (kind, documentPath, data, extra = null) => {
     const receivedAt = Date.now();
+    device.heardAt[kind] = receivedAt;
     const bytes = SNAPSHOT_OVERHEAD_BYTES + (data ? documentWireBytes(documentPath, data) : 0);
     const ranking = performance.now();
     deriveStandings();
@@ -471,6 +479,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       device.stops.standings = null;
       standingsFor = wantedRoom;
       if (wantedRoom) {
+        device.openedAt.standings = Date.now();
         device.stops.standings = counted('standings', device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
           if (device.closed || wantedRoom !== device.roomId) return;
           device.projection = snapshot;
@@ -484,6 +493,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       selfFor = wantedSelf;
       if (wantedSelf) {
         const key = myKey();
+        device.openedAt.self = Date.now();
         device.stops.self = counted('self', device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
           if (device.closed || wantedRoom !== device.roomId) return;
           device.selfRow = row;
@@ -498,6 +508,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
       summaryFor = wantedSummary;
       if (wantedSummary) {
         const summaryRoom = device.roomId;
+        device.openedAt.summary = Date.now();
         device.stops.summary = counted('summary', device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
           if (device.closed || summaryRoom !== device.roomId) return;
           device.summary = summary;
@@ -772,6 +783,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     device.stops.summary = null;
     if (!roomId) return;
     collectLaunchEvent('listener_attached', null);
+    device.openedAt.room = Date.now();
     device.stops.room = counted('room', device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
       collectLaunchEvent('listener_error');
       later(() => { sendLaunchDiagnostics().catch(() => {}); }, 1_000);
@@ -846,6 +858,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
         seenBeforeRefresh: plainSeen(device.seenBeforeRefresh),
         // The trace is fetched once, at the end (traceData): a view is polled.
         stats: { ...tally, trace: undefined },
+        heardAt: { ...device.heardAt },
+        openedAt: { ...device.openedAt },
         errors: device.errors.slice(-5),
       };
     },
