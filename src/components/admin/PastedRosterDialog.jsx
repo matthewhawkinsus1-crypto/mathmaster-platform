@@ -235,7 +235,8 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
                         : state === 'refused' ? describeAuthError(result.error)
                           : state === 'unknown' ? UNKNOWN_OUTCOME_WORDING
                             : state === 'created' ? `${formatStudentLabel({ studentId: row.studentId, firstName: row.firstName, lastName: row.lastName, ...result.result }, { includeId: true })} is ready for sign-in setup.`
-                              : '';
+                              : state === 'notSent' ? row.warning || ''
+                                : '';
                       return (
                         <tr key={row.key} data-row-key={row.key} data-row-state={shownState}>
                           <td style={cell}>{row.line}</td>
@@ -257,6 +258,7 @@ export default function PastedRosterDialog({ classes = [], students = [], checkN
               <p role="alert" style={notice('warning')} data-pasted-roster-confirm>
                 Create {plural(counts.ready, 'student account')} in {chosenClass ? classOptionLabel(chosenClass) : 'the chosen class'}? They are created one at a time.
                 {counts.blocked > 0 && ` ${plural(counts.blocked, 'row')} will not be sent.`}
+                {rows.some((row) => row.warning) && ` ${plural(rows.filter((row) => row.warning).length, 'ready row has', 'ready rows have')} the name of a student already in MathMaster: check the table first.`}
               </p>
             )}
 

@@ -120,3 +120,17 @@ test('the roster check is advisory: with a stale list the row is ready, and the 
   const rows = previewOf('1500100\tAna\tRuiz', []);
   assert.equal(rows[1].status, 'ready');
 });
+
+test('a name already on the roster under another ID: the row stays ready and says which ID holds it', () => {
+  const students = [
+    { studentId: '1500100', sisStudentId: '1500100', classId: 'alg1-p2', firstName: 'Jordan', lastName: 'Williams' },
+    { studentId: '1500200', sisStudentId: '1500200', classId: 'geo-p4', displayName: 'Avery Lee' },
+    { studentId: '1500400', sisStudentId: '1500400', firstName: 'Sam', lastName: 'Park', mergedInto: '1500401' },
+  ];
+  const rows = previewOf('1500900\tjordan\tWILLIAMS\n1500901\tAvery\tLee\n1500902\tSam\tPark\n1500903\tJordan\tLee', students);
+  assert.deepEqual([rows[1].status, rows[2].status], ['ready', 'ready'], 'two students may share a name: still sent');
+  assert.match(rows[1].warning, /already in MathMaster \(ID 1500100\)/);
+  assert.match(rows[2].warning, /\(ID 1500200\)/, 'a record that holds only a display name');
+  assert.equal(rows[3].warning, undefined, 'a combined record is not a second student');
+  assert.equal(rows[4].warning, undefined, 'both parts must match');
+});

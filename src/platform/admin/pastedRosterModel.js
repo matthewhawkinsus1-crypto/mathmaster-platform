@@ -14,7 +14,11 @@
  * Sign-in Access's own chunk and the build makes no new shared chunk (which
  * would add an entry to a first-load preload list).
  */
-import { validateStudentNameInput } from '../../../functions/shared/studentIdentity.mjs';
+import {
+  resolveStudentIdentity,
+  studentNamePartsFromIdentity,
+  validateStudentNameInput,
+} from '../../../functions/shared/studentIdentity.mjs';
 import {
   canonicalDistrictStudentId,
   districtIdMatchKeys,
@@ -118,6 +122,11 @@ const classLabel = (classRecord) => (classRecord
   ? [classRecord.name || classRecord.classId, classRecord.period].filter(Boolean).join(' · ')
   : '');
 
+// A name as compared for the warning below: case and spacing do not count.
+const nameKey = (firstName, lastName) => [firstName, lastName]
+  .map((part) => String(part || '').trim().replace(/\s+/g, ' ').toLowerCase())
+  .join('\n');
+
 /**
  * Every row with its check: `ready` (it will be sent) or `blocked` with the
  * reason (it will not be). In order: the column count; the single form's own
@@ -125,7 +134,9 @@ const classLabel = (classRecord) => (classRecord
  * (validateStudentNameInput: its own words); the same ID twice in the paste
  * (every copy blocked, so the person chooses); the ID already on the roster,
  * in this class or another. The roster check is advisory only: the server
- * decides, and a stale list just means the server refuses the row.
+ * decides, and a stale list just means the server refuses the row. A ready row
+ * whose name is already on the roster under another ID stays ready and carries
+ * a `warning`: two students may share a name.
  */
 export const previewPastedRoster = ({ rows = [], classId = '', classes = [], students = [], checkNewStudentAccount } = {}) => {
   if (typeof checkNewStudentAccount !== 'function') throw new TypeError('previewPastedRoster needs the single form\'s checkNewStudentAccount.');
@@ -137,6 +148,14 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
     linesById.set(canonical, [...(linesById.get(canonical) || []), row.line]);
   });
   const holderById = new Map();
+  const idsByName = new Map();
+  students.forEach((student) => {
+    if (student.mergedInto) return;
+    const { firstName, lastName } = studentNamePartsFromIdentity(resolveStudentIdentity(student));
+    if (!firstName || !lastName) return;
+    const key = nameKey(firstName, lastName);
+    idsByName.set(key, [...(idsByName.get(key) || []), student.sisStudentId || student.studentId]);
+  });
   students.forEach((student) => {
     districtIdMatchKeys(student).forEach((key) => {
       const canonical = canonicalDistrictStudentId(key);
@@ -165,7 +184,11 @@ export const previewPastedRoster = ({ rows = [], classId = '', classes = [], stu
       const known = holderClassIds.map((id) => classById.get(id)).filter(Boolean);
       return blocked(`Already in MathMaster${known.length ? ` (${known.map(classLabel).join('; ')})` : ''}.`);
     }
-    return { ...base, status: 'ready', reason: '' };
+    const namesakes = idsByName.get(nameKey(firstName, lastName));
+    const warning = namesakes
+      ? `A student with this name is already in MathMaster (ID ${namesakes.join(', ')}). If it is the same child, do not create a second account.`
+      : '';
+    return { ...base, status: 'ready', reason: '', ...(warning && { warning }) };
   });
 };
 
