@@ -21,7 +21,8 @@ test('catalog provides at least eight explicit structural families per solver fa
   assert.deepEqual(solverRaceCatalogCounts(), {
     linearEquation: 14,
     literalEquation: 10,
-    linearInequality: 8,
+    // 9 since SOLVER-RACE-DEPTH: a second Challenge structure (distributed_flip) so the level fills a race.
+    linearInequality: 9,
     absoluteValueEquation: 8,
     absoluteValueInequality: 8,
   });
@@ -473,7 +474,9 @@ test('a swap\'s last resort never hands back a neighbour or the round it replace
   const literal = SOLVER_RACE_CATALOG.filter((entry) => entry.challengeFamily === 'literalEquation');
   const structure = literal.find((entry) => entry.id.endsWith('perimeter'));
   // Every literal equation of this match is taken, so the draw can only be a repeat (the last resort).
-  const usedKeys = new Set(literal.flatMap((entry) => solverRaceEquationKey(generateSolverRaceQuestion(entry, 'all'))));
+  // Since SOLVER-RACE-DEPTH a literal structure also deals numbered forms, so "every" is every draw
+  // over enough seeds to reach each form, not one draw per structure.
+  const usedKeys = new Set(literal.flatMap((entry) => Array.from({ length: 2000 }, (_, index) => solverRaceEquationKey(generateSolverRaceQuestion(entry, `all-${index}`)))));
   const seedKey = 'swap-last-resort';
   const firstDraw = generateSolverRaceQuestion(structure, seedKey);
   assert.ok(solverRaceEquationKey(firstDraw), 'the first draw is a literal equation');
