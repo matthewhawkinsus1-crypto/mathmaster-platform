@@ -7,6 +7,25 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 `docs/plans/2026-12-20-solver-on-any-question-design/`. Must fit the accepted substitution design
 (`docs/plans/2026-12-20-solver-typed-substitution-design.md` on `claude/lane-solver-substitution-design`, section 6).
 
+## SLICE 4 READY FOR AUDIT: SOLVER-SUPPORT-4-PREFLIGHT-SETTING (2026-12-21 04:03 UTC)
+
+The teacher's switch in Pre-Flight. Cut on `d708b75e` (main `e281c2f33` + GOALS-0 + slice 0), not on 3a/3b.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/SOLVER-SUPPORT-4-PREFLIGHT-SETTING.patch`, 3 commits, sha256 **`e7304e6676c0f22e6a78000ac62aa9bccd159c2214f0d1da85809a8abea2d16a`** |
+| Head / tree | `92198d6366adb92a939aff7f651c02a1d576d294` / **`fcb225e7fb4a4d751a9a45a8d794c096113c9ff0`** (reproduced by `git am` on a fresh `d708b75e`) |
+| Code | New: `src/components/teacher/SolverSupportSetting.jsx` (94 lines). `LessonPreflightModal.jsx`: **+2 lines, 2 hunks**: `@@ -84,0 +85` the import, and `@@ -1865,0 +1867` the one render line after the Calculator fieldset. `assignmentAiService.js`: **+3 lines, 1 hunk** (`@@ -9,0 +10,3`): `SOLVER_SUPPORT_OFFERED = laterScreenOn('teacher.solverSupport')`, read there so `districtLaterScreens.js` keeps its one importer (its test holds that). The preflight model (`preflightV5Review.js`) and the schema are untouched |
+| Default and old assignments | Stored as `toolPolicy.solverSupport: true` only when the teacher turns it on. The schema writes no default, so an assignment saved without it carries no key and reads off; only a plain `true` is on. Turning it off removes the key, except over an assignment stored on, which is saved `false` |
+| Lock | Drawn only when the district switch is on (off for every district). Then it is locked (shown, disabled, "(locked off: this assignment has no Classwork or Independent Practice section)", and shown off even over a stored true) unless the assignment has a Classwork or Independent Practice section |
+| Switch off = base | **Byte for byte against the base tree** (`d708b75e`, a one-time comparison): the stored V5 (`buildPreflightReviewedAssignmentV5` + `canonicalV5PersistencePatch`) of **all 57 built-in lessons** (`teacher-import-jsons`) by sha256, and the review's **whole server-rendered markup** (`LessonPreflightModal`) for three lessons, one of them the only built-in lesson with no Classwork or Practice section: **all identical**. In the committed tests (same tree, so no lesson edit breaks them): untouched and on-then-off save the same bytes with no key; on adds only the key (calculator choice kept); the review draws nothing of it |
+| Recovery warning | Mock-up 14's text, word for word, with "in Independent Practice they do not count toward unlocking Recovery" marked |
+| Server | **No server change.** Assignments are saved by the client (Firestore). No callable, rule or function reads or validates `toolPolicy` on save, so nothing to stop for. The record (slice 3) reads only a plain `true`, and applies its own role and secure checks. Functions manifest: 272/272 identical |
+| Tests / mutations | `tests/platform/solverSupportPreflight.test.mjs`, 10 tests; mutations 10/10 red (off stores false, truthy reads on, locked shows a stored on, practice not a role, district gate removed, not disabled, warning reworded, the calculator dropped, the modal forcing it on, the service forcing it on) |
+| Gates | lint 0; ledger 4 hunks, all (b) (`--base d708b75e`); test:platform on this head **21,577 pass, 0 fail, 3 skipped**; build:firebase 0; first load byte-exact against slice 0: 0 files differ in content, raw +0 on all three pages (gzip +4 / −3 / −10: hash names only) |
+| With 3a and 3b | Applies cleanly by `git am -3` on 3b's head `3519ab57` (not tested there) |
+| Against FORM-AND-PATH-SHAPE-GUARD | Tree `f03d3b0f10ec` reproduced (#852's head `b7edad65c` + that patch, sha256 `221443a2…83f8`). The code applies cleanly, `LessonPreflightModal.jsx` included (both hunks). **One conflict**: `docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`, which both cuts add. It is resolved by joining the rows: 8 from that cut, 2 from this one, no key shared |
+
 ## SLICE 3a: AUDIT TAKE (lanes lead, 01:29 UTC, on sha256 `fd9b2062…b9b9`, tree `bbfb6547e786`). A ready row; do not touch that patch.
 
 The lead's own checks pass: ledger 0 with `--base` at slice 0, lint, build, build:firebase, first load within baseline, platform suite 21,585 passed and 0 failed, rules 414, challenge-finish 667 of 667, callable-boundaries 80, callable-isolation 5.
@@ -362,6 +381,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 04:03 UTC: slice 4 ready for audit (row above). Waiting: 3b's audit and slice 4's.
 - 2026-12-21 02:50 UTC: 3a TAKE recorded, with the flake's cause (#853). Slice 4 go recorded; building.
 - 2026-12-21 02:43 UTC: slice 3b ready for audit (row above), all gates green on the final head. Next: slice 4 (the Pre-Flight setting), after the audits of 3a and 3b.
 - 2026-12-21 00:52 UTC: the lead's flake runs done (in the 3a row). 3b's emulator suite green (6/6; 3 emulator mutations red); 3b full gates running on its final head.
