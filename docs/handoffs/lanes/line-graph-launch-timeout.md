@@ -460,6 +460,20 @@ also sends the document again, but it closes and re-opens a watch target, and on
 
 The scratch probe below tests exactly this read against the reproduction.
 
+**Correction (21:40 UTC): `getDocFromServer` does not do what this sketch needs.** In `@firebase/firestore`
+4.17.0, `getDocFromServer` is a one-shot snapshot listener with source `server`
+(`firestoreClientGetDocumentViaSnapshotListener`, then `readDocumentViaSnapshotListener`, in
+`common-B2I0AjXl.node.mjs`).
+
+- When a listener on the same document is already open, `eventManagerListen` reuses that query's view
+  (`queries.get(query)`, then `onViewSnapshot(queryInfo.viewSnap)`). So the read is answered from the open
+  listener's view, with no server round trip, whenever that view is not `fromCache`.
+- In the #867 shape the standings listener is open and its stale view is not from cache. So this read would
+  return the same `roundClosed`.
+- The probe's plumbing check (`readMs: 2`) fits this. Its planted fault dropped the final in the callback,
+  after the SDK's view already had it, so it never tested this case.
+- The guard as built uses a different read; see the lead's ruling and the FINAL-STANDINGS-GUARD notes.
+
 ## The scratch probe: one server read on the stuck screen (lead's ruling: scratch-only, not in main)
 
 **What it is.** It ran in a separate scratch worktree (main `ce4c0e4` plus both patches) and is in no patch.
