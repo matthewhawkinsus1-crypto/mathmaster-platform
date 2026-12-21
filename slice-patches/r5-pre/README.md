@@ -1,6 +1,6 @@
 # R5-PRE: a student ID that is not on the roster is told what it is told today
 
-**Status: RE-CUT on 2026-12-21 after audit four's read, and NOT YET GATED: the full gate is running on the new tree. The first cut (tree `dea0160e…`, sha256 `b567fa98…`) was gated green and delivered; audit four returned it TAKE WITH CHANGES; the integrator ruled the change, set out under "The re-cut". Not yet back with audit four.**
+**Status: RE-CUT on 2026-12-21 after audit four's read, and GATED GREEN on the new tree (`2beccb705a80e4b2237d5fb43316962082a0c9ce`, sha256 `babf5879…2fd9`); sent back to audit four for its read by delta. The first cut (tree `dea0160e…`, sha256 `b567fa98…`) was gated green and delivered; audit four returned it TAKE WITH CHANGES; the integrator ruled the change, set out under "The re-cut".**
 
 One commit on bare `main` `e281c2f33`. It turns no switch on. With every switch as shipped it changes no call, no answer and no write. It goes before R5, and stands alone: it needs none of R1 to R4.
 
@@ -139,13 +139,30 @@ Each was made in the tree, the named tests run, and the file restored. Full outp
 
 ## The gate
 
-RUNNING on the re-cut's tree `2beccb705a80e4b2237d5fb43316962082a0c9ce` (started 00:37 UTC, 2026-12-21), in sequence: the platform and tools tests, lint, both builds, the manifest, then the 35 emulator suites with nothing running beside them. Done on this tree so far: the switch ledger (exit 0: 15 hunks, (b) 12, (c) 3, none unboxed), the 420-run comparison, the three mutations and 35 pinned tests.
+Run on the re-cut's tree `2beccb705a80e4b2237d5fb43316962082a0c9ce`, 2026-12-21, 00:37 to 01:43 UTC, one thing at a time (the platform and tools tests, lint, both builds, the manifest, then the emulator suites with nothing else running). The worktree's head and tree were the same at the end as at the start, with nothing uncommitted.
 
-The first cut's gate, for the record (tree `dea0160e…`): platform and tools tests 23,621 with 0 failing and 4 skipped; lint 0 errors, 696 warnings, as `main`; the build's 781 files byte-identical to `main`'s; first load unchanged; the manifest 272 of 272 identical; 35 emulator suites, of which `test:live-challenge-launch:emulator` failed 3 of 10 beside the platform tests and passed 10 of 10 alone, on that tree and on bare `main`. Audit four ran it alone as well: 10 of 10.
+| Check | Result |
+|---|---|
+| Platform and tools tests (`node --test tests/platform/*.test.mjs tests/tools/*.test.mjs`; `npm run test:platform` runs the same platform files through `scripts/explain-test-failures.mjs`) | 23,622 tests: 23,618 pass, 0 fail, 4 skipped (two need the emulators, two need git history) |
+| Lint (`npm run lint`) | exit 0, 0 errors, 696 warnings; bare `main`: the same |
+| `npm run build` | exit 0; 781 files in `dist`, every sha256 the same as `main`'s built with the same build stamp (0 lines differ) |
+| First load (`npm run check:first-load`) | exit 0, within baseline: sign-in 133.7 KB in 19 files, student home 690.5 KB in 193, teacher home 801.6 KB in 232; the same as `main` |
+| `npm run build:firebase` | exit 0 |
+| Functions manifest against `e281c2f33` | 272 functions on both, every definition identical |
+| Switch ledger (`npm run ledger:switches`) | exit 0: 15 hunks, (b) 12, (c) 3, none unexplained, none without a box |
+| The 35 emulator suites of `.github/workflows/full-platform-suite.yml`, one at a time | 35 of 35 exit 0; 1,488 tests, 1,488 pass, 0 fail. Among them `test:rules` 411 of 411, `test:challenge-finish` 664 of 664, `test:callable-boundaries:emulator` 80 of 80, `test:callable-isolation:emulator` 5 of 5, `test:live-challenge-launch:emulator` 10 of 10 |
+| The 420-run comparison with `main` | as under "The re-cut" |
+| Mutations | 3 run on this tree, all red (the narrowing removed, and the two the narrowing could have affected). The other 16 were run on the first cut and not again; the code they mutate is the same in both cuts |
+
+The first cut's gate, for the record (tree `dea0160e…`): platform and tools tests 23,621 with 0 failing and 4 skipped; lint 0 errors, 696 warnings, as `main`; the build's 781 files byte-identical to `main`'s; first load unchanged; the manifest 272 of 272 identical; 35 emulator suites, of which `test:live-challenge-launch:emulator` failed 3 of 10 beside the platform tests and passed 10 of 10 alone, on that tree and on bare `main`. Audit four ran it alone as well: 10 of 10. On the re-cut, run with nothing beside it, it passed 10 of 10 the first time.
 
 ### NOT RUN
 
-Everything named as RUNNING above, until it finishes. Also: the browser journeys; the CI workflow itself; anything against a real Firebase project (emulators only, by rule); the patch on the readiness lane's gated re-cut (R4 `82d074fd68`).
+- Sixteen of the nineteen mutations on the re-cut's tree (run on the first cut only).
+- The browser journeys.
+- The CI workflow itself.
+- Anything against a real Firebase project (emulators only, by rule).
+- The whole gate with this patch over the readiness lane's R1 to R4. That lane's R2 is changing again (its message of 2026-12-21); the combination is gated at this lane's restack of R5, on that lane's final heads.
 
 ## Order with the re-cut R1 to R4
 
