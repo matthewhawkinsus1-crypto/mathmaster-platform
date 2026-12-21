@@ -27,7 +27,9 @@ c1adaf5b05e60e764354dce47a98c5bbeddca0428417fecba326a4cb5fa36268  ./r5-pre2/R5-P
 7fd1475be9645eb8c8787e86390749ccbf2bfc61f71c1bf68b722ad017c52408  ./r5-pre2/mutations.txt
 161c1ca1c974edb290dbd5fe93c4ef2db2d8da46e9cd1cd05f3afc483ed33c64  ./r5-pre2/runs.mjs
 32b9a680efa58d9e0df594c5472e05927f4ae26e795653000f770b904830aa66  ./r5-pre3/R5-PRE3.patch
-c83930c0a22f013c2970824e931dcf005d0ecc8a851b41c0aa8033eab2266032  ./r5-pre3/README.md
+96b7e959ca9d9982dff04a3024adfa92a809a0ce49936184b7b8436ddd5b0e67  ./r5-pre3/README.md
+ad5003bdc08a7bb9f249d4ce26ab5933fa68fa1db23afcf17e04a4bb2f5531e5  ./r5-pre3/emulators.txt
+b9e6cedac913f19e9d7b89c7d3037cb00e1de19165f6b6589bf92abb41a6625f  ./r5-pre3/ledger-against-main-ce4c0e42.txt
 7ba413b3c9e6ccfcf5f034441bd5f07acdaa68830b4822d0e2573c99e99a3e98  ./r5-pre3/mutations.txt
 899bb8ed038c490bd27a8fc4a609da9dd26c967691f7e5b4f07cb84b1c73fe28  ./r5-pre3/probe-main.txt
 01b1f56cd19a18d6cf076fa21eb2dba0de6b372ab09510fbbe609d586d005174  ./r5-pre3/red-on-main.txt

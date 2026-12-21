@@ -1,6 +1,6 @@
 # R5-PRE3: the batch deletion started for no district is refused before the deletion mark
 
-**Status: NOT YET GATED (its full gate is running). Proposed to the lead on 2026-12-21; not yet read by audit four.** One commit on bare `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`. It turns no switch on. With every switch as shipped it changes no run. It goes before R5. Nothing is merged, deployed or run against any Firebase project.
+**Status: GATED GREEN on `main` `f95d1ea51` (2026-12-21, section "The full gate"). Delivered to audit four and the lead; not yet read by audit four.** One commit on bare `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`. It turns no switch on. With every switch as shipped it changes no run. It goes before R5. Nothing is merged, deployed or run against any Firebase project.
 
 Made on the lead's order of 2026-12-21, from the lanes lead's audit finding ("A FINDING FOR R5", `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`).
 
@@ -84,4 +84,25 @@ Not in this patch, and the lead's to rule: the two operator tools that run outsi
 
 A mutation that drops `onlyWhenClaimRequired` is not caught and cannot be: with no caller, the helper refuses only when `claimRequired` is on either way. The option is kept because it is what makes "decides nothing while the switch is off" true by construction.
 
-**NOT RUN yet:** the full gate (platform and tools, lint, both builds, manifest, the 36 emulator suites): running. Nothing against a real project.
+## The full gate, on `main` `f95d1ea51` + this patch (tree `bdedd328…`), 2026-12-21
+
+| Check | Result |
+| --- | --- |
+| Platform and tools tests | 23,808: 23,804 pass, 0 fail, 4 skipped |
+| Lint | exit 0, 697 warnings (as `main`) |
+| `npm run build` | exit 0; 782 files, every one byte-identical to `main`'s build |
+| First-load check | exit 0 |
+| `build:firebase` | exit 0 |
+| Functions manifest | 272 functions, every definition identical to `main`'s |
+| Ledger against `main` | exit 0 |
+| The 36 emulator suites | 36 of 36 exit 0; 1,510 of 1,510 ([`emulators.txt`](emulators.txt)): rules 414, student-deletion 47, student-purge 29, line-graph-launch 4 |
+
+The worktree was clean and at the same commit when the run ended.
+
+**`main` moved during the run, to `ce4c0e42` (#866, calculator techniques; it touches none of this patch's files).** The patch applies there unchanged (same sha256); the tree after it is `34d6284c1dcd23b339107459540a12d560ce7795`. Run again there: the ledger against `main`, exit 0 ([`ledger-against-main-ce4c0e42.txt`](ledger-against-main-ce4c0e42.txt)), and the caller-list test with the ledger's own tests, 25 of 25.
+
+## NOT RUN
+
+- The full gate on `main` `ce4c0e42` (only the two checks above were run there).
+- Nothing against a real project; no deploy.
+- The sweep's rows other than the first, at the time of the sweep. Two of them are now measured and fixed in R5-PRE4 (`slice-patches/r5-pre4/`, in progress); the demo district's way back is answered to the lead as R7-PRE.
