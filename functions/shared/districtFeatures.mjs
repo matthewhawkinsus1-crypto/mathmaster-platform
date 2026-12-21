@@ -42,6 +42,12 @@ export const DISTRICT_FEATURES = Object.freeze({
   // a released secure Test, facts only. Off for every district, the current
   // one too, until the owner turns it on, and only once stamping is on.
   recommendations: Object.freeze({ requires: null, label: 'Recommendations from student data: secure Test item analysis' }),
+  // A student picks one skill to work on, a plan, and a weekly look-back; the
+  // teacher sees the class's goals (docs/plans/2026-12-20-student-goal-setting-
+  // design.md on claude/lane-goal-setting-design; the owner's Q48). Off for
+  // every district, the current one too, until the owner turns it on, and only
+  // once stamping is on: a goal must carry its district from its first write.
+  studentGoals: Object.freeze({ requires: null, label: 'Student goal setting and tracking' }),
 });
 export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
 

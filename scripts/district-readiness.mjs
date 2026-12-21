@@ -72,7 +72,7 @@ if (completenessFile) {
   }
 }
 
-const { db, auth } = openAccountsAndDatabase(project);
-const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect }));
+const { db, auth, readFirestoreField } = openAccountsAndDatabase(project);
+const report = readinessReport(await gatherReadiness({ db, auth, district, project, completeness, profileProblems, expect, readField: readFirestoreField }));
 process.stdout.write(args.includes('--json') ? `${JSON.stringify(report, null, 2)}\n` : readinessText(report));
 process.exit(report.ready ? 0 : 1);

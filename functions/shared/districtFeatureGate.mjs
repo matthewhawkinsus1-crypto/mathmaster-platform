@@ -77,6 +77,9 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
   // Reads a released secure Test's sessions and counts them; no AI, no write.
   recommendations: Object.freeze(['getTestItemAnalysis']),
+  // Student goals: none yet. The first slice of its build (S1) names its callables here as it adds them; until
+  // then the switch guards no function, and nothing reads or writes a goal.
+  studentGoals: Object.freeze([]),
 });
 
 /**

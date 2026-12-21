@@ -26,6 +26,7 @@ import { packUpWorkLine } from '../../platform/student/packUpLine.js';
 import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../components/student/StudentIdentityBar.jsx';
 import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
 import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
+import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
 
 export function createStudentShellViews(
   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
@@ -317,7 +318,7 @@ export function createStudentShellViews(
       needsReviewCount: studentNeedsReviewCount,
       persistenceStatus: persistenceStatusWithUnstoredWork(studentPersistenceStatus, studentUnstoredAssignmentIds),
     });
-    return (
+    const today = (
     <div data-authenticated-student-shell={preview ? 'teacher-preview' : 'student'} style={{ minHeight: '100vh' }}>
       <SkipToContent />
       {/* NAV-3: the new screen's name, said once after a screen change. */}
@@ -376,6 +377,9 @@ export function createStudentShellViews(
       </StudentNavAttention.Provider>
     </div>
     );
+    // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): off,
+    // the build folds this to `return today` and leaves studentFrameSlot.js out.
+    return globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentFrameSlot>{today}</StudentFrameSlot> : today;
   };
 
   // A student screen with no main landmark of its own (NAV-15).
