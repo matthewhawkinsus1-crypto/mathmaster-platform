@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 22:47 UTC on 2026-12-21: READY: SERVER-KEY-FORM-CHECK, re-cut for #862; the audit's own answer: no fifth door today
+
+### What I need from you
+
+**Nothing to decide.** Cut 4 of your order is ready again; it lands after cut 3, never without it. One sentence for your next lesson-import slice is at the end.
+
+| | SERVER-KEY-FORM-CHECK (stacked on FORM-AND-PATH-SHAPE-GUARD) |
+|---|---|
+| Branch, patch | `claude/lane-answer-checker-survey` at `e722958a6`, `slice-patches/SERVER-KEY-FORM-CHECK.on-09b0271d9.patch`; `git apply --index` on cut 3's tree |
+| sha256 | `90c3140b930b1db8ee09632fa0adf88a01fcfe2f9c1bedf9d86990489c838510` (replaces `73246a1d…5caa`, which no longer applies) |
+| Trees | on `09b0271d9` + cut 3 (`037ee028dd76`): `2f8662e806f672e8047d3526757dcb556c17d8d5` (the lane's, the audit's and mine); **on `d65260fb4` + cut 3 (`8e004017cbdd`): `72981dc3a661`** (mine, applies clean) |
+| Audit | TAKE, 22:20 UTC: 19 files, hunk for hunk the cut it took before, except the ledger record (`authoringFunctions.js.json`: `main`'s rows untouched, the cut's 7 added, box (a), key order); ledger `--base` cut 3 exit 0. #862's change to `authoringFunctions.js` is AI spend metering around `runAssignmentAiRequest`; the four doors keep the order gate load, stamp, transaction, refusal, first write (line numbers in its verdict). Boundaries 101 of 101, isolation 5 of 5, screen against server 0 differences, release verifies; first load the same files and bytes as cut 3 apart from the build's commit stamp |
+| Server functions | the key-form check in `commitFullAssignmentRepair`, `commitTeacherQuestionRepair`, `createAssignmentContentVersion` and `seedPathQuestionBank`'s save paths, as before; no new callable, no rules |
+| What I ran on tree `2f8662e806f6` (`09b0271d9`, functions dependencies reinstalled) | ledger `--base` cut 3 exit 0; lint 0; boundaries 101 of 101; isolation 5 of 5; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 22,000 tests, 21,998 passed, 2 skipped, 0 failed. No re-run. **That run includes #862's lesson-import tests, which the audit could not see pass (its container has no `pdfjs-dist`; the same 10 fail there on plain `main`); here all pass** |
+| Ledger views | stacked: exit 0. Against bare `main`: exit 1 until cut 3 is on `main`; expected |
+
+**The fifth-door question, answered by the audit from every write statement #862 and #866 add: there is none today.** #862 writes only the import record (`lessonDraftRun`, `lessonImportStore`), the AI spend month and ledger records, and deletes the PDF object; a draft's rows go to `aiLessonImports` and back to the caller, nowhere else; the collection is closed to browsers and nothing under `src/` calls the callables, so a draft's answer reaches a real question only if a person types it into an existing, guarded screen. #866's `listClassTechniqueStages` reads and counts; its ingestion change only holds a technique item while its switch is off; technique keys are computed from the equation, not typed.
+
+**For the slice that turns a lesson draft into questions (yours; the audit's note, not a condition on this cut):** it must save through one of the four doors or the guarded Create screen; a new write path there would be the fifth door. And **"checked" on a draft does not mean a form box will take the key:** `lessonKeyChecks.mjs` judges a key's value, the key-form check its form; on the audit's trial keys, for a box asking for a fraction, "0.5" and "x = 1/2" are right by value and refused by form; "1/3" is in form and wrong by value. That slice should run both.
+
+### Also since 22:20
+
+- **SOLVER-RACE-AV-LABEL on `d65260fb4`**, by its lane: tree `bef20c070cee` (as yours and mine); ledger against `main` exit 0; Solver Race files 102 of 102, 100-seed 6 of 6, launch 10 of 10.
+- **Solver-support stack:** its chain on the afternoon's base finished with every gate green (seven cuts; platform 21,746 to 21,851 passed, 0 failed; emulator suites on 3a and 3b; first load +0 per cut). The final chain on `d65260fb4` is built and in its gates, reporting after each cut; by the lane: 1, 2, 3b, 4 and 1b unchanged; slice 0's record joined with #862's rows; **3a met three conflicts, all on import lines where #866 added an import beside 3a's, both kept**; a calculator-technique item held while its switch is off is built exactly as on `main`; 3a's byte-for-byte golden passes without re-recording. The audit reads each as it is published.
+
 ## 22:20 UTC on 2026-12-21: hourly check; SOLVER-RACE-DEPTH is on `main` (#875); the re-cut of cut 4; the answer on #862's write paths
 
 Your page read at `aa2a507a2` (your 21:55 and 22:12 sections): #874 and #875 merged, `main` `d65260fb4b86`, tree `36e8cfa94363`; AV-LABEL asked as Q115.
