@@ -1,24 +1,24 @@
-STATE: finished (audit four: TAKE, nothing owed, on the re-cut; row at c92adcdac on claude/lane-audit-four)
+STATE: half done (re-cut on main f3156b0b3 for the owner's approved pull request, conflicts only; gates running)
 
 # Lane: calculator techniques
 
 **Branch:** `claude/lane-calculator-techniques`. The head commit is the one that last changed this file; see `git log -1` on the branch.
 
-**The work.** Design section 10, items 1 to 6, of `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19. It is delivered as five patch files in `slice-patches/`, for `main` `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`, applied in this order: T1, T2, T4, T5, T3. `slice-patches/README.md` has the full account: what each patch does, the byte proof, the first-load bytes, the index test change and its mutations, G9's data statement, the decisions as built, and the turn-on list.
+**The work.** Design section 10, items 1 to 6, of `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`, approved by the owner on 2026-12-19. It is delivered as five patch files in `slice-patches/`, for `main` `f3156b0b3927023562dc2a7988ade0728235befc`, applied in this order: T1, T2, T4, T5, T3. `slice-patches/README.md` has the full account: what each patch does, the byte proof, the first-load bytes, the index test change and its mutations, G9's data statement, the decisions as built, and the turn-on list.
 
 Everything sits behind `CALCULATOR_TECHNIQUES` (`functions/shared/learningDesignSwitches.mjs`), which is **off as shipped**. Nothing is deployed, nothing runs against production, and there is no pull request.
 
-## The patches (base `main` `e281c2f33c483529aae51ee86dcca6b5aaa9e33f`)
+## The patches (base `main` `f3156b0b3927023562dc2a7988ade0728235befc`)
 
 | Patch | Commit | Tree | sha256 of the patch file | Gate |
 | --- | --- | --- | --- | --- |
-| T1 | `57dcd1140bbf0360bb682625bcee1a1c4eff8b22` | `c973b8aa8dcebf83daf58c713ba1e92909629c32` | `68a77aa86ed4743688ba6092cef95a1827622fe9d2b0dbc4556d36d24ba97498` | green |
-| T2 | `fe3d751c8007960ffe2bff6624a51deaf7be3dd2` | `e9ad62e867a92474019306a479c1212c4f6979e3` | `f9c183d8c1de5994d3ece884788494d52598bfb2453f950ff6a57fa8b021fbdb` | green |
-| T4 | `a497ae9b6140fd36cd2d3426c8c32db158385d06` | `f340f5102520a6883cc1f72d0051a2f0124284de` | `3b585b365799022bceac78397cc9651abbecbe8e3f4a79e9c61ba60a8acc72a8` | green |
-| T5 | `a2917eff98fe42408bbc60445e24b419d1a94bc9` | `b5478a904b6e25e93cd2999e9eacd5defd6eef45` | `3f92ac840b82f2c7ff1726ce3683d4f7e2492d8d9e82ae51f2b652f01c1e94c8` | green |
-| T3 | `21433cb7eb89e9062aaf73d635b6c35884ad1c16` | `6ee640b2cc710ddedc9ba7ff52409c3f2e035f73` | `5ff2c337770aac6c4ac2ab8b3725e48b51e322b56f33145e4872361291bf224c` | green |
+| T1 | `306ffc00bd02c35c0df298e89dd5796f96677493` | `eb3f7dd70371cc610bc22d3ebc52fc8cd14bc9be` | `f3d59aad39c3fc378d3556d5e4baf4fa2ecd3e84a0c9465dc0a5571f2400a13e` | green |
+| T2 | `60d7bb67d748d5fd8a6bcc6b134d2347cb5664cf` | `07cedc46a001d897246794304bde20d8d9307120` | `5559fb2b88454fa9159cd4319c33a2564f49f5008541ebc26212c59a9b6adfd3` | green |
+| T4 | `4ce1c2e873d9a249248c9efd40f700041aea641f` | `6778b0d4b817174b41e1adbf5de81981018092b5` | `ddbc05ed9aa3eb436d183f2d24017af0d7ae041ef74fd52a3ad8f40992aed242` | green |
+| T5 | `df141918f5621a8dfab412b7d09785b6d0f09a17` | `3d0456bdfb8941695cea1416e4b5eeee8b6bae2e` | `6f72736ae11ddd28235ded0791d7124e0c2b74b77f87e4a69a50be62f332632e` | green |
+| T3 | `69e1c3d84dcd653250b64fedd304117f97c83bbe` | `ebe113abc3fa0526c95810605f0d7edc6ed49439` | `9a05ec60859cb15e46a5909164d8ba622977e08e61ed3381cb0b6a1453f024a5` | green |
 
-The commits exist only as these patch files: the branch carries the files, not the commits. Applying the five with `git am` on `e281c2f33` gives tree `6ee640b2cc710ddedc9ba7ff52409c3f2e035f73` (checked).
+The commits exist only as these patch files: the branch carries the files, not the commits. Applying the five with `git am` on `f3156b0b3` gives tree `ebe113abc3fa0526c95810605f0d7edc6ed49439` (checked).
 
 ## What changed in the re-cut (from `51c80e807`)
 
@@ -36,7 +36,7 @@ The commits exist only as these patch files: the branch carries the files, not t
 
 One full gate per head, each in its own worktree checked out at that commit. The steps:
 - lint, `ledger:switches`, `node --test tests/tools/*.test.mjs`;
-- the fixed-identity build compared file by file with `slice-patches/main-build.sha256`, which is `main` `e281c2f33`'s build;
+- the fixed-identity build compared file by file with `slice-patches/main-build.sha256`, which is `main` `f3156b0b3`'s build;
 - `check:first-load`, `build`, `build:firebase`, `functions-manifest --compare origin/main`;
 - every audit of the CI job "Tool tests, audits, builds and lint";
 - `test:rules`, then `test:platform`.
@@ -88,7 +88,7 @@ Nothing. Merging, deploying and turning the switch on are the owner's decisions,
 
 ```
 git fetch origin main claude/lane-calculator-techniques
-git worktree add --detach ../wt-ct e281c2f33c483529aae51ee86dcca6b5aaa9e33f
+git worktree add --detach ../wt-ct f3156b0b3927023562dc2a7988ade0728235befc
 cd ../wt-ct && npm ci && (cd functions && npm ci)
 git -c user.name=Claude -c user.email=noreply@anthropic.com am \
   <(git show origin/claude/lane-calculator-techniques:slice-patches/T1.patch) \
@@ -96,7 +96,7 @@ git -c user.name=Claude -c user.email=noreply@anthropic.com am \
   <(git show origin/claude/lane-calculator-techniques:slice-patches/T4.patch) \
   <(git show origin/claude/lane-calculator-techniques:slice-patches/T5.patch) \
   <(git show origin/claude/lane-calculator-techniques:slice-patches/T3.patch)
-git rev-parse HEAD^{tree}   # expect 6ee640b2cc710ddedc9ba7ff52409c3f2e035f73
+git rev-parse HEAD^{tree}   # expect ebe113abc3fa0526c95810605f0d7edc6ed49439
 node --test tests/platform/gradesIndexExemptions.test.mjs tests/platform/switchLedger.test.mjs   # both pass
 ```
 

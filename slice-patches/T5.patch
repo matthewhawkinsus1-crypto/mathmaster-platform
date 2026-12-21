@@ -1,4 +1,4 @@
-From a2917eff98fe42408bbc60445e24b419d1a94bc9 Mon Sep 17 00:00:00 2001
+From df141918f5621a8dfab412b7d09785b6d0f09a17 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 18:09:34 +0000
 Subject: [PATCH] T5 calculator techniques: listClassTechniqueStages and the
@@ -13317,10 +13317,10 @@ index 5aa42be40..d525cec29 100644
    const written = new Set();
    for (const file of FILES.filter((name) => !name.startsWith('scripts'))) {
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
-index 22676d088..e7e5f8047 100644
+index 6f19172a0..d95f0ad12 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
 +++ b/tests/platform/tenancy/tenancyInventory.mjs
-@@ -317,7 +317,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+@@ -322,7 +322,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
      hydrateAssignmentCcmr ingestStudentSubmissions inspectClassroomPublication inspectStudentResponse
      issueClassJoinCode issueNextQuestion issueSecureExamQuestion issueTestCycleCorrectionQuestion
      joinLiveChallenge linkClassroomRosterBatch linkGoogleAccount linkStudentToClassroom

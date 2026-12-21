@@ -1,4 +1,4 @@
-From 21433cb7eb89e9062aaf73d635b6c35884ad1c16 Mon Sep 17 00:00:00 2001
+From 69e1c3d84dcd653250b64fedd304117f97c83bbe Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:06:21 +0000
 Subject: [PATCH] T3 calculator techniques: G9 (test the answer choices), as
@@ -28,7 +28,7 @@ Switch ledger: 55 hunks (with T1, T2, T4 and T5): 54 box b, 1 box c.
  .../functions/shared/attemptPolicy.mjs.json   |   6 +
  .../testTheAnswerChoices.mjs.json             |   3 +
  .../notes/calculator-techniques.md            |   9 +-
- .../switch-ledger/src/QuestionEngine.jsx.json |   4 +
+ .../switch-ledger/src/QuestionEngine.jsx.json |   2 +
  functions/shared/attemptPolicy.mjs            |  11 +-
  .../testTheAnswerChoices.mjs                  | 113 +++++++++++++++++
  src/QuestionEngine.jsx                        |  18 ++-
@@ -36,21 +36,20 @@ Switch ledger: 55 hunks (with T1, T2, T4 and T5): 54 box b, 1 box c.
  tests/browser/calculatorTechniqueMain.jsx     |  13 +-
  .../calculatorTechniqueAnswerChoices.test.mjs | 118 ++++++++++++++++++
  ...lculatorTechniqueAnswerChoicesOff.test.mjs |  87 +++++++++++++
- 12 files changed, 465 insertions(+), 5 deletions(-)
+ 12 files changed, 463 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/calculatorTechniques/testTheAnswerChoices.mjs.json
- create mode 100644 docs/plans/switch-ledger/src/QuestionEngine.jsx.json
  create mode 100644 functions/shared/calculatorTechniques/testTheAnswerChoices.mjs
  create mode 100644 tests/browser/calculatorTechniqueAnswerChoices.mjs
  create mode 100644 tests/platform/calculatorTechniqueAnswerChoices.test.mjs
  create mode 100644 tests/platform/calculatorTechniqueAnswerChoicesOff.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 7e042b1a3..b2a6a7a01 100644
+index e6950da33..bca9d3102 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -159,7 +159,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+@@ -160,7 +160,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome draws nothing yet and marks the page `<html data-student-view="new">`); a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
 -| `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | let the question's graphing calculator report its state and named actions to a calculator technique item, and register that item's tool | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; a technique item cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
@@ -104,15 +103,18 @@ index 46a6c5bc7..3e3a04aa0 100644
 +- `QuestionEngine.jsx`, two hunks: the imports and helper, and one expression that adds the evidence to the support usage only when `globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered`. While off it folds to `supportUsage` alone, so the first load is byte for byte `main`'s. The graphing calculator is never offered under an assessment context, and secure tests keep only the support fields they name (`secureExamItems.js` `safeSupportUsage`), so the field is never kept on a secure test (`calculatorTechniqueAnswerChoices.test.mjs`). It is never graded: the grade is the same with or without it.
 +
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-new file mode 100644
-index 000000000..1f984b068
---- /dev/null
+index 1657dbae5..b386f3a14 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0d95a97bdfd1784a","at":"+2245","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
 +{"key":"10fb74536e334ec3","at":"+170,8","box":"b","what":"G9's evidence helper and its two imports, called only inside the switched expression of attemptSupportUsage, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): the build drops the helper and the imports, and the first load is byte for byte main's (slice-patches/README.md); calculatorTechniqueAnswerChoicesOff.test.mjs"},
-+{"key":"8e6c9a92574741d3","at":"+1462,9","box":"b","what":"G9's evidence added to the attempt's support usage only when globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the expression folds to `supportUsage` alone and the submitted envelope is today's; tests/browser/calculatorTechniqueAnswerChoices.mjs (on)"}
-+]
+ {"key":"3d300ca36f8777f3","at":"+128,3","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
++{"key":"8e6c9a92574741d3","at":"+1462,9","box":"b","what":"G9's evidence added to the attempt's support usage only when globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped): off, the expression folds to `supportUsage` alone and the submitted envelope is today's; tests/browser/calculatorTechniqueAnswerChoices.mjs (on)"},
+ {"key":"ae11800b7c324a04","at":"+2303","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+ {"key":"ae11800b7c324a04#2","at":"+2332","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
+ {"key":"b1a777e9627b1580","at":"+2243","box":"d","what":"A Step Algebra worked example is played on the engine when it is wanted (it may open by itself, it is opened, the question is closed, or it was opened before), not in every render that puts a Step Algebra question on screen: about 200 parses and 0.15-0.3 s at 4x CPU off arriving on a question whose example is on request. The example offered, its button and the example shown are the same; an example that opens by itself is still played on arrival, so it arrives with the question. Notes: docs/plans/switch-ledger/notes/integrator-housekeeping.md; workedExamplePlayedWhenWanted.test.mjs"},
 diff --git a/functions/shared/attemptPolicy.mjs b/functions/shared/attemptPolicy.mjs
 index 4e086a211..c1bd9988b 100644
 --- a/functions/shared/attemptPolicy.mjs
@@ -274,10 +276,10 @@ index 000000000..afe42ba42
 +  return target;
 +};
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 2b749b168..e3b214501 100644
+index 35e1b4050..8982b8dd3 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -168,6 +168,14 @@ import { speakAloud, speechAvailable } from './platform/language/speechText.js';
+@@ -171,6 +171,14 @@ import { speakAloud, speechAvailable } from './platform/language/speechText.js';
  import { backUpQuestionText, questionReadingParts, questionReadingText, readingPartsShown } from './platform/language/questionReading.js';
  import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
  import { KeypadConstantsProvider, keypadConstantsFor } from './platform/interaction/keypadConstants.js';
@@ -292,7 +294,7 @@ index 2b749b168..e3b214501 100644
  
  // The graphing calculator (pass 3, PR-26) loads only for a question whose
  // calculator is graphing. If its chunk cannot load, the keypad drawer stands
-@@ -1456,7 +1464,15 @@ function QuestionEngineBody({
+@@ -1463,7 +1471,15 @@ function QuestionEngineBody({
    // with the mathematics; the platform's generic back-up step, true of every
    // problem of the type, is recorded (backUpStepUsed) but is not.
    const attemptSupportUsage = () => attemptSupportUsageFrom({
