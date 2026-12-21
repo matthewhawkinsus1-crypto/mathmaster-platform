@@ -8,7 +8,7 @@ Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing h
 | --- | --- | --- |
 | R5-PRE | the fix for the sign-in fault R5 showed, one commit on bare `main` | gated green; audit four: TAKE. [`r5-pre/`](r5-pre/README.md) |
 | R5-PRE2 | three more callables refuse a caller with no district before they write, one commit on R5-PRE | gated green; audit four: TAKE. [`r5-pre2/`](r5-pre2/README.md) |
-| **R5** | `claimRequired` on, one commit | **Re-cut on 2026-12-21 with the administrators measurement the lead asked for: NOT YET GATED on the re-cut tree; its checks are re-running and the table below still shows the earlier tree's numbers.** One emulator case is red, and it is the base's own (below). **It can lock the root administrator out; see "Administrators" below.** [`r5/R5.patch`](r5/R5.patch) |
+| **R5** | `claimRequired` on, one commit | **Re-cut on 2026-12-21 with the administrators measurement the lead asked for: GATED, with the base's one known test failure, and delivered as a delta to audit four (who read the earlier cut: take with changes).** One emulator case is red, and it is the base's own (below). **It can lock the root administrator out; see "Administrators" below.** [`r5/R5.patch`](r5/R5.patch) |
 | R6 | `scopeJobWalks` on, one commit on R5 | restacked on the final base; **NOT YET GATED** |
 | R7 | `knownDistrictsFromRecords` on, one commit on R6 | restacked on the final base; **NOT YET GATED**. Readiness line 22 stands in its way for the current district (question 4) |
 
@@ -136,7 +136,7 @@ No code file and no other test differs. On the delivered tree these were run aga
 | `npm run build:firebase` | exit 0 |
 | Functions manifest (`node scripts/functions-manifest.mjs --compare <base>`) | exit 0: 272 functions, every definition identical to the base's |
 | Switch ledger, R5 against the base (`node scripts/switch-ledger.mjs --base <base> --head <R5>`) | exit 0: 1 file, 2 hunks, a 1, c 1, none unexplained ([`r5/ledger.txt`](r5/ledger.txt)) |
-| `npm run test:callable-boundaries:emulator`, with the new test | RUNNING |
+| `npm run test:callable-boundaries:emulator`, with the new test | exit 0, 89 of 89 (87 before, and the new test's 2 cases) |
 
 | Check | Result on the gated tree `100cd42f…` |
 | --- | --- |
@@ -144,11 +144,13 @@ No code file and no other test differs. On the delivered tree these were run aga
 | Lint, build, first load, `build:firebase`, manifest, ledger | the same results as on the delivered tree |
 | `npm run test:rules` | exit 0, 413 of 413 |
 | The other 34 emulator suites, one at a time (the list is the `npm run` lines of `.github/workflows/full-platform-suite.yml`) | 33 exit 0. **`test:challenge-finish` exits 1: 671 of 672 pass.** |
-| All 35 together | 1,519 tests, 1,518 pass, 1 fail. One line per suite: [`r5/emulators.txt`](r5/emulators.txt) |
+| All 35 together, on the gated tree | 1,519 tests, 1,518 pass, 1 fail. One line per suite: [`r5/emulators.txt`](r5/emulators.txt) |
 
 **The one red case is the base's own, not R5's.** It is case 504, "with a clock: nothing before the year has ended; the day after, that year keeps its first attempt only" (`tests/integration/studentAnswerHistoryReduction.test.mjs`), failing `6 !== 1`. The same suite run on the base alone, with nothing of R5: the same case fails the same way, 671 of 672 ([`r5/emulators-base-challenge-finish.txt`](r5/emulators-base-challenge-finish.txt)). The first-release lane reported it for its own stack: R1's stamping makes an earlier test in the suite write records this one counts. The lead has ruled where the fix goes: into R1′, at its re-cut on the `main` that carries #853. R5 does not touch it.
 
 The 4 skipped platform tests are skipped by this machine, not by a patch: two need a full git history (this clone is shallow) and two need `FIRESTORE_EMULATOR_HOST`.
+
+**Which base each ledger run used.** The ledger run recorded here is R5 against its own parent, the base tree `08608304…` (R1′ to R4, R5-PRE and R5-PRE2 applied to `main`): exit 0. Run against bare `origin/main` `e281c2f33` the same record exits 1, and that is expected: compared with bare `main`, R5's two hunks in `functions/shared/districtTenancy.mjs` merge with R1's and R2's into hunks no single patch's record boxes. The lead's ruling (2026-12-21): for a stacked patch the check is the run against its parent; hunks are not boxed to satisfy a run against bare `main`; the run against `main` is the check again at the re-cut, when R1′ to R4, R5-PRE and R5-PRE2 are on `main` and R5 is cut on that `main`. Nothing of R5 goes to the owner before that run exits 0.
 
 **The off build.** What ships differs from the base in one file the functions load, `functions/shared/districtTenancy.mjs`, and in it only the switch's value and two comments; with the value set back, it is the base. The release's undo is held by the tests that stand `claimRequired` in as off by name; they pass. The browser's build does not differ at all: all 781 files of `dist/` are byte-identical to the base's, so the first load is unchanged to the byte.
 
