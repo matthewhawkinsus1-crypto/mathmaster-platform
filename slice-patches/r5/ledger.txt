@@ -1,5 +1,4 @@
-# node scripts/switch-ledger.mjs --base <R5's parent: the base, tree 08608304> --head <R5, tree c98e085f>   (2026-12-21)
-Off-means-off ledger: 4cd37593 against the merge base dc320eb1 (dc320eb16244c70bfb391d27cd92eaf83f9da02a), stamp call and request wrapper taken out.
+Off-means-off ledger: d8aad021 against the merge base 4977e825 (4977e82599926aa87ae9e50cab1cfd3f142f71b6), stamp call and request wrapper taken out.
 1 files, 2 hunks.
   (a) owner-approved visible change: 1
   (b) behind a switch that is off, or loaded by nothing: 0
@@ -8,7 +7,7 @@ Off-means-off ledger: 4cd37593 against the merge base dc320eb1 (dc320eb16244c70b
   (e) unexplained: 0
   without a box: 0
 
-### The answer: `4cd37593` against the merge base `dc320eb1` (dc320eb16244c70bfb391d27cd92eaf83f9da02a)
+### The answer: `d8aad021` against the merge base `4977e825` (4977e82599926aa87ae9e50cab1cfd3f142f71b6)
 
 **2 hunks in 1 file under `functions/` and `src/` are not yet on `main`, and none is unexplained.**
 
@@ -27,9 +26,7 @@ Off-means-off ledger: 4cd37593 against the merge base dc320eb1 (dc320eb16244c70b
 | --- | --- | --- | --- | --- | --- |
 | `functions/shared/districtTenancy.mjs` | 1 |  | 1 |  |  |
 
-99 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
+219 entries are the merge base's, not this branch's (to move to `docs/plans/switch-ledger/on-main/`).
 
 Every hunk has a box, none is unexplained, and none of this branch's recorded hunks is gone.
 exit 0
-(99 'ON THE BASE' lines left out: entries of R1 to R4, R5-PRE and R5-PRE2, which are this patch's base.)
-Against bare origin/main e281c2f33 the same record exits 1, as expected for a stacked patch; see slice-patches/README.md, 'Which base each ledger run used'.

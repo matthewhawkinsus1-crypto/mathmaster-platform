@@ -1,6 +1,6 @@
-From 4cd37593a59644361ccac1f013e2349e79342c9e Mon Sep 17 00:00:00 2001
+From d8aad021c118ae78caaba3b2ee643842657e844e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 21 Dec 2026 08:00:00 +0000
+Date: Mon, 21 Dec 2026 14:00:00 +0000
 Subject: [PATCH] R5: claimRequired on
 
 One switch changes value: DISTRICT_TENANCY.claimRequired, false to true. A caller
@@ -18,7 +18,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
  .../functions/shared/districtTenancy.mjs.json |   2 +
- .../switch-ledger/notes/r5-claim-required.md  |  53 ++++
+ .../switch-ledger/notes/r5-claim-required.md  |  56 ++++
  functions/shared/districtTenancy.mjs          |  13 +-
  .../assignmentNoClassKeyShadow.test.mjs       |   8 +-
  .../assignmentPrivacyMigration.test.mjs       |   9 +
@@ -48,7 +48,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../districtDol2SecureReviewSteps.test.mjs    |   9 +
  .../requestDistrictContext.test.mjs           |  14 +-
  .../districtJobs/districtJobs.test.mjs        |  41 ++-
- .../districtReadiness.test.mjs                |  25 +-
+ .../districtReadiness.test.mjs                |  41 ++-
  .../districtSettingsRead.test.mjs             |  14 +-
  tests/integration/dolExtraTimeServer.test.mjs |   9 +
  .../gradeAuthorityEndToEnd.test.mjs           |   9 +
@@ -88,6 +88,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../outsideIds/outsideIdStore.test.mjs        |  15 +-
  .../recordDistrict/recordDistrict.test.mjs    |  22 +-
  tests/integration/rewardActions.test.mjs      |   9 +
+ .../rosterLinkDeletedStudent.test.mjs         |  14 +-
  .../integration/schools/schoolStore.test.mjs  |  15 +-
  .../sectionRecoveryPlatformFailure.test.mjs   |   9 +
  .../secureExamAutoFinalize.test.mjs           |   9 +
@@ -96,7 +97,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../combineStudentAccounts.test.mjs           |   9 +
  .../studentDeactivation.test.mjs              |   9 +
  .../studentAnswerHistoryCapture.test.mjs      |  21 +-
- .../studentAnswerHistoryReduction.test.mjs    |   9 +
+ .../studentAnswerHistoryReduction.test.mjs    |  13 +-
  .../studentAssignmentOverrides.test.mjs       |   9 +
  .../studentDeletion/studentDeletion.test.mjs  |   9 +
  tests/integration/systemsRush.test.mjs        |   9 +
@@ -108,7 +109,7 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../testCycleRichToolCertification.test.mjs   |   9 +
  .../testCycleSecureWorkflow.test.mjs          |   9 +
  ...estCycleWaiveReviewBeforeSessions.test.mjs |   9 +
- .../twoDistrictRehearsal.rehearsal.mjs        |  14 +-
+ .../twoDistrictRehearsal.rehearsal.mjs        |  29 +-
  tests/platform/assignmentKeyShadow.test.mjs   |   7 +
  tests/platform/classTeamsOutlook.test.mjs     |   7 +
  tests/platform/classroomDraftReceipt.test.mjs |   2 +-
@@ -175,14 +176,14 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  .../testItemAnalysisCallable.test.mjs         |  11 +-
  .../unissuedDistrictRefusedFirst.test.mjs     |   9 +-
  .../weeklyPathClassroomSyncRuns.test.mjs      |   7 +
- 159 files changed, 2417 insertions(+), 202 deletions(-)
+ 160 files changed, 2458 insertions(+), 213 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/r5-claim-required.md
  create mode 100644 tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs
  create mode 100644 tests/integration/callableBoundaries/claimRequiredStaffRecord.test.mjs
  create mode 100644 tests/platform/helpers/claimNotRequired.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 7b781f03..9d7bb1b9 100644
+index bfe07b99..832b10a4 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -143,7 +143,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -212,10 +213,10 @@ index 270c5518..879ce47d 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/r5-claim-required.md b/docs/plans/switch-ledger/notes/r5-claim-required.md
 new file mode 100644
-index 00000000..d32c1d1d
+index 00000000..e1467c33
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/r5-claim-required.md
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,56 @@
 +# R5: the district claim is required (`claimRequired` on)
 +
 +Cut by the last-three-switches lane on the owner's "Start lanes on the rules promotion and last three switches" (2026-12-20). Cutting is not a yes to merge or to release. One switch changes value: `DISTRICT_TENANCY.claimRequired`, `false` to `true`. It assumes releases R1 to R4 are on: `stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`, `BROWSER_CARRIES_DISTRICT`, `QUERIES_ASK_BY_DISTRICT`. It also needs this lane's two fixes beneath it, R5-PRE and R5-PRE2 (below). It must not be merged without all six.
@@ -242,14 +243,17 @@ index 00000000..d32c1d1d
 +- Line 13, first links: every class and class code carries its district.
 +- Line 21, `claimRequired` only with `requestDistrictFromAccount`: the pair "claimRequired on, requestDistrictFromAccount off" refuses every PIN sign-in and is never released.
 +
-+**The root administrator's staff record must exist and carry the district. The switch does not go on while the readiness line "the root administrator's staff record exists and carries this district" reads NOT READY.** (That line is the first-release lane's, added for this finding; it is cited here by its wording.) Measured in the emulators (`tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`), with the switch on, there are two states that lock the root administrator out:
++- Line 23, "the root administrator's staff record exists and carries this district".
++- Line 24, "every staff account's own staff record carries this district": it counts the accounts labelled a teacher whose staff record is missing, has no district or names another. It says on the line what it cannot see: an address the functions let in with no staff record and no label (the hand check below).
++
++**The root administrator's staff record must exist and carry the district. The switch does not go on while line 23 or line 24 reads NOT READY.** (Both lines are the first-release lane's, in R2, added for this finding.) Measured in the emulators (`tests/integration/callableBoundaries/claimRequiredAdministrators.test.mjs`), with the switch on, there are two states that lock the root administrator out:
 +
 +1. their staff record exists and names no district;
 +2. they have no staff record at all.
 +
 +In both, the sign-in is refused, "This account is not assigned to a district.", whatever labels the account carries. A district label on the account does not help; the sign-in asks the staff record. Nothing is written. Under R1 to R4 their own sign-in writes the record with no district and never stamps it; the backfill stamps it.
 +
-+**A hand check no readiness line can make.** A teacher named only by `INITIAL_TEACHER_EMAILS`, an environment variable of the deployed functions, with no staff record, is refused at sign-in the same way (measured in the same test). Before the switch goes on, the operator reads the deployed value and confirms each address has a staff record carrying the district, or the switch does not go on.
++**A hand check no readiness line can make (line 24 says so itself).** A teacher named only by `INITIAL_TEACHER_EMAILS`, an environment variable of the deployed functions, with no staff record, is refused at sign-in the same way (measured in the same test). Before the switch goes on, the operator reads the deployed value and confirms each address has a staff record carrying the district, or the switch does not go on.
 +
 +A district administrator is a teacher whose staff record lists the role, so they have a record by definition; without one they are not staff, with the switch on or off. The server has no school administrator role.
 +
@@ -1441,10 +1445,10 @@ index a183487e..61a846a4 100644
 +  await oneDistrictAsShipped(AS_SHIPPED, { prepare: stampEveryRecord });
  });
 diff --git a/tests/integration/districtReadiness/districtReadiness.test.mjs b/tests/integration/districtReadiness/districtReadiness.test.mjs
-index 8ba82730..dd90f338 100644
+index d993b111..e8366c19 100644
 --- a/tests/integration/districtReadiness/districtReadiness.test.mjs
 +++ b/tests/integration/districtReadiness/districtReadiness.test.mjs
-@@ -47,6 +47,15 @@ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtRe
+@@ -48,6 +48,15 @@ import { gatherReadiness, readinessLines } from '../../../scripts/lib/districtRe
  import { districtRecordWrites, writeDistrictRecord } from '../../../scripts/lib/districtRecordWriter.mjs';
  import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
  import { assertBackendRefused, mixedBackendCases } from '../support/backendRefusal.mjs';
@@ -1460,7 +1464,16 @@ index 8ba82730..dd90f338 100644
  
  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
  const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-readiness';
-@@ -144,9 +153,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+@@ -76,6 +85,8 @@ const PEOPLE = {
+ const SECRETS_OF_PEOPLE = [PEOPLE.teacher.uid, PEOPLE.teacher.email, PEOPLE.teacher.email.toUpperCase(), PEOPLE.teacher.name, PEOPLE.otherTeacher.email,
+   PEOPLE.student.uid, PEOPLE.student.studentId, PEOPLE.student.name];
+ const LINE_19 = 'roster rows not naming their class\'s teacher';
++const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
++const LINE_24 = 'every staff account\'s own staff record carries this district';
+ 
+ const run = (args) => spawnSync(process.execPath, ['scripts/district-readiness.mjs', ...args], { cwd: repoRoot, encoding: 'utf8', env: process.env });
+ const json = (args) => {
+@@ -145,9 +156,10 @@ test('1. the current district before it is ready: exit 1, and each line says exa
    assert.match(lines['accounts: students'].why, /^1 carry the district's label; 0 belong to it by their record and do not;/);
    assert.equal(lines['switches (this checkout)'].status, 'noted');
    // Release R1: stampNewWrites and dualWriteDistrictSettings on in this checkout; release R2: issueDistrictClaim and
@@ -1473,7 +1486,7 @@ index 8ba82730..dd90f338 100644
    for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
    assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
    assert.equal(lines['known to the server'].status, 'ready');
-@@ -163,9 +173,13 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+@@ -164,9 +176,20 @@ test('1. the current district before it is ready: exit 1, and each line says exa
    assert.ok(text.stdout.includes(`NOT READY 19. ${LINE_19}: ${LINE_19_WHY}\n`), text.stdout);
    // Another district's report does not count this district's rows (none of its classes, and no class without a district holds a row).
    assert.deepEqual([byTopic(json(['--profile', FIXTURE, '--project', PROJECT]).report)[LINE_19].status], ['ready']);
@@ -1484,22 +1497,57 @@ index 8ba82730..dd90f338 100644
 +  // it was noted, while the switch was not to go on: tests/platform/districtReadiness.test.mjs holds that).
 +  assert.deepEqual([lines['first links: classes and class codes'].status, lines['first links: classes and class codes'].why], ['not ready', 'classes: 1 record without a district. Under claimRequired a student\'s first Google link with a class code whose class (or, for a period-only code, the code itself) carries no district is refused']);
 +  assert.match(text.stdout, /^NOT READY 13\. first links: classes and class codes: classes: 1 record without a district\. /m);
-+  // Five since release R5 (line 13 above); four since R2 (lines 12 and 19); two before it.
-+  assert.match(text.stdout, /NOT READY: 5 lines not ready\.\n$/);
++  // 23 and 24: release R5 ships claimRequired on, so with no --expect the root administrator having no staff record,
++  // and the one teacher account whose email is not verified (the server finds no staff record by it), are not ready
++  // (before R5 both were noted: tests/platform/districtReadiness.test.mjs holds that).
++  assert.deepEqual([lines[LINE_23].number, lines[LINE_23].status], [23, 'not ready']);
++  assert.match(lines[LINE_23].why, /^the root administrator has no staff record: with claimRequired on, the root administrator's sign-in is refused\. /);
++  assert.deepEqual([lines[LINE_24].number, lines[LINE_24].status], [24, 'not ready']);
++  assert.match(lines[LINE_24].why, /^of 1 account labelled a teacher, 0 have a staff record carrying "tx-desoto"; 0 are another district's \(not judged here\); 1 have no verified email, so the server finds no staff record; 0 have no staff record; 0 have one with no district; 0 are labelled "tx-desoto" with a record naming another district: with claimRequired on, each of those 1 is refused at sign-in /);
++  // Seven since release R5 (lines 13, 23 and 24); four since R2 (lines 12 and 19); two before it.
++  assert.match(text.stdout, /NOT READY: 7 lines not ready\.\n$/);
    assertNoPerson(text.stdout + text.stderr);
    assertNoPerson(JSON.stringify(report));
  
-@@ -174,8 +188,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
+@@ -175,8 +198,9 @@ test('1. the current district before it is ready: exit 1, and each line says exa
    assert.equal(expected.status, 1);
    const judged = byTopic(expected.report);
    // Since release R2, issueDistrictClaim is on in this checkout: its line is met, and line 12 is not ready (above).
-+  // Since release R5, claimRequired is on in this checkout: line 13 is not ready (above).
++  // Since release R5, claimRequired is on in this checkout: lines 13, 23 and 24 are not ready (above).
    assert.deepEqual(expected.report.lines.filter((entry) => entry.status === 'not ready').map((entry) => entry.topic),
 -    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', LINE_19]);
-+    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', 'first links: classes and class codes', LINE_19]);
++    ['backfill classes', 'settings copy', 'accounts: staff', 'grades in no class', 'first links: classes and class codes', LINE_19, LINE_23, LINE_24]);
    assert.deepEqual([judged['switch issueDistrictClaim (this checkout)'].status, judged['switch issueDistrictClaim (this checkout)'].why], ['ready', 'on in this checkout\'s code, expected on. This is the code in this checkout, NOT what is deployed.']);
    // Expected off, it is not met: on in this checkout since release R2.
    assert.match(run(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=false']).stdout, /^NOT READY 5\. switch issueDistrictClaim \(this checkout\): on in this checkout's code, expected off\. This is the code in this checkout, NOT what is deployed\.$/m);
+@@ -202,6 +226,11 @@ test('2. the same district made ready: exit 0, every line ready or noted', async
+     await db.doc(districtSettingsPath(CURRENT, name).join('/')).set({ made: `shared ${name}` });
+   }
+   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher', district: CURRENT });
++  // Lines 23 and 24, not ready since release R5 (claimRequired on in this checkout): the root administrator's staff
++  // record exists and carries the district, as the backfill leaves it; the teacher's email is verified, so the
++  // server finds their staff record (which carries the district since this file's setup).
++  await seedEmulator(db, { [`teacherDirectory/${ROOT_ADMIN_EMAIL}`]: { email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: CURRENT } }, { project: PROJECT });
++  await auth.updateUser(PEOPLE.teacher.uid, { emailVerified: true });
+   await db.doc('platformFlags/districtTenancy').set({ enforced: false });
+   const before = await everything();
+   const { status, report, stdout } = json(['--district', CURRENT, '--project', PROJECT]);
+@@ -399,7 +428,6 @@ test('10. line 20, one active district until the rules enforce (audit four\'s F1
+ });
+ 
+ test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21): with claimRequired expected on, no record, one with no district and one naming another are NOT READY, this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
+-  const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
+   const record = db.doc(`teacherDirectory/${ROOT_ADMIN_EMAIL}`);
+   const recordBefore = await record.get();
+   const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
+@@ -433,7 +461,6 @@ test('11. line 23, the root administrator\'s staff record (the lead\'s order of
+ });
+ 
+ test('12. line 24, every staff account\'s own staff record (audit four\'s R5 verdict): real Auth accounts labelled a teacher, each record found by the verified email; no record, no district, a record disagreeing with the label, and an unverified email are counted and NOT READY with claimRequired expected on; another district\'s are not judged; no person printed, nothing written', async () => {
+-  const LINE_24 = 'every staff account\'s own staff record carries this district';
+   const staffOf = async () => (await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).staffRecords;
+   const baseline = await staffOf();
+   const ACCOUNTS = [
 diff --git a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs b/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
 index d44964d9..18b1c37a 100644
 --- a/tests/integration/districtSettingsRead/districtSettingsRead.test.mjs
@@ -2367,6 +2415,48 @@ index 39ddb36f..106578b5 100644
  
  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
  const require = createRequire(import.meta.url);
+diff --git a/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs b/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
+index 9809196a..5f25c5b2 100644
+--- a/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
++++ b/tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs
+@@ -32,7 +32,8 @@ import { createRequire } from 'node:module';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
++import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -42,6 +43,13 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This suite runs only inside the
+ assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST, 'This suite runs only inside the Auth emulator (npm run test:roster-link-deleted-student:emulator).');
+ assert.match(String(process.env.GCLOUD_PROJECT || ''), /^demo-/, 'a demo- project, which no real project can be');
+ 
++// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
++// that names their district, so before R5 the server read them as the current district's. These cases measure
++// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
++// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). The two cases below that
++// stand stamping in do it over this (standInOver), so it is still there afterwards.
++test.after(standInClaimNotRequired());
++
+ const fns = require(path.join(repo, 'functions/index.js'));
+ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+ const db = admin.firestore();
+@@ -261,11 +269,11 @@ test('a correction between two living students is unchanged: replaced and report
+ test('with stampNewWrites on, a link writes its district on the roster row and on the stored link', async () => {
+   // Built with stamping off, whatever this tree ships (R1 turns it on), so the district asserted below is
+   // the one the link wrote.
+-  const unstamped = standInDistrictTenancyForTest({ stampNewWrites: false });
++  const unstamped = standInOver({ stampNewWrites: false });
+   let classId;
+   try { classId = await buildWorld(); } finally { unstamped(); }
+   assert.equal((await rosterRecord(DOOMED))[DISTRICT_FIELD], undefined, 'built with stamping off: no district yet');
+-  const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
++  const restore = standInOver({ stampNewWrites: true });
+   try {
+     await link(classId, DOOMED, GOOGLE_DOOMED, 'Quenby Marlowe');
+     // A correction: the classmate becomes the target, DOOMED the old owner.
 diff --git a/tests/integration/schools/schoolStore.test.mjs b/tests/integration/schools/schoolStore.test.mjs
 index 5545dc85..e144484d 100644
 --- a/tests/integration/schools/schoolStore.test.mjs
@@ -2602,14 +2692,14 @@ index 7e20f718..6b545cd1 100644
      const on = await fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: true }));
      assert.equal(on.changed, true);
 diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
-index 64274076..9786f9a4 100644
+index 75cde16a..6bb67f20 100644
 --- a/tests/integration/studentAnswerHistoryReduction.test.mjs
 +++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
-@@ -12,6 +12,15 @@ import test, { after, before } from 'node:test';
+@@ -28,12 +28,20 @@ import test, { after, before } from 'node:test';
  import assert from 'node:assert/strict';
  import { createRequire } from 'node:module';
  import path from 'node:path';
-+import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
++import { standInClaimNotRequired, standInOver } from '../platform/helpers/claimNotRequired.mjs';
 +
 +// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
 +// that names their district, so before R5 the server read them as the current district's. These cases measure
@@ -2621,6 +2711,22 @@ index 64274076..9786f9a4 100644
  
  const { db, fns, repo } = await import('./canonicalPersistenceHarness.mjs');
  const require = createRequire(import.meta.url);
+ const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
+ const history = await import('../../functions/shared/studentAnswerHistory.mjs');
+-const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
+ // Stamping (stampNewWrites) has shipped on since R1; this file's records carry a district of their own, which
+ // stamping would refuse to write over, so stamping is named off for the whole file (its own process).
+ let restoreTenancy;
+@@ -56,7 +64,8 @@ const record = (studentId, { schoolYear, attempts, reducedAt = null }) => {
+ const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
+ 
+ before(async () => {
+-  restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: false });
++  // Over the file's own stand-in (claimRequired off, above), which standInDistrictTenancyForTest alone would replace.
++  restoreTenancy = standInOver({ stampNewWrites: false });
+   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
+   await HISTORY.doc('ahreduce-later').set(record('ahreduce-later', { schoolYear: '2027-28', attempts: 3 }));
+   await HISTORY.doc('ahreduce-done').set(record('ahreduce-done', { schoolYear: '2026-27', attempts: 1, reducedAt: new Date('2027-05-23T00:00:00Z') }));
 diff --git a/tests/integration/studentAssignmentOverrides.test.mjs b/tests/integration/studentAssignmentOverrides.test.mjs
 index f6a64848..de830dff 100644
 --- a/tests/integration/studentAssignmentOverrides.test.mjs
@@ -2842,7 +2948,7 @@ index 8499c4e4..b396227d 100644
  const PREFIX = 'wrbs_';
  const CLASS_ID = 'wrbs-class-1';
 diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
-index 2ab2f68e..ddaff173 100644
+index 2ab2f68e..9e06e5b0 100644
 --- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 +++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
 @@ -48,7 +48,7 @@ import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/fi
@@ -2880,6 +2986,48 @@ index 2ab2f68e..ddaff173 100644
  
  /** The record of a district the checked-in profile file does not have: the record shape, from a profile built for it. */
  const recordOfB = () => buildDistrictProfile(B, { name: 'Rehearsal District B', shortName: 'Rehearsal B', state: 'TX' });
+@@ -585,6 +595,11 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
+   assert.equal(DISTRICT_TENANCY.stampNewWrites, true);
+   const SCHEDULED_JOBS = ['scheduled jobs', 'Stamping is on with 2 active districts, and scopeJobWalks is off: every job\'s pass walks every district\'s records. '
+     + '2 districts are active, and knownDistrictsFromRecords is off: every scheduled job runs for the current district only, and no other district\'s pass is run.'];
++  const ROOT_ADMINISTRATOR_B = [
++    'the root administrator\'s staff record exists and carries this district',
++    `the root administrator's staff record carries the district "${A}", not "${B}": with claimRequired on, the root administrator's sign-in is refused. `
++      + 'Before claimRequired goes on, that record must exist (their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)',
++  ];
+   const forA = readiness(A);
+   assert.equal(forA.status, 1, forA.stderr);
+   assert.equal(forA.report.ready, false);
+@@ -593,12 +608,14 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
+   assert.equal(forB.status, 1);
+   const notReadyB = forB.report.lines.filter((entry) => entry.status === 'not ready');
+   // B has a sound, active record, and nothing of its own yet: what stops it is that the server does not know it,
+-  // and, as for A, the scheduled jobs.
++  // and, as for A, the scheduled jobs. Since release R5 (claimRequired on in this checkout) line 23 is judged with
++  // no --expect, and for B it is not ready: the platform has one root administrator, and their staff record
++  // carries A (before R5 the line was noted).
+   assert.deepEqual(notReadyB.map((entry) => [entry.topic, entry.why]), [[
+     'known to the server',
+     'a sign-in labelled with this district is refused by the server (this checkout\'s code: This account is not assigned to a district.); '
+       + 'the server knows a district only from the program\'s own list until it learns districts from records (knownDistrictsFromRecords)',
+-  ], SCHEDULED_JOBS]);
++  ], SCHEDULED_JOBS, ROOT_ADMINISTRATOR_B]);
+   assert.equal(forB.report.lines.find((entry) => entry.topic === 'record').status, 'ready');
+   assert.equal(forB.report.lines.find((entry) => entry.topic === `other record ${A}`).status, 'ready');
+   assert.deepEqual(await everything(), before, 'the report wrote nothing');
+@@ -616,10 +633,10 @@ test('3b2. the readiness report (read only): A ready after its backfill; B not r
+   }
+   const line8 = knownB.lines.find((entry) => entry.number === 8);
+   assert.deepEqual([line8.topic, line8.status], ['known to the server', 'ready'], line8.why);
+-  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS], 'with B known, only the scheduled jobs stop it');
++  assert.deepEqual(knownB.lines.filter((entry) => entry.status === 'not ready').map((entry) => [entry.topic, entry.why]), [SCHEDULED_JOBS, ROOT_ADMINISTRATOR_B], 'with B known, the scheduled jobs stop it, and since release R5 the root administrator\'s record (line 23, above)');
+   assert.equal(knownB.ready, false);
+   assert.deepEqual(await everything(), before, 'the second run wrote nothing either');
+-  saw('3b2 readiness', { A: 'not ready: scheduled jobs', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'not ready: scheduled jobs (line 8 ready)' });
++  saw('3b2 readiness', { A: 'not ready: scheduled jobs', B: `not ready: ${notReadyB.map((entry) => entry.topic).join(', ')}`, BWithKnownDistrictsFromRecords: 'not ready: scheduled jobs, the root administrator\'s record (line 8 ready)' });
+ });
+ 
+ test('3c. onboarding B through the administrator\'s own tools: the teacher, the class and a student all land in district A', async () => {
 diff --git a/tests/platform/assignmentKeyShadow.test.mjs b/tests/platform/assignmentKeyShadow.test.mjs
 index bddb8c3a..ad90dac0 100644
 --- a/tests/platform/assignmentKeyShadow.test.mjs
@@ -3816,7 +3964,7 @@ index 2a251d51..4f9714e1 100644
      assert.deepEqual(districtStamper({ token: { district: CURRENT } })('classes', { a: 1 }), { a: 1, district: CURRENT });
      assert.deepEqual(districtStamper()('classes', { a: 1 }), { a: 1, district: CURRENT });
 diff --git a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
-index ebffbf42..3f113f94 100644
+index 3965f2ae..eff236e4 100644
 --- a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
 +++ b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
 @@ -36,6 +36,13 @@ import { DISTRICT_SCREENS, districtScreenOn, teacherTabOn } from '../../src/plat
@@ -4743,7 +4891,7 @@ index 09a3c964..830fa443 100644
  
  test('READ ON: a district with no copy reads the shared document, and the fall-back is logged with the district and document only', async () => {
 diff --git a/tests/platform/signInUnderClaimRequired.test.mjs b/tests/platform/signInUnderClaimRequired.test.mjs
-index 3cc8fa27..3b89255f 100644
+index 87def48f..a9d4ca4b 100644
 --- a/tests/platform/signInUnderClaimRequired.test.mjs
 +++ b/tests/platform/signInUnderClaimRequired.test.mjs
 @@ -19,11 +19,12 @@
@@ -4790,7 +4938,7 @@ index 3cc8fa27..3b89255f 100644
      for (const adminRecord of [null, {}, { assignmentRepairer: true }]) {
        const db = schoolWithAdmin(adminRecord);
        // eslint-disable-next-line no-await-in-loop
-@@ -167,7 +170,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
+@@ -172,7 +175,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
    const db = january({ teacherDistrict: null, studentDistrict: null });
    await withSwitches(SWITCHES_OFF, () => db, () => firstSignIns(db));
    assert.deepEqual(districtsWritten(db).filter(([, district]) => district !== null), [], 'no district is written with the switches off');
@@ -4799,7 +4947,7 @@ index 3cc8fa27..3b89255f 100644
    // current district's, and the staff record, naming no district, is written as given. Since release R2 the
    // claims written carry the current district too, and the link reads the roster row twice: with
    // requestDistrictFromAccount on, linkGoogleAccount (functions/classroomFunctions.js) first reads the typed id's
-@@ -177,7 +180,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
+@@ -182,7 +185,7 @@ test('KG14, every switch off: a first sign-in of a teacher and of a Google stude
    // The student's class names the current district (the backfill's, readiness line 3; the roster row names none):
    // a student's district is their class's (studentRecordFromClass).
    const shipped = january({ teacherDistrict: null, studentDistrict: null, classDistrict: HERE });
@@ -4808,7 +4956,7 @@ index 3cc8fa27..3b89255f 100644
    assert.deepEqual(districtsWritten(shipped).filter(([, district]) => district !== null), [
      ['grades/555002', HERE], ['studentAliases/555002', HERE], [`studentDirectory/${NEW_STUDENT_EMAIL}`, HERE],
    ]);
-@@ -634,3 +637,47 @@ test('K13b: with the claim issued but requestDistrictFromAccount off, resolveSig
+@@ -639,3 +642,47 @@ test('K13b: with the claim issued but requestDistrictFromAccount off, resolveSig
      assert.equal(auth.claims.size, 0);
    });
  });

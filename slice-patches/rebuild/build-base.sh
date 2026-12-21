@@ -2,9 +2,9 @@
 # build-base.sh <new worktree dir> [R5 [R6 [R7]]]
 #
 # Builds the base the last three switches are cut on, in a new git worktree, and then any of R5, R6, R7 named:
-#   main e281c2f33
-#   + R1' R2 R3 R4, the first-release lane's gated re-cut (claude/lane-first-release-readiness at 9b10d8032a,
-#     slice-patches/recut-e281c2f33/)
+#   main f3156b0b3
+#   + R1' R2 R3 R4, the first-release lane's gated re-cut (claude/lane-first-release-readiness at ab3c235303,
+#     slice-patches/recut-f3156b0b3/; R4 tree baadf9c0a8c766c10b9eaedfc3fa22c7886067fe)
 #   + R5-PRE + R5-PRE2, this lane's two fixes (each cut on bare main, so each meets R1 to R4 in switch-ledger records only:
 #     accountsFunctions.js.json, lib/districtStamp.js.json and shared/districtTenancy.mjs.json; union-ledger.py keeps
 #     both sides' entries, sorted by key, as the ledger tool writes them. Any other conflict stops the script.)
@@ -13,10 +13,10 @@
 # printed after each step (commit ids depend on the committer's name), against slice-patches/README.md.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); W=$1; shift
-READY=9b10d8032a; MINE=${MINE:-origin/claude/lane-last-three-switches}
-git worktree add -q --detach "$W" e281c2f33c483529aae51ee86dcca6b5aaa9e33f; cd "$W"
+READY=ab3c235303; MINE=${MINE:-origin/claude/lane-last-three-switches}
+git worktree add -q --detach "$W" f3156b0b3927023562dc2a7988ade0728235befc; cd "$W"
 for r in R1 R2 R3 R4; do
-  git show $READY:slice-patches/recut-e281c2f33/$r.patch | git am -q --committer-date-is-author-date
+  git show $READY:slice-patches/recut-f3156b0b3/$r.patch | git am -q --committer-date-is-author-date
   echo "$r tree $(git rev-parse HEAD^{tree})"
 done
 for p in r5-pre/R5-PRE r5-pre2/R5-PRE2; do
