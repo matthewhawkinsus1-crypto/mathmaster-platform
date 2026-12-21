@@ -5,7 +5,7 @@ This builds the student view redesign the owner approved on 14 December ("Go wit
 
 Nothing here is deployed. Nothing writes to production data. Nothing the current district sees changes.
 
-## Where it stands (21 December, 16:30 UTC)
+## Where it stands (21 December, 17:10 UTC)
 
 **SV-1a is delivered and audited: TAKE, with note N1** (the integrator lead, 15:58 UTC).
 - N1 is done: the switch row and the ledger notes now say that, with the switch on, a chrome render error goes through `recordClientDiagnostic` to the existing `reportClientCrashes` callable (`crashReporter.js:47-50`).
@@ -78,7 +78,12 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
     - Here that drops only `87856c8981506c37` (1a's, filed whole in `pr861.json`): 5, 2 and 2 rows stay.
   - Then run `ledger:switches`, lint and `test:platform`, and push the merge to this lane branch only. Report sha, tree and counts.
   - **Rehearsed against `origin/claude/pr-switch-ledger-filing`:** 3 modify/delete conflicts, as expected; ledger (`--base` the filing) exit 0; lint exit 0; `test:platform` running.
-- **Now:** wait for the lead's word that #868 is on main.
+- **Done (17:00 UTC):** #868 is on main (`ac7449653`). The merge is `f84288e45e87`, with parents `b0761547865e` then `ac7449653`, tree `2a3987a9273e` (the rehearsal's).
+  - The rows kept: 5, 2 and 2. `87856c8981506c37` is not repeated (it is filed in `pr861.json`).
+  - The ledger against main: exit 0. Lint: exit 0.
+  - It is reachable from this branch through the merge `d3b984ef3`; its tree is `f84288e4`'s plus the lane's documents.
+  - The script handles `src/` and `functions/` ledger files, for the calculator techniques and lesson import lanes. Run it from the repository root once `git merge` stops: `python3 slice-patches/runner/resolve-filed-ledger-conflicts.py`.
+- **Now:** report `test:platform` on `f84288e4`, then wait for the lead.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
