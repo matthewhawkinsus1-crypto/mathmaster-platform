@@ -463,6 +463,9 @@ export const requestIsRunning = () => Boolean(requestContext());
 /** Whether the request now running is a first sign-in still awaiting its district (KG14): it can stamp nothing yet. */
 export const requestAwaitsDistrict = () => requestContext()?.awaitingDistrict === true;
 
+/** Whether the request now running is one whose sign-in names no district the platform has (with claimRequired on: or carries none, and its own record names none). */
+export const requestNamesUnknownDistrict = () => requestContext()?.unknownDistrict === true;
+
 export const requestDistrict = (auth = null) => {
   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
   const current = requestContext();
