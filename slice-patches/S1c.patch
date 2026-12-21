@@ -1,13 +1,3 @@
-diff --git a/docs/plans/switch-ledger/functions/lib/admin.js.json b/docs/plans/switch-ledger/functions/lib/admin.js.json
-index cc016f65..41734de2 100644
---- a/docs/plans/switch-ledger/functions/lib/admin.js.json
-+++ b/docs/plans/switch-ledger/functions/lib/admin.js.json
-@@ -1,4 +1,4 @@
- [
--{"key":"47d439a2140aa35b","at":"+159,5","box":"a","what":"resetPreproductionTestData also clears studentGoals, studentGoalCheckIns and studentGoalWords (the integrator's ruling Q1 (a), S1b): an existing function whose answer changes with the switch off, three more zero-count lines in the root-only reset preview; named to the owner with the pull request, decision number to come"},
-+{"key":"47d439a2140aa35b","at":"+159,5","box":"a","what":"resetPreproductionTestData also clears studentGoals, studentGoalCheckIns and studentGoalWords (the integrator's ruling Q1 (a), S1b): an existing function whose answer changes with the switch off, three more zero-count lines in the root-only reset preview; named to the owner with the pull request as Q75 (the questions page; not yet answered)"},
- {"key":"732114025ffa080f","at":"+20,4","box":"c","what":"permanentlyDeleteStudent also deletes a student's goals, look-backs and words: with none present (as today; nothing writes them while studentGoals is off) three more queries find nothing, and the answer and the writes are unchanged (an empty query adds no key: recursiveDeleteQuery); deletion suite 46 of 46 with them seeded"}
- ]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
 index 9d2bb5a3..201cbd19 100644
 --- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
@@ -19,18 +9,9 @@ index 9d2bb5a3..201cbd19 100644
 +{"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
-index 4373f54d..c62a0a48 100644
+index 1e368b16..c62a0a48 100644
 --- a/docs/plans/switch-ledger/notes/goal-setting-build.md
 +++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
-@@ -68,7 +68,7 @@ past goals by the new index, and reads only what a call needs.
- 
- ### S1b (merges and resets handle goal records; the integrator's rulings Q1 and Q2)
- 
--- **`resetPreproductionTestData`** (a, decision number to come): the three goal
-+- **`resetPreproductionTestData`** (a, Q75 on the questions page; not yet answered): the three goal
-   collections join `PREPRODUCTION_RESET_COLLECTIONS` unconditionally (ruling
-   Q1 (a): a root-only pre-production tool, with no district to key a condition
-   on). This is an existing function whose answer changes with the switch off:
 @@ -88,3 +88,10 @@ past goals by the new index, and reads only what a call needs.
    leaves the words deleted and the goals ended.
  - **`GOAL_WRITES_UNLOCKED`** (b): on. Every goal function stays behind

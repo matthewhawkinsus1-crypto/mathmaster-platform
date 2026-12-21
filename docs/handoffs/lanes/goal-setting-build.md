@@ -11,6 +11,76 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 13:47 UTC: S1b and S1c recut (Q75 moved into S1b); deletion and purge coverage per slice; the browser journeys
+
+**Main.** #857 merged at 12:30:44 UTC; `main` is now `32db78572d2947bcaffb4c42465f97160b7b6a2f` (Solver Race files and one
+ledger record only). The stack stays on `f3156b0b`. Each patch also applies cleanly on `32db7857`, in order.
+
+| Slice | Patch | Base | Head | Tree of base + patch | sha256 | Applies on `32db7857`, cumulative tree |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 (unchanged since 13:20) | `slice-patches/S1.patch` | `main` `f3156b0b3927023562dc2a7988ade0728235befc` | `00b40c7614eee7e8548792e0fd61914052224e46` | `10d60416016198f45186dae130ff1e09f2fe14a1` | `5eb8283b3c9d786af5d382ec14a1be835ac23428f774bd3abaa57b7efb967e10` | cleanly, tree `0e5fc83c3432755315936c41dd3ba75ecb2f8bbe` |
+| S1b recut | `slice-patches/S1b.patch` | S1 `00b40c7614eee7e8548792e0fd61914052224e46` | `9ba8f536405acb0e9fb340e1d9126f403c101e05` | `4e8ad6785c8a1814faeb3a4fd5728787c6387180` | `8df8d6d5c8cc53f095fd81f035f89b1926ccaa1f05004335d30336fd61cdd6df` | cleanly, tree `5f85aeb661f9b65938f3febb45ffa7cdf6f9cb37` |
+| S1c recut | `slice-patches/S1c.patch` | S1b `9ba8f536405acb0e9fb340e1d9126f403c101e05` | `25ac04c9bab343153776d1c54db262339ecf935e` | `d23a2c7d6d1e9180f7820a50e7e5b617dfacb52f` | `3c59f73708373211345dfb1a6ffe7c0cb4944c30e16692e94d4ad62cda3eef76` | cleanly, tree `c458680ea63bd598b2dc28506885ee3ab4fff410` |
+
+Superseded: S1b `b75ad6b2…6909` (head `5408e41a`) and S1c `3a34eb21…9af7` (head `ae4fff91`), both cut at 13:20.
+
+**What changed** (on the lanes lead's ruling of 13:23: Q75 goes into S1b's own record):
+- **S1b:** one more commit, `9ba8f536`, on the same two S1b commits (cherry-picked unchanged onto S1, as `00ae3313` and
+  `9b26201c`). The ledger record for `functions/lib/admin.js` names box (a)'s decision, Q75, and the lane notes say the
+  same in one line. Those two lines are the whole difference from the 13:20 cut.
+- **S1c:** it no longer touches that record or that notes line. Otherwise it is the same.
+- **The code hunks are byte-identical to the 13:20 cuts.** `git diff --binary <base> <head> -- . ':(exclude)docs'` hashes
+  the same, old and new:
+  - S1b: `a857a2e409442999`;
+  - S1c: `3c9d3b0b6a46a722`.
+  The new S1c head's tree equals the old S1c head's (`d23a2c7d…`).
+- **Gates.** The 13:20 gates stand. The code is identical, and the S1c head's whole tree is identical. The new heads
+  differ only by the two ledger and notes lines.
+
+**Ledger, stacked.** For a stacked patch, the check that counts is the run against its parent (`--base`):
+- S1 against `main`: every hunk boxed.
+- S1b against S1 (`00b40c76`): every hunk boxed, none gone.
+- S1c against S1b (`9ba8f536`): every hunk boxed, none gone. This line failed at 13:20; it passes now.
+- **Against bare `main`, S1b reports 5 "gone" until S1 is on `main`.** S1 adds `studentGoalStore.js` and `studentGoals.mjs`
+  as whole new files, and S1b edits them. S1b's record holds its five edit hunks, as seen against S1. Against bare main
+  those two files are still whole new files, so the five edit hunks are not in that diff, and the tool calls them gone.
+  Once S1 is on main, S1b's parent is main, and the two views are the same.
+
+**Deletion and purge coverage per slice** (the audit's standing note: a slice that adds a goal writer must have the three
+collections covered by permanent deletion and by the purge):
+- **S1 covers it itself.** It is the slice that adds the writers (`setMyGoal`, and `getMyGoal`'s settling), and it also:
+  - puts `studentGoals`, `studentGoalCheckIns` and `studentGoalWords` on `STUDENT_QUERY_COLLECTIONS`
+    (`functions/lib/admin.js`), the per-student queries that permanent deletion runs;
+  - seeds one document in each of the three in the deletion seed (`studentDeletionSeed.json`: `studentGoals/zzp-goal-1`,
+    `studentGoalCheckIns/zzp-goal-1__2026-12-08`, `studentGoalWords/zzp-goal-1`).
+- **The purge runs the same rule on the same seed.** The purge (`scripts/lib/studentPurge.mjs`) calls the batch rule
+  (`functions/lib/studentDeletionBatch.js`), and its suite seeds from the same `studentDeletionSeed.json`. Test 3 asserts
+  that only the outside-ids lookup is left naming a student.
+- So at S1's head, a student with goals who is permanently deleted or purged has nothing left in any of the three
+  collections. There is no gap between S1 and S1c. The deletion suite went from 46 to 47 at S1c only because of the
+  RESET test (`studentGoalsReset.test.mjs`), which is not a deletion test.
+- **Run on all three heads:**
+
+  | Head | `studentDeletionCoverage` + `deletedStudentResidue` | deletion emulator | purge emulator |
+  | --- | --- | --- | --- |
+  | S1 `00b40c76` | 5 of 5 | 46 of 46 | 29 of 29 |
+  | S1b `9ba8f536` | 5 of 5 | 46 of 46 | 29 of 29 |
+  | S1c `25ac04c9` | 5 of 5 | 47 of 47 | 29 of 29 |
+
+- **Mutations:**
+  - At S1's head, `studentGoalWords` taken off `STUDENT_QUERY_COLLECTIONS`: the purge went red, 6 of 29 (tests 3, 11, 12,
+    13, 17, 18), then restored.
+  - The same mutation on the deletion suite was run when S1 was cut: 24 red.
+- S1, S1b and S1c therefore need not be opened and merged together for deletion or purge. Each is covered from S1 on.
+
+**The browser journeys: none applies.** No browser journey exists for goals, and none can: S1, S1b and S1c change no file
+under `src/`, and there is no goal screen. The only goal names in `src/` are GOALS-0's switch entries in
+`districtLaterScreens.js`, already on main: `studentGoals: false`, and the later screens `student.goals` and
+`teacher.goals`, which nothing draws yet. The goal functions are behind `studentGoals`, which is off for every district.
+The first slice with a screen (S3, the student's screen) brings its journey.
+
+S2 does not start.
+
 ## 2026-12-21 13:20 UTC: the goal-setting stack recut on `main` f3156b0b (GOALS-0 merged as #858)
 
 **GOALS-0 as merged is exactly GOALS-0 FINAL.** Pull request #858's head `cc568423` has tree
