@@ -11,6 +11,31 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## THE CHAIN TO BE OPENED: ON #868's HEAD `9899965b3f63` (the switch-ledger filing, on main `c451f27e`). Built at 17:01 UTC; GATES RUNNING
+
+The lanes lead's 16:16 and 16:45 messages (received at 16:58):
+- #865 and #864 (R5-PRE) merged at about 15:50 UTC: main `c451f27ec1bf1a0a81fcde3cc6d143cdc4362b54`.
+- Next to land is #868, the switch-ledger filing (branch `claude/pr-switch-ledger-filing`, head `9899965b3f63e39105e57310b94f172ce4555433`).
+- The chain on its head is what will be opened. The `f3156b0b` recut stays as the "same change" proof.
+
+**The chain:** 0 → 1 → 2 → 3a → 3b → 4 → 1b (with (a)(b)(c)), each `git am -3` on the previous head. The patches are in `slice-patches/chain-9899965b/`; base, head, tree and sha256 for each are in `CHAIN-ROWS.txt`. Every patch reproduces its tree.
+
+**Code is identical to the `f3156b0b` recut outside `docs/plans/switch-ledger/`, cut by cut.** The same `git patch-id --stable` of `git diff parent head -- . ':!docs/plans/switch-ledger'`, and the same text with line numbers stripped:
+- 0 `8ac45ade`, 1 `5b80473a`, 2 `9676fd82`, 3a `0b38b7f3`, 3b `ace632af`, 4 `2f8c3892`, 1b `96f86491`.
+
+**Ledger records against the filing:**
+- Of the live records on the old base, only slice 0 modifies any. `districtFeatureGate.mjs.json`, `districtFeatures.mjs.json` and `districtLaterScreens.js.json` were deleted by the filing; slice 0 now ADDS each with only its own rows (1, 1 and 2). `pathToolContracts.mjs.json` is net-unchanged by slice 0.
+- 3b's `functions/gradingFunctions.js.json` (which #864 also added) is joined in key order: #864's 2 rows + our 18 = 20.
+
+**Ledger check per cut:** `node scripts/switch-ledger.mjs --check --base <parent's head>`, each run in that cut's own checkout, exits 0 for all seven, with none unboxed, none (e) and none gone.
+- The script's default run is the check; `--check` is accepted and ignored.
+- `--head` does not switch which ledger files it reads, hence one checkout per cut.
+
+**#864 against 3b:**
+- No text overlap in `ingestStudentSubmissions`.
+- In behaviour, 3b's district read (caught, so off) runs just before #864's `refuseUnissuedDistrict`. For an unissued caller with claimRequired on, that is one extra read before the refusal; same outcome, nothing written.
+- #864's `districtTenancy.mjs` change only adds an export; slice 0's gate is untouched.
+
 ## THE OWNER ANSWERED Q91 AND Q92 (recorded by the integrator on the decisions page at about 10:10 UTC; relayed by the lanes lead at 11:07 UTC)
 
 - **The owner's words, as recorded:** "I accept your recommendations to open questions". The lead read the record and did not see him type it.
@@ -755,6 +780,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 17:03 UTC: the chain on #868's head `9899965b` is built (section above); its gates are running, one cut at a time. Slice 5 is parked.
 - 2026-12-21 16:13 UTC: the audited stack is recut on main `f3156b0b` (section above; every gate green). Slice 5 is parked. HOLDING.
 - 2026-12-21 10:38 UTC: the 1b third delta is ready for audit (row above). Slice 5 is parked. HOLDING.
 - 2026-12-21 09:49 UTC: slice 5 PARKED as work in progress (section above; not a ready patch); the 1b second delta is with the audit. HOLDING: no slice 6.

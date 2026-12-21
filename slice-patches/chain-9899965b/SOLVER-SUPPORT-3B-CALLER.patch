@@ -1,0 +1,743 @@
+From feffdea05248ec678cf453c4958cbde9cffdccc0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 21:53:46 +0000
+Subject: [PATCH 1/6] Solver as a support, slice 3b: the callers pass the
+ district's switch (read once per request or run) and log an ignored flag
+ after the commit; recovery passes nothing; emulator S4 and the cost of the
+ read
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ functions/gradingFunctions.js                 |  26 ++-
+ .../integration/solverSupportRecord.test.mjs  | 152 +++++++++++++++++-
+ tests/platform/solverSupportCaller.test.mjs   |  75 +++++++++
+ tests/platform/solverSupportRecord.test.mjs   |   6 +-
+ 4 files changed, 249 insertions(+), 10 deletions(-)
+ create mode 100644 tests/platform/solverSupportCaller.test.mjs
+
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index a6673717..609dd26c 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -175,7 +175,7 @@ async function studentOverrideEventRef(db, studentId, eventId) {
+   return db.collection("grades").doc(String(studentId)).collection(overrides.ASSIGNMENT_OVERRIDE_EVENTS_COLLECTION).doc(String(eventId));
+ }
+ 
+-async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCache, now, serverGradingSettings = null }) {
++async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCache, now, serverGradingSettings = null, solverSupportDistrictOn = false }) {
+   const {
+     decideCheckpointFinalization,
+     buildCheckpointFinalization,
+@@ -199,8 +199,10 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
+   const stamp = await districtStampFor();
+ 
+   let answerHistoryInput = null;
++  let solverSupportIgnored = null;
+   const outcome = await db.runTransaction(async (transaction) => {
+     answerHistoryInput = null;
++    solverSupportIgnored = null;
+     const checkpointSnapshot = await transaction.get(ref);
+     if (!checkpointSnapshot.exists) return "missing";
+     const checkpoint = { ...checkpointSnapshot.data(), documentId: checkpointSnapshot.id };
+@@ -316,7 +318,9 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
+       // authoritative close, so a Friday deadline finalized on Monday is still
+       // recorded as Friday's work.
+       runAt: now,
++      solverSupportDistrictOn,
+     });
++    solverSupportIgnored = finalization.solverSupportIgnored || null;
+     if (decision.activityRole === "dol" && dolIndices.length) {
+       // Scored from the tracker that already carries this attempt, through the
+       // same weighting the rest of the platform uses.
+@@ -416,6 +420,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
+   if (answerHistoryInput && outcome === "finalized") {
+     await answerHistory().recordAssignmentAttempt(db, answerHistoryInput);
+   }
++  if (solverSupportIgnored && outcome === "finalized") logger.info("solver-support-flag-ignored", solverSupportIgnored);
+   return outcome;
+ }
+ 
+@@ -466,11 +471,13 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
+     const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
+     const classPeriodCache = new Map();
+     const outcomes = {};
++    // No caller: the district is read as the stamp reads it, once per run.
++    const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport");
+ 
+     for (const snapshot of [...due.docs, ...unhinted.docs]) {
+       try {
+         const outcome = await finalizeOneResponseCheckpoint({
+-          db, ref: snapshot.ref, schedule, classPeriodCache, now, serverGradingSettings,
++          db, ref: snapshot.ref, schedule, classPeriodCache, now, serverGradingSettings, solverSupportDistrictOn,
+         });
+         outcomes[outcome] = (outcomes[outcome] || 0) + 1;
+       } catch (error) {
+@@ -589,7 +596,7 @@ const SUBMISSION_RECEIPT_COLLECTION = "studentSubmissionReceipts";
+  * together — so a teacher never sees a grade without its evidence, and a
+  * deadline can never turn one response into two attempts.
+  */
+-async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission" }) {
++async function ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings = {}, hints = null, historySource = "submission", solverSupportDistrictOn = false }) {
+   const ingestion = await submissionIngestion();
+   const dispositions = await submissionDisposition();
+   const { assignmentFinalCloseAt } = await import("./shared/sectionDeadline.mjs");
+@@ -608,8 +615,10 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+   const stamp = await districtStampFor();
+ 
+   let answerHistoryInput = null;
++  let solverSupportIgnored = null;
+   const receipt = await db.runTransaction(async (transaction) => {
+     answerHistoryInput = null;
++    solverSupportIgnored = null;
+     const [assignmentSnapshot, gradeSnapshot, receiptSnapshot, checkpointSnapshot, overrideSnapshot] = await Promise.all([
+       transaction.get(assignmentRef),
+       transaction.get(gradeRef),
+@@ -858,7 +867,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+       // business. The academic time is resolved from the capture, bounded by
+       // the assignment's release and by this moment.
+       ingestedAt: now,
++      solverSupportDistrictOn,
+     });
++    solverSupportIgnored = built.solverSupportIgnored || null;
+     if (built.blocked) {
+       // The server could not mark a response it was supposed to be able to
+       // mark. Keeping the work beats guessing at it.
+@@ -1014,6 +1025,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+   if (answerHistoryInput && receipt?.disposition === dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
+     await answerHistory().recordAssignmentAttempt(db, answerHistoryInput);
+   }
++  if (solverSupportIgnored) logger.info("solver-support-flag-ignored", solverSupportIgnored);
+   return receipt;
+ }
+ 
+@@ -1082,6 +1094,8 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
+   const { studentId } = requireStudent(request);
+   const ingestion = await submissionIngestion();
+   const dispositions = await submissionDisposition();
++  // The solver as a support: the caller's district's switch, read once per request.
++  const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport", request.auth);
+ 
+   const incoming = Array.isArray(request.data?.submissions) ? request.data.submissions : [];
+   if (!incoming.length) throw new HttpsError("invalid-argument", "No submissions were supplied.");
+@@ -1146,7 +1160,7 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
+     // The envelope never gets to say whose work it is.
+     envelope.studentId = studentId;
+     try {
+-      receipts.push(await ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings, hints }));
++      receipts.push(await ingestOneSubmission({ db, studentId, envelope, now, serverGradingSettings, hints, solverSupportDistrictOn }));
+     } catch (error) {
+       logger.error("Could not ingest a student submission", {
+         studentId, actionId: envelope.actionId, errorMessage: error?.message, errorCode: error?.code ?? null,
+@@ -3093,6 +3107,8 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, withCa
+   const classId = String(request.data?.classId || "").trim();
+   if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
+   await requireClassTeacher(request, classId);
++  // The solver as a support: the teacher's district's switch, read once per request.
++  const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport", request.auth);
+   const cursor = String(request.data?.cursor || "").trim() || null;
+ 
+   const db = getFirestore();
+@@ -3149,7 +3165,7 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, withCa
+         try {
+           // eslint-disable-next-line no-await-in-loop
+           const outcome = await finalizeOneResponseCheckpoint({
+-            db, ref: snapshot.ref, schedule, classPeriodCache, now, serverGradingSettings,
++            db, ref: snapshot.ref, schedule, classPeriodCache, now, serverGradingSettings, solverSupportDistrictOn,
+           });
+           outcomes[outcome] = (outcomes[outcome] || 0) + 1;
+         } catch (error) {
+diff --git a/tests/integration/solverSupportRecord.test.mjs b/tests/integration/solverSupportRecord.test.mjs
+index 93dbd4ad..c7e8f9ad 100644
+--- a/tests/integration/solverSupportRecord.test.mjs
++++ b/tests/integration/solverSupportRecord.test.mjs
+@@ -16,14 +16,29 @@
+  * the student's own id and the server's own clock fields, which are named
+  * (never matched by a pattern), and must not carry the key anywhere.
+  *
++ * SLICE 3b (the caller, functions/gradingFunctions.js): with the district's
++ * switch off, as today, the tests above hold through the real callers. With it
++ * on (standInDistrictFeaturesForTest), S4: an admitted Classwork attempt
++ * stores exactly the listed fields beyond its control, and a refused flag
++ * stores the control's documents and is logged once, with where to find it
++ * and why, never the answer. The switch is read with no Firestore read.
++ *
+  * It runs beside every other top-level integration suite on one emulator
+  * (npm run test:challenge-finish), so it shares NOTHING with them: its own
+  * class, assignment, students and checkpoints under its own prefix, seeded and
+  * removed here, and the canonical harness's shared fixture is never touched.
+  */
+ import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
+ import test from 'node:test';
+-import { db, fns, studentRequest, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { db, fns, repo, studentRequest, teacherRequest } from './canonicalPersistenceHarness.mjs';
++import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
++import { districtProfileOf, requestDistrict } from '../../functions/shared/districtTenancy.mjs';
++
++const require = createRequire(import.meta.url);
++// The module objects the functions themselves use (one copy, by path).
++const logger = require(require.resolve('firebase-functions/logger', { paths: [`${repo}/functions`] }));
++const common = require(`${repo}/functions/functionsCommon.js`);
+ 
+ const PREFIX = 'solversupportrecord';
+ const TEACHER_EMAIL = 'solver.support.teacher@desotoisd.org';
+@@ -61,7 +76,7 @@ const removeMine = async () => {
+     // eslint-disable-next-line no-await-in-loop
+     const snapshot = await db.collection(collection).get();
+     // eslint-disable-next-line no-await-in-loop
+-    await Promise.all(snapshot.docs.filter((doc) => doc.id.startsWith(PREFIX) || String(doc.data()?.studentId || '').startsWith(PREFIX)).map((doc) => doc.ref.delete()));
++    await Promise.all(snapshot.docs.filter((doc) => doc.id.startsWith(PREFIX) || String(doc.data()?.studentId || '').startsWith(PREFIX)).map((doc) => db.recursiveDelete(doc.ref)));
+   }
+ };
+ 
+@@ -198,3 +213,136 @@ test('sweepStudentResponseCheckpoints (the checkpoint builder of finalize, sweep
+     );
+   }
+ });
++
++// ---- Slice 3b: the switch on (S4), the log line, and the cost of the read ----
++
++const SWITCH_ON = () => standInDistrictFeaturesForTest({ ...districtProfileOf(requestDistrict(null)).features, solverSupport: true });
++const captureLog = () => {
++  const lines = [];
++  const original = logger.info;
++  logger.info = (message, ...rest) => {
++    if (message === 'solver-support-flag-ignored') lines.push(rest[0]);
++    return original.call(logger, message, ...rest);
++  };
++  return { lines, restore: () => { logger.info = original; } };
++};
++const readEvents = async (studentId) => (await db.collection('grades').doc(studentId).collection('evidenceEvents').get()).docs
++  .map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => a.id.localeCompare(b.id));
++const diffPaths = (a, b, prefix = '', out = []) => {
++  if (JSON.stringify(a) === JSON.stringify(b)) return out;
++  if (a && b && typeof a === 'object' && typeof b === 'object') {
++    for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) diffPaths(a[key], b[key], `${prefix}.${key}`, out);
++    return out;
++  }
++  out.push(prefix);
++  return out;
++};
++const sendRightAnswer = async (id, usage) => {
++  await seedStudent(id);
++  return ingest(id, [{
++    ...submissionEnvelope({ actionId: `${id}-a1`, questionIndex: 0, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] } }),
++    ...(usage ? { supportUsage: usage } : {}),
++  }]);
++};
++
++test('S4, ingestStudentSubmissions with the switch on and the setting on: an admitted Classwork attempt stores exactly the listed fields beyond its control', async () => {
++  await setAssignmentSetting(true);
++  const restoreSwitch = SWITCH_ON();
++  const log = captureLog();
++  try {
++    const control = student('none', 's4');
++    const mine = student('plain', 's4');
++    await sendRightAnswer(control, null);
++    await sendRightAnswer(mine, { solverSupportUsed: true });
++    const ids = (who) => [[who, '<student>']];
++    const [gradeMine, gradeControl] = await Promise.all([readGradeDoc(mine), readGradeDoc(control)]);
++    const record = `.gradesByAssignment.${ASSIGNMENT_ID}.0.supportUsage`;
++    assert.deepEqual(diffPaths(stripped(gradeControl, ids(control)), stripped(gradeMine, ids(mine))).sort(),
++      [`${record}.isMathematicallyIndependent`, `${record}.solverSupportUsed`]);
++    assert.equal(gradeMine.gradesByAssignment[ASSIGNMENT_ID]['0'].supportUsage.solverSupportUsed, true);
++    assert.equal(gradeMine.gradesByAssignment[ASSIGNMENT_ID]['0'].supportUsage.isMathematicallyIndependent, false);
++    for (const field of ['status', 'attemptCount', 'totalAttempts', 'partialCredit']) {
++      assert.deepEqual(gradeMine.gradesByAssignment[ASSIGNMENT_ID]['0'][field], gradeControl.gradesByAssignment[ASSIGNMENT_ID]['0'][field], field);
++    }
++    const [eventsMine, eventsControl] = await Promise.all([readEvents(mine), readEvents(control)]);
++    assert.equal(eventsMine.length, 1);
++    assert.deepEqual(diffPaths(stripped(eventsControl, ids(control)), stripped(eventsMine, ids(mine)))
++      .map((path) => path.replace(/^\.0\./, '').replace(/^(supportTelemetry)\..*$/, '$1')).sort().filter((path, i, all) => all.indexOf(path) === i),
++    ['performance.isMathematicallyIndependent', 'supportTelemetry', 'supportUsage.isMathematicallyIndependent', 'supportUsage.solverSupportUsed']);
++    assert.equal(eventsMine[0].performance.score, eventsControl[0].performance.score);
++    assert.deepEqual(log.lines, [], 'an admitted flag is not logged as ignored');
++  } finally {
++    log.restore();
++    restoreSwitch();
++  }
++});
++
++test('S4, the switch on: a flag refused by the setting, or malformed, stores the control\'s documents and is logged once with where and why, never the answer', async () => {
++  const restoreSwitch = SWITCH_ON();
++  const log = captureLog();
++  try {
++    await setAssignmentSetting(false);
++    const control = student('none', 's4off');
++    const refused = student('plain', 's4off');
++    await sendRightAnswer(control, null);
++    await sendRightAnswer(refused, { solverSupportUsed: true });
++    await setAssignmentSetting(true);
++    const malformed = student('string', 's4off');
++    await sendRightAnswer(malformed, { solverSupportUsed: 'true' });
++    for (const id of [refused, malformed]) {
++      // eslint-disable-next-line no-await-in-loop
++      const [mine, theirs, eventsMine, eventsTheirs] = await Promise.all([readGradeDoc(id), readGradeDoc(control), readEvents(id), readEvents(control)]);
++      assert.equal(carriesFlag(mine) || carriesFlag(eventsMine), false, id);
++      assert.deepEqual(stripped(mine, [[id, '<student>']]), stripped(theirs, [[control, '<student>']]), id);
++      assert.deepEqual(stripped(eventsMine, [[id, '<student>']]), stripped(eventsTheirs, [[control, '<student>']]), id);
++    }
++    assert.deepEqual(log.lines.map(({ reason, assignmentId, studentId, questionIndex, questionId, attemptIndex }) => ({ reason, assignmentId, studentId, questionIndex, questionId, attemptIndex })), [
++      { reason: 'assignmentOff', assignmentId: ASSIGNMENT_ID, studentId: refused, questionIndex: 0, questionId: `${PREFIX}-q0`, attemptIndex: log.lines[0].attemptIndex },
++      { reason: 'malformed', assignmentId: ASSIGNMENT_ID, studentId: malformed, questionIndex: 0, questionId: `${PREFIX}-q0`, attemptIndex: log.lines[1].attemptIndex },
++    ]);
++    for (const line of log.lines) {
++      assert.ok(Number.isInteger(line.attemptIndex), 'the attempt index is named');
++      assert.doesNotMatch(JSON.stringify(line), /2x\+1/, 'never the answer');
++    }
++  } finally {
++    log.restore();
++    restoreSwitch();
++  }
++});
++
++test('the cost of the switch: districtFeatureEnabled reads nothing from Firestore, and an ingest makes as many reads with the switch on as off', async () => {
++  await setAssignmentSetting(true);
++  const counts = { reads: 0 };
++  const patched = [];
++  const count = (proto, name) => {
++    const original = proto[name];
++    proto[name] = function counted(...args) { counts.reads += 1; return original.apply(this, args); };
++    patched.push(() => { proto[name] = original; });
++  };
++  const docProto = Object.getPrototypeOf(db.collection('x').doc('y'));
++  const queryProto = Object.getPrototypeOf(Object.getPrototypeOf(db.collection('x')));
++  const transactionProto = await db.runTransaction(async (transaction) => Object.getPrototypeOf(transaction));
++  count(docProto, 'get'); count(queryProto, 'get'); count(transactionProto, 'get'); count(transactionProto, 'getAll'); count(Object.getPrototypeOf(db), 'getAll');
++  try {
++    counts.reads = 0;
++    await common.districtFeatureEnabled('solverSupport', studentRequest(student('none', 'cost'), {}).auth);
++    await common.districtFeatureEnabled('solverSupport');
++    assert.equal(counts.reads, 0, 'the switch is read from the district profile in memory');
++    const readsFor = async (id, on) => {
++      const restoreSwitch = on ? SWITCH_ON() : () => {};
++      try {
++        counts.reads = 0;
++        await sendRightAnswer(id, { solverSupportUsed: true });
++        return counts.reads;
++      } finally {
++        restoreSwitch();
++      }
++    };
++    const off = await readsFor(student('plain', 'costoff'), false);
++    const on = await readsFor(student('plain', 'coston'), true);
++    assert.ok(off > 0);
++    assert.equal(on, off, `reads with the switch on (${on}) and off (${off})`);
++  } finally {
++    patched.reverse().forEach((restore) => restore());
++  }
++});
+diff --git a/tests/platform/solverSupportCaller.test.mjs b/tests/platform/solverSupportCaller.test.mjs
+new file mode 100644
+index 00000000..071932b3
+--- /dev/null
++++ b/tests/platform/solverSupportCaller.test.mjs
+@@ -0,0 +1,75 @@
++// THE SOLVER AS A SUPPORT, SLICE 3b: THE CALLER (functions/gradingFunctions.js).
++//
++// Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md
++// (claude/lane-solver-anywhere-design). The integrator's go-ahead of
++// 2026-12-20, relayed by the lanes lead, with its conditions:
++//   (a) switch off: every path stores and answers exactly what main does
++//       (the builder golden in solverSupportRecord.test.mjs, and the emulator
++//       suite tests/integration/solverSupportRecord.test.mjs);
++//   (b) no query clause: 3b is the argument pass-through and the log call;
++//   (c) the cost of the switch read (the emulator suite counts it: none);
++//   (d) applyWorkspaceDraftRecovery passes nothing (pinned here).
++// The switch is read from the district, never from a request's data.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const SOURCE = executableSource(readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8'));
++const region = (start, end) => {
++  const from = SOURCE.indexOf(start);
++  assert.ok(from >= 0, start);
++  const to = end ? SOURCE.indexOf(end, from + start.length) : SOURCE.length;
++  assert.ok(to > from, end);
++  return SOURCE.slice(from, to);
++};
++const count = (text, pattern) => (text.match(pattern) || []).length;
++
++test('the switch is read three times, once per request or run, from the district: the student\'s, the teacher\'s, and the scheduled job\'s', () => {
++  assert.equal(count(SOURCE, /districtFeatureEnabled\("solverSupport"/g), 3);
++  assert.equal(count(SOURCE, /const solverSupportDistrictOn = await districtFeatureEnabled\("solverSupport", request\.auth\);/g), 2);
++  assert.equal(count(SOURCE, /const solverSupportDistrictOn = await districtFeatureEnabled\("solverSupport"\);/g), 1);
++  assert.match(region('exports.ingestStudentSubmissions =', 'exports.'), /districtFeatureEnabled\("solverSupport", request\.auth\)/);
++  assert.match(region('exports.sweepStudentResponseCheckpoints =', 'exports.'), /districtFeatureEnabled\("solverSupport", request\.auth\)/);
++  assert.match(region('exports.finalizeStudentResponseCheckpoints =', 'exports.'), /districtFeatureEnabled\("solverSupport"\)/);
++  // Never from what a device or a teacher sent.
++  assert.doesNotMatch(SOURCE, /(data|envelope|checkpoint|request)\??\.solverSupportDistrictOn/);
++  assert.doesNotMatch(SOURCE, /solverSupportDistrictOn\s*[:=] *(?!await districtFeatureEnabled|false\b)\S/);
++});
++
++test('the two helpers take it with a default of off, and hand it only to their builder', () => {
++  for (const [name, builder] of [['ingestOneSubmission', 'buildIngestedAttempt'], ['finalizeOneResponseCheckpoint', 'buildCheckpointFinalization']]) {
++    const body = region(`async function ${name}(`, '\n}\n');
++    assert.match(body, /solverSupportDistrictOn = false \}\) \{/, name);
++    const call = body.slice(body.indexOf(`${builder}({`));
++    assert.match(call.slice(0, call.indexOf('});')), /\n\s+solverSupportDistrictOn,\n/, `${name} passes it to ${builder}`);
++    assert.equal(count(body, /solverSupportDistrictOn/g), 2, `${name}: declared and passed, nothing else`);
++  }
++  // Four callers pass it: ingest, the scheduled finalize and the sweep; recovery does not (below).
++  assert.equal(count(SOURCE, /serverGradingSettings, hints, solverSupportDistrictOn \}\)/g), 1);
++  assert.equal(count(SOURCE, /now, serverGradingSettings, solverSupportDistrictOn,\n/g), 2);
++});
++
++test('(d) a recovered workspace draft passes nothing, so no flag is admitted on recovery', () => {
++  const recovery = region('exports.applyWorkspaceDraftRecovery =', 'exports.');
++  assert.match(recovery, /ingestOneSubmission\(/);
++  assert.doesNotMatch(recovery, /solverSupport/);
++});
++
++test('the ignored flag is logged once, after the commit, with the descriptor only (never the response)', () => {
++  assert.equal(count(SOURCE, /logger\.info\("solver-support-flag-ignored", solverSupportIgnored\)/g), 2);
++  for (const [name, after] of [['ingestOneSubmission', 'return receipt;'], ['finalizeOneResponseCheckpoint', 'return outcome;']]) {
++    const body = region(`async function ${name}(`, '\n}\n');
++    const log = body.indexOf('logger.info("solver-support-flag-ignored"');
++    assert.ok(log > body.indexOf('await db.runTransaction(') && log > body.lastIndexOf('});', log) && log < body.indexOf(after, log), `${name}: after the transaction`);
++    // Reset at the top of the transaction body, so a retried transaction logs its own last attempt only.
++    assert.match(body, /await db\.runTransaction\(async \(transaction\) => \{\n\s+answerHistoryInput = null;\n\s+solverSupportIgnored = null;\n/, name);
++    assert.match(body, /solverSupportIgnored = (built|finalization)\.solverSupportIgnored \|\| null;/, name);
++  }
++});
++
++test('(b) 3b adds no query: no line that names the solver support reads or filters anything', () => {
++  for (const line of SOURCE.split('\n').filter((text) => /solverSupport/.test(text))) {
++    assert.doesNotMatch(line, /\.where\(|\.collection\(|\.doc\(|\.get\(|\.getAll\(/, line);
++  }
++});
+diff --git a/tests/platform/solverSupportRecord.test.mjs b/tests/platform/solverSupportRecord.test.mjs
+index f9569ab8..e4cb7fd1 100644
+--- a/tests/platform/solverSupportRecord.test.mjs
++++ b/tests/platform/solverSupportRecord.test.mjs
+@@ -296,7 +296,7 @@ test('the grading-adjacent files change only by the admission call, the stamp an
+   assert.doesNotMatch(readFileSync(new URL('../../functions/shared/attemptPolicy.mjs', import.meta.url), 'utf8'), /solverSupport/, 'attemptPolicy.mjs is main\'s');
+ });
+ 
+-test('the switch input is a server-side argument only: no request can set it, and in 3a no caller passes it', () => {
++test('the switch input is a server-side argument only: no request can set it, and no backend file but the grading functions passes it', () => {
+   // The builders read it only from their own argument, never from the envelope or the checkpoint a device sent.
+   for (const file of ['functions/shared/submissionIngestion.mjs', 'functions/shared/responseCheckpointFinalizer.mjs']) {
+     const source = executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
+@@ -304,8 +304,8 @@ test('the switch input is a server-side argument only: no request can set it, an
+     assert.match(source, /solverSupportDistrictOn = false,/);
+     assert.doesNotMatch(source, /(envelope|checkpoint|request|data)\??\.solverSupportDistrictOn/);
+   }
+-  // Slice 3a: no function passes it, so every flag is removed (3b, the integrator's file, is where a caller will).
+-  const backend = ['functions/gradingFunctions.js', 'functions/functionsCommon.js', 'functions/mathPathFunctions.js', 'functions/testCycleFunctions.js']
++  // No other backend file passes it: the callers are in gradingFunctions.js (slice 3b, solverSupportCaller.test.mjs).
++  const backend = ['functions/functionsCommon.js', 'functions/mathPathFunctions.js', 'functions/testCycleFunctions.js']
+     .map((file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')).join('\n');
+   assert.doesNotMatch(backend, /solverSupportDistrictOn/);
+ });
+-- 
+2.43.0
+
+
+From c2f0e108b347ff33c1075133b6ee173fd3b25293 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 21:53:59 +0000
+Subject: [PATCH 2/6] Solver as a support, slice 3b: ledger records and notes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../functions/gradingFunctions.js.json        | 20 ++++++++++++++++++-
+ .../notes/solver-support-slice3.md            |  4 ++++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index 8deff0db..b4bfd1ba 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,4 +1,22 @@
+ [
++{"key":"0721702cd8152383","at":"+1091,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"16465ca384cf74c7","at":"+199","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"16465ca384cf74c7#2","at":"+613","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"17f30b6a92670c1f","at":"+3153","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+ {"key":"1efb86fcdcaa4f09","at":"+9","box":"c","what":"R5-PRE2: the import of refuseUnissuedDistrict beside districtStampFor, for the one call below; loading the name changes nothing"},
+-{"key":"92fdfc90b6030f4e","at":"+1086,2","box":"b","what":"R5-PRE2, behind claimRequired (off): ingestStudentSubmissions asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"}
++{"key":"274f601a9de445fe","at":"+419","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"3e694896bfda0ed2","at":"+867","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"4393168928cb957d","at":"+1155","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"494b475c31d54ac8","at":"+320","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"4fdf5e91b84f2adf","at":"+1022","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"85827dd5e7197303","at":"+476","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"8d46af38f4ca9a6d","at":"+176","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"92fdfc90b6030f4e","at":"+1086,2","box":"b","what":"R5-PRE2, behind claimRequired (off): ingestStudentSubmissions asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"},
++{"key":"b02d9a229bd6dd09","at":"+595","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"b0954b87e8d566cc","at":"+3095,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"e4225ef4891e95d4","at":"+470,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f2a28714c0c27706","at":"+202","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f2a28714c0c27706#2","at":"+616","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f79f2ec4c7339719","at":"+318","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f79f2ec4c7339719#2","at":"+865","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice3.md b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+index c3ebe872..d38b28d8 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice3.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+@@ -9,3 +9,7 @@ Zero first-load bytes: the stamp is made once in each server-only builder (`with
+ The read normaliser `normalizeQuestionRecord` is NOT changed: `sanitizeClientAttemptRecord` stores a device's claimed record through it, so a flag kept there would reach storage without the admission (a test holds it unchanged).
+ 
+ The audit's warning, carried into every slice: a Test Cycle has no input of its own in the resolver; it is refused only through its secure runtime mode and its role. Every caller must pass those honestly, and the wiring slice must test that a Test Cycle and a secure exam get no solver, end to end.
++
++## Slice 3b: the caller (`functions/gradingFunctions.js`, the integrator's go-ahead of 2026-12-20)
++
++Every hunk is **(b)**. `ingestStudentSubmissions` and `sweepStudentResponseCheckpoints` read `districtFeatureEnabled("solverSupport", request.auth)` once per request; the scheduled `finalizeStudentResponseCheckpoints` reads it once per run with no caller, inside `withEachDistrict`, so as the stamp reads it. The read is the district profile in memory, with no Firestore read (the emulator suite counts the reads). The two helpers take `solverSupportDistrictOn = false` and hand it only to their builder. `applyWorkspaceDraftRecovery` passes nothing, so a recovered draft never admits a flag. The switch is off for every district, so the builders store `main`'s documents (`tests/platform/solverSupportRecord.test.mjs`, `tests/integration/solverSupportRecord.test.mjs`). An ignored flag is logged once, after the transaction commits, with the descriptor (assignment, student, question, attempt index, reason) and never the response. No query is added (`tests/platform/solverSupportCaller.test.mjs`).
+-- 
+2.43.0
+
+
+From 3775cf5b7829bde7b3ad3a059db4795c4f315243 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 00:52:13 +0000
+Subject: [PATCH 3/6] Solver as a support, slice 3b: the emulator tests open
+ the assignment again (the sweep test closes it), name the evidence event's
+ own ids, and report the read count
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../integration/solverSupportRecord.test.mjs  | 30 +++++++++++++++----
+ 1 file changed, 24 insertions(+), 6 deletions(-)
+
+diff --git a/tests/integration/solverSupportRecord.test.mjs b/tests/integration/solverSupportRecord.test.mjs
+index c7e8f9ad..712134de 100644
+--- a/tests/integration/solverSupportRecord.test.mjs
++++ b/tests/integration/solverSupportRecord.test.mjs
+@@ -226,8 +226,18 @@ const captureLog = () => {
+   };
+   return { lines, restore: () => { logger.info = original; } };
+ };
++// An evidence event's own ids are derived from the student (hashed), so they differ from the control's by
++// construction. Named, never matched by a pattern, and checked for their shape.
++const EVENT_IDS = ['id', 'eventKey'];
+ const readEvents = async (studentId) => (await db.collection('grades').doc(studentId).collection('evidenceEvents').get()).docs
+-  .map((doc) => ({ id: doc.id, ...doc.data() })).sort((a, b) => a.id.localeCompare(b.id));
++  .map((doc) => {
++    const event = { id: doc.id, ...doc.data() };
++    assert.match(event.id, /^ev_[0-9a-f-]{36}$/);
++    assert.equal(event.eventKey, event.id);
++    assert.match(event.questionSnapshot.questionInstanceId, /^qi_[0-9a-f-]{36}$/);
++    const { questionInstanceId: _instance, ...questionSnapshot } = event.questionSnapshot;
++    return { ...Object.fromEntries(Object.entries(event).filter(([key]) => !EVENT_IDS.includes(key))), questionSnapshot };
++  });
+ const diffPaths = (a, b, prefix = '', out = []) => {
+   if (JSON.stringify(a) === JSON.stringify(b)) return out;
+   if (a && b && typeof a === 'object' && typeof b === 'object') {
+@@ -237,16 +247,23 @@ const diffPaths = (a, b, prefix = '', out = []) => {
+   out.push(prefix);
+   return out;
+ };
++// The sweep test above closes the assignment: each test below opens it again, with the setting as given.
++const openAssignment = async (on) => {
++  await db.collection('assignments').doc(ASSIGNMENT_ID).set(assignmentDoc());
++  await setAssignmentSetting(on);
++};
+ const sendRightAnswer = async (id, usage) => {
+   await seedStudent(id);
+-  return ingest(id, [{
++  const receipts = await ingest(id, [{
+     ...submissionEnvelope({ actionId: `${id}-a1`, questionIndex: 0, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] } }),
+     ...(usage ? { supportUsage: usage } : {}),
+   }]);
++  assert.deepEqual(receipts.map((receipt) => receipt.disposition), ['accepted'], `${id}: ${JSON.stringify(receipts)}`);
++  return receipts;
+ };
+ 
+ test('S4, ingestStudentSubmissions with the switch on and the setting on: an admitted Classwork attempt stores exactly the listed fields beyond its control', async () => {
+-  await setAssignmentSetting(true);
++  await openAssignment(true);
+   const restoreSwitch = SWITCH_ON();
+   const log = captureLog();
+   try {
+@@ -281,7 +298,7 @@ test('S4, the switch on: a flag refused by the setting, or malformed, stores the
+   const restoreSwitch = SWITCH_ON();
+   const log = captureLog();
+   try {
+-    await setAssignmentSetting(false);
++    await openAssignment(false);
+     const control = student('none', 's4off');
+     const refused = student('plain', 's4off');
+     await sendRightAnswer(control, null);
+@@ -310,8 +327,8 @@ test('S4, the switch on: a flag refused by the setting, or malformed, stores the
+   }
+ });
+ 
+-test('the cost of the switch: districtFeatureEnabled reads nothing from Firestore, and an ingest makes as many reads with the switch on as off', async () => {
+-  await setAssignmentSetting(true);
++test('the cost of the switch: districtFeatureEnabled reads nothing from Firestore, and an ingest makes as many reads with the switch on as off', async (t) => {
++  await openAssignment(true);
+   const counts = { reads: 0 };
+   const patched = [];
+   const count = (proto, name) => {
+@@ -342,6 +359,7 @@ test('the cost of the switch: districtFeatureEnabled reads nothing from Firestor
+     const on = await readsFor(student('plain', 'coston'), true);
+     assert.ok(off > 0);
+     assert.equal(on, off, `reads with the switch on (${on}) and off (${off})`);
++    t.diagnostic(`Firestore read calls per ingest of one submission: ${off} with the switch off, ${on} with it on`);
+   } finally {
+     patched.reverse().forEach((restore) => restore());
+   }
+-- 
+2.43.0
+
+
+From b9d05783503636f7498f2a99be6c54cfe2527d4e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 01:46:59 +0000
+Subject: [PATCH 4/6] Solver as a support, slice 3b: a switch read the district
+ rules refuse is off, never a refusal of the call (districtWrappedGrading:
+ every caller answers as before)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ functions/gradingFunctions.js               | 13 +++++++------
+ tests/platform/solverSupportCaller.test.mjs |  6 +++---
+ 2 files changed, 10 insertions(+), 9 deletions(-)
+
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 609dd26c..7ef02e40 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -471,8 +471,8 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
+     const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
+     const classPeriodCache = new Map();
+     const outcomes = {};
+-    // No caller: the district is read as the stamp reads it, once per run.
+-    const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport");
++    // No caller: the district is read as the stamp reads it, once per run (refused: off).
++    const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport").catch(() => false);
+ 
+     for (const snapshot of [...due.docs, ...unhinted.docs]) {
+       try {
+@@ -1094,8 +1094,9 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
+   const { studentId } = requireStudent(request);
+   const ingestion = await submissionIngestion();
+   const dispositions = await submissionDisposition();
+-  // The solver as a support: the caller's district's switch, read once per request.
+-  const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport", request.auth);
++  // The solver as a support: the caller's district's switch, read once per request. A read the
++  // district rules refuse (an unknown district) is off, never a refusal of the call: it answers as before.
++  const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport", request.auth).catch(() => false);
+ 
+   const incoming = Array.isArray(request.data?.submissions) ? request.data.submissions : [];
+   if (!incoming.length) throw new HttpsError("invalid-argument", "No submissions were supplied.");
+@@ -3107,8 +3108,8 @@ exports.sweepStudentResponseCheckpoints = onCall({ timeoutSeconds: 540 }, withCa
+   const classId = String(request.data?.classId || "").trim();
+   if (!assignmentId || !classId) throw new HttpsError("invalid-argument", "assignmentId and classId are required.");
+   await requireClassTeacher(request, classId);
+-  // The solver as a support: the teacher's district's switch, read once per request.
+-  const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport", request.auth);
++  // The solver as a support: the teacher's district's switch, read once per request (refused: off).
++  const solverSupportDistrictOn = await districtFeatureEnabled("solverSupport", request.auth).catch(() => false);
+   const cursor = String(request.data?.cursor || "").trim() || null;
+ 
+   const db = getFirestore();
+diff --git a/tests/platform/solverSupportCaller.test.mjs b/tests/platform/solverSupportCaller.test.mjs
+index 071932b3..b3467b1e 100644
+--- a/tests/platform/solverSupportCaller.test.mjs
++++ b/tests/platform/solverSupportCaller.test.mjs
+@@ -25,10 +25,10 @@ const region = (start, end) => {
+ };
+ const count = (text, pattern) => (text.match(pattern) || []).length;
+ 
+-test('the switch is read three times, once per request or run, from the district: the student\'s, the teacher\'s, and the scheduled job\'s', () => {
++test('the switch is read three times, once per request or run, from the district: the student\'s, the teacher\'s, and the scheduled job\'s; a refused read is off, never a refusal of the call (districtWrappedGrading pins every caller)', () => {
+   assert.equal(count(SOURCE, /districtFeatureEnabled\("solverSupport"/g), 3);
+-  assert.equal(count(SOURCE, /const solverSupportDistrictOn = await districtFeatureEnabled\("solverSupport", request\.auth\);/g), 2);
+-  assert.equal(count(SOURCE, /const solverSupportDistrictOn = await districtFeatureEnabled\("solverSupport"\);/g), 1);
++  assert.equal(count(SOURCE, /const solverSupportDistrictOn = await districtFeatureEnabled\("solverSupport", request\.auth\)\.catch\(\(\) => false\);/g), 2);
++  assert.equal(count(SOURCE, /const solverSupportDistrictOn = await districtFeatureEnabled\("solverSupport"\)\.catch\(\(\) => false\);/g), 1);
+   assert.match(region('exports.ingestStudentSubmissions =', 'exports.'), /districtFeatureEnabled\("solverSupport", request\.auth\)/);
+   assert.match(region('exports.sweepStudentResponseCheckpoints =', 'exports.'), /districtFeatureEnabled\("solverSupport", request\.auth\)/);
+   assert.match(region('exports.finalizeStudentResponseCheckpoints =', 'exports.'), /districtFeatureEnabled\("solverSupport"\)/);
+-- 
+2.43.0
+
+
+From 3533a372314455f4c800c08e1157589e88100fcb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 01:47:00 +0000
+Subject: [PATCH 5/6] Solver as a support, slice 3b: re-box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../functions/gradingFunctions.js.json        | 36 +++++++++----------
+ 1 file changed, 18 insertions(+), 18 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index b4bfd1ba..4456f047 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -1,22 +1,22 @@
+ [
+-{"key":"0721702cd8152383","at":"+1091,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"16465ca384cf74c7","at":"+199","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"16465ca384cf74c7#2","at":"+613","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"17f30b6a92670c1f","at":"+3153","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"163061e106bb04ce","at":"+3096,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"16465ca384cf74c7","at":"+199","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"16465ca384cf74c7#2","at":"+613","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"17f30b6a92670c1f","at":"+3153","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"17f4d6512bcf2fb8","at":"+1091,3","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+ {"key":"1efb86fcdcaa4f09","at":"+9","box":"c","what":"R5-PRE2: the import of refuseUnissuedDistrict beside districtStampFor, for the one call below; loading the name changes nothing"},
+-{"key":"274f601a9de445fe","at":"+419","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"3e694896bfda0ed2","at":"+867","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"4393168928cb957d","at":"+1155","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"494b475c31d54ac8","at":"+320","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"4fdf5e91b84f2adf","at":"+1022","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"85827dd5e7197303","at":"+476","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"8d46af38f4ca9a6d","at":"+176","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"274f601a9de445fe","at":"+419","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"3e694896bfda0ed2","at":"+867","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"4393168928cb957d","at":"+1155","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"494b475c31d54ac8","at":"+320","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"4fdf5e91b84f2adf","at":"+1022","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"85827dd5e7197303","at":"+476","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"8d46af38f4ca9a6d","at":"+176","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+ {"key":"92fdfc90b6030f4e","at":"+1086,2","box":"b","what":"R5-PRE2, behind claimRequired (off): ingestStudentSubmissions asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"},
+-{"key":"b02d9a229bd6dd09","at":"+595","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"b0954b87e8d566cc","at":"+3095,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"e4225ef4891e95d4","at":"+470,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"f2a28714c0c27706","at":"+202","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"f2a28714c0c27706#2","at":"+616","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"f79f2ec4c7339719","at":"+318","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
+-{"key":"f79f2ec4c7339719#2","at":"+865","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read, passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"}
++{"key":"b02d9a229bd6dd09","at":"+595","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"e554d8577ecaf634","at":"+470,2","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f2a28714c0c27706","at":"+202","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f2a28714c0c27706#2","at":"+616","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f79f2ec4c7339719","at":"+318","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"},
++{"key":"f79f2ec4c7339719#2","at":"+865","box":"b","what":"slice 3b, the caller: the district's solverSupport switch (off for every district) read once per request or run with no Firestore read (a read the district rules refuse is off, never a refusal of the call: districtWrappedGrading pins every caller), passed to the two builders (which store exactly main's documents while it is off: builder golden + emulator suite), and an ignored flag logged once after the commit. The log line is reached only when a device sends the flag, which no client on main sends. applyWorkspaceDraftRecovery passes nothing"}
+ ]
+-- 
+2.43.0
+
+
+From 70ddc653bd1a5f5c1ee5494111133b0d47f6938f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 01:47:06 +0000
+Subject: [PATCH 6/6] Solver as a support, slice 3b: the notes say a refused
+ read is off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ docs/plans/switch-ledger/notes/solver-support-slice3.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice3.md b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+index d38b28d8..c1b6620f 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice3.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice3.md
+@@ -12,4 +12,4 @@ The audit's warning, carried into every slice: a Test Cycle has no input of its
+ 
+ ## Slice 3b: the caller (`functions/gradingFunctions.js`, the integrator's go-ahead of 2026-12-20)
+ 
+-Every hunk is **(b)**. `ingestStudentSubmissions` and `sweepStudentResponseCheckpoints` read `districtFeatureEnabled("solverSupport", request.auth)` once per request; the scheduled `finalizeStudentResponseCheckpoints` reads it once per run with no caller, inside `withEachDistrict`, so as the stamp reads it. The read is the district profile in memory, with no Firestore read (the emulator suite counts the reads). The two helpers take `solverSupportDistrictOn = false` and hand it only to their builder. `applyWorkspaceDraftRecovery` passes nothing, so a recovered draft never admits a flag. The switch is off for every district, so the builders store `main`'s documents (`tests/platform/solverSupportRecord.test.mjs`, `tests/integration/solverSupportRecord.test.mjs`). An ignored flag is logged once, after the transaction commits, with the descriptor (assignment, student, question, attempt index, reason) and never the response. No query is added (`tests/platform/solverSupportCaller.test.mjs`).
++Every hunk is **(b)**. `ingestStudentSubmissions` and `sweepStudentResponseCheckpoints` read `districtFeatureEnabled("solverSupport", request.auth)` once per request; the scheduled `finalizeStudentResponseCheckpoints` reads it once per run with no caller, inside `withEachDistrict`, so as the stamp reads it. A read the district rules refuse (a sign-in naming an unknown district) is off, never a refusal of the call: `districtWrappedGrading` pins every caller answering as before. The read is the district profile in memory, with no Firestore read (the emulator suite counts the reads). The two helpers take `solverSupportDistrictOn = false` and hand it only to their builder. `applyWorkspaceDraftRecovery` passes nothing, so a recovered draft never admits a flag. The switch is off for every district, so the builders store `main`'s documents (`tests/platform/solverSupportRecord.test.mjs`, `tests/integration/solverSupportRecord.test.mjs`). An ignored flag is logged once, after the transaction commits, with the descriptor (assignment, student, question, attempt index, reason) and never the response. No query is added (`tests/platform/solverSupportCaller.test.mjs`).
+-- 
+2.43.0
+
