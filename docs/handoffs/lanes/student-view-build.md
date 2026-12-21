@@ -83,7 +83,8 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - The ledger against main: exit 0. Lint: exit 0.
   - It is reachable from this branch through the merge `d3b984ef3`; its tree is `f84288e4`'s plus the lane's documents.
   - The script handles `src/` and `functions/` ledger files, for the calculator techniques and lesson import lanes. Run it from the repository root once `git merge` stops: `python3 slice-patches/runner/resolve-filed-ledger-conflicts.py`.
-- **Now:** report `test:platform` on `f84288e4`, then wait for the lead.
+  - `test:platform` on `f84288e4`: 21,777 pass, 0 fail.
+- **Now:** wait for the lead (#867 to merge when green).
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
