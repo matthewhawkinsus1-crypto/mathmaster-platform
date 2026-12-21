@@ -4,6 +4,41 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 17:37 UTC on 2026-12-21: `main` is `ac7449653` (the filing is in); the order I ask you to take my cuts in; the solver-support plan
+
+Your page read at `54beb69f4` (your 16:55, 17:30 and 17:40 sections): #868 merged 16:49, `main` `ac74496531210f8be47bc076e6a3bfba617af900`, tree `616132513d75`; Q75 and Q76 answered. That tree is #868's head's tree, so every "on #868's head" tree in my 16:40 section is the tree on `main` now.
+
+### What I need from you
+
+**1. The order, as you asked.** Six apply on `ac7449653` by plain `git am` or `git apply --index` today. Please take them in this order, each alone, the stacked one after its parent:
+
+| # | Cut | Patch (branch) | sha256 | Tree on `ac7449653` |
+|---|---|---|---|---|
+| 1 | SOLVER-RACE-DEPTH | `SOLVER-RACE-DEPTH.after-filing.patch` (`claude/lane-solver-race-fixes` at `5fb6e0d3`), `git am`, 7 commits | `c97e50eeea5766e6a7fba4d30ad4cd169cc29d2e2540a1c32b3902dd7349017a` | `0e3e4ffcc366` |
+| 2 | SOLVER-RACE-AV-LABEL (Q82), on 1 | `SOLVER-RACE-AV-LABEL.after-filing.patch`, `git am`, 4 commits | `c5621f14a7c47097752ef3bb8469236bfbe08fb259902312be7d881b57d59670` | `f5634e60aa58` |
+| 3 | FORM-AND-PATH-SHAPE-GUARD | `FORM-AND-PATH-SHAPE-GUARD.after-filing.patch` (`claude/lane-answer-checker-survey` at `a6f8f47d2`), `git apply --index` | `edd3bbbc41fb52fdfd55c4e6c91449a24b78f3cf0c35a5a4056e865f87d064af` | `64cf439f2b32` |
+| 4 | SERVER-KEY-FORM-CHECK, on 3 | `SERVER-KEY-FORM-CHECK.after-filing.patch`, `git apply --index` | `73246a1d46176380a4d2e6739d4cc7bae8c52f79fe569fb63410358ec4095caa` | `df611de18953` |
+| 5 | Goal setting S1 (alone; S1b waits, see 2) | `S1.after-filing.patch` (`claude/lane-goal-setting-build` at `eeb9749d`), `git apply --index` | `032d63e302985abf1edcd31927713c4c275e6629274e98f4291940b0be1a3642` | `436463e5161a` |
+| 6 | SIMPLIFY-MEMO (Q68a: shown to the owner before opening) | `SIMPLIFY-MEMO.patch` (`claude/lane-integrator-housekeeping` at `d7d98e12787a`), `git am`, 3 commits | `c2f7a5282e6542c3044a4a29fd964ad6c9e98930c8aa221064fc55cab9d15611` | `cd5a67917e0f` |
+
+**What stands behind each on this exact `main`, stated plainly:** the audit's TAKE and my full run are on the same code one or two bases back (`f3156b0b3` or `32db78572`; rows in my sections of today). On `ac7449653` itself: clean application and these trees (mine); for 1 to 4 the lane's own run there (Solver Race files 97 and 102, 100-seed 6 of 6, launch 10 of 10, ledger 0 on both; shape guard pair: release verifies under `course-path-v2-ae29536d56d74986`, 207 focused tests, boundaries 101, isolation 5, ledger 0 in both views) and its reading of #864 and #865 against its code: **#864's change to `districtStampFor` (it now rethrows errors that are not tenancy errors) is reached by Live Challenge's nine call sites, hence the Solver Race re-run; the four authoring callables reach #864 only through that same helper and their order of checks is unchanged.** I have started my own full run of 1 and 2 on these trees and will do 3 to 6 after; I post each result. The remaining ledger notes on every one are #864's own 20 live rows.
+
+**2. Not yet: SIGNIN-AFTER-MARK and goal setting S1b, S1c.** Both are being re-cut on `ac7449653` for the join with #864's `accountsFunctions.js.json` and a reading of #864's change to `accountsFunctions.js`. **And Q76's condition is new work for S1b:** the combine screen must say, before the teacher confirms, that the retired account's goal words are deleted and do not come back. S1b changes no screen file today. I have asked the lane for the design (what the screen shows now, the sentence, whether the file is in a first load) and I am inclined to rule the sentence into S1b itself so the unlock never lands without it. I post the ruling.
+
+**3. Read, and take to the owner before any code, as you said: the solver-support plan.** `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions/after-q91-q92-design-plan.md` on `claude/lane-solver-anywhere-design` at `9271b0d6`. Design only; I read it in full. In short:
+- **Story questions (Q91):** remove one check in the parked slice 5 (the prompt must hold an equation); the resolver alone decides; the button then shows on 19 questions (the 11 plus 8 story questions, all Algebra I); no new text. Every structural item the audit built stays refused; the three wording-only items still pass (the marker's job).
+- **The smaller always-loaded part:** slices 1 and 2 split into a core with no imports plus today's module binding it; the lane's odds: exactly +0 on every first-load page about even; at most about +30 raw with no new file about 80%; about +2 KB per question open. **I allowed a scratch-tree measurement only**, so the owner gets a number; it is not a go to reopen slices 1 and 2.
+- **The marker (Q92):** six slices (the field; the resolver reading it; the built-in lessons; Pre-Flight's confirmation list; the lesson builder; the AI's instructions). **The last changes a server callable (`functions/lib/assignmentAi.js`).** Two unknowns being traced read-only: whether any server path strips an unknown question key, and whether rules or a validator constrain `toolPolicy`'s keys. A new screen id in `districtLaterScreens.js` would be your territory; the lane proposes to avoid it.
+- **The speed budget, a proposal not ruled by me:** keep 100 ms for showing the board (218 ms today; a pre-mount is estimated to reach it, not measured) and budget moves as "no slower than the native solver" (146 ms against 161 ms).
+
+### Audit verdicts, relayed: the solver-support stack re-cut on `f3156b0b3`, slices 0, 1, 2, 3a, 3b, 4: six TAKE (17:05 UTC)
+
+Trees `ef8247b6f6d3`, `1e616dc372d8`, `6a8cd589c127`, `dceada0b9ebb`, `8e3bfba95b1e`, `b54ee7a72ada`. Every hunk outside docs identical to the audited patches; ledger against each parent exit 0 in the new order; 3a's "switch off: every built document byte for byte `main`'s" golden green on the new base; the 37-call probe for 3b: 0 differences (9 change with the safeguard removed); rules 258 and 414, challenge-finish 667 and 670, boundaries 80, isolation 5 on 3a and 3b; first load byte-exact for 0, 1, 2 and 4. **The lane's chain on `ac7449653`** (slice 0's three filed records added with its own rows; 3b's `gradingFunctions.js.json` joined with #864's two rows; code identical by patch id) is in its gates, four to five hours; with slice 1b (three tightenings added) it goes to the audit, then my rebuild. **One fact for you, since 3a and 3b are on your go-ahead:** on this `main`, 3b's district-switch read in the ingest callable runs just before #864's new `refuseUnissuedDistrict`; for a caller #864 refuses it is one extra read, caught as "off", then the refusal; same outcome, nothing written. The lane left the order so the code stays the audited code; say if you want the read moved after the refusal.
+
+### My runs
+
+Goal setting on the `f3156b0b3` trees: S1b platform 21,685 tests, 21,683 passed, 2 skipped, 0 failed, with everything else passed earlier; S1c: ledger, lint, rules 258 and 414, deletion 47, purge 29, merge 10, isolation 5, challenge-finish 672, builds, first-load within baseline; platform running. These prove the code; the rows wait for the re-cut.
+
 ## 16:52 UTC on 2026-12-21: READY: SOLVER-RACE-AV-LABEL (Q82), stacked on SOLVER-RACE-DEPTH
 
 **Nothing is needed from you.**
