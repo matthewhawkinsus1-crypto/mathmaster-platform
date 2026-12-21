@@ -36,6 +36,7 @@ import {
 import SimplifyPanel from './platform/algebra/simplify/SimplifyPanel.jsx';
 import { highlightedTermIndices, partsForTerm } from './platform/algebra/simplify/simplifyEngine.js';
 import { pointerTravelledPastTap } from './platform/interaction/dragIntent.js';
+import { refusalShakes } from './platform/algebra/refusalShake.js';
 import { boardTerms, committedCancellationModel, equationIsSolved, simplifyPartsFor, strategicHintReadings, strategicMoveIsReadable } from './platform/algebra/committedEquationFacts.js';
 import { clientParserSteps, takeStepsWhenIdle, wholeIdlePeriod } from './platform/math/idleMathSteps.js';
 import { equationLatexOrText, expressionLatexOrText } from './platform/math/typedMathLatex.js';
@@ -1111,13 +1112,29 @@ export default function StepByStepAlgebra({
     return true;
   };
 
-  const triggerShake = () => {
+  // A REFUSED STEP IS TWO THINGS. The refusal note (onSlip) is sent for every
+  // refusal, a mistake or not: Show the Step counts it, and two open "Answer
+  // without this step" (ShowTheStep.jsx), so a student who cannot yet type
+  // readable mathematics is still offered the way out. The visual shake says
+  // "that was wrong", so it is only for a mistake (refusalShake.js).
+  const noteRefusal = () => {
     onSlip?.();
+  };
+  const shakeBoard = () => {
     setShake(false);
     window.requestAnimationFrame(() => {
       setShake(true);
       window.setTimeout(() => setShake(false), 480);
     });
+  };
+  const triggerShake = () => {
+    noteRefusal();
+    shakeBoard();
+  };
+  // A refusal for this reason: always noted, shaken only for a mistake.
+  const refuseStep = (reason) => {
+    noteRefusal();
+    if (refusalShakes(reason)) shakeBoard();
   };
 
   // A balanced move's step: committed (BALANCED_MOVE), or a rejected
@@ -1537,7 +1554,10 @@ export default function StepByStepAlgebra({
       : structureTool;
     const result = commitStructureTool(tool, equation);
     if (!result.ok) {
-      triggerShake();
+      // Every refusal is noted; a wrong result (notEquivalent, quotients) also
+      // shakes. A tool not finished, closed or overtaken by a change to the
+      // equation is not a mistake and does not shake (refusalShake.js).
+      refuseStep(result.reason);
       setMessage({
         tone: 'growth',
         text: result.reason === 'stale'
@@ -1894,7 +1914,9 @@ export default function StepByStepAlgebra({
     // only inside "(typed) - (expected)", where "4)+(4" is 8.
     const unreadable = targets.filter((target) => !typedSideReadable(simplificationAnswers[target.side]));
     if (unreadable.length) {
-      triggerShake();
+      // Not yet readable is not a mistake: the refusal is noted, with its
+      // message, and the board does not shake (refusalShake.js).
+      noteRefusal();
       setMessage({ tone: 'growth', text: unreadableSidesMessage(unreadable.map((target) => target.label.toLowerCase())) });
       return;
     }
@@ -2938,7 +2960,7 @@ export default function StepByStepAlgebra({
           state={simplifyTool}
           update={(change) => setSimplifyTool((current) => (current ? (change(current) ?? current) : current))}
           onCommit={commitSimplifyResult}
-          notify={(next) => { triggerShake(); setMessage(next); }}
+          notify={(next, { shake = true } = {}) => { noteRefusal(); if (shake) shakeBoard(); setMessage(next); }}
           onClose={() => { closeSimplifyTool({ returnFocus: true }); setMessage(null); }}
           disabled={disabled || cancelAnimating}
           busy={savingStep}

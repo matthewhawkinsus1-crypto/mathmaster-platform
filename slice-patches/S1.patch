@@ -1,8 +1,8 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 9ff08712..cac2888d 100644
+index 15bcdae6..b506de82 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -174,6 +174,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -175,6 +175,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
  | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
  | `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. As of GOALS-0 it guards no function and draws nothing: the setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty until S1), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
@@ -39,13 +39,13 @@ index 00000000..966e39d4
 +{"key":"704892679ed1b335","at":"+10","box":"c","what":"Timestamp joins the firebase-admin/firestore import, for the words' time-to-live date; nothing else reads it"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
-index 3775fb6a..19a471df 100644
+index 3775fb6a..d9d4ef8b 100644
 --- a/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/districtFeatureGate.mjs.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"a693be9129307480","at":"+80,3","box":"c","what":"studentGoals guards no function yet (an empty list): S1 adds its callables"}
-+{"key":"e5eaa06545f9f0b9","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
++{"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
 new file mode 100644

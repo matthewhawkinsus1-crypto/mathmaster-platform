@@ -11,6 +11,83 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-21 13:20 UTC: the goal-setting stack recut on `main` f3156b0b (GOALS-0 merged as #858)
+
+**GOALS-0 as merged is exactly GOALS-0 FINAL.** Pull request #858's head `cc568423` has tree
+`ced929180c6cd11e95a0f0c5094db53fb7dadcc4`, the GOALS-0 FINAL tree, on `e281c2f33`. Every one of the 38 paths GOALS-0
+touches has the same blob at #858's head as at `5d06786e`. On `main` f3156b0b, 37 of them are the same. The 38th is
+`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, where another pull request (#861, the new student view)
+added its own `NEW_STUDENT_VIEW` and `vite.config.js` rows. The goal rows there are unchanged.
+
+**How the stack was rebuilt.** Each old patch was applied with `git apply --index` (no 3-way, no fuzz) on a local branch
+at `main` f3156b0b, one slice after another, and committed. The chain was then merged into this branch, so its commits are
+pushed. Each new patch is `git diff --binary <base> <head>`, and its tree was reproduced by applying it to a clean
+checkout of its base.
+
+| Slice | Patch | Base | Head | Tree of base + patch | sha256 |
+| --- | --- | --- | --- | --- | --- |
+| S1 | `slice-patches/S1.patch` | `main` `f3156b0b3927023562dc2a7988ade0728235befc` | `00b40c7614eee7e8548792e0fd61914052224e46` | `10d60416016198f45186dae130ff1e09f2fe14a1` | `5eb8283b3c9d786af5d382ec14a1be835ac23428f774bd3abaa57b7efb967e10` |
+| S1b | `slice-patches/S1b.patch` | S1 `00b40c7614eee7e8548792e0fd61914052224e46` | `5408e41abfddd0b864daa62a4fd4f327450c0810` | `bfc223644a5d3016fcdc100b8618f65216302930` | `b75ad6b25be533af21a976b00e74b204cfb3c6402db7c14fbd9a6d59f0986909` |
+| S1c | `slice-patches/S1c.patch` | S1b `5408e41abfddd0b864daa62a4fd4f327450c0810` | `ae4fff915296549370369662e9d0004e5e08fcb0` | `d23a2c7d6d1e9180f7820a50e7e5b617dfacb52f` | `3a34eb21cca466961e311e0e59611c123d8026721f67611c937bc9d8c6259af7` |
+
+Old sha256s: S1 `cc6b784a…ea0c`, S1b `e421e408…08cf`, S1c `3a34eb21…9af7`.
+
+### S1 (was `cc6b784a…ea0c`)
+- **Hunk by hunk:** every hunk of the old patch applies unchanged. One hunk, in the switch-off document, sits one line
+  lower, because of #861's row. One ledger record is re-keyed (commit `00b40c76`): the hunk listing the three goal
+  callables in `districtFeatureGate.mjs` now removes `studentGoals: Object.freeze([])`, which is on main since #858. Its
+  box is the same, (b). So the patch differs from the old one by that record's key and the one hunk position.
+- **Server functions:** new `suggestMyGoals`, `setMyGoal` and `getMyGoal`, all behind `studentGoals` (off). None changed.
+- **Gates on `00b40c76`:** lint 0; build 0; first-load budget within baseline (signIn 133.7 KB, studentHome 691.0 KB, teacherHome 802.1 KB gzip; no file
+under `src/` changes); build:firebase 0; `test:platform` 21,683 tests, 21,680 passed, 0 failed, 3 skipped; `test:rules` 258 of 258 and 414 of 414;
+student-deletion emulator 46 of 46; account-merge emulator 7 of 7; callable-isolation emulator 5 of 5;
+challenge-finish 672 of 672. The answer-history tests (`studentAnswerHistory.test.mjs`, which covers pathAnswerHistory and the
+reduction and capture tests; #853 is on main): 58 passing, 0 failing. `ledger:switches`
+  against `main`: every hunk boxed.
+
+### S1b (was `e421e408…08cf`)
+- **Hunk by hunk:** every hunk of the old patch applies unchanged, one hunk one line lower (the same document).
+- **Ledger, stacked** (`--base` S1), commit `5408e41a`. Against S1, `studentGoalStore.js` and `studentGoals.mjs` are no
+  longer whole new files but edits, so their whole-file entries are replaced by five hunk entries:
+  - `goalsAtMerge` (c);
+  - the store's header comment (c);
+  - the `GOAL_WRITES_UNLOCKED` comment (c);
+  - the 21-to-28-days comment (c);
+  - `GOAL_WRITES_UNLOCKED = true` (b).
+  So the patch differs from the old one in those two record files.
+- **Server functions:** none new. Changed: `combineStudentAccounts` and `resetPreproductionTestData`, as before (Q75, Q76
+  with the owner). No change to either.
+- **Gates on `5408e41a`:** lint 0; build 0; first-load budget within baseline (signIn 133.7 KB, studentHome 691.0 KB, teacherHome 802.1 KB gzip; no file
+under `src/` changes); build:firebase 0; `test:platform` 21,685 tests, 21,682 passed, 0 failed, 3 skipped; `test:rules` 258 of 258 and 414 of 414;
+student-deletion emulator 46 of 46; account-merge emulator 10 of 10; callable-isolation emulator 5 of 5;
+challenge-finish 672 of 672. The answer-history tests (`studentAnswerHistory.test.mjs`, which covers pathAnswerHistory and the
+reduction and capture tests; #853 is on main): 58 passing, 0 failing. `ledger:switches --base`
+  S1: every hunk boxed.
+
+### S1c (was `3a34eb21…9af7`)
+- **Applies unchanged:** the new patch is byte-identical to the old one (same sha256). Only its base, head and tree are
+  new.
+- **Server functions:** none new, none changed.
+- **Gates on `ae4fff91`:** lint 0; build 0; first-load budget within baseline (signIn 133.7 KB, studentHome 691.0 KB, teacherHome 802.0 KB gzip; no file
+under `src/` changes); build:firebase 0; `test:platform` 21,685 tests, 21,682 passed, 0 failed, 3 skipped; `test:rules` 258 of 258 and 414 of 414;
+student-deletion emulator 47 of 47; account-merge emulator 10 of 10; callable-isolation emulator 5 of 5;
+challenge-finish 672 of 672. The answer-history tests (`studentAnswerHistory.test.mjs`, which covers pathAnswerHistory and the
+reduction and capture tests; #853 is on main): 58 passing, 0 failing.
+  The teacherHome reading (802.0 against 802.1) moved with no `src/` change, so it is build noise.
+- **`ledger:switches --base` S1b FAILS with one line:** "GONE: functions/lib/admin.js +159,5 [47d439a2]". Every hunk has a
+  box; nothing is unboxed.
+  - The cause: S1c rewords the box (a) text of an S1b hunk (the reset list) to name Q75. The tool counts an entry that
+    differs from the base's record as the branch's own, and that hunk is S1b's, so in S1c's own diff it is "gone".
+  - `--prune` would delete the Q75 entry, so it was not run.
+- **Question (recommendation first):** move the Q75 wording into S1b's record. Then S1b's and S1c's stacked checks both
+  pass, and S1c no longer touches that record. That changes S1b's patch by one ledger line, and S1b is not otherwise
+  changed. The alternative is to leave it, with this line explained.
+
+### Not run
+The browser journeys; the student-purge suite (not in the gate list).
+
+S2 does not start.
+
 ## 2026-12-20 17:10 UTC: GOALS-0 is open as pull request #858
 
 - **GOALS-0 is OPEN as pull request #858**: branch `claude/pr-goal-setting-foundation` into `main`, tree `ced929180c6c` on

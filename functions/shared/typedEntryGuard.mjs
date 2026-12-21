@@ -157,11 +157,44 @@ export const TYPED_ENTRY_MESSAGES = Object.freeze({
  *   tries  false where the surface counts none (a secure test).
  */
 export const typedEntryNotice = (value, { words = false, keys = [], tries = true } = {}) => {
-  const problem = typedEntryProblem(value);
+  // Read as the grader reads it (Q30a): `12+.` is the unfinished `12+`.
+  const problem = typedEntryProblem(withoutTrailingFullStop(value, keys));
   if (!problem) return '';
   if (problem === TYPED_ENTRY_PROBLEMS.UNFINISHED && (words || (Array.isArray(keys) ? keys : [keys]).some((key) => hasDanglingOperator(key)))) return '';
   const sentence = problem === TYPED_ENTRY_PROBLEMS.UNFINISHED && hasDoubledProductSign(value) ? TYPED_ENTRY_MESSAGES.doubledProductSign : TYPED_ENTRY_MESSAGES[problem];
   return `${sentence}${tries ? ' It is not submitted, and no try is used.' : ''}`;
+};
+
+/*
+ * ONE TRAILING FULL STOP (Q30a; the owner, 2026-12-19,
+ * docs/plans/2026-12-19-answer-checker-survey.md B2). A student who ends a
+ * right answer as a sentence ends, `y=2x+3.`, wrote the right answer: the
+ * math editor sends the full stop as typed, and 835 typed boxes marked it
+ * wrong. Every typed-answer grader reads the entry through this first
+ * (mathPath valuesEquivalent, answerEquivalence sameValue, answerUtils
+ * matchesFieldAnswer, the ordinary graders and numericSetCredit), so the
+ * screen and the server read the same text.
+ *
+ * Exactly one `.` at the end, after any trailing spaces, is dropped, and only
+ * when the character before it is not another `.`: `3.` is 3, `0.` is 0;
+ * `3..`, `3.x`, `.5` and `3.5` are left as they are, so a decimal point is
+ * never eaten. A key that itself ends with a full stop keeps the entry as
+ * typed, so an author's `etc.` still matches. No other trailing character is
+ * forgiven. An over-long entry is never stripped (see below).
+ */
+export const withoutTrailingFullStop = (value, keys = []) => {
+  if (typeof value !== 'string') return value;
+  // An over-long entry is returned as it came, so the length guard still sees
+  // it: the wire keeps 241 characters, and a cut entry ending `+0.` would
+  // otherwise come back as 240 and be graded (#558; the audit of Q30a). The
+  // check is here, not at each caller, so no caller can strip first.
+  if (isOverLongAnswer(value)) return value;
+  const trimmed = value.replace(/\s+$/, '');
+  if (!trimmed.endsWith('.')) return value;
+  const body = trimmed.slice(0, -1);
+  if (!body.trim() || body.endsWith('.')) return value;
+  if ((Array.isArray(keys) ? keys : [keys]).some((key) => typeof key === 'string' && key.trim().endsWith('.'))) return value;
+  return body;
 };
 
 /**

@@ -1,0 +1,4 @@
+[
+{"key":"25455a2ea2ae926e","at":"+33,2","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."},
+{"key":"71d9bd8126289d13","at":"+22","box":"d","what":"Q30a, the audit's change (answer-checker survey; owner 2026-12-19, accepted): the secure review's unfinished note reads the entry without one trailing full stop, as the grader does (`12+.` is unfinished). A fix: no switch. Test: tests/platform/trailingFullStop.test.mjs."}
+]

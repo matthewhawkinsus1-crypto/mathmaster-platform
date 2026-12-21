@@ -1393,56 +1393,45 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.4A:gen-graph-point",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
       "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "7.4A",
-      "taskType": "modeling",
+      "taskType": "representationTranslation",
       "representation": "graph",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "type": "functionInvestigation",
-      "prompt": "Graph a point on the constant-rate relationship $y={{r}}x$ when $x={{x}}$.",
-      "functionSpec": {
-        "type": "linear",
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "line": {
         "m": "{{r}}",
         "b": 0
       },
-      "graph": {
-        "xMin": 0,
+      "prompt": "Graph the constant-rate relationship $y={{r}}x$. Plot the point where $x={{x}}$ and one more point on the line.",
+      "graphBounds": {
+        "xMin": -1,
         "xMax": 10,
-        "yMin": 0,
+        "yMin": -10,
         "yMax": 100
       },
-      "pointTasks": [
-        {
-          "id": "rate-point",
-          "label": "Plot the requested point",
-          "x": "{{x}}",
-          "expected": [
-            "{{x}}",
-            "{{y}}"
-          ]
-        }
-      ],
       "solutionReview": {
-        "headline": "A point on the graph must satisfy the rate equation.",
+        "headline": "A constant rate graphs as a line through the origin.",
         "reasoning": [
-          "Substitute $x={{x}}$ into $y={{r}}x$.",
-          "This gives the point $({{x}},{{y}})$."
-        ],
-        "answerSummary": "Review the completed representation."
+          "The point $(0,0)$ is on the line, because $y={{r}}\\cdot0=0$.",
+          "Substitute $x={{x}}$ into $y={{r}}x$ to get a second point, $({{x}},{{y}})$.",
+          "The line through the two points is the graph."
+        ]
       },
       "attemptFeedback": [
-        "Check your representation against the original condition."
+        "Check that both points satisfy the equation, then draw the line through them."
       ],
       "supportHints": [
-        "Use the relationship shown to plan the next step."
+        "Find two points that satisfy the equation, then plot them."
       ],
       "generator": {
         "parameters": {
@@ -7250,56 +7239,45 @@
       ],
       "courseId": "grade7",
       "familyId": "mathmaster:7.7:gen-graph-point",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
       "dok": 2,
       "calculatorPolicy": "inherit",
       "assessedConstruct": "7.7",
-      "taskType": "modeling",
+      "taskType": "representationTranslation",
       "representation": "graph",
       "authoring": {
         "source": "MathMaster generative Path authoring",
         "kit": 2
       },
-      "type": "functionInvestigation",
-      "prompt": "For the linear relationship $y={{m}}x+{{b}}$, plot the point where $x={{x}}$.",
-      "functionSpec": {
-        "type": "linear",
+      "type": "graphing2",
+      "mode": "slopeIntercept",
+      "line": {
         "m": "{{m}}",
         "b": "{{b}}"
       },
-      "graph": {
+      "prompt": "Graph $y={{m}}x{{b|signed}}$ by plotting two points on the line.",
+      "graphBounds": {
         "xMin": -10,
         "xMax": 10,
         "yMin": -30,
         "yMax": 80
       },
-      "pointTasks": [
-        {
-          "id": "point",
-          "label": "Plot the requested point",
-          "x": "{{x}}",
-          "expected": [
-            "{{x}}",
-            "{{y}}"
-          ]
-        }
-      ],
       "solutionReview": {
-        "headline": "The graphed point must satisfy the linear equation.",
+        "headline": "Two points on the line are enough to graph it.",
         "reasoning": [
-          "Substitute $x={{x}}$ into the equation.",
-          "The matching coordinate is $({{x}},{{y}})$."
-        ],
-        "answerSummary": "Review the completed representation."
+          "The point $(0,{{b}})$ is on the line.",
+          "Substitute $x={{x}}$ to get a second point, $({{x}},{{y}})$.",
+          "The line through the two points is the graph."
+        ]
       },
       "attemptFeedback": [
-        "Check your representation against the original condition."
+        "Check that both points satisfy the equation, then draw the line through them."
       ],
       "supportHints": [
-        "Use the relationship shown to plan the next step."
+        "Find two points that satisfy the equation, then plot them."
       ],
       "generator": {
         "parameters": {

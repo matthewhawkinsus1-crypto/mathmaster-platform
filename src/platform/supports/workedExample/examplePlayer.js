@@ -418,8 +418,13 @@ const withSubSkillMode = (example, mode, sectionRole) => {
  * item on the same assignment. `coveringExample` is the id of the example an
  * earlier question on the same skill named, for a question that names none.
  * `subSkills` is the section rule's sub-skill mode (exampleSectionRule).
+ * `playStepAlgebra: false` leaves a Step Algebra family sibling unplayed: the
+ * example is then the sibling's text steps. It is there exactly where the
+ * played one is (never null where that is not), so it answers whether there
+ * is an example without playing every move on the engine, about 200 parses
+ * (QuestionEngine plays it once it is wanted). Nothing else changes with it.
  */
-export const workedExampleFor = (question, { seed = 0, lessonSupports = null, sectionRole = null, assignmentProblems = null, coveringExample = null, asReplay = true, subSkills = null } = {}) => {
+export const workedExampleFor = (question, { seed = 0, lessonSupports = null, sectionRole = null, assignmentProblems = null, coveringExample = null, asReplay = true, playStepAlgebra = true, subSkills = null } = {}) => {
   try {
     const authored = authoredExampleVerdict(question, { lessonSupports, sectionRole, assignmentProblems, coveringExample });
     if (authored?.shown) return withSubSkillMode(authored.example, subSkills, sectionRole);
@@ -437,7 +442,7 @@ export const workedExampleFor = (question, { seed = 0, lessonSupports = null, se
         // `asReplay: false` asks only whether the question has an example at
         // all (lessonExampleContext, for the questions before this one): the
         // sibling's text answers that without playing it on the engine.
-        const replay = asReplay ? familyReplay(question, sibling) : null;
+        const replay = asReplay && playStepAlgebra ? familyReplay(question, sibling) : null;
         if (replay && !isAssignmentItem(replay.prompt, assignmentProblems) && safeFor(question, replay)) return replay;
         // A family that writes each move's reason apart hands over `parts`.
         return { source: 'family', format: 'steps', prompt: sibling.prompt, steps: (Array.isArray(sibling.parts) ? sibling.parts : sibling.steps).map(stepOf), answer: sibling.answer, handOverAfter: 0 };
