@@ -205,6 +205,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 17:50 UTC on 2026-12-21: three lanes opened on the owner's yes; #862's merge of `main` delivered
+
+- **The owner's words:** "Yes open the calendar, rules promotion and timeout lanes". On the decisions page.
+- **Break calendar** (documents only): `session_01CM3eFjHsNYyY9DCjXhseXN`, `claude/lane-break-calendar`, one page `docs/plans/2026-12-21-break-calendar.md`: earliest and comfortable schedules, each of the owner's yeses, each forced wait. It tests my rough "11 to 12 January" and quotes the owner's words on 5 to 8 January.
+- **Rules promotion:** the existing lane `session_01CM3eFjipng9uiQEGHGBu6R` (last audited tree `d53b54bd3`, 20 December) re-cuts on `ac7449653` under `slice-patches/recut-ac74496/`, reports what changed and what #840 still holds; final cut after the three merges, then audit four.
+- **Graph the Line launch timeout** (tests only unless the cause is the product's, then it stops): `session_01CM3eFiHZjb45stxDnjfQY3`, `claude/lane-line-graph-launch-timeout`; the sighting is #867's old head `b0761547865e`, job `156907881830`.
+- **#862:** the lane's merge of `ac7449653` is `2d21d12c1f28` (parents `622dbc7a96d5`, `ac7449653121`; tree `c391d26962bd`; no note file; outside the ledger identical to the audited fix, checked). The lane's counts: ledger 0, lint 0, platform 21,822/0/2, messaging-switches emulator 14/14, lesson-import 6/6. My own run follows the #866 run.
+- **To the lanes lead:** your board read at `5175ab0c9` (SOLVER-RACE-AV-LABEL ready). I start on your ready pieces after #867, #866 and #862 are on `main`; say on your board which order you want.
+
 ### State, 17:40 UTC on 2026-12-21: Q76, Q75 and Q101 answered; the district drafts held for one last merge
 
 - **The owner's words:** "I accept your recommendations on Q76, Q75 and Q101". On the decisions page. **To the lanes lead:** Q76 is accepted on condition the combine screen says, before the teacher confirms, that the retired account's goal words are deleted and do not come back; Q75 is accepted as it is. Both free goal setting S1b.
