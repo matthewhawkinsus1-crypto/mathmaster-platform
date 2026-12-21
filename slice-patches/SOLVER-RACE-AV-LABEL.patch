@@ -1,4 +1,4 @@
-From ad6a802f18576c8b04a35a25124922c9bcb9e6d5 Mon Sep 17 00:00:00 2001
+From 38e4ca75999208d583799b7dfb6443ab015adc6c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:07:00 +0000
 Subject: [PATCH 1/4] Solver Race: the absolute-value focuses labelled Algebra
@@ -321,7 +321,7 @@ index 00000000..7c08c64e
 2.43.0
 
 
-From 676c7e48f1994d2a65ba770a16989074138aa9e9 Mon Sep 17 00:00:00 2001
+From 7db3cc99583e520fc8a5bb5cb27e5380954d8540 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:07:51 +0000
 Subject: [PATCH 2/4] Switch ledger: SOLVER-RACE-AV-LABEL, ten hunks, box d;
@@ -362,13 +362,13 @@ index 00000000..2e676655
 +{"key":"53be72ca819acbd9","at":"+1,82 (added)","box":"d","what":"solverRaceCourse.mjs (new): each family's TEKS code; course and label from texasStandards.mjs; the mixed hint; the projector suffix (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
-index dc291bb6..70212f1a 100644
+index d606a964..d1b3a17f 100644
 --- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
 +++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
-@@ -341,3 +341,48 @@ On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing
- - the new structure never taking its turn (`dealt in 0/60 ramps`).
+@@ -349,3 +349,48 @@ On #857's head the ledger merged `rampSequence` with B1's `bandRotation` into on
+ - `+548`: the ramp call in `planSolverRace`.
  
- **The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
+ No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a501f`), repaired by `a045bbb3`.
 +
 +## SOLVER-RACE-AV-LABEL: the absolute-value focuses labelled Algebra II (the owner's Q82)
 +
@@ -449,7 +449,7 @@ index 00000000..83e101dc
 2.43.0
 
 
-From 41197c71b47b3c568011358974f1a8bc641ddd6f Mon Sep 17 00:00:00 2001
+From e6e3fc40cd3d8821952e486324b386a67eab1032 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:13:11 +0000
 Subject: [PATCH 3/4] Solver Race Algebra II label: first load byte for byte;
@@ -678,7 +678,7 @@ index 7c08c64e..7e429777 100644
 2.43.0
 
 
-From 5381b3215a46863658a2b983084c28f9143b98b4 Mon Sep 17 00:00:00 2001
+From eb79df33a62fbb5e5eabc64ee4e8b401aa68bcc1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:13:35 +0000
 Subject: [PATCH 4/4] Switch ledger: SOLVER-RACE-AV-LABEL rework, six hunks
@@ -715,10 +715,10 @@ index 2e676655..313918c4 100644
 +{"key":"a4c42f106ff3670d","at":"+1,110 (added)","box":"d","what":"solverRaceCourse.mjs (new): each family's TEKS code; course and name from texasStandards.mjs; the picker line, the mixed hint, the projector suffix and the card label; imports nothing of the first load's it did not already share (solver-race-fixes, SOLVER-RACE-AV-LABEL)"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
-index 70212f1a..638080ab 100644
+index d1b3a17f..d03d63aa 100644
 --- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
 +++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
-@@ -344,7 +344,7 @@ On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing
+@@ -352,7 +352,7 @@ No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a5
  
  ## SOLVER-RACE-AV-LABEL: the absolute-value focuses labelled Algebra II (the owner's Q82)
  
@@ -727,7 +727,7 @@ index 70212f1a..638080ab 100644
  
  **Where the course comes from.** `functions/shared/solverRaceCourse.mjs` (new) names each family's TEKS expectation:
  
-@@ -356,33 +356,45 @@ The owner's answer: the absolute-value focuses stay available and are labelled A
+@@ -364,33 +364,45 @@ The owner's answer: the absolute-value focuses stay available and are labelled A
  | absoluteValueEquation | A2.6E |
  | absoluteValueInequality | A2.6F |
  

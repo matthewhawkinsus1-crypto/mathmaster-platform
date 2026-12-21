@@ -7,8 +7,10 @@ Source: the findings page `docs/plans/2026-12-20-live-challenge-step-algebra-fin
 | A1 SOLVER-RACE-LATEX | `SOLVER-RACE-LATEX.patch` | main `0d98233056b03db7fdeea55a601d1b518bde6fb8` | `962615ddf0786ba767a844c032f79d4e498fb64f` | `ec3cc429b147e5dcc88c5927cc85de95d22524a2` | 3 | `2a68fe71b3be903980b784687451a3f54f5df24d8205aa3ebe591a851f04f583` |
 | C1 SOLVER-RACE-DONE-AT-ISOLATION | `SOLVER-RACE-DONE-AT-ISOLATION.patch` | A1 (tree `ec3cc429b`) | branch commits `41f4ab03`, `33921b4b`, `0d414ee1` (`git am` writes new commit ids; the tree is the identity) | `190d12d3e43c503554d711e61b80620842599fd7` | 3 | `325afe17e8149dba37ae5f899bf0fa3c074ab89467d4b149139fbdd1ebdfa352` |
 | B1 SOLVER-RACE-VARIETY (recut 2) | `SOLVER-RACE-VARIETY.patch` | C1 | branch commits `41fc02a7`, `ee1543ef`; recut `f064ea30`, `62f179a7`; recut 2 `cec94067`, `5dfb2e43` | `242cd9d62f76be1715e5f4b804f619e9d4ef53d9` (on main `e281c2f33`) | 6 | `34a3952c108a5c8eb1770386285b672c672daa79259d16c508fbd942e4faefaa` |
-| DEPTH SOLVER-RACE-DEPTH (audit delta) | `SOLVER-RACE-DEPTH.patch` | #857's head `9c0d950c4ab49e98e983332ec319d1ab2000d934` (A1 + C1 + B1) | branch commits `de664417`, `743a501f` (leaves a test unparseable; do not bisect into it), `72f09fb7`, `47e1b514`, `0b8fc835`, `624eb2df` | `119a4b922e3830cdec962cc6916c3f09b82ddf95` | 6 | `36e750f4370b3504ef1f2061ab67617b50fba22868e7da264321ed9007d09ca2` |
-| AV-LABEL SOLVER-RACE-AV-LABEL | `SOLVER-RACE-AV-LABEL.patch` | DEPTH's head `4e20a6f3c1ac3acdd620fe479b7782bac88925a7` (#857's head + DEPTH; tree `119a4b92`) | branch commits `b3047f29`, `2b040307`, `87cecf39`, `27ec1dc6` | `da4a210ae491b212141c7fbb5a1068b0b2a134dc` | 4 | `12e47e3d17f8e2367341e3f67e1f06f02c6e7746585e2e3623022c0c6f2e9848` |
+| DEPTH SOLVER-RACE-DEPTH (recut on main) | `SOLVER-RACE-DEPTH.patch` | main `32db78572d2947bcaffb4c42465f97160b7b6a2f` (#857 merged) | `a57e399328cdbd7c781aa0830158d7a23ea66ef7`; branch commits `43c68897`, `02331828` (leaves a test unparseable; do not bisect into it), `a045bbb3`, `4a0485fd`, `8ed06ea8`, `de18d087`, `a57e3993` | `502a933d4081f15c858dcd24a526121c04ca64d3` | 7 | `e0eb310d2eaf609a5550d14f3a41732afd6e1ef46669d8101192931dc7229653` |
+| AV-LABEL SOLVER-RACE-AV-LABEL (recut, stacked) | `SOLVER-RACE-AV-LABEL.patch` | DEPTH's head `a57e399328cdbd7c781aa0830158d7a23ea66ef7` (tree `502a933d`) | `eb79df33a62fbb5e5eabc64ee4e8b401aa68bcc1`; branch commits `38e4ca75`, `7db3cc99`, `e6e3fc40`, `eb79df33` | `957705d5d811da43758de6d0c2ca0fce41deb9ff` | 4 | `ce9a31b412f715040d474fb0e3209396b86b3da76f53339b5bf8aacf9fd02a50` |
+
+The recut of 21 Dec replaced DEPTH (was sha256 `36e750f4…9ca2`, tree `119a4b92` on #857's head `9c0d950c`) and AV-LABEL (was `12e47e3d…9848`, tree `da4a210a`). What changed: see "Recut on main 32db7857" below.
 
 ## A1 SOLVER-RACE-LATEX
 
@@ -184,6 +186,30 @@ Foundation divide draws its divisor and quotient: d in 2..9, k in ±2..9, x = d�
 | `npm run build:firebase` | exit 0 |
 | `npm run test:challenge-finish` | 665/665 |
 | `npm run test:live-challenge-launch:emulator` | 10/10 |
+
+## Recut on main 32db7857 (21 Dec, after #857 merged)
+
+**SOLVER-RACE-DEPTH: one commit added; the six old commits apply unchanged.** On main `32db7857`, all six old commits apply with plain `git am`, with the same diff and message, hunk for hunk. The switch-ledger check then failed: with #857 on main, B1's `bandRotation` is the base's, so the diff splits the ramp hunks differently. Two records were gone (`+490,45`, `+547,3`) and two hunks had no box (`+511,23` `RAMP_JOINS_BAND_ROUNDS`/`rampSequence`; `+548`, the ramp call). The seventh commit, `a57e3993`, holds the records as `--write-pending --prune` regenerated them, each boxed d with the same reason, plus a notes paragraph. No code changed.
+
+**SOLVER-RACE-AV-LABEL: applies unchanged except the context of one notes hunk.** Commit 2's notes hunk needed a three-way merge, because DEPTH's new notes paragraph sits where AV-LABEL's section begins. Both were kept, DEPTH's paragraph first. Every other hunk, and every file outside the notes, is byte-identical to the old patch (`git diff` of the AV-LABEL commits, old against new, outside the notes: identical). The code tree differs from the earlier recut attempt (`2505b0b3`) only by DEPTH's two ledger records and its notes paragraph.
+
+**Gates.**
+
+| Gate | DEPTH | AV-LABEL |
+| --- | --- | --- |
+| lint | 0 | 0 |
+| ledger (`--base origin/main` / `--base a57e3993`) | 0 | 0, and 0 against main |
+| build, first-load budget | 0, within baseline (signIn 133.7, studentHome 691.0, teacherHome 802.1 KB gzip) | 0, the same |
+| build:firebase | 0 | 0 |
+| depth verify, 100 seeds | 6/6 | 6/6 |
+| test:platform | 21,708: 21,705 passed, 0 failed, 3 skipped | 21,713: 21,710 passed, 0 failed, 3 skipped |
+| test:challenge-finish | 665/665 | 665/665 |
+| launch emulator | 10/10 | 10/10 |
+| functions manifest | 272, identical to main | 272, identical to DEPTH |
+| rooms (1,440) | hash `d96d1a37…` | the same hash |
+| exact first load against DEPTH | n/a | 0 raw bytes, 0 files differ (signIn, studentHome, teacherHome) |
+
+The suite, finish, launch, verify, build and first-load runs were on `de18d087` and `5381b321`. Their code is identical to `a57e3993` and `eb79df33`: the trees differ only under `docs/plans/switch-ledger/`. Lint, ledger, manifest, rooms and the exact compare were rerun on the new heads. No test in pathAnswerHistory or in the answer-history reduction or capture tests failed, and nothing failed anywhere.
 
 ## SOLVER-RACE-DEPTH (the owner's Q63: the thin levels get more equations)
 

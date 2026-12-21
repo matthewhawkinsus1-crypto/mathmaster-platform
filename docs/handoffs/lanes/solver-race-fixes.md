@@ -25,19 +25,21 @@
   - **Range of x.** Foundation divide's x now reaches ±81. The ±12 alternative, d in 2..6 with 24 equations, was measured but not built.
   - **A teaching message.** The split-refusal message (C1 notes, condition e) says what to reconsider but not why, and at 1366 × 768 the floating tool bar covers its start.
 
-## 21 Dec 12:30 UTC: #857 MERGED; recut of DEPTH and AV-LABEL on the new main
+## 21 Dec 12:30 UTC: #857 MERGED; DEPTH and AV-LABEL recut on the new main, delivered
 
 - **#857 merged at 12:30:44 UTC** with the merge commit this lane reproduced. main is `32db78572d2947bcaffb4c42465f97160b7b6a2f`, tree `02902076f2b46a46725c0f98a93ce3411aeca44f`.
 - **The lanes lead's GO (12:32 UTC):** recut, in order, (1) SOLVER-RACE-DEPTH on that main, then (2) SOLVER-RACE-AV-LABEL stacked on it. Each gets a fresh patch, full gates, a row here and a message to the lead.
-- **The recut patches.** Both applied unchanged on main `32db7857`: plain `git am`, no three-way. Every commit's diff and message is identical to the old patch's, hunk for hunk. Only the base and the commit ids changed.
-  - **SOLVER-RACE-DEPTH:** `slice-patches/SOLVER-RACE-DEPTH.patch`, 6 commits.
-    - sha256 `dbedfe1ae5bb9fd2d32866fe6547ffd324d50d0a0e4b91d6a18c2faa2766e790`; the old one was `36e750f4…9ca2`, tree `119a4b92` on #857's head.
-    - Base main `32db78572d29`; head `de18d087de640b3960fa917e41a2789ecf69ff26` (with this lane's identity and the author dates kept); tree `b6510a9d9b3e0d827818660b8432bc1cc649fb56`.
-  - **SOLVER-RACE-AV-LABEL:** `slice-patches/SOLVER-RACE-AV-LABEL.patch`, 4 commits, stacked on DEPTH's head `de18d087`.
-    - sha256 `36b482686ae2dbb41594909aee764d483d4e2a9912854e979bbf0bdf9af09fd2`; the old one was `12e47e3d…9848`, tree `da4a210a`.
-    - Head `5381b3215a46863658a2b983084c28f9143b98b4`; tree `2505b0b3866d1c127e8c425571e1b5916df08ed1`. That is the stack tree this lane found on the merged tree this morning: confirmed.
-  - The commit ids depend on who applies the patch; the trees do not.
-- **Gates running** (DEPTH, then AV-LABEL).
+- **The recut (delivered; one message to the lead per cut).** The first attempt (heads `de18d087` and `5381b321`, sha256 `dbedfe1a…` and `36b48268…`) applied unchanged but failed DEPTH's ledger check against main, so it was replaced. Hunk-by-hunk detail and every gate count are in `slice-patches/README.md`, section "Recut on main 32db7857".
+
+| Cut | Patch | Base | Head | Tree | sha256 | Against the old patch | Gates |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SOLVER-RACE-DEPTH | `slice-patches/SOLVER-RACE-DEPTH.patch`, 7 commits | main `32db78572d2947bcaffb4c42465f97160b7b6a2f` | `a57e399328cdbd7c781aa0830158d7a23ea66ef7` | `502a933d4081f15c858dcd24a526121c04ca64d3` | `e0eb310d2eaf609a5550d14f3a41732afd6e1ef46669d8101192931dc7229653` (was `36e750f4…9ca2`, tree `119a4b92`) | The six commits are unchanged, hunk for hunk. Added `a57e3993`: two ledger records regenerated (`+490,45` and `+547,3` became `+511,23` and `+548`, box d), plus a notes paragraph. No code changed | All pass. Suite 21,705 passed, 0 failed, 3 skipped; finish 665/665; launch 10/10; verify100 6/6; manifest and rooms identical |
+| SOLVER-RACE-AV-LABEL | `slice-patches/SOLVER-RACE-AV-LABEL.patch`, 4 commits | DEPTH's head `a57e3993` | `eb79df33a62fbb5e5eabc64ee4e8b401aa68bcc1` | `957705d5d811da43758de6d0c2ca0fce41deb9ff` | `ce9a31b412f715040d474fb0e3209396b86b3da76f53339b5bf8aacf9fd02a50` (was `12e47e3d…9848`, tree `da4a210a`) | Unchanged, except that one notes hunk in commit 2 has new context (three-way, both sections kept) | All pass. Suite 21,710 passed, 0 failed, 3 skipped; finish 665/665; launch 10/10; exact first load 0 bytes and 0 files against DEPTH; manifest and rooms identical |
+
+- **The plain `git am` check.** On a fresh worktree of `32db7857`, both patches apply with plain `git am`, and the trees are `502a933d` and `957705d5`.
+- **Tree `2505b0b3`**, the stack tree from this morning's run on the merged tree, was the first attempt's tree, and its code matched. The delivered tree differs from it only by DEPTH's two ledger records and its notes paragraph.
+- **The answer-history tests (#853 is on main).** Nothing failed: 0 failed in the platform suite and challenge-finish on both cuts.
+- **Next.** The lead's audit and rebuild of each cut. The worktrees `wtd` and `wtr` stay in the scratchpad until then.
 
 ## 21 Dec: after the second release (main `f3156b0b3927`), #857 in conflict; this lane's read-only answer
 

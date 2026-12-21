@@ -1,7 +1,7 @@
 From 43c6889756abc26e7fb2805b818c36bd50e31829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:33:46 +0000
-Subject: [PATCH 1/6] Solver Race depth: literal equations with a number; a
+Subject: [PATCH 1/7] Solver Race depth: literal equations with a number; a
  second Challenge linear inequality
 
 The owner's Q63: Live Challenge's borrowing from a neighbouring level
@@ -506,7 +506,7 @@ index 00000000..bff58926
 From 023318283ebd188b76c30d8d279c45166fe9efd4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:33:59 +0000
-Subject: [PATCH 2/6] Solver Race depth test: two lint warnings (an unused
+Subject: [PATCH 2/7] Solver Race depth test: two lint warnings (an unused
  helper; startsWith)
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
@@ -544,7 +544,7 @@ index bff58926..d055e853 100644
 From a045bbb3e6236528b0d716ab075ae8bca3e32daa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:34:50 +0000
-Subject: [PATCH 3/6] Solver Race depth test: restore the line the previous
+Subject: [PATCH 3/7] Solver Race depth test: restore the line the previous
  commit's removal broke
 
 The previous commit removed an unused helper and left its closing brace,
@@ -574,7 +574,7 @@ index d055e853..3f02636b 100644
 From 4a0485fde4cbe18fd665a7e739ed3a054394562d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:35:33 +0000
-Subject: [PATCH 4/6] Switch ledger: SOLVER-RACE-DEPTH, fifteen hunks, box d;
+Subject: [PATCH 4/7] Switch ledger: SOLVER-RACE-DEPTH, fifteen hunks, box d;
  the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
@@ -757,7 +757,7 @@ index b96614d1..5784eee9 100644
 From 8ed06ea8f98ef76114c09bcb59ffd9cc6822fbd4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:31:44 +0000
-Subject: [PATCH 5/6] Solver Race depth: a focused ramp keeps the band sequence
+Subject: [PATCH 5/7] Solver Race depth: a focused ramp keeps the band sequence
  it had
 
 A focused ramp walks the family's catalogue, so the second Challenge
@@ -872,7 +872,7 @@ index 3f02636b..e4ad7627 100644
 From de18d087de640b3960fa917e41a2789ecf69ff26 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:32:06 +0000
-Subject: [PATCH 6/6] Switch ledger: SOLVER-RACE-DEPTH audit delta, two hunks,
+Subject: [PATCH 6/7] Switch ledger: SOLVER-RACE-DEPTH audit delta, two hunks,
  box d; the notes
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
@@ -947,6 +947,70 @@ index 5784eee9..dc291bb6 100644
 +- the new structure never taking its turn (`dealt in 0/60 ramps`).
 +
 +**The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
+-- 
+2.43.0
+
+
+From a57e399328cdbd7c781aa0830158d7a23ea66ef7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 14:33:33 +0000
+Subject: [PATCH 7/7] Switch ledger: SOLVER-RACE-DEPTH recut on main, two
+ records regenerated, box d
+
+With #857 on main, bandRotation is the base's and the diff splits the
+ramp hunks differently. --write-pending --prune replaced +490,45 and
++547,3 with +511,23 (RAMP_JOINS_BAND_ROUNDS, rampSequence) and +548 (the
+ramp call), each box d with the same reason. No code changed.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQ1PByMsmKfqDBkAop
+---
+ .../switch-ledger/functions/shared/solverRace.mjs.json    | 4 ++--
+ docs/plans/switch-ledger/notes/solver-race-fixes.md       | 8 ++++++++
+ 2 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+index 28eed8fa..a0c9c093 100644
+--- a/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/solverRace.mjs.json
+@@ -2,11 +2,11 @@
+ {"key":"12f8ad821a4d2576","at":"+210","box":"d","what":"linear both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"12f8ad821a4d2576#2","at":"+218","box":"d","what":"linear signed both-sides: the right x-term with no 1* (times) (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"2a31d2e0a5ae6fbb","at":"+185,3","box":"d","what":"the solution drawn as before; let, so Foundation divide alone can redraw it from its divisor and quotient (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"},
+-{"key":"43ebba865985dfbe","at":"+547,3","box":"d","what":"single-family race: a chosen band in rotation; the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-VARIETY; SOLVER-RACE-DEPTH audit)"},
+ {"key":"584eb7f23937e03a","at":"+226,7","box":"d","what":"linear fraction: the right side one number in lowest terms, never the left pattern copied (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"5c4744fb39f7e231","at":"+246","box":"d","what":"distributed both-sides: (x+k) with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"630026b6b980a54b","at":"+137,19","box":"d","what":"times, gcdOf, lowestTerms: a coefficient as a student writes it; a number in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"6767bf3cd8716560","at":"+25,6","box":"d","what":"every Solver Race question carries representSolution: false and verifyCandidates: false: done at isolation (solver-race-fixes, SOLVER-RACE-DONE-AT-ISOLATION)"},
++{"key":"678d5143f2c5193c","at":"+511,23","box":"d","what":"RAMP_JOINS_BAND_ROUNDS and rampSequence: a structure in the set adds no ramp rounds and takes its turn in its own band's rounds (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857, where bandRotation is on main)"},
+ {"key":"7522c96d5bf9b466","at":"+311","box":"d","what":"absolute-value fraction: the right side in lowest terms (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"78b91f86adcc5794","at":"+240","box":"d","what":"multi-operation: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"7cee1cff153791e8","at":"+203,6","box":"d","what":"literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+@@ -16,8 +16,8 @@
+ {"key":"955e5fecc704b46a","at":"+279","box":"d","what":"linear inequality both-sides: the right x-term with no 1* (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+ {"key":"9a2720912a8faaa8","at":"+199,11","box":"d","what":"linear divide (Foundation): d in 2..9 and k in ±2..9, x = d·k, right side k: a whole number, never x/d, never ±1 (solver-race-fixes, SOLVER-RACE-VARIETY recut 2)"},
+ {"key":"ab74d43d7b87e57a","at":"+211,2","box":"d","what":"literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"},
++{"key":"b50308b850003028","at":"+548","box":"d","what":"single-family race: the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857)"},
+ {"key":"b9267ca386075b20","at":"+495,4","box":"d","what":"mixed race: a family's pick skips the round before's structure while the band has another (solver-race-fixes, SOLVER-RACE-VARIETY)"},
+-{"key":"b977b51c91ae2d07","at":"+490,45","box":"d","what":"bandRotation: a chosen band dealt in turn from a seeded start, never the same structure twice in a row while it has another, round 1 never a fixed-answer item while the band has another (SOLVER-RACE-VARIETY recut); rampSequence: a structure in RAMP_JOINS_BAND_ROUNDS adds no ramp rounds and takes its turn in its own band's rounds (SOLVER-RACE-DEPTH audit) (solver-race-fixes)"},
+ {"key":"e7599131f6e95918","at":"+71","box":"d","what":"catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"f026c90402c527da","at":"+324,11","box":"d","what":"distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"},
+ {"key":"fd44354c00f6bfaa","at":"+468,8","box":"d","what":"single-family race: never the round before's structure while the band has another, another of the same band instead (solver-race-fixes, SOLVER-RACE-VARIETY)"}
+diff --git a/docs/plans/switch-ledger/notes/solver-race-fixes.md b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+index dc291bb6..d606a964 100644
+--- a/docs/plans/switch-ledger/notes/solver-race-fixes.md
++++ b/docs/plans/switch-ledger/notes/solver-race-fixes.md
+@@ -341,3 +341,11 @@ On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing
+ - the new structure never taking its turn (`dealt in 0/60 ramps`).
+ 
+ **The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
++
++### SOLVER-RACE-DEPTH, recut on main 32db7857: two records regenerated
++
++On #857's head the ledger merged `rampSequence` with B1's `bandRotation` into one hunk (`+490,45`) and boxed the ramp call as `+547,3`. With #857 on main, `bandRotation` is the base's, so the diff splits differently. `--write-pending --prune` dropped those two records and wrote two new ones, each boxed d with the same reason as above:
++- `+511,23`: `RAMP_JOINS_BAND_ROUNDS` and `rampSequence`;
++- `+548`: the ramp call in `planSolverRace`.
++
++No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a501f`), repaired by `a045bbb3`.
 -- 
 2.43.0
 
