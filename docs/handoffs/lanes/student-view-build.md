@@ -60,7 +60,8 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - the bar has a minimum height, wraps, and gives each place at least its label's width;
   - the chrome measures the bar and writes `--sv-bar-height`, which the page's bottom padding reads.
   - Measured by the new `tests/browser/newStudentViewBarText.mjs` (harness config `tests/browser/teacherWorkflow/newStudentView.vite.config.mjs`, the switch defined on) at 100/125/150/200% on 360 and 430: all pass. It was broken twice, red each time. Styles test 7 pins it in the platform suite.
-  - Pictures: `slice-patches/pictures/SV-1b/large-text/`. No workflow runs the browser check yet; that is `.github`, the integrator's.
+  - Pictures: `slice-patches/pictures/SV-1b/large-text/`.
+  - **In CI** (the lead, 23:31 and 23:44 UTC): the last step of `student-runtime-browser-gates` / `pass3-student-screens-2`. It starts its own harness with the switch forced on, and adds 34 s. `scripts/lib/ciAreas.mjs` gains the two files under that workflow (the lead's leave, nothing else in that file). The re-cut waits for the audit's verdict on C1, so that one re-cut carries both.
   - `test:platform`: 21,605 pass, 0 fail.
   - The patch, re-cut: 31 files, sha256 `75919440…`, tree `b085a8f2…`. The off build is still main's; switch on: signIn +172, studentHome +1,195, teacherHome +1,210, no file added.
 - **Now: the lane stops until the builder audit checks C1 by delta.** Then slice 1c, whose first item is the toast under the identity bar on a phone; then N1 (the Grades mechanism) before slice 2b.

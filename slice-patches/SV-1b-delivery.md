@@ -140,7 +140,13 @@ The same figures with CI's fonts (`FONTCONFIG_FILE=tests/browser/support/ciFonts
   - the old fixed 64px bar put back: 10 of 12 cases fail (only the 100% cases pass);
   - the chrome not writing the bar's height: every case above 100% fails on the bottom padding.
 - `tests/platform/newStudentViewFrameStyles.test.mjs` test 7, in the platform suite. No bar rule sets a height or a maximum height, the bar wraps, a place in it has `min-width: max-content`, the page's bottom padding reads `--sv-bar-height`, and the chrome writes that name from the bar's measured height. Broken once (the old stylesheet put back): red.
-- **No workflow runs the browser check yet.** Wiring it into CI is a `.github` change, which is the integrator's. The command is in its header: start the harness with the new config on port 5289, then `node tests/browser/newStudentViewBarText.mjs`.
+- **In CI:** the check is the last step of `student-runtime-browser-gates` / `pass3-student-screens-2`, the job that runs the student screens (the lead's instruction, 20 December). It is "The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)": `if: ${{ !cancelled() }}`, `PLAYWRIGHT_MODULE: playwright`, `run: node tests/browser/newStudentViewBarText.mjs`.
+  - No new job, no new check name, and no other step or timeout is changed.
+  - The check starts its own harness (`tests/browser/teacherWorkflow/newStudentView.vite.config.mjs`, port 5289) with the switch forced on for this test only, as `secureResults.mjs` starts its own. It stops the harness at the end and on a signal.
+  - **It adds 34 seconds on my machine**, cold cache (33 warm). The job's timeout is 35 minutes; locally the job ran 1,078 s before the step. A first timing ran for 11 minutes: the check had passed all its cases, but did not exit, because the server it started kept it alive. It now exits when done, and its server stops at the end and on a signal (both checked).
+  - `scripts/lib/ciAreas.mjs` (the lead's leave) gains the check and its harness config under `'student-runtime-browser-gates'`, so a pull request that changes either runs the job. `tests/platform/ciDriversInTheirArea.test.mjs` requires that; the 44 platform test files that read the workflows pass (436 tests).
+  - The whole job with the step, run locally (`node scripts/run-ci-plan-locally.mjs --base e281c2f33 --only student-runtime-browser-gates/pass3-student-screens-2`; Playwright 1.63 here, 1.55 in CI): **1 job run passed, 0 failed**, all 21 steps, step 21 being the new check with its 12 cases. 1,107 s, against 1,078 s for the same job in the whole run before the step.
+  - **Not yet in the patch file:** the step, the `ciAreas.mjs` lines and the check's exit fix go into the one re-cut that follows the builder audit's verdict on C1, as the lead asked. Until then the patch is the `dab7b1ce` cut above.
 
 **Constraints, checked after C1:**
 - The off build of the patch's tree `b085a8f2` against `main` `e281c2f33`, by `diff -r`: every asset is identical, in the same 781 files; the manifest is the same once its `node_modules` paths (the linked `node_modules` of the cut's worktree) are written short. The branch's own off build is identical by `diff -r` outright (781 files).
@@ -226,8 +232,6 @@ The whole run is `slice-patches/runner/wholerun.sh` with `BASE=e281c2f33`, in a 
 **Found and kept to its rule:** `singleClassGuard.test.mjs` keeps `classPeriod` to its list of files. The chrome named it, so the shell, which is on the list, handed the period over. The list is unchanged; after ruling A the frame no longer needs the period at all.
 
 ## NOT RUN LOCALLY
-
-**Run locally, but in no CI job yet:** `tests/browser/newStudentViewBarText.mjs` (C1). Adding a step for it is a `.github` change, the integrator's.
 
 `scripts/lib/ciAreas.mjs` plans **66 jobs** (91 job runs, counting each matrix entry) for this patch on `e281c2f33`, because any `src/**` file selects every browser workflow (`node scripts/run-ci-plan-locally.mjs --base e281c2f33 --list`). 25 were run (above), `radical-step-algebra` with its 3 shards. **These 41 jobs were NOT RUN LOCALLY. They run on GitHub when the integrator opens the pull request.** None of them is counted as passed. The list is also in `runs/wt-SV-1b-849/not-run-locally.txt`.
 

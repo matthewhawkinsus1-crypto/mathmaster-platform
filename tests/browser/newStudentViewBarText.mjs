@@ -15,20 +15,45 @@
  * Also for a student with the large-text accommodation (the frame's own 120%
  * labels), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
  *
- *   npx vite --config tests/browser/teacherWorkflow/newStudentView.vite.config.mjs --host 127.0.0.1 --port 5289 --strictPort &
  *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
+ *
+ * It starts its own harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs, the switch forced on
+ * for this test only) on port 5289 and stops it at the end, as secureResults.mjs does. With
+ * NEW_STUDENT_VIEW_HARNESS_ORIGIN set, it uses that server instead. CI runs it in
+ * student-runtime-browser-gates / pass3-student-screens-2.
  *
  * Fonts: CI draws system-ui in DejaVu Sans, wider than Inter. Where system-ui is Inter, run with
  * FONTCONFIG_FILE="$PWD/tests/browser/support/ciFonts.conf" (an absolute path) to measure what CI measures.
  */
+import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
 
-const ORIGIN = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || 'http://127.0.0.1:5289';
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PORT = 5289;
+const ORIGIN = process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
 const SHOTS = arg('shots');
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+// The harness with the switch forced on, started here unless a server was named.
+if (!process.env.NEW_STUDENT_VIEW_HARNESS_ORIGIN) {
+  const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+    cwd: repo, stdio: 'ignore', detached: true,
+  });
+  // Stopped at the end, on a failure and on a signal: the server is its own process group.
+  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
+  let up = false;
+  for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
+    try { up = (await fetch(`${ORIGIN}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
+    if (!up) await wait(500);
+  }
+  if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
+}
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const launchOptions = {};
@@ -89,7 +114,8 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
     const cdp = await context.newCDPSession(page);
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: Math.round(13 * scale) } });
   }
-  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${studentId}&studentView=new`, { waitUntil: 'load' });
+  // The first page waits for the harness to bundle the app.
+  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${studentId}&studentView=new`, { waitUntil: 'load', timeout: 180000 });
   await page.waitForSelector('[data-student-frame-places="bar"] .sv-place', { timeout: 90000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
@@ -121,3 +147,4 @@ if (failures.length) {
   process.exit(1);
 }
 console.log('\nThe bottom bar holds at every text size measured.');
+process.exit(0);
