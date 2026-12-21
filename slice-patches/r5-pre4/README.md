@@ -77,3 +77,7 @@ The tool itself, run as a command with `--district` on the Firestore emulator wi
 Run on `09b0271d` + this patch before the gate, by hand: the two focused emulator files (17 of 17, 3 of 3) and the tool itself as a command.
 
 **NOT RUN:** anything against a real project; the browser suites; the two patches R5-PRE3 and R5-PRE4 applied together (they share no file); the messaging tool's two mutations on this cut (run on the first cut, whose three messaging files are identical).
+
+## On `main` `d65260fb` (#875 merged while the gate ran; Solver Race files only)
+
+The patch applies unchanged (same sha256). Tree after it: `7ae86fa36494f99ec19fefbdcd6c5d3c7715502d`. Run there: the ledger against `main`, exit 0; `tests/platform/latePassBonus.test.mjs` and `tests/platform/districtStamping.test.mjs`, 24 of 24. The full gate was not repeated there.
