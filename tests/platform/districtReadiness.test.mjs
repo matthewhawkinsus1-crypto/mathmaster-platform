@@ -35,7 +35,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher, EXPECTED_WITHOUT_DISTRICT_CODE } from '../../scripts/lib/districtReadiness.mjs';
+import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, goalWordsTtlFieldName, readExpectations, readGoalWordsTtl, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher, EXPECTED_WITHOUT_DISTRICT_CODE, assignmentsInNoClassCount } from '../../scripts/lib/districtReadiness.mjs';
 import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
 import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
@@ -59,6 +59,7 @@ const READY_FACTS = () => ({
   gradesInNoClass: { grades: 20, inNoClass: 0 },
   goalWords: { ownWords: false, ttl: { state: null, reason: 'the Firestore emulator has no time-to-live policies' } },
   rowsNotNamingClassTeacher: { grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 },
+  assignmentsInNoClass: { assignments: 5, inNoClass: 0, noDistrict: 0 },
 });
 const topic = (lines, name) => lines.find((entry) => entry.topic === name);
 const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
@@ -80,6 +81,8 @@ test('a district with everything in place: every line ready or noted, and the re
     [20, 'one active district until the rules enforce', 'ready'],
     // Line 21: claimRequired only with requestDistrictFromAccount (both on here): READY.
     [21, 'claimRequired only with requestDistrictFromAccount', 'ready'],
+    // Line 22: no assignment in no class: READY.
+    [22, 'assignments in no class (before knownDistrictsFromRecords)', 'ready'],
   ]);
   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
@@ -756,4 +759,28 @@ test('21. claimRequired only with requestDistrictFromAccount: the pair claimRequ
   assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: false }, { claimRequired: true }).slice(0, 2), [21, READINESS.NOT_READY], 'claimRequired expected on over a checkout with requestDistrictFromAccount off');
   assert.equal(judged({ claimRequired: true, requestDistrictFromAccount: false }, { requestDistrictFromAccount: true })[2],
     'claimRequired is on (this checkout) and requestDistrictFromAccount on (expected): not the pair that refuses every PIN sign-in');
+});
+
+test('22. assignments in no class: counted (with how many carry no district either); NOT READY once knownDistrictsFromRecords will be on (R7: every trigger on one is refused); otherwise noted; READY at none', () => {
+  const TOPIC = 'assignments in no class (before knownDistrictsFromRecords)';
+  assert.deepEqual(assignmentsInNoClassCount([{ assignedClassIds: ['c1'] }, { assignedClassIds: [] }, {}, { assignedClassIds: [' '], district: 'district-a' }, { assignedClassIds: ['c2'], district: 'district-a' }]),
+    { assignments: 5, inNoClass: 3, noDistrict: 2 }, 'a blank class id is no class; a district on one is counted apart');
+  const judged = (counts, { tenancy = {}, expect = {} } = {}) => {
+    const facts = READY_FACTS();
+    facts.assignmentsInNoClass = counts;
+    Object.assign(facts.switches.tenancy, tenancy);
+    facts.expect = expect;
+    const entry = topic(readinessLines(facts), TOPIC);
+    return [entry.number, entry.status, entry.why];
+  };
+  const SOME = { assignments: 9, inNoClass: 3, noDistrict: 2 };
+  const WHY = '3 assignments are in no class (2 of them with no district either): with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)';
+  assert.deepEqual(judged(SOME), [22, READINESS.NOTED, WHY], 'knownDistrictsFromRecords off: noted');
+  assert.deepEqual(judged(SOME, { tenancy: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, WHY], 'on in this checkout');
+  assert.deepEqual(judged(SOME, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, WHY], 'expected on');
+  assert.equal(judged(SOME, { tenancy: { knownDistrictsFromRecords: true }, expect: { knownDistrictsFromRecords: false } })[1], READINESS.NOTED, 'expected off decides over the checkout');
+  assert.deepEqual(judged({ assignments: 9, inNoClass: 1, noDistrict: 0 }, { expect: { knownDistrictsFromRecords: true } })[1], READINESS.NOT_READY, 'stamped but in no class: refused under R7 all the same');
+  assert.deepEqual(judged({ assignments: 9, inNoClass: 0, noDistrict: 0 }, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.READY, 'none of 9 assignments is in no class']);
+  assert.deepEqual(judged(undefined, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, 'not counted']);
+  assert.deepEqual(judged(undefined), [22, READINESS.NOTED, 'not counted']);
 });

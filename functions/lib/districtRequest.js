@@ -505,7 +505,7 @@ let assignmentAnchors = null;
 /**
  * The anchors of a grade or an assignment (their paths, possibly none), or undefined for any other
  * record. A grade's are its classes, asked as a list (today at most one). An assignment's are its classes
- * and every teacher it names; in no class, none.
+ * and every teacher it names (in no class, the teachers alone); assignmentAnchorsDistrict judges them.
  */
 async function anchorsOf(where, data) {
   const segments = String(where || "").split("/");
@@ -517,13 +517,45 @@ async function anchorsOf(where, data) {
   if (segments[0] === "assignments") {
     if (!assignmentAnchors) assignmentAnchors = await import("../shared/assignmentAnchors.mjs");
     const classIds = assignmentAnchors.assignmentClassIds(data);
-    if (!classIds.length) return [];
     const teachers = assignmentAnchors.assignmentTeachers(data).map((person) => (person.kind === assignmentAnchors.ASSIGNMENT_PERSON_KIND.STAFF
       ? staffRecordPath(person.value)
       : `${ACCOUNT_ANCHOR}${person.value}`));
     return [...new Set([...classIds.map((classId) => `classes/${classId}`), ...teachers])];
   }
   return undefined;
+}
+/**
+ * AN ASSIGNMENT'S DISTRICT FROM ITS ANCHORS (the lead's ruling of 2026-12-21, on the assignment saved in no
+ * class). Its classes decide: every class must give a district, and the same one. A named teacher is
+ * evidence only against: one giving another district refuses; one giving none (a uid with no Auth email, an
+ * email with no stamped staff record) is no evidence against the classes' district. In no class (a library
+ * item, the server's own content release, an assignment whose classes were all removed), while the server
+ * knows a district only from the program's own list (knownDistrictsFromRecords off) and that list has one
+ * district, it is that district: only one district can be active until the rules enforce (F1), so there is
+ * no other an author could be in. The record's own district, if any, must equal it (the caller checks, as
+ * for every record). With knownDistrictsFromRecords on, in no class it has none and is refused: a document
+ * trigger does not see its writer, and no author field is written by the server on every save path (the
+ * finding in docs/plans/switch-ledger/notes/r2-sign-in-district.md). Null when refused.
+ */
+async function assignmentAnchorsDistrict(anchors, tenancy) {
+  const classes = anchors.filter((anchor) => anchor.startsWith("classes/"));
+  const teachers = anchors.filter((anchor) => !anchor.startsWith("classes/"));
+  let district;
+  if (classes.length) {
+    district = await anchorsDistrict(classes);
+    if (!district) return null;
+  } else {
+    if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
+    const known = await readProgramDistrictIds();
+    if (known.length !== 1) return null;
+    [district] = known;
+  }
+  for (const teacher of teachers) {
+    // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
+    const given = await anchorDistrict(teacher);
+    if (given && given !== district) return null;
+  }
+  return district;
 }
 /** The one district every anchor gives, or null when there is none, one is missing, or they disagree. */
 async function anchorsDistrict(anchors) {
@@ -708,7 +740,7 @@ function withRecordDistrict(name, handler) {
       const anchors = await anchorsOf(where, typeof snapshot?.data === "function" ? snapshot.data() : null);
       if (anchors !== undefined) {
         const anchor = anchors.length ? anchors.join(", ") : null;
-        const anchored = await anchorsDistrict(anchors);
+        const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded) : await anchorsDistrict(anchors);
         if (!anchored) {
           const none = "no class";
           logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
@@ -719,11 +751,11 @@ function withRecordDistrict(name, handler) {
         try {
           loaded.districtProfileOf(anchored);
         } catch {
-          logger.error(`${name}: what the browser cannot write (${anchor}) names "${anchored}", which is not a known active district; the trigger did not run.`, { name, district: found ?? null, anchor, anchorDistrict: anchored, path: where });
+          logger.error(`${name}: what the browser cannot write (${anchor ?? "no class"}) names "${anchored}", which is not a known active district; the trigger did not run.`, { name, district: found ?? null, anchor, anchorDistrict: anchored, path: where });
           return undefined;
         }
         if (found !== undefined && found !== anchored) {
-          logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
+          logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor ?? "no class"}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
           return undefined;
         }
         district = anchored;

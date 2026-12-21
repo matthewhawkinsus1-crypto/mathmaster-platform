@@ -110,6 +110,7 @@ import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistric
 import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
 import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
+import { assignmentClassIds } from '../../functions/shared/assignmentAnchors.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
 import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
@@ -244,6 +245,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
   const gradeClasses = await db.collection('grades').select('classId').get();
+  // Line 22's read: each assignment's classes and district only.
+  const assignmentShapes = await db.collection('assignments').select('assignedClassIds', DISTRICT_FIELD).get();
+  const assignmentsInNoClass = assignmentsInNoClassCount(assignmentShapes.docs.map((doc) => doc.data()));
   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
@@ -266,6 +270,20 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     unwalked,
     gradesInNoClass,
     goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
+    assignmentsInNoClass,
+  };
+};
+
+/**
+ * Line 22's count: the assignments in no class (a library item, the server's own content release, one whose
+ * classes were all removed), and how many of them carry no district either. Counts only.
+ */
+export const assignmentsInNoClassCount = (assignments) => {
+  const inNoClass = assignments.filter((data) => assignmentClassIds(data).length === 0);
+  return {
+    assignments: assignments.length,
+    inNoClass: inNoClass.length,
+    noDistrict: inNoClass.filter((data) => !(typeof data?.[DISTRICT_FIELD] === 'string' && data[DISTRICT_FIELD] !== '')).length,
   };
 };
 
@@ -585,6 +603,27 @@ export const readinessLines = (facts) => {
       + 'a sign-in with no district is refused and nothing reads one from the account, so every PIN sign-in is refused. Never release this pair: requestDistrictFromAccount goes on first (R2), claimRequired after it'));
   } else {
     lines.push(line(21, pairTopic, READINESS.READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: not the pair that refuses every PIN sign-in`));
+  }
+
+  // 22. Assignments in no class, before R7 (the lead's ruling of 2026-12-21). With knownDistrictsFromRecords on,
+  // an assignment in no class has no district and every trigger on it is refused (functions/lib/districtRequest.js
+  // assignmentAnchorsDistrict): a library item's stale per-student fields are no longer absorbed into private
+  // storage, it is never stamped, its answer-key shadow is not written, a release of one whose classes were all
+  // removed queues no Classroom passback. Off, it is the one known district, and they run. Judged once
+  // knownDistrictsFromRecords will be on (expected, else this checkout's); otherwise noted with its count.
+  const inNoClassFacts = facts.assignmentsInNoClass;
+  const recordsKnown = typeof expect.knownDistrictsFromRecords === 'boolean' ? expect.knownDistrictsFromRecords : facts.switches.tenancy?.knownDistrictsFromRecords === true;
+  const noClassTopic = 'assignments in no class (before knownDistrictsFromRecords)';
+  if (!inNoClassFacts) {
+    lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED, 'not counted'));
+  } else if (!inNoClassFacts.inNoClass) {
+    lines.push(line(22, noClassTopic, READINESS.READY, `none of ${plural(inNoClassFacts.assignments, 'assignment')} is in no class`));
+  } else {
+    lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED,
+      `${plural(inNoClassFacts.inNoClass, 'assignment')} ${inNoClassFacts.inNoClass === 1 ? 'is' : 'are'} in no class (${inNoClassFacts.noDistrict} of them with no district either): `
+      + 'with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, '
+      + 'its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, '
+      + 'or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)'));
   }
   return lines;
 };
