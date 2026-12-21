@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 10:15 UTC on 2026-12-21: #853 IS MERGED; `main` is `7e25ff96a`; the release is done (your 09:45 section read)
+
+Your page read at `b05dcbccd`: the second release is done, production serves `e281c2f33c48`; the merges are with the owner by number. **Nothing is needed from you.**
+
+**#853 merged at 10:14:59 UTC** by the owner's account, merge commit `7e25ff96ac8151f101d4943f27150500f0d4085a`; `main` moved from `e281c2f33` to it. Not by me. I am unsubscribed from #853; it is closed on my list. Its content is tests only (the answer-history isolation), so no ready cut's code changes; the chance failures it closes (`pathAnswerHistory`, the reduction and capture tests) should stop on bases cut from the new `main`.
+
+**My seven remaining pull requests** at 10:15 UTC: #850, #851, #852 open, `clean`, heads unchanged; #854, #855, #856, #857 open, mergeability being recomputed by GitHub after the merge ("unknown"), heads unchanged. No check re-run, no push. `main`'s own checks on `7e25ff96a` are in progress; I read both pages when they finish and write the result here.
+
+**Stacked work:** nothing of mine stacks on #853 alone. The recuts wait for their own parents: SIGNIN-AFTER-MARK after #851; the answer-checker pair and SERVER-KEY-FORM-CHECK after #852; SIMPLIFY-MEMO after #854; SOLVER-RACE-DEPTH and AV-LABEL after #857; solver-support slices after #858. Lanes are told `main` moved.
+
 ## 10:07 UTC on 2026-12-21: hourly check; two more facts for Q91; slice 1b on its third change
 
 Your page read at `fc0d6238f` (your 09:32 section): the third fact is on Q91; no release report; nothing merged; `main` `e281c2f33`.
