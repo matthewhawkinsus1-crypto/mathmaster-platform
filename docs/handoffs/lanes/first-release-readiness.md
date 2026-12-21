@@ -1,8 +1,78 @@
-STATE: R1′–R4 re-cut on main e281c2f33, GATED GREEN again (R4 82d074fd68): F1 closed in R2, the integration fixtures brought in line with R1 and R2, the gate now runs all 38 emulator suites; with audit four; DRAFTROSTER TAKE WITH CHANGES (its (1) settled by the lead's order, (2) settled by option (b) inside R2, (3) the owner's)
+STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3), gated: everything green but one test:challenge-finish test, a main test that #853 fixes; #853 needs a stamping-off stand-in under R1 (checked: 672/672), and where it lands is the lead's call; with audit four
 
-## 2026-12-21: the re-cut on main e281c2f33, re-gated after F1 and the integration fixtures
+## 2026-12-21, later: the lead's five items in one delta, re-gated
 
-This replaces the table in the next section. Patches in `slice-patches/recut-e281c2f33/`, applied in order with `git am` on main `e281c2f33` (checked: the trees below come out).
+This replaces the table in the next section. Patches in `slice-patches/recut-e281c2f33/`, applied in order with `git am` on main `e281c2f33` (checked: the trees below come out). R1′ is byte-for-byte the same patch as before.
+
+| Patch | Head | Commits | Tree | sha256 |
+| --- | --- | --- | --- | --- |
+| R1′ | `f115b3add8` | 3 | `fe145ecd8f405a79a40d086492e91f602c7045f2` | `9ef57f33047103630ef60dcb6751f443ae27129baabd4bd5e4cc059bf8920159` |
+| R2 | `9d7b875718` | 19 | `7874ab3e45a3b6492617943784e8363181a60330` | `a53511ee7da98c4057c219aa948c69d4886fc6579953025ee8bc8cdc032f42a2` |
+| R3 | `b67a5fe7ab` | 2 | `73fdf18051625747ea957149b59d3bf551e397f8` | `e081a4121289b786f34768a1b3578db419bf6419bc78107dbabda4dafcbcb7b6` |
+| R4 | `f8b8be16b3` | 5 | `7be9430d112a97e6928f4e48f69ae22c20a4fceb` | `2d1741902884b57772a7bba07df430b8946c1884503ce43ac49fa680284d9ec6` |
+
+R2 gains five commits. R3 and R4 are the same commits, cherry-picked onto it with no conflicts.
+
+- **Item 1 (F1) and item 4 (line 3 holds R2 for any class or roster row with no district):** accepted as they were. No change.
+- **Item 3: authThrottle on line 3 (`eb9de17a28`).** A wrong guess at a student ID on no roster is counted with no district, because nothing says which district a mistyped ID belongs to. Line 3 now counts these records apart, on a READY line, with their age. They never make line 3 or a completeness report incomplete. Every other collection stays strict. The backfill prints that count apart too.
+- **Item 5: readiness line 21 (`2a7b030cd9`).** NOT READY when claimRequired is (or, with `--expect`, will be) on while requestDistrictFromAccount is off. With that pair every PIN sign-in is refused. Step 7 of the January order now starts with line 21 READY under `--expect claimRequired=true`.
+- **Item 2: an assignment in no class (`77326a35a8`, `eff549ee19`, `9d7b875718`).**
+  - (a) While knownDistrictsFromRecords is off, an assignment in no class runs as the single known district. Its own district, if it has one, must be that district, and every named teacher who gives a district must agree; otherwise it is refused as before. All four assignment triggers (`shadowAssignmentKeys`, `absorbSharedStudentControls`, `queueReleasedAssessmentGrades`, `expediteCheckpointsOnSectionClose`) now give main's results for a library item, a server content release, an assignment whose classes were all removed, and the stale-shadow edit. The new suite `tests/integration/assignmentNoClassKeyShadow.test.mjs` checks each case against a twin run with main's switches: 8 tests. Against the old `districtRequest.js`, 5 of them fail.
+  - (b) A teacher named by uid with no Auth email, a disabled account, no account at all, or an email with no stamped staff record gives no district. That is no evidence against the class's district: the assignment runs as its class's district and is stamped. Only a named teacher who gives a different district refuses. This is tested in the platform suite and in `test:record-district:emulator`'s K2 test, against real Auth, with B's teacher still refused and nothing stamped. With the disagreement check removed, that test goes red.
+  - (c) With knownDistrictsFromRecords on, an assignment in no class stays refused. New readiness line 22 is NOT READY for R7 (knownDistrictsFromRecords) while any assignment is in no class, stamped or not. Otherwise it reads NOTED. The finding and its two ways out are in R2's notes: `onDocumentWrittenWithAuthData`, or a server-written author on every save path. The last-three-switches lane has been told that R7 carries this precondition. The backfill stays stricter than the triggers (`scripts/lib/districtAnchors.mjs`). On its own it stamps no assignment in no class, and none whose named teacher gives no district; it lists them instead. A run with `--district` stamps them.
+  - (d) With R2's switches off, the server is identical to main. The manifest compared with `e281c2f33` lists 272 functions both sides, and every definition is identical.
+- **Server code changed by the stack (restated):**
+  - R1′: `districtStamp.js`, `sharedSettings.js`, `platformFunctions.js`, `districtTenancy.mjs`.
+  - R2:
+    - `accountsFunctions.js` (`studentSignIn`, `resolveSignedInRole`, `readStudentRosterPresence`)
+    - `classroomFunctions.js` (`linkGoogleAccount`)
+    - `lib/districtRequest.js` (`withCallerDistrict`, `studentRecordFromClass`, and now `withRecordDistrict`, `anchorsOf` and the new `assignmentAnchorsDistrict`)
+    - `lib/districtSignIn.js`, `shared/classModel.mjs`, `shared/rosterMembership.mjs`, `shared/districtTenancy.mjs`, `shared/assignmentAnchors.mjs` (header comment only)
+  - R2 also changes the scripts:
+    - `scripts/lib/districtReadiness.mjs` (lines 3, 20, 21 and 22)
+    - `scripts/lib/districtCompleteness.mjs` (the authThrottle exemption)
+    - `scripts/backfill-district.mjs` (prints it apart)
+    - the F1 record tools (`districtSecondActive.mjs`, `districtRecordWriter.mjs`, `districtEndMark.mjs`)
+  - R3 and R4: browser only.
+- **One full gate on R4 `f8b8be16b3`:** platform and tools 23,671 tests, 23,669 pass, 0 fail, 2 skipped. Rules 413/0. Lint, both builds and the ledger pass. The 21 CI tools steps all exit 0. First load: student 691.4 KB, teacher 802.5 KB (gzip), within the baseline. Manifest: 272 functions at `e281c2f33` and here, every definition identical. 38 emulator suites, 1,215 tests, 1,214 pass, 1 fail:
+  - **The failure is the stack's, through a test on main that #853 fixes, and #853 needs one more change under R1.** `test:challenge-finish` test 504 ("with a clock: nothing before the year has ended…", `studentAnswerHistoryReduction.test.mjs:54`) gave expected 1, actual 6. It failed in the gate and again on the one re-run. On main `e281c2f33` the same suite passed, 664 of 664, at the same time. It is not the chance failure it was taken for. The reduction counts every 2026-27 answer-history record in the shared emulator. On main, stamping is off, so `studentAnswerHistoryCapture.test.mjs` captures nothing. Under R1, stamping is on, and that file really writes this school year's records, which the reduction then counts (and cuts). That makes the failure likely on most runs (the gate on `82d074fd68` passed it in two of three). No product file is involved, and the stack doesn't touch this test file.
+  - #853 (open, head `9cdef842ea`) gives this file's records a district of their own and scopes each reduction to it. That is the right fix, but on the stack it fails 4 tests: under R1, `stampDistrict` refuses to write over a record stamped with another district ("That record belongs to another district."). With #853's file plus stamping named off for the whole file (one `standInDistrictTenancyForTest({ stampNewWrites: false })` in `before`, restored in `after`, as R1′'s `f115b3add8` does for the capture test), `test:challenge-finish` on R4 gives 672 of 672. That was checked here and not committed; the diff is below.
+  - Where it lands is the lead's call. Either #853 carries the stand-in (on main, stamping is off, so it changes nothing there), or R1′ gains it as a new commit once #853 is on main.
+
+```diff
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs (#853 head 9cdef842ea)
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -33,6 +33,10 @@
+ const require = createRequire(import.meta.url);
+ const store = require(path.join(repo, 'functions/lib/studentAnswerHistoryStore.js'));
+ const history = await import('../../functions/shared/studentAnswerHistory.mjs');
++const { standInDistrictTenancyForTest } = await import('../../functions/shared/districtTenancy.mjs');
++// Stamping (stampNewWrites) has shipped on since R1; this file's records carry a district of their own, which
++// stamping would refuse to write over, so stamping is named off for the whole file (its own process).
++let restoreTenancy;
+ 
+ const HISTORY = db.collection('studentAnswerHistory');
+ // A district no other file writes: this file's records, and its reductions' walk.
+@@ -52,11 +56,13 @@
+ const snapshot = async () => Object.fromEntries(await Promise.all(IDS.map(async (id) => [id, (await HISTORY.doc(id).get()).data()])));
+ 
+ before(async () => {
++  restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: false });
+   await HISTORY.doc('ahreduce-ended').set(record('ahreduce-ended', { schoolYear: '2026-27', attempts: 5 }));
+   await HISTORY.doc('ahreduce-later').set(record('ahreduce-later', { schoolYear: '2027-28', attempts: 3 }));
+   await HISTORY.doc('ahreduce-done').set(record('ahreduce-done', { schoolYear: '2026-27', attempts: 1, reducedAt: new Date('2027-05-23T00:00:00Z') }));
+ });
+ after(async () => {
++  restoreTenancy?.();
+   await Promise.all(IDS.map((id) => HISTORY.doc(id).delete()));
+ });
+ 
+```
+- **Owed:** the lead's ruling on where the stand-in for #853 lands (above), and the owner's ruling on rows with no classId.
+
+## 2026-12-21: the re-cut on main e281c2f33, re-gated after F1 and the integration fixtures (superseded by the section above)
+
+The patches for this table were replaced by the section above.
 
 | Patch | Head | Commits | Tree | sha256 |
 | --- | --- | --- | --- | --- |

@@ -1,4 +1,4 @@
-From e355ec823c3a3e8a77e99949902c6204282994ff Mon Sep 17 00:00:00 2001
+From e3f2652fdffee8aafcfc51ef213cc85c4d897968 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:52:37 +0000
 Subject: [PATCH 1/2] R3: the browser carries its district
@@ -120,7 +120,7 @@ index 2117bd5f7e..e6713060f1 100644
 2.43.0
 
 
-From 1b69f5b6d400435c3945e4c2d6af80bea879de73 Mon Sep 17 00:00:00 2001
+From b67a5fe7ab9d8de9525d01253364ecd7f9313873 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:52:37 +0000
 Subject: [PATCH 2/2] R3: the switch ledger's boxes and notes

@@ -1,7 +1,7 @@
 From de963cccf0d70604fef84a1cd37d288b557138ea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:45:08 +0000
-Subject: [PATCH 01/14] R2: give each sign-in its district, and decide each
+Subject: [PATCH 01/19] R2: give each sign-in its district, and decide each
  request's district from the caller's own record
 
 Release R2, as the January order (step G 26) and the critical-path page
@@ -4219,7 +4219,7 @@ index 3111509e6a..578ede58ab 100644
 From 1d38bfc93d65aecd40d525d9a11c7ce090a7fc3f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 06:46:54 +0000
-Subject: [PATCH 02/14] R2: the switch ledger's boxes and notes
+Subject: [PATCH 02/19] R2: the switch ledger's boxes and notes
 
 The two switch lines are box (a), the owner's go-ahead G4, held until the
 owner's yes; the comment above them is box (c). Notes:
@@ -4275,7 +4275,7 @@ index 0000000000..ff52f5a04b
 From 08e8ee55970e8ec3a03eba97befb8e625619b89f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 09:36:31 +0000
-Subject: [PATCH 03/14] R2: audit four's tests: stand-ins that meant R2 off now
+Subject: [PATCH 03/19] R2: audit four's tests: stand-ins that meant R2 off now
  say so, and a class's district is the server's
 
 Audit four (row d123772bc) found that a test written before R2,
@@ -4600,7 +4600,7 @@ index 0000000000..cefbb05f8d
 From 7b78f843a1fd86b1eb41f29046fa464c5a89e62e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:04:44 +0000
-Subject: [PATCH 04/14] R2: a student's district is their class's, and a failed
+Subject: [PATCH 04/19] R2: a student's district is their class's, and a failed
  read says "try again"
 
 Audit four's verdict on R2 and the lead's ruling (2026-12-19). A teacher can
@@ -6861,7 +6861,7 @@ index 578ede58ab..6a2414fb07 100644
 From 08b617ec67afe368529ddddc910288b39137b8ab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:05:07 +0000
-Subject: [PATCH 05/14] R2: the switch ledger's boxes for a student's district
+Subject: [PATCH 05/19] R2: the switch ledger's boxes for a student's district
  from their class
 
 The server hunks are box (b): they do nothing unless an R2 switch is on. One
@@ -6952,7 +6952,7 @@ index 63b66f358b..c500c2c1c4 100644
 From 9be6120f69bb5998c3ba90d26f32572201119eab Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 15:06:29 +0000
-Subject: [PATCH 06/14] R2: the switch ledger: R1's comment hunk on the shipped
+Subject: [PATCH 06/19] R2: the switch ledger: R1's comment hunk on the shipped
  switches is R2's now
 
 On main 0b74d2ebec the two commits touch the same comment, so its one hunk is
@@ -6981,7 +6981,7 @@ index 0d109dc689..62a10a68ae 100644
 From a97caccbb11cfdf1bcef33cbba15600e6a7d01cd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 16:23:14 +0000
-Subject: [PATCH 07/14] R2: tests main added before R2 now name its switches
+Subject: [PATCH 07/19] R2: tests main added before R2 now name its switches
  off, and the pins record #839's refusals
 
 On main 0b74d2ebec: unissuedDistrictRefusedFirst's off cases stand R2's two
@@ -7231,7 +7231,7 @@ index 1059800ceb..01aac98b7c 100644
 From 37722d850b05c5ec156f93103fbe6c9ed6976f2c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 13:10:47 +0000
-Subject: [PATCH 08/14] R2: the switch ledger on main e281c2f33: the hunks
+Subject: [PATCH 08/19] R2: the switch ledger on main e281c2f33: the hunks
  merged with DEACT's currentDistrictRequest
 
 The cherry-pick onto main (with #835, DEACT) merged R2's imports and roster read
@@ -7282,7 +7282,7 @@ index b60b943d03..56d3f9a62f 100644
 From 9c45306b3b131a3855b81d093e81f6cdf746bed4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 15:27:01 +0000
-Subject: [PATCH 09/14] R2 option (b): a student's class decides the district
+Subject: [PATCH 09/19] R2 option (b): a student's class decides the district
  only when the class is taught by the teacher the row names; otherwise
  unavailable, with a message a campus administrator can act on
 
@@ -8163,7 +8163,7 @@ index fa0a520c7c..d49a0e3f40 100644
 From 0083d5fb5ec462ecf05efed9941df682a8d67017 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 16:13:19 +0000
-Subject: [PATCH 10/14] R2: tests main added before R2 brought in line with
+Subject: [PATCH 10/19] R2: tests main added before R2 brought in line with
  stamping and the class-derived district; the wrapped-functions proof forgets
  the kept capture switch between runs
 
@@ -8348,7 +8348,7 @@ index 58936515f2..0b266458c3 100644
 From 2e26775169d5084d5b212a6b1161acb8b795ea7a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:54:22 +0000
-Subject: [PATCH 11/14] R2: readiness line 19, roster rows not naming their
+Subject: [PATCH 11/19] R2: readiness line 19, roster rows not naming their
  class's teacher (read-only, counts only); R2's switches wait for it to read
  zero or each row to be explained
 
@@ -8771,7 +8771,7 @@ index 3dcd4039d0..969d96d80e 100644
 From ea40e19ef60c66c27b45b4e4384396bbeb00d70f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 17:54:23 +0000
-Subject: [PATCH 12/14] R2: emulator seeds name their class's teacher; the
+Subject: [PATCH 12/19] R2: emulator seeds name their class's teacher; the
  window where R2 is on and the rules switch off is tested; the path-journey
  test names stamping off
 
@@ -8943,7 +8943,7 @@ index 1670c3ba2c..7a4b7422c3 100644
 From 3e29ce1e253bfc2d8ac0880d4666dfe23a07c3fc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 20:40:28 +0000
-Subject: [PATCH 13/14] R2: no second active district while the rules' flag is
+Subject: [PATCH 13/19] R2: no second active district while the rules' flag is
  off (audit four's F1, closed where it starts): the record tools refuse it,
  readiness line 20, the forged row pinned as refused; server-written
  placements named as a later finding
@@ -9837,7 +9837,7 @@ index 7a4b7422c3..03ecbae6f8 100644
 From 52a9a6539ea7cb0e567b529aa2c82daa83a1e6f5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:12:04 +0000
-Subject: [PATCH 14/14] R2: the integration fixtures seeded as R2 finds the
+Subject: [PATCH 14/19] R2: the integration fixtures seeded as R2 finds the
  data: each class stamped with its district as the backfill stamps it, each
  roster row naming its class and that class's teacher as the server writes it
 
@@ -11224,6 +11224,1140 @@ index 78e9e6fa0e..8499c4e446 100644
      name: 'Waive Review Period 1', course: 'algebra1', courseLevel: 'standard',
      period: 'Period 1', teacherOfRecord: TEACHER_EMAIL, status: 'active',
    });
+-- 
+2.43.0
+
+
+From eb9de17a28ae7081b8f0d3ab8a48fe2ce1b7f926 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 00:41:57 +0000
+Subject: [PATCH 15/19] R2: readiness line 3 reports authThrottle records
+ without a district as expected (the lead's ruling on R5-PRE): counted apart
+ on a READY line, never making line 3 or a completeness report incomplete;
+ every other collection stays strict
+
+Once claimRequired is on, a wrong guess at a student ID on no roster is counted in a throttle record with no district: nothing says which district a mistyped ID belongs to. One list, EXPECTED_WITHOUT_DISTRICT in scripts/lib/districtCompleteness.mjs, read by the count, its problems, readiness line 3 and backfill-district --count-all, so the record writer and the rules-flag tool agree with the line.
+---
+ scripts/backfill-district.mjs                |  4 +++-
+ scripts/lib/districtCompleteness.mjs         | 22 +++++++++++++++++---
+ scripts/lib/districtReadiness.mjs            | 12 ++++++++++-
+ tests/platform/districtCompleteness.test.mjs | 19 ++++++++++++++++-
+ tests/platform/districtReadiness.test.mjs    | 21 ++++++++++++++++++-
+ 5 files changed, 71 insertions(+), 7 deletions(-)
+
+diff --git a/scripts/backfill-district.mjs b/scripts/backfill-district.mjs
+index b0a239830c..a966c47f57 100644
+--- a/scripts/backfill-district.mjs
++++ b/scripts/backfill-district.mjs
+@@ -54,7 +54,7 @@ import { firestoreValues, keepOutputPrivate, machineUser, openAccountsAndDatabas
+ import {
+   BACKFILL_REPORT_TEXT_FILE, COUNTERS, DistrictBackfillRefused, backfillCollection, backfillPlan, collectionProblem, countCollection, stampingForRun,
+ } from './lib/districtBackfill.mjs';
+-import { countAllCollections } from './lib/districtCompleteness.mjs';
++import { EXPECTED_WITHOUT_DISTRICT, countAllCollections } from './lib/districtCompleteness.mjs';
+ import { anchorsDryRun, anchorsSummaryLines, backfillFromAnchors, parseExpectedDistricts } from './lib/districtBackfillAnchors.mjs';
+ 
+ const args = readArguments(process.argv.slice(2), {
+@@ -117,6 +117,8 @@ if (countAll && !problems.length) {
+   console.log(`READ ONLY. Every collection the backfill plans, for "${report.district}" (project "${project}"), counted at ${report.countedAt}:`);
+   report.collections.forEach((entry) => console.log(`  ${entry.collection.padEnd(36)} ${String(entry.records).padStart(7)} records, ${entry.none} without a district, ${entry.anotherDistrict} another district's`));
+   console.log(report.withoutDistrict ? `\nNOT COMPLETE: ${report.withoutDistrict} records without a district.` : '\nCOMPLETE: no record without a district in any collection.');
++  // Counted apart, never making the count incomplete (districtCompleteness.mjs EXPECTED_WITHOUT_DISTRICT).
++  if (report.expectedWithoutDistrict) console.log(`Expected without a district, not counted against completeness: ${report.expectedWithoutDistrict} (${Object.keys(EXPECTED_WITHOUT_DISTRICT).join(', ')}).`);
+   console.log(`Report: ${args.values['--out']} (fingerprint ${report.fingerprint})`);
+   process.exit(report.withoutDistrict ? 1 : 0);
+ }
+diff --git a/scripts/lib/districtCompleteness.mjs b/scripts/lib/districtCompleteness.mjs
+index 537cdcab4a..4190db21e3 100644
+--- a/scripts/lib/districtCompleteness.mjs
++++ b/scripts/lib/districtCompleteness.mjs
+@@ -11,7 +11,8 @@
+ //                                                     completeness report, edited (its fingerprint), another
+ //                                                     district's or another project's, counted more than 30
+ //                                                     minutes ago (or in the future), a planned collection
+-//                                                     missing, or any record without a district.
++//                                                     missing, or any record without a district (but those of
++//                                                     EXPECTED_WITHOUT_DISTRICT, counted apart).
+ //
+ // The district-record writer (districtRecordWriter.mjs) will not write a second district's record unless it is
+ // handed a report for the current district that has no problems. `scripts/backfill-district.mjs --count-all`
+@@ -36,6 +37,19 @@ export const completenessFingerprint = (report) => {
+   return createHash('sha256').update(canonical(rest)).digest('hex');
+ };
+ 
++/**
++ * The collections whose records may carry no district by design, each with why (the lead's ruling on R5-PRE,
++ * 2026-12-20). They are counted, and reported apart (expectedWithoutDistrict), but never make a report
++ * incomplete. Every other collection stays strict.
++ *   authThrottle: once claimRequired is on, a wrong guess at a student ID on no roster is counted in a throttle
++ *                 record with no district (the typed ID and a counter only): nothing says which district a
++ *                 mistyped ID belongs to.
++ */
++export const EXPECTED_WITHOUT_DISTRICT = Object.freeze({
++  authThrottle: 'a wrong guess at a student ID on no roster is counted with no district: nothing says which district a mistyped ID belongs to',
++});
++const expectedWithoutDistrict = (collection) => Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, collection);
++
+ /** READS ONLY: every planned collection, counted. */
+ export const countAllCollections = async ({ db, district, project, documentId = '__name__', now = () => new Date() } = {}) => {
+   const collections = [];
+@@ -46,7 +60,9 @@ export const countAllCollections = async ({ db, district, project, documentId =
+   }
+   const report = {
+     kind: COMPLETENESS_REPORT_KIND, district, project, countedAt: now().toISOString(),
+-    collections, withoutDistrict: collections.reduce((sum, entry) => sum + entry.none, 0),
++    collections,
++    withoutDistrict: collections.filter((entry) => !expectedWithoutDistrict(entry.collection)).reduce((sum, entry) => sum + entry.none, 0),
++    expectedWithoutDistrict: collections.filter((entry) => expectedWithoutDistrict(entry.collection)).reduce((sum, entry) => sum + entry.none, 0),
+   };
+   return { ...report, fingerprint: completenessFingerprint(report) };
+ };
+@@ -63,7 +79,7 @@ export const completenessProblems = (report, { district, project, now = new Date
+   const counted = new Map((report.collections ?? []).map((entry) => [entry.collection, entry]));
+   const missing = plan.map((entry) => entry.collection).filter((collection) => !counted.has(collection));
+   if (missing.length) problems.push(`It does not count ${missing.join(', ')}: every collection the backfill plans is counted, the ones the browser rewrites whole included.`);
+-  const incomplete = [...counted.values()].filter((entry) => entry.none !== 0);
++  const incomplete = [...counted.values()].filter((entry) => entry.none !== 0 && !expectedWithoutDistrict(entry.collection));
+   if (incomplete.length) problems.push(`Records without a district remain: ${incomplete.map((entry) => `${entry.collection} (${entry.none})`).join(', ')}. Finish the current district's backfill first.`);
+   return problems;
+ };
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index b80604462c..922b6dd782 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -103,7 +103,7 @@ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+ import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
+ import { countClaims } from './districtClaimsBackfill.mjs';
+ import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+-import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
++import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+ import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
+ import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
+ import { ACTIVE, RULES_FLAG_PATH } from './districtSecondActive.mjs';
+@@ -122,6 +122,8 @@ export const browserCarriesDistrictInThisCheckout = () => BROWSER_CARRIES_DISTRI
+ 
+ export const READINESS = Object.freeze({ READY: 'ready', NOT_READY: 'not ready', NOTED: 'noted' });
+ export const READINESS_REPORT_KIND = 'mathmaster-district-readiness-report';
++/** Line 3's code for a count of records that may carry no district by design (EXPECTED_WITHOUT_DISTRICT). */
++export const EXPECTED_WITHOUT_DISTRICT_CODE = 'expected-without-district';
+ export { RULES_FLAG_PATH };
+ 
+ /** The names `--expect` takes: every switch this checkout's code has, and the rules' flag. */
+@@ -320,7 +322,15 @@ export const readinessLines = (facts) => {
+   if (completeness.handedIn && completeness.problems.length) {
+     lines.push(line(3, 'completeness report', READINESS.NOT_READY, `${age}: ${completeness.problems.join(' ')}`));
+   }
++  // A collection whose records may carry no district by design (EXPECTED_WITHOUT_DISTRICT: authThrottle) has its
++  // count said apart, and its line stays READY: it never makes line 3 NOT READY. Every other collection is strict.
+   for (const entry of completeness.report.collections ?? []) {
++    if (entry.none && Object.hasOwn(EXPECTED_WITHOUT_DISTRICT, entry.collection)) {
++      lines.push(line(3, `backfill ${entry.collection}`, READINESS.READY,
++        `${plural(entry.none, 'record')} without a district, expected and not counted against readiness: ${EXPECTED_WITHOUT_DISTRICT[entry.collection]} (${age})`,
++        EXPECTED_WITHOUT_DISTRICT_CODE));
++      continue;
++    }
+     lines.push(entry.none
+       ? line(3, `backfill ${entry.collection}`, READINESS.NOT_READY, `${plural(entry.none, 'record')} without a district (${age})`)
+       : line(3, `backfill ${entry.collection}`, READINESS.READY, `every record carries a district (${age})`));
+diff --git a/tests/platform/districtCompleteness.test.mjs b/tests/platform/districtCompleteness.test.mjs
+index eebaf2a718..c5368f4786 100644
+--- a/tests/platform/districtCompleteness.test.mjs
++++ b/tests/platform/districtCompleteness.test.mjs
+@@ -12,7 +12,7 @@ import test from 'node:test';
+ import { resolveDistrictProfile, buildDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+ import { backfillPlan } from '../../scripts/lib/districtBackfill.mjs';
+-import { COMPLETENESS_MAX_AGE_MS, completenessFingerprint, completenessProblems, countAllCollections } from '../../scripts/lib/districtCompleteness.mjs';
++import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessFingerprint, completenessProblems, countAllCollections } from '../../scripts/lib/districtCompleteness.mjs';
+ import { districtRecordWrites, writeDistrictRecord } from '../../scripts/lib/districtRecordWriter.mjs';
+ import { FakeDistrictDatabase } from './helpers/fakeDistrictDatabase.mjs';
+ 
+@@ -86,3 +86,20 @@ test('the writer writes a second district\'s record only with a report proving t
+   const alone = database();
+   assert.equal((await writeDistrictRecord({ db: alone, profile: resolveDistrictProfile(), execute: true })).outcome, 'unchanged');
+ });
++
++test('authThrottle records without a district are expected: counted apart, never making a report incomplete; every other collection stays strict', async () => {
++  // Once claimRequired is on, a wrong guess at a student ID on no roster is counted with no district (the lead's ruling on R5-PRE).
++  assert.deepEqual(Object.keys(EXPECTED_WITHOUT_DISTRICT), ['authThrottle']);
++  const db = database();
++  db.put('authThrottle/student_ZZ999', { failures: 2 });
++  db.put('authThrottle/student_ZZ998', { failures: 1 });
++  const report = await reportOf(db);
++  assert.deepEqual(report.collections.find((entry) => entry.collection === 'authThrottle'), { collection: 'authThrottle', records: 2, alreadyThisDistrict: 0, anotherDistrict: 0, none: 2 });
++  assert.deepEqual([report.withoutDistrict, report.expectedWithoutDistrict], [0, 2]);
++  assert.deepEqual(completenessProblems(report, { district: CURRENT, project: PROJECT, now: NOW }), []);
++  // Any other collection without a district still makes it incomplete, beside the expected ones.
++  db.put('presence/p-strict', { online: true });
++  const strict = await reportOf(db);
++  assert.deepEqual([strict.withoutDistrict, strict.expectedWithoutDistrict], [1, 2]);
++  assert.deepEqual(completenessProblems(strict, { district: CURRENT, project: PROJECT, now: NOW }), ['Records without a district remain: presence (1). Finish the current district\'s backfill first.']);
++});
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index e343a71764..0ab2b4a8a9 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -32,10 +32,11 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
++import { ACCOUNTS_CODES, EXPECTABLE_NAMES, EXPECTED_WITHOUT_DISTRICT_CODE, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
+ import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
++import { readinessReasons } from '../../scripts/lib/districtRulesFlag.mjs';
+ 
+ const counts = (overrides = {}) => ({ accounts: 0, wouldClaim: 0, alreadyThisDistrict: 0, anotherDistrict: 0, noRole: 0, noRecord: 0, couldNotBeClaimed: 0, ...overrides });
+ const READY_FACTS = () => ({
+@@ -671,3 +672,21 @@ test('9. the scheduled jobs: with the walks scoped, the browser\'s own switch (B
+   facts.switches.browser = { BROWSER_CARRIES_DISTRICT: false };
+   assert.equal(topic(readinessLines(facts), 'scheduled jobs').why.includes(BROWSER), false);
+ });
++
++test('3. authThrottle records without a district are expected: said apart on a READY line, which never makes line 3 NOT READY, and the rules-flag tool accepts it; every other collection stays strict', () => {
++  const facts = READY_FACTS();
++  facts.completeness.report.collections.push({ collection: 'authThrottle', none: 3 });
++  const lines = readinessLines(facts);
++  const throttle = topic(lines, 'backfill authThrottle');
++  assert.deepEqual([throttle.status, throttle.code], [READINESS.READY, EXPECTED_WITHOUT_DISTRICT_CODE]);
++  assert.equal(throttle.why, '3 records without a district, expected and not counted against readiness: a wrong guess at a student ID on no roster is counted with no district: nothing says which district a mistyped ID belongs to (counted now)');
++  assert.ok(lines.filter((entry) => entry.number === 3).every((entry) => entry.status === READINESS.READY), 'line 3 stays READY');
++  const report = readinessReport(facts);
++  const lineThree = readinessReasons({ report, project: facts.project, district: facts.district, now: new Date(facts.checkedAt) }).filter((reason) => /line 3/.test(reason));
++  assert.deepEqual(lineThree, [], 'the rules-flag tool finds nothing on line 3');
++  // The same count in any other collection is NOT READY, and the tool refuses it.
++  facts.completeness.report.collections.find((entry) => entry.collection === 'classes').none = 3;
++  assert.deepEqual([topic(readinessLines(facts), 'backfill classes').status, topic(readinessLines(facts), 'backfill classes').why], [READINESS.NOT_READY, '3 records without a district (counted now)']);
++  assert.match(readinessReasons({ report: readinessReport(facts), project: facts.project, district: facts.district, now: new Date(facts.checkedAt) }).join(' '), /Readiness line 3 \(backfill classes\) is NOT READY: 3 records without a district/);
++  assert.equal(topic(readinessLines(facts), 'backfill authThrottle').status, READINESS.READY);
++});
+-- 
+2.43.0
+
+
+From 2a7b030cd9700cbf331b91d0e55e6754a32251fd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 00:44:24 +0000
+Subject: [PATCH 16/19] R2: readiness line 21, claimRequired only with
+ requestDistrictFromAccount (the lead's ruling, from the last-three-switches
+ lane's R5-PRE): NOT READY when claimRequired will be on and
+ requestDistrictFromAccount off, the pair in which every PIN sign-in is
+ refused
+
+Each switch is judged as it will be: its --expect value when given, else this checkout's. The January order's step 7 waits for it. The readiness unit tests' ready facts no longer hold that pair (claimRequired off, as shipped); the two tests that turn claimRequired on turn requestDistrictFromAccount on with it.
+---
+ docs/plans/2026-12-14-january-switch-order.md |  2 +-
+ scripts/lib/districtReadiness.mjs             | 14 ++++++++
+ tests/platform/districtReadiness.test.mjs     | 36 +++++++++++++++++--
+ 3 files changed, 49 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/2026-12-14-january-switch-order.md b/docs/plans/2026-12-14-january-switch-order.md
+index 34fcecd97e..242e16ef89 100644
+--- a/docs/plans/2026-12-14-january-switch-order.md
++++ b/docs/plans/2026-12-14-january-switch-order.md
+@@ -47,7 +47,7 @@ G 28 (`scopeJobWalks`) is no longer in the break: it is step 4a below (finding J
+ | 4a | After step 4, on a school day: the week of 12 Jan at the earliest, so it may come after step 5 | **The scheduled jobs walk their own district** (`scopeJobWalks` on; a release) (finding J1) | Steps 2, 3 and 4 done: `BROWSER_CARRIES_DISTRICT` and `issueDistrictClaim` on in the released checkout. Readiness will refuse `scopeJobWalks` without them once `jobWalksReadiness` requires them: that is the report lane's change, pending; until it lands, check both by hand. At least one hour after the claims backfill (step 3), so every open tab's token carries the label. Readiness line 3 READY for every collection the browser rewrites whole (the nine of `BROWSER_WRITES_WHOLE`). Line 11 at zero for a whole **school** day, not a break day: presence, checkpoints and spotlight frames are written only while classes run | Readiness with `--expect scopeJobWalks=true` (not rehearsed). The next day: work open at a section's close was submitted, presence expired, old spotlight frames removed | A release with it off |
+ | 5 | After step 4, before 12 Jan | **The browser's lists ask by district** (`QUERIES_ASK_BY_DISTRICT` on; a release; the browser switch stays on with it) | The audit's note: only after the labels are issued and tokens refreshed (steps 3 and 4). Also: line 3 READY for `assignments`, `classes`, `grades` and `studentAssignmentOverrides`, since a record without a district drops out of these lists; the two composite indexes in `firestore.indexes.json`, `assignments` (`assignedClassIds` CONTAINS, `district`) and `studentAssignmentOverrides` (`classId`, `district`), deployed by the owner and finished building (state READY in `gcloud firestore indexes composite list`), since a list whose index is missing or still building fails; the owner's wording for a student's "could not load" screen in this release | A teacher, the administrator and a student each see the same classes and assignments as the day before | A release with it off |
+ | 6 | Week of 12 Jan | **The two-district security rules.** In this order: first release the draft rules (`firestore.rules.district-draft`) and confirm they are the rules deployed. Then, and only then, the flag: `node scripts/set-district-rules-flag.mjs --project <project> --district <district> --readiness <report.json>` (a dry run), then the same with `--execute` and its confirmations. The report is `district-readiness ... --expect issueDistrictClaim=true --json`, under 30 minutes old. When more than one district has a record, `--readiness` is given once for each district with a record, or the tool refuses. For each district other than the one named, it needs that district's record valid, whatever its status (setup, suspended or ended is shown in the dry run and the receipt, not refused), line 3 READY, and, while its record is active, line 6 READY or NOTED only because it has no accounts. A district that is not active has its accounts' counts shown, not refused: nothing can label them while it is not active. A report whose facts disagree with its own lines is refused. Documents under `districts/<id>` with no record document are refused until they are removed or the record is written. **Only one tool at a time:** a district record written between the tool's read of the list and its write is not seen, so nothing else that writes district records runs while it does. **Warning:** releasing the draft rules while the flag is already true starts enforcement at that release, not at the tool's run. Read the flag first (readiness line 7, or the tool's dry run). The tool cannot see which rules are deployed: its receipt says only that the flag is set | Step 5 live. Without it, under these rules, teachers' lists show nothing. Line 3 READY: backfill again after any switch-off. Any spell with the switches off before the 12th (a way back like G 30, or a rollback) leaves records without a district, and the tool refuses on line 3 until each such collection is backfilled again (measured by the rehearsal lane, running the tool as step 6). The tool refuses unless readiness lines 1, 3 and 6 are READY for the district named, and the other districts with a record pass the check in the previous column. Before the run, the operator reads line 6's counts for staff and students: the accounts that carry another district's label, and the accounts that have no record to read. Line 6 can be READY with either above zero, and enforcement refuses those accounts. The readiness report is a check against accidents, not proof | Readiness with `--expect enforced=true`: line 7 READY (not rehearsed). A teacher creates an assignment, saves a preference and sees their lists. A student saves a draft | The same tool with `--turn-back --receipt <the run's receipt>`: the flag goes back to what it was, at once. Then, if needed, release the previous rules |
+-| 7 | Week of 19 Jan | **Sign-in requires the label** (`claimRequired` on; a release) | The sign-in fixes (KG13, KG14) are in the release. Readiness line 13 READY: every class and class code has a district | Readiness with `--expect claimRequired=true`. The administrator, a returning teacher, a new teacher, a PIN student and a new Google student each sign in | A release with it off |
++| 7 | Week of 19 Jan | **Sign-in requires the label** (`claimRequired` on; a release) | The sign-in fixes (KG13, KG14) are in the release. Readiness line 21 READY with `--expect claimRequired=true`: never claimRequired on with requestDistrictFromAccount off, the pair in which every PIN sign-in is refused. Readiness line 13 READY: every class and class code has a district | Readiness with `--expect claimRequired=true`. The administrator, a returning teacher, a new teacher, a PIN student and a new Google student each sign in | A release with it off |
+ | 8 | Late Jan | **A second district can sign in.** (a) `knownDistrictsFromRecords` on (a release). (b) Backfill, then count again, until no record lacks a district. (c) Before the second district's record is written, readiness for the first district with `--expect enforced=true` reads line 7 READY: the rules' flag is enforced (the F1 gap, above). Then write the second district's record. From here on, a backfill typed with `--district` is refused, because a second district has a record: any later backfill uses `--district-from-anchors`. (d) Import a made-up roster. No tool does this yet, and the administrator's own tools put a new teacher and class in the first district (KG15 (3): `setTeacherAccess` and `saveClass` both stamp it), so until the import exists the roster is written as a connector would write it, carrying the second district. (e) One test teacher and one test student sign in | Step 7 done. The second district's record is refused while any record lacks a district (KG15). From the audit: if the second district is added to the program's own checked-in list, it needs an active record before (a), so write its record (c) first; otherwise every scheduled job fails (readiness line 9) From the real-shape sweep (the lead, 2026-12-16): presence carries the student's district only once `BROWSER_CARRIES_DISTRICT` is on (J2), so step 2 is live and line 3 READY for `presence`; and `recordWeeklyPathClassWeekGoals` stamps from the class's district, deployed before the second district's record exists (P1, placed with the report lane). Also from the sweep: `classes` and `teacherDirectory` backfilled (typed) to zero, readiness line 14 READY, before the second district's record is written: they have no anchor row, so nothing can stamp them afterwards (D6). The record writer refuses an active second district while `stampNewWrites` is on and `requestDistrictFromAccount` off (D2, on the spine). The district purge's refusal for a second district (D1, the connectors lane) is deployed | Readiness for the second district: lines 1, 2 and 8 READY (not rehearsed). In the browser, neither district sees the other's | A release with (a) off: the server then refuses the second district again |
+ 
+ **The indexes before step 5.** `firestore.indexes.json` declares the two composite indexes step 5 needs (row 8's is required, row 7's precautionary; `tests/platform/queriesAskByDistrictIndexes.test.mjs` holds that every switched list's index is declared). They are not deployed by CI, and the emulator does not check indexes. The owner deploys them, and step 5 waits until both have finished building.
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 922b6dd782..8ec2a38f9f 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -525,6 +525,20 @@ export const readinessLines = (facts) => {
+       + 'a teacher\'s browser can create a roster row naming another district\'s class and its teacher, and while issueDistrictClaim or requestDistrictFromAccount is on, '
+       + 'that student signs in in the other district. Only one district\'s record is active until the flag reads enforced: turn the flag on (scripts/set-district-rules-flag.mjs) before either switch goes on'));
+   }
++
++  // 21. claimRequired only with requestDistrictFromAccount (the lead's ruling, 2026-12-21, from the last-three-switches
++  // lane's R5-PRE): with claimRequired on and requestDistrictFromAccount off, a sign-in with no district is refused
++  // and nothing reads one from the account, so every PIN sign-in is refused, as on main. That pair must never be
++  // released. Each switch is judged as it will be: its --expect value when one is given, else this checkout's.
++  const willBe = (name) => (typeof expect[name] === 'boolean' ? expect[name] : facts.switches.tenancy?.[name] === true);
++  const pairTopic = 'claimRequired only with requestDistrictFromAccount';
++  const pairWhere = (name) => `${willBe(name) ? 'on' : 'off'} (${typeof expect[name] === 'boolean' ? 'expected' : 'this checkout'})`;
++  if (willBe('claimRequired') && !willBe('requestDistrictFromAccount')) {
++    lines.push(line(21, pairTopic, READINESS.NOT_READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: `
++      + 'a sign-in with no district is refused and nothing reads one from the account, so every PIN sign-in is refused. Never release this pair: requestDistrictFromAccount goes on first (R2), claimRequired after it'));
++  } else {
++    lines.push(line(21, pairTopic, READINESS.READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: not the pair that refuses every PIN sign-in`));
++  }
+   return lines;
+ };
+ 
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 0ab2b4a8a9..7f695e68d5 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -48,7 +48,7 @@ const READY_FACTS = () => ({
+   others: [],
+   completeness: { handedIn: false, problems: [], minutesOld: 0, report: { countedAt: '2026-12-11T08:00:00.000Z', collections: [{ collection: 'classJoinCodes', none: 0 }, { collection: 'classes', none: 0 }, { collection: 'grades', none: 0 }] } },
+   settings: [{ name: 'classSchedule', to: 'districts/district-a/settings/classSchedule', status: COPY_STATUS.EQUAL, differingFields: [] }, { name: 'gradingPeriods', to: 'x', status: COPY_STATUS.NO_SOURCE, differingFields: [] }],
+-  switches: { tenancy: { stampNewWrites: false, claimRequired: true, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
++  switches: { tenancy: { stampNewWrites: false, claimRequired: false, refuseInactiveDistrict: false, dualWriteDistrictSettings: true }, outsideIds: { lookup: false }, schools: { records: false } },
+   accounts: { staff: counts({ alreadyThisDistrict: 3 }), students: counts({ alreadyThisDistrict: 20 }) },
+   rulesFlag: { exists: false },
+   known: { known: true },
+@@ -72,6 +72,8 @@ test('a district with everything in place: every line ready or noted, and the re
+     [19, 'roster rows not naming their class\'s teacher', 'ready'],
+     // Line 20 (audit four's F1): one active district, the flag absent: READY.
+     [20, 'one active district until the rules enforce', 'ready'],
++    // Line 21: claimRequired only with requestDistrictFromAccount (both on here): READY.
++    [21, 'claimRequired only with requestDistrictFromAccount', 'ready'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -211,18 +213,23 @@ test('4. the settings copy is ready only while the server writes both copies (KG
+ 
+ test('5 and 7. without --expect, the switches and the rules flag are noted, not judged', () => {
+   const facts = READY_FACTS();
++  // claimRequired on only with requestDistrictFromAccount on (line 21).
+   facts.switches.tenancy.claimRequired = true;
++  facts.switches.tenancy.requestDistrictFromAccount = true;
+   facts.rulesFlag = { exists: true, enforced: true };
+   const lines = readinessLines(facts);
+   const switches = topic(lines, 'switches (this checkout)');
+   assert.equal(switches.status, 'noted');
+-  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off, dualWriteDistrictSettings on. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
++  assert.equal(switches.why, 'DISTRICT_TENANCY: stampNewWrites off, claimRequired on, refuseInactiveDistrict off, dualWriteDistrictSettings on, requestDistrictFromAccount on. OUTSIDE_ID_SWITCHES: lookup off. SCHOOL_SWITCHES: records off. This is the code in this checkout, NOT what is deployed.');
+   assert.deepEqual([topic(lines, 'rules flag').status, topic(lines, 'rules flag').why], ['noted', 'platformFlags/districtTenancy.enforced is true']);
+   assert.equal(readinessReport(facts).ready, true, 'noted lines do not make a report not ready');
+ });
+ 
+ test('5 and 7. with --expect, each named switch and the rules flag are judged against it', () => {
+   const facts = READY_FACTS();
++  // claimRequired on only with requestDistrictFromAccount on (line 21).
++  facts.switches.tenancy.claimRequired = true;
++  facts.switches.tenancy.requestDistrictFromAccount = true;
+   facts.expect = { stampNewWrites: true, claimRequired: true, refuseInactiveDistrict: false };
+   let lines = readinessLines(facts);
+   assert.equal(topic(lines, 'switches (this checkout)').status, 'noted', 'the summary stays noted');
+@@ -690,3 +697,28 @@ test('3. authThrottle records without a district are expected: said apart on a R
+   assert.match(readinessReasons({ report: readinessReport(facts), project: facts.project, district: facts.district, now: new Date(facts.checkedAt) }).join(' '), /Readiness line 3 \(backfill classes\) is NOT READY: 3 records without a district/);
+   assert.equal(topic(readinessLines(facts), 'backfill authThrottle').status, READINESS.READY);
+ });
++
++test('21. claimRequired only with requestDistrictFromAccount: the pair claimRequired on, requestDistrictFromAccount off is NOT READY (every PIN sign-in refused), in this checkout or expected; every other pair is READY', () => {
++  const TOPIC = 'claimRequired only with requestDistrictFromAccount';
++  const judged = (tenancy, expect = {}) => {
++    const facts = READY_FACTS();
++    Object.assign(facts.switches.tenancy, tenancy);
++    facts.expect = expect;
++    const entry = topic(readinessLines(facts), TOPIC);
++    return [entry.number, entry.status, entry.why, readinessReport(facts).ready];
++  };
++  const PAIR = 'a sign-in with no district is refused and nothing reads one from the account, so every PIN sign-in is refused. Never release this pair: requestDistrictFromAccount goes on first (R2), claimRequired after it';
++  // In this checkout.
++  assert.deepEqual(judged({ claimRequired: true, requestDistrictFromAccount: false }),
++    [21, READINESS.NOT_READY, `claimRequired is on (this checkout) and requestDistrictFromAccount off (this checkout): ${PAIR}`, false]);
++  assert.deepEqual(judged({ claimRequired: true }), [21, READINESS.NOT_READY, `claimRequired is on (this checkout) and requestDistrictFromAccount off (this checkout): ${PAIR}`, false], 'absent reads as off');
++  assert.deepEqual(judged({ claimRequired: true, requestDistrictFromAccount: true }).slice(0, 2), [21, READINESS.READY]);
++  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: false }).slice(0, 2), [21, READINESS.READY], 'both off, as on main');
++  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: true }).slice(0, 2), [21, READINESS.READY], 'R2 without claimRequired');
++  // Expected values decide over this checkout's: the release being planned.
++  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: true }, { claimRequired: true, requestDistrictFromAccount: false }),
++    [21, READINESS.NOT_READY, `claimRequired is on (expected) and requestDistrictFromAccount off (expected): ${PAIR}`, false]);
++  assert.deepEqual(judged({ claimRequired: false, requestDistrictFromAccount: false }, { claimRequired: true }).slice(0, 2), [21, READINESS.NOT_READY], 'claimRequired expected on over a checkout with requestDistrictFromAccount off');
++  assert.equal(judged({ claimRequired: true, requestDistrictFromAccount: false }, { requestDistrictFromAccount: true })[2],
++    'claimRequired is on (this checkout) and requestDistrictFromAccount on (expected): not the pair that refuses every PIN sign-in');
++});
+-- 
+2.43.0
+
+
+From 77326a35a8fc3160a92fe3c114642c688bee80d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 00:53:27 +0000
+Subject: [PATCH 17/19] R2: an assignment in no class runs as the one known
+ district, and a named teacher who gives no district no longer refuses one in
+ a class (the lead's ruling of 2026-12-21); readiness line 22 holds R7 while
+ any assignment is in no class
+
+withRecordDistrict judges an assignment's anchors with assignmentAnchorsDistrict: its classes decide; a named teacher refuses only by giving another district; in no class, while knownDistrictsFromRecords is off and the program's list has one district, it is that district (F1: one active district until the rules enforce), its own district equal to it. A library item, the server's content release and an assignment whose classes were all removed get main's results from all four assignment triggers (key shadow, absorber, release passback, checkpoint expedite). With knownDistrictsFromRecords on, in no class stays refused: written in R2's notes as R7's finding with its two ways out, and readiness line 22 reads NOT READY for R7 while any assignment is in no class.
+---
+ .../notes/r2-sign-in-district.md              |  14 +
+ functions/lib/districtRequest.js              |  42 ++-
+ functions/shared/assignmentAnchors.mjs        |   8 +-
+ scripts/lib/districtReadiness.mjs             |  39 +++
+ .../assignmentNoClassKeyShadow.test.mjs       | 249 ++++++++++++++++++
+ tests/platform/districtReadiness.test.mjs     |  29 +-
+ tests/platform/districtRequest.test.mjs       | 101 ++++++-
+ 7 files changed, 463 insertions(+), 19 deletions(-)
+ create mode 100644 tests/integration/assignmentNoClassKeyShadow.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/r2-sign-in-district.md b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
+index 7e13b7310f..2363430812 100644
+--- a/docs/plans/switch-ledger/notes/r2-sign-in-district.md
++++ b/docs/plans/switch-ledger/notes/r2-sign-in-district.md
+@@ -35,6 +35,20 @@ So the backfill comes first, and readiness lines 3, 12, 14 and 16 must read READ
+ 
+ **The audit's other option, a named finding, not built: the server trusts only server-written placements.** The server would take a student's class (and so their district) only from a placement no browser can write. For example `classJoinedAt`: today's rules refuse it on every browser create of a roster row (`classJoinedAtAbsentOnClientCreate`, `firestore.rules`), and keep it unchanged on update. But today nothing in `functions/`, `src/` or `scripts/` writes it. So this option needs a server writer (every place the server puts a student in a class) and a backfill of every existing row, before any sign-in could rely on it. It would close the planted row for good, including the `saveClass` case above, without depending on the rules' flag. It is not built: the ruling above closes F1 for January.
+ 
++**An assignment in no class, and a named teacher who gives no district (the lead's ruling, 2026-12-21).** With `requestDistrictFromAccount` on, every trigger on `assignments/{id}` (`shadowAssignmentKeys`, `absorbSharedStudentControls`, `queueReleasedAssessmentGrades`, `expediteCheckpointsOnSectionClose`) runs as the district its anchors give, through `withRecordDistrict` in `functions/lib/districtRequest.js`. Until this ruling, an assignment in no class had none, and every trigger on it was refused. That covered a library item, the server's own content release (`createAssignmentContentVersion`, made with no class but stamped) and an assignment whose classes were all removed. So a library item's stale per-student fields were not absorbed into private storage, which main does: a privacy regression. It was never stamped, its answer-key shadow was not written, an edit left its shadow stale, and a release of one whose classes were all removed queued no Classroom passback. A uid named on an assignment that IS in a class (`recoveryContent.history[].by`, for example) whose account has no email or no stamped staff record refused its triggers too. Now (`assignmentAnchorsDistrict`):
++
++- Its classes decide: every class must give a district, and the same one.
++- A named teacher is evidence only against. One who gives another district refuses. One who gives none is no evidence against the classes' district.
++- In no class, while `knownDistrictsFromRecords` is off and the program's own list has one district, it is that district. Only one district can be active until the rules enforce (F1), so there is no other district its author could be in. The record's own district, if any, must equal it. A named teacher of another district refuses.
++
++Tests: `tests/integration/assignmentNoClassKeyShadow.test.mjs` (each case against a twin under main's switches: the same results) and `tests/platform/districtRequest.test.mjs` ("an assignment in no class …").
++
++The backfill's rule (`scripts/lib/districtAnchors.mjs`) stays the stricter one. It stamps no assignment in no class, and none whose named teacher gives no district, and lists them instead. While there is one district, a backfill typed with `--district` stamps them, and the absorber stamps each on its next write.
++
++**Finding, for R7: with `knownDistrictsFromRecords` on, an assignment in no class is still refused.** A document trigger does not see who wrote the document: every one on `assignments/{id}` is `onDocumentWritten`. No author field is written by the server on every save path. A browser save carries no `ownerEmail` or `teacherEmail`. `serverOwnedAssignmentFields` in `firestore.rules` is checked on update only, so a browser can create a document with any author field. `recoveryContent.history[].by` is written by the browser, and only when Recovery bindings were planned. So once a second district can be known, nothing says which district a library item is in, and its triggers are refused. That brings back every regression above. **R7 does not go on until readiness line 22 ("assignments in no class (before knownDistrictsFromRecords)") reads READY.** That line is NOT READY when `knownDistrictsFromRecords` is on or expected while any assignment is in no class, whether or not it carries a district, since either way it is refused. There are two ways out, neither built here (a later slice):
++1. Triggers that see their writer (`onDocumentWrittenWithAuthData`), taking the district from the writer's own staff record.
++2. A server-written author on every save path (a callable save, or a server-stamped `createdBy`), with a backfill of existing assignments.
++
+ **What G4's question to the owner should say.**
+ - R2 turns on two switches: the label on every sign-in (`issueDistrictClaim`) and each request read in its caller's own record's district (`requestDistrictFromAccount`).
+ - With R2 on, a class with no district stops its grade triggers, Classroom sync included, and its students cannot sign in. So readiness lines 3, 12, 14 and 16 must be READY first.
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index aaa99bd2b5..6489239a94 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -505,7 +505,7 @@ let assignmentAnchors = null;
+ /**
+  * The anchors of a grade or an assignment (their paths, possibly none), or undefined for any other
+  * record. A grade's are its classes, asked as a list (today at most one). An assignment's are its classes
+- * and every teacher it names; in no class, none.
++ * and every teacher it names (in no class, the teachers alone); assignmentAnchorsDistrict judges them.
+  */
+ async function anchorsOf(where, data) {
+   const segments = String(where || "").split("/");
+@@ -517,7 +517,6 @@ async function anchorsOf(where, data) {
+   if (segments[0] === "assignments") {
+     if (!assignmentAnchors) assignmentAnchors = await import("../shared/assignmentAnchors.mjs");
+     const classIds = assignmentAnchors.assignmentClassIds(data);
+-    if (!classIds.length) return [];
+     const teachers = assignmentAnchors.assignmentTeachers(data).map((person) => (person.kind === assignmentAnchors.ASSIGNMENT_PERSON_KIND.STAFF
+       ? staffRecordPath(person.value)
+       : `${ACCOUNT_ANCHOR}${person.value}`));
+@@ -525,6 +524,39 @@ async function anchorsOf(where, data) {
+   }
+   return undefined;
+ }
++/**
++ * AN ASSIGNMENT'S DISTRICT FROM ITS ANCHORS (the lead's ruling of 2026-12-21, on the assignment saved in no
++ * class). Its classes decide: every class must give a district, and the same one. A named teacher is
++ * evidence only against: one giving another district refuses; one giving none (a uid with no Auth email, an
++ * email with no stamped staff record) is no evidence against the classes' district. In no class (a library
++ * item, the server's own content release, an assignment whose classes were all removed), while the server
++ * knows a district only from the program's own list (knownDistrictsFromRecords off) and that list has one
++ * district, it is that district: only one district can be active until the rules enforce (F1), so there is
++ * no other an author could be in. The record's own district, if any, must equal it (the caller checks, as
++ * for every record). With knownDistrictsFromRecords on, in no class it has none and is refused: a document
++ * trigger does not see its writer, and no author field is written by the server on every save path (the
++ * finding in docs/plans/switch-ledger/notes/r2-sign-in-district.md). Null when refused.
++ */
++async function assignmentAnchorsDistrict(anchors, tenancy) {
++  const classes = anchors.filter((anchor) => anchor.startsWith("classes/"));
++  const teachers = anchors.filter((anchor) => !anchor.startsWith("classes/"));
++  let district;
++  if (classes.length) {
++    district = await anchorsDistrict(classes);
++    if (!district) return null;
++  } else {
++    if (tenancy.districtTenancy().knownDistrictsFromRecords) return null;
++    const known = await readProgramDistrictIds();
++    if (known.length !== 1) return null;
++    [district] = known;
++  }
++  for (const teacher of teachers) {
++    // eslint-disable-next-line no-await-in-loop -- a few at most; a cached read each
++    const given = await anchorDistrict(teacher);
++    if (given && given !== district) return null;
++  }
++  return district;
++}
+ /** The one district every anchor gives, or null when there is none, one is missing, or they disagree. */
+ async function anchorsDistrict(anchors) {
+   if (anchors.length === 0) return null;
+@@ -708,7 +740,7 @@ function withRecordDistrict(name, handler) {
+       const anchors = await anchorsOf(where, typeof snapshot?.data === "function" ? snapshot.data() : null);
+       if (anchors !== undefined) {
+         const anchor = anchors.length ? anchors.join(", ") : null;
+-        const anchored = await anchorsDistrict(anchors);
++        const anchored = String(where).startsWith("assignments/") ? await assignmentAnchorsDistrict(anchors, loaded) : await anchorsDistrict(anchors);
+         if (!anchored) {
+           const none = "no class";
+           logger.error(`${name}: nothing the browser cannot write gives this record's district (${anchor ?? none}); the trigger did not run.`, { name, district: found ?? null, anchor, path: where });
+@@ -719,11 +751,11 @@ function withRecordDistrict(name, handler) {
+         try {
+           loaded.districtProfileOf(anchored);
+         } catch {
+-          logger.error(`${name}: what the browser cannot write (${anchor}) names "${anchored}", which is not a known active district; the trigger did not run.`, { name, district: found ?? null, anchor, anchorDistrict: anchored, path: where });
++          logger.error(`${name}: what the browser cannot write (${anchor ?? "no class"}) names "${anchored}", which is not a known active district; the trigger did not run.`, { name, district: found ?? null, anchor, anchorDistrict: anchored, path: where });
+           return undefined;
+         }
+         if (found !== undefined && found !== anchored) {
+-          logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
++          logger.error(`${name}: the record names "${found}", but what the browser cannot write (${anchor ?? "no class"}) says "${anchored}"; the trigger did not run.`, { name, district: found, anchor, anchorDistrict: anchored, path: where });
+           return undefined;
+         }
+         district = anchored;
+diff --git a/functions/shared/assignmentAnchors.mjs b/functions/shared/assignmentAnchors.mjs
+index ddf9e5cc54..31f29deb01 100644
+--- a/functions/shared/assignmentAnchors.mjs
++++ b/functions/shared/assignmentAnchors.mjs
+@@ -6,9 +6,11 @@
+ //   scripts/lib/districtAnchors.mjs    ANCHOR_ROWS.assignments: what the backfill stamps it with
+ //
+ // An assignment's district is given by its classes (classes/{id} for each of assignedClassIds) and by every
+-// teacher it names (assignmentTeachers). Every one must give a district, and the same one. An assignment in
+-// no class has no district (a library assignment: refused by the server, listed noClasses by the backfill),
+-// whoever it names.
++// teacher it names (assignmentTeachers). For the backfill every one must give a district, and the same one,
++// and an assignment in no class has none (listed noClasses). The server's triggers judge them a little
++// differently since the lead's ruling of 2026-12-21 (functions/lib/districtRequest.js
++// assignmentAnchorsDistrict): a named teacher who gives no district is no evidence against the classes', and
++// in no class, while knownDistrictsFromRecords is off and one district is listed, it is that district.
+ //
+ // assignedClassIds is a field a teacher's browser can write. The rules must keep a teacher to their own
+ // district's classes (the F1 position): a pointer alone must not be able to move an assignment, and where a
+diff --git a/scripts/lib/districtReadiness.mjs b/scripts/lib/districtReadiness.mjs
+index 8ec2a38f9f..d532ccbc13 100644
+--- a/scripts/lib/districtReadiness.mjs
++++ b/scripts/lib/districtReadiness.mjs
+@@ -101,6 +101,7 @@ import { DISTRICT_FIELD, DISTRICT_TENANCY, JOB_WALKED_COLLECTIONS, callerDistric
+ import { districtRecordProblems, unstoredDistrictFeatures } from '../../functions/shared/districtRecord.mjs';
+ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+ import { classIdsOfStudent, teachersOfClass, teachersOfStudent } from '../../functions/shared/rosterMembership.mjs';
++import { assignmentClassIds } from '../../functions/shared/assignmentAnchors.mjs';
+ import { countClaims } from './districtClaimsBackfill.mjs';
+ import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+ import { COMPLETENESS_MAX_AGE_MS, EXPECTED_WITHOUT_DISTRICT, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
+@@ -212,6 +213,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
+   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
+   const gradeClasses = await db.collection('grades').select('classId').get();
++  // Line 22's read: each assignment's classes and district only.
++  const assignmentShapes = await db.collection('assignments').select('assignedClassIds', DISTRICT_FIELD).get();
++  const assignmentsInNoClass = assignmentsInNoClassCount(assignmentShapes.docs.map((doc) => doc.data()));
+   const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+   const flag = await db.doc(RULES_FLAG_PATH).get();
+   let known;
+@@ -233,6 +237,20 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
+     rowsNotNamingClassTeacher,
+     unwalked,
+     gradesInNoClass,
++    assignmentsInNoClass,
++  };
++};
++
++/**
++ * Line 22's count: the assignments in no class (a library item, the server's own content release, one whose
++ * classes were all removed), and how many of them carry no district either. Counts only.
++ */
++export const assignmentsInNoClassCount = (assignments) => {
++  const inNoClass = assignments.filter((data) => assignmentClassIds(data).length === 0);
++  return {
++    assignments: assignments.length,
++    inNoClass: inNoClass.length,
++    noDistrict: inNoClass.filter((data) => !(typeof data?.[DISTRICT_FIELD] === 'string' && data[DISTRICT_FIELD] !== '')).length,
+   };
+ };
+ 
+@@ -539,6 +557,27 @@ export const readinessLines = (facts) => {
+   } else {
+     lines.push(line(21, pairTopic, READINESS.READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: not the pair that refuses every PIN sign-in`));
+   }
++
++  // 22. Assignments in no class, before R7 (the lead's ruling of 2026-12-21). With knownDistrictsFromRecords on,
++  // an assignment in no class has no district and every trigger on it is refused (functions/lib/districtRequest.js
++  // assignmentAnchorsDistrict): a library item's stale per-student fields are no longer absorbed into private
++  // storage, it is never stamped, its answer-key shadow is not written, a release of one whose classes were all
++  // removed queues no Classroom passback. Off, it is the one known district, and they run. Judged once
++  // knownDistrictsFromRecords will be on (expected, else this checkout's); otherwise noted with its count.
++  const inNoClassFacts = facts.assignmentsInNoClass;
++  const recordsKnown = typeof expect.knownDistrictsFromRecords === 'boolean' ? expect.knownDistrictsFromRecords : facts.switches.tenancy?.knownDistrictsFromRecords === true;
++  const noClassTopic = 'assignments in no class (before knownDistrictsFromRecords)';
++  if (!inNoClassFacts) {
++    lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED, 'not counted'));
++  } else if (!inNoClassFacts.inNoClass) {
++    lines.push(line(22, noClassTopic, READINESS.READY, `none of ${plural(inNoClassFacts.assignments, 'assignment')} is in no class`));
++  } else {
++    lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED,
++      `${plural(inNoClassFacts.inNoClass, 'assignment')} ${inNoClassFacts.inNoClass === 1 ? 'is' : 'are'} in no class (${inNoClassFacts.noDistrict} of them with no district either): `
++      + 'with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, '
++      + 'its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, '
++      + 'or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)'));
++  }
+   return lines;
+ };
+ 
+diff --git a/tests/integration/assignmentNoClassKeyShadow.test.mjs b/tests/integration/assignmentNoClassKeyShadow.test.mjs
+new file mode 100644
+index 0000000000..ca4eb3e79e
+--- /dev/null
++++ b/tests/integration/assignmentNoClassKeyShadow.test.mjs
+@@ -0,0 +1,249 @@
++/*
++ * AN ASSIGNMENT IN NO CLASS UNDER R2 (the lead's ruling of 2026-12-21): its triggers give main's results.
++ *
++ * As shipped here (functions/shared/districtTenancy.mjs: requestDistrictFromAccount and stampNewWrites on,
++ * knownDistrictsFromRecords off), every assignments/{id} trigger is wrapped by withRecordDistrict
++ * (functions/lib/districtRequest.js), which takes the district from the assignment's anchors
++ * (assignmentAnchorsDistrict): its classes decide, and a teacher it names refuses only by giving another
++ * district. In no class, while the program's own list has one district and knownDistrictsFromRecords is off,
++ * it is that district (only one district can be active until the rules enforce: F1).
++ *
++ * Each case runs the real triggers with the Admin SDK against the emulator, as shipped, and the same on a
++ * twin document under main's switches (both R2 switches off), and compares:
++ *   - a library save (no class): its key shadow at once, the same as a save in a class and as main's;
++ *   - a server-made content release (no class, the district stamped): its key shadow, as main;
++ *   - an assignment whose classes are all taken away, then edited: its shadow brought up to date, as main;
++ *     and released then: its Classroom passback queued, as main (queueReleasedAssessmentGrades);
++ *   - the absorber (absorbSharedStudentControls) on a library item: absorbed and stamped, as main;
++ *   - an assignment IN a class naming a teacher whose account gives no district: its shadow, as main;
++ *   - with knownDistrictsFromRecords on (R7), a library item still gets none: R7's precondition (readiness).
++ *   - on this tree nothing but the trigger touches assignmentKeys: no grader or student path reads it.
++ * The fourth trigger, expediteCheckpointsOnSectionClose, is the wrapper's alone here: that it runs for these
++ * shapes is tests/platform/districtRequest.test.mjs ("an assignment in no class ...").
++ *
++ * Own `akn-` ids only: every integration suite shares one emulator.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { repairKnownFirestoreNestedArrays } from '../../src/platform/persistence/firestoreAssignmentSafety.js';
++import { ASSIGNMENT_KEYS_COLLECTION } from '../../functions/shared/assignmentKeySplit.mjs';
++import { DISTRICT_FIELD, districtTenancy, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION, studentAssignmentOverrideId } from '../../functions/shared/studentAssignmentOverrides.mjs';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../..');
++const require = createRequire(import.meta.url);
++
++assert.ok(
++  process.env.FIRESTORE_EMULATOR_HOST,
++  'FIRESTORE_EMULATOR_HOST must be set — run this through firebase emulators:exec, never against a real project.',
++);
++
++const entry = require(path.join(repo, 'functions/entry.js'));
++const admin = require(path.join(repo, 'functions/node_modules', 'firebase-admin'));
++const districtRequest = require(path.join(repo, 'functions/lib/districtRequest.js'));
++const db = admin.firestore();
++
++const DISTRICT = resolveDistrictProfile().id;
++const CLASS_ID = 'akn-class';
++const TEACHER_EMAIL = 'akn-teacher@example.test';
++const TEACHER_UID = 'akn-teacher-uid';
++const STRANGER_UID = 'akn-unlisted-uid';
++const STUDENT_ID = 'akn-student';
++const LESSON = 'teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json';
++
++// A uid an assignment names is read as its Auth account's email (no Auth emulator here): the teacher's
++// account gives the teacher's email; any other uid gives none, as a deleted account would.
++districtRequest.standInAccountEmailReaderForTest(async (uid) => (uid === TEACHER_UID ? TEACHER_EMAIL : null));
++
++/** The lesson as a save stores it: the V5 sections, in `classIds` (none: a library save), as the teacher. */
++const storedLesson = ({ classIds = [], by = TEACHER_UID } = {}) => {
++  const { assignmentV5 } = parseAssignmentBlueprintText(readFileSync(path.join(repo, LESSON), 'utf8'));
++  return {
++    ...JSON.parse(JSON.stringify(repairKnownFirestoreNestedArrays(assignmentV5).value)),
++    assignedClassIds: classIds,
++    assignedClassPeriods: classIds.length ? ['akn-period'] : [],
++    // creationRecoveryContent's history row: the browser writes the teacher's uid at creation.
++    recoveryContent: { schemaVersion: 1, bindings: {}, history: [{ version: 1, at: '2026-12-01T00:00:00.000Z', by, source: 'preflight' }] },
++  };
++};
++
++const assignmentRef = (id) => db.collection('assignments').doc(id);
++const keysRef = (id) => db.collection(ASSIGNMENT_KEYS_COLLECTION).doc(id);
++const IDS = [
++  'akn-library', 'akn-in-class', 'akn-main-library', 'akn-release', 'akn-main-release', 'akn-unassigned', 'akn-main-unassigned',
++  'akn-stranger', 'akn-main-stranger', 'akn-absorb-lib', 'akn-main-absorb-lib', 'akn-r7-library',
++];
++const PUSH_QUEUE = 'classroomPushQueue';
++
++/** Run a trigger as Firestore would after a write: `before` (null on a create) and the document as it is now. */
++const fire = async (trigger, id, before = null) => trigger.run({
++  params: { assignmentId: id },
++  data: { before, after: await assignmentRef(id).get() },
++});
++const fireShadow = (id, before) => fire(entry.shadowAssignmentKeys, id, before);
++const keyDocument = async (id) => {
++  const snapshot = await keysRef(id).get();
++  if (!snapshot.exists) return null;
++  const { updatedAt, ...rest } = snapshot.data();
++  assert.ok(updatedAt, `${id}: a written key document carries its time`);
++  return rest;
++};
++/** Under main's switches (both R2 switches off); `stampNewWrites` (R1) keeps its value: the stand-in sets only these. */
++const onMainSwitches = async (run) => {
++  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
++  try { return await run(); } finally { restore(); }
++};
++/** The student ids queued for Classroom passback of one assignment. */
++const queuedFor = async (id) => (await db.collection(PUSH_QUEUE).where('assignmentId', '==', id).get()).docs.map((doc) => doc.data().studentId).sort();
++
++test.before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({ name: 'No-class shadow class', status: 'active', period: 'akn-period', teacherOfRecord: TEACHER_EMAIL, [DISTRICT_FIELD]: DISTRICT });
++  await db.doc(`teacherDirectory/${TEACHER_EMAIL}`).set({ email: TEACHER_EMAIL, active: true, [DISTRICT_FIELD]: DISTRICT });
++  await Promise.all(IDS.flatMap((id) => [assignmentRef(id).delete(), keysRef(id).delete()]));
++  for (const id of IDS) {
++    // eslint-disable-next-line no-await-in-loop
++    await db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(STUDENT_ID, id)).delete();
++    // eslint-disable-next-line no-await-in-loop
++    const queued = await db.collection(PUSH_QUEUE).where('assignmentId', '==', id).get();
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(queued.docs.map((doc) => doc.ref.delete()));
++  }
++});
++
++test('as shipped: requestDistrictFromAccount and stampNewWrites on, knownDistrictsFromRecords off, one district in the program\'s list', async () => {
++  assert.equal(districtTenancy().requestDistrictFromAccount, true);
++  assert.equal(districtTenancy().issueDistrictClaim, true);
++  assert.equal(districtTenancy().stampNewWrites, true);
++  assert.equal(districtTenancy().knownDistrictsFromRecords, false);
++  const { programDistrictIds } = await import('../../functions/shared/districtProfile.mjs');
++  assert.deepEqual(programDistrictIds(), [DISTRICT]);
++});
++
++test('a library save gets its key shadow at once: the same as a save in a class, and as main\'s', async () => {
++  await assignmentRef('akn-in-class').set(storedLesson({ classIds: [CLASS_ID] }));
++  await fireShadow('akn-in-class');
++  const inClass = await keyDocument('akn-in-class');
++  assert.equal(inClass.status, 'split');
++  assert.ok(Object.keys(inClass.keysByQuestionId).length > 0);
++  assert.equal(inClass[DISTRICT_FIELD], DISTRICT);
++
++  await assignmentRef('akn-library').set(storedLesson());
++  await fireShadow('akn-library');
++  assert.deepEqual(await keyDocument('akn-library'), inClass, 'a library save: the in-class save\'s key document, but for updatedAt');
++
++  await assignmentRef('akn-main-library').set(storedLesson());
++  await onMainSwitches(() => fireShadow('akn-main-library'));
++  assert.deepEqual(await keyDocument('akn-main-library'), await keyDocument('akn-library'), 'main\'s: the same');
++
++  // Assigned later by a write to the same document: the shadow is current, and stays as it was.
++  const before = await assignmentRef('akn-library').get();
++  await assignmentRef('akn-library').update({ assignedClassIds: [CLASS_ID], assignedClassPeriods: ['akn-period'] });
++  await fireShadow('akn-library', before);
++  assert.deepEqual(await keyDocument('akn-library'), inClass);
++});
++
++test('a server-made content release (no class, the district stamped) gets its key shadow, as main\'s', async () => {
++  // createAssignmentContentVersion (functions/authoringFunctions.js) creates the release with assignedClassIds: []
++  // (lib/assignmentContentVersion.js) and districtStampFor(request.auth).
++  await assignmentRef('akn-release').set({ ...storedLesson(), [DISTRICT_FIELD]: DISTRICT });
++  await fireShadow('akn-release');
++  await assignmentRef('akn-main-release').set({ ...storedLesson(), [DISTRICT_FIELD]: DISTRICT });
++  await onMainSwitches(() => fireShadow('akn-main-release'));
++  const release = await keyDocument('akn-release');
++  assert.equal(release.status, 'split');
++  assert.deepEqual(release, await keyDocument('akn-main-release'));
++});
++
++test('an assignment whose classes are all taken away: an edit brings its shadow up to date, and a release queues its Classroom passback, as main\'s', async () => {
++  const { assignmentKeysSourceHash } = require(path.join(repo, 'functions/lib/assignmentKeyShadow.js'));
++  const run = async (id, wrap) => {
++    // A quiz (its feedback held for the teacher's release), in the class, with a student's grade on it.
++    await assignmentRef(id).set({ ...storedLesson({ classIds: [CLASS_ID] }), activityRole: 'quiz' });
++    await wrap(() => fireShadow(id));
++    await db.doc(`grades/${STUDENT_ID}`).set({ classId: CLASS_ID, assignedTeacherEmail: TEACHER_EMAIL, [DISTRICT_FIELD]: DISTRICT, gradesByAssignment: { [id]: { score: 1 } } }, { merge: true });
++    // Dates & Classes with every class unticked writes assignedClassIds: [] to the same document.
++    let before = await assignmentRef(id).get();
++    await assignmentRef(id).update({ assignedClassIds: [], assignedClassPeriods: [] });
++    await wrap(() => fireShadow(id, before));
++    // A content edit while it is in no class.
++    before = await assignmentRef(id).get();
++    const sections = before.data().sections;
++    const question = sections.flatMap((section) => section.questions).find((entry) => entry.answerFields?.some((field) => typeof field.answer === 'string'));
++    question.answerFields.find((field) => typeof field.answer === 'string').answer = 'akn edited answer';
++    await assignmentRef(id).update({ sections });
++    await wrap(() => fireShadow(id, before));
++    // The teacher releases its feedback.
++    before = await assignmentRef(id).get();
++    await assignmentRef(id).update({ feedbackReleased: true });
++    await wrap(() => fire(entry.queueReleasedAssessmentGrades, id, before));
++    return { hash: (await keysRef(id).get()).data().sourceContentHash, expected: await assignmentKeysSourceHash(sections), queued: await queuedFor(id) };
++  };
++  const shipped = await run('akn-unassigned', (fn) => fn());
++  const main = await run('akn-main-unassigned', onMainSwitches);
++  assert.equal(shipped.hash, shipped.expected, 'the shadow is the split of the edited sections');
++  assert.equal(main.hash, main.expected);
++  assert.deepEqual(shipped.queued, [STUDENT_ID], 'the release queued the student\'s passback');
++  assert.deepEqual(main.queued, shipped.queued, 'as main\'s');
++});
++
++test('the absorber on a library item: a stale client\'s per-student field absorbed, the item stamped, as main\'s', async () => {
++  const overrideRef = (id) => db.collection(STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION).doc(studentAssignmentOverrideId(STUDENT_ID, id));
++  const run = async (id, wrap) => {
++    await assignmentRef(id).set(storedLesson());
++    const before = await assignmentRef(id).get();
++    await assignmentRef(id).update({ excusedStudentIds: [STUDENT_ID] });
++    await wrap(() => fire(entry.absorbSharedStudentControls, id, before));
++    const data = (await assignmentRef(id).get()).data();
++    return { district: data[DISTRICT_FIELD], excused: data.excusedStudentIds ?? null, absorbed: (await overrideRef(id).get()).exists };
++  };
++  const shipped = await run('akn-absorb-lib', (fn) => fn());
++  const main = await run('akn-main-absorb-lib', onMainSwitches);
++  assert.equal(shipped.absorbed, true, 'absorbed into the student\'s own record');
++  assert.equal(shipped.district, DISTRICT, 'stamped with the one known district');
++  assert.deepEqual([main.absorbed, main.excused], [shipped.absorbed, shipped.excused], 'as main\'s');
++});
++
++test('an assignment IN a class naming a teacher whose account gives no district: its key shadow, as main\'s', async () => {
++  // recoveryContent.history[].by is an anchor (assignmentTeachers); a uid with no account gives no district,
++  // which is no evidence against the class's.
++  await assignmentRef('akn-stranger').set(storedLesson({ classIds: [CLASS_ID], by: STRANGER_UID }));
++  await fireShadow('akn-stranger');
++  await assignmentRef('akn-main-stranger').set(storedLesson({ classIds: [CLASS_ID], by: STRANGER_UID }));
++  await onMainSwitches(() => fireShadow('akn-main-stranger'));
++  const stranger = await keyDocument('akn-stranger');
++  assert.equal(stranger.status, 'split');
++  assert.deepEqual(stranger, await keyDocument('akn-main-stranger'));
++});
++
++test('with knownDistrictsFromRecords on (R7), a library item still gets no key shadow: R7\'s precondition (readiness line 22)', async () => {
++  const restore = standInDistrictTenancyForTest({ knownDistrictsFromRecords: true });
++  try {
++    await assignmentRef('akn-r7-library').set(storedLesson());
++    await fireShadow('akn-r7-library');
++  } finally {
++    restore();
++  }
++  assert.equal(await keyDocument('akn-r7-library'), null);
++});
++
++test('(b) on this tree nothing but the shadow trigger touches assignmentKeys: no grader or student path reads it', () => {
++  const sourceFiles = (dir) => readdirSync(dir).flatMap((name) => {
++    const full = path.join(dir, name);
++    if (name === 'node_modules' || name.startsWith('.')) return [];
++    if (statSync(full).isDirectory()) return sourceFiles(full);
++    return /\.(m?js|jsx)$/.test(name) ? [full] : [];
++  });
++  const touching = [...sourceFiles(path.join(repo, 'functions')), ...sourceFiles(path.join(repo, 'src'))]
++    .filter((file) => /ASSIGNMENT_KEYS_COLLECTION|['"`]assignmentKeys['"`/]/.test(readFileSync(file, 'utf8')))
++    .map((file) => path.relative(repo, file))
++    .sort();
++  assert.deepEqual(touching, ['functions/lib/assignmentKeyShadow.js', 'functions/shared/assignmentKeySplit.mjs']);
++});
+diff --git a/tests/platform/districtReadiness.test.mjs b/tests/platform/districtReadiness.test.mjs
+index 7f695e68d5..14edce1da2 100644
+--- a/tests/platform/districtReadiness.test.mjs
++++ b/tests/platform/districtReadiness.test.mjs
+@@ -32,7 +32,7 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { ACCOUNTS_CODES, EXPECTABLE_NAMES, EXPECTED_WITHOUT_DISTRICT_CODE, READINESS, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
++import { ACCOUNTS_CODES, EXPECTABLE_NAMES, EXPECTED_WITHOUT_DISTRICT_CODE, READINESS, assignmentsInNoClassCount, RECORD_CODES, readExpectations, readinessLines, readinessReport, readinessText, rowsNotNamingTheirClassTeacher } from '../../scripts/lib/districtReadiness.mjs';
+ import { DISTRICT_TENANCY } from '../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
+ import { COPY_STATUS } from '../../scripts/lib/districtSettingsCopy.mjs';
+@@ -55,6 +55,7 @@ const READY_FACTS = () => ({
+   unwalked: { collections: [{ collection: 'presence', records: 4, none: 0, unwalked: {} }], byWhy: {}, unwalked: 0 },
+   gradesInNoClass: { grades: 20, inNoClass: 0 },
+   rowsNotNamingClassTeacher: { grades: 20, judged: 20, rows: 0, namesNoTeacher: 0, classHasNoTeacher: 0, teachersDiffer: 0 },
++  assignmentsInNoClass: { assignments: 5, inNoClass: 0, noDistrict: 0 },
+ });
+ const topic = (lines, name) => lines.find((entry) => entry.topic === name);
+ const notReady = (lines) => lines.filter((entry) => entry.status === READINESS.NOT_READY).map((entry) => entry.topic);
+@@ -74,6 +75,8 @@ test('a district with everything in place: every line ready or noted, and the re
+     [20, 'one active district until the rules enforce', 'ready'],
+     // Line 21: claimRequired only with requestDistrictFromAccount (both on here): READY.
+     [21, 'claimRequired only with requestDistrictFromAccount', 'ready'],
++    // Line 22: no assignment in no class: READY.
++    [22, 'assignments in no class (before knownDistrictsFromRecords)', 'ready'],
+   ]);
+   assert.match(readinessText(report), /READY: no line is not ready\.\n$/);
+   assert.match(readinessText(report), /READS ONLY: nothing was written\./);
+@@ -722,3 +725,27 @@ test('21. claimRequired only with requestDistrictFromAccount: the pair claimRequ
+   assert.equal(judged({ claimRequired: true, requestDistrictFromAccount: false }, { requestDistrictFromAccount: true })[2],
+     'claimRequired is on (this checkout) and requestDistrictFromAccount on (expected): not the pair that refuses every PIN sign-in');
+ });
++
++test('22. assignments in no class: counted (with how many carry no district either); NOT READY once knownDistrictsFromRecords will be on (R7: every trigger on one is refused); otherwise noted; READY at none', () => {
++  const TOPIC = 'assignments in no class (before knownDistrictsFromRecords)';
++  assert.deepEqual(assignmentsInNoClassCount([{ assignedClassIds: ['c1'] }, { assignedClassIds: [] }, {}, { assignedClassIds: [' '], district: 'district-a' }, { assignedClassIds: ['c2'], district: 'district-a' }]),
++    { assignments: 5, inNoClass: 3, noDistrict: 2 }, 'a blank class id is no class; a district on one is counted apart');
++  const judged = (counts, { tenancy = {}, expect = {} } = {}) => {
++    const facts = READY_FACTS();
++    facts.assignmentsInNoClass = counts;
++    Object.assign(facts.switches.tenancy, tenancy);
++    facts.expect = expect;
++    const entry = topic(readinessLines(facts), TOPIC);
++    return [entry.number, entry.status, entry.why];
++  };
++  const SOME = { assignments: 9, inNoClass: 3, noDistrict: 2 };
++  const WHY = '3 assignments are in no class (2 of them with no district either): with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)';
++  assert.deepEqual(judged(SOME), [22, READINESS.NOTED, WHY], 'knownDistrictsFromRecords off: noted');
++  assert.deepEqual(judged(SOME, { tenancy: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, WHY], 'on in this checkout');
++  assert.deepEqual(judged(SOME, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, WHY], 'expected on');
++  assert.equal(judged(SOME, { tenancy: { knownDistrictsFromRecords: true }, expect: { knownDistrictsFromRecords: false } })[1], READINESS.NOTED, 'expected off decides over the checkout');
++  assert.deepEqual(judged({ assignments: 9, inNoClass: 1, noDistrict: 0 }, { expect: { knownDistrictsFromRecords: true } })[1], READINESS.NOT_READY, 'stamped but in no class: refused under R7 all the same');
++  assert.deepEqual(judged({ assignments: 9, inNoClass: 0, noDistrict: 0 }, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.READY, 'none of 9 assignments is in no class']);
++  assert.deepEqual(judged(undefined, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, 'not counted']);
++  assert.deepEqual(judged(undefined), [22, READINESS.NOTED, 'not counted']);
++});
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index 120c68608c..056d925a13 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -490,11 +490,16 @@ test('withRecordDistrict, switch on: a grade or an assignment is decided by what
+     // single-class guard: a grade's classes are asked of rosterMembership, as a list).
+     logged = await loggedErrors(async () => assert.equal(await trigger(event('grades/s3', { assignedTeacherEmail: 'T@example.test' })), undefined));
+     assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", null]]);
+-    // An assignment in no class: no anchor either, and an owner named alone is none (K2: the backfill's rule).
+-    for (const data of [{}, { ownerEmail: 't@example.test' }]) {
+-      // eslint-disable-next-line no-await-in-loop
+-      logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a0', data)), undefined));
+-      assert.deepEqual(logged.map(([message, details]) => [message, details.anchor]), [["onRecord: nothing the browser cannot write gives this record's district (no class); the trigger did not run.", null]]);
++    // An assignment in no class (the lead's ruling of 2026-12-21): with knownDistrictsFromRecords off and one
++    // district in the program's own list, it is that district; a teacher it names must not give another.
++    const restorePrograms = standInProgramDistrictIdsForTest(async () => ['district-a']);
++    try {
++      assert.equal(await trigger(event('assignments/a0', {})), 'district-a', 'no class, no teacher: the one known district');
++      assert.equal(await trigger(event('assignments/a0', { ownerEmail: 't@example.test' })), 'district-a', 'no class, a teacher of that district');
++      logged = await loggedErrors(async () => assert.equal(await trigger(event('assignments/a0', { [DISTRICT_FIELD]: 'district-b' })), undefined));
++      assert.deepEqual(logged.map(([message]) => message), ['onRecord: the record names "district-b", but what the browser cannot write (no class) says "district-a"; the trigger did not run.']);
++    } finally {
++      restorePrograms();
+     }
+     // An assignment: its classes, and its owner's staff record when it names one.
+     assert.equal(await trigger(event('assignments/a1', { assignedClassIds: ['c1'], ownerEmail: 't@example.test' })), 'district-a');
+@@ -562,7 +567,7 @@ test('K2: the browser\'s publish names its classes and no owner (what the assign
+   for (const part of [base, payload]) assert.doesNotMatch(part, /\b(ownerEmail|teacherEmail|archivedBy|unpublishedBy)\b/, 'a published assignment names no teacher');
+ });
+ 
+-test('K2, switch on: a published assignment is decided by its classes (and every teacher it names), stamped from them when it has none; classes in two districts, or no class, refuse', async () => {
++test('K2, switch on: a published assignment is decided by its classes (and every teacher it names), stamped from them when it has none; classes in two districts, or a teacher of another district, refuse; a teacher giving no district does not', async () => {
+   const { standInRecordAnchorReaderForTest, standInAccountEmailReaderForTest, standInStampFromAnchorForTest } = require('../../functions/lib/districtRequest.js');
+   const anchors = {
+     'classes/c-a1': { [DISTRICT_FIELD]: 'district-a' },
+@@ -594,16 +599,22 @@ test('K2, switch on: a published assignment is decided by its classes (and every
+     assert.deepEqual(stamped, [['assignments/p1', 'district-a']]);
+     // A teacher it names must agree (an email, or a uid through its account's email): one who does runs.
+     assert.equal(await runs(STAMPING)(event(publishedAssignment(['c-a1'], { archivedBy: 'u-a', lifecycleHistory: [{ by: 'T-A@example.test' }] }))), 'district-a');
++    // A teacher who gives no district is no evidence against the classes' (the lead's ruling of 2026-12-21): a uid
++    // with no account, or an email with no staff record, in a class with a district, runs as the class's.
++    for (const name of [STAMPING, ...OTHERS]) {
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal(await runs(name)(event(publishedAssignment(['c-a1'], { archivedBy: 'u-gone' }))), 'district-a', `${name}: a uid with no account`);
++      // eslint-disable-next-line no-await-in-loop
++      assert.equal(await runs(name)(event(publishedAssignment(['c-a1'], { unpublishedBy: 't-unlisted@example.test' }))), 'district-a', `${name}: an email with no staff record`);
++    }
+     // Refused, logged, the handler not run, nothing stamped: classes in two districts; a named teacher of
+-    // another district (email or uid); a uid with no account; no class (a library assignment) whoever it names.
++    // another district (email or uid), beside a teacher who gives none too. (No class: the next test.)
+     stamped.length = 0;
+     const refused = [
+       [publishedAssignment(['c-a1', 'c-b1']), 'classes/c-a1, classes/c-b1'],
+       [publishedAssignment(['c-a1'], { unpublishedBy: 't-b@example.test' }), 'classes/c-a1, teacherDirectory/t-b@example.test'],
+       [publishedAssignment(['c-a1'], { recoveryContent: { history: [{ by: 'u-b' }] } }), 'classes/c-a1, account:u-b'],
+-      [publishedAssignment(['c-a1'], { archivedBy: 'u-gone' }), 'classes/c-a1, account:u-gone'],
+-      [publishedAssignment([]), null],
+-      [publishedAssignment([], { ownerEmail: 't-a@example.test' }), null],
++      [publishedAssignment(['c-a1'], { archivedBy: 'u-gone', unpublishedBy: 't-b@example.test' }), 'classes/c-a1, account:u-gone, teacherDirectory/t-b@example.test'],
+     ];
+     for (const [data, anchor] of refused) {
+       for (const name of [STAMPING, ...OTHERS]) {
+@@ -667,3 +678,73 @@ test('K2, switch on: a published assignment is decided by its classes (and every
+     restoreShipped();
+   }
+ });
++
++test('an assignment in no class (the lead\'s ruling of 2026-12-21): with knownDistrictsFromRecords off and one district in the program\'s list, every assignment trigger runs as that district and the stamping one stamps it; refused with knownDistrictsFromRecords on, with two districts listed, a teacher of another district, or its own other district; a class with no district still refuses', async () => {
++  const { standInRecordAnchorReaderForTest, standInAccountEmailReaderForTest, standInStampFromAnchorForTest } = require('../../functions/lib/districtRequest.js');
++  const anchors = {
++    'classes/c-a1': { [DISTRICT_FIELD]: 'district-a' },
++    'classes/c-none': { name: 'no district yet' },
++    'teacherDirectory/t-a@example.test': { [DISTRICT_FIELD]: 'district-a' },
++    'teacherDirectory/t-b@example.test': { [DISTRICT_FIELD]: 'district-b' },
++  };
++  const stamped = [];
++  const restoreReader = standInRecordAnchorReaderForTest(async (where) => anchors[where] ?? null);
++  const restoreEmails = standInAccountEmailReaderForTest(async () => null);
++  const restoreStamp = standInStampFromAnchorForTest(async (where, district) => { stamped.push([where, district]); return true; });
++  let programs = ['district-a'];
++  const restorePrograms = standInProgramDistrictIdsForTest(async () => programs);
++  const TRIGGERS = ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'];
++  const event = (data) => ({ document: 'assignments/lib1', data: { before: snapshot(null), after: snapshot(data) } });
++  const runs = (name) => withRecordDistrict(name, async () => currentDistrictRequest().district);
++  const refusedAs = async (name, data, message) => {
++    const logged = await loggedErrors(async () => assert.equal(await runs(name)(event(data)), undefined, `${name} refused`));
++    assert.deepEqual(logged.map(([text]) => text), [message]);
++  };
++  let restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true, knownDistrictsFromRecords: false });
++  try {
++    for (const name of TRIGGERS) {
++      // A library item, no teacher named; a server content release, already stamped; one whose classes were all
++      // removed (assignedClassIds []); a teacher of that district, or one giving none.
++      for (const data of [publishedAssignment([]), publishedAssignment([], { [DISTRICT_FIELD]: 'district-a' }), publishedAssignment([], { ownerEmail: 't-a@example.test' }), publishedAssignment([], { archivedBy: 'u-gone', unpublishedBy: 't-unlisted@example.test' })]) {
++        // eslint-disable-next-line no-await-in-loop
++        assert.equal(await runs(name)(event(data)), 'district-a', `${name}: in no class, the one known district`);
++      }
++    }
++    // Only the stamping trigger stamps, and only those that carried none (three of the four shapes above).
++    assert.deepEqual(stamped, [['assignments/lib1', 'district-a'], ['assignments/lib1', 'district-a'], ['assignments/lib1', 'district-a']]);
++    stamped.length = 0;
++    const NONE = (name) => `${name}: nothing the browser cannot write gives this record's district (no class); the trigger did not run.`;
++    for (const name of TRIGGERS) {
++      // A teacher of another district refuses, as in a class.
++      // eslint-disable-next-line no-await-in-loop
++      await refusedAs(name, publishedAssignment([], { unpublishedBy: 't-b@example.test' }), `${name}: nothing the browser cannot write gives this record's district (teacherDirectory/t-b@example.test); the trigger did not run.`);
++      // Its own district other than the one known refuses.
++      // eslint-disable-next-line no-await-in-loop
++      await refusedAs(name, publishedAssignment([], { [DISTRICT_FIELD]: 'district-b' }), `${name}: the record names "district-b", but what the browser cannot write (no class) says "district-a"; the trigger did not run.`);
++      // A class with no district still refuses, whoever it names: the class decides.
++      // eslint-disable-next-line no-await-in-loop
++      await refusedAs(name, publishedAssignment(['c-none'], { ownerEmail: 't-a@example.test' }), `${name}: nothing the browser cannot write gives this record's district (classes/c-none, teacherDirectory/t-a@example.test); the trigger did not run.`);
++    }
++    // Two districts in the program's own list: there is no one district to be in.
++    programs = ['district-a', 'district-b'];
++    for (const name of TRIGGERS) {
++      // eslint-disable-next-line no-await-in-loop
++      await refusedAs(name, publishedAssignment([]), NONE(name));
++    }
++    programs = ['district-a'];
++    restore();
++    // knownDistrictsFromRecords on: in no class it has no district, and is refused (R7's precondition).
++    restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true, knownDistrictsFromRecords: true });
++    for (const name of TRIGGERS) {
++      // eslint-disable-next-line no-await-in-loop
++      await refusedAs(name, publishedAssignment([]), NONE(name));
++    }
++    assert.deepEqual(stamped, [], 'nothing refused was stamped');
++  } finally {
++    restore();
++    restorePrograms();
++    restoreStamp();
++    restoreEmails();
++    restoreReader();
++  }
++});
+-- 
+2.43.0
+
+
+From eff549ee1998ca8bb8039832e0f0833b0623711a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 00:53:49 +0000
+Subject: [PATCH 18/19] R2: the switch ledger's boxes for the
+ assignment-in-no-class hunks
+
+---
+ .../switch-ledger/functions/lib/districtRequest.js.json     | 6 ++++++
+ .../functions/shared/assignmentAnchors.mjs.json             | 3 +++
+ 2 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/assignmentAnchors.mjs.json
+
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+index 15755e914f..3d745238b2 100644
+--- a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -1,12 +1,18 @@
+ [
+ {"key":"04d15bd72f921788","at":"+130,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message; reached only when accountRecordFor reads, i.e. requestDistrictFromAccount on"},
+ {"key":"116f3cd8c022ca99","at":"+492,6","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): the kept entry holds the teachers too, and anchorDistrict answers its district as before; reached only with an R2 switch on"},
++{"key":"1337d5763314c8ae","at":"+527,33","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): assignmentAnchorsDistrict: the classes decide, a named teacher refuses only by giving another district, in no class the one known district while knownDistrictsFromRecords is off; reached only from withRecordDistrict with requestDistrictFromAccount on; districtRequest.test.mjs, assignmentNoClassKeyShadow.test.mjs"},
+ {"key":"1a48331df3fff2ba","at":"+475","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): anchorEntry returns the kept entry; reached only with an R2 switch on"},
+ {"key":"1f92571117825927","at":"+224,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): accountRecordFor passes a roster row through studentRecordFromClass; reads only with requestDistrictFromAccount on"},
+ {"key":"3abce4983de13e95","at":"+142,11","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the caller's record read in its own step; off, accountRecordFor returns undefined with no read; studentDistrictFromClass.test.mjs"},
++{"key":"3b8cbbb72dcb597e","at":"+519,0","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): anchorsOf gives an assignment in no class its named teachers instead of nothing; read only by withRecordDistrict with requestDistrictFromAccount on"},
++{"key":"3bae610812b160d3","at":"+508","box":"c","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): anchorsOf's comment says so; a comment only"},
+ {"key":"3de10f2be9e78115","at":"+486,4","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): a class's teachers from rosterMembership.teachersOfClass, trimmed and lower-cased; reached only with an R2 switch on"},
+ {"key":"7f10c4328a92bfcf","at":"+874,5","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): the refusals and helpers exported, STUDENT_CLASS_TAUGHT_BY_ANOTHER added; used only with an R2 switch on"},
++{"key":"8b36a586f04000af","at":"+754","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
+ {"key":"94970a82e389fc85","at":"+155,2","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the decide step no longer reads; same answer off"},
++{"key":"a353f2c7cfcf4688","at":"+758","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the log names \"no class\" where an assignment has no anchor; inside the requestDistrictFromAccount branch"},
++{"key":"a577d08aface1384","at":"+743","box":"b","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): withRecordDistrict judges an assignment's anchors with assignmentAnchorsDistrict; inside the requestDistrictFromAccount branch"},
+ {"key":"b681017293df2fc4","at":"+477","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): anchorEntry's teachers start empty (none for a staff record or an account); reached only with an R2 switch on"},
+ {"key":"c3df759e4e68bfa4","at":"+483,2","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): the anchor read is kept whole so a class's teachers come from the same read; the district answer is unchanged; reached only with an R2 switch on"},
+ {"key":"dc115ebd894441d9","at":"+806","box":"b","what":"R2, audit four's addendum: a failed read of the caller's own record answers unavailable; the message exported"},
+diff --git a/docs/plans/switch-ledger/functions/shared/assignmentAnchors.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentAnchors.mjs.json
+new file mode 100644
+index 0000000000..cef0b980a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/assignmentAnchors.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3a3b331908da91e2","at":"+9,5","box":"c","what":"R2, the assignment in no class (the lead's ruling of 2026-12-21): the shared rule's header says how the server's triggers now differ from the backfill; a comment only"}
++]
+-- 
+2.43.0
+
+
+From 9d7b875718e48050281cbef6be80891df9a50c8a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 02:15:05 +0000
+Subject: [PATCH 19/19] R2: the record-district K2 test follows the ruling of
+ 2026-12-21: a named teacher who gives no district (disabled, no email, no
+ account) runs as the class's district; a teacher whose staff record is
+ another district's is still refused, nothing stamped
+
+---
+ .../recordDistrict/recordDistrict.test.mjs    | 23 ++++++++++++-------
+ 1 file changed, 15 insertions(+), 8 deletions(-)
+
+diff --git a/tests/integration/recordDistrict/recordDistrict.test.mjs b/tests/integration/recordDistrict/recordDistrict.test.mjs
+index 63da3f9488..9712738f24 100644
+--- a/tests/integration/recordDistrict/recordDistrict.test.mjs
++++ b/tests/integration/recordDistrict/recordDistrict.test.mjs
+@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
+ import { DISTRICT_FIELD, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+ import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
+ import { seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
+-import { A as ISO, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
++import { A as ISO, B as ISO_B, isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-record-district';
+@@ -522,11 +522,11 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
+ /*
+  * K2, the audit's case: a teacher named on an assignment by uid is its Auth account's email's staff record,
+  * read from Auth itself (no stand-in). Each named by uid on an assignment in A's class: an enabled account
+- * with A's teacher's email runs; a disabled one, one with no email, and a uid with no account are refused,
+- * and nothing is stamped. Both accounts with an email name a staff record of A, so a refusal can only be the
+- * account's.
++ * with A's teacher's email runs. A disabled one, one with no email, and a uid with no account give no
++ * district, which is no evidence against the class's: each runs as A (the lead's ruling of 2026-12-21; each
++ * was refused before it). An account whose email's staff record is B's is refused, and nothing is stamped.
+  */
+-test('K2: a teacher named by uid is read from Auth: an enabled account runs; disabled, no email, or no account is refused', async () => {
++test('K2: a teacher named by uid is read from Auth: an enabled account of the class\'s district runs; disabled, no email, or no account gives no district, which is no evidence against the class\'s (the lead\'s ruling of 2026-12-21): runs; an account of another district is refused', async () => {
+   await clearEmulator();
+   const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+   assert.equal((await fetchEmulator(`http://${authHost}/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' })).ok, true);
+@@ -537,6 +537,10 @@ test('K2: a teacher named by uid is read from Auth: an enabled account runs; dis
+   // A's second teacher (an email can belong to one account only): a staff record of A too.
+   await auth.createUser({ uid: 'k2-disabled', email: ISO.secondTeacherEmail, disabled: true });
+   await auth.createUser({ uid: 'k2-no-email' });
++  // B's teacher: an account whose email's staff record is another district's (seedWorld leaves B's records
++  // out, so this one is written here, stamped B).
++  await db.doc(`teacherDirectory/${ISO_B.teacherEmail}`).set({ email: ISO_B.teacherEmail, displayName: 'Mr Bravo', status: 'active', accessLevel: 'teacher', [DISTRICT_FIELD]: B });
++  await auth.createUser({ uid: 'k2-other-district', email: ISO_B.teacherEmail });
+   const ref = db.doc(assignmentPath);
+   const { ownerEmail: _owner, teacherEmail: _teacher, [DISTRICT_FIELD]: _district, ...published } = (await ref.get()).data();
+   const trigger = TRIGGERS.absorbSharedStudentControls.fn();
+@@ -546,9 +550,12 @@ test('K2: a teacher named by uid is read from Auth: an enabled account runs; dis
+     return [ranAs, (await ref.get()).get(DISTRICT_FIELD)];
+   };
+   assert.deepEqual(await outcome('k2-enabled'), [A, A], 'enabled, A\'s teacher: runs as A, stamped A');
+-  assert.deepEqual(await outcome('k2-disabled'), [undefined, undefined], 'disabled: refused, nothing stamped');
+-  assert.deepEqual(await outcome('k2-no-email'), [undefined, undefined], 'no email: refused, nothing stamped');
+-  assert.deepEqual(await outcome('k2-no-such-account'), [undefined, undefined], 'no account: refused, nothing stamped');
++  // Gives no district: the class decides (until the ruling of 2026-12-21 each was refused).
++  assert.deepEqual(await outcome('k2-disabled'), [A, A], 'disabled: no district, so its class\'s: runs as A, stamped A');
++  assert.deepEqual(await outcome('k2-no-email'), [A, A], 'no email: runs as A, stamped A');
++  assert.deepEqual(await outcome('k2-no-such-account'), [A, A], 'no account: runs as A, stamped A');
++  // Gives another district: refused, nothing stamped.
++  assert.deepEqual(await outcome('k2-other-district'), [undefined, undefined], 'B\'s teacher: refused, nothing stamped');
+ });
+ 
+ /*
 -- 
 2.43.0
 
