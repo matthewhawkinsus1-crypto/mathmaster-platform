@@ -9,10 +9,10 @@ Delivered 20 December 2026 to the integrator lead and the audit lane. Branch `cl
 | | |
 | --- | --- |
 | File | `slice-patches/SV-1b-on-SV-1a-e281c2f33.patch` (`git format-patch --base=07e81fff`) |
-| sha256 | `759194401f031290b16cface0b355273b6baf9829ff0d399584c08072c2282f8` (re-cut for the builder audit's C1; it was `70fae28d…2adf5d`) |
+| sha256 | `d537e49e01f40fc574c1867872d881c8314029f8da545fdee61b8da17aa44205` (re-cut after the builder audit's TAKE on C1, with C1 and its CI step; before them it was `70fae28d…2adf5d`, and `75919440…` with C1 alone) |
 | Applies on | `main` `e281c2f33` (#849) with SV-1a applied (`git am slice-patches/SV-1a-on-48dc73cc1.patch`): commit `07e81fff`, tree `346528ad01d5aef702965842cfd334e0a65cf9c2`, the tree 1a's delivery names |
-| Tree after `git am` | `b085a8f2cc2e532bd5dbcba52eccb3f5d49caf1d` (commit `ebf80147` in the cut's worktree; checked by `git am` on `07e81fff` in a fresh worktree). It was `1fe90d3a…` before C1 |
-| Files | 31: the 29 before, and C1's new browser check and its harness config. Each is byte-identical to this branch at the commit that delivers C1 (every `src/` file, `vite.config.js`, `package.json`, `functions/` and `scripts/` match the branch). They are listed below |
+| Tree after `git am` | `6e8f6374bccf5c62b18e175f7f9a2060a99c1af6` (commit `789a388b` in the cut's worktree; checked by `git am` on `07e81fff` in a fresh worktree). It was `1fe90d3a…` before C1 and `b085a8f2…` with C1 alone |
+| Files | 33: the 29 before, C1's browser check and its harness config, and the CI step's workflow and `scripts/lib/ciAreas.mjs`. Each is byte-identical to this branch at `578c7e6a` (every `src/` file, `vite.config.js`, `package.json`, `functions/` and `scripts/` match the branch). They are listed below |
 | Cut on | `main` `e281c2f33`, merged into this branch with `-m` (merge `35b3e599`) |
 | New server functions | none. No `functions/` file is touched. No new read: the frame reads only what App and the shell already hold |
 | `NEW_STUDENT_VIEW` | `false` (`src/platform/student/newStudentViewSwitch.js:18`), pinned by `tests/platform/newStudentViewFold.test.mjs` test 1 |
@@ -146,7 +146,7 @@ The same figures with CI's fonts (`FONTCONFIG_FILE=tests/browser/support/ciFonts
   - **It adds 34 seconds on my machine**, cold cache (33 warm). The job's timeout is 35 minutes; locally the job ran 1,078 s before the step. A first timing ran for 11 minutes: the check had passed all its cases, but did not exit, because the server it started kept it alive. It now exits when done, and its server stops at the end and on a signal (both checked).
   - `scripts/lib/ciAreas.mjs` (the lead's leave) gains the check and its harness config under `'student-runtime-browser-gates'`, so a pull request that changes either runs the job. `tests/platform/ciDriversInTheirArea.test.mjs` requires that; the 44 platform test files that read the workflows pass (436 tests).
   - The whole job with the step, run locally (`node scripts/run-ci-plan-locally.mjs --base e281c2f33 --only student-runtime-browser-gates/pass3-student-screens-2`; Playwright 1.63 here, 1.55 in CI): **1 job run passed, 0 failed**, all 21 steps, step 21 being the new check with its 12 cases. 1,107 s, against 1,078 s for the same job in the whole run before the step.
-  - **Not yet in the patch file:** the step, the `ciAreas.mjs` lines and the check's exit fix go into the one re-cut that follows the builder audit's verdict on C1, as the lead asked. Until then the patch is the `dab7b1ce` cut above.
+  - In the patch: the step, the two `ciAreas.mjs` lines and the check's exit fix are in the one re-cut made after the builder audit's TAKE on C1, as the lead asked.
 
 **Constraints, checked after C1:**
 - The off build of the patch's tree `b085a8f2` against `main` `e281c2f33`, by `diff -r`: every asset is identical, in the same 781 files; the manifest is the same once its `node_modules` paths (the linked `node_modules` of the cut's worktree) are written short. The branch's own off build is identical by `diff -r` outright (781 files).

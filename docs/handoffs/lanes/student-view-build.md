@@ -64,7 +64,8 @@ Nothing here is deployed. Nothing writes to production data. Nothing the current
   - **In CI** (the lead, 23:31 and 23:44 UTC): the last step of `student-runtime-browser-gates` / `pass3-student-screens-2`. It starts its own harness with the switch forced on, and adds 34 s. `scripts/lib/ciAreas.mjs` gains the two files under that workflow (the lead's leave, nothing else in that file). The re-cut waits for the audit's verdict on C1, so that one re-cut carries both.
   - `test:platform`: 21,605 pass, 0 fail.
   - The patch, re-cut: 31 files, sha256 `75919440…`, tree `b085a8f2…`. The off build is still main's; switch on: signIn +172, studentHome +1,195, teacherHome +1,210, no file added.
-- **Now: the lane stops until the builder audit checks C1 by delta.** Then slice 1c, whose first item is the toast under the identity bar on a phone; then N1 (the Grades mechanism) before slice 2b.
+- **The builder audit: TAKE on C1** (the lead, 00:13 UTC). **The patch, re-cut once** with C1 and its CI step: 33 files, sha256 `d537e49e…`, tree `6e8f6374…` after `git am` on `07e81fff`; every file matches `578c7e6a`.
+- **Now: the lane stops until the builder audit checks the CI step's delta** (the workflow step, the two `ciAreas.mjs` lines, the check's `process.exit`). Then slice 1c, whose first item is the toast under the identity bar on a phone; then N1 (the Grades mechanism) before slice 2b.
 
 - **The restroom timer:** every frame layer is below z-index 1000, plus the empty slot (agreed 16:04 UTC). The real timer-over-frame check is owed once the pass is on `main`.
 
