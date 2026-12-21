@@ -398,12 +398,12 @@ test('10. line 20, one active district until the rules enforce (audit four\'s F1
   }
 });
 
-test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21): with claimRequired expected on, no record, one with no district and one naming another are NOT READY, this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
+test('11. line 23, the root administrator\'s staff record (the lead\'s order of 2026-12-21; LINE23B): only the district it names is judged. With claimRequired expected on, no record, one with no district, one naming a district with no record or one not active are NOT READY; one naming another active district is NOTED, not judged; this district\'s is READY; read from the record itself, the address never printed, nothing written', async () => {
   const LINE_23 = 'the root administrator\'s staff record exists and carries this district';
   const record = db.doc(`teacherDirectory/${ROOT_ADMIN_EMAIL}`);
   const recordBefore = await record.get();
   const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
-    + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)';
+    + '(their own sign-in writes it, with no district) and carry their own district (the backfill stamps it: scripts/backfill-district.mjs)';
   const judged = (expect) => {
     const { report, stdout } = json(['--district', CURRENT, '--project', PROJECT, ...(expect ? ['--expect', expect] : [])]);
     assert.ok(!stdout.includes(ROOT_ADMIN_EMAIL) && !stdout.includes(ROOT_ADMIN_EMAIL.toUpperCase()), 'the address is never printed');
@@ -411,11 +411,16 @@ test('11. line 23, the root administrator\'s staff record (the lead\'s order of 
     const entry = byTopic(report)[LINE_23];
     return [entry.number, entry.status, entry.why];
   };
+  const adminRecord = (district) => ({ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', ...(district && { district }) });
+  // Another district's record, written past the record tools (as test 10 does), first active, then in setup.
+  const second = buildDistrictProfile('readiness-admin-elsewhere', { name: 'Elsewhere', shortName: 'Elsewhere', state: 'TX' });
+  const writes = districtRecordWrites(second);
+  const recordPath = `${writes[0].path.split('/')[0]}/${second.id}`;
   try {
     for (const [data, state] of [
       [null, 'the root administrator has no staff record'],
-      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin' }, 'the root administrator\'s staff record carries no district'],
-      [{ email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: OTHER }, `the root administrator's staff record carries the district "${OTHER}", not "${CURRENT}"`],
+      [adminRecord(null), 'the root administrator\'s staff record carries no district'],
+      [adminRecord(OTHER), `the root administrator's staff record carries the district "${OTHER}", which has no record`],
     ]) {
       if (data) await seedEmulator(db, { [record.path]: data }, { project: PROJECT });
       else await record.delete();
@@ -424,9 +429,22 @@ test('11. line 23, the root administrator\'s staff record (the lead\'s order of 
       assert.deepEqual(judged(null), [23, DISTRICT_TENANCY.claimRequired === true ? 'not ready' : 'noted', `${state}${AFTER}`], `${state}: as this checkout has claimRequired`);
       assert.deepEqual(await everything(), before, 'nothing was written');
     }
-    await seedEmulator(db, { [record.path]: { email: ROOT_ADMIN_EMAIL, accessLevel: 'rootAdmin', district: CURRENT } }, { project: PROJECT });
+    // Their own district is another one with an active record: not judged here, with claimRequired expected on or not.
+    await seedEmulator(db, { ...Object.fromEntries(writes.map((entry) => [entry.path, entry.data])), [record.path]: adminRecord(second.id) }, { project: PROJECT });
+    const ELSEWHERE = `not judged here: the root administrator's staff record carries the district "${second.id}", their own, and their sign-in is judged by readiness for that district. `
+      + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built';
+    const before = await everything();
+    assert.deepEqual(judged('claimRequired=true'), [23, 'noted', ELSEWHERE]);
+    assert.deepEqual(judged(null), [23, 'noted', ELSEWHERE]);
+    assert.deepEqual(await everything(), before, 'nothing was written');
+    // The same district in setup: their sign-in would be refused there, so NOT READY.
+    assert.ok((await db.doc(recordPath).get()).exists, `the record is at ${recordPath}`);
+    await db.doc(recordPath).update({ status: 'setup' });
+    assert.deepEqual(judged('claimRequired=true'), [23, 'not ready', `the root administrator's staff record carries the district "${second.id}", whose record says "setup", not active${AFTER}`]);
+    await seedEmulator(db, { [record.path]: adminRecord(CURRENT) }, { project: PROJECT });
     assert.deepEqual(judged('claimRequired=true'), [23, 'ready', `the root administrator's staff record carries "${CURRENT}"`]);
   } finally {
+    for (const entry of [...writes].reverse()) await db.doc(entry.path).delete(); // eslint-disable-line no-await-in-loop
     if (recordBefore.exists) await seedEmulator(db, { [record.path]: recordBefore.data() }, { project: PROJECT });
     else await record.delete();
   }

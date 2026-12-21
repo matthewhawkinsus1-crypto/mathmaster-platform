@@ -809,11 +809,12 @@ test('22. assignments in no class: counted (with how many carry no district); on
   assert.deepEqual(judged(undefined), [22, READINESS.NOTED, 'not counted']);
 });
 
-test('23. the root administrator\'s staff record: READY only when it exists and carries this district; no record, one with no district, or one naming another is NOT READY once claimRequired will be on (their sign-in is refused), otherwise noted; the address is never printed', () => {
+test('23. the root administrator\'s staff record: only the district it names is judged (LINE23B). READY when it carries this district; no record, no district, or a district with no record, an unsound one or one not active NOT READY once claimRequired will be on (their sign-in is refused everywhere), otherwise noted; another sound, active district NOTED, not judged (Q4); the address is never printed', () => {
   const TOPIC = 'the root administrator\'s staff record exists and carries this district';
-  const judged = (record, { tenancy = {}, expect = {} } = {}) => {
+  const judged = (record, { tenancy = {}, expect = {}, others = [] } = {}) => {
     const facts = READY_FACTS();
     facts.rootAdministratorRecord = record;
+    facts.others = others;
     // requestDistrictFromAccount on, so line 21 never decides the report here.
     Object.assign(facts.switches.tenancy, { requestDistrictFromAccount: true }, tenancy);
     facts.expect = expect;
@@ -823,20 +824,37 @@ test('23. the root administrator\'s staff record: READY only when it exists and 
     return [entry.number, entry.status, entry.why, otherwiseReady];
   };
   const AFTER = ': with claimRequired on, the root administrator\'s sign-in is refused. Before claimRequired goes on, that record must exist '
-    + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)';
-  const STATES = [
-    [{ found: false, district: null }, 'the root administrator has no staff record'],
-    [{ found: true, district: null }, 'the root administrator\'s staff record carries no district'],
-    [{ found: true, district: 'district-b' }, 'the root administrator\'s staff record carries the district "district-b", not "district-a"'],
+    + '(their own sign-in writes it, with no district) and carry their own district (the backfill stamps it: scripts/backfill-district.mjs)';
+  const ON = [{ tenancy: { claimRequired: true } }, { expect: { claimRequired: true } }];
+  const other = (fields) => ({ id: 'district-b', found: true, status: 'active', problems: [], unstoredFeatures: [], ...fields });
+  // Refused everywhere: NOT READY once claimRequired will be on, noted otherwise. Run for district-a.
+  const REFUSED = [
+    [{ found: false, district: null }, [], 'the root administrator has no staff record'],
+    [{ found: true, district: null }, [], 'the root administrator\'s staff record carries no district'],
+    [{ found: true, district: 'district-b' }, [], 'the root administrator\'s staff record carries the district "district-b", which has no record'],
+    [{ found: true, district: 'district-b' }, [other({ found: false })], 'the root administrator\'s staff record carries the district "district-b", whose record cannot be read'],
+    [{ found: true, district: 'district-b' }, [other({ problems: ['status must be one of …'] })], 'the root administrator\'s staff record carries the district "district-b", whose record is not valid'],
+    [{ found: true, district: 'district-b' }, [other({ status: 'setup' })], 'the root administrator\'s staff record carries the district "district-b", whose record says "setup", not active'],
+    [{ found: true, district: 'district-b' }, [other({ status: 'ended' })], 'the root administrator\'s staff record carries the district "district-b", whose record says "ended", not active'],
   ];
-  for (const [record, state] of STATES) {
-    assert.deepEqual(judged(record, { tenancy: { claimRequired: true } }), [23, READINESS.NOT_READY, `${state}${AFTER}`, false], `${state}: claimRequired on in this checkout`);
-    assert.deepEqual(judged(record, { expect: { claimRequired: true } }), [23, READINESS.NOT_READY, `${state}${AFTER}`, false], `${state}: claimRequired expected on`);
-    assert.deepEqual(judged(record), [23, READINESS.NOTED, `${state}${AFTER}`, true], `${state}: claimRequired off, as shipped: noted`);
-    assert.equal(judged(record, { tenancy: { claimRequired: true }, expect: { claimRequired: false } })[1], READINESS.NOTED, `${state}: expected off decides over the checkout`);
+  for (const [record, others, state] of REFUSED) {
+    for (const options of ON) {
+      const [number, status, why] = judged(record, { ...options, others });
+      assert.deepEqual([number, status, why], [23, READINESS.NOT_READY, `${state}${AFTER}`], `${state}: claimRequired on (${JSON.stringify(options)})`);
+    }
+    assert.deepEqual(judged(record, { others }).slice(0, 3), [23, READINESS.NOTED, `${state}${AFTER}`], `${state}: claimRequired off, as shipped: noted`);
+    assert.equal(judged(record, { tenancy: { claimRequired: true }, expect: { claimRequired: false }, others })[1], READINESS.NOTED, `${state}: expected off decides over the checkout`);
   }
+  // Their own district is another sound, active one: not judged here, NOTED whatever claimRequired will be, and never READY.
+  const ELSEWHERE = 'not judged here: the root administrator\'s staff record carries the district "district-b", their own, and their sign-in is judged by readiness for that district. '
+    + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built';
+  for (const options of [{}, ...ON]) {
+    assert.deepEqual(judged({ found: true, district: 'district-b' }, { ...options, others: [other({}), other({ id: 'district-c', status: 'setup' })] }).slice(0, 3), [23, READINESS.NOTED, ELSEWHERE], `another active district (${JSON.stringify(options)})`);
+  }
+  // The other district's record is found by id: another district's being active does not count.
+  assert.equal(judged({ found: true, district: 'district-b' }, { expect: { claimRequired: true }, others: [other({ id: 'district-c' })] })[1], READINESS.NOT_READY);
   // This district's record: READY whatever claimRequired will be.
-  for (const options of [{}, { tenancy: { claimRequired: true } }, { expect: { claimRequired: true } }]) {
+  for (const options of [{}, ...ON]) {
     assert.deepEqual(judged({ found: true, district: 'district-a' }, options), [23, READINESS.READY, 'the root administrator\'s staff record carries "district-a"', true]);
   }
   // Not read: not judged ready.

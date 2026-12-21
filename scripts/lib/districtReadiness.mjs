@@ -95,9 +95,11 @@
  *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, read by the
  *      staff record exists and     address in functions/shared/rolePolicy.mjs, never printed): none, one with no
  *      carries this district       district, one naming another, or this district's. With claimRequired on, the
- *                                  administrator's sign-in is refused unless that record carries this district
- *                                  (resolveSignedInRole asks the record, not the token; KG13). READY with this
- *                                  district's; otherwise NOT READY once claimRequired will be on, else NOTED.
+ *                                  administrator's sign-in is in the district that record names, and refused
+ *                                  with none (resolveSignedInRole asks the record, not the token; KG13). READY
+ *                                  with this district's. NOTED, not judged, when it names another sound, active
+ *                                  district (their own: no standing access here, decision Q4). Otherwise NOT
+ *                                  READY once claimRequired will be on, else NOTED.
  *  24. every staff account's own   every Auth account labelled a teacher (role claim 'teacher'), with its staff
  *      staff record carries this   record found as the server finds it (teacherDirectory/{verified email}). Not
  *      district                    this district's to judge: an account whose label, or whose record, names
@@ -720,21 +722,39 @@ export const readinessLines = (facts) => {
   // 23. The root administrator's staff record, before claimRequired (the lead's order of 2026-12-21, from the
   // last-three-switches lane's emulator finding). With claimRequired on, resolveSignedInRole takes the
   // administrator's district from that record only (functions/accountsFunctions.js, KG13; the district on their
-  // token is not consulted), so with no record, a record with no district, or one naming another district, their
-  // sign-in is refused. Their sign-in writes the record when there is none, with no district; the backfill stamps
-  // it. Judged once claimRequired will be on (expected, else this checkout's); otherwise noted.
+  // token is not consulted), so with no record, or a record with no district, their sign-in is refused. Their
+  // sign-in writes the record when there is none, with no district; the backfill stamps it. Judged once
+  // claimRequired will be on (expected, else this checkout's); otherwise noted.
+  // Only the district the record names is judged (LINE23B, the lead's acceptance of 2026-12-21). Run for another
+  // district, a record naming a sound, active district is NOTED: the administrator's sign-in is in that district
+  // and does not depend on this one, and here they have no standing access (decision Q4: a logged, time-limited
+  // staff entry, enterDistrict, not built). A record naming a district with no record, an unsound one or one not
+  // active is NOT READY once claimRequired will be on: the server refuses that sign-in everywhere. The other
+  // district's record is the one line 2 read; nothing more is read.
   const admin = facts.rootAdministratorRecord;
   const adminTopic = 'the root administrator\'s staff record exists and carries this district';
+  const refused = (state) => line(23, adminTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
+    `${state}: with claimRequired on, the root administrator's sign-in is refused. Before claimRequired goes on, that record must exist `
+    + '(their own sign-in writes it, with no district) and carry their own district (the backfill stamps it: scripts/backfill-district.mjs)');
   if (admin?.found && admin.district === facts.district) {
     lines.push(line(23, adminTopic, READINESS.READY, `the root administrator's staff record carries "${facts.district}"`));
+  } else if (!admin) {
+    lines.push(refused('not read'));
+  } else if (!admin.found) {
+    lines.push(refused('the root administrator has no staff record'));
+  } else if (admin.district === null) {
+    lines.push(refused('the root administrator\'s staff record carries no district'));
   } else {
-    const state = !admin ? 'not read'
-      : !admin.found ? 'the root administrator has no staff record'
-        : admin.district === null ? 'the root administrator\'s staff record carries no district'
-          : `the root administrator's staff record carries the district "${admin.district}", not "${facts.district}"`;
-    lines.push(line(23, adminTopic, willBe('claimRequired') ? READINESS.NOT_READY : READINESS.NOTED,
-      `${state}: with claimRequired on, the root administrator's sign-in is refused. Before claimRequired goes on, that record must exist `
-      + '(their own sign-in writes it, with no district) and carry this district (the backfill stamps it: scripts/backfill-district.mjs)'));
+    const theirs = (facts.others ?? []).find((other) => other?.id === admin.district);
+    const sound = theirs?.found === true && !(theirs.problems?.length) && theirs.status === 'active';
+    if (sound) {
+      lines.push(line(23, adminTopic, READINESS.NOTED,
+        `not judged here: the root administrator's staff record carries the district "${admin.district}", their own, and their sign-in is judged by readiness for that district. `
+        + 'It does not depend on this one. In this district they have no standing access (decision Q4): they come in only through a staff entry, which is not built'));
+    } else {
+      const why = !theirs ? 'which has no record' : !theirs.found ? 'whose record cannot be read' : theirs.problems?.length ? 'whose record is not valid' : `whose record says "${theirs.status}", not active`;
+      lines.push(refused(`the root administrator's staff record carries the district "${admin.district}", ${why}`));
+    }
   }
 
   // 24. Every staff account's own staff record (audit four's R5 verdict, the lead's order of 2026-12-21). With
