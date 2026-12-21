@@ -1,0 +1,3 @@
+[
+{"key":"732114025ffa080f","at":"+20,4","box":"c","what":"permanentlyDeleteStudent also deletes a student's goals, look-backs and words: with none present (as today; nothing writes them while studentGoals is off) three more queries find nothing, and the answer and the writes are unchanged (an empty query adds no key: recursiveDeleteQuery); deletion suite 46 of 46 with them seeded"}
+]
