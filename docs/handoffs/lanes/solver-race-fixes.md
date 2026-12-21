@@ -25,6 +25,12 @@
   - **Range of x.** Foundation divide's x now reaches ±81. The ±12 alternative, d in 2..6 with 24 equations, was measured but not built.
   - **A teaching message.** The split-refusal message (C1 notes, condition e) says what to reconsider but not why, and at 1366 × 768 the floating tool bar covers its start.
 
+## 21 Dec 12:30 UTC: #857 MERGED; recut of DEPTH and AV-LABEL on the new main
+
+- **#857 merged at 12:30:44 UTC** with the merge commit this lane reproduced. main is `32db78572d2947bcaffb4c42465f97160b7b6a2f`, tree `02902076f2b46a46725c0f98a93ce3411aeca44f`.
+- **The lanes lead's GO (12:32 UTC):** recut, in order, (1) SOLVER-RACE-DEPTH on that main, then (2) SOLVER-RACE-AV-LABEL stacked on it. Each gets a fresh patch, full gates, a row here and a message to the lead.
+- **In progress.**
+
 ## 21 Dec: after the second release (main `f3156b0b3927`), #857 in conflict; this lane's read-only answer
 
 **The lanes lead's ask, 10:30 UTC.** Eleven pull requests merged between 10:14 and 10:20 UTC. #857 (head `9c0d950c4ab4`) is not merged and is now in conflict with main. From now, verdicts and deliveries also go into this file (the integrator cannot message this lane). Do NOT recut DEPTH or AV-LABEL until #857 merges.
