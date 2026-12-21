@@ -68,6 +68,7 @@ export const SOLVER_RACE_CATALOG = Object.freeze([
   q('both_sides','linearInequality','advanced',2,'5*x-7 > 2*x+8','x','x > 5',['subtract','divide'],['variablesBothSides']),
   q('compound','linearInequality','advanced',2,'-3 < 2*x+1 <= 9','x','-2 < x <= 4',['subtract','divide'],['compoundRelation']),
   q('fraction_negative','linearInequality','challenge',3,'(2-x)/3 >= 4','x','x <= -10',['multiply','subtract'],['fractionCoefficient','negativeDivisionFlip']),
+  q('distributed_flip','linearInequality','challenge',4,'2*(x-1)+3 >= 5*x-8','x','x <= 3',['distribute','subtract','divide'],['parentheses','variablesBothSides','negativeDivisionFlip']),
 
   q('basic','absoluteValueEquation','foundation',1,'|x| = 6','x','x = -6 OR x = 6',['split'],['absoluteValueSplit']),
   q('translated','absoluteValueEquation','foundation',2,'|x-3| = 5','x','x = -2 OR x = 8',['split','add'],['absoluteValueSplit']),
@@ -157,6 +158,38 @@ const subCenter = (variable, center) => center < 0 ? `${variable}+${-center}` : 
 const relation = (variable, operator, value) => `${variable} ${operator} ${value}`;
 const reverseInequality = (operator) => ({ '<': '>', '<=': '>=', '>': '<', '>=': '<=' })[operator];
 
+/*
+ * LITERAL EQUATIONS WITH A NUMBER (SOLVER-RACE-DEPTH, the owner's Q63). By key
+ * a literal structure is one equation (its letters are only renamed), so a
+ * literal race ran out within 2 to 5 rounds and left its level. Each structure
+ * is now also dealt with one parameter a whole number 2..9 (never 0 or 1):
+ * still a formula solved for x with the other letters treated as numbers
+ * (A.12E), y always kept, at most two letters besides x below Advanced (one
+ * Challenge form has two numbers and two letters). The
+ * literal grader reads these unchanged (the lane's probe: every equivalent
+ * spelling credited, a flipped sign or order refused).
+ *   [equation, answer, the numbered letter] for a drawn n, in the catalogue's letters.
+ */
+const LITERAL_NUMBERED = Object.freeze({
+  subtract_a: [(n) => [`y = x + ${n}`, `x = y - ${n}`, { a: n }]],
+  add_a: [(n) => [`y = x - ${n}`, `x = y + ${n}`, { a: n }]],
+  divide_a: [(n) => [`y = ${n}*x`, `x = y/${n}`, { a: n }]],
+  multiply_a: [(n) => [`y = x/${n}`, `x = ${n}*y`, { a: n }]],
+  two_step: [(n) => [`y = ${n}*x + b`, `x = (y-b)/${n}`, { a: n }], (n) => [`y = a*x + ${n}`, `x = (y-${n})/a`, { b: n }]],
+  grouped: [(n) => [`y = ${n}*(x+b)`, `x = y/${n}-b`, { a: n }], (n) => [`y = a*(x+${n})`, `x = y/a-${n}`, { b: n }]],
+  invisible_negative: [(n) => [`y = ${n}-x`, `x = ${n}-y`, { b: n }]],
+  negative_multi: [(n) => [`y = b-${n}*x`, `x = (b-y)/${n}`, { a: n }], (n) => [`y = ${n}-a*x`, `x = (${n}-y)/a`, { b: n }]],
+  // L given as a number: the perimeter's known side, folded (P = 12 + 2W).
+  perimeter: [(n) => [`P = ${2 * n}+2*W`, `W = (P-${2 * n})/2`, { L: n }]],
+  fraction_group: [
+    (n) => [`y = (${n}*x-b)/c`, `x = (c*y+b)/${n}`, { a: n }],
+    (n) => [`y = (a*x-${n})/c`, `x = (c*y+${n})/a`, { b: n }],
+    (n) => [`y = (a*x-b)/${n}`, `x = (${n}*y+b)/a`, { c: n }],
+    // Challenge only: two numbers, two letters still (y and c).
+    (n, m) => [`y = (${n}*x-${m})/c`, `x = (c*y+${m})/${n}`, { a: n, b: m }],
+  ],
+});
+
 const renameLiteral = (question, draw) => {
   const sets = [
     { x: 'n', y: 'q', a: 'k', b: 'd', c: 'm', P: 'T', L: 'r', W: 's' },
@@ -167,10 +200,16 @@ const renameLiteral = (question, draw) => {
   const rename = (value) => String(value).replace(/[A-Za-z]+/g, (token) => names[token] || token);
   const solveFor = names[question.solveFor] || question.solveFor;
   const key = question.id.replace(`solverRace_${question.challengeFamily}_`, '');
+  // The letter form, or one of the structure's numbered forms, each equally likely.
+  const forms = LITERAL_NUMBERED[key] || [];
+  const form = draw.int(0, forms.length);
+  const [equation, expected, numbers] = form === 0
+    ? [question.equation, question.expectedFinalRelation, {}]
+    : forms[form - 1](draw.int(2, 9), draw.int(2, 9));
   return {
     ...question,
-    solutionReview: solverRaceSolutionReview({ family: 'literalEquation', key, names }), equation: rename(question.equation), equationLatex: rename(question.equationLatex),
-    expectedFinalRelation: rename(question.expectedFinalRelation), solveFor, variable: solveFor,
+    solutionReview: solverRaceSolutionReview({ family: 'literalEquation', key, names, numbers }), equation: rename(equation), equationLatex: rename(equation),
+    expectedFinalRelation: rename(expected), solveFor, variable: solveFor,
     prompt: `Solve for ${solveFor} using the algebra workspace.`,
     objective: { ...question.objective, variable: solveFor },
   };
@@ -282,6 +321,17 @@ export const generateSolverRaceQuestion = (structure, seedKey) => {
     if (key === 'negative_flip') { const a = -draw.int(2, 7), b = draw.signed(1, 9); equation = `${add(`${a}*x`, b)} ${op} ${a * x + b}`; expectedFinalRelation = relation('x', reverseInequality(op), x); params = { x, a, b, op }; }
     if (key === 'both_sides') { const b = draw.int(1, 5), a = b + draw.int(2, 6), c = draw.signed(1, 8), d = (a - b) * x + c; equation = `${add(`${a}*x`, c)} ${op} ${add(times(b, 'x'), d)}`; expectedFinalRelation = relation('x', op, x); params = { x, a, b, c, d, op }; }
     if (key === 'compound') { const low = x - draw.int(2, 7), high = x + draw.int(2, 7), a = draw.int(2, 5), b = draw.signed(1, 6); equation = `${a * low + b} < ${add(`${a}*x`, b)} <= ${a * high + b}`; expectedFinalRelation = `${low} < x <= ${high}`; params = { x, low, high, a, b }; }
+    if (key === 'distributed_flip') {
+      // a(x - h) + b op c·x + d with c > a: distribute, gather x on one side and
+      // divide by a - c < 0, so the sign flips. Built from x and the numbers, the
+      // coefficients can never cancel (c > a), and d is whatever keeps x the
+      // boundary: one ray, never all reals or the empty set.
+      const a = draw.int(2, 5), c = a + draw.int(1, 4), h = draw.signed(1, 6), b = draw.signed(1, 8);
+      const d = a * (x - h) + b - c * x;
+      equation = `${add(`${a}*(${subCenter('x', h)})`, b)} ${op} ${d === 0 ? `${c}*x` : add(`${c}*x`, d)}`;
+      expectedFinalRelation = relation('x', reverseInequality(op), x);
+      params = { x, a, b, c, d, h, op };
+    }
     if (key === 'fraction_negative') {
       const d = draw.int(2, 6), rhs = draw.signed(2, 8), c = x + d * rhs;
       // Construct from an integer right-hand side so students never receive a
@@ -458,6 +508,29 @@ const bandRotation = (pool, count, seed) => {
   return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
 };
 
+/*
+ * A STRUCTURE THAT JOINS ITS BAND'S RAMP ROUNDS (SOLVER-RACE-DEPTH, the
+ * lanes lead's ruling on the audit). A focused ramp walks the family's
+ * catalogue in order, so every structure added to a family would also add
+ * ramp rounds at its band and reshape the default race. A structure listed
+ * here adds no rounds: the ramp walks the catalogue without it (the band
+ * sequence stays as it was before the structure existed), and the rounds of
+ * its band are then dealt in turn, from a seeded start, from all of that
+ * band's structures, so it appears only inside its own band's rounds.
+ */
+const RAMP_JOINS_BAND_ROUNDS = new Set(['solverRace_linearInequality_distributed_flip']);
+const rampSequence = (familyCatalog, count, seed) => {
+  const spine = familyCatalog.filter((entry) => !RAMP_JOINS_BAND_ROUNDS.has(entry.id));
+  const walk = count === spine.length ? spine : compressedSequence(spine, count);
+  const seen = new Map();
+  return walk.map((planned) => {
+    const band = familyCatalog.filter((entry) => entry.difficultyBand === planned.difficultyBand);
+    if (!band.some((entry) => RAMP_JOINS_BAND_ROUNDS.has(entry.id))) return planned;
+    const occurrence = seen.get(planned.difficultyBand) || 0;
+    seen.set(planned.difficultyBand, occurrence + 1);
+    return band[(hash(`${seed}|ramp|${planned.difficultyBand}`) + occurrence) % band.length];
+  });
+};
 
 export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 'ramp', seed = '' } = {}) => {
   const families = solverRaceFamilyPlan(roundCount, focus);
@@ -472,7 +545,7 @@ export const planSolverRace = ({ roundCount = 10, focus = 'mixed', difficulty = 
       ? familyCatalog
       : familyCatalog.filter((entry) => entry.difficultyBand === selectedDifficulty);
     const sequence = selectedDifficulty === 'ramp'
-      ? (families.length === ordered.length ? ordered : compressedSequence(ordered, families.length))
+      ? rampSequence(familyCatalog, families.length, seed)
       : bandRotation(ordered, families.length, seed);
     const usedKeys = new Set();
     let previous = null;

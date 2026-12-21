@@ -219,6 +219,16 @@ const linearInequality = (key, p) => {
         `Divide all three parts by $${num(a)}$ (positive, so the signs stay): $${num(low)} < x \\le ${num(high)}$.`,
       ], `$${num(low)} < x \\le ${num(high)}$`);
     }
+    case 'distributed_flip': {
+      const { a, b, c, d, h } = p;
+      const constant = b - a * h;
+      return done([
+        start(`${num(a)}(${shifted('x', h)})${plus(b)} ${op(p.op)} ${lin(c, 'x', d)}`),
+        `Distribute $${num(a)}$ and combine the constants: $${lin(a, 'x', constant)} ${op(p.op)} ${lin(c, 'x', d)}$.`,
+        `Subtract $${term(c)}$ from both sides: $${lin(a - c, 'x', constant)} ${op(p.op)} ${num(d)}$.`,
+        ...isolateLinear({ a: a - c, k: constant, right: d, relation: p.op }),
+      ], `$x ${op(flip(p.op))} ${num(X)}$`);
+    }
     case 'fraction_negative': {
       const { c, d, rhs } = p;
       return done([
@@ -359,8 +369,11 @@ const absoluteValueInequality = (key, p) => {
   }
 };
 
-const literalEquation = (key, names) => {
-  const v = (letter) => names[letter] || letter;
+const literalEquation = (key, names, numbers = {}) => {
+  // A parameter the round deals as a number is written as that number
+  // (SOLVER-RACE-DEPTH), and needs no "≠ 0" proviso.
+  const v = (letter) => (numbers[letter] != null ? String(numbers[letter]) : names[letter] || letter);
+  const nonZero = (letter) => (numbers[letter] != null ? '' : ` (with $${v(letter)} \\neq 0$)`);
   const [X, Y, A, B, C] = ['x', 'y', 'a', 'b', 'c'].map(v);
   const start = (latex) => `Start with $${latex}$.`;
   const done = (steps, solved, target = X) => review('literalEquation', steps, `$${target} = ${solved}$`);
@@ -370,19 +383,19 @@ const literalEquation = (key, names) => {
     case 'add_a':
       return done([start(`${Y} = ${X} - ${A}`), `Add $${A}$ to both sides: $${Y} + ${A} = ${X}$.`], `${Y} + ${A}`);
     case 'divide_a':
-      return done([start(`${Y} = ${A}${X}`), `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${Y}}{${A}} = ${X}$.`], `\\frac{${Y}}{${A}}`);
+      return done([start(`${Y} = ${A}${X}`), `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${Y}}{${A}} = ${X}$.`], `\\frac{${Y}}{${A}}`);
     case 'multiply_a':
       return done([start(`${Y} = \\frac{${X}}{${A}}`), `Multiply both sides by $${A}$: $${A}${Y} = ${X}$.`], `${A}${Y}`);
     case 'two_step':
       return done([
         start(`${Y} = ${A}${X} + ${B}`),
         `Subtract $${B}$ from both sides: $${Y} - ${B} = ${A}${X}$.`,
-        `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${Y} - ${B}}{${A}} = ${X}$.`,
+        `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${Y} - ${B}}{${A}} = ${X}$.`,
       ], `\\frac{${Y} - ${B}}{${A}}`);
     case 'grouped':
       return done([
         start(`${Y} = ${A}(${X} + ${B})`),
-        `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${Y}}{${A}} = ${X} + ${B}$.`,
+        `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${Y}}{${A}} = ${X} + ${B}$.`,
         `Subtract $${B}$ from both sides: $\\frac{${Y}}{${A}} - ${B} = ${X}$.`,
       ], `\\frac{${Y}}{${A}} - ${B}`);
     case 'invisible_negative':
@@ -395,10 +408,19 @@ const literalEquation = (key, names) => {
       return done([
         start(`${Y} = ${B} - ${A}${X}`),
         `Subtract $${B}$ from both sides: $${Y} - ${B} = -${A}${X}$.`,
-        `Divide both sides by $-${A}$ (with $${A} \\neq 0$): $\\frac{${B} - ${Y}}{${A}} = ${X}$.`,
+        `Divide both sides by $-${A}$${nonZero('a')}: $\\frac{${B} - ${Y}}{${A}} = ${X}$.`,
       ], `\\frac{${B} - ${Y}}{${A}}`);
     case 'perimeter': {
       const [P, L, W] = ['P', 'L', 'W'].map(v);
+      if (numbers.L != null) {
+        // The known side as a number, folded as the round deals it: P = 12 + 2W.
+        const twice = num(2 * numbers.L);
+        return done([
+          start(`${P} = ${twice} + 2${W}`),
+          `Subtract $${twice}$ from both sides: $${P} - ${twice} = 2${W}$.`,
+          `Divide both sides by $2$: $\\frac{${P} - ${twice}}{2} = ${W}$.`,
+        ], `\\frac{${P} - ${twice}}{2}`, W);
+      }
       return done([
         start(`${P} = 2${L} + 2${W}`),
         `Subtract $2${L}$ from both sides: $${P} - 2${L} = 2${W}$.`,
@@ -410,7 +432,7 @@ const literalEquation = (key, names) => {
         start(`${Y} = \\frac{${A}${X} - ${B}}{${C}}`),
         `Multiply both sides by $${C}$: $${C}${Y} = ${A}${X} - ${B}$.`,
         `Add $${B}$ to both sides: $${C}${Y} + ${B} = ${A}${X}$.`,
-        `Divide both sides by $${A}$ (with $${A} \\neq 0$): $\\frac{${C}${Y} + ${B}}{${A}} = ${X}$.`,
+        `Divide both sides by $${A}$${nonZero('a')}: $\\frac{${C}${Y} + ${B}}{${A}} = ${X}$.`,
       ], `\\frac{${C}${Y} + ${B}}{${A}}`);
     default:
       return null;
@@ -422,13 +444,13 @@ const literalEquation = (key, names) => {
  * parameters it was generated with, or null for a structure this file does
  * not know (that round then publishes "no worked solution", as before).
  */
-export const solverRaceSolutionReview = ({ family, key, params = {}, names = {} } = {}) => {
+export const solverRaceSolutionReview = ({ family, key, params = {}, names = {}, numbers = {} } = {}) => {
   try {
     if (family === 'linearEquation') return linearEquation(key, params);
     if (family === 'linearInequality') return linearInequality(key, params);
     if (family === 'absoluteValueEquation') return absoluteValueEquation(key, params);
     if (family === 'absoluteValueInequality') return absoluteValueInequality(key, params);
-    if (family === 'literalEquation') return literalEquation(key, names);
+    if (family === 'literalEquation') return literalEquation(key, names, numbers);
   } catch {
     return null;
   }
