@@ -32,6 +32,16 @@ const memoryStorage = (initial = {}) => {
 };
 
 const OPT_IN = 'mathmaster:newStudentView:910004';
+
+let viteServer = null;
+const chromeLoader = async () => {
+  if (viteServer) return viteServer;
+  const { createServer } = await import('vite');
+  const root = new URL('../../', import.meta.url).pathname;
+  viteServer = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  return viteServer;
+};
+test.after(async () => { await viteServer?.close(); });
 const DIAGNOSTICS = 'mm:client-diagnostics';
 
 const openSlot = async () => {
@@ -47,7 +57,9 @@ const openSlot = async () => {
   const React = (await import('react')).default;
   const { createRoot } = await import('react-dom/client');
   const slot = await import(`../../src/app/student/next/studentFrameSlot.js?render=${Math.random()}`);
-  const { default: StudentFrameChrome } = await import('../../src/app/student/next/StudentFrameChrome.js');
+  // The chrome imports its parts (.jsx) and its stylesheet, so it is loaded
+  // the way the build loads it: through Vite, with React left as node's own.
+  const { default: StudentFrameChrome } = await (await chromeLoader()).ssrLoadModule('/src/app/student/next/StudentFrameChrome.js');
   const { act, createElement, lazy, useEffect, useState } = React;
   const settle = async () => {
     for (let round = 0; round < 6; round += 1) await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 5); }); });
