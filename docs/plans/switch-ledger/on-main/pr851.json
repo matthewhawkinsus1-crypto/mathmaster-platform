@@ -1,0 +1,88 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #851 changed (merged as 619868a54, its head fcaa8301a), against the main it was merged into (52c577b2e): its 13 entries still in the live record on main at 32db78572, moved here byte for byte on 2026-12-21. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "fcaa8301a",
+ "base": "52c577b2e",
+ "files": {
+  "functions/classroomFunctions.js": [
+   {
+    "key": "03f5b03e1c8ce1b7",
+    "at": "+974,41",
+    "box": "d",
+    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
+   },
+   {
+    "key": "0e1c81456a9c2b28",
+    "at": "+889,0",
+    "box": "d",
+    "what": "linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
+   },
+   {
+    "key": "2361e16e1a527497",
+    "at": "+1042,7",
+    "box": "d",
+    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
+   },
+   {
+    "key": "239e5f187a087e06",
+    "at": "+449,0",
+    "box": "d",
+    "what": "linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
+   },
+   {
+    "key": "2903ca30ac4849d6",
+    "at": "+1069,61",
+    "box": "d",
+    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
+   },
+   {
+    "key": "3de203be5251ded1",
+    "at": "+1062,6",
+    "box": "d",
+    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
+   },
+   {
+    "key": "630f25534c0cbcc4",
+    "at": "+420,28",
+    "box": "d",
+    "what": "linkGoogleAccount never writes back a student deleted or being deleted: the row, the alias and the directory entry are written in one transaction that re-reads the row; a row gone or marked is refused as not on the roster (failed-precondition, as before) and no claim is issued; nothing changes otherwise; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
+   },
+   {
+    "key": "7ed0f8a683119ae3",
+    "at": "+884",
+    "box": "d",
+    "what": "linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
+   },
+   {
+    "key": "952068596213ae04",
+    "at": "+1051,10",
+    "box": "d",
+    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
+   },
+   {
+    "key": "ad99ab5f03efbdb8",
+    "at": "+1015,0",
+    "box": "d",
+    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
+   },
+   {
+    "key": "cf081736ff49e3ce",
+    "at": "+1017,24",
+    "box": "d",
+    "what": "linkClassroomRosterBatch never writes back a student deleted or being deleted: rows read in one transaction (the target rows in one getAll) with the writes, a target gone or marked refused (not-found, as before), an old owner gone or marked skipped and listed (skippedStudentIds); no switch, nothing changes unless a student is deleted; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students)"
+   },
+   {
+    "key": "d40b0c074b156423",
+    "at": "+892,44",
+    "box": "d",
+    "what": "linkStudentToClassroom never writes back a student deleted or being deleted: the stored link and the row are written in one transaction that re-reads the row; a row gone or marked is refused not-found (as for a missing student); tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, LINK-GOOGLE-DELETED)"
+   },
+   {
+    "key": "f6816d8da91f3468",
+    "at": "+95",
+    "box": "d",
+    "what": "loads the deletion mark for linkClassroomRosterBatch (lane roster-link-deleted-students)"
+   }
+  ]
+ }
+}
