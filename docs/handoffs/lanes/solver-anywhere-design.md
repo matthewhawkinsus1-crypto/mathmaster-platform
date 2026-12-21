@@ -11,6 +11,22 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 5, WAY (D) MEASURED: replace the calculator prop with the whole `toolPolicy` (2026-12-21 04:48 UTC). HELD: condition 2 needs a ruling
+
+The lead's (D): at `assignmentWorkspaceView.jsx:1545`, `assignmentCalculatorMode={assignment?.toolPolicy?.calculator || null}` becomes `assignmentToolPolicy={assignment?.toolPolicy}`, and lazy QuestionEngine derives both values. The prototype (the base `92198d63`, 2 files, +4/−2):
+- workspace view: the one line replaced;
+- QuestionEngine: it takes `assignmentToolPolicy = null` and still the old prop (renamed inside). `const assignmentCalculatorMode = assignmentToolPolicy ? (assignmentToolPolicy.calculator || null) : assignmentCalculatorModeProp;` gives exactly the old value for an absent, null or empty toolPolicy and for each stored mode.
+
+| Condition | Result |
+| --- | --- |
+| 1. Hosts and readers | **Hosts:** `assignmentWorkspaceView.jsx:1545` (first load; replaced); `SectionRecoveryRunner.jsx:528`, `:898` and its pinned engine at `:280` (**lazy**, `lazyScreens.js:67`: it keeps the old prop, and the solver is never offered in Recovery); `tests/browser/assignmentGraphingCalculatorMain.jsx:60` (a browser harness, keeps the old prop). **Readers:** QuestionEngine only (`:350`, `:1349`, `:1352`). The resolver's own input `resolveCalculatorPolicy({ assignmentCalculatorMode })` (`calculatorPolicy.js:253`) and the Pre-Flight mirror (`graphingCalculatorPromptPreflight.js:112`) are untouched. QuestionEngine keeps accepting the old prop, because the Recovery runner and the harness pass it, and a host that passes neither gets `null` as today |
+| 2. Calculator unchanged; existing calculator tests untouched and green | **Behaviour: unchanged by construction**, and testable as asked. **Tests: two existing calculator tests are source pins of the old line, and turn red** (63 of 65 pass in the five calculator test files): `tests/platform/assignmentCalculatorSetting.test.mjs:251` and `:254`–`:257` ("the student assignment screen forwards…": the regex for the old prop in the workspace element, and the destructured `assignmentCalculatorMode = null,` in QuestionEngine); `tests/platform/graphingCalculatorPromptPreflight.test.mjs:230` ("the mirror holds": the same regex). **(D) cannot keep them untouched:** they pin the text (D) replaces. The edit would be the regexes for the new spelling, plus a pin that QuestionEngine reads only `.calculator` of the toolPolicy for the calculator, so the mirror's guard against a second calculator input stays meaningful |
+| 3. First load, byte-exact against slice 4 | **signIn raw +0 (gzip +1); studentHome raw −22 (gzip −23); teacherHome raw −22 (gzip −17). One file differs: `App-HASH.js` 298,243 → 298,221.** Passes (raw ≤ 0) |
+| 4. Re-renders | `QuestionEngine` is `memo(lazy(…))` (`lazyScreens.js:25`), so props compare by identity. `assignment` is `activeAssignmentData = activeRuntimeRepair?.assignment`, a `useMemo` on the raw snapshot (`App.jsx:2575`), so its `toolPolicy` is the same object until the assignment snapshot changes. When it changes, `lessonQuestions` (`activeQuestions`, memoised on the same value, `App.jsx:2584`) changes too, so QuestionEngine re-renders then already. **No extra re-render** |
+| 5. lessonSupports | Not explored |
+
+**Held for the lead:** conditions 1, 3, 4 and 5 pass. Condition 2 passes for behaviour, but not for "existing tests untouched": two source-pin assertions in two existing calculator tests must be re-pinned. If the lead allows that edit, I build slice 5 on (D). If not, (A) (+58 raw / +18 gzip) goes to the owner as measured.
+
 ## SLICE 5: STOPPED ON RULING A, the measured first-load change, for the owner (2026-12-21 04:46 UTC)
 
 The lanes lead's rulings (04:50 UTC by the lead's clock):
@@ -441,6 +457,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 04:48 UTC: (D) measured: raw −22 on both homes, no extra re-render. It needs two existing calculator source-pin tests re-pinned (63 of 65 green). Held for the lead's ruling.
 - 2026-12-21 04:46 UTC: slice 5 stopped on ruling A. Nothing lazy holds the setting. Smallest first-load change measured: one prop, +58 raw / +18 gzip in the App chunk; the cache read is +868 / +153. To the owner through the integrator; nothing built.
 - 2026-12-21 04:44 UTC: slice 4 TAKE recorded, with the audit's six facts (row corrected: 9 tests; merge order; key-order join). Slice 5 design notes written (files, territory, two open points on bytes and the gate); no code. Waiting for the lead's read.
 - 2026-12-21 04:10 UTC: 3b TAKE recorded; slice 5 held until slice 4's verdict. The third skip is named (above): a shallow-clone skip, not the slice.
