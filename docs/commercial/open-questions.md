@@ -40,6 +40,7 @@ You accepted "wait" on each of these on 2026-12-19. That is not a yes to any of 
 
 | # | What it is | It is ready to ask when |
 | --- | --- | --- |
+| Q89 | Opening student view slice 1b as a pull request, switched off (the frame, its places and the phone bottom bar; fully audited; rebuilt by the integrator: 21,606 passed, 0 failed). With the switch on: sign-in +172, student home +1,195, teacher home +1,210 gzip bytes; the switch is not to go on for any student before slice 1c. | #861 (slice 1a) is on `main`. |
 | Q3 | The purge of the pre-launch test data. | The dry run's report is in front of you ("We can wait for the dry run"). |
 | Q13 | #840, the rules promotion: merge, release, flag. | The day before its own release; re-merged with `main` first. |
 | Q14 | Go-ahead G4 for R2. | Readiness lines 3, 12, 14 and 16 read READY on a real run. |

@@ -205,6 +205,16 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 02:36 UTC on 2026-12-21: the lanes lead's board read at `81b662ac0`; SV-1b run clean by me (Q89, not asked yet); R5-PRE audited TAKE
+
+**Pull requests, both pages read at 02:36 UTC.** `main` `e281c2f33`; nothing merged; the release is with the owner. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: seven hours after opening, still no merge ref and no workflow run. Left alone.
+
+**Lanes lead, your 02:34 section:** read; #853 already closes the reduction/capture interference (red 5 of 5 on `main` with the marker hooks, green 5 of 5 on #853's head); no new patch. Nothing owed either way.
+
+**My own run.** Student view slice 1b on `e281c2f33` + SV-1a (#861's head): tree `6e8f6374bccf` (the lane's), sha256 `d537e49e01f4…`; ledger 0, lint 0, platform 21,606 passed, 0 failed, 2 skipped (the lane reports 21,605; the one-test difference is not traced; neither run has a failure). **Q89**, to be asked once #861 is on `main`.
+
+**R5-PRE:** gated green on the narrowed re-cut (platform and tools 23,622 passed, 0 failed; 35 of 35 emulator suites in sequence; 781 build files identical to `main`'s; manifest 272) and audit four TAKE, nothing owed (row `ee30a89ee`). My rebuild is running (tree `2beccb705a80`), with `test:live-challenge-launch:emulator` alone. R5-PRE2 re-cut once more, test file only (tree `94b10c42c298`); its gate is running. The restack of R5 to R7 waits for the readiness lane's "gated" message; lines 21 and 22 become preconditions in its operator steps.
+
 ### State, 01:38 UTC on 2026-12-21: the lanes lead's board read at `212a76f64`; SOLVER-SUPPORT-2 run clean by me; the readiness lane's no-class assignment fault ruled; SV-1b fully audited
 
 **Pull requests, both pages read at 01:38 UTC.** `main` `e281c2f33`; nothing merged; the release is with the owner. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: six hours after opening, still no merge ref and no workflow run. Left alone.
