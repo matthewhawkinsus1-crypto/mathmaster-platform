@@ -1,0 +1,531 @@
+From d491df020af37c44b51649b832b77f8f7f946f8e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 05:04:52 +0000
+Subject: [PATCH 1/5] Solver as a support, slice 1b: the resolver also reads an
+ assignment's own question shape (V5), failing closed
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ src/platform/policies/solverSupportPolicy.js  |  67 +++++++++-
+ tests/platform/solverSupportPolicyV5.test.mjs | 126 ++++++++++++++++++
+ 2 files changed, 189 insertions(+), 4 deletions(-)
+ create mode 100644 tests/platform/solverSupportPolicyV5.test.mjs
+
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index 18aecc66..43dab3b0 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -151,6 +151,59 @@ export const isTypedResponseQuestion = (question = {}) => {
+   return fields.some((field) => TYPED_PROFILES.includes(clean(field?.inputProfile)));
+ };
+ 
++/*
++ * SLICE 1b: THE ASSIGNMENT'S OWN QUESTION SHAPE (Assignment V5).
++ *
++ * The reading above is the path bank's item shape (`assessedConstruct`,
++ * `alignmentKeys`, `responseFields`). QuestionEngine holds an assignment's
++ * questions in the V5 shape instead: the standard in `standard` and
++ * `alignments`, and a `type` (`multiAnswer` with `answerFields`,
++ * `stepAlgebra`, `systemsWorkspace`, …). Read on the 57 built-in lessons, the
++ * bank reading found 3 solving standards and no typed question, so the button
++ * could never be offered on an assignment (the lanes lead's ruling (b),
++ * 2026-12-21). This reads the V5 shape too, failing closed: a V5 question
++ * is offered only if EVERY condition holds, and anything not named is refused.
++ *   - a solving standard from `standard` or `alignments`, from the same list;
++ *   - type `multiAnswer`, with answer fields that are ALL of an allowed
++ *     input profile. Only `number` is allowed: "What value of w makes the
++ *     equation 3(w + 3) = 2(w - 8) true?" (the profiles left out, and why,
++ *     are in the slice's notes). Every other type is refused, including
++ *     every solver or workspace type, until someone rules otherwise;
++ *   - not secure, and its own role (when it states one) Classwork or Practice;
++ *   - its family, when it names one, not on the excluded or not-yet lists,
++ *     the same lists as the bank's.
++ */
++export const SOLVER_SUPPORT_V5_TYPES = Object.freeze(['multiAnswer']);
++export const SOLVER_SUPPORT_V5_INPUT_PROFILES = Object.freeze(['number']);
++
++/** A question in the assignment's V5 shape: a `type`, and not the bank's `response`. */
++export const isAssignmentV5Question = (question = {}) => isObject(question) && clean(question.type) !== '' && clean(question.type) !== 'response';
++
++/** The TEKS code an assignment question names (`standard`, or an alignment's `code`), if it is a solving standard. */
++export const v5SolvingStandardOf = (question = {}) => {
++  const alignments = Array.isArray(question?.alignments) ? question.alignments : [];
++  const codes = [question?.standard, ...alignments.map((alignment) => (isObject(alignment) ? alignment.code : alignment))];
++  return codes.map((code) => clean(code).replace(/^texas:/i, '')).find((code) => SOLVING_SUPPORT_STANDARDS.includes(code)) || null;
++};
++
++const v5FamilyKey = (question) => familyKey(question?.familyId ?? question?.questionFamily?.familyId ?? '');
++
++/** The reason a V5 question is refused, or null when its shape may be offered. */
++export const v5QuestionRefusal = (question = {}) => {
++  const R = SOLVER_SUPPORT_REASONS;
++  // The standard as V5 states it, or as the bank does (a typed item may carry either).
++  if (!isObject(question) || !(v5SolvingStandardOf(question) || solvingStandardOf(question))) return R.NOT_A_SOLVING_STANDARD;
++  const family = v5FamilyKey(question);
++  if (family && EXCLUDED_KEYS.has(family)) return R.EXCLUDED_ITEM;
++  if (family && NOT_CARRIED_KEYS.has(family)) return R.NOT_CARRIED_YET;
++  if (question.secure === true) return R.RUNTIME_MODE;
++  if (clean(question.activityRole) && !SOLVER_SUPPORT_ROLES.includes(roleOf(question.activityRole))) return R.ROLE;
++  if (!SOLVER_SUPPORT_V5_TYPES.includes(clean(question.type))) return R.NOT_A_TYPED_RESPONSE;
++  const fields = Array.isArray(question.answerFields) ? question.answerFields : [];
++  if (!fields.length || !fields.every((field) => SOLVER_SUPPORT_V5_INPUT_PROFILES.includes(clean(field?.inputProfile)))) return R.NOT_A_TYPED_RESPONSE;
++  return null;
++};
++
+ const no = (reason) => Object.freeze({ offered: false, reason });
+ 
+ /**
+@@ -179,10 +232,16 @@ export const solverSupportOffer = ({
+   const runtime = resolveQuestionRuntimePolicy(runtimeMode);
+   if (runtime.secure === true || runtime.mode !== QUESTION_RUNTIME_MODES.PRACTICE) return no(R.RUNTIME_MODE);
+   if (verdictsWithheld !== false) return no(R.VERDICTS_WITHHELD);
+-  if (!isObject(question) || !solvingStandardOf(question)) return no(R.NOT_A_SOLVING_STANDARD);
+-  if (EXCLUDED_KEYS.has(familyKey(question.familyId))) return no(R.EXCLUDED_ITEM);
+-  if (NOT_CARRIED_KEYS.has(familyKey(question.familyId))) return no(R.NOT_CARRIED_YET);
+-  if (!isTypedResponseQuestion(question)) return no(R.NOT_A_TYPED_RESPONSE);
++  if (isAssignmentV5Question(question)) {
++    // Slice 1b: an assignment's own question (V5), read in its own shape.
++    const refusal = v5QuestionRefusal(question);
++    if (refusal) return no(refusal);
++  } else {
++    if (!isObject(question) || !solvingStandardOf(question)) return no(R.NOT_A_SOLVING_STANDARD);
++    if (EXCLUDED_KEYS.has(familyKey(question.familyId))) return no(R.EXCLUDED_ITEM);
++    if (NOT_CARRIED_KEYS.has(familyKey(question.familyId))) return no(R.NOT_CARRIED_YET);
++    if (!isTypedResponseQuestion(question)) return no(R.NOT_A_TYPED_RESPONSE);
++  }
+   if (!isObject(calculator)) return no(R.CALCULATOR_UNAVAILABLE);
+   // A second, independent gate: the activity policy the calculator is asked
+   // with must itself be Classwork or Independent Practice and not secure, so
+diff --git a/tests/platform/solverSupportPolicyV5.test.mjs b/tests/platform/solverSupportPolicyV5.test.mjs
+new file mode 100644
+index 00000000..53abecfc
+--- /dev/null
++++ b/tests/platform/solverSupportPolicyV5.test.mjs
+@@ -0,0 +1,126 @@
++// THE SOLVER AS A SUPPORT, SLICE 1b: THE RESOLVER READS AN ASSIGNMENT'S OWN
++// QUESTION SHAPE (Assignment V5), FAILING CLOSED.
++//
++// The lanes lead's ruling (b), 2026-12-21. Slice 1 read only the path bank's
++// item shape, so on the 57 built-in lessons no assignment question could be
++// offered. 1b adds the V5 reading beside it; slice 1's own tests are
++// untouched (tests/platform/solverSupportPolicy.test.mjs). Every condition is
++// held both ways, and everything not named is refused.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {
++  SOLVER_SUPPORT_EXCLUDED_FAMILIES,
++  SOLVER_SUPPORT_NOT_CARRIED_YET,
++  SOLVER_SUPPORT_REASONS as R,
++  SOLVER_SUPPORT_V5_INPUT_PROFILES,
++  SOLVER_SUPPORT_V5_TYPES,
++  SOLVING_SUPPORT_STANDARDS,
++  isAssignmentV5Question,
++  solverSupportOffer,
++  v5QuestionRefusal,
++  v5SolvingStandardOf,
++} from '../../src/platform/policies/solverSupportPolicy.js';
++import { ACTIVITY_POLICIES, ACTIVITY_ROLES } from '../../functions/shared/activityPolicies.mjs';
++import { QUESTION_RUNTIME_MODES } from '../../functions/shared/questionRuntimePolicy.mjs';
++
++// As an assignment stores it (Algebra1_DOL5_Review.json, q08, one instance).
++const V5 = Object.freeze({
++  questionId: 'dol5-review-q08',
++  type: 'multiAnswer',
++  prompt: 'What value of w makes the equation 3(w + 3) = 2(w − 8) true?',
++  answerFields: [{ id: 'w', label: 'w', answer: '-25', inputProfile: 'number', answerFormat: 'number' }],
++  activityRole: 'practice',
++  questionFamily: { scope: 'assignment' },
++  standard: 'A.5A',
++  alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }],
++});
++const OFFERED = Object.freeze({
++  districtFeatureOn: true,
++  toolPolicy: { solverSupport: true },
++  host: 'assignment',
++  activityRole: ACTIVITY_ROLES.PRACTICE,
++  runtimeMode: QUESTION_RUNTIME_MODES.PRACTICE,
++  verdictsWithheld: false,
++  question: V5,
++  calculator: { activityPolicy: ACTIVITY_POLICIES.practice, assignmentCalculatorMode: 'scientific', course: 'algebra1' },
++});
++const offer = (question) => solverSupportOffer({ ...OFFERED, question });
++
++test('an assignment question in its own shape is offered when every condition holds', () => {
++  assert.equal(isAssignmentV5Question(V5), true);
++  assert.equal(v5QuestionRefusal(V5), null);
++  assert.deepEqual({ ...offer(V5) }, { offered: true, reason: R.OFFERED });
++});
++
++test('the standard: from `standard` or an alignment\'s code, from the one shared list; any other standard is refused', () => {
++  for (const code of SOLVING_SUPPORT_STANDARDS) {
++    assert.equal(v5SolvingStandardOf({ standard: code }), code, code);
++    assert.equal(v5SolvingStandardOf({ alignments: [{ code }] }), code, `${code} in alignments`);
++    assert.equal(v5SolvingStandardOf({ alignments: [`texas:${code}`] }), code, `${code} as a key`);
++  }
++  for (const question of [{ ...V5, standard: 'A.2B', alignments: [] }, { ...V5, standard: '6.10B', alignments: [] }, { ...V5, standard: '', alignments: [] }, { ...V5, standard: undefined, alignments: undefined }]) {
++    assert.equal(offer(question).reason, R.NOT_A_SOLVING_STANDARD, String(question.standard));
++  }
++  assert.equal(offer({ ...V5, standard: 'A.2B', alignments: [{ code: 'A.5A' }] }).offered, true, 'an aligned solving standard is enough');
++});
++
++test('only `multiAnswer`: every solver, workspace and other type is refused, and an unknown one', () => {
++  assert.deepEqual([...SOLVER_SUPPORT_V5_TYPES], ['multiAnswer']);
++  for (const type of ['stepAlgebra', 'systemsWorkspace', 'system', 'algebra', 'figureMatch', 'intervalNumberLine', 'contextInterpretation', 'expressionMeaning', 'responseFormats', 'literal', 'numberLine', 'graphing', 'table', 'orderedPair', 'somethingNew']) {
++    assert.equal(offer({ ...V5, type }).reason, R.NOT_A_TYPED_RESPONSE, type);
++  }
++});
++
++test('only number fields: any other profile, an unknown one, a mixed set or no field is refused', () => {
++  assert.deepEqual([...SOLVER_SUPPORT_V5_INPUT_PROFILES], ['number']);
++  for (const inputProfile of ['expression', 'equation', 'set', 'orderedPair', 'choice', 'text', 'inequality', 'interval', 'fraction', 'unknownProfile', '', undefined]) {
++    assert.equal(offer({ ...V5, answerFields: [{ id: 'a', inputProfile }] }).reason, R.NOT_A_TYPED_RESPONSE, String(inputProfile));
++  }
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number' }, { inputProfile: 'choice' }] }).reason, R.NOT_A_TYPED_RESPONSE, 'mixed');
++  assert.equal(offer({ ...V5, answerFields: [] }).reason, R.NOT_A_TYPED_RESPONSE);
++  assert.equal(offer({ ...V5, answerFields: undefined }).reason, R.NOT_A_TYPED_RESPONSE);
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number' }, { inputProfile: ' Number ' }] }).reason, R.NOT_A_TYPED_RESPONSE, 'spelled exactly');
++  assert.equal(offer({ ...V5, answerFields: [{ inputProfile: 'number' }, { inputProfile: 'number' }] }).offered, true, 'two number fields');
++});
++
++test('a secure question, or one whose own role is not Classwork or Practice, is refused', () => {
++  assert.equal(offer({ ...V5, secure: true }).reason, R.RUNTIME_MODE);
++  for (const activityRole of ['warmup', 'dol', 'quiz', 'test', 'review', 'corrections', 'somethingElse']) {
++    assert.equal(offer({ ...V5, activityRole }).reason, R.ROLE, activityRole);
++  }
++  for (const activityRole of ['classwork', 'practice', ' Practice ', undefined]) {
++    assert.equal(offer({ ...V5, activityRole }).offered, true, String(activityRole));
++  }
++});
++
++test('the excluded and not-yet families: the bank\'s lists, read from a V5 question\'s family id too, in any case', () => {
++  for (const familyId of SOLVER_SUPPORT_EXCLUDED_FAMILIES) {
++    assert.equal(offer({ ...V5, familyId }).reason, R.EXCLUDED_ITEM, familyId);
++    assert.equal(offer({ ...V5, questionFamily: { scope: 'assignment', familyId: ` ${familyId.toUpperCase()} ` } }).reason, R.EXCLUDED_ITEM, `${familyId} in questionFamily`);
++  }
++  for (const familyId of SOLVER_SUPPORT_NOT_CARRIED_YET) {
++    assert.equal(offer({ ...V5, familyId }).reason, R.NOT_CARRIED_YET, familyId);
++  }
++  assert.equal(offer({ ...V5, familyId: 'mathmaster:A.5A:v2-two-step' }).offered, true, 'a family on neither list');
++});
++
++test('the bank\'s shape is read as before: a `response` item or one with no type takes the bank\'s reading', () => {
++  const bank = { familyId: 'mathmaster:A.5A:v2-two-step', questionType: 'response', assessedConstruct: 'A.5A', responseFields: [{ inputProfile: 'number' }] };
++  assert.equal(isAssignmentV5Question(bank), false);
++  assert.equal(isAssignmentV5Question({ ...bank, type: 'response' }), false);
++  assert.equal(offer(bank).offered, true);
++  // A bank item is never offered by the V5 reading's fields alone.
++  assert.equal(offer({ standard: 'A.5A', answerFields: [{ inputProfile: 'number' }] }).reason, R.NOT_A_SOLVING_STANDARD);
++});
++
++test('the other gates still apply to a V5 question (district, assignment, host, role, mode, verdicts, calculator, course)', () => {
++  const at = (overrides) => solverSupportOffer({ ...OFFERED, ...overrides }).reason;
++  assert.equal(at({ districtFeatureOn: false }), R.DISTRICT_OFF);
++  assert.equal(at({ toolPolicy: {} }), R.ASSIGNMENT_OFF);
++  assert.equal(at({ host: 'path' }), R.HOST);
++  assert.equal(at({ activityRole: 'test' }), R.ROLE);
++  assert.equal(at({ runtimeMode: QUESTION_RUNTIME_MODES.SECURE_TEST }), R.RUNTIME_MODE);
++  assert.equal(at({ verdictsWithheld: true }), R.VERDICTS_WITHHELD);
++  assert.equal(at({ calculator: null }), R.CALCULATOR_UNAVAILABLE);
++  assert.equal(at({ calculator: { ...OFFERED.calculator, course: 'Algebra I' } }), R.COURSE_UNKNOWN);
++});
+-- 
+2.43.0
+
+
+From f5f458e04e346491c2c70f55ed256090e227b6e8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 05:05:14 +0000
+Subject: [PATCH 2/5] Solver as a support, slice 1b: ledger records, and the
+ notes with the recount
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice1b.md           | 54 +++++++++++++++++++
+ .../policies/solverSupportPolicy.js.json      |  4 +-
+ 2 files changed, 57 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-slice1b.md
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice1b.md b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+new file mode 100644
+index 00000000..a86abaef
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+@@ -0,0 +1,54 @@
++# Solver as a support, slice 1b: the resolver reads an assignment's own question shape (lane `claude/lane-solver-anywhere-design`)
++
++The lanes lead's ruling (b), 2026-12-21: 1b ADDS the V5 reading on top of slice 1; slice 1 is not recut, and its tests are untouched. Base: the `dc6c894e3e0f` stack (0 to 4 with GOALS-0, plus #850), because slice 5, which wires it, sits there. The resolver is loaded by nothing on this base, so every hunk is **(b)**.
++
++## Why
++
++Slice 1 read only the path bank's item shape (`assessedConstruct`, `alignmentKeys`, a `response` item with `responseFields`). QuestionEngine holds an assignment's questions in the V5 shape (`standard`, `alignments`, a `type`). On the 57 built-in lessons (1,729 questions, as an assignment stores them) the bank reading found **3** solving standards and **0** typed questions: the button could never have been offered on an assignment.
++
++## The V5 reading, failing closed
++
++A V5 question (one with a `type` other than the bank's `response`) is offered only if every condition holds; anything not named is refused:
++- a solving standard from `standard` or an alignment's `code` (or, for a typed item, the bank's fields), from the one shared list `SOLVING_SUPPORT_STANDARDS`;
++- its family, when it names one (`familyId`, `questionFamily.familyId`), not on the bank's excluded or not-yet lists (the same constants, so equal by construction);
++- not `secure`, and its own role, when it states one, Classwork or Practice;
++- type `multiAnswer` (`SOLVER_SUPPORT_V5_TYPES`), and every answer field of an allowed input profile (`SOLVER_SUPPORT_V5_INPUT_PROFILES`).
++
++**Input profiles, each justified or dropped:**
++- `number`: **kept**, e.g. "What value of w makes the equation 3(w + 3) = 2(w − 8) true?" (Algebra1_DOL5_Review, q08).
++- `expression`: dropped. One built-in item only, mixed with numbers (consecutive even integers), and no example of an expression answer reached by solving one equation.
++- `equation`: dropped. The built-in items are "write a system" tasks, where writing the equation is the measured skill.
++- `set`: dropped. No built-in item.
++- `orderedPair`: dropped. A system's solution; the panel solves one equation.
++
++**Every other type is refused until someone rules otherwise:** `stepAlgebra` 79, `systemsWorkspace` 60, `responseFormats` 14, `figureMatch` 10, `intervalNumberLine` 8, `system` 8, `contextInterpretation` 5, `expressionMeaning` 1, and any unknown type.
++
++## The recount (built-in lessons; generated instances from the platform's own generator; the set-up check is slice 2's)
++
++| Lesson (all Algebra I) | Solving standard | Refused: role | Refused: type | Refused: input profile | Admitted, sets up | Admitted, no equation in the item |
++| --- | --- | --- | --- | --- | --- | --- |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | 12 | 0 | 2 | 2 | 5 | 3 |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | 13 | 0 | 3 | 2 | 4 | 4 |
++| `algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice.json` | 6 | 0 | 6 | 0 | 0 | 0 |
++| `algebra1-dol5/Algebra1_DOL5_STAAR_Format_Practice_Honors.json` | 8 | 0 | 8 | 0 | 0 | 0 |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations.json` | 37 | 5 | 20 | 12 | 0 | 0 |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json` | 38 | 5 | 15 | 15 | 1 | 2 |
++| `algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json` | 36 | 4 | 19 | 13 | 0 | 0 |
++| `algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json` | 35 | 4 | 13 | 17 | 0 | 1 |
++| `algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json` | 21 | 2 | 12 | 7 | 0 | 0 |
++| `algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json` | 29 | 2 | 12 | 14 | 1 | 0 |
++| `algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json` | 34 | 5 | 14 | 15 | 0 | 0 |
++| `algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json` | 34 | 5 | 15 | 12 | 2 | 0 |
++| `algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables.json` | 1 | 1 | 0 | 0 | 0 | 0 |
++| `algebra1-module3/T2_L4_Graphing_Inequalities_in_Two_Variables_Honors.json` | 1 | 1 | 0 | 0 | 0 | 0 |
++| `thanksgiving-packet/Algebra1_Thanksgiving_Packet.json` | 22 | 0 | 21 | 1 | 0 | 0 |
++| `thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json` | 26 | 0 | 25 | 1 | 0 | 0 |
++| **Total, 16 lessons** | **353** | **34** | **185** | **111** | **13** | **10** |
++
++Admitted by shape: 23. Of these, **13 hold an equation the set-up check carries** (9 ready, 4 "choose a letter", all systems items), and 10 hold no equation in the item (stories, "build an equation"). Slice 5 offers the button only where the item's equation sets up (the ruling's item 3), so **13 of 353**, in 5 lessons.
++
++**Against the design's numbers** (16 carried / 1 after the square-root fix / 4 waiting on inequalities / 14 not offered): those counted **My Math Path's question bank**, which stores the bank shape; **assignments store the V5 shape**, with other types and multi-part fields, so the reach on assignments is far smaller. **My Math Path and secure exams (`RichQuestionRuntime`) are NOT wired by slice 5**: the button is only on the student assignment screen.
++
++**Open for the lead and the owner:**
++1. The 10 story items with no equation in the item are refused under item 3 as written. The design's main case was such items, with the student writing the equation.
++2. "Kai solved the equation 5(x − 6) = 2x + 3 … made one error" (Algebra1_DOL5_Review and its Honors copy, q21) passes every gate. It is the find-the-flawed-step kind the bank list excludes, but V5 items carry no family id or tag to key an exclusion on.
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index 1e4b97e5..5efe8fbc 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"8c4693fca57575ac","at":"+1,206 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it)."}
++{"key":"3bb97fb90347d369","at":"+154,53","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"8c4693fca57575ac","at":"+1,206 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it)."},
++{"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
+ ]
+-- 
+2.43.0
+
+
+From 9ba7128ebeeb332a49aface180e27806c3c49869 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 05:34:11 +0000
+Subject: [PATCH 3/5] Solver as a support, slice 1b: the error-analysis item
+ refused by name in both copies, and a tripwire over every built-in lesson
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ src/platform/policies/solverSupportPolicy.js  | 17 +++++
+ tests/platform/solverSupportPolicyV5.test.mjs | 64 +++++++++++++++++++
+ 2 files changed, 81 insertions(+)
+
+diff --git a/src/platform/policies/solverSupportPolicy.js b/src/platform/policies/solverSupportPolicy.js
+index 43dab3b0..26b624ff 100644
+--- a/src/platform/policies/solverSupportPolicy.js
++++ b/src/platform/policies/solverSupportPolicy.js
+@@ -176,6 +176,22 @@ export const isTypedResponseQuestion = (question = {}) => {
+ export const SOLVER_SUPPORT_V5_TYPES = Object.freeze(['multiAnswer']);
+ export const SOLVER_SUPPORT_V5_INPUT_PROFILES = Object.freeze(['number']);
+ 
++/*
++ * Built-in assignment questions refused by name (the lanes lead's ruling,
++ * 2026-12-21). V5 items carry no family id or tag to key an exclusion on, and
++ * the lesson files carry no lesson id, so each is keyed by the one
++ * lesson-specific identity the question itself holds, its section id, with
++ * its question id. A tripwire test (solverSupportPolicyV5.test.mjs) runs the
++ * resolver over every built-in lesson and fails if an admitted question reads
++ * like error analysis and is not here. The durable fix is an authoring marker
++ * (proposed in the slice's notes).
++ */
++export const SOLVER_SUPPORT_V5_REFUSED = Object.freeze([
++  Object.freeze({ sectionId: 'dol5-review-practice', questionId: 'dol5-review-q21', reason: 'Error analysis: "Kai made one error". The solver would hand over the correct working the student is asked to find the flaw in (Algebra1_DOL5_Review.json).' }),
++  Object.freeze({ sectionId: 'dol5-honors-review-practice', questionId: 'dol5-review-q21', reason: 'The same item in the Honors copy (Algebra1_DOL5_Review_Honors.json).' }),
++]);
++const V5_REFUSED_KEYS = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
++
+ /** A question in the assignment's V5 shape: a `type`, and not the bank's `response`. */
+ export const isAssignmentV5Question = (question = {}) => isObject(question) && clean(question.type) !== '' && clean(question.type) !== 'response';
+ 
+@@ -193,6 +209,7 @@ export const v5QuestionRefusal = (question = {}) => {
+   const R = SOLVER_SUPPORT_REASONS;
+   // The standard as V5 states it, or as the bank does (a typed item may carry either).
+   if (!isObject(question) || !(v5SolvingStandardOf(question) || solvingStandardOf(question))) return R.NOT_A_SOLVING_STANDARD;
++  if (V5_REFUSED_KEYS.has(`${clean(question.sectionId)}|${clean(question.questionId)}`)) return R.EXCLUDED_ITEM;
+   const family = v5FamilyKey(question);
+   if (family && EXCLUDED_KEYS.has(family)) return R.EXCLUDED_ITEM;
+   if (family && NOT_CARRIED_KEYS.has(family)) return R.NOT_CARRIED_YET;
+diff --git a/tests/platform/solverSupportPolicyV5.test.mjs b/tests/platform/solverSupportPolicyV5.test.mjs
+index 53abecfc..f88098c3 100644
+--- a/tests/platform/solverSupportPolicyV5.test.mjs
++++ b/tests/platform/solverSupportPolicyV5.test.mjs
+@@ -8,11 +8,16 @@
+ // held both ways, and everything not named is refused.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync, readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { createServer } from 'vite';
+ import {
+   SOLVER_SUPPORT_EXCLUDED_FAMILIES,
+   SOLVER_SUPPORT_NOT_CARRIED_YET,
+   SOLVER_SUPPORT_REASONS as R,
+   SOLVER_SUPPORT_V5_INPUT_PROFILES,
++  SOLVER_SUPPORT_V5_REFUSED,
+   SOLVER_SUPPORT_V5_TYPES,
+   SOLVING_SUPPORT_STANDARDS,
+   isAssignmentV5Question,
+@@ -124,3 +129,62 @@ test('the other gates still apply to a V5 question (district, assignment, host,
+   assert.equal(at({ calculator: null }), R.CALCULATOR_UNAVAILABLE);
+   assert.equal(at({ calculator: { ...OFFERED.calculator, course: 'Algebra I' } }), R.COURSE_UNKNOWN);
+ });
++
++test('the refused list: the error-analysis item is refused in both copies, by section and question; the same question id elsewhere is not', () => {
++  assert.equal(SOLVER_SUPPORT_V5_REFUSED.length, 2);
++  for (const { sectionId, questionId, reason } of SOLVER_SUPPORT_V5_REFUSED) {
++    assert.ok(reason.length > 20, 'each with its reason');
++    assert.equal(offer({ ...V5, sectionId, questionId }).reason, R.EXCLUDED_ITEM, `${sectionId} ${questionId}`);
++    assert.equal(offer({ ...V5, sectionId: ` ${sectionId} `, questionId }).reason, R.EXCLUDED_ITEM, 'trimmed');
++  }
++  assert.equal(offer({ ...V5, sectionId: 'another-lesson-practice', questionId: 'dol5-review-q21' }).offered, true, 'keyed by section too');
++  assert.equal(offer({ ...V5, sectionId: 'dol5-review-practice', questionId: 'dol5-review-q20' }).offered, true, 'and by question');
++});
++
++// THE TRIPWIRE (a test only, never runtime logic): every built-in lesson, run
++// through the resolver as an assignment stores it. No ADMITTED question may
++// read like error analysis or a property-revealing check (the wording of the
++// bank's excluded families: "a student says/solves/writes", "correct the …",
++// "which step is wrong", "how many solutions") unless it is on the refused list.
++const ERROR_ANALYSIS = /\berror\b|\bmistake|\bflaw|incorrect step|who is correct|which step is wrong|step is wrong|\bcorrect (the|this|their|his|her|a|that)\b|student'?s? (work|solution|claim)|a student (says|solves|writes|claims)|\bhow many solutions\b/i;
++const LESSONS = 'teacher-import-jsons';
++test('the tripwire: no admitted built-in question reads like error analysis, unless it is on the refused list', async () => {
++  const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++  const files = [];
++  const walk = (dir) => {
++    for (const name of readdirSync(path.join(ROOT, dir)).sort()) {
++      const rel = path.join(dir, name);
++      if (statSync(path.join(ROOT, rel)).isDirectory()) walk(rel);
++      else if (name.endsWith('.json')) files.push(rel);
++    }
++  };
++  walk(LESSONS);
++  const server = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  try {
++    const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
++    const { buildPreflightReviewedAssignmentV5 } = await server.ssrLoadModule('/src/components/teacher/preflightV5Review.js');
++    const { canonicalV5PersistencePatch, getStoredAssignmentQuestions } = await server.ssrLoadModule('/src/platform/contract/storedAssignmentV5.js');
++    const refused = new Set(SOLVER_SUPPORT_V5_REFUSED.map(({ sectionId, questionId }) => `${sectionId}|${questionId}`));
++    let admitted = 0;
++    let caught = 0;
++    const leaks = [];
++    for (const file of files) {
++      const parsed = parseAssignmentBlueprintText(readFileSync(path.join(ROOT, file), 'utf8'));
++      const stored = { ...canonicalV5PersistencePatch(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {})), schemaVersion: 5 };
++      for (const question of getStoredAssignmentQuestions(stored) || []) {
++        const wording = ERROR_ANALYSIS.test(String(question.prompt ?? ''));
++        const key = `${question.sectionId}|${question.questionId}`;
++        if (wording && refused.has(key)) caught += 1;
++        if (v5QuestionRefusal(question) !== null) continue;
++        admitted += 1;
++        if (wording) leaks.push(`${file} ${key}: ${String(question.prompt).slice(0, 90)}`);
++      }
++    }
++    assert.ok(files.length >= 57, `${files.length} lessons`);
++    assert.ok(admitted >= 20, `${admitted} questions admitted by shape`);
++    assert.equal(caught, 2, 'both copies of the refused item read like error analysis, and the list holds them');
++    assert.deepEqual(leaks, []);
++  } finally {
++    await server.close();
++  }
++});
+-- 
+2.43.0
+
+
+From 3e4b7a20dfd2b613dd31a25d0d624c399488534b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 05:34:11 +0000
+Subject: [PATCH 4/5] Solver as a support, slice 1b: the notes for the owner
+ (story items, the error-analysis marker, teacher-built assignments, the
+ systems items)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice1b.md           | 23 +++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice1b.md b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+index a86abaef..2c63dac6 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice1b.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice1b.md
+@@ -49,6 +49,29 @@ Admitted by shape: 23. Of these, **13 hold an equation the set-up check carries*
+ 
+ **Against the design's numbers** (16 carried / 1 after the square-root fix / 4 waiting on inequalities / 14 not offered): those counted **My Math Path's question bank**, which stores the bank shape; **assignments store the V5 shape**, with other types and multi-part fields, so the reach on assignments is far smaller. **My Math Path and secure exams (`RichQuestionRuntime`) are NOT wired by slice 5**: the button is only on the student assignment screen.
+ 
++## Rulings recorded (lanes lead, 2026-12-21 05:04 UTC)
++
++**1. Story items stay refused (for the owner).** The set-up check (slice 2) reads only the equation the student types: one `=`, readable, a letter, linear in the chosen letter, nothing it cannot carry. **It never compares the equation with the question, its answer key or its story.** A wrong equation solved correctly gives a wrong answer with every move accepted. So the student learns nothing from the panel about whether their equation is right, beyond the sentence the panel shows first: "The solver checks your moves, not your equation. Check your equation against the question." The answer box still grades the answer as before. **Admitting an item with no equation in it** would mean dropping the item-must-set-up gate for those items (slice 5's entry). The button would then appear on a story, and only the student's own equation would be checked for solvability. Comparing their equation with the item's key, for example by solving it and checking the result against the key, would tell the student whether their answer is right before they submit. That is a verdict, so it is not proposed. It takes the owner's yes. The 10 items:
++
++| Lesson | Question | Prompt (one instance) |
++| --- | --- | --- |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | `dol5-review-q07` | Triangle JKL has side lengths JK = x units, KL = 10 units and JL = 2(x − 2) units. The perimeter of the triang… |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | `dol5-review-q09` | A theater club ordered youth T-shirts for $12 each and adult T-shirts for $18 each. The club ordered 11 T-shir… |
++| `algebra1-dol5/Algebra1_DOL5_Review.json` | `dol5-review-q13` | A recreation center rents lockers on two plans. Plan A has a higher sign-up fee and a lower monthly charge. Pl… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-review-q07` | Triangle JKL has side lengths JK = x units, KL = 10 units and JL = 2(x − 2) units. The perimeter of the triang… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-review-q09` | A theater club ordered youth T-shirts for $12 each and adult T-shirts for $18 each. The club ordered 11 T-shir… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-review-q13` | A recreation center rents lockers on two plans. Plan A has a higher sign-up fee and a lower monthly charge. Pl… |
++| `algebra1-dol5/Algebra1_DOL5_Review_Honors.json` | `dol5-honors-q33` | Company A charges 14 dollars plus 11 dollars per hour to rent a machine. Company B charges 26 dollars plus 5 d… |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json` | `m3l1h-pr-9` | Parameters. Use the structure of each equation to find the missing number. Explain to yourself why it works be… |
++| `algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json` | `m3l1h-pr-10` | Build an equation. Complete each equation so that it has the solution type described. Justify each choice by s… |
++| `algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json` | `m3l3h-pr-16` | Exam-style. A delivery driver earns $15 per shift plus $0.20 for each mile driven, t. The inequality 0.2t + 15… |
++
++**2. The error-analysis item.** "Kai solved the equation 5(x − 6) = 2x + 3 … made one error" (DOL5 Review q21, both copies) must not be offered: the solver would hand over the correct working the student is asked to find the flaw in. **Refused by name** (`SOLVER_SUPPORT_V5_REFUSED`, with the reason beside each). The lesson files carry no lesson id, so the key is the one lesson-specific identity the question holds, its section id (`dol5-review-practice`, `dol5-honors-review-practice`), with its question id. **A tripwire test** (`solverSupportPolicyV5.test.mjs`, a test only) runs the resolver over all 57 built-in lessons and fails if any question admitted by shape reads like error analysis or a property check, unless it is on that list. The wording comes from the bank's excluded families: "a student says / solves / writes", "correct the …", "which step is wrong", "how many solutions", plus error, mistake, flaw, incorrect step, "who is correct". **The durable fix, proposed and not built:** an authoring marker on V5 questions, for example `measures: ["errorAnalysis"]` or `interactionMode: "errorAnalysis"`. The authoring contract would require it where a prompt asks the student to find, judge or correct someone's work, the built-in lessons would carry it, and the resolver would refuse on it. It is an authoring change, so it is the owner's and the authoring lane's.
++
++**3. Teacher-authored and AI-built assignments.** The recount covers the built-in lessons only. A V5 question from the lesson builder, an AI-built assignment or an edited question goes through **the same gates, failing closed**: a solving standard; `multiAnswer` with number fields only; not secure; Classwork or Practice; its own prompt holding an equation the set-up check carries; and not on the refused list. **The risk, stated plainly: a teacher-written or AI-built error-analysis item with those properties would pass.** There is no marker to refuse it on, and the tripwire sees only the built-in lessons. It goes to the owner with point 2.
++
++**4. The four "choose a letter" systems items** (for example "If y = 2x + 1 and 3x + 2y = 23, what is the value of x + y?"). The student sees the button, writes one equation of their own, for example the substitution 3x + 2(2x + 1) = 23, chooses x, and solves it. This is right: substituting, the systems skill A.5C measures, stays the student's to write. The panel then carries only the one-variable solving, as it does on A.5A items. So the count stays 13.
++
+ **Open for the lead and the owner:**
+ 1. The 10 story items with no equation in the item are refused under item 3 as written. The design's main case was such items, with the student writing the equation.
+ 2. "Kai solved the equation 5(x − 6) = 2x + 3 … made one error" (Algebra1_DOL5_Review and its Honors copy, q21) passes every gate. It is the find-the-flawed-step kind the bank list excludes, but V5 items carry no family id or tag to key an exclusion on.
+-- 
+2.43.0
+
+
+From 48cc6aa632f127d76421620a128386aab6d2d42f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 05:34:17 +0000
+Subject: [PATCH 5/5] Solver as a support, slice 1b: re-box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../src/platform/policies/solverSupportPolicy.js.json           | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+index 5efe8fbc..e1135f36 100644
+--- a/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportPolicy.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"3bb97fb90347d369","at":"+154,53","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
++{"key":"59c386701383b4e2","at":"+154,70","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists; the error-analysis item refused by name). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"},
+ {"key":"8c4693fca57575ac","at":"+1,206 (added)","box":"b","what":"New file src/platform/policies/solverSupportPolicy.js (the solver-as-a-support resolver, slice 1): loaded by nothing. Pinned by tests/platform/solverSupportPolicy.test.mjs (no file under src/ or functions/ imports it)."},
+ {"key":"a9879fd9401506d5","at":"+235,10","box":"b","what":"slice 1b: the resolver also reads an assignment's own question shape (V5), failing closed (a solving standard from standard/alignments; multiAnswer with only number fields; not secure; Classwork or Practice; the bank's excluded and not-yet lists). Loaded by nothing on this base (the resolver's importer is slice 5, behind the district switch, off for every district); the bank reading is unchanged (slice 1's tests untouched)"}
+ ]
+-- 
+2.43.0
+
