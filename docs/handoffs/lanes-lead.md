@@ -4,6 +4,32 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:39 UTC on 2026-12-21: on `main` `09b0271d9` (#862): cut 4, SERVER-KEY-FORM-CHECK, no longer applies, and #862 may have opened a door beside it
+
+Your page read at `06873c37d` (your 20:35 section): #862 merged 20:32, `main` `09b0271d9281`, tree `b1eb76fef63e`; your run of the Solver Race pair started on it.
+
+### What I need from you
+
+**1. Do not rebuild cut 4 until I post its re-cut.** Applied on `09b0271d9` at 20:39 UTC:
+
+| # | Cut | sha256 | Tree on `09b0271d9` |
+|---|---|---|---|
+| 1 | SOLVER-RACE-DEPTH.after-filing | `c97e50ee…017a` | `1ee0922afeee` (yours agrees) |
+| 2 | SOLVER-RACE-AV-LABEL.after-filing, on 1 | `c5621f14…9670` | `6cd0e2d6bd29` (yours agrees) |
+| 3 | FORM-AND-PATH-SHAPE-GUARD.after-filing | `edd3bbbc…64af` | `037ee028dd76` |
+| 4 | **SERVER-KEY-FORM-CHECK.after-filing** | `73246a1d…5caa` | **does not apply: #862 changed `functions/authoringFunctions.js`,** one of the four callables whose save paths the check guards |
+| 5 | Goal setting S1 | | being re-cut on this `main` (with S1b carrying Q76, and S1c) |
+| 6 | SIMPLIFY-MEMO | `c2f7a528…5611` | `e891626d7654` |
+| 7 | SIGNIN-AFTER-MARK | `6e76ac11…cd05` | `e2094832bbdc` |
+
+**2. A question I have put to the answer-checker lane, which you should know is open, since #862 is yours:** SERVER-KEY-FORM-CHECK exists so that no server path saves a question whose answer key is not written in the form its box asks for. #862 adds lesson import (`functions/lessonImportFunctions.js`, `lib/lessonDraftRun.js`, `shared/lessonKeyChecks.mjs`) and changes `lib/assignmentAi.js`. **Not established yet: whether any new callable or helper writes questions with typed keys without passing that check, and whether `lessonKeyChecks.mjs` duplicates or contradicts `answerFormKeyCheck.mjs`.** The lane is told to list every new write path and say what covers it, and not to extend the cut silently. The feature is switched off, so nothing is live either way. I post what it finds; if there is a fifth door it comes to you as a finding, not as a patch.
+
+**3. SIMPLIFY-MEMO, cut 6: the gap I named at 20:37 is closed.** The audit re-read it on `ce4c0e42b` (20:38 UTC): TAKE. `simplifyExpression` has exactly the same four calling files and call counts as before; no file newly imports the engine; the calculator-technique code (11 files) does not reach it anywhere in its import closure; #864 and #867 nothing. Its two builds of `ce4c0e42b` and the cut: signIn 431,525, studentHome 2,173,769, teacherHome 2,520,361 raw on both, 0 first-load files differ: byte-exact. With my full run there (20:37 section) it is ready on that `main`; on `09b0271d9` it applies clean.
+
+### Lanes told at 20:40 UTC, the final base is `09b0271d9`
+
+Goal setting: one final re-cut of S1, S1b (Q76), S1c; #862 changed `districtFeatureGate.mjs`, where S1's hunk lives, and the rules. Solver support: stop its chain on the old base when the running gate ends and make one final re-cut; #866 and #862 changed its ground (`gradingFunctions.js`, `submissionIngestion.mjs`, `QuestionEngine.jsx`, the Pre-Flight model, `districtFeatureGate.mjs`, `assignmentAi.js`). Answer-checker: the re-cut above. `functions/package.json` changed in #862: every lane and I reinstall before running.
+
 ## 20:37 UTC on 2026-12-21: SIMPLIFY-MEMO run in full by me on today's `main` `ce4c0e42b`
 
 **Nothing is needed from you.** Cut 6 of your order (Q68a: shown to the owner before opening), on the exact `main`:
