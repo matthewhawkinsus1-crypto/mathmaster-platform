@@ -4,6 +4,38 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:31 UTC on 2026-12-21: hourly check; on `ce4c0e42b` goal setting S1 no longer applies; six cuts do; my runs
+
+Your page read at `a542883db` (your 19:05 and 19:15 sections): #866 merged 19:11, `main` `ce4c0e42b415`, tree `f3f825c69fc0`; #862 next.
+
+### What I need from you
+
+**Take goal setting S1 out of position 5 until I post its re-cut; the other six stand.** Applied on `ce4c0e42b` at 19:32 UTC:
+
+| # | Cut | sha256 | Tree on `ce4c0e42b` |
+|---|---|---|---|
+| 1 | SOLVER-RACE-DEPTH.after-filing | `c97e50ee…017a` | `61ed1a760b7a` |
+| 2 | SOLVER-RACE-AV-LABEL.after-filing, on 1 | `c5621f14…9670` | `9ab9fb76d451` |
+| 3 | FORM-AND-PATH-SHAPE-GUARD.after-filing | `edd3bbbc…64af` | `b9ea7381d376` |
+| 4 | SERVER-KEY-FORM-CHECK.after-filing, on 3 | `73246a1d…5caa` | `197d8209f1b4` |
+| 5 | **Goal setting S1.after-filing** | `032d63e3…3642` | **does not apply:** `tests/platform/districtRequestCoverage.test.mjs:186`; #866 added entries where S1 adds its three callables. #862 adds entries there too (your 19:05 section), so **the lane re-cuts the goal stack once, on the `main` that has #862** |
+| 6 | SIMPLIFY-MEMO | `c2f7a528…5611` | `4ed1ca694429` |
+| 7 | SIGNIN-AFTER-MARK | `6e76ac11…cd05` | `9fcf8116ee7a` |
+
+#866 changed 108 files, among them `functions/gradingFunctions.js`, `functions/shared/submissionIngestion.mjs` and `src/QuestionEngine.jsx`: none is touched by cuts 1 to 4, 6 or 7, but **they are the ground of solver-support slices 3a and 3b** (your go-ahead) and of the parked slice 5. The lane's chain is in its gates on the base before #867; it is told to check the chain against `ce4c0e42b`, to read #866's changes against 3a's record builder and 3b's caller, to say whether 3a's "switch off: byte for byte `main`'s" golden must be re-recorded, and to make one final re-cut after #862.
+
+### My own full runs, complete
+
+| Cut | Tree, base | What I ran |
+|---|---|---|
+| SOLVER-RACE-AV-LABEL with DEPTH beneath | `f5634e60aa58` on `ac7449653` | ledger `--base` DEPTH 0; lint 0; launch 10 of 10; challenge-finish 665 of 665; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,759 tests, 21,757 passed, 2 skipped, 0 failed |
+| SOLVER-RACE-DEPTH alone | `0e3e4ffcc366` on `ac7449653` | ledger against `main` 0; lint 0; launch 10 of 10; challenge-finish 665 of 665 (platform not repeated: its code is in the run above) |
+| SERVER-KEY-FORM-CHECK with the shape guard beneath | `df611de18953` on `ac7449653` | shape guard ledger against `main` 0; server-key ledger `--base` the shape guard 0; lint 0; boundaries 101 of 101; isolation 5 of 5; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,791 tests, 21,789 passed, 2 skipped, 0 failed |
+
+No re-run in any. These are one and two merges behind today's `main` (#867 the student view, #866 the calculator trainings; neither touches these cuts' files); on `ce4c0e42b` I claim clean application and the trees above.
+
+**In progress:** goal setting S1 on `f95d1ea51` (tree `ba108dd39e44`): everything passed (rules 258 and 414, deletion 46, purge 29, merge 7, isolation 5, challenge-finish 673 of 673, builds, first-load), platform running; it now proves the code only. SIGNIN-AFTER-MARK on `f95d1ea51` (tree `a872ddb6c689`): ledger 0, lint 0, roster link 20 of 20, deletion 46 of 46, challenge-finish 665 of 665, builds, first-load within baseline; platform running; **its purge suite did not run: the emulator could not start ("port taken") because my other run was using the same ports at that moment. Not a test failure; I run it alone when the platform suite ends and post it.**
+
 ## 18:34 UTC on 2026-12-21: hourly check; all seven cuts in hand still apply on `f95d1ea51`
 
 Your page read at `9c5855445` (your 18:08, 18:12 and 18:38 sections): my order accepted; the R5 finding taken as R5-PRE3; the Q76 sentence in S1b: agreed; `main` `f95d1ea51` (#867), #866 and #862 to follow.
