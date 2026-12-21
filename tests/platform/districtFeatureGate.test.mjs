@@ -34,6 +34,7 @@ import {
   standInDistrictFeaturesForTest,
 } from '../../functions/shared/districtFeatureGate.mjs';
 import { DISTRICT_FEATURE_IDS, currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
+import { SERVER_ONLY_FEATURES } from '../../functions/shared/districtServerFeatures.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DISTRICT_FIELD, DistrictTenancyError } from '../../functions/shared/districtTenancy.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
@@ -89,8 +90,11 @@ const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1
 
 const deployed = new Map(listDeployableFunctions().functions.map((entry) => [entry.name, entry.trigger]));
 const listed = Object.entries(DISTRICT_FEATURE_FUNCTIONS).flatMap(([feature, names]) => names.map((name) => ({ feature, name })));
-const callables = listed.filter(({ name }) => deployed.get(name) === 'callable');
-const scheduled = listed.filter(({ name }) => deployed.get(name) === 'schedule');
+// A switch only the server reads is off for the current district (it is the owner's to turn on per district), so
+// its callables are held by a test of their own, below; the others are on for it.
+const callables = listed.filter(({ feature, name }) => !SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'callable');
+const serverOnlyCallables = listed.filter(({ feature, name }) => SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'callable');
+const scheduled = listed.filter(({ feature, name }) => !SERVER_ONLY_FEATURES[feature] && deployed.get(name) === 'schedule');
 
 const outcome = async (run) => {
   touches.count = 0;
@@ -280,6 +284,33 @@ test('a sign-in that names a district the platform does not have is refused, and
   }
   // An unknown feature is still a programming error, whoever asks.
   assert.throws(() => districtFeatureEnabled('gradbookSync', withClaim(teacherAuth, CURRENT)), /Unknown feature switch/);
+});
+
+test('a switch only the server reads is off for the current district; its callables refuse until the district\'s profile turns it on, and ask whose district it is first', async () => {
+  assert.ok(serverOnlyCallables.length >= 1, 'startLessonImport is behind aiLessonImport');
+  assert.equal(resolveDistrictProfile().features.aiLessonImport, false, 'the current district (tx-desoto) has it off');
+  for (const { feature, name } of serverOnlyCallables) {
+    assert.equal(districtFeatureEnabled(feature), false, `${feature} is off for the current district`);
+    // Off (the district's own switches): refused with the district's words, before the database is touched.
+    const off = await outcome(() => backend[name].run({ auth: authFor(name), data: DATA }));
+    assert.equal(off.error?.code, 'failed-precondition', `${name}: ${off.error?.message}`);
+    assert.equal(off.error.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.deepEqual(off.error.details, { districtFeatureOff: feature }, name);
+    assert.equal(off.touches, 0, `${name} read or wrote before it checked its switch`);
+    // On (a profile that says true): the callable goes on to its own work, which the refusing database then stops.
+    const on = await withSwitches({ [feature]: true }, () => outcome(() => backend[name].run({ auth: authFor(name), data: { ...DATA, course: 'algebra1', kind: 'classwork', contentType: 'application/pdf', sizeBytes: 1000, fileName: 'a.pdf' } })));
+    assert.notEqual(on.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+    assert.ok(on.touches > 0, `${name} went on to its own work (${on.error?.message})`);
+    // Who you are comes first: a stranger's sign-in is refused as not assigned, switch on or off.
+    for (const switches of [null, { [feature]: true }]) {
+      const stranger = await withSwitches(switches, () => outcome(() => backend[name].run({ auth: withClaim(authFor(name), 'tx-nowhere'), data: DATA })));
+      assert.equal(stranger.error?.message, NOT_ASSIGNED, name);
+      assert.equal(stranger.touches, 0, name);
+    }
+    // Not signed in is told to sign in; a student is the wrong role: both before the switch.
+    assert.equal((await outcome(() => backend[name].run({ auth: null, data: DATA }))).error?.code, 'unauthenticated', name);
+    assert.equal((await outcome(() => backend[name].run({ auth: studentAuth, data: DATA }))).error?.code, 'permission-denied', name);
+  }
 });
 
 test('every callable behind a switch asks for its caller\'s district: a stranger\'s sign-in is refused before the database is touched, a claimed one goes on', async () => {

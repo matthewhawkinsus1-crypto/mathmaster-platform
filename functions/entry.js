@@ -182,7 +182,7 @@ const {
   DEFAULT_GEMINI_ASSIGNMENT_MODEL,
   callGeminiAssignmentAuthor,
 } = require('./lib/geminiAssignmentAi');
-const { callerEmail, requireDistrictFeature } = require('./functionsCommon');
+const { requireDistrictFeature } = require('./functionsCommon');
 
 exports.authorHonorsAssignmentWithGemini = onCall({
   secrets: HONORS_ASSIGNMENT_AI_SECRETS,
@@ -206,8 +206,6 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   }
   // A district that has declined AI assistance: nothing is read, reserved or sent.
   await requireDistrictFeature('aiAssist', request.auth);
-  // Attribution only (it grants nothing): a verified email or none, as every other caller is named (the audit).
-  const teacherEmail = callerEmail(request);
   const prompt = String(request.data?.prompt || '').trim();
   if (!prompt) throw new HttpsError('invalid-argument', 'Finish the Honors-depth repair request before building with AI.');
   if (!prompt.startsWith('# MathMaster Honors-depth repair')) {
@@ -253,7 +251,6 @@ exports.authorHonorsAssignmentWithGemini = onCall({
 
     await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
       teacherUid,
-      teacherEmail,
       provider: 'gemini',
       outcome: 'success',
       surface: 'honorsDepthRepair',
@@ -314,7 +311,6 @@ exports.authorHonorsAssignmentWithGemini = onCall({
       try {
         await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
           teacherUid,
-          teacherEmail,
           provider: 'gemini',
           outcome: 'failure',
           surface: 'honorsDepthRepair',

@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
 - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
 
 <!-- generated:touched-before-refusing:start -->
-172 driven callables; 716 refused calls, 558 of them refused for who the caller is (signed out, or the wrong role), 158 by relationship.
-Of the 558 refused for who the caller is: 556 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+173 driven callables; 722 refused calls, 559 of them refused for who the caller is (signed out, or the wrong role), 163 by relationship.
+Of the 559 refused for who the caller is: 557 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
 
 ### The five worst (refused for who the caller is, touching something else first)
 
@@ -371,6 +371,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | getTeamsSyncState | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 | ingestStudentSubmissions | student | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |  |
 | inspectStudentResponse | teacher | 0/0/0* | 3/0/0 | 0/0/0* |  |  | 0/0/0* |
+| listClassTechniqueStages | no one reached | 0/0/0* | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
 | listGradeTransferState | teacher | 0/0/0* | 1/0/0 | 0/0/0* |  |  | 0/0/0* |
 | loadMyReviewWork | student | 0/0/0* | 0/0/0* | 3/0/0 | 0/0/0* | 0/0/0* |  |
 | loadStudentCaseEvidence | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |

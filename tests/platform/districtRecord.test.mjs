@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+import { SERVER_ONLY_FEATURE_IDS } from '../../functions/shared/districtServerFeatures.mjs';
 import { DISTRICT_FEATURE_IDS, DISTRICT_SLOT_IDS, PLATFORM_DEFAULT_PROFILE, buildDistrictProfile, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import {
   DEFAULT_PURGE_AFTER_END_DAYS, DEFAULT_STAFF_ACCESS_MODE, DISTRICT_RECORD_VERSION, DISTRICT_STATUSES, STAFF_ACCESS_MODES,
@@ -322,4 +323,34 @@ test('a record names the day its contract ended: null until there is one, requir
   const { endedAt: _gone, ...older } = record;
   assert.deepEqual(districtRecordProblems({ record: older, settings }), []);
   assert.match(districtRecordProblems({ record: { ...older, status: 'ended' }, settings }).join('\n'), /must say when its contract ended/);
+});
+
+// A switch only the server reads (districtServerFeatures.mjs) is turned on "in that district's record, written with
+// scripts/write-district-record.mjs" (docs/plans/2026-12-19-lesson-import-first-slice.md), so a record must be able to
+// carry it. A profile's features hold it (off by default), and the record must neither refuse it nor drop it.
+test('a record carries a server-only switch: a profile that turns it on keeps it, one that leaves it off stores nothing new', () => {
+  assert.ok(SERVER_ONLY_FEATURE_IDS.length >= 1);
+  for (const id of SERVER_ONLY_FEATURE_IDS) {
+    // The spread the messaging-switches rehearsal makes: a profile's whole features object, as a record's.
+    const spread = copy(districtRecordFromProfile(current));
+    spread.record.features = { ...spread.record.features, ...current.features };
+    assert.deepEqual(districtRecordProblems(spread), [], `${id}: a profile's features, spread into a record, are valid`);
+    // Off: the record is exactly what it was before the switch existed, and it reads off.
+    const off = districtRecordFromProfile(current);
+    assert.deepEqual(Object.keys(off.record.features), DISTRICT_FEATURE_IDS, `${id}: off stores no new key`);
+    assert.equal(buildDistrictProfile(off.record.id, profileOverridesFromRecord(off)).features[id], false);
+    // On: written, valid, and read back on; not silently dropped.
+    const onProfile = buildDistrictProfile('south-district', { name: 'South', shortName: 'South', state: 'TX', features: { [id]: true } });
+    const on = copy(districtRecordFromProfile(onProfile));
+    assert.equal(on.record.features[id], true, `${id}: a profile that turns it on keeps it in the record`);
+    assert.deepEqual(districtRecordProblems(on), []);
+    assert.deepEqual(buildDistrictProfile(on.record.id, profileOverridesFromRecord(on)), onProfile, `${id}: the trip to a record and back`);
+    // A stored value must still be true or false, and an unknown key is still refused.
+    for (const value of ['true', 1, null]) {
+      const bad = copy(on); bad.record.features[id] = value;
+      assert.deepEqual(districtRecordProblems(bad), [`features.${id} must be true or false.`], JSON.stringify(value));
+    }
+    const unknown = copy(on); unknown.record.features.notASwitch = true;
+    assert.deepEqual(districtRecordProblems(unknown), ['Unknown feature switch "notASwitch".']);
+  }
 });

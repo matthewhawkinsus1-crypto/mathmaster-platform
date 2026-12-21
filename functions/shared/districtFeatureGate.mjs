@@ -29,6 +29,7 @@
 // Pure and shared, like districtFeatures.mjs.
 
 import { DISTRICT_FEATURES, featureOnIn } from './districtFeatures.mjs';
+import { SERVER_ONLY_FEATURES } from './districtServerFeatures.mjs';
 import { districtProfileOf, requestDistrict } from './districtTenancy.mjs';
 
 /**
@@ -77,6 +78,9 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
   aiAssist: Object.freeze(['authorAssignmentWithAI', 'authorHonorsAssignmentWithGemini', 'repairAssignmentQuestionWithAI']),
   // Reads a released secure Test's sessions and counts them; no AI, no write.
   recommendations: Object.freeze(['getTestItemAnalysis']),
+  // Create from my lesson (a switch only the server reads: districtServerFeatures.mjs). Only the functions that start and draft an
+  // import are behind it; deleting what a district holds is not (NOT_BEHIND_A_FEATURE_SWITCH).
+  aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
   // Student goals: none yet. The first slice of its build (S1) names its callables here as it adds them; until
   // then the switch guards no function, and nothing reads or writes a goal.
   studentGoals: Object.freeze([]),
@@ -87,6 +91,8 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
  * switch, each with why.
  */
 export const NOT_BEHIND_A_FEATURE_SWITCH = Object.freeze({
+  discardLessonImport: 'A teacher deleting their own import. A district that turns the feature off must still be able to delete what it holds, so this never waits for a switch.',
+  purgeExpiredLessonImports: 'The daily deletion of imports past 30 days, for every district. Behind the switch it would leave a switched-off district\'s files in storage for good.',
   linkGoogleAccount: 'Sign-in, not the LMS: it ties a Google account to a person\'s MathMaster account. Which ways a district signs in is its identity connector\'s.',
   oauthCallback: 'Where Google sends a teacher back after they allow access. It acts only on a request that getGoogleAuthUrl started, and that callable is behind lmsSync; with no LMS there is none, and it answers that the request is not known.',
   getAssignmentByLaunchId: 'Opens the assignment a launch link names, for the sign-in screen and a signed-in student. A district with no LMS has no launch links; the assignment it would open is core.',
@@ -135,7 +141,10 @@ export const standInDistrictFeaturesForTest = (features) => {
  */
 export const districtFeatureEnabled = (feature, auth = null) => {
   const districtId = requestDistrict(auth);
-  return featureOnIn(feature, switchesForTest || districtProfileOf(districtId).features);
+  const features = switchesForTest || districtProfileOf(districtId).features;
+  // A switch only the server reads is not in the browser's table; it is on only when the profile says true.
+  if (SERVER_ONLY_FEATURES[feature]) return features?.[feature] === true;
+  return featureOnIn(feature, features);
 };
 
 /** Passes when the feature is on for the caller's district; throws DistrictFeatureOffError when it is off. An unknown feature throws a plain Error. */
@@ -147,7 +156,7 @@ export const assertDistrictFeatureOn = (feature, auth = null) => {
 export const featureOfFunction = (name) => Object.keys(DISTRICT_FEATURE_FUNCTIONS).find((feature) => DISTRICT_FEATURE_FUNCTIONS[feature].includes(name)) ?? null;
 
 /** Problems with the table itself, as sentences (the test also runs it on made-up tables). */
-export const featureFunctionTableProblems = (table = DISTRICT_FEATURE_FUNCTIONS, features = DISTRICT_FEATURES) => {
+export const featureFunctionTableProblems = (table = DISTRICT_FEATURE_FUNCTIONS, features = { ...DISTRICT_FEATURES, ...SERVER_ONLY_FEATURES }) => {
   const problems = [];
   const seen = new Map();
   Object.keys(features).filter((feature) => !Array.isArray(table[feature])).forEach((feature) => problems.push(`the feature ${feature} has no list of functions (an empty list says it has none)`));

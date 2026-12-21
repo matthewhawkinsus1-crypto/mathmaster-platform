@@ -600,4 +600,5 @@ module.exports = {
   postJsonWithNativeHttps,
   callOpenAiAssignmentAuthor,
   probeAssignmentAiProvider,
+  requestOpenAi,
 };

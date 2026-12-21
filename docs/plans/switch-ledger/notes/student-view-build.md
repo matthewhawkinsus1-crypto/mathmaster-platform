@@ -45,3 +45,62 @@ module with side effects of its own (`clientDiagnostics.js`: App gained an
 `import "./clientDiagnostics-…js"`); and an unfolded `import()` of it (the
 JavaScript was identical, but the manifest listed it among App's dynamic
 imports).
+
+## Slice 1b: every hunk is (b)
+
+- **`src/platform/student/nextView/studentFramePlaces.js`**,
+  **`studentFrameLayout.js`**, **`studentFrameSupport.js`**: new files read
+  only by the new view's later files (the chrome behind the slot's folded
+  `lazy()`). Nothing today's first load imports them
+  (`tests/platform/newStudentViewFrameModels.test.mjs`, its last test, holds
+  that the shell, the slot and App never name them). Off, they are not
+  emitted.
+- **`src/app/student/next/StudentFrameParts.jsx`**: a new later file, the
+  frame's drawn parts. Only `StudentFrameChrome.js` imports it, and that is
+  fetched by the slot's folded `lazy()`. Off, it is not emitted.
+- **`src/components/student/next/studentNext.css`**: the frame's stylesheet,
+  a new later file imported only by the chrome. Off, it is not emitted; on,
+  every rule is an `sv-` class or sits under `html[data-student-view='new']`,
+  so today's view is not touched by it
+  (`tests/platform/newStudentViewFrameStyles.test.mjs`).
+- **`src/platform/student/nextView/studentFrameLevel.js`**: a new later
+  file, where the student is as a `navigationModel.js` level, from App's own
+  state. Only the chrome imports it. Off, it is not emitted.
+- **`src/app/student/studentShellViews.jsx`**: the fold gains its one prop,
+  `frame`, built inside the folded branch. Off, the expression folds to
+  `today` and the object goes with it.
+- **`src/App.jsx`** (added to 1b by the lead's ruling A, with V2): one
+  statement, `if (globalThis.__NEW_STUDENT_VIEW__)
+  renderStudentIdentityShell.routes = { … }`, straight after the shell is
+  made. Off, the build drops it whole: the off build is `main`'s by `diff -r`
+  of two exact builds. **V1 is not to be retried**: a folded trailing
+  argument to `createStudentShellViews`
+  (`globalThis.__NEW_STUDENT_VIEW__ ? { … } : undefined`) leaves `,void 0)`
+  in App's chunk, and every hash after it moves.
+- **`studentFrameSlot.js`**, **`StudentFrameChrome.js`**,
+  **`StudentFrameParts.jsx`**, **`studentNext.css`**: changed in 1b; each is
+  still reached only through the folds above, and off none is emitted.
+- **`studentShellViews.jsx`'s second import**, `studentPathFor` from
+  `../routes/appUrl.js`: read only inside the folded return, as
+  `frame.pathFor`. Off, the build drops it (`diff -r` of two exact builds).
+  It is there so that the frame's own files import nothing from `appUrl.js`:
+  when the chrome's parts imported it, the build split `appUrl` into a file
+  of its own and named it in the entry's preload list, so with the switch on
+  every page's first load grew, sign-in's included
+  (`newStudentViewFrameModels.test.mjs` holds it). With the switch on, the
+  sign-in page is still 173 gzip bytes larger: 1a's boundary fetches
+  `clientDiagnostics.js` by `import()`, which makes the build add that
+  module's namespace object. The integrator lead kept that cost (19:04 UTC),
+  because the device record of a chrome that fails to download depends on it.
+- **The phone's bottom bar at large text (SV-1b, the builder audit's C1, the
+  integrator's ruling of 20 December).** The bar was a fixed 64px while its
+  labels grew with the browser's text size, so from 125% they left the bar
+  and at 200% on a 360 phone they overlapped. The bar now has a minimum
+  height, not a fixed one; it wraps its places onto a second row, and a place
+  is never narrower than its label. The chrome measures the bar (a
+  ResizeObserver) and writes `--sv-bar-height`, which the page's bottom
+  padding and scroll padding read. Both hunks stay in box (b): they are in
+  the chrome and its stylesheet, which are not emitted while the switch is
+  off. The off build is still `main` `e281c2f33`'s by `diff -r`.
+  Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
+  browser by `tests/browser/newStudentViewBarText.mjs`.
