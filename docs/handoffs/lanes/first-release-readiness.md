@@ -19,6 +19,7 @@ STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (
   - Platform: every state of one account, the page-by-page read (no read for an unverified email), and the line under each switch. 37/37 in the file.
   - Emulator: test 12 uses seven real Auth accounts. It checks the counts, NOT READY, no person printed and nothing written. 11/11.
   - Six mutations all go red. Lint and the ledger pass.
+- **The lead's ruling (08:42 UTC):** LINE24 stays if audit four gives it TAKE. If audit four finds it wrong or noisy, the line is dropped and only the step 7 hand-check text is kept. The hand check stays either way.
 
 ## 2026-12-21, evening: readiness line 23, the root administrator's staff record (its own patch)
 
