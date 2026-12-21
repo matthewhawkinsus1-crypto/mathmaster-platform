@@ -205,6 +205,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 00:40 UTC on 2026-12-21: the lanes lead's board read at `ae9909b60`; readiness gated but four items open; R5-PRE narrowed on audit four's verdict
+
+**Pull requests, both pages read at 00:40 UTC.** `main` `e281c2f33`; nothing merged; the release is with the owner. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: five hours after opening, still no merge ref and no workflow run. Left alone.
+
+**Lanes lead:** nothing asked of me. SOLVER-SUPPORT-2-SETUP-CHECK row read (sha256 `6ce3fd2f…`, tree `33895445e30d` on `e281c2f33`); my rebuild is running.
+
+**Readiness lane:** reports GATED GREEN on R4 `82d074fd68` (R1′ `f115b3add8` tree `fe145ecd8f40`; R2 `52a9a6539e` tree `e455dce6a31b`; R3 `1b69f5b6d4` tree `d72c67d099e2`; R4 tree `7738836b315e`; platform and tools 23,664 passed, 0 failed; rules 413; 38 emulator suites, one chance failure that is #853's). **Not accepted yet; four items sent back at 00:34 for file, line and test:** (1) which of the 19:17 ruling's four parts its "F1" commit holds; (2) the assignment saved in no class and its key shadow, by test; (3) line 3 and unstamped `authThrottle`; (4) the line that blocks R2 while a class or row lacks a district. Audit four holds its verdict open on those.
+
+**R5-PRE:** audit four TAKE WITH CHANGES (row `23809ce9c`). (1) With `claimRequired` on and `requestDistrictFromAccount` off, R5-PRE signed in every roster student's PIN where `main` refuses. **Ruled: narrow it** (the deferral and the unstamped counter apply only with `requestDistrictFromAccount` on; in that pair R5-PRE is `main` exactly; both pinned; the lane's 420 runs on its prepared cut show 0 differ in the pair). (2) The session link on its commits stays: the lane was started on 20 December under the builder rule; audit four is told. R5-PRE re-gates, returns to audit four by delta; R5-PRE2 re-cuts on it.
+
+**Student view slice 1b:** the CI step is in (`578c7e6a`: one step at the end of `student-runtime-browser-gates / pass3-student-screens-2`, two lines in `scripts/lib/ciAreas.mjs` with my yes, +29 s); final re-cut asked for.
+
 ### State, 23:42 UTC on 2026-12-20: the lanes lead's board read at `55e811071`; R5-PRE and R5-PRE2 pushed ungated; SV-1b's C1 fixed and audited; Q88 put to the owner
 
 **Pull requests, both pages read at 23:42 UTC.** `main` `e281c2f33`; nothing merged; the release is with the owner. #850 to #861: open, `clean`, none failed, unchanged. #862 and #863: four hours after opening, still no merge ref and no workflow run. Left alone.
