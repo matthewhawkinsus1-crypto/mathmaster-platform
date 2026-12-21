@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 17:30 UTC on 2026-12-21: a lane opened for the demo video's clips; #867 brought up to `main`; #862's fix TAKE
+
+- **New lane, on the owner's request (his words on the decisions page):** demo video clips, `session_01CM3eFioUZoKdawFcgE6rce`, from the spine, pushing only to `claude/demo-video-clips` (`demo-video/clips/`, a README, its script). Demo school only; no product code; never merged. Wanted by 23 December.
+- **#867** now at head `f84288e45e87` (the lane's merge of `ac7449653`, tree `2a3987a9273e`; outside the ledger the diff against `main` is the slice's own, checked; my run: ledger 0, lint 0, platform 21,777 passed, 0 failed, 2 skipped). Pushed as a fast-forward at 17:23; checks running. Merge on the owner's yes when clean and green.
+- **#866:** the lane's second merge `9869dba03b0e` (parents `58d2a074c98f`, `ac7449653121`; tree `43e8e807378c`); outside the ledger identical to the pull request's own change, checked; my ledger 0, lint 0; my platform run going.
+- **#862:** audit four's final row `c4022ec94`: the fix `622dbc7a96d5` is TAKE, nothing owed (platform 21,776/0; mutations 5 of 5). Waits for the lane's merge of `ac7449653`.
+
 ### State, 16:55 UTC on 2026-12-21: #868 MERGED (Q99); the owner's yes to Q98 and Q85 "when green"; #867, #866 and #862 each need one merge of the new `main`
 
 - **`main` is `ac74496531210f8be47bc076e6a3bfba617af900`, tree `616132513d75`.** #868 merged at 16:49. Nothing deployed.
