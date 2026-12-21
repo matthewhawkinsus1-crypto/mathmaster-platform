@@ -8,8 +8,8 @@ the test's waits: a simulated device's Firestore Listen stream dies with a garba
 the client SDK then waits its maximum backoff (about 60 s) before it listens again. That device is deaf for
 longer than any wait in the suite. A CI log ties it to this suite for the second sighting (#866, Sprint, 21
 Dec 18:31 UTC). For the first sighting (#867, Classic's finish wait), the log has no SDK line at all. It
-**reproduced here once** (run 1 of a sequential ten-in-a-row, about 1 in 90 runs overall), and the new
-diagnostics name its shape. One screen opened its standings and self listeners when round 3 closed, but their
+**reproduced here twice** (each time run 1 of a sequential ten-in-a-row of the full suite),
+and the new diagnostics name its shape. One screen opened its standings and self listeners when round 3 closed, but their
 first data arrived only at the finish commit, already stale (`roundClosed`), and the finish's update never
 followed, while the server held `final`. That is a lost delivery in the emulator and client-SDK watch path,
 with no error logged. Whether the emulator or the SDK drops it is **not established**. The patch I deliver is **diagnostics only**. It changes no wait, no condition, no tolerance, and adds no
@@ -84,6 +84,29 @@ That is a lost delivery between the emulator and that device's SDK. It is not th
 one transaction, and not the test, whose condition reads current state. Whether the emulator or the SDK
 drops it is not established; my earlier scratch probe for "pending" targets did not cover this shape. Log
 kept as `REPRO-867.log` in the lane's scratch (not committed).
+
+**Second sighting here, with `openedAt`** (run 1 of the ten-in-a-row after `openedAt` was added; full suite,
+both patches, sequential, unloaded; log kept as `REPRO-867-openedAt.log`):
+
+`ll-classic-s24 {"room":{"status":"finished","currentRound":2,"roundState":"closed","roundVersion":3,
+"phase":"finished"},"standings":{"kind":"roundClosed","phase":"closed","roundVersion":3},
+"standingsDeliveries":{"live":3,"roundClosed":5},"roomSnapshots":8,
+"msSinceHeard":{"room":26780,"standings":26762,"self":26761,"summary":26780},
+"msSinceOpened":{"room":53165,"standings":26909,"self":26909,"summary":53165},"online":true,"errors":[]};
+the server holds room finished/closed round 2 v3, standings final/final v3; worker load about 0.07;
+client SDK said: none`
+
+The timeline, from the open times:
+
+- **t = 0:** the standings and self listeners were re-opened, at the round-3 close.
+- **t = 129 ms:** the room's `finished` arrived.
+- **t = 147 ms:** each new listener delivered once, a stale `roundClosed` v3, and never again.
+
+So the finish committed within about 150 ms of the watch target being added. The target's first snapshot
+reflected the state before the commit, and the commit's change never followed. The earlier reading
+("about 1 s after they were opened") was a guess without `openedAt`; it was about 0.15 s.
+
+Both local sightings were run 1 of a fresh sequential series. With two cases that is noted, not concluded.
 
 ### The same mechanism elsewhere
 
@@ -178,20 +201,20 @@ play. The only hits were clients being shut down at the end of a test.
 
 `slice-patches/LINE-GRAPH-LAUNCH-TIMEOUT.patch`:
 
-- **Base:** main `f95d1ea51fb5c71b5d823672e8fb8317284ff867` (base tree
-  `2a3987a9273ef912032446c9726c34f8ea34f098`). It also applies unchanged on `ac74496`: the four files are the
-  same in both.
-- **Tree after applying it on f95d1ea:** `37b4e98288aacfef614627d1ff34db5022007327`.
-- **On main `ce4c0e42b415c4ef851f377fac42bb851d34177a`** (after #866; base tree
-  `f3f825c69fc0e76aa5f95c5671d54d2e757c3dcd`): it applies unchanged, and the tree after applying is
-  `aa22600c4856bb45e657667052b4df0c3e2fa5f9`.
-- **sha256 of the patch file:** `06fd168b557229eaf360cf961be065ec691e0dd35af705f7b46920b68a30435e`.
+- **Base:** main `ce4c0e42b415c4ef851f377fac42bb851d34177a` (after #866; base tree
+  `f3f825c69fc0e76aa5f95c5671d54d2e757c3dcd`).
+- **Tree after applying it:** `1b01284b76f7760be5621188516d19fef1951857`.
+- **sha256 of the patch file:** `535d5b2566944c5894be1caaec2722a9450fca90c0155905d3c4257856e26e9f`.
+  4 files, +88/-3.
+- **History:** this version adds `openedAt`, on the lead's ruling. It replaces the accepted version
+  (sha256 `06fd168b…`, tree `aa22600c…` on ce4c0e4), which differs only in lacking `openedAt`.
 
 It changes four files, all under `tests/`:
 
 - `tests/integration/support/liveChallengeSimStudent.mjs`: each device keeps `heardAt`, the time each of its
-  listeners (room, standings, self, summary) last delivered, taken on arrival and before any simulated delay.
-  `view()` reports it.
+  listeners (room, standings, self, summary) last delivered, taken on arrival and before any simulated delay,
+  and `openedAt`, the time each was last attached. `view()` reports both. Together they say whether a
+  listener has delivered anything since it was (re)opened, and how soon.
 - `tests/integration/support/deviceFarmWorker.mjs`: each worker keeps the last 20 warnings and errors the
   client SDK reported (`onLog` from `firebase/app`, level `warn`), with the time of each, behind a new
   `sdkLog` operation. It loads `firebase/firestore` first, because `onLog` attaches only to loggers that
@@ -205,7 +228,7 @@ It changes four files, all under `tests/`:
     finished, each with:
     - its room (status, round, state, version, phase) and its standings (kind, phase, version);
     - its standings deliveries by kind and its room snapshot count;
-    - `msSinceHeard` per listener, whether it is online, and its errors.
+    - `msSinceHeard` and `msSinceOpened` per listener, whether it is online, and its errors.
 
     Then: what the server holds (the room, and the standings kind, phase and version), the farm's listener
     counts, each worker's event-loop load, and what the SDK reported, with how long ago.
@@ -251,6 +274,17 @@ How to read the next sighting:
 - With **both** patches applied: `npm run lint` exit 0; `tests/platform/ci*.test.mjs` 73 of 73, and the
   mirror, teardown and transport-fault platform tests 19 of 19; `npm run test:line-graph-launch:emulator` ten
   times in a row: run 1 **failed** with the reproduction above (the #867 shape; no SDK line); runs 2 to 11, **ten in a row, green**.
+- With **both re-cut patches** applied (`openedAt` added), on ce4c0e4:
+  - `npm run lint` exit 0.
+  - `tests/platform/ci*.test.mjs` 73 of 73.
+  - The mirror, teardown and transport-fault platform tests 19 of 19.
+  - `npm run test:line-graph-launch:emulator` ten in a row: run 1 (20:14 UTC) **failed** with the #867
+    shape (`ll-classic-s24`, above). Runs 2 to 11 (20:16 to 20:33 UTC) are **ten in a row, green**, 4 of 4
+    each, 1 min 42 s each. No retries.
+  - The mutations M1 to M3, A1 and A2 were not re-run for this cut: `openedAt` only adds a field to the
+    failure message, and no check changed.
+  - `npm run test:live-challenge-launch:emulator`, which shares the device farm and the simulated student:
+    10 of 10 tests pass (4 min 38 s, run alongside the probe runs below).
 
 ## Remedies beyond diagnostics: the lead's rulings
 
@@ -268,9 +302,11 @@ How to read the next sighting:
 `slice-patches/LINE-GRAPH-LAUNCH-TRANSPORT-FAULT.patch`, applied **after** the diagnostics patch:
 
 - **Base:** main `ce4c0e42b415c4ef851f377fac42bb851d34177a` with the diagnostics patch applied (tree
-  `aa22600c4856bb45e657667052b4df0c3e2fa5f9`).
-- **Tree after both:** `8d252a3ab9730e1ad203762712f3072cca702d59`.
-- **sha256 of the patch file:** `b6a82614a59c55f8b97cb31c506ffb780fba9c4ca75e2847c7040ad6846c6d52`.
+  `1b01284b76f7760be5621188516d19fef1951857`).
+- **Tree after both:** `b44d308c862b81d968951ba34bfce1e0de4f66fc`.
+- **sha256 of the patch file:** `2e5bf06358966d19fae36ef46bfa1e9935af6f9c8f567a5d3d1443cdf852214d`.
+  4 files, +100/-3. It was re-cut on the new diagnostics patch: only the hunk line numbers in the
+  certification test moved, by 2, and the content is the earlier version's (sha256 `b6a82614…`).
 
 It changes four files, all under `tests/`:
 
@@ -429,9 +465,8 @@ The scratch probe below tests exactly this read against the reproduction.
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
   reproduction matches its shape (one Classic finish wait, no SDK line), but its screens were never named,
   so the match is likely, not proven.
-- **Whether the emulator or the client SDK** loses a watch target's update when the target is added just
-  before a commit. Next step, proposed: record when each listener was opened (`openedAt` beside `heardAt`),
-  and, scratch-only, read the stuck document through that device's own client from the server at timeout.
+- **Whether the emulator or the client SDK** loses a watch target's update when the target is added about
+  150 ms before a commit. `openedAt` now gives the timing; for the scratch probe, see its section.
 - **Where the gRPC framing desync happens:** grpc-js 1.9.16, Node's HTTP/2, or the emulator. And whether the
   shared HTTP/2 connection makes it more likely.
 - **Whether a silent stall** (no SDK line) exists. It is plausible, given the `ca9` assertion is the loud

@@ -1,5 +1,5 @@
 diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
-index bf69ef5..1f007d8 100644
+index d2756f7..7a22a5c 100644
 --- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 +++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 @@ -104,6 +104,20 @@ const closeScenario = async ({ host = null, farm, label }) => {
@@ -23,7 +23,7 @@ index bf69ef5..1f007d8 100644
  // The room reads closed as soon as a close commits; the host's own call
  // returns a moment later (about 0.2 s once release 2's Live Challenge changes
  // are in). A close is read once its call has returned, never while it is in
-@@ -364,6 +378,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+@@ -366,6 +380,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
    const farm = await createDeviceFarm({ workers: WORKERS });
    const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
    try {
@@ -31,7 +31,7 @@ index bf69ef5..1f007d8 100644
      await openLobby({ entry, roomId, farm, plans, late });
      await teacherCall(entry, 'startLiveChallenge', { roomId });
      const started = await roomOf(roomId);
-@@ -406,6 +421,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
+@@ -408,6 +423,7 @@ test(`Graph the Line Sprint, ${SPRINT_CLASS} students: their own lines, every on
      };
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      await assertFinished({ label: 'sprint', entry, roomId, farm, totals: sumStates([states]) });
@@ -39,7 +39,7 @@ index bf69ef5..1f007d8 100644
    } finally {
      await closeScenario({ host, farm, label: 'sprint' });
    }
-@@ -425,6 +441,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+@@ -427,6 +443,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
    const statesByRound = [];
    const reveals = [];
    try {
@@ -47,7 +47,7 @@ index bf69ef5..1f007d8 100644
      await openLobby({ entry, roomId, farm, plans });
      await teacherCall(entry, 'startLiveChallenge', { roomId });
      for (let roundIndex = 0; roundIndex < 3; roundIndex += 1) {
-@@ -491,6 +508,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
+@@ -493,6 +510,7 @@ test(`Graph the Line Classic, ${CLASSIC_CLASS} students: one line for the class,
      report.classic = { students: CLASSIC_CLASS, rounds: reveals };
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      await assertFinished({ label: 'classic', entry, roomId, farm, totals: sumStates(statesByRound) });
@@ -55,7 +55,7 @@ index bf69ef5..1f007d8 100644
    } finally {
      await closeScenario({ host, farm, label: 'classic' });
    }
-@@ -506,6 +524,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+@@ -508,6 +526,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
    const farm = await createDeviceFarm({ workers: WORKERS });
    const host = await createSimHost({ roomId, call: (name, data) => teacherCall(entry, name, data), autoClose: true });
    try {
@@ -63,7 +63,7 @@ index bf69ef5..1f007d8 100644
      await openLobby({ entry, roomId, farm, plans });
      await teacherCall(entry, 'startLiveChallenge', { roomId });
      const started = await roomOf(roomId);
-@@ -541,6 +560,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
+@@ -543,6 +562,7 @@ test(`Graph the Line Rush, ${RUSH_CLASS} students: as many as the clock allows,
      };
      await teacherCall(entry, 'finishLiveChallenge', { roomId });
      await assertFinished({ label: 'rush', entry, roomId, farm, totals: sumStates([states]) });

@@ -1,20 +1,22 @@
 diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
-index e3043de..bf69ef5 100644
+index e3043de..d2756f7 100644
 --- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
 +++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
-@@ -243,10 +243,50 @@ const assertRoundRecorded = async ({ label, entry, roomId, roundIndex, poolSize,
+@@ -243,10 +243,52 @@ const assertRoundRecorded = async ({ label, entry, roomId, roundIndex, poolSize,
  
  // The final standings on every screen are the match result's, and the report
  // counts what the receipts hold.
 +const finishedOnScreen = (view) => view.room?.status === 'finished' && view.standings?.kind === 'final';
 +// What a screen shows, for a failure message: its room, its standings, what
-+// it has heard and how long ago each listener last delivered, and its errors.
++// it has heard, how long ago each listener was attached and last delivered,
++// and its errors.
 +const screenReport = (view, nowMs = Date.now()) => `${view.studentId} ${JSON.stringify({
 +  room: view.room,
 +  standings: view.standings ? { kind: view.standings.kind, phase: view.standings.phase, roundVersion: view.standings.roundVersion } : null,
 +  standingsDeliveries: view.stats?.standings?.byKind || null,
 +  roomSnapshots: view.stats?.snapshots ?? null,
 +  msSinceHeard: Object.fromEntries(Object.entries(view.heardAt || {}).map(([kind, at]) => [kind, nowMs - at])),
++  msSinceOpened: Object.fromEntries(Object.entries(view.openedAt || {}).map(([kind, at]) => [kind, nowMs - at])),
 +  online: view.online,
 +  errors: view.errors,
 +})}`;
@@ -55,7 +57,7 @@ index e3043de..bf69ef5 100644
    }, 25_000);
    assert.equal((await publicPlayers(roomId)).length, entry.students.length, `${label}: one player per student`);
    const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
-@@ -287,7 +327,15 @@ const assertQuietDuringRound = async ({ label, farm, host, startsAtMs, settleMs
+@@ -287,7 +329,15 @@ const assertQuietDuringRound = async ({ label, farm, host, startsAtMs, settleMs
      // eslint-disable-next-line no-await-in-loop
      during = await farm.listeners();
    }
@@ -123,20 +125,23 @@ index 73060d6..6b7d6d3 100644
    accounting: ({ sinceMs = 0 }) => accountingSince(sinceMs),
    resetAccounting: () => { resetAccounting(); },
 diff --git a/tests/integration/support/liveChallengeSimStudent.mjs b/tests/integration/support/liveChallengeSimStudent.mjs
-index c9452b6..7cea702 100644
+index c9452b6..007b98e 100644
 --- a/tests/integration/support/liveChallengeSimStudent.mjs
 +++ b/tests/integration/support/liveChallengeSimStudent.mjs
-@@ -173,6 +173,9 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+@@ -173,6 +173,12 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
      joinRefusedFor: null,
      clock: { offsetMs: 0, rttMs: 0, jitterMs: 0, quality: 'reconnecting', sampleCount: 0 },
      errors: [],
 +    // When each listener last delivered here (epoch ms, on arrival, before any
 +    // simulated delay), for a failure message: a listener that went quiet.
 +    heardAt: {},
++    // When each listener was last attached (epoch ms): with heardAt, whether a
++    // listener has delivered anything since it was (re)opened.
++    openedAt: {},
      // Per room: rounds this device had on screen as roundActive, with when.
      seen: {},
      stops: { room: null, standings: null, self: null, summary: null, players: null, invite: null },
-@@ -333,6 +336,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+@@ -333,6 +339,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
    const clockReady = () => device.clock.sampleCount > 0 || device.clock.quality === 'degraded';
  
    const onRoom = (next, { fromCache = false } = {}) => {
@@ -144,7 +149,7 @@ index c9452b6..7cea702 100644
      tally.snapshots += 1;
      if (profile.trace) tally.trace.roomSnapshots.push(Date.now());
      // How long after the server wrote the room this device heard it.
-@@ -437,6 +441,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+@@ -437,6 +444,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
    };
    const delivered = (kind, documentPath, data, extra = null) => {
      const receivedAt = Date.now();
@@ -152,11 +157,44 @@ index c9452b6..7cea702 100644
      const bytes = SNAPSHOT_OVERHEAD_BYTES + (data ? documentWireBytes(documentPath, data) : 0);
      const ranking = performance.now();
      deriveStandings();
-@@ -846,6 +851,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+@@ -471,6 +479,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+       device.stops.standings = null;
+       standingsFor = wantedRoom;
+       if (wantedRoom) {
++        device.openedAt.standings = Date.now();
+         device.stops.standings = counted('standings', device.service.watchLiveChallengeStandings(wantedRoom, (snapshot) => {
+           if (device.closed || wantedRoom !== device.roomId) return;
+           device.projection = snapshot;
+@@ -484,6 +493,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+       selfFor = wantedSelf;
+       if (wantedSelf) {
+         const key = myKey();
++        device.openedAt.self = Date.now();
+         device.stops.self = counted('self', device.service.watchLiveChallengePlayer(wantedRoom, key, (row) => {
+           if (device.closed || wantedRoom !== device.roomId) return;
+           device.selfRow = row;
+@@ -498,6 +508,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+       summaryFor = wantedSummary;
+       if (wantedSummary) {
+         const summaryRoom = device.roomId;
++        device.openedAt.summary = Date.now();
+         device.stops.summary = counted('summary', device.service.watchLiveChallengePlayerSummary(summaryRoom, studentId, (summary) => {
+           if (device.closed || summaryRoom !== device.roomId) return;
+           device.summary = summary;
+@@ -772,6 +783,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
+     device.stops.summary = null;
+     if (!roomId) return;
+     collectLaunchEvent('listener_attached', null);
++    device.openedAt.room = Date.now();
+     device.stops.room = counted('room', device.service.watchLiveChallengeRoom(roomId, onRoom, (error) => {
+       collectLaunchEvent('listener_error');
+       later(() => { sendLaunchDiagnostics().catch(() => {}); }, 1_000);
+@@ -846,6 +858,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
          seenBeforeRefresh: plainSeen(device.seenBeforeRefresh),
          // The trace is fetched once, at the end (traceData): a view is polled.
          stats: { ...tally, trace: undefined },
 +        heardAt: { ...device.heardAt },
++        openedAt: { ...device.openedAt },
          errors: device.errors.slice(-5),
        };
      },
