@@ -7,6 +7,42 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-21T11:24Z: DELIVERED, recut 1 of 2: FORM-AND-PATH-SHAPE-GUARD on main `f3156b0b3`
+
+This answers the lanes lead's message of 10:28 UTC: #852 was merged, and the two cuts are recut on main, in order. From now on, verdicts and deliveries also go into this file.
+
+**The row.** `slice-patches/FORM-AND-PATH-SHAPE-GUARD.on-main.patch`. The old file, cut on #852's head, is kept unchanged for the record.
+- **Base:** main `f3156b0b3927023562dc2a7988ade0728235befc`.
+- **Branch:** `work/pair-on-main`, head `f87bf1c19` (2 commits), tree `9242f6f9c`.
+- **sha256:** `ba06ec7b3a1aa94eb5114e2841f9c49c8d4383ece31cb7a7f3dd3c6a6910da25`.
+- **Size:** 80 files, +1,951/−141.
+- **Check:** applied with `git apply --binary` in a separate index, it gives exactly that tree.
+
+**Against the old patch (sha256 `221443a2…83f8`, tree `f03d3b0f1`), hunk by hunk.** It was applied with `git apply --3way`. In 76 of the 80 files every hunk changes the same lines as before, and those files apply unchanged. Four files differ:
+- **The Path course release** (`functions-path-admin/release/coursePathReleaseV2.manifest.json` hunks 1 and 8, and `src/platform/path/pathReleaseManifest.generated.js`).
+  - Main had already moved the release, so these files conflicted. I took main's files and rebuilt the release with `node scripts/build-course-path-release-v2.mjs` on main plus the pair.
+  - The release id and content hash are now `course-path-v2-ae29536d56d74986` / `ae29536d…9862`; before, they were `c34e29b6…`. The build stamp (`builtAt`, `gitCommit`) is new.
+  - Hunks 2 to 7 are unchanged. The same 9 bank questions and the same 2 source files (`algebra2`, `grade6`) change, with entries identical to the old patch's.
+- **Two ledger records** (`answerShapeGuard.js.json` and `pathReleaseManifest.generated.js.json`).
+  - With the merge base moved to the new main, five of the pair's hunks got new keys. I gave each its old box and description: four with box (a), and the release hunks with box (c), as before.
+  - The release record keeps main's own rows beside ours.
+  - The ledger passes. It lists 128 "on the base" entries; those are main's own merged records (#852 and others), not the pair's.
+
+**Clash checks: textual, and semantic.**
+- **Files main changed since `b7edad65c` that the pair also touches:** only `l1Exponents.mjs` and its two lesson JSONs. Main's change there (QUESTION-FIXES, #849: question (a) becomes a choice) is in a different question from the pair's (the practice item's fraction box). The release manifests are covered above.
+- **#856 (step-algebra special solutions).** It changes `stepAlgebraEquivalence.mjs` and `algebraRelationFoundation.mjs` only. The pair applies the form rule only around `gradeOrdinaryResponse` in the grading dispatch, and the step-algebra graders are a separate branch. No box that asks for a form sits in a step-algebra or relation question (checked over every lesson and seed). #856's diff never mentions answerForm.
+- **#859 (typed substitution engine).** It adds `functions/shared/algebra/typedSubstitution.mjs`, which nothing imports yet, so it cannot meet the pair.
+- **#858 (goal-setting foundation).** It changes rules, indexes and district code only, with no grading or Pre-Flight code. In the rules matrix, `pathQuestionBank` and the repair collections only move rows; browser writes stay NOBODY.
+
+**Gates, all green.**
+- Lint, the ledger, `build`, `build:firebase` (writes no tracked file), and the budget.
+- `test:callable-boundaries:emulator` 80 passed; `test:callable-isolation:emulator` 5 passed.
+- `test:platform`: 5,440, 5,371, 5,386 and 5,494 passed, 0 failed (21,691).
+- **First load against main `f3156b0b3`, built the same way:**
+  - with names normalised, it is identical on every page: signIn 135,690, studentHome 703,041, teacherHome 814,391;
+  - raw bytes are the same except `graphing`'s −1, the same import reorder as the old cut;
+  - lazy chunks: `assignmentV5PreflightModel` +1,995 raw (+856 gzip −9), `LessonPreflightModal` +843 (+182), and the rule's chunk 2,585 (1,325), all as before.
+
 ### 2026-12-20T20:53Z: SERVER-KEY-FORM-CHECK taken; the audit's notes; a possible later cut (nothing built); idle
 
 - **`SERVER-KEY-FORM-CHECK.patch` (sha256 `c17d6d86…bf99`, tree `954eb6075`): TAKE, nothing owed** (the lanes lead, 20:09 UTC).

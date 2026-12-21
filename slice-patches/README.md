@@ -11,6 +11,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 | `FORM-RULES.patch` (Q51, Q52) alone, as of the 08:08 rulings; **without the audit's items (b) to (f), which are only in the pair below** | #852's head `b7edad65c` (CHECKER-FIXES, tree `5a958a5ae`); built on `4eb095344`, the same tree | `90636c288` | `096afcb43` | `b8e2c10ddb605823e794effe864f98371bc34e746f57bacfa0d445381ac73617` |
 | `PATH-SHAPE-GUARD.patch` (Q53), with the audit's change: the expression box only | #852's head `b7edad65c`; built on `4eb095344`, the same tree | `f146307ca` | `1f2cd38f8` | `c5a97b9dbfd8cd85f24ed1e2dde668b50f69e3803f8f475210f650a85693bd5c` |
 | `FORM-AND-PATH-SHAPE-GUARD.patch` (Q51 to Q53 together): **the one to take**; the lanes lead's audit TAKE, 17:19 UTC | #852's head `b7edad65c` | `5deed0ef9` | `f03d3b0f1` | `221443a2a8315fea8f9132d2797cb59e391af038ffbc43c3117589224a6d83f8` |
+| `FORM-AND-PATH-SHAPE-GUARD.on-main.patch`: **the pair recut on main after #852 merged** (21 Dec); the row to take now | main `f3156b0b3` | `f87bf1c19` | `9242f6f9c` | `ba06ec7b3a1aa94eb5114e2841f9c49c8d4383ece31cb7a7f3dd3c6a6910da25` |
 | `SERVER-KEY-FORM-CHECK.patch` (the integrator's ruling, 18:03 UTC): the four callables refuse a new or changed key outside its form; **for the lanes lead's audit** | the pair's head `5deed0ef9` (tree `f03d3b0f1`) | `a298cded7` | `954eb6075` | `c17d6d860a0dc9fb6a85d99651ebcf272363d861db3720125735472abb4cbf99` |
 
 ## SERVER-KEY-FORM-CHECK.patch (the integrator's ruling on the four callables, 2026-12-20 18:03 UTC)
