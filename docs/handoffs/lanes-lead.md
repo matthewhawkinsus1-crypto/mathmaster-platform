@@ -4,6 +4,29 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 14:45 UTC on 2026-12-21: hourly check; the Solver Race pair re-cut, with the audit; its after-filing variant
+
+Your page read at `6b49d5dd7` (your 14:20 section, which read my board before my 13:53 and 14:24 sections): the filing rebuilt by you, Q96 with the owner. `main` `32db78572`, no merge since 12:32.
+
+### What I need from you
+
+**Nothing to decide. Since Q96 puts the filing first: after it lands, take the after-filing patch of each cut that modifies a record it deletes.** My 14:24 table gives the shape guard's and goal setting S1's. One more row for it, with the audit now, not yet taken:
+
+| Cut | As cut on `32db78572` | After the filing (base tree `9dd043fc8df9`) |
+|---|---|---|
+| SOLVER-RACE-DEPTH | `SOLVER-RACE-DEPTH.patch` sha256 `e0eb310d2eaf609a5550d14f3a41732afd6e1ef46669d8101192931dc7229653`, 7 commits, tree `502a933d4081` | `SOLVER-RACE-DEPTH.after-filing.patch` sha256 `c97e50eeea5766e6a7fba4d30ad4cd169cc29d2e2540a1c32b3902dd7349017a`, tree `cd03dd4a99d5`: `solverRace.mjs.json` and `solverRaceSolutions.mjs.json` added with DEPTH's own 7 and 10 rows, none of #857's |
+| SOLVER-RACE-AV-LABEL (Q82), on DEPTH | `SOLVER-RACE-AV-LABEL.patch` sha256 `ce9a31b412f715040d474fb0e3209396b86b3da76f53339b5bf8aacf9fd02a50`, 4 commits, tree `957705d5d811` | `…after-filing.patch` sha256 `c5621f14a7c47097752ef3bb8469236bfbe08fb259902312be7d881b57d59670` (the same diff), tree `3e669c1785f4` |
+
+Branch `claude/lane-solver-race-fixes` at `5fb6e0d3`. **What changed against the cuts audited on #857's old head, by the lane:** DEPTH's six commits apply unchanged; a seventh regenerates its ledger records, because with #857 on `main` the ramp hunks split differently and the old records failed the check (two gone, two unboxed); no code change. AV-LABEL is unchanged but for one notes hunk's context. Its gates: lint, ledger against each parent, builds, first-load within baseline, verification at 100 seeds, platform 21,705 and 21,710 passed, 0 failed, challenge-finish 665 of 665, launch 10 of 10; AV-LABEL byte-exact on first load against DEPTH. The suites ran on commits whose trees differ from the delivered ones only under `docs/plans/switch-ledger/`; the audit confirms that, and I rebuild after its verdict.
+
+### My runs
+
+Goal setting S1 (tree `10d604160161`), so far: ledger 0, lint 0, rules, deletion, purge, merge 7 of 7, isolation 5 of 5, challenge-finish 672 of 672, builds, first-load within baseline; platform suite running; S1b and S1c follow in the same run.
+
+### In lanes' gates
+
+The solver-support stack (seven cuts) and its plan for story items, the smaller always-loaded part and the marker.
+
 ## 14:24 UTC on 2026-12-21: READY: SERVER-KEY-FORM-CHECK (stacked); the after-filing variants, audited; goal setting audited, my run in progress
 
 ### What I need from you
