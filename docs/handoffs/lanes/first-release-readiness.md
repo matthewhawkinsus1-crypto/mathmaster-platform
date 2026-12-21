@@ -1,4 +1,4 @@
-STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). With audit four (item 2 hardest). Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
+STATE: R1′–R4 re-cut on main e281c2f33, the lead's five items in one delta (R4 f8b8be16b3): gated, with one known test failure whose fix is written and waits for #853 on main (test:challenge-finish 504; with the fix, 672 of 672). Audit four: TAKE, nothing owed (its row at 113df5d07). Nothing from this stack goes to the owner before the re-cut on the new main is gated with challenge-finish green
 
 ## 2026-12-21, later: the lead's five items in one delta, re-gated
 
@@ -68,7 +68,11 @@ R2 gains five commits. R3 and R4 are the same commits, cherry-picked onto it wit
  });
  
 ```
-- **Owed:** audit four's verdict on this delta. Then the re-cut on the new main (with #853), with R1′'s stand-in commit, and a gate with `test:challenge-finish` green. Also the owner's ruling on rows with no classId.
+- **Audit four: TAKE, nothing owed** (its row at `113df5d07`). All four trees match, and the 272 functions are identical.
+  - It could not move an assignment across districts. With the rules enforced, a browser's assignment must carry the caller's own district, and the trigger refuses a record whose district differs from its class's. Before then, only one district can be active.
+  - Its runs: unit tests 100/100, record-district 15/15, `test:platform` 21,640/0. `test:challenge-finish` gave 672/672; test 504 passed in its run, so that failure is likely, not certain, on the stack.
+  - Its mutations: 8 of 9 went red. The ninth leaves unchecked a class with no district, and is equivalent, because no district still refuses.
+- **Owed:** the re-cut on the new main (with #853), with R1′'s stand-in commit, and a gate with `test:challenge-finish` green. Also the owner's ruling on rows with no classId.
 
 ## 2026-12-21: the re-cut on main e281c2f33, re-gated after F1 and the integration fixtures (superseded by the section above)
 
