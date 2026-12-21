@@ -1,0 +1,45 @@
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index e3043de..bed70e1 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -243,10 +243,38 @@ const assertRoundRecorded = async ({ label, entry, roomId, roundIndex, poolSize,
+ 
+ // The final standings on every screen are the match result's, and the report
+ // counts what the receipts hold.
++const finishedOnScreen = (view) => view.room?.status === 'finished' && view.standings?.kind === 'final';
++// When a screen has not finished, the message says which screens, what each
++// shows, and what the server holds. The finish commits the room's status and
++// its final standings together, and `finishLiveChallenge` returns only after
++// that commit, so on a sound run every screen has both within milliseconds.
++// One failure (CI, 21 Dec 2026) said only "timed out", which left three
++// causes open: the server never held the finish (the product), the server
++// held it and a screen never heard it (that screen's delivery: on 20 Dec a
++// device in the launch certification lost its Listen stream and the client
++// waited out its backoff), or the harness was starved (worker load). This
++// message tells them apart. It changes no wait and no condition.
++const unfinishedScreens = async (label, roomId, farm) => {
++  const views = [...(await farm.views()).values()];
++  const waiting = views.filter((view) => !finishedOnScreen(view));
++  const room = await roomOf(roomId);
++  const projection = (await roomRef(roomId).collection('standings').doc('current').get()).data() || null;
++  const screens = waiting.slice(0, 10).map((view) => `${view.studentId} ${JSON.stringify({
++    room: view.room,
++    standings: view.standings ? { kind: view.standings.kind, phase: view.standings.phase, roundVersion: view.standings.roundVersion } : null,
++    standingsDeliveries: view.stats?.standings?.byKind || null,
++    roomSnapshots: view.stats?.snapshots ?? null,
++    online: view.online,
++    errors: view.errors,
++  })}`);
++  return `${label}: finished on every screen, with its final standings — ${waiting.length} of ${views.length} screens not: ${screens.join('; ')}`
++    + `; the server holds room ${room.status}/${room.roundState} round ${room.currentRound} v${room.roundVersion}, standings ${projection ? `${projection.kind}/${projection.phase} v${projection.roundVersion}` : 'none'}`
++    + `; listeners ${JSON.stringify(await farm.listeners())}; worker load ${JSON.stringify(await farm.load())}`;
++};
+ const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
+-  const finished = await waitUntil(`${label}: finished on every screen, with its final standings`, async () => {
++  const finished = await waitUntil(() => unfinishedScreens(label, roomId, farm), async () => {
+     const all = await farm.views();
+-    return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
++    return [...all.values()].every(finishedOnScreen) ? all : null;
+   }, 25_000);
+   assert.equal((await publicPlayers(roomId)).length, entry.students.length, `${label}: one player per student`);
+   const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
