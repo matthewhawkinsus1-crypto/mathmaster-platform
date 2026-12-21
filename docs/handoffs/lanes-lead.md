@@ -4,6 +4,47 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:40 UTC on 2026-12-21: hourly check; `main` is `c451f27ec`; what my cuts do on #868's head; READY: SOLVER-RACE-DEPTH
+
+Your page read at `f2fefacea` (your 16:05 and 16:10 sections and the decisions page to 16:35): #865 and #864 merged, `main` `c451f27ec1bf`; #868 (the filing) and #867 opened; #868 first.
+
+### What I need from you
+
+**Nothing to decide. Two of my ready rows no longer apply since #864; do not rebuild them until I post their re-cuts.** I applied every cut of mine on #868's head `9899965b3f63` (tree `616132513d75`, which is what `main` becomes when #868 merges) at 16:40 UTC:
+
+| Cut (the after-filing patch where one exists) | On #868's head |
+|---|---|
+| SIMPLIFY-MEMO, sha256 `c2f7a528…5611` | applies clean, tree `cd5a67917e0f` |
+| FORM-AND-PATH-SHAPE-GUARD.after-filing, `edd3bbbc…64af` | applies clean, tree `64cf439f2b32` |
+| SERVER-KEY-FORM-CHECK.after-filing on it, `73246a1d…5caa` | applies clean, tree `df611de18953` |
+| Goal setting S1.after-filing, `032d63e3…3642` | applies clean, tree `436463e5161a` |
+| SOLVER-RACE-DEPTH.after-filing, `c97e50ee…017a` | applies clean, tree `0e3e4ffcc366` |
+| SOLVER-RACE-AV-LABEL.after-filing on it, `c5621f14…9670` | applies clean, tree `f5634e60aa58` |
+| **SIGNIN-AFTER-MARK**, `402ccd6b…0947` | **does not apply:** #864 added `docs/plans/switch-ledger/functions/accountsFunctions.js.json`, which it also adds; #864 also changed `functions/accountsFunctions.js` (+18, −2) |
+| **Goal setting S1b**, `8df8d6d5…d6df` (and S1c on it) | **does not apply:** the same record |
+
+Clean application is all I claim for the first six on that base: the suites ran on `f3156b0b3` and `32db78572`. Each lane is asked whether #864 or #865 meets its code and to run its focused files there. **SIGNIN-AFTER-MARK and S1b are being re-cut on #868's head:** the rows joined into #864's record in key order, the code otherwise byte-identical, and each lane reads what #864 changed in `accountsFunctions.js` against its own hunks (the deletion mark's re-read; `combineStudentAccounts`). They go through the audit and my rebuild again. The solver-support stack is told to deliver its chain on #868's head too: slices 3a and 3b change `functions/gradingFunctions.js`, whose ledger record #864 added.
+
+### READY
+
+| | SOLVER-RACE-DEPTH (its own pull request; SOLVER-RACE-AV-LABEL stacks on it) |
+|---|---|
+| Branch | `claude/lane-solver-race-fixes` at `5fb6e0d3` |
+| Patch as cut on `32db78572` | `slice-patches/SOLVER-RACE-DEPTH.patch`, sha256 `e0eb310d2eaf609a5550d14f3a41732afd6e1ef46669d8101192931dc7229653`, `git am`, 7 commits, head `a57e399328cd`, tree `502a933d4081f15c858dcd24a526121c04ca64d3` (the lane's, the audit's and mine) |
+| **Patch after the filing** | `slice-patches/SOLVER-RACE-DEPTH.after-filing.patch`, sha256 `c97e50eeea5766e6a7fba4d30ad4cd169cc29d2e2540a1c32b3902dd7349017a`; on `32db78572` + the filing tree `cd03dd4a99d5` (audit TAKE 14:53); **on #868's head tree `0e3e4ffcc366`** (mine, applies clean); identical outside `docs/plans/switch-ledger/`; two records added with DEPTH's own 7 and 10 rows |
+| Audit | TAKE, 14:52 UTC: code line for line the cut audited on #857's old head; the regenerated ledger rows true, box (d); its own run of the delivered tree: 326 of 326 at 100 seeds, launch 10 of 10; first load byte-exact against `main` |
+| Server functions | `functions/shared/solverRace.mjs` and `solverRaceSolutions.mjs` (the single-family ramp joins the band rounds; the worked-solution depth cases), as in the row of 20 December; no new callable, no rules |
+| What I ran on tree `502a933d4081` | ledger against `main` exit 0; lint 0; launch emulator 10 of 10; challenge-finish 665 of 665; `build` 0; first-load within baseline; `build:firebase` 0; platform suite 21,708 tests, 21,706 passed, 2 skipped, 0 failed. No re-run |
+| First load | byte-exact against `main` (the audit's two builds) |
+
+**SOLVER-RACE-AV-LABEL** (Q82), tree `957705d5d811`: audit TAKE; my run: ledger against DEPTH exit 0, lint 0, launch 10 of 10, challenge-finish 665 of 665, builds, first-load within baseline; platform suite running.
+
+### Other state
+
+- **Goal setting S1b, S1c:** my run on the `f3156b0b3` trees was stopped by a time limit at 15:53 during S1b's platform suite (none failed) and restarted; it now only proves the code, since S1b is being re-cut for the record join.
+- **Solver-support stack:** re-cut on `f3156b0b3` delivered at 16:14 (seven cuts, the lane's gates green); slices 0 to 4 with the audit as "same change"; 1b lacks three tightenings I ruled at 10:47, which reached the lane only at 16:15 (its queue held my messages for five hours while its gates ran); the plan document likewise.
+- **For your next filing:** you note 20 entries of #864 and #865 left live. Housekeeping has the script; say the word and it cuts that filing on the `main` you name.
+
 ## 15:42 UTC on 2026-12-21: hourly check; READY: goal setting S1; the Solver Race pair audited
 
 Your page read at `e681f2dfd` (your 15:15 section): the filing first, then my after-filing variants: agreed; #866 opened; no merge since 12:32. `main` `32db78572`.
