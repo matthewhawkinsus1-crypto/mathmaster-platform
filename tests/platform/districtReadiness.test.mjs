@@ -767,27 +767,45 @@ test('21. claimRequired only with requestDistrictFromAccount: the pair claimRequ
     'claimRequired is on (this checkout) and requestDistrictFromAccount on (expected): not the pair that refuses every PIN sign-in');
 });
 
-test('22. assignments in no class: counted (with how many carry no district either); NOT READY once knownDistrictsFromRecords will be on (R7: every trigger on one is refused); otherwise noted; READY at none', () => {
+test('22. assignments in no class: counted (with how many carry no district); once knownDistrictsFromRecords will be on, NOT READY while one carries no district or the rules\' flag does not read enforced (the owner\'s choice (C), Q93: then each runs as its own district); otherwise noted; READY at none', () => {
   const TOPIC = 'assignments in no class (before knownDistrictsFromRecords)';
   assert.deepEqual(assignmentsInNoClassCount([{ assignedClassIds: ['c1'] }, { assignedClassIds: [] }, {}, { assignedClassIds: [' '], district: 'district-a' }, { assignedClassIds: ['c2'], district: 'district-a' }]),
     { assignments: 5, inNoClass: 3, noDistrict: 2 }, 'a blank class id is no class; a district on one is counted apart');
-  const judged = (counts, { tenancy = {}, expect = {} } = {}) => {
+  const judged = (counts, { tenancy = {}, expect = {}, rulesFlag = { exists: false } } = {}) => {
     const facts = READY_FACTS();
     facts.assignmentsInNoClass = counts;
+    facts.rulesFlag = rulesFlag;
     Object.assign(facts.switches.tenancy, tenancy);
     facts.expect = expect;
     const entry = topic(readinessLines(facts), TOPIC);
     return [entry.number, entry.status, entry.why];
   };
+  const ENFORCED = { exists: true, enforced: true };
   const SOME = { assignments: 9, inNoClass: 3, noDistrict: 2 };
-  const WHY = '3 assignments are in no class (2 of them with no district either): with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)';
-  assert.deepEqual(judged(SOME), [22, READINESS.NOTED, WHY], 'knownDistrictsFromRecords off: noted');
-  assert.deepEqual(judged(SOME, { tenancy: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, WHY], 'on in this checkout');
-  assert.deepEqual(judged(SOME, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, WHY], 'expected on');
+  const WHY = (missing) => '3 assignments are in no class (2 of them with no district): with knownDistrictsFromRecords on, such an assignment runs as its own district only while the rules are enforced, and every trigger on one is refused otherwise (its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). '
+    + `Before it goes on: ${missing} (docs/plans/2026-12-21-assignment-district-without-a-class.md)`;
+  const BOTH = WHY('2 carry no district (stamp them: scripts/backfill-district.mjs with --district, then count again); and the rules\' flag does not read enforced (line 7)');
+  assert.deepEqual(judged(SOME), [22, READINESS.NOTED, BOTH], 'knownDistrictsFromRecords off: noted');
+  assert.deepEqual(judged(SOME, { tenancy: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, BOTH], 'on in this checkout');
+  assert.deepEqual(judged(SOME, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, BOTH], 'expected on');
   assert.equal(judged(SOME, { tenancy: { knownDistrictsFromRecords: true }, expect: { knownDistrictsFromRecords: false } })[1], READINESS.NOTED, 'expected off decides over the checkout');
-  assert.deepEqual(judged({ assignments: 9, inNoClass: 1, noDistrict: 0 }, { expect: { knownDistrictsFromRecords: true } })[1], READINESS.NOT_READY, 'stamped but in no class: refused under R7 all the same');
+  // Enforced, but some carry none: NOT READY, naming only what is missing.
+  assert.deepEqual(judged(SOME, { expect: { knownDistrictsFromRecords: true }, rulesFlag: ENFORCED }),
+    [22, READINESS.NOT_READY, WHY('2 carry no district (stamp them: scripts/backfill-district.mjs with --district, then count again)')]);
+  const ONE = { assignments: 9, inNoClass: 1, noDistrict: 1 };
+  assert.match(judged(ONE, { expect: { knownDistrictsFromRecords: true }, rulesFlag: ENFORCED })[2], /Before it goes on: one carries no district \(stamp them/);
+  // Every one stamped: READY only while the flag reads enforced, as the server reads it.
+  const STAMPED = { assignments: 9, inNoClass: 1, noDistrict: 0 };
+  assert.deepEqual(judged(STAMPED, { expect: { knownDistrictsFromRecords: true }, rulesFlag: ENFORCED }),
+    [22, READINESS.READY, '1 assignment is in no class (0 of them with no district), and the rules\' flag reads enforced: with knownDistrictsFromRecords on, each runs as its own district']);
+  for (const rulesFlag of [{ exists: false }, { exists: true, enforced: false }, { exists: true, enforced: 'true' }, { exists: true }]) {
+    const [, status, why] = judged(STAMPED, { expect: { knownDistrictsFromRecords: true }, rulesFlag });
+    assert.equal(status, READINESS.NOT_READY, `stamped, flag ${JSON.stringify(rulesFlag)}: refused under R7`);
+    assert.match(why, /Before it goes on: the rules' flag does not read enforced \(line 7\) \(docs/);
+  }
+  assert.equal(judged(STAMPED, { expect: { knownDistrictsFromRecords: true, enforced: true } })[1], READINESS.NOT_READY, 'the flag as read, not as expected: the server reads the flag');
   assert.deepEqual(judged({ assignments: 9, inNoClass: 0, noDistrict: 0 }, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.READY, 'none of 9 assignments is in no class']);
-  assert.deepEqual(judged(undefined, { expect: { knownDistrictsFromRecords: true } }), [22, READINESS.NOT_READY, 'not counted']);
+  assert.deepEqual(judged(undefined, { expect: { knownDistrictsFromRecords: true }, rulesFlag: ENFORCED }), [22, READINESS.NOT_READY, 'not counted']);
   assert.deepEqual(judged(undefined), [22, READINESS.NOTED, 'not counted']);
 });
 

@@ -89,7 +89,9 @@
  *                                  is on, else NOTED. Counts only.
  *  21. claimRequired only with     NOT READY when claimRequired will be on and requestDistrictFromAccount off.
  *      requestDistrictFromAccount
- *  22. assignments in no class     counted; NOT READY once knownDistrictsFromRecords will be on.
+ *  22. assignments in no class     counted; once knownDistrictsFromRecords will be on, NOT READY while any of
+ *                                  them carries no district, or while the rules' flag does not read enforced
+ *                                  (the owner's choice (C), Q93: then each runs as its own district).
  *  23. the root administrator's    the root administrator's own staff record (teacherDirectory, read by the
  *      staff record exists and     address in functions/shared/rolePolicy.mjs, never printed): none, one with no
  *      carries this district       district, one naming another, or this district's. With claimRequired on, the
@@ -683,25 +685,36 @@ export const readinessLines = (facts) => {
     lines.push(line(21, pairTopic, READINESS.READY, `claimRequired is ${pairWhere('claimRequired')} and requestDistrictFromAccount ${pairWhere('requestDistrictFromAccount')}: not the pair that refuses every PIN sign-in`));
   }
 
-  // 22. Assignments in no class, before R7 (the lead's ruling of 2026-12-21). With knownDistrictsFromRecords on,
-  // an assignment in no class has no district and every trigger on it is refused (functions/lib/districtRequest.js
-  // assignmentAnchorsDistrict): a library item's stale per-student fields are no longer absorbed into private
-  // storage, it is never stamped, its answer-key shadow is not written, a release of one whose classes were all
-  // removed queues no Classroom passback. Off, it is the one known district, and they run. Judged once
-  // knownDistrictsFromRecords will be on (expected, else this checkout's); otherwise noted with its count.
+  // 22. Assignments in no class, before R7 (the lead's ruling of 2026-12-21; the owner's choice (C), Q93). With
+  // knownDistrictsFromRecords on, an assignment in no class runs as its own district only while the rules' flag
+  // reads enforced (functions/lib/districtRequest.js assignmentAnchorsDistrict); one carrying no district, or any
+  // while the flag does not read enforced, is refused by every trigger on it: a library item's stale per-student
+  // fields are no longer absorbed into private storage, it is never stamped, its answer-key shadow is not written,
+  // a release of one whose classes were all removed queues no Classroom passback. Off, it is the one known
+  // district, and they run. Judged once knownDistrictsFromRecords will be on (expected, else this checkout's);
+  // otherwise noted with its count. The flag as read (line 7), since that is what the server reads.
   const inNoClassFacts = facts.assignmentsInNoClass;
   const recordsKnown = typeof expect.knownDistrictsFromRecords === 'boolean' ? expect.knownDistrictsFromRecords : facts.switches.tenancy?.knownDistrictsFromRecords === true;
+  const flagEnforced = facts.rulesFlag?.exists === true && facts.rulesFlag.enforced === true;
   const noClassTopic = 'assignments in no class (before knownDistrictsFromRecords)';
   if (!inNoClassFacts) {
     lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED, 'not counted'));
   } else if (!inNoClassFacts.inNoClass) {
     lines.push(line(22, noClassTopic, READINESS.READY, `none of ${plural(inNoClassFacts.assignments, 'assignment')} is in no class`));
   } else {
-    lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED,
-      `${plural(inNoClassFacts.inNoClass, 'assignment')} ${inNoClassFacts.inNoClass === 1 ? 'is' : 'are'} in no class (${inNoClassFacts.noDistrict} of them with no district either): `
-      + 'with knownDistrictsFromRecords on, every trigger on such an assignment is refused (its stale per-student fields are not absorbed into private storage, it is never stamped, '
-      + 'its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). Not before a server-written author on every save path, '
-      + 'or triggers that see their writer (docs/plans/switch-ledger/notes/r2-sign-in-district.md)'));
+    const counted = `${plural(inNoClassFacts.inNoClass, 'assignment')} ${inNoClassFacts.inNoClass === 1 ? 'is' : 'are'} in no class (${inNoClassFacts.noDistrict} of them with no district)`;
+    if (!inNoClassFacts.noDistrict && flagEnforced) {
+      lines.push(line(22, noClassTopic, READINESS.READY, `${counted}, and the rules' flag reads enforced: with knownDistrictsFromRecords on, each runs as its own district`));
+    } else {
+      const missing = [
+        inNoClassFacts.noDistrict ? `${inNoClassFacts.noDistrict === 1 ? 'one carries' : `${inNoClassFacts.noDistrict} carry`} no district (stamp them: scripts/backfill-district.mjs with --district, then count again)` : null,
+        flagEnforced ? null : "the rules' flag does not read enforced (line 7)",
+      ].filter(Boolean).join('; and ');
+      lines.push(line(22, noClassTopic, recordsKnown ? READINESS.NOT_READY : READINESS.NOTED,
+        `${counted}: with knownDistrictsFromRecords on, such an assignment runs as its own district only while the rules are enforced, and every trigger on one is refused otherwise `
+        + '(its stale per-student fields are not absorbed into private storage, it is never stamped, its answer-key shadow is not written, and a release of one whose classes were all removed queues no Classroom passback). '
+        + `Before it goes on: ${missing} (docs/plans/2026-12-21-assignment-district-without-a-class.md)`));
+    }
   }
 
   // 23. The root administrator's staff record, before claimRequired (the lead's order of 2026-12-21, from the
