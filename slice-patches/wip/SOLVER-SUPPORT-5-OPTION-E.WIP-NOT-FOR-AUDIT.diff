@@ -1,0 +1,46 @@
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index ac3c07bc..02716868 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -87,6 +87,7 @@ import { CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShow
+ import { useRuleCourse } from './platform/policies/courseRuleContext.js';
+ import { assignmentCalculatorModeFrom } from './platform/policies/assignmentToolPolicy.js';
+ import { solverSupportCandidate } from './platform/algebra/solverSupport/solverSupportCandidate.js';
++import * as solverSupportStatic from './platform/algebra/solverSupport/solverSupportEntry.js';
+ import { getToolDefinition } from './tools/toolRegistry';
+ import { buildRawPathResponse } from './platform/path/pathToolResponses';
+ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
+@@ -1368,10 +1369,11 @@ function QuestionEngineBody({
+   useEffect(() => {
+     if (!solverSupportMaybe || solverSupportEntry) return undefined;
+     let live = true;
+-    import('./platform/algebra/solverSupport/solverSupportEntry.js').then((entry) => { if (live) setSolverSupportEntry(entry); }, () => {});
++    import('./services/assignmentAiService.js').then((ai) => { if (live) setSolverSupportEntry({ ...solverSupportStatic, on: ai.SOLVER_SUPPORT_STUDENT_OFFERED }); }, () => {});
+     return () => { live = false; };
+   }, [solverSupportMaybe, solverSupportEntry]);
+   const solverSupportOffered = Boolean(solverSupportMaybe && solverSupportEntry?.solverSupportOfferFor({
++    districtFeatureOn: solverSupportEntry.on,
+     toolPolicy: assignmentToolPolicy,
+     activityRole,
+     verdictsWithheld: !showOutcomeFeedback,
+diff --git a/src/platform/algebra/solverSupport/solverSupportEntry.js b/src/platform/algebra/solverSupport/solverSupportEntry.js
+index b1a2055c..b0009868 100644
+--- a/src/platform/algebra/solverSupport/solverSupportEntry.js
++++ b/src/platform/algebra/solverSupport/solverSupportEntry.js
+@@ -5,7 +5,6 @@
+  * gate (assignmentAiService.js), the resolver and the panel are never fetched
+  * for an assignment with the setting off.
+  */
+-import { SOLVER_SUPPORT_STUDENT_OFFERED } from '../../../services/assignmentAiService.js';
+ import { solverSupportOffer } from '../../policies/solverSupportPolicy.js';
+ import { QUESTION_RUNTIME_MODES } from '../../../../functions/shared/questionRuntimePolicy.mjs';
+ import { solverSupportItemSetsUp } from './solverSupportItem.js';
+@@ -18,7 +17,7 @@ export { default as SolverSupportPanel } from './SolverSupportPanel.jsx';
+  * district's switch is the student gate; the course is passed by name.
+  */
+ export const solverSupportOfferFor = ({
+-  toolPolicy, activityRole, verdictsWithheld, question, calculator, districtFeatureOn = SOLVER_SUPPORT_STUDENT_OFFERED,
++  toolPolicy, activityRole, verdictsWithheld, question, calculator, districtFeatureOn = false,
+ } = {}) => {
+   const offer = solverSupportOffer({
+     districtFeatureOn,

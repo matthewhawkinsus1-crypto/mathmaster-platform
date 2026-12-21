@@ -11,6 +11,37 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## SLICE 5: PARKED, NOT CUT (lanes lead's ruling, 08:31 UTC). For the owner (with Q91) and the integrator
+
+**State, kept as work in progress, NOT a ready patch:**
+- `slice-patches/wip/SOLVER-SUPPORT-5-WIRING.WIP-NOT-FOR-AUDIT.patch`: 11 commits on 1b's head `5ab96851`, sha256 `3eb90803…6465`. It holds way (D)'s commit, the wiring, fix 1 (the host hands the panel its step board) and the architecture-guard host entry.
+- `slice-patches/wip/SOLVER-SUPPORT-5-OPTION-E.WIP-NOT-FOR-AUDIT.diff`: option (e) as a working-tree diff over that head, measured only, sha256 `34950791…e05b`.
+- No gate run is in progress.
+
+**The fact for Q91:** wiring it costs either about 0.5 KB on every first load (a) or about 20 KB on every question open (e).
+
+All numbers are raw / gzip bytes, measured against 1b's head `37d413ac`. The panel code is the same since then; the second 1b delta changes no first-load byte.
+
+| Option | signIn | studentHome | teacherHome | New first-load files | QuestionEngine chunk (lazy; every question open) | Fetched only when the cheap checks pass | Lead's ruling |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (a) everything behind one dynamic import (fix 1 included) | +47 / +19 | +520 / +391 | +571 / +435 | 1 (`questionRuntimePolicy`, split out of `testCyclePreflight`: −7,418 there, +7,494 as its own file) | +1,921 / +412 | `solverSupportEntry` 18,189 / 7,147, plus `assignmentAiService` (already its own chunk) | refused: adds to the first load |
+| (b) (a) plus one codeSplitting pin in the build config | +0 / +0 | +386 / +116 | +434 / +149 | 0 (but `algebraAstEngine`, `stepAlgebraEquivalence` and `typedSide` split into new lazy chunks, named in the preload lists) | about +1.9 KB | as (a) | dropped: not zero, and fragile |
+| (e) only the district flag behind `import('./services/assignmentAiService.js')`; resolver, set-up check and panel static in QuestionEngine | +0 / +3 | −15 / +27 | −15 / +52 | 0 (way (D)'s −22 in App; +7 in `testCyclePreflight` for one more export; renamed export letters in five importers) | **+19,981 / +6,878** | `assignmentAiService` 3,664 only | the owner's trade |
+
+**Timing (the 100 ms budget).** This was measured on a production build of the harness at 390 px with 4× CPU slowdown, median of 9, before fix 1:
+- Start → board: 218 ms.
+- A move on the panel's board: 146 ms, against 161 ms for the native step solver's move.
+- So there is no regression, but the 100 ms budget is not met by the board itself.
+- Fix 1 changes only where the board's code is loaded from (it is already in QuestionEngine), not its rendering. It has not been re-timed.
+
+**Checked, not built:**
+- **(ii) The entry's graph outside QuestionEngine's chunk graph** (read from the build's own chunk graph at `e914d7e6`): only the five new modules (`solverSupportPolicy.js`, `setupCheck.js`, `solverSupportItem.js`, `SolverSupportPanel.jsx`, `solverSupportEntry.js`), plus `assignmentAiService.js` and `districtLaterScreens.js` (already their own chunk). Every module that was split (`questionRuntimePolicy`, `algebraAstEngine`, `stepAlgebraEquivalence`, `typedSide`) is ALREADY in QuestionEngine's graph. The bundler splits them anyway because it groups modules by the set of entries that reach them. It does not credit modules the importer has already loaded: its avoidRedundantChunkLoads pass removes chunk loads, not module splits.
+- **(i) A smaller always-loaded part under (e)** (only the cheap checks and the button in QuestionEngine; the panel, set-up check and resolver behind the dynamic import; the shared modules handed in by the host):
+  - It would avoid the split only if the entry statically reached NO existing module.
+  - The resolver (slice 1) imports `questionRuntimePolicy`, `activityPolicies`, `classModel` and `calculatorPolicy`. The set-up check (slice 2) imports `algebraAstEngine`, `typedSide`, `stepAlgebraEquivalence` and the parser modules.
+  - Handing those in would mean rewriting slices 1 and 2 (both TAKE) to take their dependencies as arguments. Short of that, the entry still reaches them and they split, as (a) and (b) showed.
+  - Estimate: it would reach about +0 on the first load and keep QuestionEngine near +2 KB. The cost is reopening two audited slices and a dependency-injection shape in both.
+
 ## SLICE 1b SECOND DELTA READY FOR AUDIT: SOLVER-SUPPORT-1B-DELTA-2 (2026-12-21 09:48 UTC)
 
 | | |
@@ -623,6 +654,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-21 09:50 UTC: slice 5 PARKED as work in progress (section above; not a ready patch); the 1b second delta is with the audit. HOLDING: no slice 6.
 - 2026-12-21 09:48 UTC: the 1b second delta is ready for audit (row above). Slice 5 is rebased on it (local `e914d7e6`) and held for the ruling on option (e).
 - 2026-12-21 08:29 UTC: slice 5 held for a ruling on the first load (section above); the gates are re-running on `037d8ca1`.
 - 2026-12-21 07:44 UTC: the 1b delta is ready for audit (row above). Slice 5 is rebased on it (`c51bc89e`); its gates are starting.
