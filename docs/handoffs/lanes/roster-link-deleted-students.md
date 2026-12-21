@@ -476,10 +476,77 @@ per-commit patches `.1` (A), `.2` (B) and `.3` (C) are unchanged.
 - No test was touched in this recut, so there was nothing new to mutation-check. The mutations for A,
   B and C were done when each was written (see row 3 above).
 
+## Row 3 recut on #868's head `9899965b3f63e39105e57310b94f172ce4555433` (21 Dec, after #857, #864, #865)
+
+**This is the current row 3.** The cut on `f3156b0` no longer applied: #864 added
+`docs/plans/switch-ledger/functions/accountsFunctions.js.json`, a file the patch also added. Main
+`c451f27` was merged into this branch at `544da0f`. That file's conflict was taken as main's version,
+and this lane's records were joined into it with the ledger tool (`9791b28`).
+
+| Patch | Base | Head | Tree (base + patch) | sha256 | Size |
+| --- | --- | --- | --- | --- | --- |
+| `slice-patches/SIGNIN-AFTER-MARK.patch` (commits A, B and C) | #868's head `9899965b3f63e39105e57310b94f172ce4555433` (tree `616132513d75c6eca0c03f102e434268c0ba4302`) | lane `9791b28` (= `c451f27` + patch) | `c09fbf950d17db1172564fdd212931c1c4b345aa` | `6e76ac1150576c913183ac8da6a62d799f4fb5fda171928f2b685b7055afcd05` | 4 files, +204 −22 |
+
+**If #868 does not land first:** the same patch applies on bare main
+`c451f27ec1bf1a0a81fcde3cc6d143cdc4362b54` (tree `d1018af76e66bb830d5e82b211317b55bd505693`), giving tree
+`654a182b5c954933017eda8ed217269d5ad69b76`, file-identical to lane `9791b28`. #868 changes none of this
+patch's four files.
+
+**The per-commit patches** `.1`, `.2` and `.3` are not recut. They were cut on `f3156b0`, and `.1` would
+meet the same "already exists" on the ledger record. The combined patch replaces them for this base.
+
+**(1) What #864 changed in `functions/accountsFunctions.js`, against these hunks.**
+- **Text:** no hunk meets mine. #864 changes three things in that file:
+  - `studentSignIn`: its stamp is asked `{ beforeSignIn: true }`;
+  - six callables: `refuseUnissuedDistrict(request.auth, { onlyWhenClaimRequired: true })` before
+    their first write;
+  - `permanentlyDeleteStudent` (`:3197` on `c451f27`): that check at the callable's entry, before
+    `runPermanentDeletions`.
+  Nothing is in `beginPermanentDeletion` or its `signInAccounts` stage, where my hunks are.
+- **Behaviour:** the new refusals all come *before* any write.
+  - The deletion's comes before its mark, so a refused deletion marks nothing, reads nothing again,
+    and deletes nothing.
+  - On the sign-in side, `linkGoogleAccount` (`functions/classroomFunctions.js`, unchanged by #864)
+    gives its district refusals (`settleFirstSignInFromRecord`, `recordOfAnotherDistrict`) before its
+    transaction. A Google sign-in whose district claim is refused therefore writes no directory entry
+    and has no claim: there is nothing for the directory re-read to miss, and nothing it should find.
+  - `beforeSignIn` concerns only the ID-and-PIN sign-in (`studentSignIn`), which writes no
+    `studentDirectory` entry, so the re-read is unaffected.
+  - A refused `assignClaims` after a committed link (the path of test 17) leaves the directory entry
+    in place, and the re-read finds it as before.
+
+**(2) The ledger record.** This lane's five rows are joined into main's
+`accountsFunctions.js.json` in key order, re-anchored by the tool to the new line numbers.
+- Their keys are unchanged, because the hunks are.
+- Main's seven rows are untouched; the only change to one is the trailing comma on `d076e57f7181e5f4`,
+  which is no longer the last line.
+- `npm run ledger:switches -- --base 9899965b3f63…` exits 0.
+
+**(3) The code, test and notes hunks are byte-identical to the audited patch** (the `f3156b0` cut,
+sha256 `402ccd6b…0947`). Compared with `@@` line numbers and `index` lines removed, the hunks of
+`functions/accountsFunctions.js`, the suite and the notes are the same; only their line numbers
+moved. The size changes (+205 −21 to +204 −22) by exactly the ledger file, which is now an edit to an
+existing file instead of a new one.
+
+**(4) Gates on #868's head plus the patch.** This ran in a worktree of `9899965` with the patch
+applied (tree `c09fbf95`) and a local commit (`838d6c3`, not pushed) so the ledger tool could read it.
+Everything passed.
+- Lint, and `npm run ledger:switches -- --base 9899965b3f63e39105e57310b94f172ce4555433` (exit 0;
+  5 hunks, all (d), none unexplained).
+- `build`, the first-load budget, and `build:firebase`.
+- The platform suite in four shards, two at a time: 5380, 5413, 5546 and 5406. No test failed in any
+  shard, the answer-history tests included.
+- Emulator suites, one at a time:
+  - `test:roster-link-deleted-student:emulator` 20;
+  - `test:student-deletion:emulator` 46;
+  - `test:student-purge:emulator` 29;
+  - `test:challenge-finish` 665.
+- No test changed in this recut, so there was nothing new to mutation-check.
+
 ## Status
 
 - Rows 1 and 2 are on main (#851).
-- Row 3 (SIGNIN-AFTER-MARK) is recut on `f3156b0`, with its gates above, for the audit and then the
-  integrator's rebuild.
+- Row 3 (SIGNIN-AFTER-MARK) is recut on #868's head, with its gates above. It also applies on bare
+  `c451f27`.
 - One question for the owner: retiring `linkStudentToClassroom`.
 - Known residual 2 is described and not built.
