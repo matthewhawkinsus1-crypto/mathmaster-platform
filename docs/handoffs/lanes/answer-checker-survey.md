@@ -7,6 +7,41 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-21T16:53Z: Both after-filing variants hold on #868's head (main `c451f27ec` with #864, #865); verdicts recorded
+
+**Verdicts (the lanes lead, 16:45 UTC).**
+- FORM-AND-PATH-SHAPE-GUARD and SERVER-KEY-FORM-CHECK (stacked) are both **READY rows**: audit TAKE, plus the lead's rebuilds and runs.
+- Both after-filing variants were audited **TAKE** at 14:24 UTC.
+
+**Main moved.** #865 and #864 (R5-PRE, district claim pre-work) merged; main is `c451f27ec1bf1a0a81fcde3cc6d143cdc4362b54`. The next to land is #868, the switch-ledger filing: head `9899965b3`, tree `616132513`, which contains `c451f27ec`.
+
+**Trees confirmed.** On #868's head both variants apply cleanly with `git apply --index`, and give the lead's trees:
+- `64cf439f2` for the shape guard;
+- `df611de18` with the server-key check on top.
+
+**#864 and #865 against the cuts.**
+- Neither changes a file either cut touches. Main's 18 changed files are:
+  - #864: `accountsFunctions.js`, `gradingFunctions.js`, `testCycleFunctions.js`, `lib/districtStamp.js`, `shared/districtTenancy.mjs`, with their records and notes;
+  - #865: `callableIsolation/touchCounter.mjs`;
+  - both: tests.
+- `authoringFunctions.js`, `mathPathFunctions.js` and the repair libraries are untouched.
+- #864 reaches the four callables only through `districtStampFor`, which they already called. The change: a request with no district yet gets an identity stamp instead of an error, and a new `beforeSignIn` option exists, which none of these callables pass.
+- #864 adds no `refuseUnissuedDistrict` call to them.
+- **Order in each callable, unchanged:**
+  - `commitTeacherQuestionRepair`: `withCallerDistrict` → `requireTeacher` → the key-form check's load (`answerFormCheckOrRefuse`) → `districtStampFor` → the transaction → the key-form refusal → first write.
+  - `commitFullAssignmentRepair` and `createAssignmentContentVersion`: the same, with `requireRepairAuthority` in place of `requireTeacher`.
+  - `seedPathQuestionBank`: `withCallerDistrict` → `requireRootAdmin` → the check's load and the bank read → the `answer_form_key` rejection → the all-or-nothing return → `districtStampFor` → first write.
+  - A district refusal still comes after the check's load. Both refusals come before any write.
+
+**Runs on #868's head with both variants.**
+- **Release:** `build-course-path-release-v2.mjs --verify` matches; still `course-path-v2-ae29536d56d74986`.
+- **Ledger, shape guard,** `--check --base 9899965b3`: exit 0, 24 files, 89 hunks. 20 "ON THE BASE" notes, all #864's live rows: `accountsFunctions.js` 7, `lib/districtStamp.js` 8, `gradingFunctions.js` 2, `testCycleFunctions.js` 2, `districtTenancy.mjs` 1. #865 has none, because it changed only a test file.
+- **Ledger, server-key,** `--check --base` the shape guard: exit 0, 6 files, 14 hunks. 109 notes: #864's same 20, plus the shape guard's own 89.
+- **Lint:** 0 errors.
+- **Focused tests:** 207 passed, 0 failed (the path-release, answer-form, shape-guard, typed-entry, switch-ledger and first-load-workspace files).
+- **Emulator suites:** `test:callable-boundaries` 101 passed; `test:callable-isolation` 5 passed.
+- **Holds:** no recut.
+
 ### 2026-12-21T13:55Z: DELIVERED, the after-filing variants of both cuts (LEDGER-FILING-32DB785)
 
 - **Recorded:** the lanes lead's rebuild of `SERVER-KEY-FORM-CHECK.stacked` gives tree `0970d5e0b`, with the stacked ledger exit 0, switchLedger 14/14 and lint 0. The audit is reading the delta.
