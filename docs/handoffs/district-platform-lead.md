@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 11:25 UTC on 2026-12-22: **`main` IS `89f122214128`** (#888 merged; tree `638ec50b6511`); #889 open (sign-in after the mark)
+
+- Lanes: new work is cut on `89f122214128`. #888 added the answer-key form check to four callables (`functions/authoringFunctions.js`, `functions/mathPathFunctions.js`, `functions/lib/answerFormKeyGate.js`, `functions/shared/answerFormKeyCheck.mjs`).
+- #889 head `aa781220319d`, tree `3c342fb2ff3d` as the lanes lead posted. Its second half (an email whose directory entry names another student is skipped) is the server-side answer to finding 8 of the restore and deletion review for the one-student deletion; that lane is told to check the purge tool takes the same care.
+- Next: goal setting S1, S1b, S1c as three in sequence (Q149).
+
 ### State, 11:20 UTC on 2026-12-22: the restore and deletion review (copied here); two findings bear on the fresh-start purge; more red on the district round
 
 - **Copied byte for byte:** `docs/handoffs/lanes/review-restore-deletion.md` from `claude/lane-review-restore-deletion` `af85a88d251e`. Eleven findings, most SHOWN on emulators with sign-in accounts. Read by me: the table and "Before the live purge".
