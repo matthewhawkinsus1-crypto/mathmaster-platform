@@ -14,7 +14,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GRADES-6-8-1-first-batch | **TAKE** once the full run is clean |
 | GRADES-6-8-2-data-displays, server half | **TAKE** once a full run is clean |
 | GRADES-6-8-3-place-a-point, server half | **TAKE** at the recut `93b2cbad996e…`, once a full run is clean |
-| PROVIDER-MOVE, recut `6cc0052b5b65…` | **TAKE** once the combined full run is clean |
+| PROVIDER-MOVE, recut `b856c2273b04…` | **TAKE** once the combined full run is clean |
 | LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** once the combined full run is clean |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** once the full run is clean |
 | TOOL-SAMPLE-NEVER-GRADED at `f40ac9822` | **TAKE WITH CHANGES** |
@@ -105,7 +105,9 @@ Audit eight has the screens; I have everything under `functions/`, the answer ke
 - Raised: "as close as you can to √n" also accepts the second-nearest tenth when it is within 0.1 of the root. The tool tells the student so.
 - **Both patches:** ledger 0 against main, lint 0, their own 47 tests and 70 in six neighbouring files pass. Not run by me: the full suite, and the switched-off build, which audit eight is repeating.
 
-## PROVIDER-MOVE (sha256 `6cc0052b5b65…`): TAKE once the combined full run is clean
+## PROVIDER-MOVE (sha256 `b856c2273b04…`): TAKE once the combined full run is clean
+
+**Third cut, tests only.** It differs from `6cc0052b5b65…`, read below, in one test file: the company written in the record must be the one that was asked. Dropping it from the failure record now fails a test. My combined full run holds the second cut, so it covers all of this one's code but not the new test, which passes on its own (64 of 64 in five files). The lane's own full runs are still going.
 
 **Recut, everything owed is closed.** The seven faults that stayed green are red, and so are new ones for the headers, the tracing and the company written in the record. The 10 hostile replies were tried again with a moved address, an extra header and logging set in the environment: none had any effect. The first cut broke two older tests in `assignmentIntegratedAiWiring.test.mjs`; the lane found it too and changed the code, not the tests. Those pass, 78 of 78 in seven files.
 
