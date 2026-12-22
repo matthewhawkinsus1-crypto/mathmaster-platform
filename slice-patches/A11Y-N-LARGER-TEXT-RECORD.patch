@@ -1,32 +1,19 @@
 diff --git a/docs/plans/switch-ledger/notes/accessibility-larger-text-record.md b/docs/plans/switch-ledger/notes/accessibility-larger-text-record.md
 new file mode 100644
-index 000000000..09af24297
+index 000000000..0b7e476a6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-larger-text-record.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,10 @@
 +# Accessibility N: What a new record of larger text says
 +
 +Box (a) for every hunk: it needs the owner's own yes.
 +
 +No screen and no report changes. A new "Larger text: provided" record also says version 2, the whole question larger, when the page really is; it is a record of its own beside an older one. No stored record is changed, and the database rules are as they were. Nothing graded changes.
 +
-+- `src/App.jsx`
 +- `src/platform/layout/largerText.js`
 +- `src/platform/supportEvidence/studentSupportTelemetry.js`
 +
 +Held by `tests/platform/studentSupportTelemetry.test.mjs`, red on the code before it.
-diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 26eb70935..6ef036b09 100644
---- a/docs/plans/switch-ledger/src/App.jsx.json
-+++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,4 +1,5 @@
- [
--{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
--{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
-+{"key":"2fa93909ad086d73","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
-+{"key":"ba1a94f7adc24f81","at":"+2687","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
-+{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
- ]
 diff --git a/docs/plans/switch-ledger/src/platform/layout/largerText.js.json b/docs/plans/switch-ledger/src/platform/layout/largerText.js.json
 index 8895f5e66..d9a883502 100644
 --- a/docs/plans/switch-ledger/src/platform/layout/largerText.js.json
@@ -38,37 +25,16 @@ index 8895f5e66..d9a883502 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
 new file mode 100644
-index 000000000..dbabdc35e
+index 000000000..d27d5a3e1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,6 @@
 +[
-+{"key":"2aefa8515261d20b","at":"+151,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
 +{"key":"358b6ec511f8f95b","at":"+129,6","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
-+{"key":"68baf98702514b00","at":"+200,4","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"}
++{"key":"4c4259b9cf57c77a","at":"+152,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
++{"key":"68baf98702514b00","at":"+200,4","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
++{"key":"d5c836361580aa08","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"}
 +]
-diff --git a/src/App.jsx b/src/App.jsx
-index 9230e7368..e02de2b0e 100644
---- a/src/App.jsx
-+++ b/src/App.jsx
-@@ -33,7 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
- import { canonicalResponseSavedAt } from './platform/persistence/canonicalResponseTime.js';
- import { resolveAuthoritativeClose } from '../functions/shared/sectionDeadline.mjs';
- import useEngagementLedger from './platform/supportEvidence/useEngagementLedger.js';
--import { useLargerText } from './platform/layout/largerText.js';
-+import { largerTextIsOn, useLargerText } from './platform/layout/largerText.js';
- import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
- import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
- // The DOL recovery builders are teacher actions: they load with the teacher
-@@ -2684,7 +2684,7 @@ function App() {
-     const required = new Set(workload.indices);
-     const presentedQuestions = activeQuestions.filter((_, index) => required.has(index));
-     const roles = presentedQuestions.map((question) => resolveQuestionActivityRole({ question, assignment: activeAssignmentData }));
--    launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, workload: accommodation })
-+    launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, largerTextOn: largerTextIsOn(), workload: accommodation })
-       .records.forEach((record) => recordStudentSupportEvidence(record));
-   }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
-   // The bell schedule's time-zone arithmetic, once per tick of the clock.
 diff --git a/src/platform/layout/largerText.js b/src/platform/layout/largerText.js
 index ca03313b5..e8ee21f89 100644
 --- a/src/platform/layout/largerText.js
@@ -84,10 +50,18 @@ index ca03313b5..e8ee21f89 100644
  export const useLargerText = (on) => {
    useLayoutEffect(() => (on ? requestLargerText() : undefined), [on]);
 diff --git a/src/platform/supportEvidence/studentSupportTelemetry.js b/src/platform/supportEvidence/studentSupportTelemetry.js
-index f1bb497fc..91d1327c0 100644
+index f1bb497fc..bb5ab2cb8 100644
 --- a/src/platform/supportEvidence/studentSupportTelemetry.js
 +++ b/src/platform/supportEvidence/studentSupportTelemetry.js
-@@ -126,6 +126,12 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
+@@ -33,6 +33,7 @@ import {
+ } from '../../../functions/shared/supportProfileModel.mjs';
+ import { resolveStudentSupportDeadline } from '../../../functions/shared/supportDeadline.mjs';
+ import { EVIDENCE_EVENT_TYPE } from '../../../functions/shared/supportEvidenceModel.mjs';
++import { largerTextIsOn } from '../layout/largerText.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const TIMED_ROLES = new Set(['warmup', 'dol', 'quiz', 'test']);
+@@ -126,6 +127,12 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
    return null;
  };
  
@@ -100,16 +74,16 @@ index f1bb497fc..91d1327c0 100644
  /**
   * Records to make when a student opens an assignment.
   *
-@@ -142,6 +148,8 @@ export const launchSupportRecords = ({
+@@ -142,6 +149,8 @@ export const launchSupportRecords = ({
    // or `{ failed: true }` when resolving it threw. Only a projection that
    // actually omitted items is "provided".
    workload = null,
 +  // Whether the page's text really is larger now (largerTextIsOn).
-+  largerTextOn = false,
++  largerTextOn = largerTextIsOn(),
    nowValue = Date.now(),
  } = {}) => {
    const plan = resolveEffectiveSupportPlan(profile, { nowValue });
-@@ -189,6 +197,10 @@ export const launchSupportRecords = ({
+@@ -189,6 +198,10 @@ export const launchSupportRecords = ({
        if (list(questions).some((question) => question?.type === 'stepAlgebra')) add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED);
        return;
      }

@@ -1,42 +1,44 @@
 # Accessibility fixes: delivery notes
 
-Nineteen patches and one of tests, on `main` `4d3a1e29f206`. The letters on My Math Path come first, then the teacher's, then sign-in, then what students see. Every one is switch-ledger **box (a)**: none goes on without the owner's own yes to it.
-`A11Y-0-TESTS` goes first and changes no product code; after it A to K, and P, each apply alone and in any order; S goes on after K, and L after I; **then M, N, O, P, Q, R, in that order.** None is behind a switch. Nothing graded changes in any of them. Only N, Q and R change anything saved: one version number in a new support record.
+Twenty-one patches and one of tests, on `main` `4d3a1e29f206`. The letters on My Math Path come first, then the teacher's, then sign-in, then what students see. Every one is switch-ledger **box (a)**: none goes on without the owner's own yes to it.
+`A11Y-0-TESTS` goes first and changes no product code; after it A to K, and P, each apply alone and in any order; S goes on after K, and L after I; **then M, N, O, P, Q, R, T, U, in that order.** None is behind a switch. Nothing graded changes in any of them. Only N, Q and R change anything saved: one version number in a new support record.
 
-| Patch | sha256 | Tree, on main and `0` alone (S: with K; L: with I; M, N, O, Q, R: on all before them) |
+| Patch | sha256 | Tree, on main and `0` alone (S: with K; L: with I; M, N, O, Q, R, T, U: on all before them) |
 | --- | --- | --- |
 | `A11Y-0-TESTS.patch` | `48c37c6a7b58d9da1b4ea3fd2102950e72f3206887b48d225c089b6046d80e7d` | `3052c6b0ff28e388c118307993ef034420813a08` |
 | `A11Y-K-PATH-LETTERS.patch` | `c70977194f887e5a4b6322163cefc8e976417f8039f5ad74a8c486720af0c628` | `6b4d16fb99f5bc7d4ada0a57cbc300e83315afc8` |
 | `A11Y-E-TEACHER-NAVIGATION.patch` | `c4620e337d8ed28e076329cff4deff0da7b90560860f2b624e84097806d5f6c3` | `8657539598969d0b9c11ba641d2e4b88c80965bf` |
 | `A11Y-D-GRADEBOOK.patch` | `459e5176e46ea8548f83cbb03c03b4f49ae8ca947620fd2936b94d0b8fc7bfbf` | `6623afcd5ccb4172b149f09bd186bf33997afaca` |
 | `A11Y-F-PRE-FLIGHT.patch` | `ca38ed5c1b1870986adcb09a44eb1da96a356691ee79c4660bf26bd43dd659b7` | `3da2696cac3165b4bea904fdb40c66ce642a50e7` |
-| `A11Y-R-EARLIER-RECORDS.patch` | `7433e50546ebf51391dab5e8166882c895eac37171599f54ac8f824e68e1d20f` | `f635f78949c1dcb0d28e64191c73d6d006cb60f6` |
+| `A11Y-R-EARLIER-RECORDS.patch` | `c343d7f9102f911bd4e68d8cae87adcc55bd02fb38e2c7ec7e06db99fdc12d7b` | `46278432338b9c5744fa934c439592130c85a2e4` |
 | `A11Y-A-SIGN-IN.patch` | `00652a08ba7896299410bfb57127425b4ff77e4d3715cd92fc4200207fe42a0d` | `9754b03189ceff659403c36f06ba6bebe2f1abc3` |
-| `A11Y-M-LARGER-TEXT.patch` | `ff148369c7793cdb9aeca670877c1cd6e1bc281b4eda5a906f5a159095ada92e` | `1878288d1e73beb856c2334420ba79bb994ff77a` |
-| `A11Y-N-LARGER-TEXT-RECORD.patch` | `89bad2ebe411c9c454dbde81ef97499dd6b80a885102f95f707dbda6949aac1a` | `39eb9b1db82a1cd1fdce8a5d52768bf644aa2214` |
-| `A11Y-O-HIGH-CONTRAST.patch` | `be42266e55042020ed3da9001af8ff9cf5776abf1401c0faf543960a9d01a41d` | `8c02599854414e1dc676398438b1c2328dcfc5f4` |
-| `A11Y-P-YOUR-TURN.patch` | `9258ca8e4977ce4a0f47fc1d32ebf515c1417c148298d9be2d9c677c4db44f0e` | `041eb303b86ad4f5f71481cdef2bf35252302b7e` |
-| `A11Y-Q-DECLUTTER.patch` | `0c5a786f02c501e15e0f1485a2a4754eb63a86d214da27b84215bb1e9d226df7` | `d6a6fd2309880b7418a1233cb7fc86d8e4ed9f17` |
+| `A11Y-M-LARGER-TEXT.patch` | `ff148369c7793cdb9aeca670877c1cd6e1bc281b4eda5a906f5a159095ada92e` | `8fce500da4ab52dfc3a4d222f63895c6d42afd52` |
+| `A11Y-N-LARGER-TEXT-RECORD.patch` | `594bfe30929342dce99b5d3a8174657d6b74a35af8f5cbdb31ca6533957cfa5b` | `0d60f0a961a5430e0f890e9ae032a53a727eab1e` |
+| `A11Y-O-HIGH-CONTRAST.patch` | `be42266e55042020ed3da9001af8ff9cf5776abf1401c0faf543960a9d01a41d` | `412481e6a531e4b9adf4def6dab9e1f6d332cfb9` |
+| `A11Y-P-YOUR-TURN.patch` | `27f1525ccc9b45f417883b4d0af8fb7cde17ba32f38048c82954dc07367e30c4` | `70c6215d420e795014ad05ed973d8e5d29c0ec85` |
+| `A11Y-Q-DECLUTTER.patch` | `6f426d0f93dce0bd8a29b433cdd01e9759f637a9efaa4e98c588a2e718eae3e5` | `03301895bf053f27d04b12c8e8b93897e546a346` |
 | `A11Y-I-ANSWER-BOX.patch` | `c79975a0ab9fb8eb87c385a2243565d041032c330168d7eb7915c27a15bf6ec3` | `852fa759fb2e39ba13512ba99244e65810fb6393` |
 | `A11Y-L-BOX-EDGES.patch` | `45c56fb3d35b1a661e3c88e6837d1bc2c37bce9f56222dd3074650c68a225987` | `74c21dcf353204582a9e0600ca39057899dd9a08` |
 | `A11Y-B-QUESTION-CHOOSER.patch` | `6b8f007d1d6af5a4842f06bc02ef364d45bb5cf03f097ad4383c549ac5fd7c0c` | `a9b3adb05c027281a293fbef8218e7e56df13f6b` |
-| `A11Y-H-FOCUS-AFTER.patch` | `9765e47b333d58253f5c5ffab9131216d8e535d997fdf364f5bbe372eb5647fa` | `61e4953db23b6a9d1382729c88a2f40d2d894540` |
+| `A11Y-T-ASSIGNMENT-HEADING.patch` | `424f30223d613d3c3dbaa31a17745ae5f0eabfa2b2e6f4d80c82032be8d29a31` | `0d7994cf3c73cf46c9e00def43d1a90913c56029` |
+| `A11Y-U-WARMUP-BANNER.patch` | `09035fbcb4ef54c26a013070b7bcc0de6b22238fa6c44a0a06f82a79dedff9cf` | `8b5cf87754579877aa11798c4993b515a52e6400` |
+| `A11Y-H-FOCUS-AFTER.patch` | `7462fca3250f18b974162fdb36868daa1bb8c4137fad33a89c58df6459135d65` | `2b3ee2edde9f2ace06da56f9de3a8fa0961c50b2` |
 | `A11Y-S-PATH-HIGH-CONTRAST.patch` | `f2844f32228798cd304f68d3530c69462686d7967dcbb23ba8b1e91b53ec1f0c` | `2b2d4d10d6634e36745f97c427e146c062f1175b` |
 | `A11Y-C-MY-MATH-PATH.patch` | `ce6732a9e448d57d3045138266507d3f0bfb2ab0436f6bfc1b256d37823e4d1c` | `99cfedaf37227a6a1cf393e3d198e5e3838a308c` |
 | `A11Y-G-LIVE-CHALLENGE.patch` | `df02729e88224c3219e7c1181f84ac0afb51b174a57314178f5c0ad9566c9794` | `5ece0768cac31a343785d306049b1a2488545c17` |
 | `A11Y-J-ZOOM-200.patch` | `1d3b1e7a3d93ce8a25f5c44210397d16df7522713d4aa2d66fb6ccac58a0aaa0` | `e1e7ab511c44cc724de802de0374c31f8098de18` |
 
-## Gates, on the final tree `f635f78949c1dcb0d28e64191c73d6d006cb60f6` (`0`, then A to K, S, then L to R)
+## Gates, on the final tree `8b5cf87754579877aa11798c4993b515a52e6400` (`0`, then A to K, S, then L to R, T, U)
 
 | Gate | Result |
 | --- | --- |
-| The new browser cases | **main: 43 of 47 fail; with the patches: 47 of 47 pass.** The four that pass on main are the readers' own check on planted faults, and three guards (F5-mouse, F23-press, F37-125) |
-| Each patch alone on main and `0` (or on those it names) | applies; ledger, lint, `audit:theme-colors`, build and first-load budget exit 0, all twenty |
+| The new browser cases | **main: 45 of 49 fail; with the patches: 49 of 49 pass.** The four that pass on main are the readers' own check on planted faults, and three guards (F5-mouse, F23-press, F37-125). One clean run of all 49 on this tree. In an earlier run, with the machine loaded, six cases timed out or were read too early and F3 once read 72% hidden at 560 px; F3 then passed 5 of 5 |
+| Each patch alone on main and `0` (or on those it names) | applies; ledger, lint, `audit:theme-colors`, build and first-load budget exit 0, all twenty-two |
 | The stack | gives exactly the final tree; the ledger against main exits 0 |
-| First load, as written | sign-in +1,272 bytes, a student's Home +3,510, a teacher's Home +4,251 |
-| First load, as downloaded | sign-in +320 bytes, a student's Home +1,340, a teacher's Home +1,639. **Not the zero aimed for**; within the budget, whose baseline is not touched |
-| Full `npm run -s test:platform` | **still running** on this code; no failure so far |
-| Existing browser drivers | **still running** |
+| First load, as written | sign-in +1,394 bytes, a student's Home +3,719, a teacher's Home +4,460 |
+| First load, as downloaded | sign-in +367 bytes, a student's Home +1,370, a teacher's Home +1,656. **Not the zero aimed for**; within the budget, whose baseline is not touched |
+| Full `npm run -s test:platform` | **Still running on this tree.** The run on the cut before it ended with four failures, every one a contract that reads the source word for word: the points chip (Q), the launch record's call (N, Q), the tool's title (P), the step's heading (H). A fifth of the kind (the points chip's size, Q) was found by a second run. All five are fixed in the patches, and those tests pass; no test was changed |
+| Existing browser drivers | 18 of 18 exit 0 on tree `ded33c02`, before the last small changes to H, N, P and Q and before T and U; the ones those touch are to be run again |
 | The support record under the database rules | 22 of 22 rules tests pass in the emulator, on the cut before this one; the rules and the record's fields have not changed since |
 | Mathematics to a screen reader | the same words before and after: `radio "3x plus 12"`; the math box "Slope", described "1 over 2" |
 
@@ -157,12 +159,12 @@ For audit six too, as a records patch. **Goes on after Q, and in the same releas
 ![The same on a phone.](pictures/m-larger-text-phone.png)
 *The same on a phone.*
 
-Goes on after L. The page's root grows, once, so the STAAR view's own zoom and the browser's text size still multiply it. The new student view has large-text rules of its own, which would double this and must come out before its switch goes on. Its three lanes have agreed: the frame lane in its 1c, the question frame in 05-G, the screens after this patch is on main.
+Goes on after L. The page's root grows, once, so the STAAR view's own zoom and the browser's text size still multiply it. The new student view has large-text rules of its own, which would double this and must come out before its switch goes on. Its three lanes have agreed: the frame lane in one small patch on top of this, the question frame in 05-G, the screens after this patch is on main.
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |
-| F37-1366 | n/a | "Larger text" makes every word larger, once, at 1366 by 768 | FAIL: student-home: 1 of 27 grew by a fifth ("Skip to main content" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Points" ×1, "Not you?" ×1, "Log Out" ×1); student-assignments: 2 of 33 grew by a fifth ("Skip to main content" ×1, "Assignments" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Points" ×1, "No | PASS: student-home: 27 of 27 grew by a fifth; student-assignments: 33 of 33 grew by a fifth; completed-section: 61 of 61 grew by a fifth; student-grades: 90 of 90 grew by a fifth; my-math-path: 107 of 107 grew by a fifth |
-| F37-390 | n/a | "Larger text" makes every word larger, once, at 390 by 844 | FAIL: student-home: 1 of 25 grew by a fifth ("Skip to main content" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Points" ×1, "Log Out" ×1, "Welcome, Oakley Garza" ×1); student-assignments: 0 of 30 grew by a fifth ("Skip to main content" ×1, "Assignments" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Po | PASS: student-home: 25 of 25 grew by a fifth; student-assignments: 30 of 30 grew by a fifth; completed-section: 47 of 47 grew by a fifth; student-grades: 88 of 88 grew by a fifth; my-math-path: 106 of 106 grew by a fifth |
+| F37-1366 | n/a | "Larger text" makes every word larger, once, at 1366 by 768 | FAIL: student-home: 1 of 27 grew by a fifth ("Skip to main content" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Points" ×1, "Not you?" ×1, "Log Out" ×1); student-assignments: 2 of 33 grew by a fifth ("Skip to main content" ×1, "Assignments" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Points" ×1, "No | PASS: student-home: 27 of 27 grew by a fifth; student-assignments: 33 of 33 grew by a fifth; completed-section: 61 of 61 grew by a fifth; student-grades: 90 of 90 grew by a fifth; my-math-path: 108 of 108 grew by a fifth |
+| F37-390 | n/a | "Larger text" makes every word larger, once, at 390 by 844 | FAIL: student-home: 1 of 25 grew by a fifth ("Skip to main content" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Points" ×1, "Log Out" ×1, "Welcome, Oakley Garza" ×1); student-assignments: 0 of 30 grew by a fifth ("Skip to main content" ×1, "Assignments" ×1, "Oakley Garza • Period 3" ×1, "0 Class Points" ×1, "Class Po | PASS: student-home: 25 of 25 grew by a fifth; student-assignments: 30 of 30 grew by a fifth; completed-section: 48 of 48 grew by a fifth; student-grades: 88 of 88 grew by a fifth; my-math-path: 107 of 107 grew by a fifth |
 | F37-path | n/a | "Larger text" makes every word of a My Math Path question larger, once | FAIL: 1366: 0 of 31 ("The distributive property wi" ×1, "Question 2 of 5 · 3 tries le" ×1, "TEKS A.10D ›" ×1, "›" ×1, "CCMR connection · 4 assessme" ×1); 390: 0 of 31 ("The distributive property wi" ×1, "Question 2 of 5 · 3 tries le" ×1, "TEKS A.10D ›" ×1, "›" ×1, "CCMR connection · 4 assessme" ×1) | PASS: 1366: 31 of 31; 390: 31 of 31 |
 | F37-staar | n/a | "Larger text" and the STAAR view's own zoom both apply, at every zoom | FAIL: 5 zooms, 17/21.93/28.2897/36.4937/47.0769 px, became 17/21.93/28.2897/36.4937/47.0769 px | PASS: 5 zooms, 17/21.93/28.2897/36.4937/47.0769 px, became 20.4/26.316/33.9476/43.7925/56.4923 px |
 | F37-tools | n/a | the root size reaches a secure test, the big tools, the calculator, a hint and a Live Challenge | FAIL: secure test: 0 of 19 grew by a fifth ("My assignments" ×1, "Certification Unit 3 Test" ×1, "Question 1 of 25 ▾" ×1, "▾" ×1, "Time left 37:57. Hide the ti" ×1, "☆ Mark for review" ×1); step-algebra: 0 of 43 grew by a fifth ("Hide task" ×1, "YOUR TASK" ×1, "Solve 3x − 5 = 10." ×1, "Open the learning goal for t" ×1, "›" ×1, "⤢ Open | PASS: secure test: 19 of 19 grew by a fifth; step-algebra: 43 of 43 grew by a fifth; graphing: 35 of 35 grew by a fifth; table-workbench: 47 of 47 grew by a fifth; Calculator: 61 of 61 grew by a fifth; Hint: 61 of 61 grew by a fifth; Live Challenge: 36 of 36 grew by a fifth |
@@ -208,7 +210,7 @@ It reaches every tool with no typing box, not only the two the owner named (Grap
 
 ## Q. "Decluttered interface"
 
-**This needs the owner's own yes.** For a student whose plan has it (**inclusion turns it on too**), the owner's list (Q191) goes. **On a question:** the lesson's header but its due times, the points, the number buttons; Undo, Scratchpad, the reference sheet and Notes move into More. **On Home:** the points and Finished. **On My Math Path:** the reason lines and the topics. Nobody else sees a change.
+**This needs the owner's own yes.** For a student whose plan has it (**inclusion turns it on too**), the owner's list (Q191) goes. **On a question:** the lesson's header but its due times, the points, the number buttons; Undo, Scratchpad, the reference sheet and Notes move into More. **On Home:** the points and Finished. **On My Math Path:** the reason lines (with the words "and says why" above them) and the topics. Nobody else sees a change.
 
 **Where:** a question, Home and My Math Path, for a student with a decluttered interface; both student views, every width, both themes.
 
@@ -224,12 +226,12 @@ It reaches every tool with no typing box, not only the two the owner named (Grap
 ![My Math Path.](pictures/q-declutter-path.png)
 *My Math Path.*
 
-Always kept: the task, Submit, tries left, save status, due times, every other support. **The tries left, which this support used to hide, are shown again.** Each hidden thing has another way to it: the question list, More, Assignments and Grades, "Browse all topics". One thing is wider than the list: the points go from every student screen, because one bar draws them. A new record says version 2, as larger text's does. Goes on after P; in the new student view's frame it was checked on Home and a question, at 1366 and 390, not on My Path.
+Always kept: the task, Submit, tries left, save status, due times, every other support. **The tries left, which this support used to hide, are shown again.** Each hidden thing has another way to it: the question list, More, Assignments and Grades, "Browse all topics". One thing is wider than the list: the points go from every student screen, because one bar draws them. A new record says version 2, as larger text's does. Goes on after P; in the new student view's frame it was checked on Home and a question here, and on the new My Path by its own lane, at 1366 and 390.
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |
-| F41 | none, the support itself | at 1366 wide, "Decluttered interface" hides its list, keeps the rest, and nobody else's screen changes | FAIL: a question: points is still there, grade so far is still there, number buttons is still there, Scratchpad is still there; Home: points is still there, Finished is still there; My Math Path: points is still there, reason lines is still there, topics is still there | PASS: a question: as listed; Home: as listed; My Math Path: as listed |
-| F41-390 | none, the support itself | at 390 wide, "Decluttered interface" hides its list, keeps the rest, and nobody else's screen changes | FAIL: a question: points is still there, number buttons is still there, Scratchpad is still there; Home: points is still there, Finished is still there; My Math Path: points is still there, reason lines is still there, topics is still there | PASS: a question: as listed; Home: as listed; My Math Path: as listed |
+| F41 | none, the support itself | at 1366 wide, "Decluttered interface" hides its list, keeps the rest, and nobody else's screen changes | FAIL: a question: points is still there, grade so far is still there, number buttons is still there, Scratchpad is still there; Home: points is still there, Finished is still there; My Math Path: points is still there, reason lines is still there, topics is still there (without the support, not seen: "and says why") | PASS: a question: as listed; Home: as listed; My Math Path: as listed |
+| F41-390 | none, the support itself | at 390 wide, "Decluttered interface" hides its list, keeps the rest, and nobody else's screen changes | FAIL: a question: points is still there, number buttons is still there, Scratchpad is still there; Home: points is still there, Finished is still there; My Math Path: points is still there, reason lines is still there, topics is still there (without the support, not seen: "and says why") | PASS: a question: as listed; Home: as listed; My Math Path: as listed |
 | F41-more | 2.1.1, 2.4.3 | decluttered, by keyboard | FAIL: a tool folded into More opens, the keyboard comes back to More, and after a miss the tries left are said on the screen: could not run: locator.focus: Timeout 30000ms exceeded. | PASS: a tool folded into More opens, the keyboard comes back to More, and after a miss the tries left are said on the screen: in More: Scratchpad; Tab from More: button "✎ Scratchpad"; after the scratchpad: button "More"; after a miss: "2 of 3 tries left" |
 
 ## I. The answer box, and a miss
@@ -279,6 +281,33 @@ Someone who used the arrow keys to jump at once now presses Enter as well; a sma
 | F5 | 3.2.2 | arrow keys move through "Choose a question" without leaving it, and Enter opens the question chosen | FAIL: after three arrows focus is on math-field "Slope", the page moved, the list read Classwork Q2 then Classwork Q2 then Classwork Q2; Enter went from question 1 to 2; told "" | PASS: after three arrows focus is on select "Choose a question", the page stayed, the list read Classwork Q2 then Classwork Q1 then Classwork Q2; Enter went from question 1 to 2; told "Use the arrow keys to look through the questions, then press Enter to open one." |
 | F5-leave | 3.2.1 | leaving the list without Enter leaves the student where they were | FAIL: Classwork Q1, question 1 before; Classwork Q2, question 2 after | PASS: Classwork Q1, question 1 before; Classwork Q1, question 1 after |
 | F5-mouse | 3.2.2 | a choice made in the open list still goes at once | PASS: the page went to the question chosen | PASS: the page went to the question chosen |
+
+## T. An open assignment has a main heading
+
+**This needs the owner's own yes.** Where an assignment's header is not drawn (a phone, a laptop at 200% zoom), a screen reader is given the assignment's name as the page's main heading. There was none. Nothing looks different.
+
+**Where:** an open assignment on a phone held either way, and in a window up to 500 px high such as a laptop at 200% zoom; heard, not seen.
+
+Goes on after R. The new question frame draws a main heading of its own on a phone; its lane has been told to hide one of the two when both are in.
+
+| Case | WCAG 2.1 | Held to | Before | After |
+| --- | --- | --- | --- | --- |
+| G3 | 1.3.1, 2.4.6 | an open assignment has one main heading, its own name, on a laptop, at 200% and 250% zoom and on a phone held either way | FAIL: 1366 by 768: Systems of Equations — Lesson 3: Elimination; 683 by 384: none; 546 by 307: none; 390 by 844: none; 844 by 390: none | PASS: 1366 by 768: Systems of Equations — Lesson 3: Elimination; 683 by 384: Systems of Equations — Lesson 3: Elimination; 546 by 307: Systems of Equations — Lesson 3: Elimination; 390 by 844: Systems of Equations — Lesson 3: Elimination; 844 by 390: Systems of Equations — Lesson 3: Elimination |
+
+## U. The Warm-Up banner with large text
+
+**This needs the owner's own yes.** While a Warm-Up is open its yellow banner stays at the top as the page scrolls. On a phone with the browser's text at 200% it covered more than half the window. There, and in a window as short as a laptop's at 200% zoom, it now scrolls away with the page. A usual laptop or phone sees no change.
+
+**Where:** Assignments, Grades and the other places while a Warm-Up is open, in a window less than about 30 lines of text high: a phone with the browser's text at 200%, a laptop at 200% zoom.
+
+![Assignments on a phone, 200% browser text, scrolled down.](pictures/u-warmup-banner.png)
+*Assignments on a phone, 200% browser text, scrolled down.*
+
+Found by the student-view screens lane, in the new view; true in today's too. While it is scrolled away the time left is not on the screen; the first reminder and Home still say it. Goes on last, after T.
+
+| Case | WCAG 2.1 | Held to | Before | After |
+| --- | --- | --- | --- | --- |
+| G4 | 1.4.4 | while a Warm-Up is open, its banner never stays over more than a third of the window as the page scrolls | FAIL: a laptop: 54 of 768 px; a phone: 152 of 740 px; a phone, 200% text: 393 of 740 px; a phone, 200% text and larger text: 393 of 740 px; a laptop at 200% zoom: 91 of 384 px | PASS: a laptop: 54 of 768 px; a phone: 152 of 740 px; a phone, 200% text: 0 of 740 px; a phone, 200% text and larger text: 0 of 740 px; a laptop at 200% zoom: 0 of 384 px |
 
 ## H. What closes or ends
 

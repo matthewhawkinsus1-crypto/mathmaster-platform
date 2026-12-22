@@ -24,16 +24,14 @@ index 000000000..abec7e69e
 +
 +Held by `tests/browser/accessibilityFixes/cases/declutter.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 6ef036b09..ab36014ab 100644
+index 26eb70935..2d22dc064 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,5 +1,5 @@
+@@ -1,4 +1,4 @@
  [
--{"key":"2fa93909ad086d73","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
--{"key":"ba1a94f7adc24f81","at":"+2687","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
--{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
-+{"key":"1ff0491d9179ebbf","at":"+2689","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"79d7b88e0f854c3b","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+-{"key":"d9977ed337e97014","at":"+376,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"},
+-{"key":"fe3bab348e6a9209","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: the signed-in student's setting is put on the page's root"}
++{"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
  ]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
@@ -92,12 +90,12 @@ index 000000000..13f315625
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
 new file mode 100644
-index 000000000..a9ea52f09
+index 000000000..cb7698898
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5e03c0b569d54e2e","at":"+129","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++{"key":"ceeb749c1a424ebe","at":"+129","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
 new file mode 100644
@@ -111,13 +109,15 @@ index 000000000..aa1bbb139
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
 new file mode 100644
-index 000000000..752054f3e
+index 000000000..ce1f0f6c6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,6 @@
 +[
++{"key":"426b0a341db16cbb","at":"+423","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"762fab2e81c5cc4c","at":"+278","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"c240200ad64bfdba","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++{"key":"c240200ad64bfdba","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"e574d47dd5fca037","at":"+425,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
 +]
 diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
 index d9950d1e1..e934a14bb 100644
@@ -143,28 +143,30 @@ index 000000000..ceb4e398e
 +{"key":"7ab643296cceb0a1","at":"+1,34 (added)","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
-index dbabdc35e..d9523bff9 100644
+index d27d5a3e1..da0ac2537 100644
 --- a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
-@@ -1,5 +1,5 @@
+@@ -1,6 +1,6 @@
  [
--{"key":"2aefa8515261d20b","at":"+151,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
 -{"key":"358b6ec511f8f95b","at":"+129,6","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
--{"key":"68baf98702514b00","at":"+200,4","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"}
+-{"key":"4c4259b9cf57c77a","at":"+152,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
+-{"key":"68baf98702514b00","at":"+200,4","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"},
+-{"key":"d5c836361580aa08","at":"+36","box":"a","what":"NEEDS THE OWNER'S YES. F37: a new record of larger text carries the version of how it was given; nothing else about it changes"}
++{"key":"35a5bc4637cef8b0","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"4514337d0a81b958","at":"+129,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"f39030989a83f589","at":"+152,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
++{"key":"740741faf96c571f","at":"+154,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
-index e02de2b0e..ef5c36ec8 100644
+index 9230e7368..56886e1bf 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -33,6 +33,7 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
  import { canonicalResponseSavedAt } from './platform/persistence/canonicalResponseTime.js';
  import { resolveAuthoritativeClose } from '../functions/shared/sectionDeadline.mjs';
  import useEngagementLedger from './platform/supportEvidence/useEngagementLedger.js';
-+import { declutterIsOn, useDeclutter } from './platform/layout/declutter.js';
- import { largerTextIsOn, useLargerText } from './platform/layout/largerText.js';
++import { useDeclutter } from './platform/layout/declutter.js';
+ import { useLargerText } from './platform/layout/largerText.js';
  import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
  import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
 @@ -375,6 +376,7 @@ function App() {
@@ -175,15 +177,6 @@ index e02de2b0e..ef5c36ec8 100644
  
    const [sessionHydrating, setSessionHydrating] = useState(false);
    const [sessionHydrationError, setSessionHydrationError] = useState(null);
-@@ -2684,7 +2686,7 @@ function App() {
-     const required = new Set(workload.indices);
-     const presentedQuestions = activeQuestions.filter((_, index) => required.has(index));
-     const roles = presentedQuestions.map((question) => resolveQuestionActivityRole({ question, assignment: activeAssignmentData }));
--    launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, largerTextOn: largerTextIsOn(), workload: accommodation })
-+    launchSupportRecords({ profile: user.profile, assignment: activeAssignmentData, roles, questions: presentedQuestions, largerTextOn: largerTextIsOn(), declutterOn: declutterIsOn(), workload: accommodation })
-       .records.forEach((record) => recordStudentSupportEvidence(record));
-   }, [isStudentAssignment, activeAssignmentId, activeAssignmentData, isPracticeMode, user?.profile?.supportRevisionId]); // eslint-disable-line react-hooks/exhaustive-deps
-   // The bell schedule's time-zone arithmetic, once per tick of the clock.
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
 index 62157ddc0..b057c2e84 100644
 --- a/src/QuestionEngine.jsx
@@ -361,7 +354,7 @@ index 77c00524d..85642cc25 100644
       Icon-only, ↶ and ↺ are two near-identical arrows side by side, and one
       of them throws the question's work away. Wherever the rules above hide
 diff --git a/src/components/student/StudentIdentityBar.jsx b/src/components/student/StudentIdentityBar.jsx
-index 6554dbeed..7d109c085 100644
+index 6554dbeed..ad8f6bb49 100644
 --- a/src/components/student/StudentIdentityBar.jsx
 +++ b/src/components/student/StudentIdentityBar.jsx
 @@ -126,7 +126,7 @@ export default function StudentIdentityBar({ student = null, preview = false, cl
@@ -369,7 +362,7 @@ index 6554dbeed..7d109c085 100644
                (PQ-030). On a phone the words "Class Points" are visually hidden,
                not removed, so the chip still reads "120 Class Points". */}
 -          {!preview && Number.isFinite(classPointsBalance) && <span role="img" aria-label={`${classPointsBalance} Class Points`} className="mm-identity-points" style={{ flexShrink: 0, padding: '3px 8px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, whiteSpace: 'nowrap' }}><StarIcon /> {classPointsBalance}<span className="mm-identity-points-word"> Class Points</span></span>}
-+          {!preview && Number.isFinite(classPointsBalance) && <span data-clutter="hide" role="img" aria-label={`${classPointsBalance} Class Points`} className="mm-identity-points" style={{ flexShrink: 0, padding: '3px 8px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, whiteSpace: 'nowrap' }}><StarIcon /> {classPointsBalance}<span className="mm-identity-points-word"> Class Points</span></span>}
++          {!preview && Number.isFinite(classPointsBalance) && <span role="img" aria-label={`${classPointsBalance} Class Points`} className="mm-identity-points" style={{ flexShrink: 0, padding: '3px 8px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, whiteSpace: 'nowrap' }} data-clutter="hide"><StarIcon /> {classPointsBalance}<span className="mm-identity-points-word"> Class Points</span></span>}
          </div>
          {!preview && onLogout && (
            <span className="mm-identity-logout" style={{ flexShrink: 0 }}>
@@ -396,7 +389,7 @@ index 6f695a7f2..c8d955b55 100644
              {passSummary.totalCompletedPasses > 0 && (
                <> · <strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>
 diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
-index 586e66392..cf0b46e8f 100644
+index 586e66392..3a677122f 100644
 --- a/src/components/student/WeeklyPathGoalPanel.jsx
 +++ b/src/components/student/WeeklyPathGoalPanel.jsx
 @@ -271,11 +271,11 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
@@ -413,6 +406,19 @@ index 586e66392..cf0b46e8f 100644
  
          {done ? (
            <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
+@@ -420,9 +420,10 @@ export default function WeeklyPathGoalPanel({
+             </h2>
+             {!complete && (
+               <p style={{ ...MUTED, margin: '5px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
++                MathMaster picked these for you<span data-clutter="hide"> and says why</span>.{' '}
+                 {swapOffered
+-                  ? 'MathMaster picked these for you and says why. Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
+-                  : 'MathMaster picked these for you and says why. Do them in any order.'}
++                  ? 'Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
++                  : 'Do them in any order.'}
+               </p>
+             )}
+           </div>
 diff --git a/src/index.css b/src/index.css
 index a165e58fd..fe5fde5cd 100644
 --- a/src/index.css
@@ -479,10 +485,18 @@ index 000000000..a89ba7658
 +  }, [on]);
 +};
 diff --git a/src/platform/supportEvidence/studentSupportTelemetry.js b/src/platform/supportEvidence/studentSupportTelemetry.js
-index 91d1327c0..3949f471e 100644
+index bb5ab2cb8..852aafc86 100644
 --- a/src/platform/supportEvidence/studentSupportTelemetry.js
 +++ b/src/platform/supportEvidence/studentSupportTelemetry.js
-@@ -126,11 +126,12 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
+@@ -33,6 +33,7 @@ import {
+ } from '../../../functions/shared/supportProfileModel.mjs';
+ import { resolveStudentSupportDeadline } from '../../../functions/shared/supportDeadline.mjs';
+ import { EVIDENCE_EVENT_TYPE } from '../../../functions/shared/supportEvidenceModel.mjs';
++import { declutterIsOn } from '../layout/declutter.js';
+ import { largerTextIsOn } from '../layout/largerText.js';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -127,11 +128,12 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
    return null;
  };
  
@@ -498,16 +512,16 @@ index 91d1327c0..3949f471e 100644
  
  /**
   * Records to make when a student opens an assignment.
-@@ -150,6 +151,8 @@ export const launchSupportRecords = ({
+@@ -151,6 +153,8 @@ export const launchSupportRecords = ({
    workload = null,
    // Whether the page's text really is larger now (largerTextIsOn).
-   largerTextOn = false,
+   largerTextOn = largerTextIsOn(),
 +  // Whether the page really is decluttered now (declutterIsOn).
-+  declutterOn = false,
++  declutterOn = declutterIsOn(),
    nowValue = Date.now(),
  } = {}) => {
    const plan = resolveEffectiveSupportPlan(profile, { nowValue });
-@@ -197,8 +200,8 @@ export const launchSupportRecords = ({
+@@ -198,8 +202,8 @@ export const launchSupportRecords = ({
        if (list(questions).some((question) => question?.type === 'stepAlgebra')) add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED);
        return;
      }
@@ -520,7 +534,7 @@ index 91d1327c0..3949f471e 100644
      if (entry.automation === SUPPORT_AUTOMATION.PLATFORM_AVAILABLE) {
 diff --git a/tests/browser/accessibilityFixes/cases/declutter.mjs b/tests/browser/accessibilityFixes/cases/declutter.mjs
 new file mode 100644
-index 000000000..b1453a51e
+index 000000000..3ed50e1cf
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/declutter.mjs
 @@ -0,0 +1,77 @@
@@ -542,7 +556,7 @@ index 000000000..b1453a51e
 +    kept: { 'the next thing to do': 'button:has-text("Continue")', 'due time': 'text=/(due date|Due):/', 'save status': '[data-save-tone]', Assignments: ':is(button, a):text-is("Assignments")' },
 +  }],
 +  ['My Math Path', 'my-math-path', null, {
-+    hidden: { points: '.mm-identity-points', 'reason lines': 'text="Recommended for you"', topics: 'h3:text-is("Current learning")' },
++    hidden: { points: '.mm-identity-points', 'reason lines': 'text="Recommended for you"', '"and says why"': 'span:text("and says why")', topics: 'h3:text-is("Current learning")' },
 +    kept: { 'Start session': 'button:has-text("Start session 1")', 'days left': 'text=/days? left/', 'Browse all topics': 'button:has-text("Browse all topics")' },
 +  }],
 +];

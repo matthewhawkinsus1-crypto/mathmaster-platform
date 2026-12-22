@@ -33,7 +33,7 @@ window the size of a school laptop at 200% zoom; and extra text spacing.
 | **"Larger text" enlarged some buttons but not the question**, and the support report said it was provided | The size is fixed and tested, and older records will say it was partly provided; both wait for the owner's yes. **Labels inside graphs stay the size they are** |
 | **"High contrast" makes the edges of buttons fainter in the dark theme** | Fixed and tested; waiting for the owner's yes |
 | "High contrast" leaves small grey words as they were, and does not change Home | Not fixed |
-| At 200% zoom on a small laptop, an open assignment has no main heading for a screen reader | Not fixed yet |
+| At 200% zoom on a small laptop, and on a phone, an open assignment has no main heading for a screen reader | Fixed and tested; waiting for the owner's yes |
 | The report of a student's supports prints as blank pages | Fixed separately; waiting for the owner's yes |
 | **"Decluttered interface" changes almost nothing**, and is recorded as provided | Fixed and tested, with what older records will say; waiting for the owner's yes |
 | At 200% zoom on a small laptop, the bars leave little room for the question | Partly fixed: a cut word is whole. The room is not |

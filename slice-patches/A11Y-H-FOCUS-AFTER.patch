@@ -37,13 +37,12 @@ index 000000000..e225c6124
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json b/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json
 new file mode 100644
-index 000000000..793925bbd
+index 000000000..7bd12a5c1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/workflow/WorkflowRunner.jsx.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,3 @@
 +[
-+{"key":"9938d8117eca3ef5","at":"+1278,4","box":"a","what":"NEEDS THE OWNER'S YES. G1: after a step change, if focus is nowhere or on a dead button, go to the step's heading (WCAG 2.4.3)"},
-+{"key":"f5c38c5d2a9d37a4","at":"+1538","box":"a","what":"NEEDS THE OWNER'S YES. G1: the heading can take focus from code"}
++{"key":"21fefd8b9253df5f","at":"+1278,8","box":"a","what":"NEEDS THE OWNER'S YES. G1: after a step change, if focus is nowhere or on a dead button, go to the step's heading (WCAG 2.4.3)"}
 +]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
 index 82b064a76..e46c2eb37 100644
@@ -99,29 +98,24 @@ index 3edc18dec..751149abc 100644
            <ReferenceSheetContent sheet={STAAR_ALGEBRA1_REFERENCE_SHEET} />
          </FloatingPanel>
 diff --git a/src/platform/workflow/WorkflowRunner.jsx b/src/platform/workflow/WorkflowRunner.jsx
-index 8fb4416e0..f0259ccb8 100644
+index 8fb4416e0..ba2068868 100644
 --- a/src/platform/workflow/WorkflowRunner.jsx
 +++ b/src/platform/workflow/WorkflowRunner.jsx
-@@ -1275,6 +1275,10 @@ export default function WorkflowRunner({
+@@ -1275,6 +1275,14 @@ export default function WorkflowRunner({
      if (!stageNavigationRequestedRef.current) return;
      stageNavigationRequestedRef.current = false;
      bringActiveStageIntoView(focusRootRef.current);
 +    // On the last step "Next step" goes dead under the keyboard (and "Previous step" on the first): it goes to the
 +    // step's heading, above the work, instead of to nowhere. A button that still works keeps it.
 +    const at = document.activeElement;
-+    if (!at || at === document.body || at.matches(':disabled')) focusRootRef.current?.querySelector('.workflow-focus__workspace-heading h4')?.focus({ preventScroll: true });
++    if (at && at !== document.body && !at.matches(':disabled')) return;
++    const heading = focusRootRef.current?.querySelector('.workflow-focus__workspace-heading h4');
++    if (!heading) return;
++    heading.tabIndex = -1;
++    heading.focus({ preventScroll: true });
    }, [activeStageIndex]);
    // In Work View: whether the step has the height to be bounded, and how tall
    // its plane may be, as the step is laid out (stepRoom.js, WorkViewShell.css).
-@@ -1531,7 +1535,7 @@ export default function WorkflowRunner({
-   const stepHeading = (
-     <div className="workflow-focus__workspace-heading">
-       <div className="workflow-focus__workspace-heading-left">
--        <h4>Step {safeActiveIndex + 1}. {stepName(activeStage)}</h4>
-+        <h4 tabIndex={-1}>Step {safeActiveIndex + 1}. {stepName(activeStage)}</h4>
-         <span className="workflow-focus__family">{stageFamilyLabel(activeStage?.kind)}</span>
-         {activeReviewStatus === 'correct' ? <span className="workflow-focus__review-status workflow-focus__review-status--correct">✓ Checked correct</span> : null}
-         {activeReviewStatus === 'incorrect' ? <span className="workflow-focus__review-status workflow-focus__review-status--incorrect">! Needs revision</span> : null}
 diff --git a/tests/browser/accessibilityFixes/cases/focus-after.mjs b/tests/browser/accessibilityFixes/cases/focus-after.mjs
 new file mode 100644
 index 000000000..6c372848d

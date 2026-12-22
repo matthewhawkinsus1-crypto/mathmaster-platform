@@ -1,21 +1,17 @@
 diff --git a/docs/plans/switch-ledger/notes/accessibility-earlier-records.md b/docs/plans/switch-ledger/notes/accessibility-earlier-records.md
 new file mode 100644
-index 000000000..b861b14bb
+index 000000000..642cfa527
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-earlier-records.md
-@@ -0,0 +1,12 @@
+@@ -0,0 +1,8 @@
 +# Accessibility R: What earlier records of three supports say
 +
 +Box (a) for every hunk: it needs the owner's own yes.
 +
 +Teachers' support records and reports: a record of larger text, high contrast or decluttered interface made before these patches carries the owner's sentence on what it gave. Added when it is read; no stored record is changed. A new record of high contrast carries a version, as the other two do. Nothing graded changes.
 +
-+- `src/components/teacher/SupportEvidenceReportView.jsx`
-+- `src/components/teacher/caseReview/CaseSupportTab.jsx`
-+- `src/platform/supportEvidence/studentSupportTelemetry.js`
-+- `src/platform/supportEvidence/supportEvidenceReport.js`
 +
-+Held by `tests/browser/accessibilityFixes/cases/earlier-records.mjs` and `tests/platform/studentSupportTelemetry.test.mjs`, red on the code before it.
++Held by `tests/platform/studentSupportTelemetry.test.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportEvidenceReportView.jsx.json
 new file mode 100644
 index 000000000..e43638638
@@ -35,16 +31,16 @@ index 000000000..6bbc8c352
 +{"key":"5e368592de584940","at":"+45","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
-index d9523bff9..9a68091b3 100644
+index da0ac2537..7b7fc2447 100644
 --- a/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supportEvidence/studentSupportTelemetry.js.json
-@@ -1,5 +1,5 @@
+@@ -1,6 +1,6 @@
  [
+ {"key":"35a5bc4637cef8b0","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 -{"key":"4514337d0a81b958","at":"+129,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
--{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
--{"key":"f39030989a83f589","at":"+152,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
+ {"key":"740741faf96c571f","at":"+154,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+-{"key":"f1adf029b1c5bb3a","at":"+203,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
 +{"key":"cd38f09aa86dd282","at":"+129,9","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
-+{"key":"f39030989a83f589","at":"+152,4","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"fb817b0d7be0668c","at":"+205,4","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json b/docs/plans/switch-ledger/src/platform/supportEvidence/supportEvidenceReport.js.json
@@ -87,10 +83,10 @@ index e73932c2b..78b299088 100644
                      <td>{support.configured ? 'Yes' : 'No'}</td>
                      <td className="cr-num">{support.measurable.includes('available') ? support.assignmentsAvailable : 'n/a'}</td>
 diff --git a/src/platform/supportEvidence/studentSupportTelemetry.js b/src/platform/supportEvidence/studentSupportTelemetry.js
-index 3949f471e..6e01e6e0b 100644
+index 852aafc86..8d0d33e15 100644
 --- a/src/platform/supportEvidence/studentSupportTelemetry.js
 +++ b/src/platform/supportEvidence/studentSupportTelemetry.js
-@@ -127,8 +127,10 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
+@@ -129,8 +129,10 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
  };
  
  // How a presentation support was given, on its own record. Records with no
@@ -103,7 +99,7 @@ index 3949f471e..6e01e6e0b 100644
  // The version is also in the record's id: an assignment opened before the
  // change gets its true record the next time it is opened.
  export const PRESENTATION_VERSION = 2;
-@@ -200,7 +202,7 @@ export const launchSupportRecords = ({
+@@ -202,7 +204,7 @@ export const launchSupportRecords = ({
        if (list(questions).some((question) => question?.type === 'stepAlgebra')) add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED);
        return;
      }

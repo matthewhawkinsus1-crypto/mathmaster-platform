@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/accessibility-your-turn.md b/docs/plans/switch-ledger/notes/accessibility-your-turn.md
 new file mode 100644
-index 000000000..8a62f5eed
+index 000000000..b721e8b67
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/accessibility-your-turn.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,10 @@
 +# Accessibility P: After a worked example
 +
 +Box (a) for every hunk: it needs the owner's own yes.
@@ -12,7 +12,6 @@ index 000000000..8a62f5eed
 +
 +- `src/StepByStepAlgebraCore.jsx`
 +- `src/platform/supports/workedExample/yourTurnFocus.js`
-+- `src/tools/shared/ToolShell.jsx`
 +
 +Held by `tests/browser/accessibilityFixes/cases/your-turn.mjs`, red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
@@ -27,23 +26,14 @@ index 000000000..6c2edc58a
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
 new file mode 100644
-index 000000000..9157da3ad
+index 000000000..176c58b80
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/yourTurnFocus.js.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"9c060c0e38c40ca1","at":"+10,4","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
-+{"key":"c1a47be4feff2ea7","at":"+37,6","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"9c792be4eea95577","at":"+10,4","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"b564b80b74983a41","at":"+37,6","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
 +{"key":"d289af40793c2f1f","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
-+]
-diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
-new file mode 100644
-index 000000000..4810b1f32
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"23583c3d6e7aa071","at":"+191","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"}
 +]
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
 index 0284d59d7..89b216462 100644
@@ -67,7 +57,7 @@ index 0284d59d7..89b216462 100644
          )}
          {stepCreditPercent > 0 && (
 diff --git a/src/platform/supports/workedExample/yourTurnFocus.js b/src/platform/supports/workedExample/yourTurnFocus.js
-index 761245108..ddd95555e 100644
+index 761245108..2c6d2dab4 100644
 --- a/src/platform/supports/workedExample/yourTurnFocus.js
 +++ b/src/platform/supports/workedExample/yourTurnFocus.js
 @@ -7,7 +7,10 @@
@@ -75,7 +65,7 @@ index 761245108..ddd95555e 100644
   *   2. else the next empty answer field (a part-by-part question on its
   *      "Review all parts" screen, or one whose first control is read-only);
 - *   3. else the Hint control, which brought the example and is always a
-+ *   3. else the heading of the work (`data-work-heading`): Graph a line and
++ *   3. else the heading of the work (`data-work-heading`, or the tool's own title): Graph a line and
 + *      Step by step have nothing to type in, and one Tab from the heading is
 + *      their first control;
 + *   4. else the Hint control, which brought the example and is always a
@@ -95,7 +85,7 @@ index 761245108..ddd95555e 100644
      empty.focus({ preventScroll: false });
      if (!doc || doc.activeElement === empty) return 'empty-field';
    }
-+  const heading = root.querySelector?.('[data-work-heading]');
++  const heading = root.querySelector?.('[data-work-heading]') || root.querySelector?.('.mathmaster-tool-shell-header h2');
 +  if (heading && typeof heading.focus === 'function') {
 +    heading.tabIndex = -1;
 +    heading.focus({ preventScroll: false });
@@ -104,19 +94,6 @@ index 761245108..ddd95555e 100644
    const hint = root.querySelector?.('[data-hint-control]') || doc?.querySelector?.('[data-hint-control]') || null;
    if (hint && typeof hint.focus === 'function') {
      hint.focus({ preventScroll: false });
-diff --git a/src/tools/shared/ToolShell.jsx b/src/tools/shared/ToolShell.jsx
-index 26e876135..e7e58a0b7 100644
---- a/src/tools/shared/ToolShell.jsx
-+++ b/src/tools/shared/ToolShell.jsx
-@@ -188,7 +188,7 @@ export default function ToolShell({ title, subtitle, badge, children, footer, sh
-         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-           {/* A long word in the name ("Transformations") may break at 200% text
-               on a phone: the shell clips what does not fit (TT27). */}
--          <h2 style={{ margin: 0, minWidth: 0, overflowWrap: 'anywhere', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-strong)' }}>{title}</h2>
-+          <h2 data-work-heading="" style={{ margin: 0, minWidth: 0, overflowWrap: 'anywhere', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-strong)' }}>{title}</h2>
-           {badge ? <span className="mathmaster-tool-shell-badge" style={{ borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '5px 10px', fontWeight: 800, fontSize: 'calc(11 * var(--mm-px))' }}>{badge}</span> : null}
-           {/* Withheld on an assessment with the rest of the method (R-10, TaskCard). */}
-           {subtitle && !methodWithheld ? (
 diff --git a/tests/browser/accessibilityFixes/cases/your-turn.mjs b/tests/browser/accessibilityFixes/cases/your-turn.mjs
 new file mode 100644
 index 000000000..fab01b23c
