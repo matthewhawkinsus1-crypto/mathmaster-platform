@@ -1,6 +1,6 @@
-From f7cb4306e2bf6a6511bbdb49afe94c0bac20ad94 Mon Sep 17 00:00:00 2001
+From 15da17159824c866d045f9695b54e27a0bd174ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:19:25 +0000
+Date: Tue, 22 Dec 2026 18:32:43 +0000
 Subject: [PATCH] New teacher view: a lesson's TEKS, question by question, in
  the lesson review
 
@@ -10,10 +10,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  .../teacher/LessonPreflightModal.jsx.json     |  6 +++
  .../teacher/nextView/lessonTeksModel.js.json  |  3 ++
  .../teacher/LessonPreflightModal.jsx          | 21 ++++++++-
- .../teacher/nextView/lessonTeksModel.js       | 37 +++++++++++++++
+ .../teacher/nextView/lessonTeksModel.js       | 35 +++++++++++++++
  .../newTeacherViewParityJourneys.mjs          | 38 ++++++++++++++++
  tests/platform/newTeacherViewTeks.test.mjs    | 45 +++++++++++++++++++
- 7 files changed, 157 insertions(+), 1 deletion(-)
+ 7 files changed, 155 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json
  create mode 100644 src/platform/teacher/nextView/lessonTeksModel.js
@@ -49,12 +49,12 @@ index 000000000..24ab9bf9e
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json
 new file mode 100644
-index 000000000..85cd84229
+index 000000000..a196de024
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/lessonTeksModel.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"cc882514240f9cf4","at":"+1,37 (added)","box":"a","what":"The new teacher view only: reads the TEKS stored on each question"}
++{"key":"ab77e6351e142574","at":"+1,35 (added)","box":"a","what":"The new teacher view only: reads the TEKS stored on each question"}
 +]
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
 index a25113911..13d2d088f 100644
@@ -111,10 +111,10 @@ index a25113911..13d2d088f 100644
            <strong style={{ color: 'var(--mm-info-text)' }}>Question versions and Recovery</strong>
 diff --git a/src/platform/teacher/nextView/lessonTeksModel.js b/src/platform/teacher/nextView/lessonTeksModel.js
 new file mode 100644
-index 000000000..b57dc5899
+index 000000000..1b343c553
 --- /dev/null
 +++ b/src/platform/teacher/nextView/lessonTeksModel.js
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,35 @@
 +/*
 + * A lesson's TEKS, question by question, for the lesson review
 + * (components/teacher/LessonPreflightModal.jsx). Only what is stored on the
@@ -132,12 +132,10 @@ index 000000000..b57dc5899
 +
 +export const NO_TEKS = 'No TEKS on this question';
 +
-+// 'teks' is alignments.js's ALIGNMENT_FRAMEWORKS.TEKS, written out: asking that file for one more name
-+// added 7 bytes to a student's first load, which shares it.
-+/** The TEKS stored on one question, those it is mainly about first: [{ code, words }]. */
++/** The TEKS stored on one question (an entry with a code: an exam's names a domain instead), those it is mainly about first: [{ code, words }]. */
 +export const questionTeks = (question) => {
 +  const stored = normalizeQuestionAlignments(question, { includeCrosswalks: false })
-+    .filter((entry) => entry.framework === 'teks' && entry.role !== 'prerequisite');
++    .filter((entry) => entry.code && entry.role !== 'prerequisite');
 +  return [...stored.filter((entry) => entry.role === 'primary'), ...stored.filter((entry) => entry.role !== 'primary')]
 +    .map(({ code }) => ({ code, words: getTexasStandard(code)?.description || '' }));
 +};

@@ -1,6 +1,6 @@
-From 9218a66552deb0f775bdaf997b76d90668e14cf8 Mon Sep 17 00:00:00 2001
+From 87810a68347de11a47093055d36030cb811f46a7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:19:29 +0000
+Date: Tue, 22 Dec 2026 18:32:53 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the default
 
@@ -23,13 +23,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index 6ce119c17..ae9a5656d 100644
+index e4aa93fc2..55ac85ba1 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -208,3 +208,19 @@ assigned) has a closed list of each question's TEKS, first in its Check step,
- and names the TEKS beside the question previewed. Stored ones only; a question
- with none says so. New view only: with it off the review draws as before, and
- the built files of the two trees differ in the review alone.
+@@ -213,3 +213,19 @@ the built files of the two trees differ in the review alone.
+ 
+ "Opening…" (patch 16) waits half a second before it shows, by an animation.
+ With less motion asked for in the system's settings it shows at once.
 +## HELD: the new view becomes the standard
 +
 +NEEDS THE OWNER'S YES. VISIBLE TO EVERY TEACHER. Not to be merged with the
