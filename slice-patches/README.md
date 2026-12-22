@@ -6,6 +6,7 @@ Each patch is cut alone on `main`, except FORM-RULES, PATH-SHAPE-GUARD and the t
 
 | Patch | Base | Commit (work branch head) | Tree | sha256 of the patch |
 | --- | --- | --- | --- | --- |
+| `NUMBER-BOX-ACCEPTS-OWN-UNIT.patch` (Q154): a number box takes the number followed by its own unit, no other. **NOT READY, full suite to run** | main `53cb8403c` | `addf4e9e9` | `92bb5fe8a` | `e33c9f3bed5540a0e50d3b4d4b3f25ba41e0ef99bb8327d4524447b6657da1ff` |
 | `LIVE-CHALLENGE-LEVEL-NOT-ASKED.patch`: a round's seed chooses the version, not always the easiest. **NOT READY, full suite to run. Needs the owner's yes: it is visible in Live Challenge** | main `d542afea7` | `7b1606666` | `1cd827190` | `a579eceb17d2455edac6c0fc6de73810f9696f5c331855f347457d0909905597` |
 | `SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION.patch`: **NOT READY, full suite running.** The guard that picks a worked example also avoids an answer's simplest fraction; goes before the regression patch | main `d542afea7` | `2eb03b5d8` | `8c313e82f` | `11dff8c75780bd90503bed1f8415ece108da3dd95375a5dbde25126acf7b1a6b` |
 | `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the unit test takes 9(1 + √3)/2 beside (9 + 9√3)/2, only over a denominator. **The only cut** (owner, Q152 and Q161); every gate finished | main `0bf98dfbd` | `46a426893` | `b6855dd67`; `1fae16845` on `c874fbe1d` | `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63` |
@@ -89,6 +90,15 @@ The patch's own page has the owner's part, the two questions left out of rounds,
 - **Tests:** `tests/platform/liveChallengeVersionDraw.test.mjs` (7) and, through the four callables on the emulator, `tests/integration/liveChallengeVersionDraw.test.mjs` (4). On main's code the emulator file's first test and two of the seven platform tests are red. Seven mutations, all caught.
 - **My Math Path:** 600 draws with a level are pinned to main's by hash. "With no level" does not arise there: a test shows it always names one.
 - **Gates so far:** ledger exit 0 (9 hunks: 2 box (a), 1 (c), 6 (d)); the Live Challenge emulator suites 198 of 198. Lint, build, first load and the full suite are still to run.
+
+## NUMBER-BOX-ACCEPTS-OWN-UNIT.patch
+
+One product file, `functions/shared/fieldUnits.mjs`, with the integrator's written go-ahead. The note in the patch, `docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md`, says what the rule reads, what stays wrong, and where the new-courses lane's GRADER-FUNCTION-NAME-FORMS begins.
+
+- **In the real editor:** all 125 lesson boxes whose label names a unit take it, on screen and by the server (`content-quality-findings-check/unit-box-list.with-patch.out.txt`). On main, 38 do.
+- **Test:** `tests/platform/numberBoxOwnUnit.test.mjs`, 5 tests, through the lesson matcher and the server's grading. On main 3 of 5 are red; the other two are what must stay wrong. Nine mutations, all caught.
+- **Ledger** on `53cb8403c`: exit 0, 10 hunks, all box (a). The answer-acceptance audit passes.
+- 0 tool questions touched.
 
 ## The two Path bank patches (the lanes lead's order, 2026-12-22 11:46 UTC)
 

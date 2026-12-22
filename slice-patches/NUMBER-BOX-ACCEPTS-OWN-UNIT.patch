@@ -1,0 +1,305 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
+new file mode 100644
+index 000000000..083f7fc3d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/fieldUnits.mjs.json
+@@ -0,0 +1,12 @@
++[
++{"key":"01a2452bf626f8c5","at":"+125,21","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"1844d0b358caf81a","at":"+247","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"5a199ed6b57f299a","at":"+22,9","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"6337f7b3661215b6","at":"+79,2","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"731edd779ca09c0f","at":"+171","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"b13eb763a02b9fd6","at":"+35,6","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"b257303388914108","at":"+245","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"bee73ed42d97f584","at":"+165,5","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"ca43aaf093775a92","at":"+173,6","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."},
++{"key":"dbbb80d6a98b8f79","at":"+208,16","box":"a","what":"The owner (Q154, 2026-12-22): a number box accepts the number followed by its own unit, that unit only. More labels are read for the unit they show, and the unit words the editor rewrites are read back; the number is graded as before."}
++]
+diff --git a/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
+new file mode 100644
+index 000000000..55648d5f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
+@@ -0,0 +1,40 @@
++# Number boxes: the boxes of NUMBER-BOX-ACCEPTS-OWN-UNIT
++
++The owner's answer Q154 (22 December 2026): **a number box accepts the number followed by that question's own unit, that unit only.** One product file changes, `functions/shared/fieldUnits.mjs`, box **(a)**. It is grading code; the integrator gave the go-ahead in writing.
++
++## What people will see
++
++"How much has Daniel earned after 90 minutes, in dollars?" now takes `10.5 dollars` as well as `10.5`. The number is marked exactly as before. Any other word after it is still wrong.
++
++Measured in the real answer box, on screen and by the server, for the 125 lesson boxes whose label names a unit:
++
++| | Main | With this patch |
++| --- | --- | --- |
++| Take their unit, typed in the editor | 38 | 125 |
++| Take it only as plain text | 10 | 0 |
++| Refuse it | 77 | 0 |
++
++## What the rule now reads
++
++- `($)`, "in dollars?" and "Total sales, in dollars, for that many boxes".
++- The thing a label asks how many of: "How many boxes …?", "The least whole number of minutes …". **Only when the label shows no unit of its own.** So "the cost at that number of hours, in dollars" takes dollars and never hours.
++- Two more units: units and joules.
++- The unit words that the maths editor rewrites as they are typed: "seconds" arrives as `\sec onds`, "minutes" as `\operatorname{\mathrm{mi}}\nu tes`.
++
++I read the units of all 29,671 labelled answer boxes in the lessons, the banks and their drafts, before and after. 59 labels change, each one from no unit to one unit. None loses a unit.
++
++## Still wrong, and pinned
++
++Another unit; a unit with no number; two units; the unit written twice; a wrong number with the right unit; a unit in a box whose label asks for none ("How many solutions …?").
++
++## Where the other lane's patch meets this one
++
++The new-courses lane plans GRADER-FUNCTION-NAME-FORMS: a key typed `sin(x)` against the box's `\sin x`. It was not published when this was cut, so I have read its description, not its code. Both faults come from the editor writing a maths name as a command.
++
++- **Theirs** is about functions in an expression, where `\sin x` means a sine.
++- **This one** reads letters back only after the last digit of the answer, only in a box that shows a unit and whose key is a plain number, and only to compare them with that unit. It changes no answer that any other rule reads, so the two do not overlap.
++
++## Release
++
++- Deploy the functions and the site together: the same file marks lessons in the browser and answers on the server.
++- Lessons use the new rule at once. My Math Path, secure tests and Live Challenge store or draw the unit with the question: an item already issued in My Math Path or a test keeps its old marking.
+diff --git a/functions/shared/fieldUnits.mjs b/functions/shared/fieldUnits.mjs
+index 999dafc1c..cb81ae56c 100644
+--- a/functions/shared/fieldUnits.mjs
++++ b/functions/shared/fieldUnits.mjs
+@@ -19,12 +19,25 @@
+  *   - an authored `unit` on the field;
+  *   - a bracket in the label: "(feet)", "(feet, nearest thousandth)",
+  *     "(cubic units)", "(in dollars)";
+- *   - "in <unit>" at the end of the label, or before its bracket:
+- *     "Speed, in miles per hour" ("in terms of k" names no unit);
++ *     "($)";
++ *   - "in <unit>" at the end of the label, or before its bracket, or between
++ *     commas: "Speed, in miles per hour", "How much, in dollars?", "Total
++ *     sales, in dollars, for that many boxes" ("in terms of k" names no unit);
++ *   - where none of those names a unit, the thing the label ASKS how many of:
++ *     "How many boxes …?", "The least whole number of minutes after which …".
++ *     "The cost at that number of hours" asks for a cost, not hours, and a
++ *     label with two unit words has one unit: "the cost at that number of
++ *     hours, in dollars" takes dollars and never hours;
+  *   - the thing counted, at the start of the label: "Bacteria after 5 hours",
+  *     "Number of students" — for the counted nouns listed below, or any noun
+  *     after "Number of".
+  *
++ * THE EDITOR REWRITES SOME UNIT WORDS as they are typed, because they start with
++ * a maths name: "seconds" arrives as \sec onds, "minutes" as
++ * \operatorname{\mathrm{mi}}\nu tes, "degrees" as \degree rees. Those are
++ * read back here (wordsAsTyped), only in what follows the number in a box
++ * that takes a unit. No other answer is touched.
++ *
+  * Read by the assignment field matcher (answerUtils.matchesFieldAnswer) from
+  * the field itself, and stored as `units` in a Path, test or Live Challenge
+  * private grading at issue (withFieldUnitGrading, as lineFormPolicy stores its
+@@ -63,6 +76,8 @@ const UNITS = Object.freeze({
+   liters: ['l', 'liter', 'liters', 'litre', 'litres'],
+   grams: ['g', 'gram', 'grams'],
+   kilograms: ['kg', 'kilogram', 'kilograms'],
++  units: ['unit', 'units'],
++  joules: ['joule', 'joules'],
+   'square units': ['square units', 'sq units', 'sq. units', 'units^2', 'units^{2}', 'units²', 'square unit'],
+   'cubic units': ['cubic units', 'cu units', 'units^3', 'units^{3}', 'units³', 'cubic unit'],
+   'square feet': ['square feet', 'sq ft', 'sq. ft.', 'sq. ft', 'ft^2', 'ft^{2}', 'ft²', 'square foot'],
+@@ -107,6 +122,27 @@ const spellingsOf = (unit) => {
+   return counted || [unit, ...(UNITS[unit] || [])];
+ };
+ 
++// What a label asks how many of. The words before "number of" are only the
++// ones that lead to the thing asked ("m, the least whole number of …"), so
++// "at that number of hours" and "for that many boxes" are not read.
++const HOW_MANY = /\bhow many\s+([a-z]+)(?:\s+([a-z]+))?(?:\s+([a-z]+))?/i;
++const NUMBER_OF = /(?:^|:)\s*(?:\(?[a-z][).,]\s*)?(?:about\s+)?(?:(?:the|an?)\s+)?(?:(?:least|greatest|smallest|largest|fewest|maximum|minimum|total|exact)\s+)?(?:whole\s+)?number of\s+([a-z]+)(?:\s+([a-z]+))?(?:\s+([a-z]+))?/i;
++// Plural words that count nothing with a unit: objects of the mathematics itself.
++const NOT_COUNTED = new Set(['times', 'ways', 'solutions', 'zeros', 'roots', 'products', 'candidates', 'terms', 'factors', 'intercepts']);
++const PLURALS = new Set(['feet', 'people', 'bacteria', 'fish']);
++const isPlural = (word) => PLURALS.has(word) || (/[^su]s$/.test(word) && word.length > 3);
++/**
++ * The thing asked for: the plural word, or the one after it ("student tickets"
++ * are tickets), or a rate ("feet per second"). Null when it names none.
++ */
++const thingAsked = (label) => {
++  const [, ...after] = HOW_MANY.exec(label) || NUMBER_OF.exec(label) || [];
++  const [first, second, third] = after.map((word) => String(word || '').toLowerCase());
++  if (second === 'per') return unitNamed(`${first} per ${third}`);
++  const word = isPlural(first || '') ? first : isPlural(second || '') ? second : '';
++  return word && !NOT_COUNTED.has(word) ? unitNamed(word) || word : null;
++};
++
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ 
+ /**
+@@ -126,12 +162,20 @@ export const fieldUnits = (field = {}) => {
+   // A part marker, "(a) …", is not a unit: "(g)" is not grams.
+   const label = typeof field.label === 'string' ? field.label.replace(/[’']/g, '\'').replace(/^\s*\([a-z]\)\s*/i, '') : '';
+   if (label) {
+-    // "(feet)", "(feet, nearest thousandth)", "(in dollars)".
+-    for (const [, inside] of label.matchAll(/\(([^()]*)\)/g)) inside.split(/[,;]/).forEach(add);
+-    // "…, in miles per hour" at the end, or before the bracket.
++    // "(feet)", "(feet, nearest thousandth)", "(in dollars)", "($)".
++    for (const [, inside] of label.matchAll(/\(([^()]*)\)/g)) {
++      inside.split(/[,;]/).forEach((part) => add(/^\s*(?:in\s+)?\\?\$\s*$/.test(part) ? 'dollars' : part));
++    }
++    // "…, in miles per hour" at the end, or before the bracket; "…, in dollars, for …".
+     const before = label.replace(/\([^()]*\)/g, '').trim();
+-    const tail = /\bin\s+([a-z²³^{}/ .]+?)\s*[:=]?\s*$/i.exec(before);
++    const tail = /\bin\s+([a-z²³^{}/ .]+?)\s*[:=?]?\s*$/i.exec(before);
+     if (tail) add(tail[1]);
++    for (const [, inside] of before.matchAll(/,\s*in\s+([a-z²³^{}/ .]+?)\s*(?=,)/gi)) add(inside);
++    // "How many boxes …?", "The least whole number of minutes …", when no unit is shown above.
++    if (!found.size) {
++      const asked = thingAsked(before);
++      if (asked) found.add(asked);
++    }
+     // "Bacteria after 5 hours", "Number of students".
+     const counted = /^\s*(?:(number of)\s+)?([a-z]+)\b/i.exec(before);
+     if (counted) {
+@@ -161,6 +205,22 @@ const spellingPattern = (spelling) => spelling
+   .map((word) => escape(word).replace(/\\\^\\\{(\d)\\\}|\\\^(\d)/g, (_, braced, bare) => `\\^(?:\\{${braced || bare}\\}|${braced || bare})`))
+   .join(GAP);
+ 
++/**
++ * What follows the number, as it was typed. The editor turns a maths name into
++ * a command wherever it meets one, so a word that starts with one arrives in
++ * pieces. Only the end of the answer, after its last digit, is read back.
++ */
++const wordsAsTyped = (text) => {
++  const [, number, end] = /^([\s\S]*\d[}%.]*)(\D*)$/.exec(text) || [];
++  if (!end || !end.includes('\\')) return text;
++  return number + end
++    .replace(/\\operatorname\{\\mathrm\{([A-Za-z]+)\}\}/g, '$1')
++    .replace(/\\(?:operatorname|mathrm)\{([A-Za-z]+)\}/g, '$1')
++    .replace(/\\degree\s*(?=[A-Za-z])/g, 'deg')
++    .replace(/\\degree(?![A-Za-z])/g, '°')
++    .replace(/\\([A-Za-z]+) ?/g, '$1');
++};
++
+ const unitSuffix = (unit) => new RegExp(
+   `^([\\s\\S]*?[0-9}%.])${GAP}(?:\\\\(?:text|mathrm|operatorname|mbox|textrm)\\{${GAP})?\\\\?(?:${spellingsOf(unit)
+     .slice()
+@@ -182,8 +242,9 @@ export const answerWithoutFieldUnit = (answer, field = {}, candidates = []) => {
+   if (!units.length) return null;
+   const keys = (candidates.length ? candidates : [field.answer, field.expected]).filter((key) => key !== undefined && key !== null);
+   if (!keys.length || !keys.every(isPlainNumberKey)) return null;
++  const typed = wordsAsTyped(text);
+   for (const unit of units) {
+-    const match = unitSuffix(unit).exec(text);
++    const match = unitSuffix(unit).exec(text) || (typed === text ? null : unitSuffix(unit).exec(typed));
+     if (match && match[1].trim()) return match[1].trim();
+   }
+   return null;
+diff --git a/tests/platform/numberBoxOwnUnit.test.mjs b/tests/platform/numberBoxOwnUnit.test.mjs
+new file mode 100644
+index 000000000..a8e40e21a
+--- /dev/null
++++ b/tests/platform/numberBoxOwnUnit.test.mjs
+@@ -0,0 +1,107 @@
++/*
++ * A NUMBER BOX TAKES THE NUMBER FOLLOWED BY ITS OWN UNIT, AND NO OTHER (the
++ * owner, Q154, 2026-12-22).
++ *
++ * The rule was there (functions/shared/fieldUnits.mjs) and missed most labels:
++ * "($)", "in dollars?", "Total sales, in dollars, for that many boxes", "How
++ * many boxes …?". And it missed the words the maths editor rewrites as they are
++ * typed, because they start with a maths name: "seconds" arrives as \sec onds.
++ *
++ * Each answer is marked by the lesson matcher and by the server's My Math Path
++ * grading (which also marks the secure tests and Live Challenge). The editor's
++ * spellings below are what the real answer box sent, typed key by key.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { fieldUnits, answerWithoutFieldUnit } from '../../functions/shared/fieldUnits.mjs';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const box = (label, answer) => ({ id: 'answer', label, answer: String(answer), expected: String(answer), inputProfile: 'number' });
++const marks = async (field, typed, right) => {
++  assert.equal(matchesFieldAnswer(typed, field), right, `lesson: "${typed}" in "${field.label}"`);
++  const plan = await mathPath.buildIssuePlan({ id: 'q', prompt: 'Work it out.', questionType: 'response', responseFields: [{ ...field, answer: undefined }] });
++  assert.equal(plan.issuable, true, plan.reason);
++  const graded = await mathPath.gradeResponse(plan.privateGrading, { responses: { answer: typed } });
++  assert.equal(graded.isCorrect, right, `server: "${typed}" in "${field.label}"`);
++};
++
++// [label, key, the unit, what the editor sends for "<key> <unit>"].
++const OWN = [
++  ['Second trip: money ($)', 375, 'dollars', '375dollars'],
++  ['How much has Daniel earned after 90 minutes, in dollars?', 10.5, 'dollars', '10.5dollars'],
++  ['Total sales, in dollars, for that many boxes', 1101.25, 'dollars', '1101.25dollars'],
++  ['The interest, in dollars, if she invests $800 in the bond', 27.1, 'dollars', '27.1dollars'],
++  ['About how many dollars (y)?', 35, 'dollars', '35dollars'],
++  ['How many boxes would Elijah have to sell to earn exactly $700?', 180, 'boxes', '180boxes'],
++  ['b. The least whole number of boxes', 394, 'boxes', '394boxes'],
++  ['m, the number of months when the two gyms cost the same', 4, 'months', '4mon\\operatorname{\\mathrm{th}}s'],
++  ['The least whole number of minutes after which the troop is below 2500 feet', 116, 'minutes', '116\\operatorname{\\mathrm{mi}}\\nu tes'],
++  ['The greatest number of miles', 75, 'miles', '75\\operatorname{\\mathrm{mi}}les'],
++  ['The least whole number of items for which candles earn more', 21, 'items', '21items'],
++  ['If 200 adult tickets are sold, how many student tickets must be sold?', 30, 'tickets', '30tickets'],
++  ['JK (units)', 11, 'units', '11units'],
++  ['g(x) = f(x − 7): number of units', 7, 'units', '7units'],
++  ['k ≈ (joules, nearest tenth)', 84.8, 'joules', '84.8joules'],
++  ['(a) T ≈ (seconds, nearest hundredth)', 1.57, 'seconds', '1.57\\sec onds'],
++  ['The shortest dimension at that x (inches)', 2, 'inches', '2\\operatorname{\\mathrm{inch}}es'],
++  ['How far from the setting, in degrees', 3, 'degrees', '3\\degree rees'],
++  ['(a) Speed, in miles per hour', 60, 'miles per hour', '60\\operatorname{\\mathrm{mi}}lesperhour'],
++  ['How much taller is Candle A than Candle B after 3 hours, in centimeters?', 6, 'centimeters', '6centimeters'],
++];
++
++test('the number followed by the box\'s own unit is right, as plain text and as the editor sends it', async () => {
++  for (const [label, key, unit, sent] of OWN) {
++    assert.deepEqual(fieldUnits({ label }), [unit], label);
++    await marks(box(label, key), String(key), true);
++    await marks(box(label, key), `${key} ${unit}`, true);
++    await marks(box(label, key), sent, true);
++  }
++});
++
++test('any other trailing word, a unit with no number, two units and a wrong number stay wrong', async () => {
++  for (const [label, key, unit, sent] of OWN) {
++    const field = box(label, key);
++    const other = unit === 'hours' ? 'dollars' : 'hours';
++    for (const typed of [`${key} ${other}`, `${key} apples`, `${key} each`, unit, sent.replace(String(key), ''), `${key} ${unit} ${other}`, `${key} ${other} ${unit}`, `${key} ${unit} ${unit}`, `${key + 1} ${unit}`, `-${key} ${unit}`]) {
++      await marks(field, typed, false);
++    }
++  }
++  // As the editor sends another unit.
++  await marks(box('(a) T ≈ (seconds, nearest hundredth)', 1.57), '1.57\\operatorname{\\mathrm{mi}}\\nu tes', false);
++  await marks(box('The greatest number of miles', 75), '75\\sec onds', false);
++});
++
++test('a label with two unit words has one unit: the cost box never takes hours', async () => {
++  for (const [label, key, unit, never] of [
++    ['c, the cost at that number of hours, in dollars', 48, 'dollars', ['hours', 'hour', 'h']],
++    ['c, the total cost at that number of months, in dollars', 170, 'dollars', ['months', 'month']],
++    ['The charge at that number of hours (dollars)', 245, 'dollars', ['hours', 'hour', 'h']],
++    ['(a) Speed, in miles per hour', 60, 'miles per hour', ['miles', 'hours', 'mi']],
++    ['The profit, in dollars, when 500 items are sold', 3150, 'dollars', ['items']],
++    ['4 hours tutoring and 15 hours lifeguarding: earnings ($)', 210, 'dollars', ['hours']],
++    ['The least whole number of minutes after which the troop is below 2500 feet', 116, 'minutes', ['feet', 'ft']],
++    ['How many minutes is that, in hours?', 2, 'hours', ['minutes', 'min']],
++    ['How many miles per hour is that?', 40, 'miles per hour', ['miles', 'hours']],
++  ]) {
++    assert.deepEqual(fieldUnits({ label }), [unit], label);
++    await marks(box(label, key), `${key} ${unit}`, true);
++    for (const word of never) await marks(box(label, key), `${key} ${word}`, false);
++  }
++});
++
++test('a label that asks for no unit takes none', async () => {
++  for (const label of ['Cost at that number of hours', 'How many solutions does the system have?', 'Sixth roots of 64: how many real roots?', 'How many times larger?', 'How many products do you find before combining like terms?', 'P(−2), in terms of k', '(g) How many?', 'x =']) {
++    assert.deepEqual(fieldUnits({ label }), [], label);
++    for (const word of ['hours', 'solutions', 'roots', 'times']) await marks(box(label, 2), `2 ${word}`, false);
++  }
++});
++
++test('only what follows the last number is read back, and only for a plain number key', () => {
++  const seconds = { label: 'Time (seconds)', answer: '3/4', inputProfile: 'number' };
++  assert.equal(answerWithoutFieldUnit('\\frac{3}{4}\\sec onds', seconds), '\\frac{3}{4}', 'the fraction is left as typed');
++  assert.equal(answerWithoutFieldUnit('\\sec(2)onds', seconds), null, 'a secant is not a unit');
++  assert.equal(answerWithoutFieldUnit('3\\sec onds', { label: 'Time (seconds)', answer: '3\\sec x', inputProfile: 'expression' }), null);
++  assert.equal(matchesFieldAnswer('3\\sec x', { label: 'y (seconds)', answer: '3', inputProfile: 'number' }), false);
++});

@@ -15,6 +15,9 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 15:57 UTC: NUMBER-BOX-ACCEPTS-OWN-UNIT (Q154) is cut on main `53cb8403c`, not ready.** The integrator gave the go-ahead for `functions/shared/fieldUnits.mjs`. In the real editor all 125 boxes now take their own unit (38 on main), and the two-unit labels still refuse the other word. Its full suite runs after the four patches ahead of it.
+  - LIVE-CHALLENGE-LEVEL-NOT-ASKED may go to audit when its gates end. It lands after the integrator's teacher-boundary slice 1b, which changes the same file.
+
 - **2026-12-22 15:49 UTC: the unit-box list is written, and one figure is corrected.** `content-quality-findings-check/unit-box-list.out.txt` has all 125 boxes. 77 refuse their own unit, not 82: the other five already take it. Ten more take it as plain text but refuse it as the editor sends it. NUMBER-BOX-ACCEPTS-OWN-UNIT is on hold; nothing is cut.
   - LIVE-CHALLENGE-LEVEL-NOT-ASKED waits for the integrator's word on `functions/testCycleFunctions.js`.
   - First of four suite shards passed on the keys recut and on SIMILAR-PROBLEM.
