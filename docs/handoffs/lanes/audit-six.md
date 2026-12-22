@@ -4,9 +4,9 @@ Independent audit lane for the integrator, beside audit four. Newest first. Ever
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
 Queue, in the integrator's order: teacher-boundary 1c and 1b re-cuts, then 1a and 2; the mastery fix (`claude/lane-mastered-needs-right`) when it comes; LIVE-CHALLENGE-SOUND; WRITING-STANDARD; the twelve rules-reads fixes;
-then the student-view and teacher-view slices as they arrive. The operations re-cut and the moving-explanations slices are still open too.
+the student-view and teacher-view slices are audit seven's. The operations re-cut and the moving-explanations slices are still open too.
 
-Main is `7410a50b033d` since #893. Each teacher-boundary patch and LIVE-CHALLENGE-SOUND still applies there alone, and so do TIPS-RENAME, WRITING-STANDARD and the ten main patches of the twelve together. My runs below are on the main each row names.
+Main is `d542afea7b2f` since #894 (TIPS-RENAME, merged). On `7410a50b033d` (#893), each teacher-boundary patch and LIVE-CHALLENGE-SOUND still applies there alone, and so do TIPS-RENAME, WRITING-STANDARD and the ten main patches of the twelve together. My runs below are on the main each row names.
 
 ## Polish notes
 
@@ -15,12 +15,33 @@ Raised only; none of these holds a patch unless its row says so.
 | Screen | What a person sees | Why it reads unfinished | Who meets it |
 | --- | --- | --- | --- |
 | Test Cycle results of a Test shared by two teachers | "Only the teacher of record for every assigned class may publish this lesson's generated resources." | They were opening results, not publishing anything; no next step is offered | Either teacher of a shared Test |
-| Release feedback, lesson shared with a colleague (after 1c) | "Kx9fQ2LmZ7: not one of your classes, so its students could not be checked" | A class shown by its internal id | The teachers of a shared lesson |
+| Release feedback, lesson shared with a colleague (after the first 1c; the re-cut names the class) | "Kx9fQ2LmZ7: not one of your classes, so its students could not be checked" | A class shown by its internal id | The teachers of a shared lesson |
 | Release feedback, same lesson (today) | "Every assigned student has finished." | Untrue: the colleague's class was never checked | The same teachers; 1c corrects it |
 | Assignments, a marking period set for a selection (after 1a) | "Bulk update failed" with the database's own error text | Does not say which lesson stopped it; nothing in the selection is changed | A teacher who ticks one lesson of a class they do not teach |
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Worked example that moves, phone (switch off today) | Next drops to a second row, alone at the right | The three buttons do not fit one row until MOVING-GRAPHS | Students on phones |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
+
+## Teacher-boundary re-cuts 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `91b29156a734`): 1b, 1c and 2 TAKE WITH CHANGES, 1a nothing owed; rules, functions and browser runs not finished
+
+| # | Patch | sha256 | Tree | Verdict | Owed |
+| --- | --- | --- | --- | --- | --- |
+| 1c | TEACHER-SEES-OWN-CLASSES | `5d1428ab1765` | `0c27c9226205` on `d542afea7b2f` | **TAKE WITH CHANGES** | One ledger record in key order |
+| 1a | ASSIGNMENT-CLASSES-OWNER | `69c08ace332d`, unchanged | `17d1b2212e0c` on `dc3ce3280282` | Nothing owed; waits for the runs below | Deploy only after 1c is released |
+| 1b | TEST-CYCLE-RECORDS-OWNER | `ad55e31871d3` | `8656941c98e1` on `dc3ce3280282` | **TAKE WITH CHANGES** | A lock-out (below); one ledger record in key order |
+| 2 | GRADE-MONITOR-OWN-CLASSES | `6b196bcde9cd` | `fdf417355617` on `dc3ce3280282` | **TAKE WITH CHANGES** | One ledger record in key order |
+
+Every sha256 and tree matches. All four apply in that order on main `d542afea7b2f` (tree `1c088a0f69e3`).
+- **Owed, 1c, 1b and 2: the platform suite goes red.** `switchLedger.test.mjs` wants each record's entries sorted by key. Not so in `classModel.mjs.json` (1c), `functionsCommon.js.json` (1b) and `classroomFunctions.js.json` (2). The ledger script does not check this and passes.
+- **Owed, 1b: the rightful teacher can still be locked out.** I made it happen with the real callables. A record from before this deploys names no class; its student moves to another teacher; the rightful teacher then does anything to that record (I waived a review).
+  The server now writes the student's *new* class on it as the class it was opened in. If it is the oldest record, the rightful teacher is refused the whole Test, and the colleague is let in once the list names their class. Write that field only when a record is created, and hold it with a test.
+- **The new rule in 1b, which the lane asked me to look at hard, holds otherwise.** Tried with the real "save class", which always logs the teacher; no browser can read or write that log.
+  A class handed over and taken off, with work from the remaining class: kept. A former teacher who points the Test back at another class of theirs: refused, until a student of that class begins it; 1a stops the re-pointing itself.
+- **For the page and the owner, not owed:** the remaining class is refused if none of its students has begun, until one does or the administrator opens the Test. The same for last year's Test reused after its old class went to a colleague, and for a class whose teacher was never logged.
+- **1c answers all I asked:** the class order is kept, the "not on any class roster" warning is back, a refused save says why and the review window stays open, and Release feedback names the class.
+- **2 no longer asks for students by class.** It reads the roster rows on the teacher's own posts, before the newest 500 are taken. `singleClassGuard` passes.
+- **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
+  **Running:** the full rules suite, the whole functions emulator suite, 22 teacher browser journeys. **Not run yet:** the platform suite; I will run it on the next cut.
 
 ## MOVING-EQUATIONS (`claude/lane-design-moving-explanations` at `f65fa38da10f`): nothing owed for a merge with the switch off; TAKE after WRITING-STANDARD, once a full suite passes
 
@@ -47,7 +68,7 @@ sha256 `5b2b97b0f731`; tree `8c6f303e91f6` on main `c874fbe1d87f`: both match. I
 - **For the owner:** sound starts on, and a wrong answer can be heard by neighbours. In the Rush games and Graph the Line the button is covered during a round. "New leader" speaks only when first place changes, so not after every round.
 - **Ran:** all 884 Live Challenge platform tests, ledger, build, first load; lint on its folders. Browser drivers, all pass: liveChallengeShellQa, liveChallengeTeachingQa (68 checks), liveChallengeProjectorPrivacyQa (144 checks). **Queued:** the full platform suite (the lane reports 22,085 pass). **Not run:** real speakers.
 
-## Teacher-boundary fixes 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `b5d281dfbb21`): 1b, 1c and 2 TAKE WITH CHANGES, 1a waits for the full suite
+## Teacher-boundary fixes, first cut (`claude/lane-review-rules-reads` at `b5d281dfbb21`): replaced by the re-cuts above
 
 1a, 1b and 2 are unchanged since `772e6b78e`. All four of their sha256 match (`69c08ace332d`, `-880` `cc4a5d0a3979`, `8c69a8a43061`, `4670c2de7fea`), and so do the trees on `dc3ce3280282` and `7f193d5c404e`.
 Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f469947abaf`). The ledger is clean on each.
@@ -82,9 +103,9 @@ Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f46
 **Planted faults in 1a:** eleven, all red (any teacher let in, the administrator left out, the class list open to any class's teacher, a change riding on a folder, folders closed, the limit moved or removed, the Library closed, the second or sixth class forgotten, an unverified address).
 **Planted faults in 1b and 2:** seven, all red (the check never asked, the newest record deciding, a deleted class refusing, the student's own class not looked up; rows or the waiting count unfiltered, the root administrator filtered).
 **All four rules patches together on main** (1a, both rules-reads patches and FIRST-REVIEW-READ's option): 481 of 481.
-**The full platform suite** on one tree that carries everything (`c0b61f5ca97b`, ledger clean): two of its four parts are done, 10,825 tests, and patch 2's is the only failure. The other two parts and `tests/tools` are running.
+**The full platform suite** on one tree that carries everything (`c0b61f5ca97b`, ledger clean): 22,108 tests, 2 failures, both from these patches: patch 2's class query, and ledger entries out of order in 1b and 2. `tests/tools`: 2,029 tests; one failed because I switched commits in that worktree while it ran, and that file passes on its own, 28 of 28.
 
-## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): TAKE, with the owner's own yes
+## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): TAKE; merged since, as #894
 
 sha256 `974b428abba2`; tree `b9229e35d791` on `73f7c5aeb75b` and `46b430cb083f` on main `c874fbe1d87f`: all match.
 - **No switch: teachers and students see it.** Only words change, in three files: the tips card, its buttons and its read-aloud name; Pre-Flight's section; one word in the sign-in page's sentence. Settings, lesson files and code names stay.
@@ -93,9 +114,9 @@ sha256 `974b428abba2`; tree `b9229e35d791` on `73f7c5aeb75b` and `46b430cb083f` 
 - **Two places keep the old name,** neither a reason to hold it: the server's reason for a wording-only repair ("prompt or guided notes"), which the repair screens can show a teacher, and the authoring instructions given to a teacher's AI (`authoringContract.js`), where it names the lesson-file field.
 - **What I ran, on main `c874fbe1d87f`:** ledger, lint, build, first load, and the 1,293 platform tests in the files that name these screens. All pass. No browser driver looks for the old words.
 - **Planted faults:** the old name back on the sign-in page or in Pre-Flight goes red. "Previous note" back on a button stays green; too small to hold it.
-- **Not run by me yet:** the full platform suite (the lane reports it green on its base). It is queued, and I will say so if it changes this.
+- **The full platform suite and `tests/tools`** on one tree with these patches and the teacher-boundary ones, on main `c874fbe1d87f` (`c0b61f5ca97b`): no failure from this patch; the two there were belong to teacher-boundary 1b and 2.
 
-## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `827da8b16`): IN PROGRESS
+## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `827da8b16`): TAKE WITH CHANGES; the re-cut is awaited
 
 All twelve sha256 match, and so do the trees on `73f7c5aeb75b` and `dc3ce3280282`, and both `-880` trees on `7f193d5c404e`, still the head of PR #880.
 I read every diff. Nothing is wrong in what they do so far. These are my runs, on main `dd63511ff` with all ten main patches together (tree `7fed919560c5`):
@@ -112,9 +133,9 @@ I read every diff. Nothing is wrong in what they do so far. These are my runs, o
 - **What the two rules patches open, for the owner's yes:** the teacher named on a student's roster row can read that student's scratchpads, mastery, retention schedule and evidence history, including work done under an earlier teacher. Read only. An earlier teacher, a teacher of another class, another student and a visitor stay refused. They need a rules deploy.
 - **On #880 with both `-880` patches:** the full rules suite passes, 439 of 439, and the TEKS list works at 150 students with the district switch off and on.
 - **Browser drivers, all pass:** liveChallengeShellQa, liveChallengeTeachingQa (68 checks), liveChallengeProjectorPrivacyQa (144 checks).
-- **Still running:** the full platform suite and `tests/tools`, once, on one tree that carries these fixes, TIPS-RENAME, WRITING-STANDARD and teacher-boundary 1a, 1b, 1c and 2 on main `c874fbe1d87f` (tree `c0b61f5ca97b`, ledger clean).
+- **The full platform suite and `tests/tools`** on one tree with these patches and the teacher-boundary ones, on main `c874fbe1d87f` (`c0b61f5ca97b`): no failure from these fixes; the two there were belong to teacher-boundary 1b and 2.
 
-## WRITING-STANDARD, third cut (`claude/lane-design-moving-explanations` at `4db23babe`): nothing owed, TAKE once the full suite is green
+## WRITING-STANDARD, third cut (`claude/lane-design-moving-explanations` at `4db23babe`): **TAKE**
 
 sha256 `b60e56d56832`; tree `82471e2e2907` on `73f7c5aeb75b` (as its page says) and `1eb54c20bf4c` on main `dd63511ff`. This replaces both rows for it below.
 - **The integrator's ruling is met.** I changed 60 listed texts of the real lesson files, one at a time: one word replaced passes in all 60 with nothing else to do; one word added fails in all 60.
@@ -125,7 +146,7 @@ sha256 `b60e56d56832`; tree `82471e2e2907` on `73f7c5aeb75b` (as its page says) 
   a new long text by the lesson's author passes in the place of a listed *platform* text of the same question and kind (I put a new 64-word hint where a 64-word platform hint was); adding who wrote it to `placeOf` would close this.
   The short one may grow to 31 if the long one is deleted. A listed text copied word for word to a new question passes, which lesson copies need.
 - **Known limits, stated on its page:** renaming a lesson file or question after a correction brings the limit back for that text; a new number in a question can ask for the list to be brought up to date (one command).
-- **What I ran:** its 12 tests on main, ledger and lint, all pass. **Still running:** the full platform suite and `tests/tools` with it on main `dd63511ff`. The lane's own gate had not finished when it wrote.
+- **What I ran:** its 12 tests on main, ledger and lint, all pass. **The full platform suite and `tests/tools`** on one tree with these patches and the teacher-boundary ones, on main `c874fbe1d87f` (`c0b61f5ca97b`): no failure from this patch; the two there were belong to teacher-boundary 1b and 2.
 
 ## LIVE-CHALLENGE-SOUND (`claude/lane-live-challenge-sound` at `84018c3a4`): replaced by its lane, no verdict
 
