@@ -9,7 +9,7 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 
 **Slice 6 is WORKING, NOT GATED.** Passed: lint, the switch ledger (exit 0), two exact builds with the switch off identical by
 `diff -r`, this slice's node tests with 16 planted faults all red, and its browser driver at 1366 x 768 and 390 wide, light and
-dark, by keyboard. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
+dark, by keyboard, with six more planted faults red. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
 
 **One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard.
 
@@ -21,7 +21,7 @@ lists them at 776ada462 (tree `9435612b1`). Slice 6 needs 2d. Checked in a clean
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
 | 6 | `SV-6-1-places.patch` | `2a21c96a96df7467fbf3ba8f0fe1a1c1296704fd8bd363beae7bb9e6c2f18876` | `4d5ab3fc4fb5352717efcd745c7fb7bb32063e66` |
-| 6 | `SV-6-2-mount.patch` | `7320742b189d70df994c9bf166c3602c2acec9518a9105dae4f2968b0301fae3` | `d65df63d0b4efbf6189f4ce32b1684425b586552` |
+| 6 | `SV-6-2-mount.patch` | `a2c9fcab8f5d99804694847d474113a08d8e50257bce24a95305f29a82018679` | `c0ba81489ee44d8c68361baea10d2b45c61c21b6` |
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
 in a file that already exists, with its ledger records. Pictures: `slice-patches/pictures/SV-6/`.

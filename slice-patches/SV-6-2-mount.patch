@@ -56,13 +56,13 @@ index 000000000..038f6ddb2
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 new file mode 100644
-index 000000000..4b6a73f3c
+index 000000000..b7618c696
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"06c544475d62be87","at":"+551,10","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out; its own ref is kept (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
-+{"key":"5ff008473e890be2","at":"+167","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
++{"key":"5ff008473e890be2","at":"+167","box":"b","what":"Slice 6: a folded spread on today's Back button, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"e271c0502420dc30","at":"+551,9","box":"b","what":"Slice 6: a folded spread on the question's box, for the question frame to lay it out; its own ref is kept (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
 new file mode 100644
@@ -190,7 +190,7 @@ index 855c81ddd..7eb71b782 100644
  
          {estimate && <PracticeEstimate report={estimate} />}
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index b6b59bb1a..b55c70709 100644
+index b6b59bb1a..ef3a629da 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
 @@ -164,6 +164,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
@@ -201,13 +201,12 @@ index b6b59bb1a..b55c70709 100644
              onClick={onExit}
              style={{
                appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
-@@ -547,7 +548,16 @@ export const PathSessionPlayer = ({
+@@ -547,7 +548,15 @@ export const PathSessionPlayer = ({
    const canonical = secureQuestion || questionInstance.canonicalQuestion || null;
    if (canonical) {
      return (
 -      <Landmark ref={workspaceRef} style={TOOL_WRAPPER}>
-+      <Landmark
-+        ref={workspaceRef}
++      <Landmark ref={workspaceRef}
 +        {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeQuestion({
 +          title: 'My Path',
 +          sectionLabel: skillNameFor(questionInstance, session),
