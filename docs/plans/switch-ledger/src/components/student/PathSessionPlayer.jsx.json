@@ -1,0 +1,4 @@
+[
+{"key":"cb6823eef5bf25a3","at":"+9","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when the item has a box that asks for one, so Check waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
+{"key":"cc00566f3e202b6d","at":"+354,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when the item has a box that asks for one, so Check waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
+]

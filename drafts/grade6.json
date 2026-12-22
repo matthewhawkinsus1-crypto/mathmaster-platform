@@ -1353,7 +1353,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.2E:gen-division-to-fraction",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -1372,6 +1372,7 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "expression",
+          "answerForm": "fraction",
           "expected": "{{a}}/{{b}}"
         }
       ],
@@ -1612,7 +1613,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.2E:gen-context-sharing",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -1631,6 +1632,7 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "expression",
+          "answerForm": "fraction",
           "expected": "{{items}}/{{people}}"
         }
       ],
@@ -4893,7 +4895,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4E:gen-percent-to-fraction",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -4912,6 +4914,7 @@
           "id": "answer",
           "label": "Answer",
           "inputProfile": "expression",
+          "answerForm": "fraction",
           "expected": "{{p}}/100"
         }
       ],
@@ -5182,7 +5185,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4F:gen-twenty-five-percent",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -5201,6 +5204,7 @@
           "id": "answer",
           "label": "Fraction",
           "inputProfile": "expression",
+          "answerForm": "fraction",
           "expected": "{{pct}}/100"
         }
       ],

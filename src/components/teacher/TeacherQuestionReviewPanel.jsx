@@ -21,7 +21,7 @@ import {
   getOpenFlaggedQuestionIds,
   parseUnifiedRepairUpload,
 } from '../../platform/preflight/libraryAssignmentRepairWorkspace.js';
-import { stageBatchQuestionRepairImport } from '../../platform/preflight/questionRepairImport.js';
+import { loadRepairAnswerForms, stageBatchQuestionRepairImport } from '../../platform/preflight/questionRepairImport.js';
 import {
   attachScreenshotToFlag,
   detachScreenshotFromFlag,
@@ -475,6 +475,9 @@ export default function TeacherQuestionReviewPanel({
         baseRevision,
         allowedQuestionIds: allFlaggedQuestionIds,
       });
+      // Pre-Flight below reads a key against its box's form only once the rule
+      // is in: a repair with such a box loads it first, or is refused.
+      await loadRepairAnswerForms({ assignmentV5, parsed });
       const staged = stageBatchQuestionRepairImport({
         assignmentV5,
         parsedResponse: parsed,

@@ -27174,7 +27174,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-add-components-standard-form",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -27201,6 +27201,7 @@
           "id": "answer",
           "label": "Simplified complex number",
           "inputProfile": "expression",
+          "answerForm": "complexStandardForm",
           "expected": "{{re}}+({{im}})*i"
         }
       ],
@@ -27260,7 +27261,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-subtract-pure-imaginary-edge",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -27310,6 +27311,7 @@
           "id": "answer",
           "label": "Simplified complex number",
           "inputProfile": "expression",
+          "answerForm": "complexStandardForm",
           "expected": "0+({{im}})*i"
         }
       ],
@@ -27362,7 +27364,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-multiply-general-components",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -27417,6 +27419,7 @@
           "id": "answer",
           "label": "Simplified product",
           "inputProfile": "expression",
+          "answerForm": "complexStandardForm",
           "expected": "{{re}}+({{im}})*i"
         }
       ],
@@ -27488,7 +27491,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-conjugate-product-minus-real-pure-real",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -27521,6 +27524,7 @@
           "id": "answer",
           "label": "Final complex number",
           "inputProfile": "expression",
+          "answerForm": "complexStandardForm",
           "expected": "{{re}}+0*i"
         }
       ],
@@ -27577,7 +27581,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7A:v2-i-square-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -27640,6 +27644,7 @@
           "id": "answer",
           "label": "Corrected product",
           "inputProfile": "expression",
+          "answerForm": "complexStandardForm",
           "expected": "{{re}}+({{im}})*i"
         }
       ],

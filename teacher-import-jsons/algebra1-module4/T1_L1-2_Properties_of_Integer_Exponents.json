@@ -2095,7 +2095,8 @@
               "label": "{{b}}^(−{{n}}) as a fraction",
               "answer": "1/{{bn}}",
               "inputProfile": "expression",
-              "gradingMode": "simplestRadicalForm"
+              "gradingMode": "simplestRadicalForm",
+              "answerForm": "fraction"
             },
             {
               "id": "equal",

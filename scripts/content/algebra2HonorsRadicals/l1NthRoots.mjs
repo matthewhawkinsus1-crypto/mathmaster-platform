@@ -474,10 +474,10 @@ const classwork = [
         'a real number: −4 is negative, and an odd root of a negative is real',
         'not a real number: every root of a negative number is imaginary',
       ], 'not a real number: the index is even and the radicand is negative'),
-      expression('rootPlus', '√(−4) =', '2i', { type: 'math' }),
-      expression('rootMinus', 'The other square root of −4 is', '-2i', { type: 'math' }),
-      expression('cypRoot', '√(−16) =', '4i', { type: 'math' }),
-      expression('cypOther', 'The other square root of −16 is', '-4i', { type: 'math' }),
+      expression('rootPlus', '√(−4) =', '2i', { type: 'math', answerForm: 'complexStandardForm' }),
+      expression('rootMinus', 'The other square root of −4 is', '-2i', { type: 'math', answerForm: 'complexStandardForm' }),
+      expression('cypRoot', '√(−16) =', '4i', { type: 'math', answerForm: 'complexStandardForm' }),
+      expression('cypOther', 'The other square root of −16 is', '-4i', { type: 'math', answerForm: 'complexStandardForm' }),
     ],
     hints: [
       'Is (−2)² equal to 4 or −4?',
@@ -974,8 +974,8 @@ const practice = [
       choice('real', '√(−{{p}}) is…', ['not a real number', 'equal to −{{n}}', 'equal to {{n}}', 'equal to ±{{n}}'], 'not a real number'),
       // A math box, as its neighbours are: the box chooser reads a key with no
       // sign it knows (7i) as words, and drew a plain text box.
-      expression('rootPlus', '√(−{{p}}) =', '{{n}}i', { type: 'math' }),
-      expression('rootMinus', 'The other square root of −{{p}} is', '-{{n}}i', { type: 'math' }),
+      expression('rootPlus', '√(−{{p}}) =', '{{n}}i', { type: 'math', answerForm: 'complexStandardForm' }),
+      expression('rootMinus', 'The other square root of −{{p}} is', '-{{n}}i', { type: 'math', answerForm: 'complexStandardForm' }),
       number('cube', '∛(−{{q}}) =', '{{nm}}'),
     ],
     hints: [
