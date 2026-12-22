@@ -11,6 +11,16 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 15:52 UTC: E3 and the new-view check accepted; everything applies on main 53cb8403
+
+- **E3: TAKE.** The audit CONFIRMED the delta (`26e404fc…ffedc0f`). FROZEN.
+- **E2-NEW-VIEW-CHECK: CONFIRMED** by the audit. FROZEN.
+- **`vite.config.js`: the integrator gave its go-ahead** for E3's line. Nothing is waiting on that file any more.
+- **On main `53cb8403cfd7ce4bce24fed963dc8fe363257fb7`:** the fix, the note, E1, E2, E3 and E2-NEW-VIEW-CHECK apply in that order, unchanged. Final tree `f7719cce7118476a3c07250c3c9b5b68749a6c5b`. Applied only; no suite was run on it.
+- **Passed on by the integrator:** the preview instructions to the preview lane, the My Path notice to the polish-fixes lane.
+- **Small numbers, waiting for the owner, nothing cut:** the audit's new recommendation is on the owner sheet in place of the earlier one. **Note for the audit:** it goes by class size only, so in a class of 10 or more a copy can still show everyone on one line, or one student with a goal and that student's result, which its earlier wording covered. The sheet says so.
+- E1, E2 and E3 still wait for Friday 8 January 2027 and the owner's yes by number. S2 is not started.
+
 ## 2026-12-22 15:42 UTC: for E1's restack in January (nothing cut now)
 
 **From the lanes lead:** solver support's slice 0 adds a test in `tests/platform/districtLaterScreens.test.mjs` that pins the `studentGoals` list as three

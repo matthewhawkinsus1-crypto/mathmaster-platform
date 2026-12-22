@@ -26,13 +26,11 @@ This is what prints today for a class of three, with no names chosen. Everyone i
 
 ![The copy of a three-student class, as it prints today](2026-12-22-goal-setting-owner-sheet/6-three-student-copy.png)
 
-**The audit recommends:** when fewer than 3 students set a goal, or everyone in the class is on one line, leave out the four numbers and print "Too few students to
-show numbers." It would not hide every 1 and 2, so a larger class could still show "1 reached their goal".
+**The audit recommends:** on a copy without names, when the class has fewer than 10 students, show no numbers, skills or levels, only "This class is too small to show numbers without names." The 10 is its suggestion. A copy with initials or names would not change.
 
-**One thing to add if you say yes** (this lane's note, not yet the audit's): in this picture the skill's own part says the same thing again, "3 students" and "Where they are now: 3 Developing". Leaving out
-only the four numbers would not hide it; the skill's levels would have to go too.
+**What that would still allow:** In a class of 10 or more, a copy could still say that everyone had the same result, or that the only student with a goal did not reach it.
 
-**The question: should these numbers be left out for very small groups?** Nothing is changed until you answer.
+**The question: should a copy without names leave out all numbers, skills and levels when the class has fewer than 10 students?** Nothing is changed until you answer.
 
 **What never appears:** a student's ID, on the page or the copy; grades, percentages, averages, or a rating of anyone.
 
@@ -55,7 +53,7 @@ The main switch is one change but two releases: the server first, then the websi
 
 - **On main, off, not deployed:** the goal rules and records, and what happens when accounts are combined (S1, S1b, S1c).
 - **Ready to go in, waiting its turn:** a fix, so that a goal can never be "reached" by answering wrong.
-- **Built, not on main:** the report (E1) and the student's panel (E2), both accepted by the audit; the teacher's page (E3), accepted with one small change, which is made and being checked.
+- **Built, not on main:** the report (E1) and the student's panel (E2), both accepted by the audit; the teacher's page (E3), accepted by the audit.
 
 ## What waits, and for what
 
