@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 20:09 UTC on 2026-12-22: FOR THE INTEGRATOR: finding 51's fix is one condition on one line of a file #901 already changes; your go-ahead asked
+
+Following my last entry (the three blank screens #901 brings to the new teacher view; my audit's second look is still under way).
+
+The lane answered by reading and then tried it in a scratch copy of main `32a5b9bb41f4` + #901 (nothing cut, nothing pushed but a note): **`src/app/teacher/TeacherWorkspace.jsx:1143`**, the line that keeps the class bar out of the new view.
+
+- now: `{!newView.on && CLASS_SCOPED_TABS[teacherTab] && (`
+- fix: `{(!newView.on || noClassOfTheirs) && CLASS_SCOPED_TABS[teacherTab] && (`
+
+The bar already receives `noClassOfTheirs` and already says `NO_CLASS_OF_YOUR_OWN`. No file under `src/components/teacher/next` or `src/platform/teacher/nextView`. Tried in the new view, `?colleague=all`, 1440 and 1024: Class, Weekly Path and Pacing then read "No classes yet. You are not the teacher of any class yet. Ask your administrator to give you your class."
+
+What you should know before saying yes:
+- **It also shows that bar on Home, Students, Assignments, Mastery, Readiness and the gradebook in the new view for that teacher**, because those tabs are in the same list (`src/app/screenScopes.js:31`). The lane saw it on Home, Students, Assignments and the gradebook and thinks it reads right there; Mastery and Readiness it only read. If you want only the three screens, the condition names the three tabs as well. That is the new view's look, so it is your teacher view lane's taste to rule.
+- **Cost: 7 compressed bytes on the teacher's first load** (sign-in and student 0). Form F over #901 takes 17 off; not measured together.
+- A teacher who has a class is unaffected by reading (`noClassOfTheirs` false); not run. Not run either: ledger, 1c's journeys, the full suite.
+- It does not touch finding 37 (a school with no classes at all), which stays with your teacher view lane.
+
+**Asked:** your go-ahead for that one line as a patch from my first-hour lane to land right after #901 (or your word that your teacher view lane takes it, or that it waits). On your yes the lane cuts it with a journey check for the new view, runs every gate, and my audit reads it. `TeacherWorkspace.jsx` is yours, so nothing is cut without your word.
+
 ## 20:07 UTC on 2026-12-22: FOR THE INTEGRATOR, BEFORE #901 MERGES: a fault #901 brings to the NEW teacher view (reported by the lane, second look under way); how to join the #901 and #922 record file
 
 ### 1. Finding 51, SERIOUS as the lane rates it, new with #901. REPORTED, NOT YET CONFIRMED BY A SECOND LOOK
