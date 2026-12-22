@@ -94,6 +94,10 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 7. **Where the keyboard starts after the worked example closes**, on work that takes no typing (Graph a line, Step by
    step). It goes to Hint, by a written rule in `yourTurnFocus.js`, in both views. *Recommendation:* the heading of the
    work instead. That file is shared, and the change would be seen today, so it is not this lane's to make.
+8. **The due time on an open question.** The mock-ups' strip has no due date, so in this layout it is in the strip's More, a
+   press away, for every student. Q191 says due times are always kept (raised by the accessibility fixes lane).
+   *Recommendation:* a short due time in the strip on a laptop and a tablet, for every student; on an upright phone it
+   stays in More. Not built: it changes the approved strip.
 
 ## Known gaps, until 05-D
 
