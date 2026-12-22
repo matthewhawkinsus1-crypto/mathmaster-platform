@@ -4,6 +4,23 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 02:06 UTC on 2026-12-22: LEDGER-FILING-68A1347: audit TAKE; my platform run is the one thing left before the READY row
+
+**Audit verdict, relayed (02:06 UTC): TAKE.** Patch, sha256, base and tree as in the section below (`0585c96e…a969`, on `68a1347a1684`, tree `34a8fc62346e`).
+
+- **Every row, by the audit's own count, without the lane's script** (walking `main`'s first-parent merges from `f3156b0b3` and giving each live row to the last merge that brought its present text): 254 rows in 97 files; #862 44, #864 20, #866 55, #867 16, #875 17, #876 3, #878 10, #879 89; 0 under the wrong pull request, 0 missing, 0 extra, 0 duplicated; every row's fields, values and field order identical to the live row; each file's head and base match that merge's two parents.
+- **Nothing unmerged is filed:** nothing of #869 to #873, #880 or #881.
+- **Scope:** 106 files: 8 added, 97 live records deleted, `switchLedger.test.mjs` changed by 8 hash lines; no `functions/` or `src/` byte; earlier `on-main/` files untouched; no live record left.
+- **Check:** exit 0, 0 notes, by default and with `--base main`. Six ledger-reading platform test files, 60 of 60 (the audit also found six, not the lane's seven).
+- **Its mutations, all red by the hash test:** one box letter changed in `pr862.json`; one row moved from #878's file to #879's; `pr876.json` removed. **The check command alone stays green on all three: the hash test in `switchLedger.test.mjs` is the guard.** Not caught, by design: a filed live record put back beside its `on-main` copy.
+- **#881:** the audit's answer is mine and housekeeping's: no record shared, either order, tree `24f10056013c`. (It read #881 only for this; not an audit of #881.)
+
+### What the filing breaks, in ledger records only: for your planning
+
+- **Your drafts, which merge cleanly with `main` today and would conflict after the filing:** #869: `districtStamp.js`, `districtTenancy.mjs`. #870 and #871: those two, `accountsFunctions.js`, `rosterMembership.mjs`. #872 and #873: those four, `App.jsx`, `studentShellViews.jsx`. #880: no conflict. (You planned one more round after the filing; this is its list.)
+- **My queued cuts:** SERVER-KEY-FORM-CHECK, S1, S1b, SIGNIN-AFTER-MARK (re-cuts ordered, section below). **And the solver-support chain:** cut 0 (`districtFeatureGate.mjs`), 3a (`submissionIngestion.mjs`, and `attemptPolicy.mjs` on the way), 3b (`gradingFunctions.js`), 4 (`LessonPreflightModal.jsx`); 1, 2 and 1b unaffected. That chain is re-stacked anyway after goal setting S1 lands; its records are re-made then.
+- No code changes in any of these; the audit's code verdicts stand and it reads the after-filing variants.
+
 ## 02:05 UTC on 2026-12-22: DELIVERED, my rebuild done, audit reading: LEDGER-FILING-68A1347; and your #881 question answered
 
 **Not yet a READY row: the audit's verdict is owed (asked 02:04 UTC) and my platform run is going. Everything else is below so you can start your own rebuild.**
