@@ -12,7 +12,11 @@
 /* The classic page is a 1126px root with a padded, rounded card in it. The new view uses the window. */
 html[data-teacher-view='new'] #root { width: auto; max-width: none; border-inline: 0; }
 html[data-teacher-view='new'] div:has(> .mm-dashboard-shell) { padding: 0 !important; background: var(--mm-page-bg) !important; }
+/* The rail stays beside the page down to the phone layout below (760px). App.css stacks the classic navigation over
+   the page at 860px with an !important rule, and only another one answers it: without it an upright iPad began every
+   screen half a screen down (tests/browser/teacherWorkflow/newTeacherViewWidths.mjs). */
 html[data-teacher-view='new'] .mm-dashboard-shell {
+  flex-direction: row !important;
   max-width: none !important; border-radius: 0 !important; box-shadow: none !important; min-height: 100vh;
   background: var(--mm-page-bg) !important;
 }
@@ -102,6 +106,13 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
 .tn-find .tn-icon { width: 17px; height: 17px; }
 .tn-find__key { padding: 1px 5px; border: 1px solid var(--mm-border); border-radius: 4px; font: inherit; font-size: calc(11 * var(--mm-px)); }
 .tn-find:focus-visible, .tn-menu__button:focus-visible, .tn-class__select:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+/* Too narrow for the class, the tabs and Find on one line (six tabs need 664px): the tabs take a line of their own. */
+@media (min-width: 761px) and (max-width: 1240px) {
+  html[data-teacher-view='new'] { scroll-padding-top: 116px; }
+  .tn-top { flex-wrap: wrap; row-gap: 2px; }
+  .tn-tabs { order: 3; flex: 1 1 100%; }
+  .tn-tab { padding: 0 11px; }
+}
 .tn-menu { position: relative; }
 .tn-menu__button {
   display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; cursor: pointer; list-style: none;
