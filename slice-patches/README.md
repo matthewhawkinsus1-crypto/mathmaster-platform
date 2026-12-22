@@ -52,7 +52,7 @@ All seven together on `870b3d781` (tree `bb65caf6f88010690ab9183fdf160ecd6cc7b05
 | Full platform suite | 22,127 run, 22,124 pass, 1 fail, 2 skipped |
 | The one failure | `testsAffected.test.mjs`, "a real sample was checked (38)". It samples past pull requests from git's history, and this container held a short copy. Plain main fails the same way here. With the history fetched, it passes 5 of 5 on the seven together |
 | Accessibility scenes | Action Center, Secure Exams, Students and TEKS & Mastery, 13 scenes on a laptop and a phone: no violation |
-| Lint | No error in the changed files. The whole-repository lint was run on `TEKS-SCREEN-BUTTONS` only |
+| Lint, whole repository | Exit 0 |
 
 | Check | Result |
 | --- | --- |
