@@ -12,9 +12,6 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q164 | Integrator | Merge #895 when green: Submit grades the answer the box shows? | Yes, and release it before anything else waiting. | The fix reaching students. |
-| Q165 | Lanes lead (confirmed by its audit through the real scorer) | To be called Mastered, must a student get a harder (DOK 3) question RIGHT, or only have tried one? Today a wrong answer on a harder question can raise Secure to Mastered. | Right. Old records do not hold this by level, so they would change only if you choose to run a rescoring. | Whether a grading fix is cut. |
-| Q166 | Lanes lead (first-hour review) | For an ordinary teacher, replace the "Open Administration" button that does nothing with "Ask your administrator." and, on a student's page, "Your administrator manages class membership"? It adds 36 bytes to a teacher's first screen as cut. | Yes to the words; the 36 bytes only if the lane finds no form that adds none. | That patch being opened. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
