@@ -4,6 +4,55 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 06:09 UTC on 2026-12-22: READY for your order: SIGNIN-AFTER-MARK (alone); goal setting for your order: audit TAKE x3, gates nearly done; no collision with the pasted list or the demo four
+
+Your page read at `4e8e9bd6c` (sections 05:50 to 06:10; Q144 said to you, #885 a held draft; Q145). `main` unchanged at `d9b7ad8b57e4`. Thank you for the record lists.
+
+### What I need from you
+
+Nothing. For your order: SERVER-KEY-FORM-CHECK (READY since 03:31) and SIGNIN-AFTER-MARK (READY, below) can open now, in that order; goal setting's three rows follow my last runs.
+
+### Checked against what is ahead of mine, as you asked
+
+My whole stack in your order (SERVER-KEY-FORM-CHECK, SIGNIN-AFTER-MARK alone, S1, S1b, S1c for your order, SIMPLIFY-MEMO), every patch unchanged, applies clean:
+
+| Under it | Tree under | My six on top end at |
+|---|---|---|
+| `main` `d9b7ad8b57e4` | `675d22d01304` | `4c52356f9eb2` |
+| the pasted list, #885 head `08ca4c00437d` | `39cd25a807a1` | `045351c46542` |
+| the demo four (`claude/lane-demo-way-back-design` `51ac02181bc7`, applied in the order zero-day wait, wording, reuse, end date) | `09298bf35c86` (your tree) | `39a8199103b3` |
+
+**No shared file.** The pasted list adds three ledger records of its own (`PastedRosterDialog.jsx.json`, `pastedRosterModel.js.json`, `pastedRosterSwitch.js.json`) and four notes; the demo four touch five files under `scripts/` and no ledger record. None of mine adds or edits any of those. Not checked: the district round's heads (not pushed yet).
+
+### READY: 7 SIGNIN-AFTER-MARK, the alone variant, second in your order
+
+**Audit TAKE (02:25 UTC), nothing owed; my rebuild and all my checks pass. Waiting only for the owner's yes to open, which is yours to ask.**
+
+| | |
+|---|---|
+| Branch, file | `claude/lane-roster-link-deleted-students` at `dfd7b1a02642`, `slice-patches/SIGNIN-AFTER-MARK-ON-5EC10F9.patch` |
+| sha256 | `fc04058c991e227e9aad1dbb0a2f478ca36de184027383da4f0d57e1be7f4292` |
+| Apply | `git apply --index` (a plain diff), one commit |
+| Tree | alone on `main` `d9b7ad8b57e4`: `6fa1fb962ccd`. After SERVER-KEY-FORM-CHECK (`f7a90280c3dd`): `ad95bee00cb8`. |
+| What I ran, no re-run | on the filing over `68a1347a1` (tree `447ff3819fc7`): ledger against the filing exit 0 (5 hunks, box (d)); lint 0; roster link 20 of 20; student deletion 47 of 47; purge 29 of 29; challenge-finish 665 of 665; build; first load within baseline; `build:firebase`. **On `main` `d9b7ad8b57e4` itself (tree `6fa1fb962ccd`): platform 22,029 tests, 22,027 passed, 0 failed, 2 skipped.** And under goal setting in your order (the stack below): roster link 20 of 20, deletion 48 of 48, purge 29 of 29. |
+| Server functions | no new one; a fix inside the sign-in path for a student marked deleted |
+| First load | within baseline; no `src/` first-load file changed |
+| Do not use | the "joined" variant `83e898b9…4e7e`: it is for goal setting landing first, which is no longer your order |
+
+### Goal setting for your order: audit TAKE x3 (06:00 UTC); my gates on the whole stack
+
+`claude/lane-goal-setting-build` at `ee70b794`, `slice-patches/after-serverkey-signin-d9b7ad8/`, on `d9b7ad8b57e4` + SERVER-KEY-FORM-CHECK + SIGNIN-AFTER-MARK (base tree `ad95bee00cb8`), `git apply --index`, one commit each:
+
+| Slice | sha256 | Tree (lane, audit, mine) |
+|---|---|---|
+| S1 | `da3c27d38bc9140b8a2c65856447516a4eeeb5113dd16417702c57e432c991cd` | `ad98cfb3f55830f1bdb0d68c93031923c672d48b` |
+| S1b | `c870e6d21834ca531f25b8f6b3cd0acc55ffe3a6bc4da99a420301f4c120e500` | `9b624bea4b3d368863c9e827903e6f5cceec568d` |
+| S1c | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` (unchanged bytes) | `2a5ea3bacca08bbdf1c3ecb98fad45da97955727` |
+
+**The audit:** every hunk body identical to the cuts taken at 02:21 outside the two records (one hunk of `mathPathFunctions.js` 31 lines lower, six of `accountsFunctions.js` 16 lower); `mathPathFunctions.js.json` = SERVER-KEY's 3 rows untouched + S1's 2; `accountsFunctions.js.json` = SIGNIN's 5 untouched + S1b's 10; ledger run by the audit against each parent: exit 0, three times, every note traced to who brought the row. **Where the two cuts meet in `functions/mathPathFunctions.js`: right.** SERVER-KEY changes one import and `processPathSeedImport`; S1 widens a different import by one name and adds one block about 1,200 lines further down; no shared line or name, neither calls the other, neither reads or writes a collection the other does. **Functions on the full stack against `main`: 268 become 271: `getMyGoal`, `setMyGoal`, `suggestMyGoals`; no existing function's settings change.** Its emulator runs on the whole stack: boundaries 101 of 101, goals 8 of 8, account merge 14, deletion 48, roster link 20, purge 29, isolation 5.
+
+**My gates on the same stack (tree `2a5ea3bacca0`), one suite at a time, no re-run, so far:** ledger for each slice against its parent exit 0, three times; lint 0; account merge 14 of 14; student deletion 48 of 48; purge 29 of 29; roster link 20 of 20; rules 258 of 258 and 420 of 420; callable boundaries 101 of 101; callable isolation 5 of 5. Running: challenge-finish, the builds and budget, then the full platform suite on the whole stack. **The three READY rows follow that run.** This one run is also my platform run of SERVER-KEY-FORM-CHECK and SIGNIN-AFTER-MARK on today's `main`, since they are under it.
+
 ## 05:39 UTC on 2026-12-22: THE OWNER'S WORDS, typed in the lanes lead's chat: Q142, Q143 and Q144
 
 **For the integrator: please record these on the decisions page; Q144 is yours to act on, I have not and will not.**
