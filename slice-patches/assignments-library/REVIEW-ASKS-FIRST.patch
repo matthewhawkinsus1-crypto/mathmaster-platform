@@ -1,25 +1,26 @@
-From 5aeba32a54c2898c807e0fa9c750178e52b5407b Mon Sep 17 00:00:00 2001
+From e3ba552f01f07cf45bb43a365f275a2e319ace3d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:26:50 +0000
+Date: Tue, 22 Dec 2026 23:52:29 +0000
 Subject: [PATCH 1/2] The review asks for title, dates and classes before it
  advises
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../switch-ledger/notes/review-asks-first.md  | 11 ++++++
- .../teacher/LessonPreflightModal.jsx          | 20 +++++------
- .../teacher/RepresentationAudit.jsx           |  2 +-
- tests/platform/reviewAsksFirst.test.mjs       | 36 +++++++++++++++++++
- 4 files changed, 58 insertions(+), 11 deletions(-)
+ .../switch-ledger/notes/review-asks-first.md  | 13 +++++++
+ .../teacher/LessonPreflightModal.jsx          | 20 +++++-----
+ .../teacher/RepresentationAudit.jsx           |  6 +--
+ .../accessibilityNamedControls.test.mjs       |  9 +++--
+ tests/platform/reviewAsksFirst.test.mjs       | 38 +++++++++++++++++++
+ 5 files changed, 69 insertions(+), 17 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/review-asks-first.md
  create mode 100644 tests/platform/reviewAsksFirst.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/review-asks-first.md b/docs/plans/switch-ledger/notes/review-asks-first.md
 new file mode 100644
-index 000000000..e76c41f15
+index 000000000..a800076fc
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/review-asks-first.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# The review before assigning asks before it advises (lane: polish fixes, assignments and Library)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -28,11 +29,13 @@ index 000000000..e76c41f15
 +
 +**What changes:** the title, folder and dates come first. "What students will actually do" and "Section Balance & Rigor" open the last step, Check. On a phone, where each step is its own page, they move from the first page to the last.
 +
++For a screen reader, the first panel's heading is one below the step's, as the warnings beside it are.
++
 +**What does not:** any word, any check, what stops a lesson being created, and how classes are listed.
 +
-+Held by `tests/platform/reviewAsksFirst.test.mjs`.
++Held by `tests/platform/reviewAsksFirst.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index c2364232e..b63ffb571 100644
+index c2364232e..add97fcd1 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -1349,8 +1349,13 @@ export const LessonPreflightModal = ({
@@ -71,30 +74,68 @@ index c2364232e..b63ffb571 100644
      <section aria-label="Check">
        {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
 +      {/* Advice on the lesson itself: after what a teacher must choose (title, dates, classes), before the preview. */}
-+      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />
++      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} headingLevel={isNarrow ? 3 : 4} />
 +      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
  
        {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
          <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
 diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
-index 05894b77f..46c4573e1 100644
+index 05894b77f..7abe707f9 100644
 --- a/src/components/teacher/RepresentationAudit.jsx
 +++ b/src/components/teacher/RepresentationAudit.jsx
-@@ -58,7 +58,7 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+@@ -40,7 +40,7 @@ export const summarizeRepresentations = (questions = []) => {
+   return { counts, total, visualCount, textOnly, visualShare: total ? visualCount / total : 0 };
+ };
+ 
+-export default function RepresentationAudit({ questions = [], warnings = [] }) {
++export default function RepresentationAudit({ questions = [], warnings = [], headingLevel = 3 }) {
+   const summary = useMemo(() => summarizeRepresentations(questions), [questions]);
+   if (!summary.total) return null;
+ 
+@@ -58,8 +58,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
  
    return (
      <section style={{ padding: '13px 15px', marginBottom: 16, borderRadius: 9, background: palette.bg, border: `1px solid ${palette.border}`, textAlign: 'left' }}>
 -      {/* Level 3 for a screen reader: a part of the lesson review's Details step (LessonPreflightModal.jsx). */}
-+      {/* Level 3 for a screen reader: a part of the lesson review's Check step (LessonPreflightModal.jsx). */}
-       <h4 aria-level={3} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
+-      <h4 aria-level={3} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
++      {/* For a screen reader, one below the lesson review's Check step, which has a heading on a laptop and none on a phone (LessonPreflightModal.jsx). */}
++      <h4 aria-level={headingLevel} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
          What students will actually do
        </h4>
+ 
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index cc155b111..0c9b76fa5 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -269,17 +269,18 @@ test('the lesson review dialog starts at level 2 and goes down one level at a ti
+   const modal = read('src/components/teacher/LessonPreflightModal.jsx');
+   assert.equal(headingHolding(modal, "'Review assignment'"), 2, 'the dialog\'s title is level 2 under the page\'s level 1');
+   assert.equal(headingHolding(modal, 'PREFLIGHT_STEPS[index]?.label'), 3, 'each step\'s heading is one below the title');
+-  // The two warning panels draw their heading at the level they are given: one below the step's heading, which a
++  // These panels, all under Check, draw their heading at the level they are given: one below the step's heading, which a
+   // phone does not draw, so one below the title there.
+-  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel']) {
++  for (const panel of ['ClassworkExampleCoveragePanel', 'NewAssignmentRulesPanel', 'RepresentationAudit']) {
+     const tag = openingTags(modal, panel);
+     assert.equal(tag.length, 1, `${panel} is drawn once`);
+     const level = /headingLevel=\{isNarrow \? (\d) : (\d)\}/.exec(tag[0].attributes);
+     assert.ok(level, `${panel} is given its heading level`);
+     assert.deepEqual([Number(level[1]), Number(level[2])], [3, 4], `${panel}: level 3 on a phone (under the title), 4 on a laptop (under the step)`);
+   }
+-  // Two parts of the steps, drawn by components of their own (each only inside this dialog).
+-  for (const file of ['src/components/teacher/RepresentationAudit.jsx', 'src/components/teacher/AdaptivePreview.jsx']) {
++  // A part of a step, drawn by a component of its own (only inside this dialog). RepresentationAudit was held here too
++  // while it was in step 1, where no heading followed it; under Check, warnings do, so it is one of the panels above.
++  for (const file of ['src/components/teacher/AdaptivePreview.jsx']) {
+     const levels = headingLevels(read(file));
+     assert.ok(levels.length > 0, `${file} draws a heading`);
+     levels.forEach((entry) => assert.equal(entry.level, 3, `${file}:${entry.line}: a part of a step is level 3, not ${entry.level}`));
 diff --git a/tests/platform/reviewAsksFirst.test.mjs b/tests/platform/reviewAsksFirst.test.mjs
 new file mode 100644
-index 000000000..860c47160
+index 000000000..ad131edc5
 --- /dev/null
 +++ b/tests/platform/reviewAsksFirst.test.mjs
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,38 @@
 +/*
 + * THE REVIEW BEFORE ASSIGNING ASKS BEFORE IT ADVISES.
 + *
@@ -111,7 +152,7 @@ index 000000000..860c47160
 +const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
 +const step = (name) => region(modal, `const render${name} = () => (`, '\n  );\n', `the ${name} step`);
 +const FIELDS = ['Assignment title<input', 'Library folder<input', 'Regular due date<input', 'Final late due date<input', 'Automatic release (optional)<input'];
-+const ADVICE = ['<RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />', '<SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />'];
++const ADVICE = ['<RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} headingLevel={isNarrow ? 3 : 4} />', '<SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />'];
 +
 +test('step 1 opens on the title, folder and dates: nothing but a phone\'s list of what to fix comes before them', () => {
 +  const details = step('Details');
@@ -130,46 +171,50 @@ index 000000000..860c47160
 +    assert.ok(check.includes(panel), `${panel} is in Check`);
 +    assert.ok(check.indexOf(panel) < check.indexOf('preflightModel.questionGeneration'), 'before the other checks');
 +  }
++  const audit = executableSource(readFileSync('src/components/teacher/RepresentationAudit.jsx', 'utf8'));
++  assert.match(audit, /<h4 aria-level=\{headingLevel\}[^>]*>\s*What students will actually do/, 'its heading is at the level the review gives it');
 +});
 -- 
 2.43.0
 
 
-From defaf4aeefe8b131a1689d653300fb4fc348feab Mon Sep 17 00:00:00 2001
+From dc26dcee6fa949a1b899c3982d980a3372facd4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:26:51 +0000
+Date: Tue, 22 Dec 2026 23:52:30 +0000
 Subject: [PATCH 2/2] Switch ledger: The review asks for title, dates and
  classes before it advises
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../src/components/teacher/LessonPreflightModal.jsx.json     | 5 ++++-
- .../src/components/teacher/RepresentationAudit.jsx.json      | 3 +++
- 2 files changed, 7 insertions(+), 1 deletion(-)
+ .../src/components/teacher/RepresentationAudit.jsx.json      | 4 ++++
+ 2 files changed, 8 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 8c6bf7711..09a0fbef0 100644
+index 8c6bf7711..67d811fcf 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -2,5 +2,8 @@
+@@ -1,6 +1,9 @@
+ [
++{"key":"2276205b714ca510","at":"+2116,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
 -{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "}
 +{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
 +{"key":"ba6f39c5e557ad28","at":"+1352,7","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
-+{"key":"bae17de08a5738e6","at":"+2116,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
 +{"key":"ec085c3e8a920afc","at":"+1411,0","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
 new file mode 100644
-index 000000000..e7ad2ad36
+index 000000000..926035967
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,4 @@
 +[
-+{"key":"a830a2747330bc0e","at":"+61","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
++{"key":"087d89d9e7f24d1a","at":"+61,2","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"e462e7c7cc3702d1","at":"+43","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
 +]
 -- 
 2.43.0

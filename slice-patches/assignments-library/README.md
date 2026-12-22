@@ -20,8 +20,8 @@
 | `REVIEW-FIRST-BOX-QUIET` | `870b3d781` | `f613ec960deb34dd827f8d6a02f5a8352fd572accc562464c1264e219113186a` | `f107b91c76303c59d4b3ab47567aae5661ebe623` |
 | `REVIEW-FIRST-BOX-WORDS` | `870b3d781` | `c8b54a4b7a7fa7eaada4d686baee4dde948cc67235cca1e14b70d2e5667e1acd` | `b1a7d163099291b1d42315f3f00d7db1b1b42210` |
 | `PACING-PLAIN-WORDS` | `870b3d781` | `dcaa79376df054e74ca9b8733c93d3beca724890878ff6fd016c3edb34d7d26b` | `f273387676d8fd8d7ff74bac81bbfb0cd81bb015` |
-| `REVIEW-ASKS-FIRST` | `870b3d781` | `8ead3176b9b3f7aef12074d6454149b6826c42932d1cdece5aeab62a75a6b50e` | `679e7cf504d04ffb345517fbacdc3b0441666f9a` |
-| `OLDER-LESSON-WORDS` | `870b3d781` | `4728af9028e42ff2ae51accfcdad6e0034b995bb018165dbf7e0989e25463fbb` | `faed24995caf570e626b10286eb026c9cc526323` |
+| `REVIEW-ASKS-FIRST` | `870b3d781` | `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba` | `a817c4d8f6f521e493fc434db76615bf3698cba0` |
+| `OLDER-LESSON-WORDS` | `870b3d781` | `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6` | `db066fb5e64a01e5376a67fffeb92501f7cd2957` |
 | `REVIEW-TITLE-ONCE` | `b73bf72a2` | `3876bcf5b0397f2db37011980bca84d04b8512209a8943ac8ff1f2e5a4bfd913` | `1cbcd71e232b4c7b5d38ced91a3884ef9d531920` |
 
 `870b3d781` is main (tree `64b45191617c`). `b73bf72a2` is #901's branch, as the lead asked for that file. It changes one line, in a place neither #901 nor #923 touches, and its product change also applies on main alone (its ledger record does not: #901 creates that file).
@@ -31,12 +31,13 @@
 ## Where `REVIEW-ASKS-FIRST` meets the teacher view lane's `P22-teks`
 
 - **The spot:** `src/components/teacher/LessonPreflightModal.jsx:2119`, the first line of the Check step after its list of what to fix. This patch puts the two advice panels there. `P22-teks` (`slice-patches/P22-teks/P22-teks.patch` on `claude/lane-teacher-view-standard`) puts its box "TEKS, question by question" at the same line.
-- **Either order works; the second needs its hunk re-cut by hand.** Keep both. I suggest the TEKS box first, then the two panels.
+- **A plain apply conflicts; a three-way one does not.** `git apply --3way`, which `git am -3` also does, joins the two by itself, in either order, with both kept: the two panels first, then the TEKS box. Audit two found this and it was tried again here with this cut. Putting the TEKS box first would be a choice of look, not a need.
 - **Clear of the rest:** the same lines apply on #901, #918 and #923, and `SOLVER-SUPPORT-4` applies after them.
-- **`RepresentationAudit.jsx`:** one comment there names the step the box is in. It is not a line the two first-box patches change.
+- **`RepresentationAudit.jsx`:** the panel now takes its heading level from the review: one below the Check step for a screen reader, as the warnings beside it do. Not lines the two first-box patches change.
 
 ## For the audit to weigh
 
+- **`REVIEW-ASKS-FIRST`, for the owner with the picture:** on a laptop the button that creates or saves the lesson is always in the bottom bar, so a teacher can press it without scrolling to the advice, which used to be the first thing they saw. Nothing that stops a lesson has moved.
 - **A window shorter than 768 still scrolls the menu.** Audit two measured 1366 by 600, nearer a real Chromebook window with the browser's own bars: the last two actions, Archive and Delete, are out of sight until the teacher scrolls.
 
 - **`REVIEW-FIRST-BOX-QUIET` also changes yellow to grey** for a lesson with a few pictures, such as Solving Linear Equations (2 of 37). Red alone made grey, a lesson with none would have looked better than a lesson with some. Notes from the import stay yellow.
@@ -49,7 +50,7 @@
 | Check | Result |
 | --- | --- |
 | Full platform run on the final tree of the six (`77d5f172cf90`) | **Running; counts to come.** An earlier run, before the pacing changes, gave 22,121 pass, 1 fail, 2 skipped; the failure was `testsAffected.test.mjs`, which needed more past commits than this copy then held |
-| `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in that full run. The tests that name the files they change pass: 646 and 674 |
+| `REVIEW-ASKS-FIRST`, `OLDER-LESSON-WORDS` | Not in that full run. The tests that name the files they change passed (646 and 674) before the last re-cut, and the tests changed by it pass after. One full run with all eight follows |
 | Each patch alone | Its own tests pass; lint of the combined tree, and of the re-cut pacing patch, is clean; switch ledger exit 0; build and first-load check exit 0 |
 | `REVIEW-TITLE-ONCE` | Cut and tested alone on #901's branch. In the full run its product line was on main |
 | Browser, all six together | `journeys.mjs`: 13 journeys at 1440 x 900; D, E, K and L at 1366 x 768 and 1024 x 768; all pass |
@@ -62,7 +63,7 @@
 | `REVIEW-FIRST-BOX-QUIET` | `representationAuditTone.test.mjs`, 3 of 4 |
 | `REVIEW-FIRST-BOX-WORDS` | `districtDOL2Import.test.mjs`, 1. Its old check named the old words, so it could no longer have failed; it names the new ones now, with the reason beside it |
 | `PACING-PLAIN-WORDS` | `pacingPlainWords.test.mjs`, 3 of the first 3 with the words as on main; the new fourth is red for each of three faults: the old bold words, the old sentence, the two swapped |
-| `REVIEW-ASKS-FIRST` | `reviewAsksFirst.test.mjs`, 2 of 2 |
+| `REVIEW-ASKS-FIRST` | `reviewAsksFirst.test.mjs`, 2 of 2. For the heading level: that test and `accessibilityNamedControls.test.mjs` go red with no level given and with the two swapped; the first alone when the panel ignores it |
 | `OLDER-LESSON-WORDS` | `repairCenterLegacyAssignment.test.mjs` and `storedAssignmentV5.test.mjs`, 1 each. Both named the old words; the reason is beside each |
 | `REVIEW-TITLE-ONCE` | `reviewHeadingTitleOnce.test.mjs`, 1 of 1 |
 

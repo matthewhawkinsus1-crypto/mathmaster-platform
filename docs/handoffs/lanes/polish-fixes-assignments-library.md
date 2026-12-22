@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-22, 23:45 UTC: audit two's verdicts, the pacing re-cut, two more patches
+## 2026-12-22, 23:55 UTC: audit two's verdicts on all eight, and the re-cuts
 
 | Patch | Audit two | Now |
 | --- | --- | --- |
@@ -10,12 +10,12 @@ Newest first.
 | ASSIGNMENT-MENU-EDIT-QUESTIONS | TAKE, words to the owner; two old mentions must follow it | Unchanged. The two lines in `src/AssignmentLibrary.jsx` (90 and 94) are ready in scratch, not delivered, until the lead says |
 | REVIEW-FIRST-BOX-QUIET | TAKE, once the owner says yes to the look | Unchanged |
 | REVIEW-FIRST-BOX-WORDS | TAKE, words to the owner | Unchanged |
-| PACING-PLAIN-WORDS | TAKE WITH CHANGES (one) | **Re-cut** with the audit's sentence and a test of its own |
+| PACING-PLAIN-WORDS | TAKE WITH CHANGES (one) | **Re-cut** with the audit's sentence and a test of its own. Second reading: **TAKE, words to the owner** |
 | REVIEW-TITLE-ONCE | TAKE, once the owner says yes to the look | Unchanged |
-| REVIEW-ASKS-FIRST (row 12, half) | Not seen yet | New |
-| OLDER-LESSON-WORDS (row 44) | Not seen yet | New. Waits for the owner's yes on the words |
+| REVIEW-ASKS-FIRST (row 12, half) | TAKE WITH CHANGES (one: the panel's heading level for a screen reader) | **Re-cut** with that change; both tests changed as the audit wrote |
+| OLDER-LESSON-WORDS (row 44) | TAKE, words to the owner | **Re-cut** for one comment that still quoted the old sentence (`tests/browser/accessibilityTeacherScreens.mjs`); nothing else changed |
 
-Bases, sha256 and trees are in `slice-patches/assignments-library/README.md`. The full run on the final tree of the six is going, alone; its counts will be added there and here.
+Bases, sha256 and trees are in `slice-patches/assignments-library/README.md`. The full run on the final tree of the six (`77d5f172cf90`) is going, alone; its counts will be added there and here. One full run with all eight follows it.
 
 ## 2026-12-22, 23:15 UTC: six patches ready for the lead's audit
 
@@ -98,6 +98,7 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 
 ### Questions for the owner
 
+00. **Row 12, the review's order.** May the review open on the title, dates and classes, with two panels of advice moved to the last step? On a laptop the button that creates or saves the lesson is always in the bottom bar, so a teacher can press it without scrolling to the advice, which used to be the first thing they saw. Nothing that stops a lesson has moved. Recommend yes.
 0. **Row 32, the look of the menu.** May the ⋮ menu open where the most of it can be seen? In a window 768 high, at the usual text size, all sixteen actions show. In a shorter one, such as 600 high, Archive and Delete still need a scroll; today 6 to 10 actions are hidden there. Recommend yes.
 1. **Row 28, new words.** "Every question here is words or symbols. That suits practice with equations. If your lesson teaches with graphs, tables or number lines, check that they are here." Recommend yes.
 2. **Row 32, one menu name.** "Edit Questions" in place of "Repair Center / Edit Questions". Recommend yes.
@@ -123,6 +124,8 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 - **2026-12-22, 22:59 UTC, lanes lead:** "from the integrator's page (22:58 UTC): polish walk row 28 (the red box on a practice lesson) was being fixed twice. YOU keep it; the integrator's lane has dropped its copy. Carry on, and note in your status file that row 28 is yours alone."
 - **2026-12-22, 23:14 UTC, lanes lead:** "received; the six go to audit two now. Rulings: (1) Row 12 half: YES, cut it on main 870b3d781 as its own patch, layout order only, no words and no logic changed, and nothing in how class lists are fetched or filtered (that is the integrator's); name the P22-teks clash spot by file and line in the README so the integrator can order them. (2) Row 44: YES, cut it in storedAssignmentV5.js, marked "waits for the owner's yes on the words", with a test that holds the sentence. (3) Owed: one full platform run on the FINAL tree of the six together (after the Pacing label change), tracked, alone, with enough history fetched that testsAffected passes; send real counts. (4) Your two changes to the row 156 question and the extra six phrases go on my board for the owner. Put deliveries in your status file."
 - **2026-12-22, 23:26 UTC, lanes lead, on audit two** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` @ `b387ae459`): "five TAKE (the three wording ones "words to the owner"; all six need the owner's yes since each changes what a teacher sees), PACING-PLAIN-WORDS TAKE WITH ONE CHANGE. […] Owed: (1) PACING: when a teacher once saved their own numbers and the calendar is in use, the top of the page still says the override is active, which is untrue. Use the audit's sentence: "Your own numbers are saved, but not in use. The district calendar sets the timing for this class." […] add a test of its own for that case, mutation-check, re-cut, send sha and tree. (2) ASSIGNMENT-MENU-FITS: put in the README and the owner question that at 600 high Archive and Delete still need a scroll; never write "every action shows on a school laptop". (3) After ASSIGNMENT-MENU-EDIT-QUESTIONS, src/AssignmentLibrary.jsx lines 90 and 94 still tell a teacher to choose "Repair Center / Edit Questions", which will not exist. […] Prepare the two-line change in scratch so it can go in the same release; do not deliver until I say. The full run on the final tree is still owed after the re-cut."
+- **2026-12-22, 23:40 UTC, lanes lead:** "Full runs: let the one on the six (77d5f172cf90) finish, then YES, one second run with all eight on their final tree, after the audit's verdicts so a change does not waste it; tracked, alone. AssignmentLibrary.jsx lines 90 and 94 stay in scratch until the integrator answers."
+- **2026-12-22, 23:51 UTC, lanes lead, on audit two** (its page @ `6a8b1131a`): "PACING-PLAIN-WORDS re-cut TAKE, words to the owner; OLDER-LESSON-WORDS TAKE, words to the owner; REVIEW-ASKS-FIRST TAKE WITH ONE CHANGE. Record them. Owed: (1) REVIEW-ASKS-FIRST: give RepresentationAudit a headingLevel prop (default 3) and pass headingLevel={isNarrow ? 3 : 4}, as the two warning panels beside it do; two tests change with it […]; mutation-check, re-cut, send sha and tree. Put in the README and the owner question the audit's sentence […]. Also note that git apply --3way joins it with P22-teks in either order. (2) OLDER-LESSON-WORDS: the comment in tests/browser/accessibilityTeacherScreens.mjs lines 103 and 104 still quotes the old sentence; fix it in the same re-cut if that file is in your patch's reach, else note it. (3) Then the one full run with all eight on the final tree."
 
 ## Polish notes
 
