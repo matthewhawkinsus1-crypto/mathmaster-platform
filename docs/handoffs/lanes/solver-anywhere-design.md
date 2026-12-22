@@ -30,6 +30,11 @@ Patches in `slice-patches/restack-d542afea/`. **Only cut 4 is re-cut;** the othe
 **Gates on the final tree there:** started 15:13 UTC; results below when done.
 <!-- D542-GATES -->
 
+**Audit:** the lead's audit CONFIRMED all seven cuts on `c874fbe1` (message of 15:42 UTC): product code line for line but for the folded delta in 3a; the `useAnswerFormRules.js` entry in 1b's closing test judged a genuine need. Cut 4's re-cut is read as its own delta.
+
+**The goal-list pin and goal evidence E1.** Slice 0's pin in `districtLaterScreens.test.mjs` lists three names: `suggestMyGoals`, `setMyGoal`, `getMyGoal`. E1 adds a fourth, `getGoalEvidenceReport`. **Whichever of slice 0 and E1 merges second must add the fourth name to the pin, or the test goes red.** E1 is not for main before 8 January; if slice 0 lands first, E1's lane adds it.
+- OWED: the same words in slice 0's note (`notes/solver-support-slice0.md`). That file is inside patch 0, so writing it now would change patch 0 and every tree after it. It goes in at the next re-cut of slice 0.
+
 ## MAIN `d542afea` AND THE NEW STUDENT VIEW (the lead's questions of 22 Dec, 15:07 UTC; answered, nothing re-stacked)
 
 **The seven patches on `d542afea7b2f`** (`git apply --check`, in order): 0, 1, 2, 3a, 3b and 1b exit 0. **4 exits 1**, on one file only: its ledger record `src/components/teacher/LessonPreflightModal.jsx.json`, which #894 now also adds. Its code and tests apply without it, and its text uses none of the renamed words. The join is main's four rows plus our two (`247c3f75`, `e535214e`); tried in scratch: ledger exit 0, tests 17 of 17. To do at the next re-stack.
@@ -1037,6 +1042,7 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 15:42 UTC: the audit confirmed the re-stack on `c874fbe1`; the pin's fourth name (E1) recorded. Gates on `d542afea` still running.
 - 2026-12-22 15:13 UTC: cut 4 re-cut for `d542afea` and published (first section); full gates running there. Next: write the results in that section, report to the lead; then the tests-only draft of the new-student-view check.
 - 2026-12-22 15:12 UTC: the lead's `d542afea` questions answered (first section); "Polish notes" opened. Next re-stack owes cut 4's record a join. HOLDING; slice 5 parked.
 - 2026-12-22 14:41 UTC: all five delta mutants re-run on `c874fbe1`, 5 of 5 red (first section). HOLDING for the lead's audit; slice 5 parked, nothing opened.
