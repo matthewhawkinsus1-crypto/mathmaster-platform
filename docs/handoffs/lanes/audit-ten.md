@@ -11,12 +11,13 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
 | GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE WITH CHANGES**: five small tests. Marks go from right to wrong, so the owner's yes |
-| GRADES-6-8-1-first-batch | **TAKE** once the full run is clean |
-| GRADES-6-8-2-data-displays, server half | **TAKE** once a full run is clean |
-| GRADES-6-8-3-place-a-point, server half | **TAKE** at the recut `93b2cbad996e…`, once a full run is clean |
-| PROVIDER-MOVE, recut `b856c2273b04…` | **TAKE** once the combined full run is clean |
-| LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** once the combined full run is clean |
-| INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** once the full run is clean |
+| GRADES-6-8-1-first-batch | **TAKE WITH CHANGES**: breaks two older tests |
+| GRADES-6-8-2-data-displays, server half | **TAKE WITH CHANGES**: breaks one older test, and the gap is real |
+| GRADES-6-8-3-place-a-point, server half, recut `93b2cbad996e…` | **TAKE WITH CHANGES**: breaks one older test |
+| PROVIDER-MOVE, third cut `b856c2273b04…` | **TAKE WITH CHANGES**: breaks one older test; Anthropic is missing from the page of companies that receive data |
+| LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** |
+| INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** |
+| GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE WITH CHANGES**: one small test; my full run is going |
 | TOOL-SAMPLE-NEVER-GRADED at `f40ac9822` | **TAKE WITH CHANGES** |
 | BLANK-SUBMIT-SPENDS-NO-TRY, TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE | Read at `b369e071d`, no patch cut yet. One fault found in the first |
 | IMPORT-KEEPS-EVERY-NUMBER, content fixes | Not cut yet |
@@ -39,7 +40,17 @@ Raised only; none of these holds a patch unless its row says so.
 - **Four of these were read before their lane had finished its gates:** PROVIDER-MOVE, LESSON-LINKS, INSTRUCTION-ALARMS and TEST-NETWORK-GUARD. The lane asked for them to wait, and I read that after auditing them. Their verdicts hold only for the sha256 given here; a new cut is read again.
 - The lanes report their own full runs clean on `d542afea7b2f` for HONORS-BUILDER-OFF (22,085 passed, 2 skipped) and GRADER-FUNCTION-NAME-FORMS (22,086 passed, 2 skipped).
 - **Full platform suite, HONORS-BUILDER-OFF and GRADER-FUNCTION-NAME-FORMS on `53cb8403cfd7`:** 22,094 tests, 22,092 passed, 0 failed, 2 skipped; exit 0.
-- **A second full run is going** on `4d3a1e29f` with all ten current patches: these seven with the two recuts, GRADER-READER-KNOWS-FUNCTIONS, and grades 6 to 8 patches 2 and 3. Tree `7c4a4dac8f06`; no conflict, ledger 0, lint 0. The emulator suites above ran before the two recuts.
+- **Second full platform suite, the ten patches then current, on `4d3a1e29f`** (tree `7c4a4dac8f06`; these seven with the two recuts, GRADER-READER-KNOWS-FUNCTIONS, and grades 6 to 8 patches 2 and 3): 22,250 tests, 22,243 passed, **5 failed**, 2 skipped; exit 1. No conflict, ledger 0, lint 0. The emulator suites above ran before the two recuts.
+
+| Older test that fails | Patch | Why |
+| --- | --- | --- |
+| `outboundServices`: every outside address belongs to a named service | PROVIDER-MOVE | `api.anthropic.com` is not in the list of companies the platform talks to |
+| `specialCaseEquationPreflight`: no item in the repository's lessons is one | GRADES-6-8-1 | It asks for at least 40 Step Algebra questions in the repository; there are now 38 |
+| `workViewHelpAndMethod`: R-10 | GRADES-6-8-1 | It reads the source for the snapping note, which moved into `snapNote`; what a student sees is unchanged outside story questions |
+| `forcedColorsStylesheet`: every drawing is named | GRADES-6-8-2 | The data display's drawing does not say how it looks under a contrast theme. A real gap |
+| `toolDraftRestoreSweep`: every kept field is drawn by a scene | GRADES-6-8-3 | The placed point has no scene, so nothing checks that it comes back after a reload |
+
+  All five pass on `53cb8403cfd7` and fail again with only that lane's patches applied.
 - **With the lanes still to be cut** (grades 6 to 8 patches 2 and 3, tool samples at `f40ac9822`, blank submit at `b369e071d`): the code merges. The only conflicts are in seven switch ledger record files, where both sides add rows; keep both. 178 tests in six of their test files pass on the merged tree.
 
 ## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE
@@ -76,7 +87,22 @@ It goes on top of GRADER-FUNCTION-NAME-FORMS, and gives the stated tree `efc66e2
   4. `ln(0)` taken as 0.
   5. `SIN(x)` in capitals no longer read as `sin(x)`.
 
-## GRADES-6-8-1-first-batch (sha256 `593aac4082ef…`): TAKE once the full run is clean
+## GEOMETRY-A-SHAPES-ON-THE-PLANE (sha256 `744a37b42413…`), server grader: TAKE WITH CHANGES, one small test
+
+A new tool behind a new switch, `NEW_COURSES`, off. Base `d542afea7b2f`; the stated tree `e39ec778a138`. Ledger 0, lint 0, its three test files 18 of 18.
+
+- **The grade:** 23,118 answers to 7,554 made-up questions, through the real submission route with the switch on, against exact-fraction maths I wrote myself. None disagreed, and the browser's verdict matched every time. The page's own claim was always the opposite of the truth, and was never believed.
+- **By hand,** 100 or so: fractions, mixed numbers, every minus sign and swapped letters are read as the note says. `0.333x` for `x/3` is refused, which is right.
+- **Hostile answers:** wrong shapes, lists and nothing at all are never marked right and never fail. 20,000 digits takes 0.4 seconds.
+- **Switch off:** all 783 built files are the same as `d542afea7b2f`'s, byte for byte, with the build's name and time held still. The server holds a submission in the tool for the teacher.
+- **Planted faults:** 24. 21 red. One green changes nothing.
+- **Owed, a test:** a rule with thirds. Rounding the rule to 3 places instead of 9 stays green, and then `x/3` is marked wrong for a dilation by 1/3.
+- **Suggested, a test:** a question marked `assessmentContext` is stopped in Pre-Flight. Taking that check out stays green.
+- **With the ten patches above:** three files collide, all records and no code: the switch list, and the ledger pages for `toolRegistry.js` and `toolStatePersistence.js`. Keep both sides.
+- **Before the switch is turned on:** the moves are in the browser's copy of the question. The note says so, and Pre-Flight keeps the tool off a DOL, a quiz and a test.
+- **Not run by me:** the browser run and the screens, which are audit eight's.
+
+## GRADES-6-8-1-first-batch (sha256 `593aac4082ef…`): TAKE WITH CHANGES, see the full run above
 
 - 25 My Math Path questions, 10 rewritten and 15 new. I wrote my own right and wrong answers and sent them through the real server grader on 24 draws of each question. Every right form was marked right and every wrong one wrong.
 - Every story point fits the graph window and is accepted. The same point twice, one point, swapped points and points off by one are refused. Money is accepted with commas, a dollar sign or two decimals; one cent high is refused.
@@ -84,7 +110,7 @@ It goes on top of GRADER-FUNCTION-NAME-FORMS, and gives the stated tree `efc66e2
 - Raised, refused by design: an equation already solved or rearranged (`64-38=n`), and money rounded every year when the prompt says to round only the last answer (refused in 18 of 24 draws, where it gives a different amount).
 - **Order:** PATH-BANK-KEYS lands first and this is cut again on top. Deploy Functions and Hosting before publishing the release.
 
-## GRADES-6-8-2-data-displays (sha256 `ad03d5d3c489…`), server half: TAKE once a full run is clean
+## GRADES-6-8-2-data-displays (sha256 `ad03d5d3c489…`), server half: TAKE WITH CHANGES, see the full run above
 
 Audit eight has the screens; I have everything under `functions/`, the answer keys and the checks around them. Same split for the next patch.
 
@@ -93,7 +119,7 @@ Audit eight has the screens; I have everything under `functions/`, the answer ke
 - **Planted faults:** 10, all red. Among them: the switch shipped on or ignored, an unknown field let through to the student, and the new histogram check removed.
 - Raised: a percent answer typed as a decimal (0.35 for 35) is refused; "35%" is accepted.
 
-## GRADES-6-8-3-place-a-point (sha256 `93b2cbad996e…`), server half: TAKE once a full run is clean
+## GRADES-6-8-3-place-a-point (sha256 `93b2cbad996e…`), server half: TAKE WITH CHANGES, see the full run above
 
 **Recut:** both items owed below are closed. The code change is one line. I tried 18 kinds of blank, broken and odd key: only a number, or one written as text, is read. Marking half-placed work finished now fails a test. Ledger 0; 86 tests in six files pass; the same 8,418 server outputs are identical with the switch off. The rest of this section is the first cut, `51e781b0494b…`.
 
@@ -105,7 +131,7 @@ Audit eight has the screens; I have everything under `functions/`, the answer ke
 - Raised: "as close as you can to √n" also accepts the second-nearest tenth when it is within 0.1 of the root. The tool tells the student so.
 - **Both patches:** ledger 0 against main, lint 0, their own 47 tests and 70 in six neighbouring files pass. Not run by me: the full suite, and the switched-off build, which audit eight is repeating.
 
-## PROVIDER-MOVE (sha256 `b856c2273b04…`): TAKE once the combined full run is clean
+## PROVIDER-MOVE (sha256 `b856c2273b04…`): TAKE WITH CHANGES, see the full run above
 
 **Third cut, tests only.** It differs from `6cc0052b5b65…`, read below, in one test file: the company written in the record must be the one that was asked. Dropping it from the failure record now fails a test. My combined full run holds the second cut, so it covers all of this one's code but not the new test, which passes on its own (64 of 64 in five files). The lane's own full runs are still going.
 
@@ -129,7 +155,7 @@ The rest of this section is the first cut, `559b4b92ab50…`.
   7. The effort setting is dropped from the request.
 - **Raised:** the note in `anthropicModel.js` says every setting the library reads from the environment is given. `ANTHROPIC_CUSTOM_HEADERS` is still read (a header set there was sent), and so are the tracing settings, which can carry text if a tracer is ever added. Also, the amount held assumes two characters a token, which can be too little for text that is not in English.
 
-## LESSON-LINKS (sha256 `ef30aef980a4…`): TAKE once the combined full run is clean
+## LESSON-LINKS (sha256 `ef30aef980a4…`): TAKE
 
 **Recut, everything owed is closed.** A link in the added Honors question is asked about, and one press removes that question. The four walks that stayed green are red, and so are two new faults on the Honors question. An e-mail address is no longer listed. The slow text now takes 1 ms, and the missed endings I named are found. Still missed, raised only: a bare number address (`1.2.3.4/a`) and look-alike letters.
 
@@ -141,7 +167,7 @@ The rest of this section is the first cut, `8164a218e821…`.
   2. Tests for four places the check reads. Removing any of these stays green: the printed pages, the assignment details, a section's own words, the title of a Classroom link. (6 planted faults on this patch, 2 red.)
 - **Raised:** a bare name with an ending not on its list is missed (`evil.tk/x`, `site.ai`, `docs.page`, `example.ca/x`); with `https://` in front, each is found. A 40,000-character string of `a.a.a.` takes 2.2 seconds to read.
 
-## INSTRUCTION-ALARMS and TEST-NETWORK-GUARD (sha256 `3cb53d5aba29…`, `70f96d8e281f…`): TAKE once the full run is clean
+## INSTRUCTION-ALARMS and TEST-NETWORK-GUARD (sha256 `3cb53d5aba29…`, `70f96d8e281f…`): TAKE
 
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
