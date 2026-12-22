@@ -46,3 +46,8 @@ Raised only, not fixed. "New view" means with `NEW_STUDENT_VIEW` on.
 | New view with slice 1c, phone Home, while a Warm-Up is open | The same open Warm-Up is said three times: the chip in the top bar, the pop-up, and the bar above the bottom bar | One thing, three controls | Phone students |
 
 With slice 1c, the pop-up no longer slides under a name bar and there is one header, so the two rows marked "known, slice 1c" go when it lands.
+
+## Owed before the switch goes on
+
+- **Larger text.** When the accessibility lane's `A11Y-M` is on `main`, take the six large-text rules out of `studentNextScreens.css` (lines 175 to 180) in the next patch: the page's root will grow once by itself, and these would double it. Not before, or larger text stops working on these screens.
+- **Time to the first assignment.** The new Home shows it about 0.6 s later than today's (places lane's timing). Target: no later than today, laptop and phone. Next patch, on top of slices 3 and 4.
