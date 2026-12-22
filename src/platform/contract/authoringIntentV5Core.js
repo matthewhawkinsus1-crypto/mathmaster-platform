@@ -2670,9 +2670,11 @@ const compileIntent = (q, index, repairs) => {
         break;
       }
       if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') {
-        // The block's own words replace the question's, which were written for the form it has with the switch off.
+        // The block's own words replace the question's, which were written for the form it has with the switch
+        // off: a hint about choosing an option, or a review of the right option, says nothing true here.
         const planes = q.planeSpace;
-        out = copyCommon({ ...q, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.activity, goal: planes.goal, startPlanes: planes.startPlanes, throughPoint: planes.throughPoint, system: planes.system });
+        const ownWords = Object.fromEntries(['example', 'scaffold', 'solutionReview', 'attemptFeedback', 'misconceptions', 'supportHints', 'hints', 'hint', 'translations', 'guidedNotes', 'guidedSteps', 'directionSteps', 'representSolution', 'solutionRepresentations', 'representationAsk', 'showEquation', 'figure'].map((key) => [key, planes[key]]));
+        out = copyCommon({ ...q, ...ownWords, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.activity, goal: planes.goal, startPlanes: planes.startPlanes, throughPoint: planes.throughPoint, system: planes.system });
         break;
       }
       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);

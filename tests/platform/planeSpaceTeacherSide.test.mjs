@@ -93,6 +93,22 @@ test('a lesson question with a planeSpace block is compiled to the tool, with th
   }
 });
 
+test('hints and reviews written for the multiple-choice form do not travel onto the tool\'s item; the block\'s own do', () => {
+  const lesson = structuredClone(AUTHORED);
+  const [first, second] = lesson.sections[0].questions;
+  Object.assign(first, { supportHints: ['Look for the option about all three planes.'], solutionReview: { why: 'The first option is right.' }, misconceptions: [{ match: 'A point on two planes.', message: 'Two is not three.' }], translations: { es: { prompt: 'La pregunta de opciones.' } } });
+  Object.assign(second, { supportHints: ['Hide and show one plane at a time.'] });
+  second.planeSpace.supportHints = ['Find an equation where one letter has 1 in front of it.'];
+  const [build, turn] = parseAssignmentBlueprintText(JSON.stringify(lesson)).questions;
+  for (const key of ['supportHints', 'solutionReview', 'misconceptions', 'translations']) assert.equal(key in build, false, `the build item carries no ${key} from the multiple-choice form`);
+  assert.doesNotMatch(JSON.stringify(build), /option|opciones/);
+  assert.deepEqual(turn.supportHints, ['Find an equation where one letter has 1 in front of it.']);
+  // What the item is and where it sits still comes from the question.
+  assert.equal(build.dok, 2);
+  assert.equal(build.questionId, 'planes-1');
+  assert.deepEqual(build.alignments, TEKS);
+});
+
 /* ------------------------------------------------------------------ Pre-Flight */
 test('Pre-Flight passes Plane Space items that can be given', () => {
   const model = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['practice', [TURN]]]));
