@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q221 | Integrator, from the accessibility fixes lane | After the high contrast fixes, a new high contrast support record would say only "provided", though small grey text still does not change. What should a teacher read beside it? | "Partly provided. Buttons and answer boxes have edges that can be seen in both themes; small grey text does not change." Shown where the earlier sentences show; no stored record changes. | Support records a teacher or coordinator reads. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
