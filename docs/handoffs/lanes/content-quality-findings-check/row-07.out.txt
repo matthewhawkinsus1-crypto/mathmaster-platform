@@ -1,0 +1,115 @@
+questions with a point of the student's own: 16
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-cw-17: shed for each, and shade each half-plane — the overlap is the solution set. Then test the point (0, 0), and choose a point of your own in the overlap.
+   a real solution [-10,-10] -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-7,-10] -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (4 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-7,-10] -> not correct score 0.8333333333333334 (6 parts) | server grader not correct score 0.8333333333333334
+   a point placed, nothing answered [-10,-10] -> not correct score 0.6666666666666666 (6 parts) | server grader not correct score 0.6666666666666666
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-cw-5:  symbols), build both boundaries and shade. Then test the point (−8, 2), choose a point of your own, classify the solution region and find its corner.
+   a real solution [0,2] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.875 (8 parts) | server grader not correct score 0.875
+   a point placed, nothing answered [0,2] -> not correct score 0.75 (8 parts) | server grader not correct score 0.75
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-cw-3:  or dashed, and shade each half-plane — the overlap is the solution set. Test the marked point (2, 2), then choose a point of your own in the overlap.
+   a real solution [0,4] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [0,0] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [0,0] -> not correct score 0.875 (8 parts) | server grader not correct score 0.875
+   a point placed, nothing answered [0,4] -> not correct score 0.75 (8 parts) | server grader not correct score 0.75
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-cw-8: Solve the system by graphing: $x \ge -5$ and $x \ge 1$. Then classify the solution region and choose a point of your own that is a solution.
+   a real solution [2,-10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (3 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.8 (5 parts) | server grader not correct score 0.8
+   a point placed, nothing answered [2,-10] -> not correct score 0.6 (5 parts) | server grader not correct score 0.6
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-cw-10: haded regions overlap, decide whether the marked point — 10 minutes light and 30 minutes vigorous — is a solution, then choose a solution of your own.
+   a real solution [0,39] -> CORRECT score 1 (4 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [0,0] -> CORRECT score 1 (4 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (2 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [0,0] -> not correct score 0.75 (4 parts) | server grader not correct score 0.75
+   a point placed, nothing answered [0,39] -> not correct score 0.5 (4 parts) | server grader not correct score 0.5
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-cw-14: + 3$ and $y > -\frac{3}{5}x + 3$. Then test the point (−4, 10) from Possible Solutions B, classify the region and choose another solution of your own.
+   a real solution [-10,10] -> CORRECT score 1 (7 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (7 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.8571428571428571 (7 parts) | server grader not correct score 0.8571428571428571
+   a point placed, nothing answered [-10,10] -> not correct score 0.7142857142857143 (7 parts) | server grader not correct score 0.7142857142857143
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-cw-16: x < y$ and $y < 9 - x$. Rewrite each inequality with y alone in the tool, build and shade, then classify the region and choose a solution of your own.
+   a real solution [-3,10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (3 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.8 (5 parts) | server grader not correct score 0.8
+   a point placed, nothing answered [-3,10] -> not correct score 0.6 (5 parts) | server grader not correct score 0.6
+
+T2_L5_Systems_of_Linear_Inequalities m3t2l5-p-8: oring hours and y her lifeguarding hours. Enter the model in the tool and graph it. Test the marked point (6, 12), then choose a solution of your own.
+   a real solution [11,8] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [0,0] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [0,0] -> not correct score 0.875 (8 parts) | server grader not correct score 0.875
+   a point placed, nothing answered [11,8] -> not correct score 0.75 (8 parts) | server grader not correct score 0.75
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-cw-17: shed for each, and shade each half-plane — the overlap is the solution set. Then test the point (0, 0), and choose a point of your own in the overlap.
+   a real solution [-10,-10] -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-7,-10] -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (4 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-7,-10] -> not correct score 0.8333333333333334 (6 parts) | server grader not correct score 0.8333333333333334
+   a point placed, nothing answered [-10,-10] -> not correct score 0.6666666666666666 (6 parts) | server grader not correct score 0.6666666666666666
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-cw-5:  symbols), build both boundaries and shade. Then test the point (−8, 2), choose a point of your own, classify the solution region and find its corner.
+   a real solution [0,2] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.875 (8 parts) | server grader not correct score 0.875
+   a point placed, nothing answered [0,2] -> not correct score 0.75 (8 parts) | server grader not correct score 0.75
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-cw-3:  or dashed, and shade each half-plane — the overlap is the solution set. Test the marked point (2, 2), then choose a point of your own in the overlap.
+   a real solution [0,4] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [0,0] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [0,0] -> not correct score 0.875 (8 parts) | server grader not correct score 0.875
+   a point placed, nothing answered [0,4] -> not correct score 0.75 (8 parts) | server grader not correct score 0.75
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-cw-8: Solve the system by graphing: $x \ge -5$ and $x \ge 1$. Then classify the solution region and choose a point of your own that is a solution.
+   a real solution [2,-10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (3 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.8 (5 parts) | server grader not correct score 0.8
+   a point placed, nothing answered [2,-10] -> not correct score 0.6 (5 parts) | server grader not correct score 0.6
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-cw-10: haded regions overlap, decide whether the marked point — 10 minutes light and 30 minutes vigorous — is a solution, then choose a solution of your own.
+   a real solution [0,39] -> CORRECT score 1 (4 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [0,0] -> CORRECT score 1 (4 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (2 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [0,0] -> not correct score 0.75 (4 parts) | server grader not correct score 0.75
+   a point placed, nothing answered [0,39] -> not correct score 0.5 (4 parts) | server grader not correct score 0.5
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-cw-14: + 3$ and $y > -\frac{3}{5}x + 3$. Then test the point (−4, 10) from Possible Solutions B, classify the region and choose another solution of your own.
+   a real solution [-10,10] -> CORRECT score 1 (7 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (7 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.8571428571428571 (7 parts) | server grader not correct score 0.8571428571428571
+   a point placed, nothing answered [-10,10] -> not correct score 0.7142857142857143 (7 parts) | server grader not correct score 0.7142857142857143
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-cw-16: x < y$ and $y < 9 - x$. Rewrite each inequality with y alone in the tool, build and shade, then classify the region and choose a solution of your own.
+   a real solution [-3,10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [-10,-10] -> CORRECT score 1 (5 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (3 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [-10,-10] -> not correct score 0.8 (5 parts) | server grader not correct score 0.8
+   a point placed, nothing answered [-3,10] -> not correct score 0.6 (5 parts) | server grader not correct score 0.6
+
+T2_L5_Systems_of_Linear_Inequalities_Honors m3t2l5h-p-8: oring hours and y her lifeguarding hours. Enter the model in the tool and graph it. Test the marked point (6, 12), then choose a solution of your own.
+   a real solution [11,8] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   a NON-solution, "no" said truthfully [0,0] -> CORRECT score 1 (8 parts) | server grader CORRECT score 1
+   no point at all  -> CORRECT score 1 (6 parts) | server grader CORRECT score 1
+   a non-solution, called a solution [0,0] -> not correct score 0.875 (8 parts) | server grader not correct score 0.875
+   a point placed, nothing answered [11,8] -> not correct score 0.75 (8 parts) | server grader not correct score 0.75
+
+cases that did not come out as the finding says: 0

@@ -1,0 +1,103 @@
+# Independent check of the content-quality findings (the rows marked BLOCKER)
+
+The review checked: `claude/lane-review-content-quality` @ `aefdaa488ee0`, `docs/handoffs/lanes/review-content-quality.md`.
+The product: main at `dc3ce3280`, and again at `89f122214` (after #888). The reported slips gave the same verdicts on both.
+This is a check only. No question, grader or lesson was changed.
+
+**So far: rows 1 to 20. 12 CONFIRMED, 8 DIFFERENT, 0 REFUTED. Rows 21 to 41 follow.**
+
+"DIFFERENT" here never means the slip is not real: every input the review gives was reproduced. It means the list of questions, or the reason, is wider or narrower than the row says.
+
+## How it was checked
+
+My own scripts, in `content-quality-findings-check/` (none of the review lane's scripts was used). Each answer goes through the product's own code three ways:
+
+1. **Held?** Does the screen stop the entry with a sentence before it is sent, so that no try is used?
+2. **The screen's verdict**, as the lesson screen reaches it.
+3. **The server's verdict**, on the bytes the screen sends.
+
+"Wrong" below means not held, and refused by both; "right" means accepted by both. The screen and the server never disagreed. First, every multi-answer key in the 1,729 questions was put through the same path: none was refused, so a "wrong" is not my harness.
+
+I also typed the main slips, key by key, into the product's math editor in a real browser and graded what it sent (`typed-in-editor.mjs`). They gave the same verdicts.
+
+| Script | What it covers | Exit code |
+|---|---|---|
+| `rows-01-20.mjs` | rows 1 to 6, 8 to 11, 13 to 20 | 0 |
+| `row-07.mjs` | row 7, all 16 questions with a point of the student's own | 0 |
+| `row-12-units.mjs` | row 12, all 124 boxes of list U, and my own scan | 0 |
+| `scan-rules.mjs` | how wide each rule goes over all 57 lesson files, and trials of data-only fixes | 0 |
+| `typed-in-editor.mjs`, `unit-words-in-editor.mjs` | the same entries typed in the real editor | 0, 0 |
+
+Exit 0 says the script ran to its end; the verdicts are in the `.out.txt` file beside each one. Run one with `MM_ROOT=<a checkout of main with node_modules> node <script>`. Row 12 also needs `MM_REVIEW=<the review's report>`. The two editor scripts need `npx vite --port 5199 --strictPort` running in that checkout.
+
+## Rows 1 to 20
+
+| Row | Verdict | What I saw |
+|---|---|---|
+| 1 | **CONFIRMED** | All 49 draws have two equal options, and one is marked wrong. The badly keyed draw is not only 392: seven radicands (32, 72, 128, 200, 288, 392, 512) key an answer with √8 left in it. |
+| 2 | **CONFIRMED** | 0 and 0 is wrong in all 36 draws. |
+| 3 | **CONFIRMED** | The key is false for negative x in 24 of 60 draws (reh-p-13), 30 of 75 (reh-dol-1) and 6 of 21 (reh-wu-3); the true form with bars is wrong every time. reh-p-1 and reh-cw-1 take both. |
+| 4 | **CONFIRMED** | As stated. In l2-pr-7 four boxes have the fault, not one: parts 1, 2, 4 and 6. |
+| 5 | **DIFFERENT, wider** | All 15 questions listed are confirmed. **Every** box keyed as a solved one-letter inequality does it: 37 boxes in 27 questions. See "Row 5" below. |
+| 6 | **DIFFERENT, narrower on one question** | Eight of the nine are confirmed. tgp-u3-7 refuses the unexpanded `2(x^2+1)-3`, `(2x-3)^2` and `(2x-3)^2+1`; it only takes the half-finished `2x^2+2-3`. In the other number boxes of these questions, `2*4`, `6^(-2)` and `1/6^2` are held, with no try used. |
+| 7 | **DIFFERENT, wider** | All 14 are confirmed: a non-solution, or no point at all, scores 1. An eighth question in each lesson, m3t2l5-cw-5 and m3t2l5h-cw-5, also scores 1 with **no point**. (There the prompt only asks for "a point", so a non-solution is fine.) |
+| 8 | **DIFFERENT, wider** | All 14 are confirmed. Six more questions name no notation and refuse the other one: re-p-2, **re-dol-2 (exit ticket)**, reh-cw-4, reh-p-3, reh-p-11, reh-dol-3. |
+| 9 | **DIFFERENT, wider** | All five are confirmed. Seven more keys refuse a factor taken out: rx-p-9 `2(23+8√5)`, rxh-cw-4, rxh-cw-6, rxh-p-5, rxh-p-9, a2r2-p-5 `9(3+√7)`, a2h-prt-review-11 (unit test). |
+| 10 | **CONFIRMED** | All five boxes in the four questions; there are no others. `|69-c|`, `|x-(-2)|` and sides swapped are right, so only the order inside the bars is refused. |
+| 11 | **DIFFERENT, wider** | All seven are confirmed. m4t1l1h-pr-7 does it too, and so do two point boxes, m3l3-cw-3 and m3l3h-cw-2, where a comma really is ambiguous. All 24 plain number boxes take the comma. |
+| 12 | **CONFIRMED** | All 124 boxes: the number alone is right, and the number with its unit is wrong. None is held. There is a second fault underneath: see "Row 12". |
+| 13 | **DIFFERENT, narrower** | `(0, b)` is wrong in every box listed. But 5 of the 19 questions already name the number: the four l3-pr questions say "Its y-intercept, b", and tg-u5-h1 says "The y-intercept b". That leaves 14 with a bare "y-intercept". In all of them `y=-5` is held with no try used, while `(0,-5)` is not. |
+| 14 | **CONFIRMED** | `(2+√12)/2`, `(2+2√3)/2` and the smaller zero's `(4-√12)/2` are wrong. |
+| 15 | **CONFIRMED** | Both, and no others. rf-cw-8 and rf-p-5 take the factors. |
+| 16 | **CONFIRMED** | All 12 questions; 23 of their 25 rounded boxes take a value one unit off. The other two are a2r1-cw-14 "divided" and a2r1-dol-3 "root". |
+| 17 | **DIFFERENT, wider, and two causes** | All seven are confirmed. m3t2l2h-cw-2, the Honors twin, does it too, and so do q02, q03 and q16 in the Honors review. See "Row 17". |
+| 18 | **CONFIRMED** | Both boxes. `0<b<540` is wrong too, which is correct: b = 0 fits. |
+| 19 | **CONFIRMED** | `n+54` is wrong; `3n+6`, `3(n+2)` and `n+(n+2)+(n+4)` are right. |
+| 20 | **CONFIRMED** | `0<x<=8` is wrong. The label asks for "the solution set of the perimeter inequality", which is x ≤ 8, so whether to take it is a judgment. The review marked it UNSURE and I agree. |
+
+## Where each rule lives, and what would have to change
+
+"Data" is a setting on the box in its lesson file. I tried each data-only change on a copy in memory; the results are in `scan-rules.out.txt`. Line numbers are the same on both mains.
+
+| Row | Where | Data or code | Do my answer-form rules cover it? |
+|---|---|---|---|
+| 5 unsolved work | `functions/shared/linearInequalityEquivalence.mjs:81`, called at `answerEquivalence.mjs:2398` | **Code.** No existing setting asks for "the letter alone". The stricter comparison is already there, one line above (`:2397`). | No. A third rule ("solved form") would fit beside them, holding the entry with a sentence. |
+| 6 printed expression | `answerEquivalence.mjs:2400-2411` for expressions; the number reader for `8x^0` | **Data.** `answerForm: 'simplifiedPolynomial'` fixes every box in the row, number boxes included. It marks wrong rather than holding. | Partly. That setting is older than mine. My `fraction` rule also stops `8x^0` and `10^2`, and holds them, but its sentence ("Write it as a fraction") does not suit these boxes. The key check from #888 covers keys on boxes with a rule. |
+| 7 own point | `functions/shared/serverGrading/tools/systemsWorkspace/graphical.mjs:406` and `:429`. The Check button is never blocked: `src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx:1166` | **Code**, or reword the prompts. The point's parts are only made when a point is placed, and nothing asks whether it is a solution. | No. It is a tool. |
+| 8 radical or exponent | `functions/shared/simplestRadicalFormEquivalence.mjs:767` | **Data.** Listing the other form in `acceptedAnswers` works, and other unsimplified forms stay wrong. Or name the notation in the label. | No. |
+| 9 factored numerator | same file, `:700` and `:721` (a whole number in front of a bracket "stays a product to multiply out": a deliberate rule) | **Label, or code.** `acceptedAnswers` is a poor fix: it takes only that exact arrangement (`(5(5+√11))/14` right, `5(5+√11)/14` still wrong). | No. |
+| 10 inside the bars | `answerEquivalence.mjs`, the equation comparisons from `:2399` | **Data** for these five boxes: one more entry in `acceptedAnswers`. A general fix is code; a comparison by solutions exists (`sameAbsoluteValueLinearEquation`) but only My Math Path uses it (`functions/lib/mathPath.js:855`). | No. |
+| 11 comma | `answerEquivalence.mjs:585` and `:2393`: a comma is read only when the whole entry is one number | **Code.** `acceptedAnswers` works for dol2r-wu-4 and `1,000a^3`, but not for the four admission and seating boxes: their `equivalence` setting reads the key and the entry as polynomials, and neither can hold a comma. | No. |
+| 12 units | `functions/shared/fieldUnits.mjs:117` | See below. | No. |
+| 13 point | the number reader; the similar hold is `src/platform/interaction/answerShapeGuard.js:61` | **Label** ("y-intercept, b"), or **code**: hold a point in a number box as `y = -5` is held. Six of the 19 come from a generator (`questionFamiliesSystemsGraphing.mjs:186`), so their label is code. | No. |
+| 14 exact zero | `simplestRadicalFormEquivalence.mjs:769` | **Label.** `equivalentExpression` cannot read roots here: it refused the key itself. `acceptedAnswers` takes only the exact arrangement listed. | No. |
+| 15 factored quotient | `answerEquivalence.mjs:2406` | **Data.** `gradingMode: 'equivalentExpression'` fixes both; the question typed back stays wrong. | No. |
+| 16 tolerance | the box's `numericTolerance`, read at `functions/shared/answerUtils.mjs:221` | **Data.** With 0.05 for tenths, a2r1-p-9 refuses 6.7 and still takes 6.8. | No. |
+| 17 stated form | see below | **Both.** | No. |
+
+### Row 5: which questions
+
+The 15 listed, plus boxes in 12 more: dol5-review-q26 (both reviews), m3l3-cw-4, m3l3-cw-6, m3l3h-cw-5, m3l3h-cw-6, m3l3h-cw-13, m3t2l1h-pr-10, m3t2l4-p-6, m3t2l4h-p-6, m3t2l4h-p-14, m3t2l5h-p-11. The one that matters most is **m3l3h-cw-13**, whose prompt says "Solve each one for m". In several of the others nothing on the page can be copied back as the answer.
+
+### Row 12: units
+
+The product already has a rule that takes a unit off a right number. It misses these boxes because of how it reads the label. Of the 125 number boxes my scan found whose label names a unit, 43 take it and 82 do not:
+
+- 32: the unit is inside the sentence, not in a bracket or at the end
+- 14: `($)` is not read as dollars
+- 12, 7, 2 and 1: "boxes", "units", "joules" and "items" are not words it knows
+- 9: the label ends "in dollars?", and the question mark stops the match
+- 5: the label shows a different unit
+
+A setting on the box fixes the reading: `unit: 'dollars'` for a unit the module knows, or `units: ['boxes']` for any word.
+
+**But that is not enough.** The editor rewrites several unit words as they are typed, because parts of them are math names: "months" is sent as `mon\operatorname{\mathrm{th}}s`, "minutes" as `\operatorname{\mathrm{mi}}\nu tes`, "seconds" as `\sec onds`. The same happens to inches, miles, shirts and degrees. So today `1.57 seconds` is wrong in a box labelled "(seconds)" (a2r1-cw-14), `2 inches` is wrong in one labelled "(inches)" (rfh-p-11), and so are `60 miles per hour` (a2h-prt-review-18) and `3 degrees` (tgp-u4-5). The review did not find this, because it graded plain text.
+
+For that reason the review's second option is the better one: hold any number box entry that ends in letters with "Write only the number". It needs one change in one place (`answerShapeGuard.js`), costs the student no try, and does not depend on the label or on the editor's spelling. It must step aside where a unit is accepted today.
+
+### Row 17: two causes
+
+1. **Data, five questions.** dol5-honors-q29 and q30, and dol5-review-q02, q03 and q16, carry `equivalence: 'polynomialRelation'`, which means "any equation of this line". Taking that setting off makes them refuse the wrong form and still take `y=-0.25x-2`.
+2. **Code, the rest.** m3t2l2-cw-2 and m3t2l2h-cw-2 take `125x+105y=3000`, and q30 would still take `2x+8y=-38`, because a whole multiple of a standard form is accepted on purpose (`answerEquivalence.mjs:2315`). m3t2l4h-p-16 takes any form because inequalities have no form rule at all (the same line as row 5).
+
+Of the 34 equation boxes I found that name a form, 14 accept another one; the other 20 check it.

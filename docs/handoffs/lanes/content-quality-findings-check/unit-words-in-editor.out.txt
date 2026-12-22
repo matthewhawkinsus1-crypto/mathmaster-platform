@@ -1,0 +1,30 @@
+dollars | m3l1h-pr-11 cost "The charge at that number of hours (dollars)" | as text: right | from the editor: 245dollars -> right
+hours: no box takes it as plain text
+minutes: no box takes it as plain text
+months: no box takes it as plain text
+weeks: no box takes it as plain text
+days: no box takes it as plain text
+years | reh-cw-8 mars "Mars (table): T ≈ (years, to the nearest hundredth)" | as text: right | from the editor: 1.87years -> right
+seconds | a2r1-cw-14 time "(a) T ≈ (seconds, nearest hundredth)" | as text: right | from the editor: 1.57\sec onds -> wrong
+feet | fph-p-11 height "The height is the shortest dimension. Height when x = 5 (feet)" | as text: right | from the editor: 3feet -> right
+inches | rfh-p-11 shortest "The shortest dimension at that x (inches)" | as text: right | from the editor: 2\operatorname{\mathrm{inch}}es -> wrong
+miles: no box takes it as plain text
+centimeters | dol2r-cw-5 least "(A) Least allowed circumference (cm)" | as text: right | from the editor: 68centimeters -> right
+meters | rx-p-13 length "L ≈ (meters)" | as text: right | from the editor: 1.43meters -> right
+pounds | m3t2l5-cw-2 w1 "First trip: weight (pounds)" | as text: right | from the editor: 600pounds -> right
+gallons: no box takes it as plain text
+tickets: no box takes it as plain text
+shirts: no box takes it as plain text
+people: no box takes it as plain text
+students: no box takes it as plain text
+degrees | tgp-u4-5 distance "How far from the setting, in degrees" | as text: right | from the editor: 3\degree rees -> wrong
+bacteria | m4t1l3-pr-4 after "Bacteria after 4 hours" | as text: right | from the editor: 1120bacteria -> right
+cubic units: no box takes it as plain text
+square units | m3t2l5h-p-13 area "Area of the region (square units)" | as text: right | from the editor: 16\square units -> right
+cookies: no box takes it as plain text
+squares | sr-cw-3 candidate "Square again: x =" | as text: right | from the editor: 16\square s -> wrong
+miles per hour | a2h-prt-review-18 speed "(a) Speed, in miles per hour" | as text: right | from the editor: 60\operatorname{\mathrm{mi}}lesperhour -> wrong
+fish: no box takes it as plain text
+cells: no box takes it as plain text
+| typed with Shift, closed with |: \left|2+x\right|=5
+| typed with Shift, closed with the arrow: \left|2+x\right|=5

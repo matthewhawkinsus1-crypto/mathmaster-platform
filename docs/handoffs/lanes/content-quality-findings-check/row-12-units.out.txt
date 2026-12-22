@@ -1,0 +1,17 @@
+(a) list U: 124 boxes {"wrong / bare number right":124}
+(b) my scan of number boxes whose LABEL names a unit: {"right":43,"wrong":82}
+    32: the unit is inside the label's sentence
+    14: "($)" is not read as dollars
+    12: the unit word "boxes" is not in the module's list
+    9: the label ends "in <unit>?" (question mark)
+    7: the unit word "units" is not in the module's list
+    5: the label shows another unit
+    2: the unit word "joules" is not in the module's list
+    1: the unit word "items" is not in the module's list
+(c) data only, on one box each
+    m3t2l5-cw-2 m2 {"unit":"dollars"} (kept by the importer: "dollars"): "375 dollars" -> right; "375 hours" -> wrong; "375" -> right
+    a2r1-cw-13 energy {"unit":"joules"} (kept by the importer: "joules"): "23.9 joules" -> wrong; "23.9 hours" -> wrong; "23.9" -> right
+    a2r1-cw-13 energy {"units":["joules"]} (kept by the importer: ["joules"]): "23.9 joules" -> right; "23.9 hours" -> wrong; "23.9" -> right
+    m3l3-cw-3 boxes {"unit":"boxes"} (kept by the importer: "boxes"): "420 boxes" -> wrong; "420 hours" -> wrong; "420" -> right
+    m3l3-cw-3 boxes {"units":["boxes"]} (kept by the importer: ["boxes"]): "420 boxes" -> right; "420 hours" -> wrong; "420" -> right
+    m3t2l2-cw-7 ninety {"unit":"dollars"} (kept by the importer: "dollars"): "10.5 dollars" -> right; "10.5 hours" -> wrong; "10.5" -> right

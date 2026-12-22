@@ -1,0 +1,30 @@
+5 | m3l3-dol-2 solution | typed m>175 | sent m>175 | right
+5 | m3l3-dol-2 solution | typed 6000-16m<3200 | sent 6000-16m<3200 | right
+5 | m3l3-pr-11 fix | typed -3x+4>19 | sent -3x+4>19 | right
+5 | m3l3-pr-5 solution | typed 180+20b<=1500 | sent 180+20b<=1500 | right
+6 | m4t1l1-dol-3 zero | typed 8x^0 | sent 8x^0 | right
+6 | m4t1l4h-wu-1 square | typed 10^2 | sent 10^2 | right
+6 | a2r2-wu-3 binomials | typed (x+8)(x-8) | sent \left(x+8\right)\left(x-8\right) | right
+6 | a2r1-cw-11 radicand | typed 8a^2~*18a^2 | sent 8a^2\cdot18a^2 | right
+8 | re-p-11 b | typed 6^1/2 | sent \frac{6^1}{2} | wrong
+8 | re-p-11 b | typed 6^(1/2) | sent 6^{\frac12} | wrong
+8 | re-p-11 b | typed sqrt6 | sent \sqrt6 | right
+8 | a2r3-cw-9 simplified | typed (y+2sqrty~+1)/(y-1) | sent \frac{\left(y+2\sqrt{y}+1\right)}{\left(y-1\right)} | wrong
+9 | a2r2-dol-3 simplified | typed (5(5+sqrt11~))/14 | sent \frac{\left(5\left(5+\sqrt{11}\right)\right)}{14} | wrong
+9 | a2r2-dol-3 simplified | typed (25+5sqrt11~)/14 | sent \frac{\left(25+5\sqrt{11}\right)}{14} | right
+10 | dol2r-cw-5 eqB | typed |x+2|~=5 | sent \left|x+2\right|=5 | right
+10 | dol2r-cw-5 eqB | typed |2+x|~=5 | sent \left|2+x\right|=5 | wrong
+11 | m3t2l2-cw-12 fees | typed 7x+5y=2768 | sent 7x+5y=2768 | right
+11 | m3t2l2-cw-12 fees | typed 7x+5y=2,768 | sent 7x+5y=2,768 | wrong
+12 | m3t2l5-cw-2 m2 | typed 375 | sent 375 | right
+12 | m3t2l5-cw-2 m2 | typed 375 dollars | sent 375dollars | wrong
+12 | m3t2l5-cw-2 m2 | typed $375 | sent \$375 | right
+12 | dol5-review-q13 months | typed 4 months | sent 4mon\operatorname{\mathrm{th}}s | wrong
+13 | m3t2l1-pr-4 b1 | typed (0,-5) | sent \left(0,-5\right) | wrong
+13 | m3t2l1-pr-4 b1 | typed -5 | sent -5 | right
+14 | rfh-cw-10 big | typed (2+sqrt12~)/2 | sent \frac{\left(2+\sqrt{12}\right)}{2} | wrong
+14 | rfh-cw-10 big | typed 1+sqrt3 | sent 1+\sqrt3 | right
+15 | rfh-cw-4 quotient | typed (2x-1)(x+2) | sent \left(2x-1\right)\left(x+2\right) | wrong
+17 | dol5-review-q02 function | typed 5x+y=-2 | sent 5x+y=-2 | right
+18 | m3l3-cw-8 b | typed 0<=b<540 | sent 0<=b<540 | wrong
+20 | m3l3h-pr-12 sol | typed 0<x<=8 | sent 0<x<=8 | wrong

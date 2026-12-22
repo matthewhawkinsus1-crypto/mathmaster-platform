@@ -7,6 +7,13 @@
 
 ## Latest, newest first (UTC from the clock)
 
+### 2026-12-22T11:27Z: CONTENT-QUALITY CHECK, rows 1 to 20 of the 41 BLOCKER rows
+
+- Report: `content-quality-findings-check.md`; scripts and outputs in the folder of the same name.
+- **12 CONFIRMED, 8 DIFFERENT, 0 REFUTED.** Every reported input was reproduced on the screen's grader and the server's, on main `dc3ce3280` and again on `89f122214`.
+- New: the math editor rewrites unit words ("months", "minutes", "seconds", "inches", "miles") as they are typed, so they are refused even in boxes that take that unit.
+- Read-only: no question, grader or lesson was changed. Rows 21 to 41 follow.
+
 ### 2026-12-22T02:06Z: DELIVERED, SERVER-KEY-FORM-CHECK re-cut on LEDGER-FILING-68A1347 (`5ec10f9da`)
 
 - **Recorded:** #879 (the shape guard) merged at 01:20 UTC on 22 Dec; main is `68a1347a1`. The integrator ruled that the next ledger filing merges before this cut.

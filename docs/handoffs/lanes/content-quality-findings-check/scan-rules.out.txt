@@ -1,0 +1,306 @@
+
+--- row 5: every box keyed as a solved one-letter inequality that takes "2v+1 REL 2k+1"
+   37 such boxes
+   Algebra1_DOL5_Review: dol5-review-q26·weeks
+   Algebra1_DOL5_Review_Honors: dol5-review-q26·weeks
+   T1_L3_Modeling_and_Solving_Linear_Inequalities: m3l3-cw-4·ineq, m3l3-cw-6·ineq, m3l3-cw-8·a, m3l3-cw-8·b, m3l3-cw-15·r1, m3l3-cw-15·r2, m3l3-cw-15·r3, m3l3-cw-15·r4, m3l3-pr-5·solution, m3l3-pr-6·solution, m3l3-pr-11·fix, m3l3-dol-2·solution
+   T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors: m3l3h-cw-5·a, m3l3h-cw-5·b, m3l3h-cw-6·more, m3l3h-cw-13·r1, m3l3h-cw-13·r2, m3l3h-cw-13·r3, m3l3h-cw-13·r4, m3l3h-pr-4·solution, m3l3h-pr-5·solution, m3l3h-pr-10·three, m3l3h-pr-11·when, m3l3h-pr-12·sol, m3l3h-pr-13·fix, m3l3h-pr-14·less, m3l3h-pr-15·sol, m3l3h-dol-2·solution
+   T2_L1_Solving_Systems_by_Graphing_Honors: m3t2l1h-pr-10·cheaper
+   T2_L4_Graphing_Inequalities_in_Two_Variables: m3t2l4-p-6·a, m3t2l4-p-6·b
+   T2_L4_Graphing_Inequalities_in_Two_Variables_Honors: m3t2l4h-p-6·a, m3t2l4h-p-6·b, m3t2l4h-p-14·k
+   T2_L5_Systems_of_Linear_Inequalities_Honors: m3t2l5h-p-11·k
+   total 37 boxes; made by a generator in the code: m3l3-pr-5 (inequalities.contextModel), m3l3-pr-6 (inequalities.contextModel), m3l3-dol-2 (inequalities.contextModel), m3l3h-pr-4 (inequalities.contextModel), m3l3h-pr-5 (inequalities.contextModel), m3l3h-dol-2 (inequalities.contextModel)
+
+--- row 10: every box keyed |x ± a| = b that refuses the same terms in the other order
+   5 such boxes
+   Algebra2_Honors_Thanksgiving_Packet: tgp-u4-5·equation
+   District_DOL2_Absolute_Value_and_3x3_Systems_Review: dol2r-cw-5·eqA, dol2r-cw-5·eqB, dol2r-pr-5·equation, dol2r-pr-6·equation
+   total 5 boxes; made by a generator in the code: none
+
+--- row 11: every typed box whose key has a number of 1,000 or more inside an equation or expression, typed with its comma
+   10 such boxes; plain number boxes with a comma: {"right":24}
+   3_Radical_Expressions: rx-cw-6·product
+   District_DOL2_Absolute_Value_and_3x3_Systems_Review: dol2r-wu-4·money
+   L2_Operations_with_Radical_Expressions: a2r2-cw-8·radicand
+   T1_L1-2_Properties_of_Integer_Exponents_Honors: m4t1l1h-pr-7·fraction
+   T1_L3_Modeling_and_Solving_Linear_Inequalities: m3l3-cw-3·point
+   T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors: m3l3h-cw-2·point
+   T2_L2_Solving_Systems_by_Substitution: m3t2l2-cw-12·fees, m3t2l2-cw-15·sales
+   T2_L2_Solving_Systems_by_Substitution_Honors: m3t2l2h-cw-12·fees, m3t2l2h-cw-15·sales
+   total 10 boxes; made by a generator in the code: none
+
+--- row 8: every simplestRadicalForm or expression key with a root or a fractional power, typed in the other notation
+   195 such boxes in the radical lessons; listed: the rational-exponent lessons
+   4_Rational_Exponents: re-wu-1·simplified 7a(5a)^(1/2), re-wu-2·simplified 83^(1/2)/3, re-cw-2·radical (a)^(1/7), re-cw-2·exponent sqrt(w), re-cw-6·product root(7)(y^5), re-cw-6·negative (root(3)(x))/x, re-cw-7·power root(3)(2^2), re-cw-7·quotient (2)^(1/3), re-cw-7·index (2x^2)^(1/3), re-cw-8·conjugate sqrt(y)+1, re-cw-8·simplified (y+2sqrt(y)+1)/(y-1), re-p-2·simplified root(7)(x^4), re-p-3·r1 (a)^(1/3), re-p-3·e1 root(5)(x), re-p-3·e2 root(3)(x^2), re-p-6·product root(5)(x^3), re-p-6·negative (root(4)(y))/y, re-p-7·b (4x)^(1/3), re-p-8·simplified (x-2sqrt(x)+1)/(x-1), re-p-11·b 6^(1/2), re-dol-2·simplified (2root(9)(x^8))/x
+   4_Rational_Exponents_Honors: reh-wu-2·power root(4)(x), reh-cw-2·rad (32)^(1/6), reh-cw-2·exp root(12)(x^13), reh-cw-2·radx x (x)^(1/12), reh-cw-3·q (x)^(1/6), reh-cw-3·n (x)^(1/6), reh-cw-4·g1 sqrt(x), reh-cw-4·g2 2root(3)(x^2), reh-cw-8·radical aa^(1/2), reh-p-2·power root(30)(x^43), reh-p-3·g 3root(4)(x^3), reh-p-11·trinomial root(3)(x^2)+3root(3)(x)+9, reh-dol-2·power root(40)(x^59), reh-dol-3·gcf 5root(4)(x)
+   L3_Rational_Exponents: a2r3-cw-3·a7 (a)^(1/7), a2r3-cw-3·w sqrt(w), a2r3-cw-3·a3 (a)^(1/3), a2r3-cw-3·x5 root(5)(x), a2r3-cw-7·product root(7)(y^5), a2r3-cw-7·reciprocal root(3)(x^2), a2r3-cw-7·simplified (root(3)(x))/x, a2r3-cw-7·cyp1 root(5)(x^3), a2r3-cw-7·cyp2 (root(4)(y))/y, a2r3-cw-8·power16 root(3)(2^2), a2r3-cw-8·quotient 2^(1/3), a2r3-cw-8·index (2x^2)^(1/3), a2r3-cw-8·cyp2 (4x)^(1/3), a2r3-cw-9·simplified (y+2sqrt(y)+1)/(y-1), a2r3-cw-9·cyp (x-2sqrt(x)+1)/(x-1), a2r3-cw-10·fix x^(1/2), a2r3-p-3·exponential root(4)(x^3), a2r3-p-3·radical (y^4)^(1/9), a2r3-p-4·simplified root(11)(x^4), a2r3-p-5·simplified (5root(5)(x))/x, a2r3-p-14·simplified (2x)^(1/4), a2r3-p-15·radical (9)^(1/3), a2r3-p-7·radical (V^2)^(1/3), a2r3-p-9·sumExponent root(6)(x^5), a2r3-p-9·product (x^5)^(1/6), a2r3-p-10·reduced (2xy^3)^(1/2), a2r3-p-10·simplified y(2xy)^(1/2), a2r3-dol-2·positive root(4)(x), a2r3-dol-2·simplified (5root(4)(x^3))/x, a2r3-dol-3·power root(11)(x^10), a2r3-dol-3·radical (x^10)^(1/11)
+   total 66 boxes; made by a generator in the code: none
+
+--- row 16: every box with a "nearest …" and a numericTolerance above half a unit of that place
+   25 boxes with a rounding place and a tolerance
+   L1_nth_Roots: a2r1-cw-13·diameter ±0.001 (thousandth), a2r1-cw-13·divided ±0.001 (thousandth), a2r1-cw-13·energy ±0.1 (tenth), a2r1-cw-14·divided ±0.001 (thousandth), a2r1-cw-14·length ±0.1 (tenth), a2r1-p-9·inside ±0.1 (tenth), a2r1-p-9·radius ±0.1 (tenth), a2r1-p-10·cubeRoot ±0.001 (thousandth), a2r1-p-10·energy ±0.15 (tenth), a2r1-dol-3·root ±0.001 (thousandth), a2r1-dol-3·period ±0.015 (hundredth)
+   L2_Operations_with_Radical_Expressions: a2r2-p-15·divided ±0.001 (thousandth), a2r2-p-15·mass ±0.1 (tenth)
+   L3_Rational_Exponents: a2r3-cw-6·power ±1 (whole number), a2r3-cw-6·quotient ±0.1 (tenth), a2r3-cw-6·mass ±1 (whole number), a2r3-cw-6·cyp ±1 (whole number), a2r3-p-6·power ±1 (whole number), a2r3-p-6·mass ±1 (whole number), a2r3-p-15·value ±0.01 (hundredth)
+   T1_L3_Geometric_Sequences_and_Exponential_Functions: m4t1l3-cw-5·after7 ±0.001 (thousandth)
+   T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors: m4t1l3h-cw-5·after7 ±0.001 (thousandth)
+   T2_L5_Systems_of_Linear_Inequalities_Honors: m3t2l5h-p-15·yCal ±0.01 (hundredth), m3t2l5h-p-15·xMeet ±0.01 (hundredth), m3t2l5h-p-15·yMeet ±0.01 (hundredth)
+   total 25 boxes; made by a generator in the code: none
+
+--- row 17: every equation box keyed as an oblique line whose label or prompt names a form, and which takes the line in another form
+   34 such boxes
+   Algebra1_DOL5_Review: dol5-review-q02·function 60x+12y=-24, dol5-review-q03·line1 48x+12y=-24, dol5-review-q03·line2 -36x+12y=-48, dol5-review-q16·line1 -12x+12y=12, dol5-review-q16·line2 12x+12y=72
+   Algebra1_DOL5_Review_Honors: dol5-review-q02·function 60x+12y=-24, dol5-review-q03·line1 48x+12y=-24, dol5-review-q03·line2 -36x+12y=-48, dol5-review-q16·line1 -12x+12y=12, dol5-review-q16·line2 12x+12y=72, dol5-honors-q29·line 3x+12y=-24, dol5-honors-q30·line y=-1/+4x-19/+4 & 2x+8y=-38
+   T2_L2_Solving_Systems_by_Substitution: m3t2l2-cw-2·standard 50x+42y=1200
+   T2_L2_Solving_Systems_by_Substitution_Honors: m3t2l2h-cw-2·standard 50x+42y=1200
+   total 14 boxes; made by a generator in the code: none
+
+--- row 6: every box whose label is "<something> =" and which takes that something, typed back
+   441 such boxes, 141 held
+   Algebra2_Honors_Thanksgiving_Packet: tgp-u9-6·top "6 · √3" (key 6√3)
+   L1_nth_Roots: a2r1-cw-11·radicand "8a^2 · 18a^2" (key 144a^4), a2r1-p-6·radicand "3x · 12x" (key 36x^2)
+   L2_Operations_with_Radical_Expressions: a2r2-wu-3·binomials "(x + 8)(x - 8)" (key x^2-64), a2r2-cw-8·radicand "100a^2 · 10a" (key 1000a^3), a2r2-p-4·radicand "4a^2 · 2a" (key 8a^3)
+   T1_L1-2_Properties_of_Integer_Exponents: m4t1l1-dol-3·zero "8x^0" (key 8)
+   T1_L1-2_Properties_of_Integer_Exponents_Honors: m4t1l1h-dol-3·zero "5x^0" (key 5)
+   T1_L4_Rewriting_Square_Roots_Honors: m4t1l4h-wu-1·square "10^2" (key 100)
+   total 9 boxes; made by a generator in the code: none
+
+--- row 9: every simplestRadicalForm key whose terms share a whole-number factor, typed with it taken out
+   12 such boxes
+   3_Radical_Expressions: rx-p-9·simplified 2(23+8√5), rx-p-10·second 5(5√3-6)/39
+   3_Radical_Expressions_Honors: rxh-cw-4·numerator 2(4+√15), rxh-cw-6·lin 4(-2-√3), rxh-p-2·simplified 3(6-√10), rxh-p-5·simplified 2(35+8√6), rxh-p-9·sq 2(7-3√5), rxh-dol-2·simplified 4(√5+1)
+   6_Unit_Test_Polynomials_Radicals_Honors: a2h-prt-review-11·product 7(√15-2)
+   L2_Operations_with_Radical_Expressions: a2r2-p-5·product 9(3+√7), a2r2-p-7·simplified 7(5-√2)/23, a2r2-dol-3·simplified 5(5+√11)/14
+   total 12 boxes; made by a generator in the code: none
+
+--- row 13: every number box about a y-intercept (or b) that refuses (0, b)
+   35 such boxes
+   2_Remainder_and_Factor_Theorems: rf-p-13·yint [y-intercept: f(0) =]
+   Algebra1_DOL5_Review: dol5-review-q19·start [The y-intercept means the pool starts with ___ gallons.]
+   Algebra1_DOL5_Review_Honors: dol5-review-q19·start [The y-intercept means the pool starts with ___ gallons.]
+   Algebra1_Thanksgiving_Packet_Honors: tg-u5-h1·intercept [The y-intercept b of line t (use your slope and the point (4, 1))]
+   L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines: l3-pr-1·b [Its y-intercept, b], l3-pr-2·b [Its y-intercept, b]
+   L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors: l3-pr-1·b [Its y-intercept, b], l3-pr-2·b [Its y-intercept, b]
+   T1_L3_Geometric_Sequences_and_Exponential_Functions: m4t1l3-pr-3·intercept [y-intercept]
+   T1_L3_Geometric_Sequences_and_Exponential_Functions_Honors: m4t1l3h-pr-3·intercept [y-intercept]
+   T1_L3_Modeling_and_Solving_Linear_Inequalities: m3l3-wu-1·intercept [The y-intercept (the value of the function at 0)], m3l3-cw-13·yIntercept [y-intercept (the value of h when m = 0)]
+   T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors: m3l3h-wu-1·intercept [The y-intercept (the value of the function at 0)], m3l3h-cw-11·yIntercept [y-intercept (the value of h when m = 0)]
+   T2_L1_Solving_Systems_by_Graphing: m3t2l1-pr-4·b1 [y-intercept of y = 4x − 5], m3t2l1-pr-4·b2 [y-intercept of 12x − 3y = −24], m3t2l1-pr-12·b2 [y-intercept of 6x − 2y = −4], m3t2l1-dol-2·b1 [y-intercept of y = 2x + 4], m3t2l1-dol-2·b2 [y-intercept of 6x − 2y = −4]
+   T2_L1_Solving_Systems_by_Graphing_Honors: m3t2l1h-pr-4·b1 [y-intercept of y = 4x − 4], m3t2l1h-pr-4·b2 [y-intercept of 16x − 4y = −12], m3t2l1h-pr-15·yint [The y-intercept of 4x − 6y = 10 (the value of y when x = 0)], m3t2l1h-dol-2·b1 [y-intercept of y = 2x − 4], m3t2l1h-dol-2·b2 [y-intercept of 16x + 4y = 16]
+   T2_L2_Solving_Systems_by_Substitution: m3t2l2-wu-3·b1 [y-intercept of y = −3x + 3], m3t2l2-wu-3·b2 [y-intercept of 9x + 3y = 9]
+   T2_L2_Solving_Systems_by_Substitution_Honors: m3t2l2h-wu-3·b1 [y-intercept of y = 3x + 2], m3t2l2h-wu-3·b2 [y-intercept of 12x − 4y = −8]
+   T2_L4_Graphing_Inequalities_in_Two_Variables: m3t2l4-cw-12·intercept [y-intercept], m3t2l4-cw-14·intercept [y-intercept]
+   T2_L4_Graphing_Inequalities_in_Two_Variables_Honors: m3t2l4h-cw-12·intercept [y-intercept], m3t2l4h-cw-14·intercept [y-intercept], m3t2l4h-p-15·intercept [y-intercept]
+   total 33 boxes; made by a generator in the code: m3l3-wu-1 (linear.contextFunction), m3l3h-wu-1 (linear.contextFunction), m3t2l1-pr-4 (systems.classifyByStructure), m3t2l1-dol-2 (systems.classifyByStructure), m3t2l1h-pr-4 (systems.classifyByStructure), m3t2l1h-dol-2 (systems.classifyByStructure), m3t2l2-wu-3 (systems.classifyByStructure), m3t2l2h-wu-3 (systems.classifyByStructure)
+
+--- row 15: every box labelled "… ÷ … =" or "Quotient" keyed by a quadratic that factors, typed in factors
+   5 such boxes; refused:
+   2_Remainder_and_Factor_Theorems_Honors: rfh-cw-4·quotient (x+2)(2x-1) [-]
+   6_Unit_Test_Polynomials_Radicals_Honors: a2h-prt-review-7·quotient (x+1)(2x-1) [-]
+   L2_Dividing_Polynomials: dp-pr-8·base (2x+3)(3x+5) [-, simplifiedPolynomial]
+   total 3 boxes; made by a generator in the code: none
+   accepted:
+   2_Remainder_and_Factor_Theorems: rf-cw-8·quotient (x-3)(x+2) [equivalentExpression], rf-p-5·quotient (x-3)(x+1) [equivalentExpression]
+   total 2 boxes; made by a generator in the code: none
+
+--- data only: what the settings the graders already read would do
+  m3l3-dol-2 · solution · "Solve the inequality for m." · key "m>175" · inequality · answerForm simplifiedPolynomial · row 5, no setting fits; trying simplifiedPolynomial {"answerForm":"simplifiedPolynomial"}
+      "m>175" -> wrong
+      "175<m" -> wrong
+      "6000-16m<3200" -> wrong
+  a2r2-wu-3 · binomials · "(x + 8)(x − 8) =" · key "x^2-64" · equivalentExpression · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "x^2-64" -> right
+      "-64+x^2" -> right
+      "(x+8)(x-8)" -> wrong
+      "x^2-8x+8x-64" -> wrong
+  a2r1-cw-11 · radicand · "Radicands: 8a² · 18a² =" · key "144a^4" · expression · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "144a^4" -> right
+      "8a^2*18a^2" -> wrong
+      "(8a^2)(18a^2)" -> wrong
+  a2r1-p-6 · radicand · "Radicands: 3x · 12x =" · key "36x^2" · expression · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "36x^2" -> right
+      "3x*12x" -> wrong
+  a2r2-cw-8 · radicand · "100a² · 10a =" · key "1000a^3" · expression · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "1000a^3" -> right
+      "100a^2*10a" -> wrong
+  a2r2-p-4 · radicand · "4a² · 2a =" · key "8a^3" · expression · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "8a^3" -> right
+      "4a^2*2a" -> wrong
+  tgp-u3-7 · inside · "f(g(x)): put x² + 1 in place of x in 2x − 3. Before simplifying, 2(x² + 1) − 3 = 2x² + 2 − 3. Simplified, f(g(x)) =" · key "2x^2-1" · expression · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "2x^2-1" -> right
+      "2x^2+2-3" -> wrong
+  m4t1l1-dol-3 · zero · "8x⁰ =" · key 8 · number · answerForm fraction · row 6 {"answerForm":"fraction"}
+      "8" -> right
+      "8x^0" -> HELD (no try used): Write it as a fraction, not a decimal or a calculation
+      "8(x^0)" -> HELD (no try used): Write it as a fraction, not a decimal or a calculation
+      "8.0" -> HELD (no try used): Write it as a fraction, not a decimal or a calculation
+  m4t1l4h-wu-1 · square · "10² =" · key 100 · number · answerForm fraction · row 6 {"answerForm":"fraction"}
+      "100" -> right
+      "10^2" -> HELD (no try used): Write it as a fraction, not a decimal or a calculation
+  m4t1l1-dol-3 · zero · "8x⁰ =" · key 8 · number · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "8" -> right
+      "8x^0" -> wrong
+      "8(x^0)" -> wrong
+      "8.0" -> right
+  m4t1l4h-wu-1 · square · "10² =" · key 100 · number · answerForm simplifiedPolynomial · row 6 {"answerForm":"simplifiedPolynomial"}
+      "100" -> right
+      "10^2" -> wrong
+  a2r3-dol-2 · simplified · "Simplified" · key "(5x^(3/4))/x" +["(5root(4)(x^3))/x"] · simplestRadicalForm · row 8 {"acceptedAnswers":["(5root(4)(x^3))/x"]}
+      "5∜(x^3)/x" -> right
+      "5x^(3/4)/x" -> right
+      "5x^(-1/4)" -> wrong
+      "5/x^(1/4)" -> wrong
+      "5/∜x" -> wrong
+  re-p-11 · b · "⁴√36 =" · key "√6" +["6^(1/2)"] · simplestRadicalForm · row 8 {"acceptedAnswers":["6^(1/2)"]}
+      "6^(1/2)" -> right
+      "√6" -> right
+      "36^(1/4)" -> wrong
+      "6^(2/4)" -> wrong
+      "root(4)(36)" -> wrong
+  a2r3-cw-9 · simplified · "(y^(1/2) + 1)/(y^(1/2) − 1) =" · key "(y+2y^(1/2)+1)/(y-1)" +["(y+2√y+1)/(y-1)"] · simplestRadicalForm · row 8 {"acceptedAnswers":["(y+2√y+1)/(y-1)"]}
+      "(y+2√y+1)/(y-1)" -> right
+      "(y+2y^(1/2)+1)/(y-1)" -> right
+  a2r2-dol-3 · simplified · "Simplified" · key "(25+5√11)/14" +["(5(5+√11))/14"] · simplestRadicalForm · row 9 {"acceptedAnswers":["(5(5+√11))/14"]}
+      "5(5+√11)/14" -> wrong
+      "(5(5+√11))/14" -> right
+      "(25+5√11)/14" -> right
+      "5(√11+5)/14" -> wrong
+      "5/(5-√11)" -> wrong
+  dol2r-cw-5 · eqB · "(B) An absolute value equation whose solutions are −7 and 3" · key "|x+2|=5" +["|-2-x|=5","|-x-2|=5","|2+x|=5"] · equation · row 10 {"acceptedAnswers":["|-2-x|=5","|-x-2|=5","|2+x|=5"]}
+      "|2+x|=5" -> right
+      "|x+2|=5" -> right
+      "5=|2+x|" -> right
+      "|2-x|=5" -> wrong
+  m3t2l2-cw-12 · fees · "An equation for the admission fees, in dollars" · key "7x + 5y = 2768" +["7x+5y=2,768"] · equation · row 11 {"acceptedAnswers":["7x+5y=2,768"]}
+      "7x+5y=2,768" -> wrong
+      "5y+7x=2,768" -> wrong
+      "7x+5y=2768" -> right
+      "7x+5y=2,786" -> wrong
+  rfh-cw-10 · big · "Larger irrational zero" · key "1+√3" · equivalentExpression · row 14 {"gradingMode":"equivalentExpression"}
+      "(2+√12)/2" -> wrong
+      "1+√3" -> wrong
+      "1-√3" -> wrong
+      "2.732" -> wrong
+  rfh-cw-10 · big · "Larger irrational zero" · key "1+√3" +["(2+√12)/2","(2+2√3)/2"] · simplestRadicalForm · row 14 {"acceptedAnswers":["(2+√12)/2","(2+2√3)/2"]}
+      "(2+√12)/2" -> right
+      "(2+2√3)/2" -> right
+      "(√12+2)/2" -> wrong
+  rfh-cw-4 · quotient · "(2x³ − 3x² − 11x + 6) ÷ (x − 3) =" · key "2x^2+3x-2" · equivalentExpression · row 15 {"gradingMode":"equivalentExpression"}
+      "(2x-1)(x+2)" -> right
+      "2x^2+3x-2" -> right
+      "(2x^3-3x^2-11x+6)/(x-3)" -> wrong
+  a2r1-p-9 · radius · "r ≈ (centimeters, nearest tenth)" · key 6.8 · number · row 16 {"numericTolerance":0.05}
+      "6.8" -> right
+      "6.7" -> wrong
+      "6.77" -> right
+      "6.9" -> wrong
+      "6.85" -> right
+  dol5-honors-q30 · line · "Equation in standard form" · key "x + 4y = -19" · sidesAsKeyed · row 17 {"gradingMode":"sidesAsKeyed"}
+      "x+4y=-19" -> right
+      "y=-1/4x-19/4" -> right
+      "2x+8y=-38" -> right
+      "4y+x=-19" -> right
+      "-19=x+4y" -> right
+      "-x-4y=19" -> right
+  dol5-honors-q30 · line · "Equation in standard form" · key "x + 4y = -19" · equation · row 17 {"lineForm":"standard"}
+      "x+4y=-19" -> right
+      "y=-1/4x-19/4" -> right
+      "2x+8y=-38" -> right
+      "4y+x=-19" -> right
+  dol5-review-q02 · function · "The function f" · key "f(x) = -5x - 2" +["f(x) = -5x - 2","y = -5x - 2"] · sidesAsKeyed · row 17 {"gradingMode":"sidesAsKeyed"}
+      "f(x)=-5x-2" -> right
+      "y=-5x-2" -> right
+      "5x+y=-2" -> right
+      "y+2=-5x" -> right
+      "y=-2-5x" -> right
+  dol5-review-q03 · line1 · "Line 1" · key "y = -4x - 2" · sidesAsKeyed · row 17 {"gradingMode":"sidesAsKeyed"}
+      "y=-4x-2" -> right
+      "4x+y=-2" -> right
+      "y=-2-4x" -> right
+  m3t2l2-cw-2 · standard · "The cost equation in standard form Ax + By = C, with the smallest whole-number coefficients" · key "25x + 21y = 600" · sidesAsKeyed · row 17 {"gradingMode":"sidesAsKeyed"}
+      "25x+21y=600" -> right
+      "125x+105y=3000" -> right
+      "21y+25x=600" -> right
+  m3t2l4h-p-16 · slopeIntercept · "With y alone" · key "y < 3/4x - 3" · sidesAsKeyed · row 17 {"gradingMode":"sidesAsKeyed"}
+      "y<3/4x-3" -> right
+      "3x-4y>12" -> right
+      "y<-3+3/4x" -> right
+      "y<0.75x-3" -> right
+  m3l3-cw-8 · b · "How many boxes would Elijah have to sell to earn less than $2,050?" · key "b<540" +["0<=b<540"] · inequality · row 18 {"acceptedAnswers":["0<=b<540"]}
+      "0<=b<540" -> right
+      "540>b>=0" -> right
+      "b<540" -> right
+      "0<b<540" -> wrong
+      "b>=0" -> wrong
+  m3l3h-pr-12 · sol · "The solution set of the perimeter inequality" · key "x <= 8" +["0<x<=8"] · inequality · row 20 {"acceptedAnswers":["0<x<=8"]}
+      "0<x<=8" -> right
+      "x<=8" -> right
+      "0<=x<=8" -> wrong
+  dol5-honors-q30 · line · "Equation in standard form" · key "x + 4y = -19" · equation · row 17, the any-form setting taken off {}
+      "x+4y=-19" -> right
+      "y=-1/4x-19/4" -> wrong
+      "2x+8y=-38" -> right
+  dol5-honors-q29 · line · "Equation of the line" · key "y = (-1/4)x - 2" · equation · row 17, the any-form setting taken off {}
+      "y=-1/4x-2" -> right
+      "x+4y=-8" -> wrong
+      "y=-0.25x-2" -> right
+  dol5-review-q02 · function · "The function f" · key "f(x) = -5x - 2" +["f(x) = -5x - 2","y = -5x - 2"] · equation · row 17, the any-form setting taken off {}
+      "f(x)=-5x-2" -> right
+      "y=-5x-2" -> right
+      "5x+y=-2" -> wrong
+  dol5-review-q03 · line1 · "Line 1" · key "y = -4x - 2" · equation · row 17, the any-form setting taken off {}
+      "y=-4x-2" -> right
+      "4x+y=-2" -> wrong
+  dol5-review-q16 · line1 · "Line 1 (rises)" · key "y = x + 1" · equation · row 17, the any-form setting taken off {}
+      "y=x+1" -> right
+      "x-y=-1" -> wrong
+  m3t2l2-cw-12 · fees · "An equation for the admission fees, in dollars" · key "7x + 5y = 2768" +["7x+5y=2,768"] · equation · row 11, the any-form setting taken off {"acceptedAnswers":["7x+5y=2,768"]}
+      "7x+5y=2,768" -> right
+      "7x+5y=2768" -> right
+      "14x+10y=5536" -> right
+
+--- the same slips as the math editor writes them
+  m3l3-dol-2 · solution · "Solve the inequality for m." · key "m>175" · inequality · row 5
+      "6000-16m\\lt3200" -> wrong
+  m4t1l1-dol-3 · zero · "8x⁰ =" · key 8 · number · row 6
+      "8x^0" -> right
+      "8\\cdot1" -> HELD (no try used): Write the value, not the calculation
+  a2r3-dol-2 · simplified · "Simplified" · key "(5x^(3/4))/x" · simplestRadicalForm · row 8
+      "\\frac{5\\sqrt[4]{x^3}}{x}" -> wrong
+  re-p-11 · b · "⁴√36 =" · key "√6" · simplestRadicalForm · row 8
+      "6^{\\frac{1}{2}}" -> wrong
+  a2r2-dol-3 · simplified · "Simplified" · key "(25+5√11)/14" · simplestRadicalForm · row 9
+      "\\frac{5\\left(5+\\sqrt{11}\\right)}{14}" -> wrong
+      "\\frac{25+5\\sqrt{11}}{14}" -> right
+  dol2r-cw-5 · eqB · "(B) An absolute value equation whose solutions are −7 and 3" · key "|x+2|=5" +["|-2-x|=5","|-x-2|=5"] · equation · row 10
+      "\\left|2+x\\right|=5" -> wrong
+      "\\left|x+2\\right|=5" -> right
+  m3t2l2-cw-12 · fees · "An equation for the admission fees, in dollars" · key "7x + 5y = 2768" · equation · row 11
+      "7x+5y=2{,}768" -> wrong
+      "7x+5y=2,768" -> wrong
+  m3t2l5-cw-2 · m2 · "Second trip: money ($)" · key "375" · number · row 12
+      "375dollars" -> wrong
+      "375\\text{ dollars}" -> wrong
+      "\\$375" -> right
+  l3-pr-1 · b · "Its y-intercept, b" · key "5" · number · row 13
+      "\\left(0,5\\right)" -> wrong
+  rfh-cw-10 · big · "Larger irrational zero" · key "1+√3" · simplestRadicalForm · row 14
+      "\\frac{2+\\sqrt{12}}{2}" -> wrong
+      "1+\\sqrt{3}" -> right
+  rfh-cw-4 · quotient · "(2x³ − 3x² − 11x + 6) ÷ (x − 3) =" · key "2x^2+3x-2" · expression · row 15
+      "\\left(2x-1\\right)\\left(x+2\\right)" -> wrong
+  m3l3-cw-8 · b · "How many boxes would Elijah have to sell to earn less than $2,050?" · key "b<540" · inequality · row 18
+      "0\\le b<540" -> wrong
+
+--- two more data-only trials
+  a2r2-cw-8 · radicand · "100a² · 10a =" · key "1000a^3" +["1,000a^3"] · expression · row 11 {"acceptedAnswers":["1,000a^3"]}
+      "1,000a^3" -> right
+      "1000a^3" -> right
+  dol2r-wu-4 · money · "Adult tickets cost $15, student tickets cost $6, and child tickets cost $5. Ticket sales totaled $1953." · key "15a+6s+5c=1953" +["15a+6s+5c=1,953"] · equation · row 11 {"acceptedAnswers":["15a+6s+5c=1,953"]}
+      "15a+6s+5c=1,953" -> right
+      "6s+15a+5c=1,953" -> right
+  dol5-review-q13 · months · "About how many months (x)?" · key 4 · number · row 12, the words as the editor sends them {"units":["months"]}
+      "4 months" -> right
+      "4mon\\operatorname{\\mathrm{th}}s" -> wrong
+  m3l3-dol-2 · whole · "The least whole number of minutes after which the troop is below 3200 feet" · key "176" · number · row 12, the words as the editor sends them {"unit":"minutes"}
+      "176 minutes" -> right
+      "176\\operatorname{\\mathrm{mi}}\\nu tes" -> wrong
