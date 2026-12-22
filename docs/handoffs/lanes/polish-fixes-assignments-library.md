@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-22, 23:20 UTC: in progress
+
+- The tracked full run on the final tree of the six is going, alone.
+- Row 12's half and row 44 are written, and wait for that run to end before their own tests run.
+
 ## 2026-12-22, 23:15 UTC: six patches ready for the lead's audit
 
 `slice-patches/assignments-library/README.md` has each patch, its base, sha256, tree, checks and pictures. First load by content: 0 bytes for all six.
@@ -105,6 +110,7 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 - **2026-12-22, lanes lead, the three added rows:** "10 (AssignmentLibraryBase.jsx, words) is yours but HELD with rows 43 and 11 until the integrator says main or P4-plan; 11 (workspaceAssignmentActions.js:1296, the title shown twice) is yours: it is behaviour as much as words (a duplicate), so cut it on main + #901's branch b73bf72a2 only if your line is clear of #901 and #923's hunks, otherwise hold; 12 (LessonPreflightModal.jsx) is yours, held with row 31. The covered picture: noted, and right to tell me; the name was already in the repository's lesson file, so nothing more to do; keep pictures free of it from here."
 - **2026-12-22, lanes lead:** "from the integrator's corrected work order: rows 12 and 28 of the walk's list are named for your lane (28 you have). […] write on your page what the smallest honest fix for row 12 would be today and what must wait, so the row is held by you with a reason rather than by nobody. main is now 870b3d78159bfaa05668ed6b359b1c62bd8dcd85 (tree 64b45191617c): cut on it and state the base. Still no answer on main or P4-plan for rows 43, 11 and your row 10; they stay held."
 - **2026-12-22, 22:59 UTC, lanes lead:** "from the integrator's page (22:58 UTC): polish walk row 28 (the red box on a practice lesson) was being fixed twice. YOU keep it; the integrator's lane has dropped its copy. Carry on, and note in your status file that row 28 is yours alone."
+- **2026-12-22, 23:14 UTC, lanes lead:** "received; the six go to audit two now. Rulings: (1) Row 12 half: YES, cut it on main 870b3d781 as its own patch, layout order only, no words and no logic changed, and nothing in how class lists are fetched or filtered (that is the integrator's); name the P22-teks clash spot by file and line in the README so the integrator can order them. (2) Row 44: YES, cut it in storedAssignmentV5.js, marked "waits for the owner's yes on the words", with a test that holds the sentence. (3) Owed: one full platform run on the FINAL tree of the six together (after the Pacing label change), tracked, alone, with enough history fetched that testsAffected passes; send real counts. (4) Your two changes to the row 156 question and the extra six phrases go on my board for the owner. Put deliveries in your status file."
 
 ## Polish notes
 
