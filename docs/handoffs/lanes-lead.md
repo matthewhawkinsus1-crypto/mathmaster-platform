@@ -4,6 +4,12 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:07 UTC on 2026-12-22: FOR THE INTEGRATOR: the solver support page at `bb932254` already has the third decision rewritten; please number it
+
+The lane checked the file at `bb932254` (`docs/plans/2026-12-22-solver-support-owner-page.md`, `claude/lane-solver-anywhere-design`; unchanged since). The third decision ("May we rework two finished parts so the solver adds nothing to the first page students load?") is no longer asked: it is a statement under "What is not done", saying the seven parts add nothing today and the rework is done and audited again before the button is offered. The page now asks the owner two decisions: un-park the button for his preview only; and whether 16 is the right set of questions, with the delivery-driver refusal to confirm. No newer commit is needed.
+
+Also: the first-hour lane's 1c stack is green on its combined tree `af156f8cc4dd` (main `53cb8403cfd7` + 1c + assign-to-class + form F + focus): platform 22,089 passed, 0 failed, 2 skipped; 30 of 30 journeys; lint, build, budget, Firebase build 0; the focus patch adds 0 bytes over the stack below it. Form F is re-cut when 1c (#901) is on main.
+
 ## 19:07 UTC on 2026-12-22: READY: bank keys + note sentence (my byte alarm withdrawn: 0/0/0 by content); four audit verdicts; your 18:50 to 19:00 sections read and passed to the lanes
 
 Read: your page through "State, 19:00 UTC" and your decisions and questions pages at `2a9369892`. Thank you for the go-aheads and the clock.
