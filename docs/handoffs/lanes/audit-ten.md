@@ -21,7 +21,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
 | GRAB-THE-GRAPH `b5f1e00a8a3e…`, grading half | **TAKE**, switch off. One thing owed before the switch goes on. The screen is with audit eleven |
-| GRADES-6-8-5-circle-graphs `ed29b266ca7d…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off, if my full run is clean (running). Two things to raise before the switch goes on |
+| AUTHORING-CARDS `4fa4932d6b61…`, on main `3c11bfcef` with the five AI patches | **TAKE**, switch off, if my full run is clean (running). Four things owed before the switch goes on |
+| GRADES-6-8-5-circle-graphs `ed29b266ca7d…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Two things to raise before the switch goes on |
 | GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
@@ -229,6 +230,33 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 
 **Full platform suite of the four with the ten patches, on tree `4b2a4566b5bb`: 22,284 tests, 22,282 passed, 0 failed, 2 skipped; exit 0.** The test over its time limit in the lane's own run passed here. Item 1 above is in the emulator suite, which this run does not include, so it is still owed.
 
+## AUTHORING-CARDS (sha256 `4fa4932d6b61…`, on main `3c11bfcef` after the five AI patches, tree `c7b8ac2c8d2d`): TAKE, switch off
+
+A card with an example for each of 70 student actions, for the AI's instructions. Behind `AUTHORING_CARDS`, off. It changes no marking and calls no provider.
+
+- **Switch off:** 23 texts compared with the base (nine course values, with and without Live Challenge, and every repair slice). All the same, letter for letter. In the build one file changes size, `externalAiJson`, 58,907 to 79,446.
+- **The mathematics:** I worked every example by hand. No right answer in the fixtures is wrong mathematics.
+- **The list of marking faults is honest.** With my own numbers, `analyzeData` marks "linear" wrong on real data, and still does when `expectedModel` is given. `solveLiteral` gets no mark even when `acceptedAnswers` is given. One word to correct: the server says "not marked, no answer key" for `solveLiteral`, not "wrong".
+- **The held-amount test** is right: 3,000 letters are 1,000 tokens, plus 3,000, at 3 is 12,000; 30,000 at 15 is 450,000; together 462,000.
+
+An AI will copy a card's fields with other numbers. So I built about 70 more questions with my own numbers and marked hand-worked answers. Most are right. These are not.
+
+**Owed before the switch goes on**
+
+1. **Right answers marked wrong when the answer is a fraction or a root.** These are plain typing boxes, and only a decimal is taken. The marking fault is on main today; nothing on the cards steers an AI away from it.
+   - `analyzeComplex`, z = 1 − 2i: `√5` and `sqrt(5)` are wrong; `2.236` is right.
+   - `solveExponential`, 4^(2x) = 8: `3/4` is wrong; `0.75` is right.
+   - `solveLogarithmic`, log₂(3x + 1) = 3: `7/3` is wrong; `2.333` is right.
+   - `exponentialLogBridge`, 2 to the power −3: `1/8` is wrong; `0.125` is right.
+   - Either the grader reads them, or the cards ask for numbers that give whole answers. The first is better, and belongs to the tool-sample lane or whoever owns those tools.
+2. **`findInverse`: the card describes a different question.** It says "Finds the inverse of a function", with the prompt "Find the inverse of f(x) = 3x − 7". The screen never asks for a rule. It asks for f⁻¹ of one number, and the answer is always the x the student started from. The card should say that.
+3. **A prompt that disagrees with its numbers is not caught.** I changed a prompt to x² + 7x + 10 with the key left at x² + 7x + 12, and did the same on two other cards. All tests stay green. The prompts are right today.
+4. `MARKED_WRONGLY_TODAY` must be empty, as the lane says.
+
+- **To note:** `operateOnFunctions` marks the factored product `(x+2)(x−3)` wrong. The screen says "simplify", so this is a choice, not a fault.
+- **Planted faults:** 12. 6 red. 6 green: the three prompts in point 3, a wrong field name in a "Supply" line, a wrong minimum in a "Supply" line, and the companion action (`readGraph`) dropped from the printed example. That last one matters: four of the actions do not work without it.
+- **Gates here:** ledger 0, lint 0, build 0, its tests and the two beside it 25 of 25. **Not known:** whether the cards lead an AI to write better lessons. No AI has read them.
+
 ## GRADES-6-8-5-circle-graphs (sha256 `ed29b266ca7d…`, on main `d542afea7` with patches 1 to 3, tree `235e268e4f25`): TAKE for the keys and the server half, switch off
 
 Circle graphs for 7.6G: five drafts, one new kind of display, and one name added to the list of what the server may send. Behind `PATH_DATA_DISPLAYS`, off.
@@ -242,7 +270,7 @@ Circle graphs for 7.6G: five drafts, one new kind of display, and one name added
 - **Raise 1, before the switch goes on:** in `circle-part`, `circle-whole` and `circle-two-parts` the whole group is 100 in 94 of 900 draws. A student who only copies the percent is then right (in `circle-whole`, one who answers 100 because a circle is 100%). Leaving 100 out would fix it.
 - **Raise 2, before the switch goes on:** 15 planted faults, 8 red, 7 green. The green ones are three wrong lines in explanations (wrong arithmetic, wrong answer, ratio upside down), three limits moved by a step (a part under a tenth, six parts, eleven letters), and the percent sign lost from the screen reader's table. All are right today; the test does not hold them.
 - **Note:** a ratio typed with a colon (`40:20`) is marked wrong. The question says "Write it as a fraction", so that is fair.
-- **Gates here:** ledger 0 against main, lint 0, build 0, its test file 36 of 36. **Not run by me:** the screens.
+- **Gates here:** ledger 0 against main, lint 0, build 0, its test file 36 of 36. Full platform suite: 22,168 tests, 22,166 pass, 0 fail, 2 skipped, exit 0. **Not run by me:** the screens.
 
 ## GRADES-6-8-4-shapes-8-10C-drafts, second cut (sha256 `a353d51bc672…`, tree `cc7b7759bb02`): TAKE
 
