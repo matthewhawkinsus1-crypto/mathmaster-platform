@@ -397,6 +397,7 @@ export const CALLABLES = Object.freeze({
   getMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own goals; takes no record id (behind studentGoals, off).') },
   setMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal, a skill they name; takes no record id (behind studentGoals, off).') },
   suggestMyGoals: { module: 'mathPathFunctions.js', ...noRecordId('Suggests skills from the caller\'s own record; takes no record id (behind studentGoals, off).') },
+  getGoalEvidenceReport: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId. Behind studentGoals, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on (with stamping on), drive it with A.class. Its own refusals (another district, another teacher, root, no teacher of record) are in tests/platform/goalEvidenceCallable.test.mjs.') },
   resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
