@@ -10,13 +10,16 @@
 |---|---|---|
 | CONTENT-FIXES-1-LESSON-MARKING | lessons that marked a right answer wrong, or a wrong one right | delivered 22 December, with audit six |
 | CONTENT-FIXES-1-PATH-MARKING | the same in My Math Path, grades 6 to 8 and Algebra | delivered 22 December, with audit six |
-| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | built, in its full run |
-| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | built; full run next |
+| CONTENT-FIXES-1B-GRAPH-ESTIMATES | audit six's one correction to it: 0.2 away is right on every graph | delivered 22 December, to audit six; full run comes with 2-COURSE |
+| SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | in its full run |
+| LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | in the same full run |
+| CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | built; full run next |
+| CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | built; full run after that |
 | CONTENT-FIXES-4-EXPLANATIONS | solutions, hints and feedback: lessons and course banks | built; full run after that |
 | CONTENT-FIXES-5-TAGS | tags that name the standard asked: lessons and course banks | built; full run after that |
-| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | built; wait on question 1 below |
+| CONTENT-FIXES-2-EXAM and 3-TO-5-EXAM | the same four groups in SAT, ACT, TSIA2 and ASVAB | built; full run after those |
 
-**Questions for the lead.** (1) Do SAT, ACT, TSIA2 and ASVAB one-try simulations count as a secure test already given? (2) Should this lane write specific hints for the roughly 630 grade 6 to 8 families that share generic ones? Both are left alone until answered.
+**Ruled by the lead (22 December).** (1) A one-try SAT, ACT, TSIA2 or ASVAB simulation counts as a test already given. Corrections go forward only, in new versions, as their own patches. No stored attempt, score or review is changed. (2) This lane writes specific hints for the grade 6 to 8 families that share generic ones, about 100 to a patch. Up to three of those patches may share one full run.
 
 ## Duplicate check (22 December, `main` `d542afea7b2f`)
 
