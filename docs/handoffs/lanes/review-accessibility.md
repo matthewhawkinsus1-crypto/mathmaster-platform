@@ -61,6 +61,38 @@ shard 4 exit 1, an environment failure (third part). It is not counted as a pass
 
 Under `src/`, that run's tree and the one above differ only by main's own `CombineAccountsDialog.jsx`.
 
+**Checked again on main `d542afea7b2f53310f8ef1a89ff5cc770d803e9f`** (tree `58fd74dea5f81d77a36475875465f2cf422d4ed8`), 22 December 2026, 15:12 UTC. The same four files
+apply in order as they are. Trees: `bbec59d7a71d66de360ae8d48d86910cf34d4f59`, `a2e46ebc79552ca2275ddf75f99b7ea40a627364`,
+`123c3686ef174df64256324c23cd2439e4076515`, `0469c5fd8f823575dbcf073ecd324d194c4e5c1e`. Each ledger against its parent, lint, the 44 STAAR platform
+tests and the complete colour test exit 0; its pinned counts hold (22,380 pairs), so nothing was pinned again.
+
+## Polish notes
+
+Kept for the owner's standing instruction: what falls short of a finished commercial product, in look or in working. **Raised only;
+nothing here is fixed or patched.** Seen in the harness with made-up students, on main of 22 December, before `d542afea`. "F" numbers are findings above.
+
+| # | Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+| --- | --- | --- | --- | --- |
+| P1 | Graphing calculator: type a line, close it, open it again (seen on the STAAR screen) | The equation is in its row, but no line is drawn until the row is edited | It looks broken, and a student may think the line is wrong. With the student Chromebook lane | Students who close the calculator between questions |
+| P2 | Exit ticket, while already in it | A notice, "Exit ticket (DOL) is open — start now", over the question, and over the countdown on a phone (F9) | It tells the student to do what they are doing | Every student whose exit ticket opens |
+| P3 | A lesson on a phone, held upright, with a fraction in the task | The bottom of the fraction touches and is cut by the Vocabulary button | Two things drawn on top of each other | Students on phones |
+| P4 | A lesson on a phone, held sideways | The "More" button reads "Mo…" | A four-letter word cut short | Students on phones |
+| P5 | A question with one number answer, before typing | The box shows "-2" in grey, under "For example -2." | It looks already answered, and the example is given twice | Every student on a typed answer |
+| P6 | The same question, answered wrong | "Check this", then "Not quite. You have 2 tries left.", then "Focus on: w." | Three messages for one mistake; "Focus on: w." says nothing when w is the only box | Every student who misses one |
+| P7 | STAAR view, a "Select TWO" question | A chip reading "Multiselect" (others: "Drag and drop") beside the heading | An author's word, not a student's | Students in the STAAR view |
+| P8 | STAAR view, the same question at 1366 by 768 | The bar with Undo, Notes and Hint lies over the question's Submit and the line under it | The main button is half hidden until the student scrolls | Students on laptops |
+| P9 | STAAR view, the review page with nothing answered | "Congratulations, you reached the end of the test!" above nine unanswered questions | Praise for an empty test. If the wording follows the state's test, that is the owner's call | Students in the STAAR view |
+| P10 | STAAR view, References in a window under 714 px tall | The last formula runs off the bottom (F30; patch 4 of the set) | A window that does not fit its screen | Students on short laptop screens |
+| P11 | STAAR view on a phone, held sideways, scrolling | The keypad and "Open Work View" slide over the question's header (F31) | Layers in the wrong order | Students on phones |
+| P12 | STAAR view, a graph on a dark page | The grid is brighter than the student's own line (F28) | The least important thing stands out most | Students in the dark theme |
+| P13 | Teacher view, the first visit to a screen | "Loading your MathMaster workspace…" replaces the page (F23) | The page goes away and comes back instead of filling in | Teachers |
+| P14 | Teacher dashboard, the header | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under "Instructor Dashboard" | A list of features where a finished product shows the day | Teachers in the classic view |
+| P15 | Pre-Flight on a phone | The four tab names sit at the top of tall, half-empty tabs | Misaligned | Teachers on phones |
+| P16 | Pre-Flight, no class chosen | "Ready to create. These reviewed choices are what MathMaster will publish." and "No classes selected. The assignment is saved unassigned, with no due date." | "Publish" and "saved unassigned" disagree about what the button does | Teachers |
+| P17 | Pre-Flight, the adaptive preview; the gradebook table | 17 buttons that say only "Why" (F18); eight that say only "Details" (F16) | A wall of identical buttons | Teachers |
+| P18 | Teacher sidebar with wider text spacing | Five names cut with "…" though there is room for a second line (F19) | Names cut in the main menu | Teachers who widen spacing |
+| P19 | Live Challenge lobby | A dot beside "players in" pulses without end (F11) | Movement that means nothing | Students waiting |
+
 ## The answer first
 
 - **Three BLOCKERS, for students who use the STAAR view's colour choices (F21, F27, F33).** F33 (dark theme, a light choice: ticked
