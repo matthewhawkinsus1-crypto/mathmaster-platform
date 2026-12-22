@@ -1,0 +1,497 @@
+diff --git a/docs/plans/switch-ledger/notes/import-literal-key.md b/docs/plans/switch-ledger/notes/import-literal-key.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3e95b16d421c88032b8f41bdffe2a4bcf8dbe5e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/import-literal-key.md
+@@ -0,0 +1,5 @@
++# SOLVELITERAL-KEEPS-ITS-KEY: why the boxes
++
++Box d (always on, a real change): a question the import used to store wrongly is stored right. It runs only when a lesson is imported. No stored question is read or changed by it, no switch is behind it, and no committed lesson has the shape, so every one of them compiles as before.
++
++Proof: `tests/platform/literalImportKeepsItsKey.test.mjs`. The owner's read-only count of questions already stored is `scripts/report-literal-questions-without-a-key.mjs`; repairing them is his choice.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9540a03372d9c5009e305e85db86fc7030b7a21
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
++{"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."}
++]
+diff --git a/scripts/lib/literalKeysReport.mjs b/scripts/lib/literalKeysReport.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a906d69888e4db8225f77f00df2faf8af7f2939d
+--- /dev/null
++++ b/scripts/lib/literalKeysReport.mjs
+@@ -0,0 +1,109 @@
++/*
++ * WHAT report-literal-questions-without-a-key COUNTS (SOLVELITERAL-KEEPS-ITS-KEY).
++ *
++ * A stored `literal` question is marked against `acceptedAnswers` alone. The
++ * V5 import wrote the author's answer in `answer`, so every answer a student
++ * gave was marked wrong. Counted, in every stored lesson and variant:
++ *
++ *   everyAnswerWrong   an answer box with no `acceptedAnswers`
++ *     answerWritten      of them, those that still hold the author's `answer`
++ *   formulaNotShown    an answer box with neither `formula` nor `formulaLatex`
++ *
++ * Not affected, and counted by themselves: a question solved on the balance
++ * (marked by its algebra, not a key) and one drawn for each student (a
++ * generator or a Question Family writes its own key).
++ *
++ * Counts only: no title, no id, no question text, no person. READS
++ * `assignments`, by a field mask.
++ */
++import { usesLiteralWorkspace } from '../../functions/shared/runtime/literalWorkspaceRoute.mjs';
++import { literalWorkspaceLooksBuildable } from '../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
++
++export const FIELDS = Object.freeze(['district', 'assignedClassIds', 'archived', 'sections', 'questions']);
++export const NO_DISTRICT = '(no district on the record)';
++export const DEFAULT_PAGE_SIZE = 100;
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const written = (value) => list(value).length > 0 || (!Array.isArray(value) && String(value ?? '').trim() !== '');
++const storedQuestions = (lesson) => {
++  const inSections = list(lesson?.sections).flatMap((section) => list(section?.questions));
++  // A record that holds both keeps its flat list as a copy of its sections.
++  return inSections.length ? inSections : list(lesson?.questions);
++};
++
++/** What is true of one stored question, over the question itself or every variant a student may be given in its place. */
++export const literalKeyState = (question) => {
++  const variants = list(question?.variants).filter(isObject);
++  const versions = (variants.length ? variants.map((variant) => ({ ...question, ...variant })) : [question])
++    .filter((version) => String(version?.type || '').trim() === 'literal');
++  if (!versions.length) return null;
++  const typed = versions.filter((version) => !(usesLiteralWorkspace(version) && literalWorkspaceLooksBuildable(version)));
++  const stored = typed.filter((version) => !isObject(version.generator) && !isObject(version.questionFamily));
++  const noKey = stored.filter((version) => !list(version.acceptedAnswers).length);
++  return {
++    onBalance: !typed.length,
++    drawn: typed.length > 0 && !stored.length,
++    everyAnswerWrong: noKey.length > 0,
++    answerWritten: noKey.some((version) => written(version.answer)),
++    formulaNotShown: stored.some((version) => !written(version.formula) && !written(version.formulaLatex)),
++  };
++};
++
++const KINDS = Object.freeze(['onBalance', 'drawn', 'everyAnswerWrong', 'answerWritten', 'formulaNotShown']);
++const emptyTally = () => ({ lessons: 0, literal: 0, lessonsWithNoKey: 0, assignedLessonsWithNoKey: 0, assignedWithNoKey: 0, ...Object.fromEntries(KINDS.map((kind) => [kind, 0])) });
++
++export const tallyLesson = (tally, lesson) => {
++  tally.lessons += 1;
++  let noKey = 0;
++  storedQuestions(lesson).forEach((question) => {
++    // Kept for history and never delivered.
++    const state = isObject(question) && question.teacherExcluded !== true ? literalKeyState(question) : null;
++    if (!state) return;
++    tally.literal += 1;
++    KINDS.forEach((kind) => { if (state[kind]) tally[kind] += 1; });
++    if (state.everyAnswerWrong) noKey += 1;
++  });
++  if (!noKey) return;
++  tally.lessonsWithNoKey += 1;
++  if (list(lesson.assignedClassIds).length && lesson.archived !== true) {
++    tally.assignedLessonsWithNoKey += 1;
++    tally.assignedWithNoKey += noKey;
++  }
++};
++
++/** Reads every stored lesson, a page at a time. `{ [district]: tally }` */
++export const gatherLiteralKeys = async ({ db, documentIdField = '__name__', pageSize = DEFAULT_PAGE_SIZE }) => {
++  const districts = {};
++  const query = db.collection('assignments').orderBy(documentIdField).select(...FIELDS);
++  for (let last = null; ;) {
++    // eslint-disable-next-line no-await-in-loop
++    const { docs } = await (last ? query.limit(pageSize).startAfter(last) : query.limit(pageSize)).get();
++    docs.forEach((doc) => {
++      const lesson = doc.data() || {};
++      const district = typeof lesson.district === 'string' && lesson.district ? lesson.district : NO_DISTRICT;
++      tallyLesson(districts[district] ??= emptyTally(), lesson);
++    });
++    if (docs.length < pageSize) return districts;
++    last = docs[docs.length - 1];
++  }
++};
++
++const line = (label, value) => `  ${label.padEnd(66)} ${value}`;
++export const countLines = (districts) => (Object.keys(districts).length ? Object.keys(districts).sort().flatMap((name) => {
++  const tally = districts[name];
++  return [
++    `District: ${name}`,
++    line('lessons read', tally.lessons),
++    line('"solve for a letter" questions in them', tally.literal),
++    line('WRONG: no accepted answer, so every answer is marked wrong', tally.everyAnswerWrong),
++    line("  of them, the author's answer is still stored beside it", tally.answerWritten),
++    line('  lessons that hold one', tally.lessonsWithNoKey),
++    line('  such lessons assigned to a class and not archived', tally.assignedLessonsWithNoKey),
++    line('  such questions in those', tally.assignedWithNoKey),
++    line('WRONG: the formula is not shown', tally.formulaNotShown),
++    line('not affected: solved on the balance', tally.onBalance),
++    line('not affected: drawn for each student', tally.drawn),
++    '',
++  ];
++}) : ['No stored lesson was found.']);
+diff --git a/scripts/report-literal-questions-without-a-key.mjs b/scripts/report-literal-questions-without-a-key.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6bfd45c512debb4e7abe4538ed032ba02636c07
+--- /dev/null
++++ b/scripts/report-literal-questions-without-a-key.mjs
+@@ -0,0 +1,57 @@
++#!/usr/bin/env node
++/*
++ * COUNT THE STORED "SOLVE FOR A LETTER" QUESTIONS WITH NO KEY. READ ONLY.
++ * (SOLVELITERAL-KEEPS-ITS-KEY; scripts/lib/literalKeysReport.mjs)
++ *
++ * The V5 import stored the author's answer where no grader looks, so every
++ * answer to such a question was marked wrong. New imports are right; this
++ * counts the questions already stored. It repairs nothing.
++ *
++ *   node scripts/report-literal-questions-without-a-key.mjs --project <project-id> --confirm-project <project-id>
++ *       # Reads the stored lessons (assignments), only the fields that hold
++ *       # their questions. Prints COUNTS ONLY, by district: no title, no id,
++ *       # no question text, no person. No student record is read.
++ *
++ *   [--page-size <n>]   lessons read at a time (default 100, at most 500)
++ *
++ * It writes nothing, to the database or to a file, in any form of the command:
++ * there is no --execute and no --out.
++ *
++ * Run only by the owner, or the one person the owner names.
++ */
++import './lib/operatorLoadGuard.mjs';
++import { firestoreValues, openDatabase, readArguments } from './lib/districtDataCli.mjs';
++import { DEFAULT_PAGE_SIZE, countLines, gatherLiteralKeys } from './lib/literalKeysReport.mjs';
++
++const HELP = 'See the top of scripts/report-literal-questions-without-a-key.mjs for this command. It only reads.';
++if (process.argv.includes('--help')) {
++  console.log(HELP);
++  process.exit(0);
++}
++const args = readArguments(process.argv.slice(2), { values: ['--project', '--confirm-project', '--page-size'] });
++const project = args.values['--project'] ?? '';
++const problems = [...args.problems];
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && args.values['--confirm-project'] !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time. This reads every stored lesson of it.');
++let pageSize = DEFAULT_PAGE_SIZE;
++if (args.values['--page-size'] !== undefined) {
++  if (!/^\d+$/.test(args.values['--page-size']) || Number(args.values['--page-size']) < 1 || Number(args.values['--page-size']) > 500) problems.push('--page-size must be a whole number from 1 to 500.');
++  else pageSize = Number(args.values['--page-size']);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error(`\nNothing was read or written. ${HELP}`);
++  process.exit(2);
++}
++
++try {
++  const { db } = openDatabase(project);
++  const report = await gatherLiteralKeys({ db, documentIdField: firestoreValues().FieldPath.documentId(), pageSize });
++  console.log(`READ ONLY. Stored lessons of project "${project}". Nothing was written.\n`);
++  countLines(report).forEach((text) => console.log(text));
++  process.exit(0);
++} catch (error) {
++  console.error(`Stopped: ${error.message}`);
++  console.error('Nothing was written. No count was finished.');
++  process.exit(1);
++}
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index 3d6fd90344d2eb4a16dda0da5f251657ad50e07b..4374e483bef383351d8e1672fd4e54e690767a87 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -308,6 +308,33 @@ const copyAxisLabels = (q, out) => {
+ const answerOf = (q) => q.answer ?? q.expectedAnswer ?? q.response?.answer ?? q.answerModel?.answer;
+ const acceptedOf = (q) => q.acceptedAnswers ?? q.response?.acceptedAnswers ?? q.answerModel?.acceptedAnswers;
+ 
++/*
++ * SOLVELITERAL-KEEPS-ITS-KEY. A literal question is marked against
++ * `acceptedAnswers` alone, on the device and the server, and its screen draws
++ * `formula` or `formulaLatex` alone. The compiled question used to carry
++ * neither: every answer was marked wrong, under an empty formula box.
++ */
++const literalKey = (q) => {
++  const answer = answerOf(q);
++  const written = [...asArray(answer), ...asArray(acceptedOf(q))].filter((key) => clean(key));
++  // The box already reads "w =", so a key written "w = A/l" is the A/l typed there.
++  const variable = clean(q.solveFor);
++  const keys = written.map((key) => {
++    const [left, right, ...more] = String(key).split('=');
++    return variable && right && !more.length && clean(left) === variable ? clean(right) : key;
++  });
++  return keys.length ? { answer: answer ?? keys[0], acceptedAnswers: [...new Set(keys)] } : { answer };
++};
++const literalFormula = (q) => {
++  const formula = clean(q.formula ?? (isObject(q.equation) ? '' : q.equation) ?? '');
++  const latex = clean(q.formulaLatex ?? q.equationLatex ?? (formula.includes('\\') ? formula : ''));
++  return {
++    ...(latex ? { formulaLatex: latex } : formula ? { formula } : {}),
++    // Asked for, the balance opens instead of the answer box.
++    ...Object.fromEntries(['solveForLatex', 'workspace', 'solveOnBalance', 'presentation'].filter((key) => q[key] != null).map((key) => [key, q[key]])),
++  };
++};
++
+ const FUNCTION_SPEC_INTENT_KEYS = new Set([
+   'family', 'type', 'm', 'slope', 'a', 'b', 'intercept', 'h', 'k',
+   'base', 'p', 'orientation', 'domain',
+@@ -1782,7 +1809,7 @@ const compileOne = (q, index, repairs) => {
+   break;
+ }
+     case 'literal':
+-      out = copyCommon(q, { type, equation: q.equation, solveFor: q.solveFor, answer: answerOf(q) });
++      out = copyCommon(q, { type, equation: q.equation, solveFor: q.solveFor, ...literalKey(q), ...literalFormula(q) });
+       break;
+     case 'system':
+       out = copyCommon(q, { type, equations: q.equations, answer: answerOf(q), graph: normalizeStaticGraphPoints(q.graph), showGraph: q.showGraph });
+diff --git a/tests/integration/literalKeysReport.test.mjs b/tests/integration/literalKeysReport.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5873904e55f1cabef8d62f8225f6c80e15aab5e
+--- /dev/null
++++ b/tests/integration/literalKeysReport.test.mjs
+@@ -0,0 +1,78 @@
++// The count of stored "solve for a letter" questions with no key
++// (scripts/report-literal-questions-without-a-key.mjs), run as the command an
++// operator types against a seeded Firestore emulator. Never a real project:
++// the command itself takes only a demo- project while an emulator is set.
++//
++//   npm run test:challenge-finish    (globs tests/integration/*.test.mjs)
++//
++// Proven here: it pages through the Admin SDK, splits by district, prints
++// counts and nothing else, and leaves every document as it was. What is
++// counted is proven in tests/platform/literalKeysReport.test.mjs.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { execFile } from 'node:child_process';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { promisify } from 'node:util';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run this inside the Firestore emulator (npm run test:challenge-finish), never against a real project.');
++
++// Its own demo- project, so another suite's lessons are never in its counts.
++const PROJECT = 'demo-literal-keys';
++const admin = createRequire(import.meta.url)(path.join(repo, 'functions/node_modules/firebase-admin'));
++const app = admin.initializeApp({ projectId: PROJECT }, 'literal-keys-report-test');
++const db = app.firestore();
++
++const literal = (fields) => ({ type: 'literal', prompt: 'SECRET-PROMPT', questionId: 'SECRET-QUESTION', solveFor: 'w', ...fields });
++const NO_KEY = literal({ equationLatex: 'A = l*w', answer: 'SECRET-ANSWER' });
++const SOUND = literal({ formula: 'A = l*w', acceptedAnswers: ['SECRET-ANSWER'] });
++const lesson = (questions, extra = {}) => ({ title: 'SECRET-TITLE', sections: [{ id: 'cw', role: 'classwork', questions }], ...extra });
++const SEED = {
++  'assignments/a-assigned': lesson([NO_KEY, NO_KEY, SOUND], { district: 'north', assignedClassIds: ['SECRET-CLASS'] }),
++  'assignments/b-unassigned': lesson([NO_KEY], { district: 'north' }),
++  'assignments/c-sound': lesson([SOUND, literal({ equationLatex: 'A = l*w', workspace: true })], { district: 'south' }),
++  'assignments/d-no-district': lesson([literal({ generator: { kind: 'literalLinear' } })]),
++  'grades/SECRET-STUDENT': { displayName: 'SECRET-NAME' },
++};
++const everything = async () => {
++  const rows = {};
++  for (const collection of await db.listCollections()) {
++    // eslint-disable-next-line no-await-in-loop
++    (await collection.get()).docs.forEach((doc) => { rows[doc.ref.path] = { data: doc.data(), updated: doc.updateTime.toMillis() }; });
++  }
++  return rows;
++};
++const run = (args) => promisify(execFile)(process.execPath, ['scripts/report-literal-questions-without-a-key.mjs', ...args], { cwd: repo, env: process.env });
++
++after(async () => {
++  await Promise.all(Object.keys(SEED).map((docPath) => db.doc(docPath).delete()));
++  await app.delete();
++});
++
++test('the command counts by district, prints no name, id or question, and changes nothing', async () => {
++  await Promise.all(Object.entries(SEED).map(([docPath, data]) => db.doc(docPath).set(data)));
++  const before = await everything();
++  assert.equal(Object.keys(before).length, Object.keys(SEED).length);
++
++  // Two at a time, so a second and a third page are read.
++  const { stdout } = await run(['--project', PROJECT, '--confirm-project', PROJECT, '--page-size', '2']);
++  const numbers = (district) => [...(stdout.split(/^District: /m).find((text) => text.startsWith(`${district}\n`)) || '').matchAll(/ (\d+)$/gm)].map((match) => Number(match[1]));
++  assert.match(stdout, /^READ ONLY\./);
++  // Lessons, literal, no key, answer beside it, lessons with one, assigned
++  // lessons, questions in those, formula not shown, balance, drawn.
++  assert.deepEqual(numbers('north'), [2, 4, 3, 3, 2, 1, 2, 3, 0, 0]);
++  assert.deepEqual(numbers('south'), [1, 2, 0, 0, 0, 0, 0, 0, 1, 0]);
++  assert.deepEqual(numbers('(no district on the record)'), [1, 1, 0, 0, 0, 0, 0, 0, 0, 1]);
++  assert.doesNotMatch(stdout, /SECRET|a-assigned|A = l/);
++
++  assert.deepEqual(await everything(), before, 'every document is exactly as it was');
++});
++
++test('it runs only on a project typed twice', async () => {
++  for (const args of [[], ['--project', PROJECT], ['--project', PROJECT, '--confirm-project', 'demo-other'], ['--project', PROJECT, '--confirm-project', PROJECT, '--execute']]) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(run(args), (error) => error.code === 2 && /Nothing was read or written/.test(error.stderr) && error.stdout === '');
++  }
++});
+diff --git a/tests/platform/literalImportKeepsItsKey.test.mjs b/tests/platform/literalImportKeepsItsKey.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..487469aae40fbe92baed355b225387439b722959
+--- /dev/null
++++ b/tests/platform/literalImportKeepsItsKey.test.mjs
+@@ -0,0 +1,82 @@
++/*
++ * SOLVELITERAL-KEEPS-ITS-KEY: a solveLiteral question that comes in through
++ * the V5 import is marked against its author's answer, and shows its formula.
++ * Import stored the key in `answer`, which no grader reads, and the formula in
++ * `equationLatex`, which the screen does not draw.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { parseAssignmentBlueprintText, validateAssignmentQuestions } from '../../src/assignmentBlueprint.js';
++import { gradeLiteralResponse, serverGradingSupport } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { ALGEBRA_WORKSPACE_ROUTES, resolveAlgebraWorkspaceRoute } from '../../src/platform/algebra/algebraWorkspaceRoute.js';
++
++let vite;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++});
++after(async () => { await vite?.close(); });
++
++const imported = (fields) => validateAssignmentQuestions(parseAssignmentBlueprintText(JSON.stringify({
++  schemaVersion: 5,
++  assignment: { title: 'P', courseId: 'algebra1' },
++  sections: [{ role: 'classwork', title: 'C', questions: [{ prompt: 'Rearrange it.', primaryStandard: 'A.12E', studentActions: ['solveLiteral'], ...fields }] }],
++})).questions)[0];
++const AREA = { equation: 'A = l*w', solveFor: 'w', answer: 'A/l' };
++
++test('the right answer is marked right and a wrong one wrong, on the device and the server', () => {
++  for (const fields of [
++    AREA,
++    { ...AREA, answer: undefined, expectedAnswer: 'A/l' },
++    { ...AREA, answer: undefined, acceptedAnswers: ['A/l'] },
++    { ...AREA, answer: undefined, response: { answer: 'A/l' } },
++    { ...AREA, answer: 'w = A/l' },
++    { ...AREA, answer: ['A/l'] },
++  ]) {
++    const question = imported(fields);
++    const name = JSON.stringify(fields);
++    assert.equal(serverGradingSupport(question).supported, true, name);
++    for (const [typed, right] of [['A/l', true], ['\\frac{A}{l}', true], ['A*l', false], ['l/A', false], ['w', false]]) {
++      assert.equal(gradeLiteralResponse(question, typed).isCorrect, right, `${name}: ${typed}`);
++      const served = gradeServerResponse({ question, response: { kind: 'scalar', type: 'literal', value: typed, fields: [] } });
++      assert.deepEqual([served.graded, served.isCorrect], [true, right], `${name}: ${typed}, on the server`);
++    }
++  }
++});
++
++test('every answer the author accepts is kept, after the answer itself', () => {
++  const question = imported({ equation: 'P = 2l + 2w', solveFor: 'l', answer: '(P-2w)/2', acceptedAnswers: ['P/2-w', '(P-2w)/2'] });
++  assert.deepEqual(question.acceptedAnswers, ['(P-2w)/2', 'P/2-w']);
++  assert.equal(question.answer, '(P-2w)/2');
++  assert.equal(gradeLiteralResponse(question, 'P/2-w').isCorrect, true);
++});
++
++test('a key that is an equation for another letter is left as it was written', () => {
++  assert.deepEqual(imported({ ...AREA, answer: 'l = A/w' }).acceptedAnswers, ['l = A/w']);
++});
++
++test('the student sees the formula', async () => {
++  const LiteralGrader = (await vite.ssrLoadModule('/src/LiteralGrader.jsx')).default;
++  const drawn = (fields) => renderToStaticMarkup(React.createElement(LiteralGrader, { question: imported(fields), onStateChange: () => {} }));
++  assert.match(drawn(AREA), />A = l\*w</);
++  assert.match(drawn({ ...AREA, equation: 'A = \\frac{1}{2}bh', solveFor: 'h', answer: '2A/b' }), />A = \\frac\{1\}\{2\}bh</);
++  assert.equal(imported({ ...AREA, equation: 'A = \\frac{1}{2}bh', solveFor: 'h', answer: '2A/b' }).formula, undefined, 'LaTeX is drawn as LaTeX');
++  assert.match(drawn({ solveFor: 'w', answer: 'A/l', formula: 'A = l*w' }), />A = l\*w</);
++  assert.match(drawn({ solveFor: 'w', answer: 'A/l', formulaLatex: 'A = l w' }), />A = l w</);
++});
++
++test('the balance opens when the author asks for it, and only then', () => {
++  assert.equal(resolveAlgebraWorkspaceRoute(imported(AREA)).route, ALGEBRA_WORKSPACE_ROUTES.LITERAL_ANSWER);
++  for (const asks of [{ workspace: true }, { solveOnBalance: true }, { presentation: 'workspace' }]) {
++    assert.equal(resolveAlgebraWorkspaceRoute(imported({ ...AREA, ...asks })).route, ALGEBRA_WORKSPACE_ROUTES.LITERAL_WORKSPACE, JSON.stringify(asks));
++  }
++});
++
++test('with no answer at all the question is still marked by nobody, and has no key invented for it', () => {
++  const question = imported({ equation: 'A = l*w', solveFor: 'w' });
++  assert.equal(question.acceptedAnswers, undefined);
++  assert.equal(serverGradingSupport(question).reason, 'no-answer-key');
++});
+diff --git a/tests/platform/literalKeysReport.test.mjs b/tests/platform/literalKeysReport.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..92868cf1ef65356089afa5dbf13a4dc684e0f5f2
+--- /dev/null
++++ b/tests/platform/literalKeysReport.test.mjs
+@@ -0,0 +1,61 @@
++// What scripts/report-literal-questions-without-a-key.mjs counts
++// (scripts/lib/literalKeysReport.mjs). The command itself runs against the
++// Firestore emulator in tests/integration/literalKeysReport.test.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { countLines, gatherLiteralKeys, literalKeyState } from '../../scripts/lib/literalKeysReport.mjs';
++import { gradeLiteralResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++
++const BOX = { type: 'literal', solveFor: 'w', equationLatex: 'A = l*w', answer: 'A/l' };
++const SOUND = { type: 'literal', solveFor: 'w', formula: 'A = l*w', answer: 'A/l', acceptedAnswers: ['A/l'] };
++
++test('a question whose right answer is marked wrong is counted, and one marked right is not', () => {
++  assert.equal(gradeLiteralResponse(BOX, 'A/l').isCorrect, false);
++  assert.deepEqual(literalKeyState(BOX), { onBalance: false, drawn: false, everyAnswerWrong: true, answerWritten: true, formulaNotShown: true });
++  assert.equal(gradeLiteralResponse(SOUND, 'A/l').isCorrect, true);
++  assert.deepEqual(literalKeyState(SOUND), { onBalance: false, drawn: false, everyAnswerWrong: false, answerWritten: false, formulaNotShown: false });
++  assert.equal(literalKeyState({ ...BOX, answer: undefined }).answerWritten, false);
++  assert.equal(literalKeyState({ ...SOUND, acceptedAnswers: [] }).everyAnswerWrong, true);
++  assert.equal(literalKeyState({ type: 'multiAnswer', answer: 'x' }), null);
++});
++
++test('the balance needs no key, and falls back to the box when it cannot be built', () => {
++  assert.deepEqual(literalKeyState({ ...BOX, workspace: true }), { onBalance: true, drawn: false, everyAnswerWrong: false, answerWritten: false, formulaNotShown: false });
++  assert.equal(literalKeyState({ ...BOX, workspace: true, solveFor: undefined }).everyAnswerWrong, true);
++});
++
++test('a question drawn for each student writes its own key', () => {
++  for (const drawn of [{ generator: { kind: 'literalLinear' } }, { questionFamily: { id: 'f' } }]) {
++    assert.deepEqual(literalKeyState({ type: 'literal', ...drawn }), { onBalance: false, drawn: true, everyAnswerWrong: false, answerWritten: false, formulaNotShown: false });
++  }
++});
++
++test('a question given as variants is judged by them', () => {
++  assert.equal(literalKeyState({ ...BOX, variants: [{ formula: 'A = l*w', acceptedAnswers: ['A/l'] }] }).everyAnswerWrong, false);
++  assert.equal(literalKeyState({ ...SOUND, variants: [{ acceptedAnswers: ['A/l'] }, { acceptedAnswers: [], answer: 'A/l' }] }).everyAnswerWrong, true);
++});
++
++test('lessons are read in pages, by district, and an excluded question is left out', async () => {
++  const lessons = [
++    { district: 'north', assignedClassIds: ['c'], sections: [{ questions: [BOX, BOX, SOUND] }], questions: [BOX, BOX, SOUND] },
++    { district: 'north', assignedClassIds: ['c'], archived: true, questions: [BOX] },
++    { district: 'south', sections: [{ questions: [{ ...BOX, teacherExcluded: true }, null] }] },
++    { questions: [{ ...BOX, workspace: true }] },
++  ];
++  const docs = lessons.map((lesson) => ({ data: () => lesson }));
++  const page = (from, size) => ({ limit: (n) => page(from, n), startAfter: (doc) => page(docs.indexOf(doc) + 1, size), get: async () => ({ docs: docs.slice(from, from + size) }) });
++  const db = { collection: (name) => { assert.equal(name, 'assignments'); return { orderBy: () => ({ select: () => page(0, 0) }) }; } };
++  for (const pageSize of [1, 2, 3, 100]) {
++    // eslint-disable-next-line no-await-in-loop
++    const districts = await gatherLiteralKeys({ db, pageSize });
++    assert.deepEqual(Object.keys(districts).sort(), ['(no district on the record)', 'north', 'south']);
++    const { north, south } = districts;
++    assert.deepEqual([north.lessons, north.literal, north.everyAnswerWrong, north.lessonsWithNoKey, north.assignedLessonsWithNoKey, north.assignedWithNoKey], [2, 4, 3, 2, 1, 2], `pages of ${pageSize}`);
++    assert.deepEqual([south.literal, south.lessonsWithNoKey, south.assignedLessonsWithNoKey], [0, 0, 0]);
++    assert.equal(districts['(no district on the record)'].onBalance, 1);
++    const printed = countLines(districts).join('\n');
++    assert.match(printed, /every answer is marked wrong +3/);
++    assert.doesNotMatch(printed, /A = l|A\/l/);
++  }
++  assert.deepEqual(countLines({}), ['No stored lesson was found.']);
++});
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 8c3cb08ff3200872bfb67f85101ca7aa7c094cbc..4796209a5ce02a47252627f9b5cabcdff5de84e3 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -61,6 +61,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/report-classroom-regrade-candidates.mjs': 'refuses',
+   'scripts/report-grader-gaps-2-regrade.mjs': 'refuses',
+   'scripts/report-legacy-step-queue.mjs': 'refuses',
++  'scripts/report-literal-questions-without-a-key.mjs': 'refuses',
+   'scripts/report-live-path-bank-drift.mjs': 'refuses',
+   'scripts/report-ordered-pair-text-keys.mjs': 'refuses',
+   'scripts/report-path-choice-id-regrade.mjs': 'refuses',

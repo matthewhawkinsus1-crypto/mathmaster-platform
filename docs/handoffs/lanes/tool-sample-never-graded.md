@@ -115,6 +115,20 @@ npm run ledger:switches
 
 The gate numbers go to the reviewer with the patch, so the commit they were run on is the commit reviewed.
 
+## Later patches, each on its own
+
+The combined fix is commit `ffb0148502af`, base `3c11bfcef`, sha256 `ba00b6810b101155fe73732704712dc3427b0228449383b5499a5def22b6fd22`. Commits after it on this branch add only this page and patch files under `docs/handoffs/lanes/tool-sample-patches/`; land the commit, not the branch head. A patch's sha256 is that of its file, which is `git diff --binary --full-index` from its base.
+
+| Patch | Base | Resulting tree | sha256 | State |
+|---|---|---|---|---|
+| `1-solveliteral-keeps-its-key.patch` | `3c11bfcef` | `952a5f1d1ad5` | `c191d80d85c5119b6beb446aeef00ae8401ec409119f73f4df1944ca8bee0eda` | gated: 22,117 tests, 0 fail, 2 skipped; emulator 701/701 |
+
+Built, gates still to finish, not here yet: the import keeps `h`; `analyzeData` keeps its named model; Pre-Flight asks for the model (needs the one before it); exact fractions and square roots are right; empty answer boxes hold no sample.
+
+Several of these write the same switch-ledger record file, so whichever lands second must have it regenerated.
+
+Raised by audit ten on the combined fix, not a fault today: leaving `targetN` (sequence explorer) or `parentPoint` (transformations lab) out of the list of number fields turns no test red. The code reads both.
+
 ## The 93 actions
 
 "None" is the question without any of the fields in the second column. "Misspelt" has them all under other names. "Partial" counts the versions with one field, or one number inside a field, missing or misspelt. The last two columns are after this patch; a partial version still accepted leaves the tool no number of its own to use.
