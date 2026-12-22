@@ -135,3 +135,21 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
   out of a locked test, was drawn during one. Any value stops it now
   (`newStudentViewFrameRoutes.test.mjs`; in a browser,
   `tests/browser/newStudentViewFrame.mjs`, scene `exam`).
+
+## Slice 2a: every hunk is (c), a move
+
+- **`src/components/student/rewards/LatePassOpenWindows.jsx`** (new) and
+  **`StudentRewardsCenter.jsx`**: the list of a student's open Late Passes and
+  "End my Late Pass" (`FinishLatePass`) moved out, word for word, so that the
+  new view's Grades can draw the same list. My Rewards draws the same elements
+  in the same place. No switch: today's students load the moved code, in the
+  same file as before.
+- **What proves nothing changed:** two exact builds, before and after the
+  move, with the file hashes taken out of names and text: one built file
+  differs, `StudentRewardsCenter` (27,489 to 27,638 bytes, a later file, not on
+  any first load). Every first-load path has the same files and the same bytes
+  as written; as downloaded, `signIn` is +4, `studentHome` +37 and
+  `teacherHome` +39 bytes, all from the changed hashes in the names.
+- `latePassFinish.test.mjs` read the moved lines as source text. It now mounts
+  the list and presses it, as shipped and with `LATE_PASS_FINISH` forced on for
+  the test.
