@@ -1,4 +1,4 @@
-0433ac897f1d9b95ba730fdb8321e7b22ece3771e0987c49b3e41d819f30ff17  HELD-default-flip/HELD-default-flip.patch
+f3fb171525647580bd39cb74743e945e8321d58cd0627390b0ecd709e7681f5e  HELD-default-flip/HELD-default-flip.patch
 2c9b3127d91c3e94a5765818793aa6e4126f10bf538455ed6edec0a07a32ce53  P1-parity/P1-parity.patch
 c2877c9b56d4d41d5782f6bd93b00e9eee1f2425128e2abe77ef3069dc847a2f  P10-tidy/P10-tidy.patch
 d486c94a7c277c7c24f30f27165ed3069f18d10fdc3dbbe7a42396f2a8761c02  P11-full-load/P11-full-load.patch
@@ -15,6 +15,7 @@ dd2da31ecff6d9ef8f31edce6a3621d568711e86c61de2f2666c8cafe9b27ca3  P19-owed/P19-o
 82a0b7767fd8107b9474092a73038ed945f125b85f2b1b6dc6f97327c0f9e3c2  P21-switch/P21-switch.patch
 5ea6c3d5f575e325b48572b31d57250914c425fc40e08d57d17f3d5bb5ddca02  P22-teks/P22-teks.patch
 96758682e8f009694d626a321c030a04908a7f5347f935e4f5da43af277d11ef  P23-motion/P23-motion.patch
+8cb4e06a333328e214e9cbe157e8508d5cd84bad9d6773f76a05beec8a8d58df  P24-no-class-words/P24-no-class-words.patch
 2a1d9598e716af025a12e58a35d04f024401fa14635189e338850a56d98f8b91  P3-class-settings/P3-class-settings.patch
 13cd8edbd0d5f56cf4b351d811763d7e9ce91300c599ce8fa6d4a1d9c9e4bb11  P4-plan/P4-plan.patch
 67065f9c32b29feb33ee31bcdddbc462a7e33ed6028b91456a81a5520fffaccf  P5-phone/P5-phone.patch

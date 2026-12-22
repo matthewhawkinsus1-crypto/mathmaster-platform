@@ -151,6 +151,7 @@ None of these is something Classic has and the new view lacks.
 - **Patch 21.** From audit nine: a screen left open while the teacher switches view took the other view's title, and Math Tools in Classic could show no tool. It goes in with 18 and 20. Also the test that an exported lesson keeps its own words.
 - **Patch 22, the TEKS of each question.** Asked for by the lead for a visiting coordinator. A closed list at the top of the review's Check step, and the code beside the question previewed. All 67 lesson files in the repository have a TEKS on every question: [the list](lesson-teks-count.md).
 - **Patch 23.** Patch 16's "Opening…" waited by an animation and said nothing about people who ask for less motion; the full suite caught it. It goes in with 16.
+- **Patch 24.** When the classes cannot be read they arrive as none, and four screens said no class exists. They now say to reload, then to ask the administrator. With it, checks audit nine asked for.
 
 **Asked for and not done here:** the "goals" results in Find, Back skipping Mastery and Mastery not answering while Goals is open. The Goals page is not on main, so these belong on top of the patch that adds it. Help, contact, privacy and terms: their place is the account menu, above Log out, once the pages exist.
 

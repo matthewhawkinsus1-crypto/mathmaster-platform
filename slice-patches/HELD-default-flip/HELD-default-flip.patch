@@ -1,6 +1,6 @@
-From 87810a68347de11a47093055d36030cb811f46a7 Mon Sep 17 00:00:00 2001
+From 69fbb67abd4c8dbf00f2f715308740a351615717 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:32:53 +0000
+Date: Tue, 22 Dec 2026 18:56:35 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the default
 
@@ -23,13 +23,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index e4aa93fc2..55ac85ba1 100644
+index 5e2e3de5e..36c34bf23 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -213,3 +213,19 @@ the built files of the two trees differ in the review alone.
- 
- "Opening…" (patch 16) waits half a second before it shows, by an animation.
- With less motion asked for in the system's settings it shows at once.
+@@ -221,3 +221,19 @@ Attendance, Points & passes and the TEAMS tabs no longer say that no class
+ exists: they say to reload, then to ask the administrator, as Home does. Checks
+ that audit nine asked for: no daily jobs with no class, what Home knows of held
+ Recoveries, the grid's not-due-yet numbers, and the classic export's groups.
 +## HELD: the new view becomes the standard
 +
 +NEEDS THE OWNER'S YES. VISIBLE TO EVERY TEACHER. Not to be merged with the
@@ -252,12 +252,12 @@ index 4b5a405cc..8874ebecc 100644
           harness: skipOpenedExample.mjs (a plugin in vite.config.mjs). -->
      <script type="module" src="/src/main.jsx"></script>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 73a557c47..5d713189f 100644
+index ae5e6686d..f9db091d8 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -470,13 +470,29 @@ const JOURNEYS = [
-     if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
-     await done('files');
+@@ -490,13 +490,29 @@ const JOURNEYS = [
+     await page.waitForTimeout(1500);
+     if (await page.getByRole('button', { name: /In TEAMS by the sync/ }).count()) throw new Error('the classic list has the new view\'s group');
    }, AT_SCALE],
 +  ['default', 'a teacher who never chose gets the new view; "Classic view" is one press and is kept after a reload; so is the way back', async (page, done) => {
 +    const frame = page.locator('nav[aria-label="Teacher places"]');

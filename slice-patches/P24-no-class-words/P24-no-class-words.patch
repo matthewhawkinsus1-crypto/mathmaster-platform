@@ -1,0 +1,167 @@
+From c5b8b1fe9a7a054f5b8de5129436ed5fb3c42c4d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:56:31 +0000
+Subject: [PATCH] New teacher view: with no classes in hand, say to reload, not
+ that none exist
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  8 ++++++
+ .../teacher/GradeTransferCenter.jsx.json      |  2 +-
+ .../teacher/next/ChooseClass.jsx.json         |  2 +-
+ .../teacher/GradeTransferCenter.jsx           |  2 +-
+ src/components/teacher/next/ChooseClass.jsx   |  3 +-
+ .../newTeacherViewParityJourneys.mjs          | 28 ++++++++++++++++---
+ .../platform/newTeacherViewFirstHour.test.mjs |  2 +-
+ 7 files changed, 38 insertions(+), 9 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index e4aa93fc2..5e2e3de5e 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -213,3 +213,11 @@ the built files of the two trees differ in the review alone.
+ 
+ "Opening…" (patch 16) waits half a second before it shows, by an animation.
+ With less motion asked for in the system's settings it shows at once.
++
++## Patch 24: no classes, said truly
++
++A read of the classes that failed arrives as an empty list, so Class grid,
++Attendance, Points & passes and the TEAMS tabs no longer say that no class
++exists: they say to reload, then to ask the administrator, as Home does. Checks
++that audit nine asked for: no daily jobs with no class, what Home knows of held
++Recoveries, the grid's not-due-yet numbers, and the classic export's groups.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index ddcc3cd77..eb6ea0cbf 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -7,12 +7,12 @@
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+-{"key":"b03d3e723d60766d","at":"+917","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+index db214aa67..d8d76d158 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ChooseClass.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"c721aad49f4c5dba","at":"+1,28 (added)","box":"a","what":"The new view only: the same sentence for no classes on every one-class screen"}
++{"key":"20db1b8f5d1acda8","at":"+1,29 (added)","box":"a","what":"The new view only: with no classes in hand it says to reload, then ask, not that none exist"}
+ ]
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 94d21de61..fcf4ef6d7 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -914,7 +914,7 @@ export default function GradeTransferCenter({
+         Exporting never locks anything — the same grades can be exported again at any time.
+       </p>
+     </div>}
+-    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes yet. This screen starts once you have one. Only an administrator can create a class.</p>}
++    {view && view !== 'files' && !authorizedClasses.length && <p className="tn-empty">No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.</p>}
+     {view === 'files' && (
+       <details className="tn-help">
+         <summary>How this works</summary>
+diff --git a/src/components/teacher/next/ChooseClass.jsx b/src/components/teacher/next/ChooseClass.jsx
+index 66843f361..96336fa92 100644
+--- a/src/components/teacher/next/ChooseClass.jsx
++++ b/src/components/teacher/next/ChooseClass.jsx
+@@ -13,7 +13,8 @@ export default function ChooseClass({ classes = [], onSelectClass, children }) {
+   const all = [...ordered.classes, ...ordered.testClasses];
+   return (
+     <>
+-      <p className="tn-empty">{all.length ? children : 'No classes yet. Only an administrator can create one.'}</p>
++      {/* A read of the classes that failed arrives as none, so this does not say that none exist. */}
++      <p className="tn-empty">{all.length ? children : 'No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.'}</p>
+       {all.length > 0 && (
+         <div className="tw-row" role="group" aria-label="Choose a class">
+           {all.map((entry) => (
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 73a557c47..ae5e6686d 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -178,20 +178,33 @@ const JOURNEYS = [
+   ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
+     await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
+     const home = await page.locator('main').innerText();
+-    if (/to check on|No more classes|meet today/.test(home)) throw new Error(home);
++    if (/to check on|No more classes|meet today/.test(home) || await page.locator('.tn-job').count()) throw new Error(home);
+     await done('newcomer-home');
+     await place(page, 'grading');
+     await tab(page, 'Class grid');
+-    await page.getByText('No classes yet. Only an administrator can create one.').waitFor({ timeout: WAIT });
++    await page.getByText('No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.').waitFor({ timeout: WAIT });
+     await place(page, 'teams');
+     for (const name of ['Sync', 'Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
+       await tab(page, name);
+       await page.getByRole('heading', { name, exact: true }).waitFor({ timeout: WAIT });
+-      await page.getByText('No classes yet. This screen starts once you have one.').waitFor({ timeout: WAIT });
++      await page.getByText('No classes to show. If you should have one, reload this page. If it is still not here, ask your administrator.').waitFor({ timeout: WAIT });
+     }
+     if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
+     await done('newcomer-teams');
+   }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
++  ['heldHome', 'With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits', async (page, done) => {
++    await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
++    await done('held-home');
++  }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
++  ['openWork', 'Class grid: only a lesson not due yet has the grey number; a grade on one that is due keeps its colour', async (page, done) => {
++    await chooseClass(page, 'c-alg2-p3');
++    await place(page, 'grading');
++    await tab(page, 'Class grid');
++    await page.locator('.tn-grid__cell[data-tone]').first().waitFor({ timeout: WAIT });
++    const tones = await page.locator('.tn-grid__cell').evaluateAll((cells) => cells.map((cell) => [cell.getAttribute('data-tone'), /not due yet/.test(cell.getAttribute('aria-label') || cell.querySelector('[aria-label]')?.getAttribute('aria-label') || '')]));
++    if (!tones.some(([tone]) => tone === 'open') || !tones.some(([tone]) => tone === 'ok' || tone === 'low') || tones.some(([tone, said]) => (tone === 'open') !== said)) throw new Error(JSON.stringify(tones.slice(0, 20)));
++    await done('open-work');
++  }, AT_SCALE],
+   ['bells', 'Classes with no bell times: Home names them, opens each, and opens the bell times', async (page, done) => {
+     const card = page.getByRole('region', { name: 'Classes with no bell times' });
+     await card.getByRole('button', { name: 'Algebra I — Period 5' }).waitFor({ timeout: WAIT });
+@@ -429,7 +442,7 @@ const JOURNEYS = [
+     await page.locator('[data-recovery-audit-section="dol"][data-recovery-audit-status="held"]').waitFor({ timeout: 60_000 });
+     await done('held-open');
+   }, BASE.replace(/\?.*/, '?reset=1&recovery=p0&weeklyPath=ok&p3Over=1')],
+-  ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export', async (page, done) => {
++  ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export; the classic list keeps its groups', async (page, done) => {
+     const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
+     const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
+     await place(page, 'teams');
+@@ -469,6 +482,13 @@ const JOURNEYS = [
+     if (await row.count() !== 1 || !(await row.innerText()).includes(title) || /Not exported/.test(await row.innerText())) throw new Error(await row.first().innerText());
+     if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
+     await done('files');
++    // The classic Grade Export keeps its own groups, though the sync has the same lesson.
++    await page.locator('summary[aria-label="Account menu"]').click();
++    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
++    await page.locator('nav, aside').getByRole('button', { name: /Grade Export$/ }).first().evaluate((button) => button.click());
++    await page.getByRole('button', { name: /^To export\s*[1-9]/ }).waitFor({ timeout: WAIT });
++    await page.waitForTimeout(1500);
++    if (await page.getByRole('button', { name: /In TEAMS by the sync/ }).count()) throw new Error('the classic list has the new view\'s group');
+   }, AT_SCALE],
+ ];
+ 
+diff --git a/tests/platform/newTeacherViewFirstHour.test.mjs b/tests/platform/newTeacherViewFirstHour.test.mjs
+index 5f69cbaaf..82590ba05 100644
+--- a/tests/platform/newTeacherViewFirstHour.test.mjs
++++ b/tests/platform/newTeacherViewFirstHour.test.mjs
+@@ -31,7 +31,7 @@ test('a one-class screen offers the teacher\'s own classes in the top bar\'s ord
+ 
+   for (const none of [[], [classes[1]]]) {
+     const empty = mount(ChooseClass, { classes: none, onSelectClass: () => {}, children: 'Choose a class.' });
+-    assert.match(text(empty.output), /No classes yet\. Only an administrator can create one\./);
++    assert.match(text(empty.output), /No classes to show\. If you should have one, reload this page\./, 'a failed read arrives as no classes: it is not said that none exist');
+     assert.equal(findElement(empty.output, (node) => node.type === 'button'), null);
+   }
+ });
+-- 
+2.43.0
+
