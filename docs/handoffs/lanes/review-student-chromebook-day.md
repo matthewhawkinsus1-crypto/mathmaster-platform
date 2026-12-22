@@ -158,6 +158,17 @@ the Test held 1. With the fix both hold 77. Tool items lose their last keys the 
 fix. A second thing seen (checked again without any scrolling by the script, `rig/nextMoves.mjs`: Next drops 37 pixels at the first key): on a question's first answer the save line appears and moves Next, so a click made in a stall can
 miss it (8 of 8); the answer is safe and the student presses again.
 
+### Finding 22: the fix, and its limits
+
+**Audit: TAKE, no change.** The audit drove it separately, from the keyboard alone in a 700 ms stall: `main` held the old answer
+3 of 3, the fix the new one 3 of 3 and then 8 of 8, four of them with the processor slowed six times. The integrity lock
+landing in the stall showed its pause at once with the answer held, 3 of 3, and so did the teacher submitting, 3 of 3.
+
+**One window is slightly worse than `main`** (found by the audit by reading; not driven): an answer already reported but not
+yet saved, and Next pressed within tens of milliseconds of time running out. `main` saves at once; the fix saves a moment
+later, after its wait, and the server may by then refuse it. A page that is held up makes the moment longer. Keys not yet
+reported when time runs out are lost with and without the fix: that is finding 19.
+
 ### Finding 23 in detail
 
 Measured at 1366 by 768 on `main` `d542afea`, one student given each support in turn.

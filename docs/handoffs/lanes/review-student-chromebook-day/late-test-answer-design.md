@@ -36,6 +36,13 @@ the late answer is right: that would mean grading it. The teacher reads the ques
 page, and Grades shows its result. This design keeps the form where it is. A line in Grades that opens the Test's page would be a
 separate step, in a file that loads with the teacher's Home or near it.
 
+## Which answers this must catch
+
+Three ways the last answer misses the end, all to be driven: the device is offline; the save is held up on a slow line; and
+**Next pressed within tens of milliseconds of the end.** Since the finding 22 fix a move waits for the box's last report before
+it saves, so in that last moment the save leaves slightly later than it used to and may be refused. In that case the refused
+save comes from a move, not from time running out, so the page must keep the copy there too, not only in `finish()`.
+
 ## Where it is stored
 
 On the question's own server record, `examSessions/{session}/items/{question}`, in a new field `lateAnswer`: the answer, the
