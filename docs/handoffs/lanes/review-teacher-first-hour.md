@@ -124,6 +124,21 @@ Added 2026-12-22 12:10 UTC. Same setup; teacher 1 now has two classes, Period 3 
 
 Once, after many quick page loads at phone width, "Loading your MathMaster workspace…" stayed for over 25 seconds; the next load was normal. The cause was not found and it did not happen again, so it is not counted as a finding.
 
+## Third pass: tablet, dark mode, the new teacher view
+
+Added 2026-12-22 15:30 UTC. Main `d542afea7`, the repository's teacher harness (invented school, in-memory data, not the emulators).
+
+| # | Severity | Evidence | What appeared | Why it matters in the first hour | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 26 | SERIOUS | SHOWN. S19 | Press "Try the new teacher view" with a window 768 to 834 px wide (tested: 768, 810, 820, 834, the upright iPad sizes). All eight places start 558 px down: the side menu sits on top, with an empty white area beside it. At 880 px and wider, and at 744 px and narrower, it is right. Cause: `App.css:397` stacks the page in a column at 860 px and below; the new view's own small-screen layout starts only at 760 px (`teacherNext.css:197`). | On an upright iPad about half of every screen is blank. It looks as if the page failed to load. | In `teacherNext.css`: `@media (min-width: 761px) { html[data-teacher-view='new'] .mm-dashboard-shell { flex-direction: row !important; } }`. Tried by adding it to the running page: right at 861, 860, 834, 768, 761, 760 and 390 px. |
+
+**What was covered**
+
+- New view, eight places: light and dark at 1366×768, light at 820×1180. On a phone (390×844) only Home, Class, Grading and TEAMS; the four under "More" were not opened.
+- Classic view: 23 screens at 820×1180 in light, and the first 18 at 1366×768 in dark (Home to Math Tools Lab).
+- Each was checked by script for sideways scrolling, buttons cut off at the right edge, and text below the 4.5:1 contrast level (3:1 for large text). **None was found.** The contrast check was first shown to catch a bad sample. It cannot judge text over an image or a gradient, and it does not see blank space: finding 26 came from looking at the pictures, and I looked at 29 of them, not all.
+- Each place was only opened. Its inner tabs, dialogs and forms were not.
+
 ## Polish notes
 
 Raised only; nothing here is being fixed. "Finding" means a row in the tables above has the detail.
@@ -141,6 +156,12 @@ Raised only; nothing here is being fixed. "Finding" means a row in the tables ab
 | P9 | Paste AI Assignment, with ordinary text | "Unexpected token 'S', "Slope less"... is not valid JSON" (finding 10) | A programmer's error message | A teacher pasting their own lesson |
 | P10 | Students, Open, My Math Path, new student | A red box starting "evaluation error at L2677:22" (finding 8). Emulator wording; production's differs | A database message on screen | Every teacher of a new student |
 | P11 | Grade Export, a student who never started | "No finalized canonical grade" (finding 21) | "Canonical" means nothing to a teacher | Every teacher at export time |
+| P12 | Classic view, Grades, on an upright tablet (S20) | Column heads run together, "ClassworkPracticeDOL"; the "1/6 ANSWERED" badge wraps into an oval; each row is up to 280 px tall | The table does not fit and was not made to | Teachers on a tablet, and at 1366 px too |
+| P13 | Classic view, every screen, top left | "Instructor Dashboard" and "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" | A list of features, not the teacher's name or class, on three lines of every screen | Every teacher in the classic view |
+| P14 | Classic: Action Center, TEKS & Mastery | "Each row links back to its authoritative workflow."; plain grey browser buttons "Export TEKS CSV", "Export Matrix", "Full JSON" | Developer wording, and buttons unlike the rest of the product | Every teacher in the classic view |
+| P15 | New view, Families | "records stay connected by canonical student ID."; the "Date and time" box sticks out past its card | Developer wording, and a box out of line | Every teacher who records a contact |
+| P16 | New view, any place with tabs, on a tablet or phone | The last tab is cut mid-word ("Liv", "Pa", "Outl") with no arrow or fade; "Ctrl K" wraps onto two lines on the tablet | Reads as a mistake, and hides that there are more tabs | Teachers on a tablet or phone |
+| P17 | New view, moving between places | Some titles are centred ("Gradebook and Evidence", "Class & Bell Schedule Settings"), others are on the left ("Classes", "Students", "Sync") | The screens look made at different times | Every teacher in the new view |
 
 ## Patches asked for by the lead
 
@@ -204,5 +225,5 @@ Checked for form F: journey M 0 at both sizes, with its one wording check change
 - **"Build Assignment in MathMaster".** It calls an outside AI service, so it was not pressed. Making a lesson from nothing is therefore untested.
 - **Late work, and Recovery after a missed exit ticket.** Seen offered, not done.
 - **Full Live Challenge and My Math Path sessions.** One round was started and nobody answered. The student's Path page opened, but no session was done.
-- **Tablet sizes, dark mode, the new teacher view beyond Home, Class and Setup.**
+- **Inside the new teacher view's screens.** Each place was opened, but not its inner tabs, dialogs and forms (third pass). Dark mode was not tried on a phone or tablet.
 - **What today's district has set up.** Whether other teachers' classes and bell times exist there was not looked at; findings 1, 5 and 6 rest on the code and the emulators.
