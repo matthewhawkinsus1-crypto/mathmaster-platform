@@ -110,3 +110,8 @@ grade explained in words, and that row is taller). Tests and Mastery read from
 the left, and their bare controls look like the view's own. `data-screen` on
 those two screens is what the styles find; nothing else reads it, and the
 classic view draws the same. Journey: `tidy`.
+
+## Patch 11: the harness at the plan's full load
+
+Test data only. `&gradeExport=scale&load=full` is 8 classes, 170 students and
+110 lessons, and `teacherViewMeasure.mjs --full-load` measures both views on it.
