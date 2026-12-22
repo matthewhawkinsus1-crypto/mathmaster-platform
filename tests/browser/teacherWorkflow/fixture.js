@@ -603,6 +603,20 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
         authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(endedAt).toISOString(),
       };
     });
+    // Attendance: one student out the last two class days and here today, and marks from TEAMS and from the live room.
+    const mark = (student, daysAgo, value, extra = {}) => {
+      const dateKeyThen = dateKey(now - daysAgo * DAY);
+      const at = new Date(now - daysAgo * DAY - 60 * 60_000);
+      fixture[`studentSupportEvents/parity-attendance-${student.id}-${daysAgo}`] = {
+        kind: 'attendanceHistory', stage: 'teacherConfirmed', studentId: student.id, studentName: null, classId: 'c-alg2-p3', classPeriod: 'Period 3', dateKey: dateKeyThen,
+        source: 'attendanceHistory', summary: 'Attendance.', evidence: { dateKey: dateKeyThen, mark: value, markedAt: at.getTime() },
+        teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: at.toISOString(), ...extra,
+      };
+    };
+    mark(sharers[2], 1, 'absent', { source: 'teams' });
+    mark(sharers[2], 0, 'present', { source: 'teams' });
+    mark(sharers[0], 0, 'late', { source: 'teams' });
+    mark(sharers[3], 0, 'absent', { source: 'teams' });
     fixture['grades/910990'] = {
       firstName: 'Quill', lastName: 'Unplaced', displayName: 'Quill Unplaced', classId: null, classPeriod: 'Period 3',
       assignedTeacherEmail: TEACHER_EMAIL, status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {},

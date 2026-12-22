@@ -299,3 +299,46 @@ html[data-teacher-view='new'] [data-teams-focus] .tw-card { gap: 6px; }
 .tn-student__head { gap: 8px; }
 .tn-student__actions { gap: 8px; margin-right: 8px; }
 .tn-student__records { display: grid; gap: 8px; }
+
+/* ------------------------------------------------------------ Class: Attendance (phase 6) */
+.tn-att__failed { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--mm-error-subtle); color: var(--mm-error-text); font-size: calc(14 * var(--mm-px)); font-weight: 700; }
+.tn-att__day { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.tn-att__date .tw-input { min-height: 36px; }
+.tn-att__counts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: calc(14 * var(--mm-px)); color: var(--mm-text); }
+.tn-att__counts strong { font-size: calc(17 * var(--mm-px)); color: var(--mm-text-strong); }
+.tn-att__list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--mm-border); border-radius: 12px; background: var(--mm-surface); text-align: left; }
+.tn-att__row {
+  display: grid; grid-template-columns: minmax(150px, 1fr) calc(205 * var(--mm-px)) calc(195 * var(--mm-px)) calc(205 * var(--mm-px)); grid-template-areas: 'who marks excused more' 'body body body body';
+  align-items: center; gap: 4px 14px; padding: 6px 12px; border-bottom: 1px solid var(--mm-divider);
+}
+.tn-att__row:last-child { border-bottom: 0; }
+.tn-att__row[data-mark='absent'] { box-shadow: inset 3px 0 0 var(--mm-danger); }
+.tn-att__row[data-mark='late'] { box-shadow: inset 3px 0 0 var(--mm-warning); }
+.tn-att__who { grid-area: who; min-width: 0; display: grid; }
+.tn-att__said { font-size: calc(13 * var(--mm-px)); color: var(--mm-text); }
+.tn-att__marks { grid-area: marks; display: inline-flex; gap: 4px; }
+.tn-att__excused { grid-area: excused; }
+.tn-att__mark {
+  min-height: 34px; padding: 0 12px; border: 1px solid var(--mm-border-strong); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text);
+  font: inherit; font-size: calc(13.5 * var(--mm-px)); font-weight: 700; cursor: pointer;
+}
+.tn-att__mark:hover:not(:disabled) { background: var(--mm-surface-hover); }
+.tn-att__mark:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 1px; }
+.tn-att__mark[aria-pressed='true'] { background: var(--mm-primary-soft); border-color: var(--mm-primary-text); color: var(--mm-primary-text); box-shadow: inset 0 0 0 1px var(--mm-primary-text); }
+.tn-att__more { grid-area: more; font-size: calc(13 * var(--mm-px)); }
+.tn-att__more[open] { grid-area: body; padding-bottom: 6px; }
+.tn-att__more > summary { cursor: pointer; padding: 6px 0; color: var(--mm-primary-text); font-weight: 700; }
+.tn-att__more > summary:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 4px; }
+.tn-att__more-body { display: grid; gap: 8px; }
+.tn-att__more-body label { display: grid; gap: 4px; max-width: 420px; }
+.tn-att__more-body p { margin: 0; }
+.tn-att__trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+@media (max-width: 1000px) {
+  .tn-att__row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who who' 'marks marks' 'excused excused' 'more more' 'body body'; }
+}
+@media (max-width: 760px) {
+  .tn-att__marks { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .tn-att__mark { min-height: 44px; }
+  .tn-att__more > summary { padding: 11px 0; }
+  .tn-att__date .tw-input { min-height: 44px; }
+}

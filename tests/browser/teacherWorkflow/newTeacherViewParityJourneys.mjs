@@ -77,6 +77,28 @@ const JOURNEYS = [
     await fold.scrollIntoViewIfNeeded();
     await done('completed');
   }],
+  ['attendance', 'Attendance: a student back today is checked in with, an absence is excused, and the day before is one press away', async (page, done) => {
+    await place(page, 'class');
+    await tab(page, 'Attendance');
+    await page.getByText('Choose a class in the top bar to see its marks.').waitFor({ timeout: WAIT });
+    const back = page.locator('.tn-needs__row', { hasText: 'missed the last class day' });
+    await back.waitFor({ timeout: WAIT });
+    await chooseClass(page, 'c-alg2-p3');
+    const absent = page.locator('.tn-att__row[data-mark="absent"]');
+    await absent.waitFor({ timeout: WAIT });
+    if (!/Absent · from TEAMS/.test(await absent.innerText())) throw new Error(`the absence says: ${await absent.innerText()}`);
+    await done('attendance');
+    await back.getByRole('button', { name: /^Checked in/ }).click();
+    await back.waitFor({ state: 'detached', timeout: WAIT });
+    await absent.getByRole('button', { name: 'Excused', exact: true }).click();
+    await absent.getByText('Absent, excused').waitFor({ timeout: WAIT });
+    await absent.locator('summary').click();
+    await absent.locator('.tn-att__trail').getByText(/Absent · from TEAMS/).waitFor({ timeout: WAIT });
+    await done('attendance-excused');
+    await page.getByRole('button', { name: 'Class day before' }).click();
+    await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
+    await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
+  }],
 ];
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });

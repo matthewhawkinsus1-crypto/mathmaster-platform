@@ -425,6 +425,13 @@ const handlers = {
     };
   },
   resolveSignedInRole: () => ({ role: 'teacher' }),
+  // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
+  applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
+    const cls = requireClassTeacher(classId);
+    if ((harnessStore.get(`grades/${studentId}`) || {}).classId !== cls) throw rejection('failed-precondition', 'This student does not currently belong to that class.');
+    if (!harnessStore.get(`assignments/${assignmentId}`)) throw rejection('not-found', 'That assignment was not found.');
+    return { applied: Number.isFinite(proposedLateDueAtMs) };
+  },
   setStudentAssignmentControls: async ({ assignmentId, classId, studentIds = [], change = {} } = {}) => {
     if (controlsCallMs) await new Promise((resolve) => { setTimeout(resolve, controlsCallMs); });
     const cls = harness.rootAdmin === true ? String(classId || '').trim() : requireClassTeacher(classId);

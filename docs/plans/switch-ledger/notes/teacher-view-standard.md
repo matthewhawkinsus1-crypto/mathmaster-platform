@@ -23,3 +23,23 @@ productivity-review threshold" about sessions the tab never read. It now asks
 the server for one class's sessions, and only when a teacher opens that fold.
 Tests: `newTeacherViewGrading.test.mjs` ("parity: ..."), and in the browser
 `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+
+## Patch 2: Class → Attendance
+
+The classic Attendance History keeps its place, its props and its handlers.
+When the workspace hands it `nv` (null in Classic) it draws the new screen
+instead; without it, `ClassicAttendanceHistory` is the old component, line for
+line. Test: `newTeacherViewAttendance.test.mjs`, "the classic view keeps its
+own Attendance History".
+
+What is stored does not change. "Absent" stores what the live room's Absent
+stores (`absent`, not said whether excused), which never costs points; Excused
+and Not excused store what the classic buttons store.
+
+`TeacherWorkspace.jsx` is in the first load, so the one new prop is paid for
+with lines that say the same thing shorter (box c): `isRootAdmin` written once,
+a class's name read from `classesById` instead of searched for, handlers passed
+as they are where a function only passed its arguments on, the two Late Pass
+panels Points & passes draws fetched by the new view's own screens file, and
+the name in the top bar's menu worked out there from `user`. No module gained
+an export or moved to another file of the first load.

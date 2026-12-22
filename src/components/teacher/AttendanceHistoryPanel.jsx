@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel, formatStudentName } from '../../platform/studentName';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
-import { classifySchoolDay, localDateKeyOf, MEETING_STATUS } from '../../platform/attendance/classMeetings.js';
+import { classifySchoolDay, localDateKeyOf, MEETING_STATUS, previousActualMeetingDateKey } from '../../platform/attendance/classMeetings.js';
+import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
 import {
   ATTENDANCE_HISTORY_MARK,
   buildAttendanceHistoryEvent,
@@ -10,6 +11,10 @@ import {
 } from '../../platform/attendance/attendanceHistory.js';
 import { subscribeAttendanceForClassDate } from '../../platform/teacher/studentSupportStore.js';
 import { openAttendanceCorrectionReviewsForStudent } from '../../platform/attendance/extensionReconciliation.js';
+
+// The new teacher view's screens, inside their error boundary, from the list they are always fetched from. Not through
+// teacherPanels.js: importing that here added a line to the student's first load (the files this screen needs).
+const NewViewScreens = lazy(() => import('../../app/teacher/nextViewPanels.js').then((panels) => panels.NewViewScreens()));
 
 const MARK_OPTIONS = [
   { value: ATTENDANCE_HISTORY_MARK.PRESENT, label: 'Present' },
@@ -68,7 +73,7 @@ function AuditTrail({ events }) {
  * prior mark is never edited or deleted, only superseded (see
  * src/platform/attendance/attendanceHistory.js).
  */
-export default function AttendanceHistoryPanel({
+function ClassicAttendanceHistory({
   db = null,
   classes = [],
   allStudents = [],
@@ -324,4 +329,48 @@ export default function AttendanceHistoryPanel({
       )}
     </section>
   );
+}
+
+/*
+ * ONE CLASS'S ATTENDANCE RULES, for the new view's screen: the platform's own
+ * functions, asked of a class record. A bell schedule, a check-in, an
+ * extension and a stored mark are each asked for by the CLASS's period (never
+ * a student's), and that is answered here, beside the screen that already
+ * does it, so the new screen names no period of its own.
+ */
+export const classAttendanceRules = ({ classRecord = null, classes = [], schedule = null, nonInstructionalKeys = null } = {}) => {
+  const classId = classRecord?.classId || null;
+  const classPeriod = classRecord?.period || null;
+  const calendar = { schedule, classPeriod, nonInstructionalKeys };
+  const meets = (dateKey) => Boolean(classPeriod) && classifySchoolDay({ ...calendar, dateKey }).status === MEETING_STATUS.MEETS;
+  return {
+    meets,
+    /** The class days on either side of the one shown; `after` never past today. */
+    neighbours: ({ dateKey, todayKey }) => {
+      let after = null;
+      for (let day = new Date(`${dateKey}T12:00:00Z`); !after && day.toISOString().slice(0, 10) < todayKey;) {
+        day.setUTCDate(day.getUTCDate() + 1);
+        if (meets(day.toISOString().slice(0, 10))) after = day.toISOString().slice(0, 10);
+      }
+      return { before: previousActualMeetingDateKey({ ...calendar, fromDateKey: dateKey }), after };
+    },
+    /** Students back today after an absence, not checked in with yet (the rule the Action Center and Live Class use). */
+    returns: ({ students = [], assignments = [], supportEvents, todayKey }) => (!classId || !meets(todayKey) ? [] : resolveReturnCheckIns({
+      roster: studentsInClass({ students, classes, classId }), supportEvents, assignments, classId, ...calendar, todayDateKey: todayKey,
+    }).filter((candidate) => candidate.status === 'open').map((candidate) => ({ ...candidate, className: classRecord.name || classPeriod || '' }))),
+    /** Extensions a corrected mark would shorten, for this student: what Keep and Shorten are given. */
+    reviews: ({ student, assignments = [], supportEvents }) => {
+      const studentId = String(student?.id || student?.studentId || '');
+      if (!studentId || !classPeriod) return [];
+      return openAttendanceCorrectionReviewsForStudent({ assignments, studentId, classId, ...calendar, supportEvents })
+        .map(({ assignment, resolution }) => ({ student, assignment, resolution, classId, classPeriod, reviewKey: `${studentId}:${assignment.id}:${resolution.existing?.dateKey}` }));
+    },
+    /** The event a corrected mark adds. */
+    correction: (mark) => buildAttendanceHistoryEvent({ ...mark, classId, classPeriod }),
+  };
+};
+
+/** `nv`: what the new view's screens read (null in the classic view, which draws the screen above as it always was). */
+export default function AttendanceHistoryPanel({ nv = null, ...props }) {
+  return nv ? <Suspense fallback={null}><NewViewScreens w={nv} part="attendance" given={{ ...props, rulesFor: classAttendanceRules }} /></Suspense> : <ClassicAttendanceHistory {...props} />;
 }

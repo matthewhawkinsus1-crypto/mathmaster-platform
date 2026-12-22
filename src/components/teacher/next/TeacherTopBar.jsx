@@ -22,8 +22,9 @@ const ALL = '__all__';
 
 export default function TeacherTopBar({
   activeTab, activeView = null, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind, allowAllClasses = true,
-  userLabel = '', onClassicView, onAdministration = null, onLogout,
+  user = {}, onClassicView, onAdministration = null, onLogout,
 }) {
+  const userLabel = user.displayName || user.name || user.email || '';
   const place = placeForTab(activeTab);
   const buildStamp = formatBuildStamp();
   const ordered = orderClassesForChooser(classes);
