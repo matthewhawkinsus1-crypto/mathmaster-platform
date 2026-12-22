@@ -35,7 +35,7 @@ With the switch off, before and after: 707,529 downloaded, 2,173,760 as written.
 
 - Lint 0. Ledger exit 0 against `main` `53cb8403c`.
 - `npm run test:platform`: **still running.** Two failures are expected, both from `05-A` (see `SV-2b-join-hide-delivery.md`).
-- Browser: `newStudentViewScreens.mjs` 75 checks. New: an opted-in page fetches the new Home and not today's; a page not opted in, the reverse. Other lanes' on this tree: BarText 12, Frame 70, Grades 87, Places 302. Question: still running.
+- Browser: `newStudentViewScreens.mjs` 75 checks. New: an opted-in page fetches the new Home and not today's; a page not opted in, the reverse. Other lanes' on this tree: BarText 12, Frame 70, Grades 87, Places 302, no failure in any. Question: 160 of 161; "Tips, in Notes" fails (Tab never reaches "Next note"). It fails 3 of 3 with this patch and 3 of 3 without, and from `05-A` on, so it is the question frame lane's, who have been told.
 - `tests/platform/studentHomeOnDemand.test.mjs` holds both sides: off, today's file in the first load and no alias; on, nothing in the first load reaches it; every test config that turns the switch on makes the same swap; which Home is asked for; and a frame that never arrives still ends on today's Home. Mutations: 6 of 6 caught.
 
 ## To know
