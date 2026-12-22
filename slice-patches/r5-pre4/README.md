@@ -81,3 +81,7 @@ Run on `09b0271d` + this patch before the gate, by hand: the two focused emulato
 ## On `main` `d65260fb` (#875 merged while the gate ran; Solver Race files only)
 
 The patch applies unchanged (same sha256). Tree after it: `7ae86fa36494f99ec19fefbdcd6c5d3c7715502d`. Run there: the ledger against `main`, exit 0; `tests/platform/latePassBonus.test.mjs` and `tests/platform/districtStamping.test.mjs`, 24 of 24. The full gate was not repeated there.
+
+## On `main` `fadc4f06` (R5-PRE3 merged as #876, 22 December 00:03 UTC): the two patches together
+
+The patch applies unchanged (same sha256). Tree after it: `33acaf3bd9fb3eb36a06f7f5f1334895d3e362b9`. Run there, with R5-PRE3 beneath it: the ledger against `main`, exit 0; `tests/platform/latePassBonus.test.mjs`, `districtStamping.test.mjs` and the student-purge unit files, 71 of 71; `test:district-messaging-switches:emulator` 17 of 17; `test:student-deletion:emulator` 47 of 47; `test:student-purge:emulator` 29 of 29; the bonus's emulator file 3 of 3. The full gate was not repeated there.
