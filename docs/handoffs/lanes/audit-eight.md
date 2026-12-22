@@ -19,9 +19,9 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | SAMPLE-NAME-IN-CREATE-ACCOUNT (`64285ae0e681`, no switch) | TAKE, with the owner's yes | Nothing. |
 | Teacher guides TG-B1, second cut (`8a024a9b4795`) | TAKE | Nothing. The first cut (`ff213afbceb0`) was TAKE WITH CHANGES. |
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
-| Grades 6 to 8, patch 1, recut (`593aac4082ef`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
-| Grades 6 to 8, patch 2, recut (`ad03d5d3c489`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
-| Grades 6 to 8, patch 3, third cut (`93b2cbad996e`; place a point, off) | TAKE, once a full run is clean | Nothing. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 1, third cut (`73b72c77764e`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
+| Grades 6 to 8, patch 2, third cut (`8583b5fcb494`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 3, fourth cut (`87451e9e1c57`; place a point, off) | TAKE, once a full run is clean | Nothing. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
 | Shapes on the plane, second cut (`744a37b42413`, off) | TAKE, once a full run is clean | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
 ### Three polish fixes (no switch)
@@ -54,6 +54,16 @@ Not owed, now fixed too: removing the "Draft" mark left the node tests green; re
 **Second cut, checked again:** sha256 and trees match; ledger 0; lint 0; both off builds 783 of 783 identical; the lane's tests 22 of 22; the panel check, 0 problems; the owner's page has the new words; all 52 new pictures looked at, everything in them made up. My 28 questions now give 28, but the two it had missed were taught to it, so that is not a new score. My 4 new faults: 3 red (Draft mark, a renamed tab, the renamed special-times button); taking out one search phrase stayed green because others cover it. The walk: 0 problems in the new view. In the classic view, 1 failure in my first run, with two walks running at once (`dol-open-close` step 5, waiting for "DOL reopened"), then 0 in three runs of that guide and one of all 10.
 
 Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen reader.
+
+### Grades 6 to 8, the latest cuts (22 December, evening)
+
+The lane's own full runs failed three standing tests, so it recut all three. Every hunk that changed since my last look read. Ledger 0 and lint 0 on all three; patches 2 and 3 still build byte for byte the same as patch 1 (783 of 783). Nine test files that cover the changes, 134 of 134.
+
+- **Patch 2, high contrast (new):** I looked at bar graph, histogram, box plot (one and two) and dot plot (one and two) with forced colors, dark and light. Every bar, box, median, dot, grid line and number shows in the theme's colors. The stem-and-leaf plot is a table with no drawing.
+- **Patch 1:** the 7.11A Step by Step question is again exactly main's. The ticket story is a new question: 60 of my own checks through the real grader, 0 unexpected; answered right by keyboard at 1366 light and 390 dark. The point-snapping words are the same.
+- The counts go to 1,177 course questions. The public site may say so only once the new Path release is published; the site claims ledger states this.
+
+Not run: my own full suite, held until the lane sends its results. The next section is about the cuts before.
 
 ### Grades 6 to 8, the recut patches
 
