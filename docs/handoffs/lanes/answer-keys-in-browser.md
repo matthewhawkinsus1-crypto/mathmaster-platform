@@ -143,6 +143,27 @@ Run on this checkout for this review (results in section 6).
 
 Changes 1 and 2 are small and close the only two ways to earn credit without doing the work at all. Change 4 is the one the IT director's question is really about.
 
+### 3.1 Change 1: does an honest device ever use that path on a question that is not expired?
+
+Rarely, and harmlessly. The button is offered only on a closed question whose role allows a new problem (`QuestionEngine.jsx`), and `requestReplacementQuestion` (`functions/shared/attemptPolicy.mjs`) returns the record **unchanged** unless its status is `expired`. But `handleRequestNewQuestion` (`src/app/student/gradingControls.js`) queues the action either way. So an honest device can send one for a question that is not expired (a second tap, or a tracker the server has not caught up with), and the record it carries is then only a copy of what earlier submissions already delivered. Keeping the server's own record in that case loses nothing honest. One case to test before building: the server's record is not yet `expired` because the submission before it was held for review; the new version would then not start until that is resolved.
+
+### 3.2 Change 3: the owner's options for the banks
+
+| Option | What it does | Cost | What it leaves |
+| --- | --- | --- | --- |
+| Make the repository private | Stops new readers at once | Minutes. Public-repository CI minutes and any outside reader of the repository are lost | Every copy, fork and clone made while it was public. History still holds the files |
+| Move the banks out of the repository and load them from private storage | The code can stay public | Days: the functions load the files with `require` at start, the deploy packages them, several tests and tools read them from the checkout. A deploy and a cold start then depend on storage | The same copies, and the files remain in git history unless it is rewritten (which this project's rules forbid) |
+| New items for the next cycle | The only option that makes what was published useless | Authoring and certification of the secure families; the Path bank is larger | Nothing, for the new items, if one of the first two options is done first |
+
+They are not alternatives. Closing the door (either of the first two) without new items leaves the published items in use; new items without closing the door publishes them again.
+
+### 3.3 Change 9: which switch, and how the owner reads it
+
+One document, `platformFlags/assignmentReadScope`, two fields: `studentListScoped` (a student lists only their class's lessons) and `studentGetScoped` (a student opens only their class's lessons and their own past work). Absent or false means off. The owner can read production's value two ways, neither needing a tool:
+
+- In the app, signed in as the root administrator: the Classes administration screen shows both ("Class-scoped assignment lists are on/off", "Class-scoped opening of an assignment is on/off") and has the buttons that set them (`src/components/admin/ClassesAdmin.jsx`, `setAssignmentReadScope`). The second cannot be turned on while the first is off.
+- In the Firebase console: Firestore, collection `platformFlags`, document `assignmentReadScope`. If the document is not there, both are off.
+
 ## 4. What can honestly be said to an IT director today
 
 > On secure Tests, Retests, Corrections and practice tests, no answer key is ever sent to a student's device: the server issues each question with the key removed and is the only grader.
