@@ -3,9 +3,9 @@
 Branch `claude/lane-student-view-frame`. This lane owns the frame's files (rail, bars, More, the routing inside the new view).
 Other lanes ask for frame changes through the integrator.
 
-Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothing writes to production data. With the switch
-off, two exact builds are identical by `diff -r`: `main` and 1c; 2a and 2b; 2b and 2c; 2c and 2d. 2a is a move, so its file names
-change (its row below); today's teachers and students see no change from it.
+Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothing writes to production data. **With the switch
+off, the build after every slice is `main` + TV-1 to the byte** (1c, 2a, 2b, 2c and 2d, 783 files each, `diff -r`). TV-1 is the one change
+today's students see, and the owner said yes to it.
 
 ## First, on `main` 4d3a1e29f, before every other slice
 
@@ -13,6 +13,9 @@ change (its row below); today's teachers and students see no change from it.
 | --- | --- | --- |
 | `SV-0-secure-test-takes-the-frame-away.patch` | `52fde61b878072761c9ddbb1f050f3f19f75a4d45002a1b6cd00be05703180b7` | `5557e42eefdddf5746804c6cc79cdee031ab4b94` |
 | `TV-1-no-places-over-a-practice-test.patch` | `6a615e9457ff2eff25a45fcac855305ab68723b55added2d5aecb69f5dd04e39` | `cffb636a980224618d22b890b3a5bdaaaf16a5cc` |
+| `T-1-secure-navigation-check.patch` | `8ae4454d87a8cdbb3ec200829966e37e9312ee5c2e49cf907988d9b2633a4bb8` | `1bfecd043809972d7dd50f004882b4ad2c0a8be6` |
+
+SV-0 and TV-1 have the audit's TAKE, and apply to `main` 32a5b9bb4 too. T-1 is with the audit.
 
 - **SV-0 blocks a release** (finding 24 of the Chromebook review). With the new view's link, `main` keeps the rail, the bar and "All
   work saved" over a secure Test, and a press leaves it. The fault is slice 1b's (`b07615478`), which is not in the live release. The
@@ -31,59 +34,52 @@ change (its row below); today's teachers and students see no change from it.
 - **Over #916** (Next waits for the newest answer) both patches apply and the driver is 192 of 192.
 - **Not changed: Log Out** stays in the bar during a test, as today.
 
-**The patches below are out of date** (since 17:00): 1c takes SV-0 as its base, hides the live chip on phone Home, and gets a new
-05-A under it; 2a is being cut again so that the switch-off build is `main`'s.
+- **T-1 changes one browser check only** (`secureExamNavigation.mjs`), no `src/`. The check failed on `main` in two places: it could not
+  change the size of a window in full screen, and its focus question had stopped looking at an answer box. It now changes the width the
+  page is given, and also asks over the typed question. The whole file: 610 passed, 0 failed. The old layout fault put back
+  (`fd0c093bc`): 2 red. T-1 alone on `main` 4d3a1e29f gives `27fb767f80d09a8cd5dd567cceaeee8fd2e3f1d5`.
+- **Full platform suite:** SV-0 22,091 passed, 0 failed, 2 skipped. TV-1 the same, run by the audit.
 
-## State, 22 December
+## State, 22 December, evening
 
-**Every patch here is WORKING, NOT GATED.** Passed: lint (at 2d), the switch ledger (exit 0 with each slice checked out), the exact
-builds, this lane's node tests, and the Grades browser driver (87 checks). The frame driver passes all but one check, which looked
-for the Live Challenge banner on a question where slice 5 has moved it to the strip's button; the check is corrected and is being
-run again. The question, screens and bar-text drivers and the full platform suite are still running on this stack.
+**1c, 2a, 2b, 2c and 2d are cut again on `main` 32a5b9bb4. They are WORKING, NOT GATED:** the full suite is running on 1c, and the
+browser drivers on 2d. This page gets the numbers when they end. Done on every slice: lint 0, switch ledger exit 0, exact builds,
+this lane's node tests, planted faults.
 
 **One test fails on 2b to 2d, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard, until their screens read
-`useGradesHidden`. Their join lands with 2b.
+`useGradesHidden`. With their join (`SV-2b-join-hide.patch`, `7dcd9c13`) it passes; the join applies on 2b and on 2d. Land it beside 2b.
 
-The `src/` on this branch is the first cut of these slices, on an older `main`. **The patches are the delivery.** They replace the
-ones in b199454be and 24d50061d; the old 1d is now part of 1c.
+The `src/` on this branch is the first cut of these slices, on an older `main`. **The patches are the delivery.**
 
 ## The patches
 
-Under `slice-patches/`, on `main` `53cb8403c`, in the integrator's landing order. Checked in a clean worktree with
-`git apply --index`. SV-3 and SV-4 are the screens lane's, at aba73e250.
+Under `slice-patches/`, in the integrator's landing order. Under 1c, in this order: SV-0, TV-1, T-1; the screens lane's SV-3-1, 3-2,
+3-3, 3-4 and SV-4-1, 4-2, 4-2b; the question lane's 05-A on SV-4 (`83cf6c71`) and 05-C (`45c92eba`). That gives the tree
+`35261e67ff3bfc3d31b75a075ef60c33c4f49d8b`. Then, each checked in a clean worktree with `git apply --index`:
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 3 | `SV-3-1-screens.patch` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `0964ee39d35707de5c150630f1fd7aa8e54ec986` |
-| 3 | `SV-3-2-mount.patch` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | `3fb4198a956d9b0c20c05bc90c3a4d8b93f00ec4` |
-| 3 | `SV-3-3-hide-guard.patch` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `de195f5b376a3580bc16251352d36d640c36e83c` |
-| 4 | `SV-4-1-screen.patch` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `7d2ebdfe321001371c54f62966573885a9ec1838` |
-| 4 | `SV-4-2-mount.patch` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | `9b299e3271659b449effa1b86c6161f94654d441` |
-| 5 | `base-05-A-on-SV-4.patch` | `311404978d0cfac0c17fe3f4fe73bd5de5d7c53dd5c5d44b3adfe81d5aebe7a7` | `68d8b5cd5a43101065d59de29481375b2bc8cdba` |
-| 5 | `base-05-C-on-SV-4.patch` | `6db9311b079d93befb12f2ad329be24dad0cae8e9b268b3a31f1660c05d4d53d` | `9c6d01d20bf52c194accc73bd5e2383a8bf288ac` |
-| 1c | `SV-1c-frame-top-bar-more-full-screen.patch` | `e5616351c6e3f54dc19a0f85f4c12ddad57139bc4d178ff298995cb205cf16ab` | `3568beb5c94a4625a20f65b7d0007b731f31c86b` |
-| 2a | `SV-2a-late-pass-move.patch` | `10fc7e224b0092b406b58a59775f0b711dc82f3d15c30cd4151137a4cb817732` | `a146d42dbd3f87285b4d936606effc5932d054cf` |
-| 2b | `SV-2b-grades.patch` | `6b6a68deb7bdd42b67650f011c9cd2e0397610004ff8fbf51d6c458558fb562e` | `99732e7a9c2e93832d6a3fc8a606c2f6bbed75ef` |
-| 2c | `SV-2c-late-passes.patch` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | `a4d973132d5e409096e666bd263ebaa897f80b54` |
-| 2d | `SV-2d-hand-over-the-way-out.patch` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | `9435612b1d830ec9524fa96e4f4fb777cc879f5e` |
-
-The two `base-` patches are the question lane's 05-A (`c9d6fd21`) and 05-C (`45c92eba`) with neighbouring rows kept, screens first;
-they are here only so that this stack can be made again. 05-A is not final: if it changes, this stack is cut again.
+| 1c | `SV-1c-frame-top-bar-more-full-screen.patch` | `3e066bd02fe809c05a831acd4f8b8c4acef77efb2b24c563f20c7ffeec26eebf` | `7bf8028aaa3b725c38f390d54c6bc00dd969bb41` |
+| 2a | `SV-2a-late-pass-for-the-new-view.patch` | `4fd14e1d6347543452546d42a36ce7bf3cfa6b783edefe422bbff45054b4987a` | `7638a32fbbb95f1b05d91f988b5881b9492aadfc` |
+| 2b | `SV-2b-grades.patch` | `4fef9e05cd2e15725f70eac690742d388f2b07967889f9b4fb1c493e3676f2ad` | `09c38821c5f3d24b1fe3c29f43b15c9e849b5d0f` |
+| 2c | `SV-2c-late-passes.patch` | `b4eb9151daf56fc3010b23f2c8b9fdd99fdb7ccc25df14a8e50d61271e50b987` | `6cf3afea062149f40fab4a44f7a2b59adb031030` |
+| 2d | `SV-2d-hand-over-the-way-out.patch` | `bf660996ef1e4a80faa9087d6629b8cc0b8fedf136c20f922f1f5ddbf4f6c603` | `ce4877abb9c924a7e524e4f0feccabcc9a46d741` |
 
 The trees leave out `slice-patches/` and this page. Pictures: `slice-patches/pictures/SV-1c/`, `SV-2b/`, `SV-2c/` (laptop and phone,
-light and dark), taken before the stack was cut again. 2a and 2d change no screen.
+light and dark), from the cut before this one; being taken again. 2a and 2d change no screen.
 
 ## What a student sees with the switch on
 
-- **1c:** one top bar (Up, breadcrumb, the open Warm-Up or exit ticket and its time, save status, points, full screen, account). A
+- **1c:** "Skip to main content" is the first Tab stop, and every place opens at its top. One top bar (Up, breadcrumb, the open Warm-Up or exit ticket and its time, save status, points, full screen, account). A
   phone's bar ends in More, which has Rewards and Tests, as the design has it. One notice row. Up on a question also leaves full
   screen; the saved choice stays.
-- **2a:** nothing new. The list of open Late Passes moved to its own file.
+- **2a:** nothing yet. The new view gets its own copy of My Rewards' open Late Passes; My Rewards is not touched. A test draws both and
+  presses them side by side, so neither can change alone.
 - **2b:** Grades. A laptop has a table with a column per section, the three numbers and the ways to raise the grade beside it; a
   press opens one grade in the side panel. A phone has a list and three segments. A grade the teacher holds shows no number
   anywhere. "Hide grade" covers every number on every tab.
 - **2c:** Late Passes: how many are left, what is open now, what one could reopen. A tab on a laptop, a section of Raise my grade on
-  a phone. The confirm step is today's.
+  a phone. The confirm step is today's. A student whose support plan hides countdowns reads when a pass ends, not the hours left.
 - **2d:** nothing yet. A screen with its own way out (a Test Cycle card, Corrections, a Recovery run) can hand it to the Up place.
 
 A fault already on `main`, switch on only: the rail was drawn during a secure exam. 1c fixes it, and its test names every part of
@@ -93,15 +89,14 @@ the frame.
 
 | | signIn | studentHome | teacherHome |
 | --- | --- | --- | --- |
-| Off, `main` and 1c | 431,517 / 136,885 | 2,173,760 / 707,549 | 2,520,352 / 821,236 |
-| Off, 2a to 2d | 431,517 / 136,885 | 2,173,760 / 707,529 | 2,520,352 / 821,216 |
-| On, `main` | 431,924 / 137,056 | 2,176,592 / 708,744 | 2,523,184 / 822,458 |
-| On, slices 3, 4 and 5 | 432,231 / 137,183 | 2,182,103 / 712,040 | 2,528,695 / 825,740 |
-| On, 1c | 432,231 / 137,181 | 2,182,455 / 712,138 | 2,529,047 / 825,837 |
-| On, 2b | 432,231 / 137,185 | 2,182,974 / 712,354 | 2,529,566 / 826,063 |
-| On, 2d | 432,231 / 137,184 | 2,183,051 / 712,350 | 2,529,643 / 826,042 |
+| Off, `main` 32a5b9bb4 | 431,517 / 136,884 | 2,173,760 / 707,552 | 2,520,352 / 821,251 |
+| Off, TV-1 and every slice after it | 431,517 / 136,876 | 2,173,765 / 707,528 | 2,520,357 / 821,227 |
+| On, slices 3, 4 and 5 | 432,269 / 137,203 | 2,182,578 / 712,252 | 2,529,170 / 825,931 |
+| On, 1c | 432,269 / 137,210 | 2,182,930 / 712,430 | 2,529,522 / 826,131 |
+| On, 2b | 432,269 / 137,202 | 2,183,449 / 712,558 | 2,530,041 / 826,267 |
+| On, 2d | 432,269 / 137,209 | 2,183,546 / 712,580 | 2,530,138 / 826,273 |
 
-Off, every row has 19, 193 and 232 files. On, this lane's slices add no file (19, 200 and 239 with slices 3 to 5 under them).
+Off, every row has 19, 193 and 232 files. On, 19, 201 and 240: this lane's slices add no file.
 
 ## For the lanes that build slices 3 to 5
 
@@ -138,6 +133,9 @@ notice at a time, in the order presenting, Spotlight request, Live Challenge, pa
 - The words "opens" and "closed" in a section's cell are not built.
 - The browser's Back button does not close the side panel.
 - The Late Passes tab: question 3 above.
+- One grade's panel has no "Open the assignment" button and no Google Classroom number.
+- Work open on a Late Pass is not in "Raise my grade", where the design puts it first. It has a chip in the list and its own tab.
+- On a phone a grade's sections are a table, not four cards, and the three numbers fill most of the first screen.
 
 ## Polish notes
 
@@ -149,3 +147,4 @@ Raised only, not fixed.
 | New view, Grades on a laptop, open one assignment, press the browser's Back | The page behind Grades opens; the side panel does not close | Back does not undo the last thing pressed | Students, new view |
 | New view, any question on a laptop | A full-screen button in the top bar and another in the question's strip | Two controls for one thing | Students, new view, once slice 5 is in |
 | Grades and My Rewards, a student with a Late Pass | "They end in 8 days", with no date | A student must count the days | Students, both views |
+| Phone, the Warm-Up opens while a question is up | The "Warm-Up is active" pop-up covers the section strip | It hides the control it speaks of | Students, both views |

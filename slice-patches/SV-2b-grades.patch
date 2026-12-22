@@ -1,4 +1,4 @@
-From d1f49273e09960489bea4bc99d8838294b216cc1 Mon Sep 17 00:00:00 2001
+From 6a251928baa84d3e0fa3035912565936092a3001 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:39 +0000
 Subject: [PATCH] New student view 2b: Grades, one screen in the place of
@@ -15,9 +15,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  .../student-runtime-browser-gates.yml         |   5 +
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
  .../switch-ledger/notes/student-view-build.md |  20 +
- docs/plans/switch-ledger/src/App.jsx.json     |   2 +
+ docs/plans/switch-ledger/src/App.jsx.json     |   4 +-
  .../switch-ledger/src/app/lazyScreens.js.json |   2 +-
- .../student/next/StudentFrameChrome.js.json   |  14 +-
+ .../student/next/StudentFrameChrome.js.json   |  19 +-
  .../student/next/StudentFrameParts.jsx.json   |   6 +-
  .../student/next/StudentGradesNext.jsx.json   |   3 +
  .../next/StudentReportCardNext.jsx.json       |   3 +
@@ -28,7 +28,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  scripts/lib/ciAreas.mjs                       |   3 +
  src/App.jsx                                   |   3 +-
  src/app/lazyScreens.js                        |   1 +
- src/app/student/next/StudentFrameChrome.js    |  27 +-
+ src/app/student/next/StudentFrameChrome.js    |  29 +-
  src/app/student/next/StudentFrameParts.jsx    |   7 +-
  .../student/next/StudentGradesNext.jsx        | 533 ++++++++++++++++++
  .../student/next/StudentReportCardNext.jsx    |  43 ++
@@ -42,9 +42,9 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  tests/browser/newStudentViewGrades.mjs        | 172 ++++++
  tests/platform/fixtures/newStudentGrades.mjs  |  40 ++
  tests/platform/newStudentViewFold.test.mjs    |   9 +-
- .../newStudentViewFrameRoutes.test.mjs        |  62 +-
- tests/platform/newStudentViewGrades.test.mjs  | 229 ++++++++
- 32 files changed, 1566 insertions(+), 25 deletions(-)
+ .../newStudentViewFrameRoutes.test.mjs        |  66 ++-
+ tests/platform/newStudentViewGrades.test.mjs  | 265 +++++++++
+ 32 files changed, 1610 insertions(+), 30 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentReportCardNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
@@ -64,10 +64,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  create mode 100644 tests/platform/newStudentViewGrades.test.mjs
 
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index d5d450605ace9d29f216acfeb53008ac609dd5f2..853ed9cee0fc03e10393715cdcac593b1a7a81d8 100644
+index 731f4c1397e7438e42bdf5ea1bc5a146441d940c..108f70cc0c45ab79c9a724acf88954ab4000d1d6 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -674,6 +674,11 @@ jobs:
+@@ -679,6 +679,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/newStudentViewFrame.mjs
@@ -80,7 +80,7 @@ index d5d450605ace9d29f216acfeb53008ac609dd5f2..853ed9cee0fc03e10393715cdcac593b
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 4414ac6d2bc024ebe97ba3ef035dc0dbed00b028..e76553b55b006db61a6f274e86c75eba45f2a874 100644
+index bbfe09d0a5939f7c3e12a7f34c2be8f34cc9b99b..5939edad2687ecd00ecb0672ff5af7c5ea306677 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -93,13 +93,13 @@ index 4414ac6d2bc024ebe97ba3ef035dc0dbed00b028..e76553b55b006db61a6f274e86c75eba
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
-index d787023154b3e8b77604ff9fbc5f02f8c5a09c9a..74cfd2b090c9945f280a17c87cf61655f97dda21 100644
+index a0894ebac1bbdaba0432e06afc7105b8c18f113a..69af4c5f7e63f6b1d10fc5885f7292c33c33d8ad 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
 +++ b/docs/plans/switch-ledger/notes/student-view-build.md
-@@ -153,3 +153,23 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
- - `latePassFinish.test.mjs` read the moved lines as source text. It now mounts
-   the list and presses it, as shipped and with `LATE_PASS_FINISH` forced on for
-   the test.
+@@ -156,3 +156,23 @@ Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
+ - The two are held alike by `newStudentViewLatePassWindows.test.mjs`, which
+   mounts both, presses them the same way and compares them after every step.
+   When today's My Rewards goes, its copy goes with it.
 +
 +## Slice 2b: every hunk is (b), behind NEW_STUDENT_VIEW
 +
@@ -121,12 +121,14 @@ index d787023154b3e8b77604ff9fbc5f02f8c5a09c9a..74cfd2b090c9945f280a17c87cf61655
 +- **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
 +  builds).
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 29e4abd99876a848c0e9b8d965484a7963b24f68..d1782f341257d0a630c8bc2b11fcb00e7b14d01d 100644
+index cef25c993a8479d40485ae36dc18ef106782b42a..ca9f6ac568caca6c8291602b2be8b333d5f85cc8 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,5 +1,7 @@
+@@ -1,6 +1,8 @@
  [
+-{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
 +{"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
  {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 +{"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
@@ -144,53 +146,56 @@ index d5fdbff29516962a455980811cdf8da7538450bf..2aef3ffbd6ccff67803792a752aaedd1
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-index 1712d3c95c3a7f4aa1152d348dff9760bd0ff714..e852eb85814c7b897e8fac8291a248fc5a0c8c40 100644
+index bbd8880e3c8ef86a56cabaa0d6e273ca40d7b3eb..4db89a1dee98e5d6b6fcdf0751b3fe7032cac705 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-@@ -1,18 +1,21 @@
+@@ -1,26 +1,27 @@
  [
+-{"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"04fb2031d1ff40cc","at":"+93","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
-+{"key":"0ad98ee5d227375c","at":"+142,12","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"0c6333b8158ffeed","at":"+44,9","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"0761cc456c8fdcbe","at":"+97,7","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"10b9c81f6d20c9ef","at":"+54,3","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
- {"key":"14e82da5a40e5493","at":"+149,54","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"28856ffed06ccd74","at":"+71,3","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
  {"key":"3dd7d4252a31f342","at":"+65,4","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 -{"key":"3f1292e10ee2b445","at":"+54,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"48fee305caf95244","at":"+222,2","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"5472730b9fb085f1","at":"+143,20","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"79df475a907c1888","at":"+42","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
- {"key":"7ad669d66b594a21","at":"+248,5","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
--{"key":"87c5bb91bcf330b1","at":"+71,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
-+{"key":"99cd900d713c7b44","at":"+95,22","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
- {"key":"9cbcf631be54a984","at":"+213,3","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"7d59f9670653a940","at":"+60,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"8935e27a7447790e","at":"+161,58","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 -{"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
 -{"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"aa4f0936eebe9b2a","at":"+229,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"a017b8e22ae8aca0","at":"+85,3","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
++{"key":"a8490fe18807c65c","at":"+246,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"aacf919fd0bed79c","at":"+107,21","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"ba8f3a8d9c2b5c24","at":"+10,18","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"bfeb1d3ead90067c","at":"+263,5","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"c24e5742cb8a455b","at":"+246","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"c49b678c061ca0f6","at":"+222","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
-@@ -20,6 +23,5 @@
+ {"key":"c71c587aaa93b977","at":"+210,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"d415856928636ff9","at":"+139,8","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"d65f9b105cf71e46","at":"+226,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"e1a0d556e883cbf4","at":"+218","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"e551e8468dcb7377","at":"+235","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 -{"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 -{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"}
 +{"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
-index 76ffabe5993258286fd47c62afcf2a48d16d0538..4bb45f53e0f5ceb68bd8969433751211b7e0b676 100644
+index d08d61d8c3ba8ba42276cfdc236f6cb20bd4add1..4df28ed8f489e5194c5891a8d30ac632def9f56a 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameParts.jsx.json
 @@ -2,21 +2,21 @@
- {"key":"0e464514d6dffffd","at":"+71","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"1469cc777f790b56","at":"+74","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"17a5a8605c7f4b93","at":"+228","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"3f0113a8b7313231","at":"+220,2","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 -{"key":"41e35593943a18a5","at":"+55,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"47579d0a39e4c5fd","at":"+295,47","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"49f4705ea94f7a43","at":"+175,47","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"4fe869431bee7f52","at":"+101","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
  {"key":"53c69294136f6e44","at":"+277,2","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"5898186f13f2dcaa","at":"+38,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
@@ -200,8 +205,8 @@ index 76ffabe5993258286fd47c62afcf2a48d16d0538..4bb45f53e0f5ceb68bd8969433751211
  {"key":"6e2dadc9cf281542","at":"+163,8","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"70b5cb9e91e7ee9c","at":"+6","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"998a474d5f8a4f7c","at":"+222,0","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"b6851259a72b458f","at":"+66,4","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"b7c11f21e61e447b","at":"+172,47","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"b3f4fe1ac4de3890","at":"+66,7","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"b624885681782731","at":"+93","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"b80b90cbb14d18d7","at":"+282,9","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 +{"key":"bfada27993b11223","at":"+55,6","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
  {"key":"d76bb3bb3836f99e","at":"+231,38","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
@@ -209,7 +214,7 @@ index 76ffabe5993258286fd47c62afcf2a48d16d0538..4bb45f53e0f5ceb68bd8969433751211
 +{"key":"e11977183da5e93a","at":"+26,2","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
  {"key":"e2a2942129d3806a","at":"+2,3","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"e5e2425b3f4073b3","at":"+280","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
- {"key":"f11ab77a64038969","at":"+225","box":"b","what":"Slice 1c: the frame's drawn parts gain the More button and sheet, the live chip, the points, the full-screen button and one shared Log Out that still asks first. A later file, imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"f04ae28292e85406","at":"+298,47","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..1cf11d5de84ca10252bcf81e43eb41f8cba44fe9
@@ -265,10 +270,10 @@ index 0000000000000000000000000000000000000000..02ef1d4e9dbc66fdc2bf2db71f2d524f
 +{"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 55a0a9d845cc98dd1257b20799fb9a791d85ffd4..59ee3933c17b32052f7cab394d1d87c9b9c40a5e 100644
+index 79dd093f15fd0d3ac0100ba16cb855c1d2df2245..23485167081c35aa51d629010f6e57d440e725e8 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -315,6 +315,9 @@ export const CI_AREAS = {
+@@ -321,6 +321,9 @@ export const CI_AREAS = {
      'tests/browser/newStudentViewQuestion.mjs',
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',
      'tests/browser/newStudentViewFrame.mjs',
@@ -279,7 +284,7 @@ index 55a0a9d845cc98dd1257b20799fb9a791d85ffd4..59ee3933c17b32052f7cab394d1d87c9
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
      'functions/shared/**',
 diff --git a/src/App.jsx b/src/App.jsx
-index 11cb125efc8234a5718a56816d1bae240cca7ebb..69b29bacc157ddd9cb599b34d91119feaabe0bed 100644
+index fe1550a9f72ce89a215a407d366d11c651c008aa..faedaf44602fe5161d2f42a0190c1cdacdf9532a 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -3926,7 +3926,7 @@ function App() {
@@ -312,7 +317,7 @@ index 9f5f6fd6d7c63a391fda7ffde89500c8f62c996c..702d509068f3cd86865b7e5c472a4374
    withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
    // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
 diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
-index 5a91fb2275bbc997857fdef57d77dc7c89a36327..8b48e2ec1755cf524285066563e5d8092006bc9c 100644
+index c4ed6acaafce126b0f282f9a962077b45727aaf1..69af94a3c38b1b6fc11a92c65294161d31ad6b7f 100644
 --- a/src/app/student/next/StudentFrameChrome.js
 +++ b/src/app/student/next/StudentFrameChrome.js
 @@ -51,6 +51,7 @@ import { buildRewardWallet } from '../../../platform/rewards/rewardWallet.js';
@@ -323,7 +328,7 @@ index 5a91fb2275bbc997857fdef57d77dc7c89a36327..8b48e2ec1755cf524285066563e5d809
  import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
  import { openExitTicket, studentLiveSection } from '../../../platform/student/nextView/studentLiveSection.js';
  import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
-@@ -68,7 +69,7 @@ export const STUDENT_TOP_HEIGHT = '--sv-top-height';
+@@ -69,7 +70,7 @@ export const STUDENT_TOP_HEIGHT = '--sv-top-height';
  export const STUDENT_STACK_HEIGHT = '--sv-stack-height';
  
  /** What the frame draws for what the shell handed it, or null when it draws nothing. */
@@ -332,7 +337,7 @@ index 5a91fb2275bbc997857fdef57d77dc7c89a36327..8b48e2ec1755cf524285066563e5d809
    // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
    if (!frame || frame.secureExam || !frame.routes) return null;
    const { routes } = frame;
-@@ -82,15 +83,21 @@ export const studentFrameView = (frame, layout) => {
+@@ -83,15 +84,21 @@ export const studentFrameView = (frame, layout) => {
    const support = studentFrameSupport(frame.support);
    const phone = layout === STUDENT_LAYOUT.PHONE;
    const save = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
@@ -357,7 +362,7 @@ index 5a91fb2275bbc997857fdef57d77dc7c89a36327..8b48e2ec1755cf524285066563e5d809
      // On a phone the top bar says only what is wrong; "All work saved" is in More.
      save: save && (!phone || SAVE_PROBLEM.has(save.tone)) ? save : null,
    };
-@@ -134,7 +141,16 @@ export default function StudentFrameChrome({ frame = null }) {
+@@ -135,7 +142,16 @@ export default function StudentFrameChrome({ frame = null }) {
  
    // An open question's own way out, while its frame is drawn (slice 5, StudentQuestionFrame.jsx).
    const question = useQuestionFrame();
@@ -372,10 +377,10 @@ index 5a91fb2275bbc997857fdef57d77dc7c89a36327..8b48e2ec1755cf524285066563e5d809
 +    [frame?.live?.assignments, frame?.live?.tracker, frame?.live?.now, frame?.activeView, frame?.routes?.studentDashboardMode, frame?.secureExam],
 +  );
 +  const view = studentFrameView(frame, layout, { inside, waysToRaise });
-   const drawsBar = Boolean(view && view.phone);
-   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
-   // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
-@@ -207,6 +223,7 @@ export default function StudentFrameChrome({ frame = null }) {
+   // A page opens at its top: they share one page, so one opened from a scrolled page would start part-way down. The
+   // shell puts focus on its heading (screenChange.js), and a question comes into view its own way (useQuestionReveal.js).
+   const page = view && view.where.level !== LEVEL.ASSIGNMENT ? `${view.where.level} ${frame.routes.assignmentResultRoute?.assignmentId || ''}` : null;
+@@ -220,6 +236,7 @@ export default function StudentFrameChrome({ frame = null }) {
    const { routes } = frame;
    const go = (level) => {
      setMore(false);
@@ -383,8 +388,17 @@ index 5a91fb2275bbc997857fdef57d77dc7c89a36327..8b48e2ec1755cf524285066563e5d809
      if (isStudentFramePlace(level)) routes.navigateStudent?.(level);
      else routes.openStudentOriginLevel?.(level);
    };
+@@ -227,7 +244,7 @@ export default function StudentFrameChrome({ frame = null }) {
+   const goUp = (level) => { fullScreen.leave({ keep: true }); go(level); };
+   const supportClass = view.support.classNames.join(' ');
+   const openLive = live?.open ? (section) => { setMore(false); live.open(section.assignmentId, section.questionIndex); } : null;
+-  const onPlaceItself = view.where.level === view.place.id;
++  const onPlaceItself = view.where.level === view.place.id && !view.below;
+   const places = (variant) => h(StudentFramePlaces, {
+     variant, current: view.place.id, counts: view.counts, countBadges: view.support.countBadges, onOpen: go, className: supportClass, pathFor: frame.pathFor,
+     onMore: () => setMore((open) => !open), moreOpen, onPlaceItself,
 diff --git a/src/app/student/next/StudentFrameParts.jsx b/src/app/student/next/StudentFrameParts.jsx
-index 1d91574e5a2c1e819d6a4cc599af1a50bc82cc36..f86ffdd0adb62ffc47186e664331c6d2690dc851 100644
+index b6dc10bea15b72c55cc9ae8c1e347409a2dc9662..6363addfafca1f003cec59d93b3151b2002debff 100644
 --- a/src/app/student/next/StudentFrameParts.jsx
 +++ b/src/app/student/next/StudentFrameParts.jsx
 @@ -24,7 +24,7 @@ import { useEffect, useRef, useState } from 'react';
@@ -406,7 +420,7 @@ index 1d91574e5a2c1e819d6a4cc599af1a50bc82cc36..f86ffdd0adb62ffc47186e664331c6d2
  /** The places the phone's bar has no room for: they are in its More sheet. */
  const PLACES_IN_MORE = STUDENT_FRAME_PLACES.filter((place) => !STUDENT_PHONE_BAR_PLACES.includes(place.id));
  
-@@ -95,7 +98,7 @@ export function StudentFramePlaces({ variant = 'rail', current = null, counts =
+@@ -98,7 +101,7 @@ export function StudentFramePlaces({ variant = 'rail', current = null, counts =
              {count > 0 && (
                <span className="sv-badge" data-place-count={count}>
                  <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
@@ -1428,7 +1442,7 @@ index 0000000000000000000000000000000000000000..91e8ff28b5e24498844ed678746b49c3
 +  </StudentFrameSlot>,
 +);
 diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
-index 4da873761327c2a975490f7ed0749858807a417b..dcfe94329352abf47859cffaabc6335c53b8c17f 100644
+index 7b5d683fedc7d3b6119a1f68bc770df2d4fed807..9b3eb1ef0d94aabea73e1b928528ac109c2b34b5 100644
 --- a/tests/browser/newStudentViewFrame.mjs
 +++ b/tests/browser/newStudentViewFrame.mjs
 @@ -137,7 +137,10 @@ const scenes = {
@@ -1709,7 +1723,7 @@ index 1bde764891a7cb31ed7f00d67fa5b9b353cc6c87..83bcf04ae8b8dc9833c870dd60f01a0e
    // The one file imported statically for it runs nothing at the top level, and brings only what the slot already brings.
    const mount = parseAst(raw('src/app/student/next/studentNextScreen.js'), { lang: 'js', sourceType: 'module' });
 diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
-index 644b85d935977a09dbb041d4a5dd43b23f368e40..de989fa246c5eefc966bbf4b9bafb84d41546109 100644
+index 00e708703b388438ba4a2ef0c5ce8b44234c99b7..b54950b63a1dfedac1a70eab32151158a6af9719 100644
 --- a/tests/platform/newStudentViewFrameRoutes.test.mjs
 +++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
 @@ -84,7 +84,7 @@ const appStatement = () => {
@@ -1730,7 +1744,7 @@ index 644b85d935977a09dbb041d4a5dd43b23f368e40..de989fa246c5eefc966bbf4b9bafb84d
    }, { optedIn: ['910004', '910005'] });
  });
  
-@@ -349,6 +349,64 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
+@@ -381,6 +381,68 @@ test('the top bar is the frame\'s one bar (slice 1c): Up, the breadcrumb, the li
    }, { wide: true });
  });
  
@@ -1769,6 +1783,10 @@ index 644b85d935977a09dbb041d4a5dd43b23f368e40..de989fa246c5eefc966bbf4b9bafb84d
 +    const [up] = ups();
 +    await React.act(async () => { up[Object.keys(up).find((key) => key.startsWith('__reactProps$'))].onClick({}); });
 +    assert.deepEqual([closed, routes.calls], [1, []]);
++    // The place's own link leads back to it from what is open below it, the same way.
++    const [place] = find(container, (element) => element.getAttribute('data-place') === LEVEL.GRADES);
++    await React.act(async () => { place[Object.keys(place).find((key) => key.startsWith('__reactProps$'))].onClick({ button: 0, preventDefault() {} }); });
++    assert.deepEqual([closed, routes.calls], [2, []]);
 +    await draw(null);
 +    assert.equal(ups().length, 0, 'the screen closed it: Grades is the place again');
 +    await React.act(async () => { reactRoot.unmount(); });
@@ -1797,10 +1815,10 @@ index 644b85d935977a09dbb041d4a5dd43b23f368e40..de989fa246c5eefc966bbf4b9bafb84d
      const page = document.documentElement.dataset;
 diff --git a/tests/platform/newStudentViewGrades.test.mjs b/tests/platform/newStudentViewGrades.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..8d482dc6dfa9955f7a896f06f17847b1a584847b
+index 0000000000000000000000000000000000000000..27c51b375645e2ca811f00f2ddb0acd7f79fb160
 --- /dev/null
 +++ b/tests/platform/newStudentViewGrades.test.mjs
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,265 @@
 +// GRADES IN THE NEW STUDENT VIEW (the student view build, slice 2b: docs/plans/2026-12-14-student-view-design.md, screens
 +// 06, 07, 08, 10). The screen is really mounted (react-dom/client on helpers/minimalDom.mjs, its JSX compiled by Vite's
 +// SSR loader) on numbers the real models built (fixtures/newStudentGrades.mjs):
@@ -1870,6 +1888,23 @@ index 0000000000000000000000000000000000000000..8d482dc6dfa9955f7a896f06f17847b1
 +  for (const later of ['next/StudentReportCardNext.jsx', 'MyYear.jsx']) await page.server.ssrLoadModule(`/src/components/student/${later}`);
 +  await run({ ...page, show: (props) => page.draw(page.React.createElement(Grades, { ...buildNewStudentGrades(), ...props })) });
 +}, { layout });
++// A marking period that is over: its own number, and one graded assignment.
++const withPastPeriod = () => {
++  const { gradeCenter } = buildNewStudentGrades();
++  return { gradeCenter: { ...gradeCenter, pastPeriodGroups: [{ period: { id: 'mp1', label: 'Marking period 1' }, summary: { ...gradeCenter.currentSummary, score: 77 }, entries: [gradeCenter.entriesByAssignmentId.closed] }] } };
++};
++// The held assignment as a retested Test Cycle with an approved correction: every other place a grade is written on it.
++const RETESTED = { isTestCycle: true, testCycle: { originalTestGrade: 58, rawRetestGrade: 82 }, workloadReceipt: { text: '6 required questions', progressText: '6 of 6 done', reasons: [], gradeCorrection: { approvedGrade: 64 } } };
++const withRetested = (status) => {
++  const { gradeCenter } = buildNewStudentGrades();
++  const change = (entry) => (entry.assignmentId === 'held' ? { ...entry, ...RETESTED, ...status } : entry);
++  return { gradeCenter: {
++    ...gradeCenter,
++    entries: gradeCenter.entries.map(change),
++    entriesByAssignmentId: { ...gradeCenter.entriesByAssignmentId, held: change(gradeCenter.entriesByAssignmentId.held) },
++    periodGroups: gradeCenter.periodGroups.map((group) => ({ ...group, entries: group.entries.map(change) })),
++  } };
++};
 +const tab = (node, id) => one(node, 'data-grades-tab', id);
 +
 +test('a held grade has no number in any cell, whatever its sections marked; missing work is never a 0', () => {
@@ -1912,10 +1947,28 @@ index 0000000000000000000000000000000000000000..8d482dc6dfa9955f7a896f06f17847b1
 +    });
 +  });
 +
++  test(`${layout}: a held Test Cycle shows neither how its grade is made nor the approved one, and a hidden one no number of either`, async () => {
++    await withGrades(layout, async ({ show, container, press }) => {
++      const detail = () => words(layout === 'phone' ? one(container, 'data-open-grade', 'held').parentNode : one(container, 'data-grade-panel', 'held'));
++      await show(withRetested({}));
++      await press(one(container, 'data-open-grade', 'held'));
++      assert.match(detail(), /6 of 6 done/);
++      assert.doesNotMatch(detail(), /(?<!\d)(58|82|70|64)(?!\d)|Retest|Approved grade/);
++      // The same two, released: this is what the hold keeps back.
++      await show(withRetested({ status: GRADE_STATUS.GRADED, displayGrade: 70 }));
++      assert.match(detail(), /58%.*82%/);
++      assert.match(detail(), /Approved grade: 64%/);
++      await press(one(container, 'data-hide-grade'));
++      assert.doesNotMatch(detail(), /(?<!\d)(58|82|70|64)(?!\d)/);
++      await press(one(container, 'data-hide-grade'));
++    });
++  });
++
 +  test(`${layout}: "Hide grade" masks every number on every tab, and shows them again`, async () => {
 +    await withGrades(layout, async ({ show, container, press, settle }) => {
-+      await show();
++      await show(withPastPeriod());
 +      assert.match(words(container), /44%/);
++      if (layout === 'phone') assert.match(words(container), /Marking period 1 77%/);
 +      await press(one(container, 'data-hide-grade'));
 +      for (const id of ['all', 'raise', 'missing', 'teams', 'past'].filter((name) => tab(container, name))) {
 +        await press(tab(container, id));
@@ -1926,7 +1979,8 @@ index 0000000000000000000000000000000000000000..8d482dc6dfa9955f7a896f06f17847b1
 +        const shares = all(container, 'data-section').map((section) => section.childNodes[2]).filter(Boolean);
 +        for (const share of shares) if (/%/.test(share.textContent)) share.textContent = '';
 +        if (id !== 'teams') assert.doesNotMatch(words(container), /\d%/, id);
-+        else assert.doesNotMatch(words(container), /\b(68|61)\b/, 'the TEAMS average and the projected number');
++        // TEAMS' own numbers carry no percent sign, and stand beside every tab.
++        assert.doesNotMatch(words(container), /(?<!\d)(68|61)(?!\d)/, `${id}: the TEAMS average and the projected number`);
 +        if (id === 'all') await press(one(container, 'data-open-grade', 'closed'));
 +      }
 +      // Wherever the student is, the way to show them again is on the page.

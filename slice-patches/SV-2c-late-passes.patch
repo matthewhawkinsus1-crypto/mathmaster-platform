@@ -1,4 +1,4 @@
-From 67f93268774dc64bc4d437da14ee6f4b5ca60c97 Mon Sep 17 00:00:00 2001
+From 0efd29bb4a83b17637a71c536fe7d3580abe5f35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:34:38 +0000
 Subject: [PATCH] New student view 2c: Late Passes in Grades (switch off)
@@ -12,25 +12,27 @@ the build is byte for byte the one before.
 Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +-
- .../switch-ledger/notes/student-view-build.md |  15 ++
+ .../switch-ledger/notes/student-view-build.md |  17 ++
  docs/plans/switch-ledger/src/App.jsx.json     |   2 +-
+ .../student/next/LatePassOpenWindows.jsx.json |   2 +-
  .../student/next/StudentGradesNext.jsx.json   |   2 +-
  .../next/StudentLatePassesNext.jsx.json       |   3 +
  .../student/next/studentGradesNext.css.json   |   2 +-
  .../nextView/studentGradesView.js.json        |   2 +-
  .../nextView/useStudentLatePasses.js.json     |   3 +
  src/App.jsx                                   |   2 +-
- .../student/next/StudentGradesNext.jsx        |  73 ++++--
- .../student/next/StudentLatePassesNext.jsx    |  86 +++++++
+ .../student/next/LatePassOpenWindows.jsx      |   7 +-
+ .../student/next/StudentGradesNext.jsx        |  75 ++++--
+ .../student/next/StudentLatePassesNext.jsx    |  86 ++++++
  .../student/next/studentGradesNext.css        |  16 ++
  .../student/nextView/studentGradesView.js     |   7 +-
- .../student/nextView/useStudentLatePasses.js  |  67 ++++++
+ .../student/nextView/useStudentLatePasses.js  |  67 +++++
  tests/browser/newStudentGradesQaMain.jsx      |  11 +-
  tests/browser/newStudentViewGrades.mjs        |  44 +++-
- tests/platform/fixtures/newStudentGrades.mjs  |  14 ++
+ tests/platform/fixtures/newStudentGrades.mjs  |  14 +
  tests/platform/newStudentViewFold.test.mjs    |   4 +-
- .../newStudentViewLatePasses.test.mjs         | 210 ++++++++++++++++++
- 19 files changed, 528 insertions(+), 37 deletions(-)
+ .../newStudentViewLatePasses.test.mjs         | 248 ++++++++++++++++++
+ 21 files changed, 575 insertions(+), 41 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json
  create mode 100644 src/components/student/next/StudentLatePassesNext.jsx
@@ -38,7 +40,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  create mode 100644 tests/platform/newStudentViewLatePasses.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index e76553b55b006db61a6f274e86c75eba45f2a874..f9edbd1140b8d8eea90eb90f5e7a4796cea2b4b7 100644
+index 5939edad2687ecd00ecb0672ff5af7c5ea306677..893783b94d10ade7c15c35e6fdcf980d9161c412 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -51,10 +53,10 @@ index e76553b55b006db61a6f274e86c75eba45f2a874..f9edbd1140b8d8eea90eb90f5e7a4796
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
-index 74cfd2b090c9945f280a17c87cf61655f97dda21..683d9f50a7af7e8c0ce91ea66c08f1715c48d3b9 100644
+index 69af4c5f7e63f6b1d10fc5885f7292c33c33d8ad..b77efdf6f38f69dedc0a89c74995505836c01cea 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
 +++ b/docs/plans/switch-ledger/notes/student-view-build.md
-@@ -173,3 +173,18 @@ Lane `claude/lane-student-view-frame`, from main `c874fbe1d`.
+@@ -176,3 +176,20 @@ Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
    number, not even a section that marked itself.
  - **Off, the build is byte for byte slice 2a's** (`diff -r` of two exact
    builds).
@@ -73,35 +75,47 @@ index 74cfd2b090c9945f280a17c87cf61655f97dda21..683d9f50a7af7e8c0ce91ea66c08f171
 +  class's `latePassClassPolicies` record, once when Grades opens and again
 +  after a pass is used or ended. Both are reads My Rewards makes today, under
 +  today's rules.
++- **No countdowns.** A student whose support plan hides them is told when an
++  open Late Pass and the passes themselves end, never how long is left.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index d1782f341257d0a630c8bc2b11fcb00e7b14d01d..e4db65a89e96fa618c161d7fc3f680bdb8f5e2f6 100644
+index ca9f6ac568caca6c8291602b2be8b333d5f85cc8..a4fd712be034e19045642541eb8cb112d52cdd2a 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -1,6 +1,6 @@
+@@ -1,7 +1,7 @@
  [
 +{"key":"0830feb567ff3890","at":"+4506","box":"b","what":"Slice 2c: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
 -{"key":"4efb64e21ceaf064","at":"+4506","box":"b","what":"Slice 2b: one folded spread on the Grades element, what its new screen in this place needs. Off, the spread is of null and the build drops it: two exact builds are identical (diff -r). tests/platform/newStudentViewFold.test.mjs"},
  {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
  {"key":"6d338ce849318c65","at":"+3929","box":"b","what":"Slice 2b: the folded routes statement also hands the frame studentWaysToRaiseNow, for the count beside Grades. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
+diff --git a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+index 87600ed14757133e91fa389199b85cc57b6f54b6..d19f205e6e70dca7d991dfbaddb8e193ff045859 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/LatePassOpenWindows.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"a9c39c9048695644","at":"+1,79 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
++{"key":"8877526c22625f5a","at":"+1,80 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
-index 1cf11d5de84ca10252bcf81e43eb41f8cba44fe9..7161072a00a4493e4cfa37b99d33c193824e7483 100644
+index 1cf11d5de84ca10252bcf81e43eb41f8cba44fe9..4d9b21a4bccce25297206482bdd2763aa3093011 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"b1a98065b8fd5bbd","at":"+1,533 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
-+{"key":"7863695aff1aa38b","at":"+1,562 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
++{"key":"b61351451eb61319","at":"+1,564 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..9703ca752566c10ad8a6bff8a18fc07cfb4136b3
+index 0000000000000000000000000000000000000000..a687c5b0e1f26580ccef562878a3ad06a07aa56a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"545f8471e1fc648b","at":"+1,86 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"0918a15afd5d4948","at":"+1,86 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
 index a487d383cc8531b9e4cddae98d0169b187cf78c1..4be285778afe9c4295e24c48bf5a28602755c2b8 100644
@@ -113,13 +127,13 @@ index a487d383cc8531b9e4cddae98d0169b187cf78c1..4be285778afe9c4295e24c48bf5a2860
 +{"key":"d8ba38d038a69cfa","at":"+1,183 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
-index 02ef1d4e9dbc66fdc2bf2db71f2d524f247bc895..a9208fe8d0ef18e4b8e3a4309b12f59fa6c7f596 100644
+index 02ef1d4e9dbc66fdc2bf2db71f2d524f247bc895..0476cb426e87791bebc95f1ed9d62e0dff1477e9 100644
 --- a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
-+{"key":"867769a0d180e677","at":"+1,106 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
++{"key":"68a3b14c9250f3eb","at":"+1,106 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/useStudentLatePasses.js.json
 new file mode 100644
@@ -131,7 +145,7 @@ index 0000000000000000000000000000000000000000..2631e6509a0360714ef8aed14bcb67fb
 +{"key":"73e9eae4ad597f09","at":"+1,67 (added)","box":"b","what":"Slice 2c, a new later file: the student's Late Passes for the new Grades. Off, it is not emitted. tests/platform/newStudentViewLatePasses.test.mjs"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index 69b29bacc157ddd9cb599b34d91119feaabe0bed..9307eb289c638b2317300b764362e126661a4c27 100644
+index faedaf44602fe5161d2f42a0190c1cdacdf9532a..e7cc9f8440ef31016e62d7aa97f05fd03d9f5f8f 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -4503,7 +4503,7 @@ function App() {
@@ -143,17 +157,42 @@ index 69b29bacc157ddd9cb599b34d91119feaabe0bed..9307eb289c638b2317300b764362e126
            />
          </>,
        );
+diff --git a/src/components/student/next/LatePassOpenWindows.jsx b/src/components/student/next/LatePassOpenWindows.jsx
+index 9c1e4259c20efa532b6d175be5f93bb5a1b00aaf..c754db8cfff926235f96339583adbe9c0a46a7de 100644
+--- a/src/components/student/next/LatePassOpenWindows.jsx
++++ b/src/components/student/next/LatePassOpenWindows.jsx
+@@ -61,15 +61,16 @@ function FinishLatePass({ entry, onFinish, onFinished }) {
+   );
+ }
+ 
+-/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. */
+-export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null }) {
++/** `windows`: openLatePassWindows' answer. `onFinish`, `onFinished`: as FinishLatePass's; with no way to ask, no button. `showTimeLeft` is false for a
++ * student who sees no countdowns, who gets the end alone; My Rewards has no such rule. */
++export default function LatePassOpenWindows({ windows = [], onFinish = null, onFinished = null, showTimeLeft = true }) {
+   const canFinish = LATE_PASS_FINISH === true && typeof onFinish === 'function';
+   return (
+     <>
+       {windows.map((entry) => (
+         <React.Fragment key={entry.assignmentId}>
+           <p className="rw-feedback rw-feedback--info" role="status" data-qa="late-pass-open">
+-            <strong>Open: {entry.title}.</strong> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`} Finish by {entry.endsWords}.
++            <strong>Open: {entry.title}.</strong>{showTimeLeft && <> {entry.hoursLeft <= 1 ? 'Less than 1 hour left.' : `${entry.hoursLeft} hours left.`}</>} Finish by {entry.endsWords}.
+           </p>
+           {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
+         </React.Fragment>
 diff --git a/src/components/student/next/StudentGradesNext.jsx b/src/components/student/next/StudentGradesNext.jsx
-index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7feebad97 100644
+index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec686029982c6ea 100644
 --- a/src/components/student/next/StudentGradesNext.jsx
 +++ b/src/components/student/next/StudentGradesNext.jsx
-@@ -35,11 +35,14 @@ import { GRADES_TAB, RAISE_SHOWN, gradeCellFor, gradeIsHeld, missingEntries, rai
+@@ -35,11 +35,15 @@ import { GRADES_TAB, RAISE_SHOWN, gradeCellFor, gradeIsHeld, missingEntries, rai
  import { applyTodayToGradeActions, describeGradeMath, missingGradeWarning } from '../../../platform/student/studentGradeCenterModel.js';
  import { CLOSED_WORK, EXIT_TICKET_SPELLED_OUT, SEE_RESULTS } from '../../../platform/student/studentWords.js';
  import { TEAMS_DESTINATION, buildTeamsGradebook, resolveTeamsTarget } from '../../../platform/student/teamsGradebookModel.js';
 -import { TEAMS_LATE_PASS_KIND } from '../../../platform/student/teamsNextStepsModel.js';
 +import { TEAMS_LATE_PASS_KIND, TEAMS_PATH, buildTeamsNextSteps } from '../../../platform/student/teamsNextStepsModel.js';
  import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
++import { latePassLeftText } from '../../../platform/student/nextView/studentNextWork.js';
 +import useStudentLatePasses from '../../../platform/student/nextView/useStudentLatePasses.js';
 +import '../../rewards/rewards.css';
  import './studentGradesNext.css';
@@ -163,7 +202,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
  const StudentReportCardNext = lazy(() => import('./StudentReportCardNext.jsx'));
  const DEFAULT_LATE_PASS = Object.freeze({
    onCheck: ({ assignmentId }) => checkLatePassUse({ assignmentId }),
-@@ -133,7 +136,7 @@ function GradeDetail({ entry, today, hidden, recoveries, extensionWords, act, he
+@@ -133,7 +137,7 @@ function GradeDetail({ entry, today, hidden, recoveries, extensionWords, act, he
  
  const closedWords = (entry) => `${studentDueText(entry.dueAt)}${entry.frozen ? ` · Closed ${formatDateTime(entry.lateDueAt)}` : ''}`;
  
@@ -172,7 +211,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
    const id = useId();
    const grade = gradeCellFor(entry);
    return (
-@@ -144,7 +147,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
+@@ -144,7 +148,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
            <button type="button" className="sv-g-close" onClick={onClose}>Close<span className="mm-visually-hidden"> this grade</span></button>
          </div>
          <h2 id={id} ref={headingRef} tabIndex={-1}>{entry.title}</h2>
@@ -181,7 +220,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
        </GradeDetail>
      </section>
    );
-@@ -154,7 +157,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
+@@ -154,7 +158,7 @@ function GradePanel({ entry, hidden, headingRef, onClose, ...rest }) {
  
  const COLUMNS = Object.freeze([['warmup', 'Warm-Up'], ['classwork', 'Classwork'], ['practice', 'Practice'], ['dol', 'Exit tkt']]);
  
@@ -190,7 +229,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
    const narrow = Boolean(selected);
    return (
      <table className="sv-g-card sv-g-table" data-narrow={narrow || undefined}>
-@@ -185,7 +188,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen })
+@@ -185,7 +189,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen })
                  </td>
                ))}
                <td className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></td>
@@ -199,7 +238,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
              </tr>
            );
          })}
-@@ -194,7 +197,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen })
+@@ -194,7 +198,7 @@ function GradeTable({ caption, entries, selected, hidden, recoveries, onOpen })
    );
  }
  
@@ -208,7 +247,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
    const id = useId();
    return (
      <ul className="sv-g-card sv-g-list" aria-label={label}>
-@@ -206,7 +209,7 @@ function GradeList({ label, entries, open, hidden, recoveries, todayByAssignment
+@@ -206,7 +210,7 @@ function GradeList({ label, entries, open, hidden, recoveries, todayByAssignment
          return (
            <li key={entry.assignmentId} data-grade-status={entry.status}>
              <button type="button" className="sv-g-list__row" data-open-grade={entry.assignmentId} aria-expanded={isOpen} aria-controls={isOpen ? bodyId : undefined} onClick={() => onOpen(entry.assignmentId)}>
@@ -217,7 +256,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
                <span className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></span>
                <span className="sv-g-turn" aria-hidden="true">›</span>
              </button>
-@@ -363,6 +366,9 @@ export default function StudentGradesNext({
+@@ -363,6 +367,9 @@ export default function StudentGradesNext({
    gradeCenter, supportPresentation = {}, onOpenResult = null, onPractice = null, onStart = null, todayByAssignment = null,
    waysToRaise = undefined, onWayAction = null, whatChangedPanel = null, extensionWordsByAssignmentId = {}, onNavigate = null, onLogout = null,
    studentId = null, teamsGrades = undefined, recoveryOpportunities = [], onOpenRecovery = null, latePass = DEFAULT_LATE_PASS, latePassesHeld = 0,
@@ -227,19 +266,20 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
  }) {
    const layout = useStudentFrameLayout();
    const phone = layout === STUDENT_LAYOUT.PHONE;
-@@ -380,6 +386,11 @@ export default function StudentGradesNext({
+@@ -380,6 +387,12 @@ export default function StudentGradesNext({
    const [openId, setOpenId] = useState(null);
    const [latePassFor, setLatePassFor] = useState(null);
    const latePassUsed = useRef(false);
 +  const [passes, reloadPasses] = useStudentLatePasses(latePassTab);
-+  const lateWindows = useMemo(() => new Map((passes?.windows || []).map((entry) => [entry.assignmentId, entry])), [passes]);
++  const hideCountdowns = supportPresentation.hideCountdowns === true;
++  const lateWindows = useMemo(() => new Map((passes?.windows || []).map((entry) => [entry.assignmentId, { left: latePassLeftText(entry, { hideCountdowns }) }])), [passes, hideCountdowns]);
 +  // What a pass could add is only what the TEAMS answer promises for that lesson.
 +  const latePassGains = useMemo(() => Object.fromEntries((passes ? buildTeamsNextSteps(shown, { now: new Date() })?.stepsFor(TEAMS_PATH.IMPACT) || [] : [])
 +    .filter((step) => step.kind === TEAMS_LATE_PASS_KIND && step.gainLabel).map((step) => [step.action.target.assignmentId, step.gainLabel])), [passes, shown]);
    const panelId = useId();
    const page = useRef(null);
    const headingRef = useRef(null);
-@@ -421,6 +432,7 @@ export default function StudentGradesNext({
+@@ -421,6 +434,7 @@ export default function StudentGradesNext({
      { id: GRADES_TAB.RAISE, label: 'Raise my grade', count: rows ? rows.length : undefined },
      ...(phone ? [] : [{ id: GRADES_TAB.MISSING, label: 'Missing', count: missing.length }]),
      { id: GRADES_TAB.TEAMS, label: phone ? 'Report card' : 'Report card (TEAMS)' },
@@ -247,7 +287,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
      ...(phone || !past.length ? [] : [{ id: GRADES_TAB.PAST, label: 'Past marking periods' }]),
    ];
    // A window that narrows takes a laptop-only tab to its place on the phone.
-@@ -441,7 +453,7 @@ export default function StudentGradesNext({
+@@ -441,7 +455,7 @@ export default function StudentGradesNext({
    useEffect(() => { if (selected) headingRef.current?.focus({ preventScroll: layout === STUDENT_LAYOUT.WIDE }); }, [selected?.assignmentId, layout]); // eslint-disable-line react-hooks/exhaustive-deps
    const onKeyDown = (event) => { if (event.key === 'Escape' && selected && !latePassFor && !event.defaultPrevented) { event.preventDefault(); close(); } };
  
@@ -256,7 +296,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
    const grades = (list, caption) => (phone
      ? <GradeList {...listProps} label={caption} entries={list} open={openId} todayByAssignment={todayByAssignment} extensionWordsByAssignmentId={extensionWordsByAssignmentId} act={act} />
      : <GradeTable {...listProps} caption={caption} entries={list} selected={selected} />);
-@@ -474,9 +486,20 @@ export default function StudentGradesNext({
+@@ -474,9 +488,20 @@ export default function StudentGradesNext({
        {!selected && <><MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />{whatChangedPanel}</>}
      </>
    );
@@ -267,7 +307,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
 +  };
 +  const latePasses = passes && (
 +    <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your Late Passes…</p>}>
-+      <StudentLatePassesNext passes={passes} gradeNow={gradeNow} gains={latePassGains} hidden={hidden} onContinue={act.start} onUse={act.askLatePass} onFinished={reloadPasses} />
++      <StudentLatePassesNext passes={passes} gradeNow={gradeNow} gains={latePassGains} hidden={hidden} hideCountdowns={hideCountdowns} onContinue={act.start} onUse={act.askLatePass} onFinished={reloadPasses} />
 +    </Suspense>
 +  );
    const body = {
@@ -278,7 +318,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
      [GRADES_TAB.MISSING]: missing.length ? grades(missing, 'Missing assignments') : <p className="sv-g-card sv-g-empty">Nothing is missing.</p>,
      [GRADES_TAB.TEAMS]: gradebook ? (
        <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your report card…</p>}>
-@@ -486,38 +509,43 @@ export default function StudentGradesNext({
+@@ -486,38 +511,43 @@ export default function StudentGradesNext({
      [GRADES_TAB.PAST]: pastGroups,
    }[current];
    // The numbers and the four ways stand beside the grades; the other tabs have the page's width.
@@ -335,7 +375,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
        {phone && numbers}
        <div className="sv-g-head">
          <Tabs tabs={tabs} current={current} onChoose={choose} panelId={panelId} phone={phone} />
-@@ -529,5 +557,6 @@ export default function StudentGradesNext({
+@@ -529,5 +559,6 @@ export default function StudentGradesNext({
          {layout === STUDENT_LAYOUT.WIDE ? <>{list}{side}</> : <>{side}{list}</>}
        </div>
      </div>
@@ -344,7 +384,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..6230483b1be0699b36823b340eb570f7
  }
 diff --git a/src/components/student/next/StudentLatePassesNext.jsx b/src/components/student/next/StudentLatePassesNext.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ccf68dab9a549062a9b7b310c54a7b4ebc05ca96
+index 0000000000000000000000000000000000000000..97b99fbf3d604adcc300938a0eb3733bf2755844
 --- /dev/null
 +++ b/src/components/student/next/StudentLatePassesNext.jsx
 @@ -0,0 +1,86 @@
@@ -357,10 +397,10 @@ index 0000000000000000000000000000000000000000..ccf68dab9a549062a9b7b310c54a7b4e
 + * Its own file, fetched when it is first shown. It spends nothing: "Use a Late
 + * Pass" opens today's confirm step (UseLatePassDialog.jsx), which asks the
 + * server. The open windows, and "End my Late Pass" while LATE_PASS_FINISH is
-+ * on, are My Rewards' own (LatePassOpenWindows.jsx).
++ * on, read and work as My Rewards' do (LatePassOpenWindows.jsx).
 + */
 +import { useId } from 'react';
-+import LatePassOpenWindows from '../rewards/LatePassOpenWindows.jsx';
++import LatePassOpenWindows from './LatePassOpenWindows.jsx';
 +import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
 +import { LATE_PASS, describeExpiry, formatRewardDate } from '../../../platform/rewards/rewardWallet.js';
 +import '../../rewards/rewards.css';
@@ -375,7 +415,7 @@ index 0000000000000000000000000000000000000000..ccf68dab9a549062a9b7b310c54a7b4e
 +
 +/** `gradeNow(assignmentId)`: the grade as Grades draws it (held and hidden included), handed over: importing its model here
 + * split a file of the first load in two. `gains`: assignment id → the TEAMS answer's own words ("Up to +5 on your average"), where the server sent them. */
-+export default function StudentLatePassesNext({ passes, gradeNow, gains = {}, hidden, onContinue, onUse, onFinished }) {
++export default function StudentLatePassesNext({ passes, gradeNow, gains = {}, hidden, hideCountdowns = false, onContinue, onUse, onFinished }) {
 +  const id = useId();
 +  const nowMs = Date.now();
 +  const { held, nextExpiry, windows, candidates, onFinish } = passes;
@@ -384,14 +424,14 @@ index 0000000000000000000000000000000000000000..ccf68dab9a549062a9b7b310c54a7b4e
 +      <div className="sv-g-body">
 +        <section className="sv-g-card sv-g-passes__held" aria-labelledby={`${id}-held`}>
 +          <h2 id={`${id}-held`} data-late-passes-left={held}><strong>{held}</strong> Late {held === 1 ? 'Pass' : 'Passes'} left</h2>
-+          <p>{LATE_PASS.studentDescription}{held > 0 && nextExpiry && <> <strong>They end {describeExpiry(nextExpiry, nowMs)}.</strong></>}</p>
++          <p>{LATE_PASS.studentDescription}{held > 0 && nextExpiry && <> <strong>They end {hideCountdowns ? formatRewardDate(nextExpiry, nowMs) : describeExpiry(nextExpiry, nowMs)}.</strong></>}</p>
 +        </section>
 +        {windows.length > 0 && (
 +          <section className="sv-g-card" aria-labelledby={`${id}-open`}>
 +            <h2 id={`${id}-open`}>Open on a Late Pass now</h2>
 +            {windows.map((entry) => (
 +              <div key={entry.assignmentId} className="sv-g-pass" data-late-pass-window={entry.assignmentId}>
-+                <div><LatePassOpenWindows windows={[entry]} onFinish={onFinish} onFinished={onFinished} /></div>
++                <div><LatePassOpenWindows windows={[entry]} showTimeLeft={!hideCountdowns} onFinish={onFinish} onFinished={onFinished} /></div>
 +                <button type="button" className="sv-g-button sv-g-button--main" onClick={() => onContinue(entry.assignmentId)}>Continue<span className="mm-visually-hidden">: {entry.title}</span></button>
 +              </div>
 +            ))}
@@ -476,7 +516,7 @@ index 5527ea79a4f5182144630e2749b79471ffeffc1a..02dd1dd2d833f10dca07f62e5abf741f
  .sv-g.mathmaster-support-high-contrast .sv-g-tabs button { border-color: transparent !important; }
  .sv-g.mathmaster-support-high-contrast .sv-g-tabs button[aria-selected='true'] { border-bottom-color: var(--mm-text-strong) !important; }
 diff --git a/src/platform/student/nextView/studentGradesView.js b/src/platform/student/nextView/studentGradesView.js
-index f98f7a45109229c20602767d6d22c3e9de8681a5..6062829574b66b947adceb7b22adae8ec9e7a576 100644
+index f98f7a45109229c20602767d6d22c3e9de8681a5..af1813a5288c53ee753c89b2c39b7eda65977508 100644
 --- a/src/platform/student/nextView/studentGradesView.js
 +++ b/src/platform/student/nextView/studentGradesView.js
 @@ -19,7 +19,7 @@ import { SECTION_GRADE_KEYS } from '../../teacher/gradeEvidence.js';
@@ -497,7 +537,7 @@ index f98f7a45109229c20602767d6d22c3e9de8681a5..6062829574b66b947adceb7b22adae8e
 +/** The one chip a row carries: held first, then a Late Pass open on it, then a Recovery it can act on, else the model's own status words. */
 +export const statusChipFor = (entry, recoveries = [], window = null) => {
    if (gradeIsHeld(entry)) return { icon: '…', text: entry.statusLabel, tone: 'doing' };
-+  if (window) return { icon: '⏰', text: `Late Pass · ${window.hoursLeft <= 1 ? 'less than 1 h' : `${window.hoursLeft} h`} left`, tone: 'pass' };
++  if (window) return { icon: '⏰', text: `Late Pass · ${window.left}`, tone: 'pass' };
    const recovery = recoveries.find((item) => RECOVERY_CHIP[item.phase] || RECOVERY_CHIP[item.state]);
    if (recovery) return (RECOVERY_CHIP[recovery.phase] || RECOVERY_CHIP[recovery.state])(recovery);
    return { icon: '—', tone: 'quiet', ...STATUS_CHIP[entry.status], text: entry.statusLabel };
@@ -727,10 +767,10 @@ index 83bcf04ae8b8dc9833c870dd60f01a0ec14eb3c0..b66749aca2fd79d6bd3951bad0d1430b
    if (!node || typeof node.type !== 'string') return;
 diff --git a/tests/platform/newStudentViewLatePasses.test.mjs b/tests/platform/newStudentViewLatePasses.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..916864b26cd07689d45aa93ceb98949e086fe232
+index 0000000000000000000000000000000000000000..94e3cdae26a1dd570753fbe45ba8ae9856c1215a
 --- /dev/null
 +++ b/tests/platform/newStudentViewLatePasses.test.mjs
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,248 @@
 +// LATE PASSES IN THE NEW STUDENT VIEW'S GRADES (the student view build, slice 2c: docs/plans/2026-12-14-student-view-design.md,
 +// screens 09 and p08), really mounted on fixtures/newStudentGrades.mjs:
 +//   - the list is latePassCandidates' own, the class's second use included; nothing here decides who may use a pass;
@@ -744,6 +784,7 @@ index 0000000000000000000000000000000000000000..916864b26cd07689d45aa93ceb98949e
 +import { NOW, buildNewStudentGrades, latePassSource } from './fixtures/newStudentGrades.mjs';
 +import { latePassView } from '../../src/platform/student/nextView/useStudentLatePasses.js';
 +import { statusChipFor } from '../../src/platform/student/nextView/studentGradesView.js';
++import { LATE_PASS } from '../../src/platform/rewards/rewardWallet.js';
 +import { latePassCandidates } from '../../src/platform/rewards/latePassCandidates.js';
 +
 +const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -818,9 +859,8 @@ index 0000000000000000000000000000000000000000..916864b26cd07689d45aa93ceb98949e
 +
 +test('the chip: a held grade outranks an open Late Pass, which outranks a Recovery', () => {
 +  const { gradeCenter, recoveryOpportunities } = buildNewStudentGrades();
-+  const window = { hoursLeft: 18 };
++  const window = { left: '18 h left' };
 +  assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.recovery, recoveryOpportunities, window).text, 'Late Pass · 18 h left');
-+  assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.recovery, [], { hoursLeft: 1 }).text, 'Late Pass · less than 1 h left');
 +  assert.equal(statusChipFor(gradeCenter.entriesByAssignmentId.held, [], window).text, 'Pending Grade');
 +});
 +
@@ -847,6 +887,44 @@ index 0000000000000000000000000000000000000000..916864b26cd07689d45aa93ceb98949e
 +    await press(one(container, 'data-hide-grade'));
 +    assert.ok(!one(container, 'data-late-pass-finish'), 'LATE_PASS_FINISH is off as shipped');
 +  });
++});
++
++for (const layout of ['wide', 'phone']) {
++  test(`${layout}: what a pass could gain is the TEAMS answer's own words, and "Hide grade" covers it like any number`, async () => {
++    await withGrades(async ({ show, container, press }) => {
++      const move = {
++        key: 'use-closed', kind: 'latePass', label: 'Functions', open: { assignmentId: 'closed' }, gain: 5,
++        raises: [{ key: 'k', name: 'Functions', from: 50, to: 100, max: 100 }], latePass: { passesHeld: 2, reopens: ['classwork'] },
++      };
++      const { teamsGrades } = buildNewStudentGrades();
++      const classes = teamsGrades.grades.classes.map((entry) => ({ ...entry, next: { moves: [move] } }));
++      await show({ latePassTab: latePassSource({ open: false }), teamsGrades: { ...teamsGrades, grades: { ...teamsGrades.grades, classes } } });
++      await press(tab(container, layout === 'phone' ? 'raise' : 'passes'));
++      const row = () => words(one(container, 'data-late-pass-candidate', 'closed'));
++      assert.match(row(), /50% now · Up to \+5 on your average/);
++      await press(one(container, 'data-hide-grade'));
++      assert.doesNotMatch(row(), /50%|\+5|on your average/);
++      await press(one(container, 'data-hide-grade'));
++      assert.match(row(), /Up to \+5 on your average/);
++    }, { layout });
++  });
++}
++
++test('a student whose plan hides countdowns is told when a pass ends, never how long is left', async () => {
++  for (const [layout, hideCountdowns] of [['wide', false], ['wide', true], ['phone', true]]) {
++    await withGrades(async ({ show, container, press }) => {
++      await show({ latePassTab: latePassSource({ open: 'closed' }), supportPresentation: { hideCountdowns } });
++      const list = words(container);
++      await press(tab(container, layout === 'phone' ? 'raise' : 'passes'));
++      const said = `${list} ${words(one(container, 'data-late-passes'))}`;
++      if (!hideCountdowns) assert.match(said, /Late Pass · 18 h left.*They end in 8 days.*18 hours left\. Finish by /);
++      else {
++        // What a pass is ("24 more hours") is no countdown.
++        assert.doesNotMatch(said.replace(LATE_PASS.studentDescription, ''), /\d+ (h|hours|days)\b|hours? left/, layout);
++        assert.match(said, /Late Pass · until .*They end [A-Z][a-z]+ \d+\..*Open: Functions & Domain\/Range\. Finish by /);
++      }
++    }, { layout });
++  }
 +});
 +
 +test('the work open on a pass says so in the list and in its panel, with the hours left', async () => {
