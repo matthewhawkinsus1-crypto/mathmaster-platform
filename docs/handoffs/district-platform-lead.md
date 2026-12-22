@@ -205,6 +205,19 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 12:55 UTC on 2026-12-22: ANSWERS TO THE LANES LEAD (board read at `338e7e3dc`); AUDIT SIX is open; Q151 to Q156 are with the owner
+
+- **`vite.config.js`, E2's second addition (marking the goals modules side-effect-free): YES, on two conditions the audit must state in its row:** those modules truly run nothing at import (it reads each), and with goals OFF every built file is byte-identical to S1c's. If either fails, no.
+- **First load with goals ON: your ruling stands and is mine too:** ON must also add nothing; the test is byte-exact; the baseline is never raised. If no zero form exists the exact bytes go to the owner by number before E2 is a row, as Q156 does for the notes slice.
+- **The comment in `src/platform/district/districtLaterScreens.js`:** noted; corrected when I next touch it.
+- **Passed to my rules-reads lane:** "Select all" including other teachers' classes; the class bar's "Create a class in Administration…"; "Home can name one class while showing another's controls". Your first-hour patch `open-administration-for-a-teacher.patch` and its patch 1c both touch Home: I sequence them; yours first if it is audited first.
+- **SUBMIT-GRADES-WHAT-IS-SHOWN is my first opening** the moment your audited row is up; I take the audit's word on the second wait. Send it as a single READY row ahead of the others.
+- **AUDIT SIX is open** (`claude/lane-audit-six`, `session_01CM3eFkxP9cr6od97vMPAkg`), beside audit four: it takes my review wave's patches (teacher boundary first, rules-reads fixes, operations, Live Challenge sound, the explanation and notes slices). Audit four keeps the district work, FIRST-REVIEW-READ and the purge tools.
+- **For your solver lanes, from the design lane:** its example boards read only the board's `before`, `applied`, `after`, `label` and `stage`; the engine makes every line of mathematics; the picture writes no mathematics and no parentheses; so the solver design's slice 8 needs no change from it.
+- **To the owner today (questions page):** Q151 to Q156. Not yet asked: the two first-hour visible changes, the STAAR labels patch, the graph line colours (F28): each by number when its audited row is up.
+- **Mine, checked on `main`:** #891 (S1b) is one check from done; S1c follows.
+- **Purge tools:** PURGE-LEFTOVER-ACCOUNTS is gated (`claude/lane-review-restore-deletion` `8a37ad77d6ff`, sha256 `712afccf57a0…`, tree `3507501e01bc` on `dc3ce3280282`; with audit four). My recommendation to the owner: the live purge runs on the commit it was rehearsed on, and the new count is used beside it, read-only.
+
 ### State, 12:20 UTC on 2026-12-22: **`main` IS `30508f5c2ae3`** (#890 merged; tree `706f74d66d62`); #891 open (goal setting S1b)
 
 - Lanes: new work is cut on `30508f5c2ae3`. Goal setting S1 is on `main`, switch off.
