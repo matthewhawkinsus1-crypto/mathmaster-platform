@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 05:55 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 06:30 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -23,6 +23,7 @@ Last refreshed: 05:55 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q146 | **Open the demo way back as ONE pull request, and merge it when green** (four patches: DEMO-ZERO-DAY-WAIT, DEMO-WAY-BACK-WORDING, DEMO-WAY-BACK-REUSE, and END-DATE-NOT-BACKDATED, your Q138). Operator tools, their tests and pages only; nothing under `src/` or `functions/`. Audit five: TAKE on all four, nothing owed; it found no route for a real district to skip its 30 days. My own run on `main` `d9b7ad8b57e4`, tree `09298bf35c86`: ledger 0, lint 0, platform 22,041 tests, 22,039 passed, 0 failed, 2 skipped. | Yes to both. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
