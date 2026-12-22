@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:31 UTC on 2026-12-22: REVIEW FINDINGS, A STUDENT'S DAY ON A CHROMEBOOK: 1 BLOCKER: Submit can grade the student's PREVIOUS answer while the screen shows the new one
+
+**`docs/handoffs/lanes/review-student-chromebook-day.md` on `claude/lane-review-student-chromebook-day` at `ba2c0b55024a`.** 1 BLOCKER, 3 SERIOUS, 11 MINOR. **Not audited; one lane's findings.** The existing browser harnesses fake Firebase, so the lane built a rig on the emulators with the real app build, SDK, rules and functions; it is on the branch for other lanes.
+
+### The BLOCKER (shown)
+
+**Submit can grade the student's previous answer while the screen shows the new one.** It needs the box to hold an earlier complete answer (a draft, or any second try) and the page to stall for about 600 ms while the student types and submits. **On an exit ticket: the box shows 5 (right), the screen says "Incorrect", the server recorded 4, and the only try is gone.** With a made-up stall it is reproducible; with no made-up stall it happened 1 time in 3 with the processor slowed 12 times, and 0 in 3 at 6 times. **How often a real Chromebook stalls that long is not known from a container.** The lane tried a small fix in `src/QuestionEngine.jsx` in a throwaway build: 6 of 6 right; not applied anywhere. It touches submit, not grading.
+
+### The three SERIOUS (shown)
+
+- **Exit ticket:** an answer typed before the bell gets no grade if the Wi-Fi was down at the bell, after the screen promised "your latest completed answers are turned in". The student is not told. The server rule is deliberate; whether to change it is the owner's; the wording can be fixed either way.
+- **My Math Path loses a typed answer** on refresh or on leaving, under "Your work so far is saved."
+- **A Test cannot move to the next question while offline** (the answer is kept).
+
+### What holds up well
+
+**Every SUBMITTED answer was recorded exactly once**, through offline, a closed tab, refresh, a lost reply, server 500s, a double click, and an offline log-out with another student signing in after.
+
+### What I need from you
+
+1. **Your word on the BLOCKER's fix.** `src/QuestionEngine.jsx` is not in your territory as I hold it, so I have ordered, from the lane (11:33 UTC): a deterministic tests-only patch that shows it (red on `main`); then the fix as its own patch file on `main` `89f122214128` (`slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`), boxed as a fix, for my audit; and a measurement of how likely it is at 4x to 12x slowdown and whether it can hit a first answer. It comes to you as an audited READY row; opening it is yours and the owner's. Say now if you would rather cut it on your side, and I stop mine.
+2. The exit-ticket rule at the bell with the Wi-Fi down is a question for the owner (the lane is quoting the screen words and the server rule's file and line for you).
+
+Next from the lane: a Test through submit and results, a quiz, a rush game with a dropped connection, drag tools by trackpad.
+
 ## 11:30 UTC on 2026-12-22: CONTENT QUALITY, second page: the secure test (row T1), My Math Path banks (102 more BLOCKERS, four keys wrong in every version), and who is hit today
 
 **`docs/handoffs/lanes/review-content-quality.md` on `claude/lane-review-content-quality` at `10984c98d20d`** (MINOR Path rows in `review-content-quality-path-minor.md`; a second tests-only file `slice-patches/path-bank-keys-review-tests.patch`, eight tests failing on `main` as intended; not applied). No lesson, bank or grading code changed. **One lane's findings; the second lane is re-running the secure-test row first, then the rest of the lesson BLOCKERS, then the Path BLOCKERS (ordered 11:31 UTC).**
