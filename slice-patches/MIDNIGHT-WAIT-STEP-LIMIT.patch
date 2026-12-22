@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index c9561f3..8d2f43f 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -75,13 +75,22 @@ jobs:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',live-challenge-finish,') }}
+     name: Live Challenge finish integration suite
+     runs-on: ubuntu-24.04
+-    timeout-minutes: 20
++    # Setup (1), then the two steps at their limits (45 + 10).
++    timeout-minutes: 60
+     steps:
+       - uses: actions/checkout@v6
+       - uses: ./.github/actions/setup
+       - run: npm --prefix functions ci
++      # 10 minutes for the suite (it takes about 7) and 35 for the wait: a run
++      # that starts near Chicago midnight waits, on the real clock, until its
++      # "today" is one school day (tests/integration/support/schoolDay.mjs).
++      # The longest wait is dolExtraTimeServer.test.mjs's, 34 minutes: its 10
++      # minute run must not cross midnight, and it starts 24 minutes into the
++      # day. The other suites wait less (at most 7), for the same midnight, so
++      # the waits overlap and do not add up. A longer wait there needs a longer
++      # limit here.
+       - name: Run Live Challenge finish integration suite
+-        timeout-minutes: 10
++        timeout-minutes: 45
+         run: npm run test:challenge-finish
+ 
+       # The demo people writer (scripts/write-demo-people.mjs; tests/integration/demoPeopleWriter/, run by

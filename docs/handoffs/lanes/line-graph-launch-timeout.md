@@ -800,6 +800,64 @@ What the suite reported:
 - The full platform suite was not rerun for this patch. The tree differs from `fd1c1f5`, gated in full above,
   only in these two test files.
 
+## MIDNIGHT-WAIT-STEP-LIMIT (CI only; the integrator's slice of 22 Dec, 07:27)
+
+`slice-patches/MIDNIGHT-WAIT-STEP-LIMIT.patch`, on main `d9b7ad8b57e4`:
+
+- sha256 `a7a6fb76f4dcee39685da5090e472baa63a7df056073fd6a95712b132fd38a75`;
+- tree `42af9d7b55332c40e9607b5e0b0af6d425cd9124`;
+- one file, `.github/workflows/full-platform-suite.yml`, +11/−2. No test changed.
+
+**The fault.** The step "Run Live Challenge finish integration suite" had 10 minutes, and a run that starts near
+Chicago midnight waits longer than that on the real clock. On #885, the jobs that started at 05:50 and 06:06 UTC
+were each stopped at the 10-minute limit with 18 passed and 0 failed.
+
+**Who waits.** `withinOneSchoolDay` is called by three suites. The longest wait is `runMs + sinceMs`, for a call
+made just under `runMs` before midnight. The function itself, evaluated at every second around midnight (winter,
+summer and both clock-change days), gives:
+
+| Suite | `runMs` | `sinceMs` | Longest wait |
+|---|---|---|---|
+| `dolExtraTimeServer` | 10 min | 24 min | 34 min |
+| `testCycleCertification` J, L | 5 min | 2 min | 7 min |
+| `testCycleCertification` K, M | 5 min | 0 | 5 min |
+| `testCycleSecureWorkflow` | 6 min | 0 | 6 min |
+
+`dolExtraTimeServer`'s own comment says "at most about 25 minutes, just after midnight". That is the wait for a
+run that starts at midnight; one that starts 10 minutes before waits 34. The comment is in a test, so it is
+reported here and not changed.
+
+**Which steps run them.** One: `npm run test:challenge-finish`, in the job `live-challenge-finish`.
+
+- No workflow runs `test:test-cycle-certification`, the only other script that names one of the three.
+- `ci.yml` calls the whole suite workflow and sets no limit of its own on it.
+
+**The arithmetic.**
+
+- Every wait is for the same midnight and falls between 10 minutes before it and 24 after. So the waits together
+  add at most 34 minutes to a run, however the files are scheduled.
+- The step took 324 to 418 s (median 374) in 36 successful jobs: 7 minutes at most.
+- Step: 7 + 34 = 41. The limit is 45: the old 10 for the suite, and 35 for the wait.
+- Job: setup and the other small steps took at most 59 s, and the demo people writer's step keeps its limit of
+  10. 1 + 45 + 10 = 56. The limit is 60.
+
+**The cost.** A real hang in this step now takes 45 minutes to stop, not 10. Near midnight, the job also holds its
+full-suite lane for up to about 42 minutes.
+
+**The worst case, rehearsed on the real clock.** In a scratch copy, `withinOneSchoolDay` was made to sleep each
+suite's longest wait, once per file, and `npm run test:challenge-finish` ran under `timeout 45m`. The waits were
+2041, 421 and 361 s. Exit 0 after 2112 s (35.2 minutes), 666 of 666. What it does not show: a run on GitHub's
+runner across a real midnight.
+
+**Gate.**
+
+- The 56 test files that read workflows or the CI plan: 553 tests, 551 pass, 1 skipped, 1 fails. The failure is
+  the `testsAffected` sample ("a real sample was checked (91)"), this clone's short history; it fails the same way
+  without the patch.
+- No pin needed a change. `integrationSuiteConfig.test.mjs` asks only that the step has a limit. No test ties the
+  limit to the wait; the workflow comment names it.
+- Lint: exit 0. `ledger:switches`: clean.
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
