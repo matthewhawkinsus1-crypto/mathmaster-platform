@@ -1,8 +1,8 @@
 [
-{"key":"04088dc8cb6da41b","at":"+51,2","box":null,"what":"NEEDS A BOX: -import { classifyMasteryStatus } from './masteryRule.mjs';"},
-{"key":"2df5a9eadacbfb8b","at":"+304","box":null,"what":"NEEDS A BOX: +    rightByDok: sums.rightByDok, harderRight: sums.harderRight,"},
-{"key":"4355a8cac7cae828","at":"+131,2","box":null,"what":"NEEDS A BOX: -// n attempt number, t time."},
-{"key":"dc14d98947742710","at":"+157,37","box":null,"what":"NEEDS A BOX: +const rightByDokOf = (prior) => {"},
-{"key":"eb789c3f50755b7c","at":"+241,9","box":null,"what":"NEEDS A BOX: -  const status = classifyMasteryStatus(ruleFacts);"},
-{"key":"ff2651ca400d96ff","at":"+141","box":null,"what":"NEEDS A BOX: +  ...(recordRightByDokOn() ? { d: facts.isCorrect ? num(facts.dok) : 0 } : {}),"}
+{"key":"04088dc8cb6da41b","at":"+51,2","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+{"key":"2df5a9eadacbfb8b","at":"+304","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+{"key":"4355a8cac7cae828","at":"+131,2","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+{"key":"dc14d98947742710","at":"+157,37","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+{"key":"eb789c3f50755b7c","at":"+241,9","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+{"key":"ff2651ca400d96ff","at":"+141","box":"b","what":"The count of right answers by DOK (RECORD_RIGHT_BY_DOK) and the status and mark under the rule (MASTERED_NEEDS_HARDER_RIGHT). Off, neither is computed or stored. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."}
 ]
