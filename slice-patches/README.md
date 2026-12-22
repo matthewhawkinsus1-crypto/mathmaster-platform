@@ -2,6 +2,86 @@
 
 **Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
 
+## Batch three, on main `32a5b9bb4`
+
+| Patch | What a person sees change | Who sees it |
+| --- | --- | --- |
+| `PLANES-FIT` | The turning planes fit the screen: the whole picture and its three equations are in sight as the question opens, and no corner is cut. | Students, laptop and phone |
+| `VIEW-STUDENT-WORK` | "View Student Work" shows the student's answer, the result and each step, to read only; before, it was an empty scratchpad box. | Teachers, both views, laptop and phone |
+| `PROJECTOR-EQUATION` | In Solver Race, the projector shows the equation the class is solving; before, it showed only the directions. | The class projector and the teacher's round panel, every width |
+| `GRADEBOOK-TABLE` | The gradebook's column heads no longer run together, and its pills stay on one line. | Teachers, both views, laptop and phone |
+| `ASSIGNMENT-ROWS` | A row of the assignments list drops "Content V1" and "ONTIME", and an open one reads "OPEN". | Teachers, both views, laptop and phone |
+| `TEACHER-NOT-ADDED-YET` | A teacher whose email is not added yet is told who can add it; before, they were asked for a student ID and a class code. | A new teacher, before they are in, laptop and phone |
+| `AI-NOT-SET-UP` | Where the built-in AI is not set up, a teacher reads who to ask; before, the message named a server setting. | Teachers, both views, laptop and phone |
+
+| Patch | sha256 | Tree it gives on `32a5b9bb4` |
+| --- | --- | --- |
+| `PLANES-FIT` | `2bc69d41f681e6b8bc17a5772f4d6236e9c78b44c54911b295cb7d1d87d60818` | `2e9e26c42502cf67d8613451a87a5bb03c897577` |
+| `VIEW-STUDENT-WORK` | `7bf7af2d31ca035dfa8667e2d8410b022c81920b445ef93f7f02beaa3c59dd97` | `ecefcce00904e2de3b2681ced4f53d9a99dc97fd` |
+| `PROJECTOR-EQUATION` | `1c35a43b4a50f588f68e2154bc270cc22620810302c4b974e848f4f394699ac7` | `dd75728ee313aed82c89bdbea6c75ab19c95705d` |
+| `GRADEBOOK-TABLE` | `633aae768acb01780288fb6dff72e282e607aaf4f1acda470c6b4325f938b774` | `dc2817fce2b9b7b9e315ed6a7384b0ea79ddbd2d` |
+| `ASSIGNMENT-ROWS` | `ce6bf7d3736dbcc240e192f0be1096ea99eb052bd79262f7d9bdc063c281af90` | `1fdafb563924ab43e8e7181224355e059dcbbeeb` |
+| `TEACHER-NOT-ADDED-YET` | `3102c67cd3c2bc438d89a96c0fb99acf973d0c46457426f0c16f4b66bec28ea0` | `44280d7e9a5b007832617df825269cc92a3ec9ad` |
+| `AI-NOT-SET-UP` | `f1264da670ec5f9f11902a18a88352fce7702b1efe9150c8a44a2b3f98231549` | `008a8a82acfb118a37ea736fe56bb2765230a1c9` |
+
+`AI-NOT-SET-UP` changes words the server sends, so they reach a teacher only after a functions deploy.
+
+**Where they meet.** Each applies alone. Together they add tests side by side in the same two files, as batch two does. In `ASSIGNMENT-ROWS` one ledger record meets batch two's as well.
+
+| Check, on the fourteen and these seven together (tree `329ac99ef47f`) | Result |
+| --- | --- |
+| Platform tests | 22,116 run, 22,114 pass, 0 fail, 2 skipped |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| Browser checks | The seven below pass there, and each failed on the old code |
+
+| Patch | Browser check | Downloaded at first load: student home | teacher home |
+| --- | --- | --- | --- |
+| `PLANES-FIT` | `planesFitJourneys.mjs` | +13 | +17 |
+| `VIEW-STUDENT-WORK` | `responseInspectorJourneys.mjs (R3)` | +22 | +285 |
+| `PROJECTOR-EQUATION` | `liveChallengeProjectorEquation.mjs` | -7 | -21 |
+| `GRADEBOOK-TABLE` | `gradebookTableJourneys.mjs` | -6 | -15 |
+| `ASSIGNMENT-ROWS` | `assignmentRowsJourneys.mjs` | +15 | +8 |
+| `TEACHER-NOT-ADDED-YET` | `teacherNotAddedJourneys.mjs` | +50 | +22 |
+| `AI-NOT-SET-UP` | `aiNotSetUpJourneys.mjs` | -12 | -19 |
+
+**First load of these seven, on top of `COMBINED-FOURTEEN`:**
+
+| Page | As written | Downloaded |
+| --- | --- | --- |
+| Sign-in | 431,435 to 431,760 (+325) | 136,869 to 136,945 (+76) |
+| Student home | 2,174,152 to 2,174,532 (+380) | 707,666 to 707,787 (+121) |
+| Teacher home | 2,520,883 to 2,521,979 (+1,096) | 821,420 to 821,822 (+402) |
+
+The aim is zero, and this misses it. The growth is two patches: TEACHER-NOT-ADDED-YET, whose page is part of what everyone loads before they are signed in, and VIEW-STUDENT-WORK, on the teacher's side. The single numbers above do not add up to these, because a compressed file moves by a few bytes whenever its text does. No baseline was raised.
+
+**PLANES-FIT**
+
+![The turning planes fit the screen: the whole picture and its three equations are in sight as the question opens, and no corner is cut](pictures/planes-fit.jpg)
+
+**VIEW-STUDENT-WORK**
+
+!["View Student Work" shows the student's answer, the result and each step, to read only; before, it was an empty scratchpad box](pictures/view-student-work.jpg)
+
+**PROJECTOR-EQUATION**
+
+![In Solver Race, the projector shows the equation the class is solving; before, it showed only the directions](pictures/projector-equation.jpg)
+
+**GRADEBOOK-TABLE**
+
+![The gradebook's column heads no longer run together, and its pills stay on one line](pictures/gradebook-table.jpg)
+
+**ASSIGNMENT-ROWS**
+
+![A row of the assignments list drops "Content V1" and "ONTIME", and an open one reads "OPEN"](pictures/assignment-rows.jpg)
+
+**TEACHER-NOT-ADDED-YET**
+
+![A teacher whose email is not added yet is told who can add it; before, they were asked for a student ID and a class code](pictures/teacher-not-added-yet.jpg)
+
+**AI-NOT-SET-UP**
+
+![Where the built-in AI is not set up, a teacher reads who to ask; before, the message named a server setting](pictures/ai-not-set-up.jpg)
+
 ## Batch two, on main `4d3a1e29f`
 
 | Patch | What a person sees change | Who sees it |
@@ -45,6 +125,7 @@ The fifteen without `GRADE-EXPORT-WITHOUT-TEAMS`, which is held: the teacher vie
 | --- | --- |
 | sha256 | `33d0cc628c1668d2c8462fe9a6db5a357b3449366f3d867c34f0caab85a1bd65` |
 | Tree it gives on `32a5b9bb4` | `63a1f35add8d81ef76a1f9ae60c45962b664c89d` |
+| Platform tests on that tree | 22,110 run, 22,108 pass, 0 fail, 2 skipped |
 
 | First load against `32a5b9bb4` | As written | Downloaded |
 | --- | --- | --- |

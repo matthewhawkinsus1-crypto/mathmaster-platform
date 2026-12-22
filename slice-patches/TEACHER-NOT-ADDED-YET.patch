@@ -1,0 +1,308 @@
+From 29cf21708efea58b19ffb35eb80241bce53aadc6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:24:00 +0000
+Subject: [PATCH 1/2] A teacher whose email is not added yet is told what to do
+
+They were asked for a student ID and sent to a page that does not exist.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/teacher-not-added-yet.md            | 11 +++
+ src/LoginScreen.jsx                           | 69 ++++++++-------
+ .../teacherNotAddedJourneys.mjs               | 86 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 5 files changed, 144 insertions(+), 29 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-not-added-yet.md
+ create mode 100644 tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..7bd41052e 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A teacher whose email is not added yet is told what to do
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/teacher-not-added-yet.md b/docs/plans/switch-ledger/notes/teacher-not-added-yet.md
+new file mode 100644
+index 000000000..245d67a44
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-not-added-yet.md
+@@ -0,0 +1,11 @@
++# A teacher whose email is not added yet is told what to do (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a new teacher who chose "I'm a teacher" and signed in with Google was asked for a student ID and a class code. The page told them to have a teacher add their email "in Access". No page has that name, and only a MathMaster administrator can add a teacher.
++
++**What changes:** the page keeps "I'm a student" and "I'm a teacher" at the top. A teacher reads that their email does not have teacher access yet and who can add it, with a button back to sign in.
++
++**What does not:** who may sign in, and the form a student fills in to connect a Google account.
++
++Held by `tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs`.
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 7f158ae8e..cdddc77c5 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -19,6 +19,10 @@ const BRAND_POINTS = [
+   'Teachers get the roster, grades and Google Classroom sync in one place',
+ ];
+ 
++// What was pressed last. This screen is taken down while an account is checked, and a teacher whose email is not
++// added yet comes back to it: without this it took them for a student.
++let chosenRole = '';
++
+ /**
+  * The single entry point into MathMaster.
+  *
+@@ -32,7 +36,7 @@ export default function LoginScreen({ launchAssignment }) {
+   const auth = useAuth();
+   const hints = useRef(readLoginHints()).current;
+ 
+-  const [role, setRole] = useState(hints.role === 'teacher' ? 'teacher' : 'student');
++  const [role, setRole] = useState((chosenRole || hints.role) === 'teacher' ? 'teacher' : 'student');
+   const [remember, setRemember] = useState(() => readRememberDevice());
+ 
+   const [studentId, setStudentId] = useState(hints.studentId || '');
+@@ -63,6 +67,7 @@ export default function LoginScreen({ launchAssignment }) {
+   }, [setupMode]);
+ 
+   const switchRole = (nextRole) => {
++    chosenRole = nextRole;
+     setRole(nextRole);
+     setLocalError(null);
+     setNotice(null);
+@@ -405,11 +410,23 @@ export default function LoginScreen({ launchAssignment }) {
+         <button type="button" className="mm-login__link" onClick={() => auth.signOut()}>
+           Sign in as someone else
+         </button>
+-        <span className="mm-login__help">Teachers: ask an existing teacher to add your email in Access.</span>
+       </div>
+     </>
+   );
+ 
++  /** The same moment for a teacher: only an administrator can add an email, so there is nothing to fill in. */
++  const renderTeacherNotAdded = () => (
++    <>
++      <p className="mm-login__hint">
++        You are signed in as <strong>{auth.linkRequest?.email || 'your Google account'}</strong>, but that email does not
++        have teacher access yet. Ask your school&apos;s MathMaster administrator to add it, then sign in again.
++      </p>
++      <button type="button" className="mm-login__submit" onClick={() => auth.signOut()}>
++        Back to sign in
++      </button>
++    </>
++  );
++
+   return (
+     <div className="mm-login">
+       <aside className="mm-login__brand">
+@@ -442,32 +459,26 @@ export default function LoginScreen({ launchAssignment }) {
+             MathMaster
+           </div>
+ 
+-          {linking ? (
+-            <h2 className="mm-login__title">Connect your account</h2>
+-          ) : (
+-            <>
+-              <h2 className="mm-login__title">Welcome back</h2>
+-              <p className="mm-login__hint">Choose how you are signing in today.</p>
+-              <div className="mm-login__roles" role="group" aria-label="Sign in as">
+-                <button
+-                  type="button"
+-                  className="mm-login__role"
+-                  aria-pressed={role === 'student'}
+-                  onClick={() => switchRole('student')}
+-                >
+-                  I&apos;m a student
+-                </button>
+-                <button
+-                  type="button"
+-                  className="mm-login__role"
+-                  aria-pressed={role === 'teacher'}
+-                  onClick={() => switchRole('teacher')}
+-                >
+-                  I&apos;m a teacher
+-                </button>
+-              </div>
+-            </>
+-          )}
++          <h2 className="mm-login__title">{!linking ? 'Welcome back' : role === 'student' ? 'Connect your account' : 'Your account is not added yet'}</h2>
++          {!linking && <p className="mm-login__hint">Choose how you are signing in today.</p>}
++          <div className="mm-login__roles" role="group" aria-label="Sign in as" style={linking ? { marginTop: 14 } : undefined}>
++            <button
++              type="button"
++              className="mm-login__role"
++              aria-pressed={role === 'student'}
++              onClick={() => switchRole('student')}
++            >
++              I&apos;m a student
++            </button>
++            <button
++              type="button"
++              className="mm-login__role"
++              aria-pressed={role === 'teacher'}
++              onClick={() => switchRole('teacher')}
++            >
++              I&apos;m a teacher
++            </button>
++          </div>
+ 
+           {launchAssignment && !linking && (
+             <div className="mm-login__alert mm-login__alert--info">
+@@ -500,7 +511,7 @@ export default function LoginScreen({ launchAssignment }) {
+             )}
+           </div>
+ 
+-          {linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
++          {role === 'student' ? (linking ? renderLinkForm() : renderStudentForm()) : linking ? renderTeacherNotAdded() : renderTeacherForm()}
+         </div>
+       </main>
+     </div>
+diff --git a/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs b/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
+new file mode 100644
+index 000000000..fc954d350
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
+@@ -0,0 +1,86 @@
++// A TEACHER WHOSE EMAIL IS NOT ADDED YET IS NOT TAKEN FOR A STUDENT.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A new teacher pressed "I'm a teacher", then Google, and was asked for a
++// student ID and a class code, and told to have a teacher add them "in
++// Access", which is no screen's name; a teacher cannot add one either. The
++// account here is one the server knows nothing of (a fake; nothing reaches a
++// project). On a laptop and a phone:
++//
++//   - the teacher is told what to do and is asked for no student ID;
++//   - a student sees the form that connects their account, as before;
++//   - either can switch to the other, and the teacher can go back to sign in.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  for (const who of ['teacher', 'student']) {
++    const where = `${device.name}, ${who}`;
++    const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${where}: page error ${error.message}`));
++    // An account with no role, and a server that has never heard of it.
++    await page.route('**/teacherWorkflow/fakeAuth.js*', async (route) => {
++      const response = await route.fetch();
++      await route.fulfill({ response, body: (await response.text()).replace(/role: ["']teacher["'],/, '') });
++    });
++    await page.route('**/teacherWorkflow/fakeFunctions.js*', async (route) => {
++      const response = await route.fetch();
++      await route.fulfill({ response, body: (await response.text()).replace('export const httpsCallable = ', "export const httpsCallable = (f, name, ...rest) => (name === 'resolveSignedInRole' ? async () => ({ data: { role: null, needsLink: true, email: 'new.person@school.example' } }) : realCallable(f, name, ...rest));\nconst realCallable = ") });
++    });
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&signedOut=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    const as = (role) => page.getByRole('button', { name: `I'm a ${role}`, exact: true });
++    await as(who).click({ timeout: 60000 });
++    await page.getByRole('button', { name: 'Continue with Google' }).click();
++    await page.getByText('new.person@school.example').waitFor({ timeout: 30000 });
++    const card = page.locator('.mm-login__card');
++    const idBox = card.getByLabel('Student ID', { exact: true });
++    const words = await card.innerText();
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `not-added-${device.name}-${who}.png`) });
++    if (who === 'teacher') {
++      check(await idBox.count() === 0, `${where}: no student ID is asked for`);
++      check(/teacher access/.test(words) && /MathMaster administrator/.test(words), `${where}: the page says who can add the email`);
++      check(await card.getByRole('button', { name: 'Back to sign in' }).count() === 1, `${where}: there is a way back`);
++    } else {
++      check(await idBox.count() === 1 && await card.getByRole('button', { name: 'Connect my account' }).count() === 1, `${where}: the form that connects an account is there`);
++    }
++    check(!/in Access\b/.test(words), `${where}: no page called Access is named`);
++    const other = who === 'teacher' ? 'student' : 'teacher';
++    check(await as(other).count() === 1, `${where}: can say "I'm a ${other}" instead`);
++    if (await as(other).count()) {
++      await as(other).click();
++      check((await idBox.count() === 1) === (other === 'student'), `${where}: and gets the page for a ${other}`);
++      await as(who).click();
++    }
++    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++    check(overflow <= 0, `${where}: nothing runs off the side`, `${overflow}px`);
++    await card.getByRole('button', { name: who === 'teacher' ? 'Back to sign in' : 'Sign in as someone else' }).click({ timeout: 3000 }).catch(() => {});
++    check(await page.getByRole('heading', { name: 'Welcome back' }).waitFor({ timeout: 10000 }).then(() => true, () => false), `${where}: back at sign in`);
++    await context.close();
++  }
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA teacher whose email is not added yet is told what to do.');
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..08794de0d 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A teacher whose email is not added yet is not asked for a student ID.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/teacherNotAddedJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From bc81f638b7fe3f55807c0f2a41977447ea136ba2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:24:01 +0000
+Subject: [PATCH 2/2] Ledger: A teacher whose email is not added yet is told
+ what to do, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/LoginScreen.jsx.json | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index ee23adfba..61c3db45a 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,3 +1,10 @@
+ [
++{"key":"032771bde79049ae","at":"+39","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"11dd65bcaacb776f","at":"+22,4","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"b56ae911b903092e","at":"+417,13","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"b5b2411c80e7d43e","at":"+462,20","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
++{"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
+ ]
+-- 
+2.43.0
+

@@ -1,8 +1,8 @@
 # Polish fixes
 
-- **State (2026-12-22):** eighteen patches made. Batch one: two passed audit eight, one is re-cut. Batch two: thirteen patches on main `4d3a1e29f`, counting the re-cut, with audit eight. Three more are built and wait for their own full test run. Nothing is merged; every one needs the owner's own yes.
+- **State (2026-12-22):** twenty-two patches made, none merged; every one needs the owner's own yes. Fourteen are in one file for the lead to open. Seven more, batch three, are with audit eight. One is held.
 - **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
-- **Next:** down the polish walk's ranking, then the second walk's.
+- **Next:** down list 1 of the polish walk, from its fourth row.
 
 ## Running table
 
@@ -10,24 +10,28 @@
 
 | Row | Patch | State |
 | --- | --- | --- |
-| L | CALC-KEYS-IN-ORDER | Passed audit eight |
-| L | SAMPLE-NAME-IN-CREATE-ACCOUNT | Passed audit eight |
-| L | OPEN-FULL-STUDENT-RECORD | Re-cut for bytes; with audit eight again |
-| P 82 | SUPPORT-REPORT-PRINTS | With audit eight |
-| P | STAAR-QUESTION-MENU | With audit eight |
-| P 19 | TIMED-NOTICES-CLOSE | With audit eight |
-| P 16 | DIFFERENT-VERSIONS-SAID | With audit eight |
-| P | WARMUP-BAND-COVERS-NOTHING | With audit eight |
-| P | PINNED-BARS-CLEAN-EDGES | With audit eight |
-| L, Q179 | START-TEST-CALM | With audit eight |
-| L | ACCOUNT-ERROR-TITLE | With audit eight |
-| P 7, 32, 39, 40 | CREATE-AND-ASSIGN-PLAIN-WORDS | With audit eight |
-| L, Q194 | TEST-TOOL-DIRECTIONS-NAMED | With audit eight |
-| P 24 | CLASSROOM-STEPS-IN-ORDER | With audit eight |
-| P 5 | GRADE-EXPORT-WITHOUT-TEAMS | With audit eight |
-| P 35 | TEACHER-NOT-ADDED-YET | Built; full run owed |
-| P 38 | AI-NOT-SET-UP | Built; full run owed. Its words are the server's, so it needs a functions deploy |
-| P 21 | ASSIGNMENT-ROWS | Built; full run owed |
+| L | CALC-KEYS-IN-ORDER | In COMBINED-FOURTEEN |
+| L | SAMPLE-NAME-IN-CREATE-ACCOUNT | In COMBINED-FOURTEEN |
+| L | OPEN-FULL-STUDENT-RECORD | In COMBINED-FOURTEEN |
+| P 82 | SUPPORT-REPORT-PRINTS | In COMBINED-FOURTEEN |
+| P | STAAR-QUESTION-MENU | In COMBINED-FOURTEEN |
+| P 19 | TIMED-NOTICES-CLOSE | In COMBINED-FOURTEEN |
+| P 16 | DIFFERENT-VERSIONS-SAID | In COMBINED-FOURTEEN |
+| P | WARMUP-BAND-COVERS-NOTHING | In COMBINED-FOURTEEN |
+| P | PINNED-BARS-CLEAN-EDGES | In COMBINED-FOURTEEN |
+| L, Q179 | START-TEST-CALM | In COMBINED-FOURTEEN |
+| L | ACCOUNT-ERROR-TITLE | In COMBINED-FOURTEEN |
+| P 7, 32, 39, 40 | CREATE-AND-ASSIGN-PLAIN-WORDS | In COMBINED-FOURTEEN |
+| L, Q194 | TEST-TOOL-DIRECTIONS-NAMED | In COMBINED-FOURTEEN |
+| P 24 | CLASSROOM-STEPS-IN-ORDER | In COMBINED-FOURTEEN |
+| P 5 | GRADE-EXPORT-WITHOUT-TEAMS | Held: the teacher view stack carries it |
+| P 35 | TEACHER-NOT-ADDED-YET | With audit eight |
+| P 38 | AI-NOT-SET-UP | With audit eight. Its words are the server's, so it needs a functions deploy |
+| P 21 | ASSIGNMENT-ROWS | With audit eight |
+| List 1, 9 | GRADEBOOK-TABLE | With audit eight |
+| List 1, 1 | PLANES-FIT | With audit eight. The new planes question will replace it later |
+| List 1, 2 | VIEW-STUDENT-WORK | With audit eight |
+| List 1, 3 | PROJECTOR-EQUATION | With audit eight |
 
 ## For the lead to decide or pass on
 
@@ -47,6 +51,18 @@ The teacher view lane will put the four links in the account menu, above Log out
 ### Notes in a secure Test (Q194, built)
 
 The button never held a lesson's notes there. Lesson cards and Guided Notes are refused in a Test already. It held only the steps for working the answer tool, keyboard steps included, so hiding it would have taken those from every student. The owner chose the new name instead.
+
+### Words that change, for the teacher guides
+
+| Where | Today | With these patches |
+| --- | --- | --- |
+| Create and Assign, headings of steps 1 and 4 | A typed "1." and "4." | The same words, no typed number. No button is renamed |
+| Google Classroom | "8. Grade passback monitor" | "Grades sent to Google Classroom", step 3 |
+| Assignments, a row's label | "ONTIME" | "OPEN" |
+| Assignments, a row | "Content V1" always | The version only when there is a newer one |
+| Sign-in, a teacher not added yet | A form for a student ID and class code | "Ask your school's MathMaster administrator" |
+| Secure Test, the tool's button | "Notes" | "How to use this tool" |
+| Grades, "View Student Work" | A box titled "Student Scratchpad" | A box titled "Student Work" |
 
 ## What each fix found
 

@@ -1,0 +1,398 @@
+From 44d2d0806f4eb6ebcaa7cbf83c3178090970498f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:10:23 +0000
+Subject: [PATCH 1/2] View Student Work shows the answer and the steps
+
+It opened only the student's drawing, so it was empty for typed, graphed and
+step-by-step answers. It now reads the record the inspector reads and draws
+the answer, the result and the steps, with nothing to grade with.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/notes/view-student-work.md  | 11 +++++
+ .../teacher/controls/teacherDialogViews.jsx   | 20 ++++-----
+ src/app/teacher/teacherPanelPrefetch.js       |  4 +-
+ src/app/teacher/teacherPanels.js              |  2 +
+ .../teacher/ResponseInspectorFieldView.jsx    | 19 ++++----
+ .../teacher/StudentSubmittedWork.jsx          | 41 ++++++++++++++++++
+ .../responseInspectorJourneys.mjs             | 43 +++++++++++++++++--
+ 7 files changed, 114 insertions(+), 26 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/view-student-work.md
+ create mode 100644 src/components/teacher/StudentSubmittedWork.jsx
+
+diff --git a/docs/plans/switch-ledger/notes/view-student-work.md b/docs/plans/switch-ledger/notes/view-student-work.md
+new file mode 100644
+index 000000000..d6d89a8bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/view-student-work.md
+@@ -0,0 +1,11 @@
++# "View Student Work" shows the student's work (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in Grades, "View Student Work" opened a box titled "Student Scratchpad". For any answer that was typed, graphed or solved step by step it said "No saved scratchpad is available". The steps could only be found under "Inspect Response / Override Grade".
++
++**What changes:** the box is titled "Student Work". It shows the question, the student's answer, the result, and each step the student took. Any scratchpad pages are under that, as before. If the student has not answered yet, it says so.
++
++**What does not:** the box is for reading only. It has no grading buttons and changes nothing. "Inspect Response / Override Grade" is the same as before. A secure Test's answers still open only in the Test's own results.
++
++Held by journey R3 of `tests/browser/teacherWorkflow/responseInspectorJourneys.mjs`.
+diff --git a/src/app/teacher/controls/teacherDialogViews.jsx b/src/app/teacher/controls/teacherDialogViews.jsx
+index cc0e59713..00b282723 100644
+--- a/src/app/teacher/controls/teacherDialogViews.jsx
++++ b/src/app/teacher/controls/teacherDialogViews.jsx
+@@ -6,6 +6,7 @@
+ import Dialog from '../../../ui/Dialog.jsx';
+ import { contentVersionOf } from '../../../platform/assignments/assignmentContentVersion.js';
+ import { buildCurrentContentPortablePackage } from '../../../platform/assignments/currentContentPortableAssignment.js';
++import { StudentSubmittedWork } from '../teacherPanels.js';
+ import { formatStudentName } from '../../../platform/studentName';
+ 
+ export function createTeacherDialogViews(
+@@ -405,7 +406,7 @@ export function createTeacherDialogViews(
+           >
+             <div>
+               <h2 id="student-work-title" style={{ margin: 0, color: 'var(--mm-text-strong)' }}>
+-                Student Scratchpad
++                Student Work
+               </h2>
+               <div style={{ color: 'var(--mm-text-muted)', marginTop: '5px', fontSize: 'calc(14 * var(--mm-px))' }}>
+                 {formatStudentName(allStudents.find((student) => student.id === teacherScratchpadDialog.studentId), { lastFirst: false })} · Question{' '}
+@@ -428,8 +429,10 @@ export function createTeacherDialogViews(
+             </button>
+           </div>
+           <div style={{ padding: '24px', textAlign: 'center' }}>
++            <StudentSubmittedWork studentId={teacherScratchpadDialog.studentId} assignmentId={teacherScratchpadDialog.assignmentId} questionIndex={teacherScratchpadDialog.questionIndex} />
++            <h3 style={{ margin: '24px 0 8px', textAlign: 'left' }}>Scratchpad</h3>
+             {teacherScratchpadLoading ? (
+-              <p style={{ color: 'var(--mm-text-muted)' }}>Loading student work…</p>
++              <p style={{ color: 'var(--mm-text-muted)' }}>Loading the scratchpad…</p>
+             ) : (teacherScratchpadDialog.pages?.length || teacherScratchpadDialog.dataUrl) ? (
+               // Pages are stacked and labelled rather than paged through: a
+               // teacher grading a stack of scratchpads should not have to
+@@ -463,16 +466,9 @@ export function createTeacherDialogViews(
+                 ))}
+               </div>
+             ) : (
+-              <div
+-                style={{
+-                  padding: '55px 20px',
+-                  border: '2px dashed var(--mm-border)',
+-                  borderRadius: '10px',
+-                  color: 'var(--mm-text-muted)',
+-                }}
+-              >
+-                No saved scratchpad is available for this question.
+-              </div>
++              <p style={{ margin: 0, textAlign: 'left', color: 'var(--mm-text-muted)' }}>
++                No scratchpad was saved for this question.
++              </p>
+             )}
+           </div>
+         </Dialog>
+diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
+index f042c092e..ded136287 100644
+--- a/src/app/teacher/teacherPanelPrefetch.js
++++ b/src/app/teacher/teacherPanelPrefetch.js
+@@ -26,14 +26,14 @@ import { createIdlePrefetch } from '../student/studentScreenPrefetch.js';
+ import { whenOnline } from './onDemandCode.js';
+ import {
+   AssignmentHub, ClassPointsAwardDialog, ClassPointsHistoryPanel, ClassroomSyncReview, LiveAttendancePanel, QuestionSignalNotes, StudentPersistenceRecoveryPanel,
+-  StudentProfileDrawer, StudentSpotlightView, SupportEvidenceReportView, TeacherQuickSearch, WorkedExamplesBySkill, WorthAConversationTile, assignmentsView,
++  StudentProfileDrawer, StudentSpotlightView, StudentSubmittedWork, SupportEvidenceReportView, TeacherQuickSearch, WorkedExamplesBySkill, WorthAConversationTile, assignmentsView,
+   gradebookView, promptMath,
+ } from './teacherPanels.js';
+ 
+ // In the order a teacher is likeliest to want them.
+ export const TEACHER_PANEL_PREFETCH = Object.freeze([
+   AssignmentHub, StudentProfileDrawer, TeacherQuickSearch, promptMath, gradebookView, assignmentsView, SupportEvidenceReportView, ClassroomSyncReview, StudentSpotlightView,
+-  StudentPersistenceRecoveryPanel, WorthAConversationTile, LiveAttendancePanel, ClassPointsAwardDialog, ClassPointsHistoryPanel, QuestionSignalNotes, WorkedExamplesBySkill,
++  StudentPersistenceRecoveryPanel, WorthAConversationTile, LiveAttendancePanel, ClassPointsAwardDialog, ClassPointsHistoryPanel, QuestionSignalNotes, WorkedExamplesBySkill, StudentSubmittedWork,
+ ]);
+ 
+ const prefetchOnce = createIdlePrefetch();
+diff --git a/src/app/teacher/teacherPanels.js b/src/app/teacher/teacherPanels.js
+index 66516075d..8029161be 100644
+--- a/src/app/teacher/teacherPanels.js
++++ b/src/app/teacher/teacherPanels.js
+@@ -68,6 +68,8 @@ export const LiveAttendancePanel = drawnPanel(() => import('../../components/tea
+ export const ClassPointsHistoryPanel = drawnPanel(() => import('../../components/teacher/ClassPointsHistoryPanel.jsx'), "This device is offline. Class points activity shows when it is back online.");
+ // Submission recovery's panel (src/TeacherHome.jsx), mounted again for each class and assignment chosen.
+ export const StudentPersistenceRecoveryPanel = drawnPanel(() => import('../../components/teacher/StudentPersistenceRecoveryPanel.jsx'), "This device is offline. Submission recovery shows when it is back online.");
++// A student's answer and steps, in "View Student Work" (app/teacher/controls/teacherDialogViews.jsx).
++export const StudentSubmittedWork = drawnPanel(() => import('../../components/teacher/StudentSubmittedWork.jsx'), "This device is offline. The student's answer shows when it is back online.");
+ // The gradebook's JSX, under the Grades screen's heading (app/teacher/TeacherWorkspace.jsx, ./gradebookTabView.jsx).
+ export const gradebookView = onDemandCode(() => import('./gradebookTabView.jsx'));
+ // The root administrator's screen (app/teacher/TeacherWorkspace.jsx, ./administrationView.jsx), asked for as the workspace draws for that account.
+diff --git a/src/components/teacher/ResponseInspectorFieldView.jsx b/src/components/teacher/ResponseInspectorFieldView.jsx
+index 7e6c4da88..664a96863 100644
+--- a/src/components/teacher/ResponseInspectorFieldView.jsx
++++ b/src/components/teacher/ResponseInspectorFieldView.jsx
+@@ -151,7 +151,8 @@ export const viewFromOlderModel = (model) => {
+   };
+ };
+ 
+-export default function ResponseInspectorFieldView({ model }) {
++// `readOnly` is "View Student Work": the answer and the steps, without the record-keeping around them.
++export default function ResponseInspectorFieldView({ model, readOnly = false }) {
+   const view = model?.view && typeof model.view === 'object' ? model.view : viewFromOlderModel(model);
+   const question = { type: model?.question?.type, toolId: model?.question?.type };
+   const rows = Array.isArray(view.rows) ? view.rows.filter((row) => row && typeof row === 'object') : [];
+@@ -161,13 +162,13 @@ export default function ResponseInspectorFieldView({ model }) {
+   // reading and no single key) is left out, so a phone keeps its width for
+   // what there is.
+   const shows = {
+-    saved: rows.some((row) => row.saved),
+-    read: rows.some((row) => row.read),
++    saved: !readOnly && rows.some((row) => row.saved),
++    read: !readOnly && rows.some((row) => row.read),
+     expected: rows.some((row) => row.expected),
+   };
+   return (
+     <div data-inspector-field-view={asText(view.kind)}>
+-      <p style={mutedStyle}>Keystrokes are not recorded. The submitted response is the closest record of what the student typed.</p>
++      {!readOnly && <p style={mutedStyle}>Keystrokes are not recorded. The submitted response is the closest record of what the student typed.</p>}
+       {rows.length > 0 ? (
+         // Named apart from the section around it ("Field Comparison", ResponseInspector): two landmarks with one name
+         // cannot be told apart in a screen reader's list of them.
+@@ -176,15 +177,15 @@ export default function ResponseInspectorFieldView({ model }) {
+             {/* The table's name for a screen reader; the paragraph above the
+                 table says the same to the eye, and a visible caption would
+                 scroll sideways with the table on a phone. */}
+-            <caption style={SR_ONLY_STYLE}>Each part: what was saved, what was graded, how the grader read it, the expected answer and the result.</caption>
++            <caption style={SR_ONLY_STYLE}>{readOnly ? 'Each part: the student’s answer and the result.' : 'Each part: what was saved, what was graded, how the grader read it, the expected answer and the result.'}</caption>
+             <thead>
+               <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+                 <th scope="col" style={{ ...partStyle, background: 'var(--mm-surface-sunken)' }}>Part</th>
+                 {shows.saved && <th scope="col" style={cellStyle}>Saved Workspace{view.savedTiming ? <span style={{ ...mutedStyle, display: 'block', fontWeight: 400 }}>{asText(view.savedTiming)}</span> : null}</th>}
+-                <th scope="col" style={cellStyle}>{asText(view.snapshotLabel || 'Submitted Snapshot')}</th>
++                <th scope="col" style={cellStyle}>{readOnly ? 'Student’s answer' : asText(view.snapshotLabel || 'Submitted Snapshot')}</th>
+                 {shows.read && <th scope="col" style={cellStyle}>Read by the grader as</th>}
+                 {shows.expected && <th scope="col" style={cellStyle}>Expected</th>}
+-                <th scope="col" style={cellStyle}>Automatic Result</th>
++                <th scope="col" style={cellStyle}>{readOnly ? 'Result' : 'Automatic Result'}</th>
+               </tr>
+             </thead>
+             <tbody>
+@@ -233,13 +234,13 @@ export default function ResponseInspectorFieldView({ model }) {
+           </ol>
+         </section>
+       )}
+-      {Array.isArray(view.savedFacts) && view.savedFacts.length > 0 && (
++      {!readOnly && Array.isArray(view.savedFacts) && view.savedFacts.length > 0 && (
+         <details style={{ marginTop: 12 }}>
+           <summary style={summaryStyle}>Saved workspace{view.savedTiming ? ` (${asText(view.savedTiming)})` : ''}</summary>
+           <FactList facts={view.savedFacts} label="Saved workspace" />
+         </details>
+       )}
+-      {raw !== null && (
++      {!readOnly && raw !== null && (
+         <details style={{ marginTop: 12 }}>
+           <summary style={summaryStyle}>Raw stored response</summary>
+           <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', ...mutedStyle }}>{show(raw)}</pre>
+diff --git a/src/components/teacher/StudentSubmittedWork.jsx b/src/components/teacher/StudentSubmittedWork.jsx
+new file mode 100644
+index 000000000..7da136d06
+--- /dev/null
++++ b/src/components/teacher/StudentSubmittedWork.jsx
+@@ -0,0 +1,41 @@
++/*
++ * WHAT A STUDENT SUBMITTED FOR ONE QUESTION, TO READ AND NOT TO GRADE.
++ *
++ * "View Student Work" opened only the student's drawing, so it was empty for
++ * every answer that was typed, graphed or solved step by step. This reads the
++ * same record "Inspect Response / Override Grade" reads (a call that changes
++ * nothing) and draws the answer and the steps, with none of its grading
++ * controls. A teacher the server does not let read the record is told why, in
++ * the server's words.
++ */
++import { useEffect, useState } from 'react';
++import { inspectStudentResponse } from '../../services/responseInspectorService.js';
++import MathText from '../common/MathText.jsx';
++import ResponseInspectorFieldView from './ResponseInspectorFieldView.jsx';
++
++const NOT_ANSWERED = 'There is no submitted attempt to inspect.';
++
++export default function StudentSubmittedWork({ studentId, assignmentId, questionIndex }) {
++  const [state, setState] = useState({});
++  useEffect(() => {
++    let current = true;
++    setState({});
++    inspectStudentResponse({ studentId, assignmentId, questionIndex }).then(
++      (model) => current && setState({ model }),
++      (cause) => current && setState({
++        message: String(cause?.message).includes(NOT_ANSWERED)
++          ? 'This student has not submitted an answer to this question yet.'
++          : cause?.message || 'The student\'s answer could not be loaded.',
++      }),
++    );
++    return () => { current = false; };
++  }, [studentId, assignmentId, questionIndex]);
++
++  if (!state.model) return <p role="status" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{state.message || 'Loading student work…'}</p>;
++  return (
++    <div data-student-submitted-work="" style={{ textAlign: 'left', overflowWrap: 'anywhere' }}>
++      {state.model.question?.prompt ? <MathText as="p" style={{ margin: '0 0 12px' }}>{state.model.question.prompt}</MathText> : null}
++      <ResponseInspectorFieldView model={state.model} readOnly />
++    </div>
++  );
++}
+diff --git a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
+index 1251affb4..e6b2687b6 100644
+--- a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
++++ b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
+@@ -18,6 +18,9 @@
+ //       factored-form box answered with the key's value, a graph, a table and
+ //       a Step Algebra solve with its steps — each read field by field, never
+ //       as raw JSON, the reasons named, and focus back on the button after Close
++//   R3  the gradebook: "View Student Work" shows the answer and the steps the
++//       student took (it showed an empty scratchpad), read only: no grading
++//       control and no raw record; a question with no answer says so
+ //   R2  Live View: "Inspect answer" on the student's tile opens the same
+ //       inspector on the question they are on (Classwork Q1), without also
+ //       opening the student; a Walkthrough card offers it too; the projector
+@@ -36,7 +39,7 @@ import { fileURLToPath } from 'node:url';
+ 
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
+-import { INSPECTOR_STUDENT_ID } from './inspectorFixture.js';
++import { INSPECTOR_CLASSMATE_ID, INSPECTOR_STUDENT_ID } from './inspectorFixture.js';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ 
+@@ -124,8 +127,8 @@ const closeInspector = async (page, opener, journey, label) => {
+ const shot = (page, name, viewport) => page.screenshot({ path: path.join(ARTIFACTS, `${name}-${viewport.width}.png`), fullPage: false }).catch(() => {});
+ 
+ // Home → the student's tile name → their drawer → today's lesson → Work.
+-const openStudentWork = async (page) => {
+-  const tile = page.locator(`[data-live-tile="${INSPECTOR_STUDENT_ID}"]`);
++const openStudentWork = async (page, studentId = INSPECTOR_STUDENT_ID) => {
++  const tile = page.locator(`[data-live-tile="${studentId}"]`);
+   await tile.waitFor({ timeout: 60_000 });
+   await tile.getByRole('button').first().click();
+   const drawer = page.locator('aside[aria-label^="Learning profile for"]');
+@@ -170,6 +173,40 @@ const journeys = {
+     }
+   },
+ 
++  async R3(page, viewport) {
++    await openStudentWork(page);
++    const cases = [
++      { number: 2, type: 'multiAnswer', name: 'boxes', shows: ['0,49', 'Percentage'] },
++      { number: 4, type: 'graphing2', name: 'graph', shows: ['The submitted work', '(0, 1), (2, 5)', 'y = 2x + 1'] },
++      { number: 6, type: 'stepAlgebra', name: 'steps', shows: ['Steps the student took', 'Subtract 3 from both sides', 'Divide both sides by 2', 'No scratchpad was saved for this question.'] },
++    ];
++    for (const entry of cases) {
++      const opener = page.locator('article', { hasText: `Question ${entry.number} · ${entry.type}` }).getByRole('button', { name: 'View Student Work' });
++      await opener.scrollIntoViewIfNeeded();
++      await opener.click();
++      const dialog = page.getByRole('dialog', { name: /^Student (Work|Scratchpad)$/ });
++      await dialog.waitFor({ timeout: 30_000 });
++      await dialog.locator('[data-student-submitted-work]').waitFor({ timeout: 15_000 }).catch(() => {});
++      await dialog.getByText(/Loading the scratchpad|Loading student work/).first().waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
++      const said = await text(dialog);
++      entry.shows.forEach((shown) => expect('R3', said.includes(shown), `${entry.name}: shows "${shown}" (${said.slice(0, 120)})`));
++      const controls = await dialog.locator('button, input, select, textarea, summary').allInnerTexts();
++      expect('R3', controls.join() === 'Close', `${entry.name}: the only control is Close (${controls.join(' | ')})`);
++      expect('R3', !/Grant|Override|Raw stored|Snapshot|Workspace/.test(said), `${entry.name}: nothing to grade with`);
++      const wide = await page.evaluate(() => (document.scrollingElement || document.documentElement).scrollWidth - window.innerWidth);
++      expect('R3', wide <= 1, `${entry.name}: the page scrolls ${wide}px sideways`);
++      await shot(page, `student-work-${entry.name}`, viewport);
++      await dialog.getByRole('button', { name: 'Close', exact: true }).click();
++      await dialog.waitFor({ state: 'detached', timeout: 10_000 });
++    }
++    // A classmate who has not reached the exit ticket.
++    await page.goto(PAGE, { timeout: 180_000 });
++    await openStudentWork(page, INSPECTOR_CLASSMATE_ID);
++    await page.locator('article', { hasText: 'Question 6 · stepAlgebra' }).getByRole('button', { name: 'View Student Work' }).click();
++    const blank = page.getByText('This student has not submitted an answer to this question yet.');
++    expect('R3', await blank.waitFor({ timeout: 15_000 }).then(() => true, () => false), 'a question with no answer says so');
++  },
++
+   async R2(page, viewport) {
+     const tile = page.locator(`[data-live-tile="${INSPECTOR_STUDENT_ID}"]`);
+     await tile.waitFor({ timeout: 60_000 });
+-- 
+2.43.0
+
+
+From 0cdaacb0070640def2eccff08e94f1ad2b66118f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:10:24 +0000
+Subject: [PATCH 2/2] Ledger: View Student Work shows the student's answer and
+ steps, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../app/teacher/controls/teacherDialogViews.jsx.json   |  7 +++++++
+ .../src/app/teacher/teacherPanelPrefetch.js.json       |  4 ++++
+ .../src/app/teacher/teacherPanels.js.json              |  3 +++
+ .../teacher/ResponseInspectorFieldView.jsx.json        | 10 ++++++++++
+ .../components/teacher/StudentSubmittedWork.jsx.json   |  3 +++
+ 5 files changed, 27 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ResponseInspectorFieldView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentSubmittedWork.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json b/docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json
+new file mode 100644
+index 000000000..5304dee00
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/teacherDialogViews.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"05049b8684678c0e","at":"+9","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"0a25c1d76b948e4c","at":"+435","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"45fc7e168a9272c8","at":"+469,3","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"6521f6b9a3042a7b","at":"+432,2","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"7fb5e130a304326f","at":"+409","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+new file mode 100644
+index 000000000..a2c6eb28d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"57c3112579226339","at":"+29","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"7c21ecd1857d0b6d","at":"+36","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+new file mode 100644
+index 000000000..e09e70e5a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanels.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6f35d9dc3bc0fb82","at":"+71,2","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ResponseInspectorFieldView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ResponseInspectorFieldView.jsx.json
+new file mode 100644
+index 000000000..47efd0e7f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ResponseInspectorFieldView.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"4712442729bb9949","at":"+188","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"872e49fd6ac2dcf8","at":"+180","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"92b564f6ef34432c","at":"+171","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"9c93825a69dc00d7","at":"+185","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"a57d18f7c64b2a51","at":"+165,2","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"abde1f041b4fe9dd","at":"+154,2","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"dbfa8c3d78d4d003","at":"+243","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"},
++{"key":"f9a1785b71712187","at":"+237","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSubmittedWork.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSubmittedWork.jsx.json
+new file mode 100644
+index 000000000..6848a606b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentSubmittedWork.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"95bcb1dde5fb8c28","at":"+1,41 (added)","box":"a","what":"View Student Work shows the student's answer and steps, for the owner's yes (notes/view-student-work.md)"}
++]
+-- 
+2.43.0
+

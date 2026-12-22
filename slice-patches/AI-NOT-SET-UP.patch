@@ -1,0 +1,475 @@
+From 5b7a99edb932ecdc9079c74f0e7a5bdcdec02142 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:35:56 +0000
+Subject: [PATCH 1/2] Where the AI cannot run, a teacher reads who to ask
+
+The message named a server secret and the function to redeploy. The secret's
+name is in the failure's details now, for the log; how to set it stays in the
+administrator's AI check.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/ai-not-set-up-plain-words.md        | 11 +++
+ functions/authoringFunctions.js               |  6 +-
+ functions/entry.js                            |  4 +-
+ functions/lib/assignmentAi.js                 | 14 +++-
+ functions/lib/geminiAssignmentAi.js           | 11 ++-
+ .../teacher/AssignmentContentUpgradeModal.jsx |  2 +-
+ src/services/assignmentAiService.js           |  2 +-
+ .../teacherWorkflow/aiNotSetUpJourneys.mjs    | 80 +++++++++++++++++++
+ .../assignmentAiFailureDiagnosis.test.mjs     |  5 +-
+ tests/platform/assignmentAiProvider.test.mjs  |  2 +-
+ .../assignmentContentUpgradeServer.test.mjs   |  2 +-
+ .../assignmentIntegratedAiWiring.test.mjs     |  4 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 14 files changed, 130 insertions(+), 20 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/ai-not-set-up-plain-words.md
+ create mode 100644 tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..bc612a109 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A teacher whose AI cannot run is told what to do
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/ai-not-set-up-plain-words.md b/docs/plans/switch-ledger/notes/ai-not-set-up-plain-words.md
+new file mode 100644
+index 000000000..de7effcff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/ai-not-set-up-plain-words.md
+@@ -0,0 +1,11 @@
++# Where the AI cannot run, a teacher reads who to ask (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge. Most of the words are the server's, so they change when the functions are deployed.
++
++**What was wrong:** when a school's AI is not set up, or its key is refused, a teacher pressing "Build Assignment in MathMaster" read instructions for a programmer: the name of a secret, and which function to redeploy. Two previews of a change said much the same.
++
++**What changes:** the message says the AI is not set up yet, or needs an administrator's attention, and to ask the MathMaster administrator. The page still says how to use an outside AI.
++
++**What does not:** when the AI runs, what it costs, the error codes and what is logged. The administrator's own AI check still names the secret and the command.
++
++Held by `tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs`.
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index e1c3c7d33..5cb24febd 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -241,7 +241,7 @@ function translateAssignmentAiError(error, context = {}) {
+   if (/OPENAI_API_KEY\s+is not configured/i.test(rawMessage)) {
+     return new HttpsError(
+       "failed-precondition",
+-      "MathMaster Assignment AI is not configured on this Firebase deployment. Set OPENAI_API_KEY in Firebase Secret Manager and redeploy authorAssignmentWithAI.",
++      assignmentAi.AI_NOT_SET_UP_MESSAGE,
+     );
+   }
+   return new HttpsError(
+@@ -744,7 +744,7 @@ exports.previewAssignmentContentUpgrade = onCall(withCallerDistrict("previewAssi
+     });
+     throw new HttpsError(
+       "unavailable",
+-      "MathMaster could not preview this Content V2 upgrade. Nothing was changed. The server logged the failure; retry after the Content V2 preview function is redeployed.",
++      "MathMaster could not show what this update would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.",
+       { reason: "content-upgrade-preview-failed" }
+     );
+   }
+@@ -1371,7 +1371,7 @@ exports.previewTeacherQuestionRepair = onCall(withCallerDistrict("previewTeacher
+     });
+     throw new HttpsError(
+       "unavailable",
+-      "MathMaster could not preview this question repair. Nothing was changed. The server logged the failure; retry after the preview function is redeployed.",
++      "MathMaster could not show what this question repair would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.",
+       { reason: "teacher-question-repair-preview-failed" }
+     );
+   }
+diff --git a/functions/entry.js b/functions/entry.js
+index 44210c5c7..b135eceb6 100644
+--- a/functions/entry.js
++++ b/functions/entry.js
+@@ -177,7 +177,7 @@ const {
+   HONORS_ASSIGNMENT_AI_SECRETS,
+   readGeminiApiKey,
+ } = require('./lib/config');
+-const { AssignmentAiError } = require('./lib/assignmentAi');
++const { AI_NOT_SET_UP_MESSAGE, AssignmentAiError } = require('./lib/assignmentAi');
+ const {
+   DEFAULT_GEMINI_ASSIGNMENT_MODEL,
+   callGeminiAssignmentAuthor,
+@@ -276,7 +276,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
+     } else if (/GEMINI_API_KEY\s+is not configured/i.test(String(error?.message || error || ''))) {
+       translated = new HttpsError(
+         'failed-precondition',
+-        'MathMaster Honors AI is not configured on this Firebase deployment. Set GEMINI_API_KEY in Firebase Secret Manager and redeploy authorHonorsAssignmentWithGemini.',
++        AI_NOT_SET_UP_MESSAGE,
+       );
+     } else {
+       console.error('Gemini Honors Assignment AI failed:', error);
+diff --git a/functions/lib/assignmentAi.js b/functions/lib/assignmentAi.js
+index ef5b64f86..a37a1a7d3 100644
+--- a/functions/lib/assignmentAi.js
++++ b/functions/lib/assignmentAi.js
+@@ -13,6 +13,12 @@ const MAX_OUTPUT_TOKENS = 30000;
+ // platform killing the whole invocation before any error can be recorded.
+ const DEFAULT_PROVIDER_TIMEOUT_MS = 280000;
+ 
++// What a teacher reads when the AI cannot run. How to set a key is for the
++// administrator: `details.secret` names the key in the log, and the AI self-test says how
++// (src/components/admin/AssignmentAiHealth.jsx).
++const AI_NOT_SET_UP_MESSAGE = "MathMaster's built-in AI is not set up yet. Ask your MathMaster administrator to set it up.";
++const AI_KEY_REFUSED_MESSAGE = "MathMaster's built-in AI could not sign in to its provider and needs administrator attention.";
++
+ class AssignmentAiError extends Error {
+   constructor(code, message, { status = null, details = null } = {}) {
+     super(message);
+@@ -316,7 +322,7 @@ async function requestOpenAi({
+   httpsImpl = https,
+ } = {}) {
+   if (!String(apiKey || "").trim()) {
+-    throw new AssignmentAiError("failed-precondition", "MathMaster AI authoring is not configured yet.");
++    throw new AssignmentAiError("failed-precondition", AI_NOT_SET_UP_MESSAGE, { details: { secret: "OPENAI_API_KEY" } });
+   }
+ 
+   const serializedBody = JSON.stringify(requestBody);
+@@ -384,8 +390,8 @@ async function requestOpenAi({
+     if (response.status === 401 || response.status === 403) {
+       throw new AssignmentAiError(
+         "failed-precondition",
+-        "MathMaster's AI service credential was rejected by OpenAI. The OPENAI_API_KEY secret needs administrator attention.",
+-        { status: response.status, details },
++        AI_KEY_REFUSED_MESSAGE,
++        { status: response.status, details: { ...details, secret: "OPENAI_API_KEY" } },
+       );
+     }
+     if (response.status === 404 || /does not exist|do not have access/i.test(message)) {
+@@ -583,6 +589,8 @@ async function probeAssignmentAiProvider({
+ }
+ 
+ module.exports = {
++  AI_KEY_REFUSED_MESSAGE,
++  AI_NOT_SET_UP_MESSAGE,
+   AssignmentAiError,
+   DEFAULT_ASSIGNMENT_MODEL,
+   DEFAULT_PROVIDER_TIMEOUT_MS,
+diff --git a/functions/lib/geminiAssignmentAi.js b/functions/lib/geminiAssignmentAi.js
+index f81f18daf..a602f6c9f 100644
+--- a/functions/lib/geminiAssignmentAi.js
++++ b/functions/lib/geminiAssignmentAi.js
+@@ -2,6 +2,8 @@
+ 
+ const https = require('https');
+ const {
++  AI_KEY_REFUSED_MESSAGE,
++  AI_NOT_SET_UP_MESSAGE,
+   AssignmentAiError,
+   DEFAULT_PROVIDER_TIMEOUT_MS,
+   MAX_PROMPT_CHARS,
+@@ -105,10 +107,7 @@ async function requestGemini({
+ } = {}) {
+   const key = String(apiKey || '').trim();
+   if (!key) {
+-    throw new AssignmentAiError(
+-      'failed-precondition',
+-      'MathMaster Honors AI is not configured yet. The GEMINI_API_KEY secret needs administrator attention.',
+-    );
++    throw new AssignmentAiError('failed-precondition', AI_NOT_SET_UP_MESSAGE, { details: { secret: 'GEMINI_API_KEY' } });
+   }
+ 
+   const selectedModel = String(model || DEFAULT_GEMINI_ASSIGNMENT_MODEL).trim() || DEFAULT_GEMINI_ASSIGNMENT_MODEL;
+@@ -181,8 +180,8 @@ async function requestGemini({
+     if (response.status === 401 || response.status === 403) {
+       throw new AssignmentAiError(
+         'failed-precondition',
+-        "MathMaster's Gemini credential was rejected. The GEMINI_API_KEY secret needs administrator attention.",
+-        { status: response.status, details },
++        AI_KEY_REFUSED_MESSAGE,
++        { status: response.status, details: { ...details, secret: 'GEMINI_API_KEY' } },
+       );
+     }
+     if (response.status === 404 || /not found|does not exist|not supported|not available/i.test(message)) {
+diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+index e38a1767b..87aa67c6d 100644
+--- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
++++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+@@ -19,7 +19,7 @@ function upgradeError(error, fallback) {
+   const errorCode = String(error?.code || '').trim();
+   const reason = String(error?.details?.reason || '').trim();
+   const message = errorCode === 'functions/internal'
+-    ? 'The Content V2 server function is not running the current upgrade code. Redeploy the two Content V2 functions, then reopen this preview.'
++    ? 'MathMaster could not show what this update would change. Nothing was changed. Try again later, and tell your MathMaster administrator if it keeps happening.'
+     : (describeAuthError(error) || fallback);
+   return {
+     message,
+diff --git a/src/services/assignmentAiService.js b/src/services/assignmentAiService.js
+index 091ef26cb..803037f2e 100644
+--- a/src/services/assignmentAiService.js
++++ b/src/services/assignmentAiService.js
+@@ -57,7 +57,7 @@ export const assignmentAiFailureMessage = (error) => {
+   if (code === 'deadline-exceeded') return 'MathMaster AI timed out before it finished. Use the outside-AI import option or try again.';
+   if (code === 'resource-exhausted') return 'MathMaster AI is temporarily rate-limited. Use the outside-AI import option or try again shortly.';
+   if (code === 'unavailable') return 'MathMaster AI could not reach its server provider. Use the outside-AI import option while the connection is checked.';
+-  if (code === 'failed-precondition') return 'MathMaster AI is not fully configured on this deployment. The outside-AI import option will still work.';
++  if (code === 'failed-precondition') return 'MathMaster AI is not set up yet. Ask your MathMaster administrator. The outside-AI import option will still work.';
+   return 'MathMaster AI returned a server error. The outside-AI import option will still work while the server configuration is checked.';
+ };
+ 
+diff --git a/tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs b/tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
+new file mode 100644
+index 000000000..f5441d514
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
+@@ -0,0 +1,80 @@
++// WHERE THE BUILT-IN AI CANNOT RUN, A TEACHER IS TOLD WHAT TO DO.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// "Build Assignment in MathMaster" in a school whose AI is not set up, or
++// whose key is refused, answered with the name of a server secret and the
++// function to redeploy. The answers here are the server's own, taken from its
++// code (functions/lib/assignmentAi.js and geminiAssignmentAi.js, run with no
++// key and with a refused one; no request leaves this machine). On a laptop
++// and a phone the teacher reads who to ask and what still works.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const { callOpenAiAssignmentAuthor } = createRequire(import.meta.url)('../../../functions/lib/assignmentAi.js');
++const { callGeminiAssignmentAuthor } = createRequire(import.meta.url)('../../../functions/lib/geminiAssignmentAi.js');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const refusedKey = async () => ({ ok: false, status: 401, json: async () => ({ error: { message: 'no' } }), text: async () => '{"error":{"message":"no"}}' });
++const answerOf = (run) => run().then(() => { throw new Error('the server was meant to refuse'); }, (error) => ({ code: error.code, message: error.message }));
++const prompt = '# MathMaster request';
++const ANSWERS = {
++  'not set up': await answerOf(() => callOpenAiAssignmentAuthor({ apiKey: '', prompt })),
++  'key refused': await answerOf(() => callOpenAiAssignmentAuthor({ apiKey: 'refused', prompt, fetchImpl: refusedKey })),
++  'Honors AI not set up': await answerOf(() => callGeminiAssignmentAuthor({ apiKey: '', prompt })),
++  'Honors AI key refused': await answerOf(() => callGeminiAssignmentAuthor({ apiKey: 'refused', prompt, fetchImpl: refusedKey })),
++};
++const PROGRAMMERS_WORDS = /API_KEY|Secret|Firebase|redeploy|deployment|credential|configured/i;
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  for (const [what, answer] of Object.entries(ANSWERS)) {
++    const where = `${device.name}, ${what}`;
++    const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${where}: page error ${error.message}`));
++    await page.route('**/teacherWorkflow/fakeFunctions.js*', async (route) => {
++      const response = await route.fetch();
++      const refuse = `async () => { throw Object.assign(new Error(${JSON.stringify(answer.message)}), { code: ${JSON.stringify(`functions/${answer.code}`)} }); }`;
++      await route.fulfill({ response, body: (await response.text()).replace('export const httpsCallable = ', `export const httpsCallable = (f, name, ...rest) => (name === 'authorAssignmentWithAI' ? ${refuse} : realCallable(f, name, ...rest));\nconst realCallable = `) });
++    });
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++    const open = page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first();
++    if (!(await open.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await open.click();
++    const creator = page.locator('details', { has: page.locator('summary', { hasText: 'Create and Assign' }) }).first();
++    await creator.locator('summary').first().waitFor({ timeout: 20000 });
++    if (!(await creator.evaluate((node) => node.open))) await creator.locator('summary').first().click();
++    await creator.locator('textarea').first().fill('Slope from two points and from a graph.');
++    await creator.getByRole('button', { name: /Build Assignment in MathMaster/ }).click();
++    const said = page.getByText(answer.message.slice(0, 40)).first();
++    await said.waitFor({ timeout: 20000 });
++    const words = await said.innerText();
++    check(!PROGRAMMERS_WORDS.test(words), `${where}: no instructions for a programmer`, words);
++    check(/MathMaster administrator|administrator attention/.test(words) && /paste it into ChatGPT, Claude, or Gemini/.test(words), `${where}: who to ask, and what still works`, words);
++    if (SHOTS) { await page.waitForTimeout(600); await page.screenshot({ path: path.join(SHOTS, `ai-${device.name}-${what.replace(/ /g, '-')}.png`) }); }
++    await context.close();
++  }
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA teacher whose AI cannot run is told what to do.');
+diff --git a/tests/platform/assignmentAiFailureDiagnosis.test.mjs b/tests/platform/assignmentAiFailureDiagnosis.test.mjs
+index 0657dad6b..224cc4949 100644
+--- a/tests/platform/assignmentAiFailureDiagnosis.test.mjs
++++ b/tests/platform/assignmentAiFailureDiagnosis.test.mjs
+@@ -77,7 +77,10 @@ test('quota exhaustion, a rejected credential and an unavailable model stay dist
+ 
+   const credential = await failureFrom(401, { error: { message: 'Incorrect API key' } });
+   assert.equal(credential.code, 'failed-precondition');
+-  assert.match(credential.message, /OPENAI_API_KEY/);
++  // Which key it is goes to the log and the administrator's self-test; the teacher reads who to ask.
++  assert.equal(credential.details.secret, 'OPENAI_API_KEY');
++  assert.match(credential.message, /administrator attention/);
++  assert.doesNotMatch(credential.message, /API_KEY/);
+ 
+   const model = await failureFrom(404, { error: { message: 'The model `gpt-5` does not exist or you do not have access to it.' } });
+   assert.equal(model.code, 'failed-precondition');
+diff --git a/tests/platform/assignmentAiProvider.test.mjs b/tests/platform/assignmentAiProvider.test.mjs
+index 081b20c7b..275425d63 100644
+--- a/tests/platform/assignmentAiProvider.test.mjs
++++ b/tests/platform/assignmentAiProvider.test.mjs
+@@ -385,7 +385,7 @@ test('Gemini Honors provider classifies credential, quota, and output-budget fai
+       prompt: '# MathMaster Honors-depth repair',
+       fetchImpl: async () => response(403, { error: { status: 'PERMISSION_DENIED', message: 'provider detail' } }),
+     }),
+-    (error) => error.code === 'failed-precondition' && /GEMINI_API_KEY/.test(error.message),
++    (error) => error.code === 'failed-precondition' && error.details.secret === 'GEMINI_API_KEY' && !/API_KEY/.test(error.message),
+   );
+   await assert.rejects(
+     () => callGeminiAssignmentAuthor({
+diff --git a/tests/platform/assignmentContentUpgradeServer.test.mjs b/tests/platform/assignmentContentUpgradeServer.test.mjs
+index 7a1868489..e4cf18310 100644
+--- a/tests/platform/assignmentContentUpgradeServer.test.mjs
++++ b/tests/platform/assignmentContentUpgradeServer.test.mjs
+@@ -233,7 +233,7 @@ test('preview wraps the full server path and logs unexpected failures instead of
+   const firstFirestoreRead = preview.indexOf('db.collection("assignments")');
+   assert.ok(tryIndex >= 0 && firstFirestoreRead > tryIndex, 'preview should enter try/catch before Firestore reads');
+   assert.match(preview, /logger\.error\("Content V2 upgrade preview failed"/);
+-  assert.match(preview, /MathMaster could not preview this Content V2 upgrade/);
++  assert.match(preview, /MathMaster could not show what this update would change/);
+ });
+ 
+ 
+diff --git a/tests/platform/assignmentIntegratedAiWiring.test.mjs b/tests/platform/assignmentIntegratedAiWiring.test.mjs
+index f49e501fc..261e4ecf4 100644
+--- a/tests/platform/assignmentIntegratedAiWiring.test.mjs
++++ b/tests/platform/assignmentIntegratedAiWiring.test.mjs
+@@ -188,7 +188,9 @@ console.log('assignmentIntegratedAiWiring.test.mjs: all assertions passed');
+ 
+ test('integrated AI failures expose actionable configuration messages instead of hiding every error', () => {
+   assert.match(functionsIndex, /OPENAI_API_KEY/);
+-  assert.match(functionsIndex, /not configured on this Firebase deployment/);
++  // The teacher reads who to ask; the key and the function to redeploy are the administrator's self-test's.
++  assert.match(functionsIndex, /AI_NOT_SET_UP_MESSAGE/);
++  assert.doesNotMatch(functionsIndex, /in Firebase Secret Manager/);
+   assert.match(service, /assignmentAiFailureMessage/);
+   assert.match(preflight, /assignmentAiFailureMessage\(error\)/);
+ });
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..95235bedf 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Where the built-in AI cannot run, a teacher reads who to ask.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/aiNotSetUpJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 84a0519b76b0dd7392583c29d3ccb0bcf80f785f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:35:56 +0000
+Subject: [PATCH 2/2] Ledger: Where the built-in AI cannot run, a teacher reads
+ who to ask, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/functions/authoringFunctions.js.json      | 3 +++
+ docs/plans/switch-ledger/functions/entry.js.json            | 4 ++++
+ docs/plans/switch-ledger/functions/lib/assignmentAi.js.json | 6 ++++++
+ .../switch-ledger/functions/lib/geminiAssignmentAi.js.json  | 5 +++++
+ .../teacher/AssignmentContentUpgradeModal.jsx.json          | 3 +++
+ .../switch-ledger/src/services/assignmentAiService.js.json  | 3 +++
+ 6 files changed, 24 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/entry.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/lib/geminiAssignmentAi.js.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index ab11e0443..df9f34d3a 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -1,9 +1,12 @@
+ [
++{"key":"0824247d52d5274a","at":"+1366","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"5e4e4cd0fafb08c4","at":"+439,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"6450e9d773cacbce","at":"+240","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"7bd21c13c366c2f8","at":"+1463,11","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"de6f2b17257ad43b","at":"+741","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
+new file mode 100644
+index 000000000..606022c03
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/entry.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"624a71cd1446b2c6","at":"+177","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"9ae9fe9ae5e2233d","at":"+275","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
+new file mode 100644
+index 000000000..ac5a59629
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/assignmentAi.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"4055302458028fc9","at":"+325","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"912abadc7b2e318e","at":"+592,2","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"b7fdff139b4541a4","at":"+393,2","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"cc7d473a7570327f","at":"+16,6","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/geminiAssignmentAi.js.json b/docs/plans/switch-ledger/functions/lib/geminiAssignmentAi.js.json
+new file mode 100644
+index 000000000..e717a6110
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/geminiAssignmentAi.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"01c202d97ea0c571","at":"+183,2","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"1fc3a42fd9a3927c","at":"+5,2","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
++{"key":"5cd58a4d9410fff1","at":"+110","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+new file mode 100644
+index 000000000..b906683ed
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"856223eeca78575c","at":"+22","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/assignmentAiService.js.json b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+new file mode 100644
+index 000000000..a9bf8e51f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5555bb5849b83d20","at":"+60","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"}
++]
+-- 
+2.43.0
+
