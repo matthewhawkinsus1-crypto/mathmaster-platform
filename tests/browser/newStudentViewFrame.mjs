@@ -9,6 +9,7 @@
  *   exit      the same chip for an open exit ticket; the time is left out for a student with no countdowns
  *   full      full screen is the whole page's, only on a press; remembered on the device and taken up on the first press
  *             after a reload; Up leaves it and goes up, keeping the choice; the button ends it for good
+ *   round     a Live Challenge round covers the places: Tab skips them, and the account menu opens over it;
  *   notices   the pack-up line, a Spotlight request and a Live Challenge invite are full-width rows under the bar; a
  *             student who declutters sees one
  *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
@@ -21,7 +22,7 @@
  *
  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
 
@@ -344,6 +345,38 @@ const row = page.locator('[data-next-row]').first();
     });
     check(edges.count > 7 && edges.other.length === 0 && edges.want !== 'rgb(0, 0, 0)', 'dark: with high contrast every edge in the frame is the strong text colour', edges);
     await context.close();
+  },
+  // A Live Challenge round, the full-screen surface of a game (.mm-rush-shell, .mm-line-shell), under the top bar. Its own
+  // rule for where it sits is read from the game's file; the rest of the round is not needed here.
+  round: async () => {
+    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) for (const [shell, file] of [['mm-rush-shell', 'GraphFeatureRushRound'], ['mm-line-shell', 'LineGraphRound']]) {
+      const place = readFileSync(new URL(`../../src/components/liveChallenge/${file}.jsx`, import.meta.url), 'utf8').match(/position: fixed; top: var\(--mm-student-identity-stack-offset[^\n]*/)[0];
+      const { context, page } = await openStudent({ studentId: PLAIN, ...size });
+      await page.evaluate(([cls, rule]) => {
+        const style = document.createElement('style'); style.textContent = `.${cls} { ${rule} background: #101034; }`;
+        const round = document.createElement('div'); round.className = cls; round.innerHTML = style.outerHTML + '<button>Exit the round</button>';
+        document.querySelector('[data-authenticated-student-shell]').append(round);
+      }, [shell, place]);
+      const words = `round ${name} ${shell}`;
+      const hidden = [];
+      let reached = false;
+      for (let press = 0; press < 40; press += 1) {
+        await page.keyboard.press('Tab');
+        const at = await page.evaluate(() => { const node = document.activeElement; return { words: node.getAttribute('aria-label') || node.textContent, frame: Boolean(node.closest('.sv-rail, .sv-bar')) }; });
+        if (at.frame) hidden.push(at.words);
+        reached ||= at.words === 'Exit the round';
+      }
+      check(reached && hidden.length === 0, `${words}: Tab reaches the round and no place behind it`, hidden);
+      if (name === 'laptop') {
+        await page.locator('.sv-account__me').click();
+        const out = page.locator('.sv-account__panel button').filter({ hasText: 'Log Out' });
+        check(await out.evaluate((node) => { const r = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), `${words}: the account menu opens over the round`);
+        await shot(page, `laptop-${shell}`);
+      }
+      await page.evaluate((cls) => document.querySelector(`.${cls}`).remove(), shell);
+      check(await page.evaluate(() => getComputedStyle(document.querySelector('.sv-rail, .sv-bar')).visibility) === 'visible', `${words}: the places are back when it ends`);
+      await context.close();
+    }
   },
   exam: async () => {
     const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...LAPTOP });

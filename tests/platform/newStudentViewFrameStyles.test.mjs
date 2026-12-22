@@ -123,3 +123,16 @@ test('the phone\'s bottom bar follows its content, and the page\'s bottom paddin
   assert.match(chrome, /new ResizeObserver\(write\)/);
   assert.match(chrome, /root\.style\.setProperty\(STUDENT_BAR_HEIGHT, `\$\{Math\.ceil\(bar\.getBoundingClientRect\(\)\.height\)\}px`\)/);
 });
+
+test('a Live Challenge round hides the places it covers, and sits under the top bar and the account menu', () => {
+  const under = rules.filter((rule) => rule.selectors.some((selector) => /mm-rush-shell/.test(selector) && /mm-line-shell/.test(selector)));
+  const covered = under.find((rule) => rule.declarations.visibility?.value === 'hidden');
+  assert.ok(covered && ['.sv-rail', '.sv-bar'].every((part) => covered.selectors.join().includes(part)));
+  const layer = Number(under.find((rule) => rule.declarations['z-index'])?.declarations['z-index'].value);
+  const layerOf = (part) => Number(rules.find((rule) => rule.selectors.includes(part)).declarations['z-index'].value);
+  assert.ok(layer > layerOf('.sv-bar') && layer > layerOf('.sv-rail') && layer < layerOf('.sv-top'), String(layer));
+  // The game's own layer, which the frame's bar is under without that rule.
+  for (const file of ['GraphFeatureRushRound', 'LineGraphRound']) {
+    assert.match(readFileSync(new URL(`../../src/components/liveChallenge/${file}.jsx`, import.meta.url), 'utf8'), /\.mm-(rush|line)-shell \{/);
+  }
+});
