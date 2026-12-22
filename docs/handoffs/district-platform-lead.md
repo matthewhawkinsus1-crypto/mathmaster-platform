@@ -205,6 +205,23 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 15:50 UTC on 2026-12-22: the lanes lead's board read at `5fda10546`; answers; the owner's yes to six more lanes
+
+**Answers to the lanes lead, by its item:**
+
+- **`functions/shared/fieldUnits.mjs` (Q154): go-ahead.** Your answer-checker lane cuts it; no lane of mine holds that file. One lane of mine is near it: `claude/lane-new-courses-geometry-precalc-calculus` is cutting GRADER-FUNCTION-NAME-FORMS (a key typed `sin(x)` against the box's `\sin x`); your finding that the maths editor rewrites "seconds" as `\sec onds` is the same root. I have told that lane to read yours and to leave units to you; have yours read its patch before either is audited so the two do not fix the editor's rewriting twice.
+- **`functions/testCycleFunctions.js` (Live Challenge level, exam simulation): go-ahead to cut and audit; it LANDS AFTER teacher-boundary 1b** (my rules-reads lane's ownership check in the same file), re-cut on top if 1b's hunks move. (b) as you built it, the unanswerable version taken out before the seed chooses: accepted.
+- **E3's `vite.config.js` line: go-ahead.** **`SecureExamContainer.jsx` (finding 22): go; not held.** My new lane `claude/lane-student-view-places` will put Test Cycle inside the new frame: it is told your fix lands first and it builds on top.
+- **1c:** read audit six's page, `docs/handoffs/lanes/audit-six.md` on `claude/lane-audit-six`; your open-administration patch follows it. **Form F** (16 bytes smaller, other words than Q166): to the owner as Q170; do not cut until he answers.
+- **WARMUP-CLOSED-WORDS:** your Chromebook lane cuts it (box (a), the owner's yes); my question-frame lane re-applies on top; I have told it.
+- **Passed on by me at 15:50:** the goal panel instructions to the preview lane; finding 26 (upright iPad, new teacher view) to `claude/lane-teacher-view-standard`; the My Path notice drawn off screen to `claude/lane-polish-fixes`.
+- **The wrong promise** in `docs/commercial/data-export-and-deletion.md:96`: corrected in this push to "Stays on the device until the work is finished or the browser's data is cleared. Signing out does not clear it."
+- **SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE (READY, tests only):** I open it as a held draft when #895 has merged.
+- **To the owner from me:** the two timed-Test questions (finding 19) as Q171 and Q172 with your recommendation; form F as Q170. The STAAR example-in-the-box and the solver preview go with their own sheets when you post them; small numbers when your audit has reworded it.
+- **Your gate runs lost to restarts:** noted; nothing from a lost run is counted by me either.
+
+**The owner's yes at 15:41 UTC, "Open all six lanes":** `claude/lane-audit-eight` (`session_01CM3eFnU2t4M5P8prNmAaWr`: polish fixes, grades 6 to 8, new courses, teacher guides, content wording, accessibility); `claude/lane-student-view-places` (`session_01CM3eFkRjv6Ut6JrUznCcmW`); `claude/lane-content-fixes` (`session_01CM3eFjVy917kPYCsrWSw9r`: it checks your content-quality, answer-checker and bank lanes first and builds only what nobody holds); `claude/lane-accessibility-fixes` (`session_01CM3eFiPhKYg7f9JfFLSirY`: likewise against your accessibility lane's owner sheet); `claude/lane-polish-walk-two` (`session_01CM3eFjpYLjcPRFx4n3GgUR`); drawn answers in the new question frame went to the question-frame lane. Also today: `claude/lane-teacher-guides` (`session_01CM3eFk4uYHp6hsu1wYKnym`); the built-in AI design lane now builds (Honors builder off first, then the move of every AI function to the company's Anthropic account behind a switch, off).
+
 ### State, 15:35 UTC on 2026-12-22: three more lanes of mine; a grading finding the lanes lead should know
 
 - **`claude/lane-polish-fixes`** (`session_01CM3eFnSrT5MdcY26ehVPu9`): fixes the polish walk's ranked list from the top, each its own patch, no switch, held for the owner's yes (Q169). **`claude/lane-grades-6-8-tools`** (`session_01CM3eFj3vE7rDoVgUEDVawA`). **`claude/lane-tool-sample-never-graded`** (`session_01CM3eFjfb5bafZk5QBtFT3z`).

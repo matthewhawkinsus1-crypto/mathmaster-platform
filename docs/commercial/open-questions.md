@@ -12,6 +12,9 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q170 | Lanes lead, through the integrator | The words for a teacher when only an administrator can fix something (Q166): one form is 16 bytes smaller on a teacher's first load but uses other words than you approved. No classes: "Only an administrator can create one." Students on no roster: "so an administrator must choose which one they belong to". May those words be used? | Yes: smaller, and they tell the teacher who can fix it. | The open-administration patch (after teacher-boundary 1c). |
+| Q171 | Lanes lead, through the integrator | A timed Test drops the last answer when its save reaches the server after time is up (a slow connection is enough; at most one answer, the one on screen; nobody is told). May the teacher see an answer that arrived late, marked late and ungraded? | Yes. | The fix's design. |
+| Q172 | Lanes lead, through the integrator | If so, may the teacher give credit for that late answer by their own hand, on the student's Test in Grades, never automatically? | Yes. | The same design. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
