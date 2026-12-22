@@ -1,6 +1,6 @@
-From b54165623640b2794368a67694074af79dab5489 Mon Sep 17 00:00:00 2001
+From 9555fead0585a02500d9dd4f9f6d1c269ee921fa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 15:02:29 +0000
+Date: Tue, 22 Dec 2026 15:43:09 +0000
 Subject: [PATCH] New teacher view: Assignments and Library share one filter
  (patch 4)
 
@@ -9,7 +9,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  .../notes/teacher-view-standard.md            |   7 ++
  .../src/AssignmentLibrary.jsx.json            |   7 ++
  .../src/AssignmentLibraryBase.jsx.json        |  12 ++
- .../src/app/teacher/TeacherWorkspace.jsx.json |  13 ++-
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  14 ++-
  .../app/teacher/assignmentsTabView.jsx.json   |  10 ++
  .../src/app/teacher/newViewPart.jsx.json      |   3 +
  .../src/app/teacher/newViewScreens.jsx.json   |   6 +-
@@ -25,7 +25,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  src/components/teacher/next/teacherNext.css   |  10 ++
  .../newTeacherViewParityJourneys.mjs          |  21 ++++
  tests/platform/newTeacherViewPlan.test.mjs    | 109 ++++++++++++++++++
- 19 files changed, 307 insertions(+), 33 deletions(-)
+ 19 files changed, 307 insertions(+), 34 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
@@ -82,22 +82,22 @@ index 000000000..6d0d962f7
 +{"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 79d2c4c70..46a3adb79 100644
+index 79d2c4c70..6c834f8ce 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -1,13 +1,17 @@
+@@ -1,13 +1,16 @@
  [
  {"key":"0613b7ac11b82930","at":"+319","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"0688b4d196a6343c","at":"+1648","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
 -{"key":"0dd684ef5647ec6b","at":"+1599","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
- {"key":"17c74352607cdd40","at":"+735","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
+-{"key":"17c74352607cdd40","at":"+735","box":"c","what":"The same setter, passed as it is instead of inside a function: no behaviour change, and it pays for the line above in the first load"},
++{"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 -{"key":"6304f1417e99cfdb","at":"+743","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 +{"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
  {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 +{"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
 +{"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
-+{"key":"839cd8332a2d9c04","at":"+1601,2","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
  {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
 +{"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
@@ -105,7 +105,7 @@ index 79d2c4c70..46a3adb79 100644
  {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
-@@ -16,6 +20,7 @@
+@@ -16,6 +19,7 @@
  {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#2","at":"+1475","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"e7d62d926a78a2b9#3","at":"+1480","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
@@ -303,10 +303,17 @@ index 483d4fc1e..0b6a8bbd9 100644
                  </div>
                  {isUnassigned && typeof onAssignAssignment === 'function' && (
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 4558ba2f0..d31bde8a4 100644
+index 4558ba2f0..070ebefeb 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -739,11 +739,11 @@ export default function TeacherWorkspace({
+@@ -733,17 +733,17 @@ export default function TeacherWorkspace({
+       liveFocus={liveFocus}
+       // Live View opens the same Response Inspector, through the same
+       // callable and its authorization, as the gradebook below.
+-      onInspectResponse={setResponseInspectorTarget}
++      onInspectResponse={(target) => setResponseInspectorTarget(target)}
+     />
+   ) : null;
    // WHAT THE NEW VIEW'S SCREENS READ, by the workspace's own names (null with the switch off). Which
    // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
    const nv = newView.on ? {
@@ -363,15 +370,6 @@ index 4558ba2f0..d31bde8a4 100644
              openAssignmentHub,
              openDeleteDialog,
              openGradebookFor: handOff.openGradebookFor,
-@@ -1597,7 +1599,7 @@ export default function TeacherWorkspace({
-               gradingPeriodSettings={gradingPeriodSettings}
-               initialScope={gradeExportScope}
-               onOpenGrades={handOff.openGradebookFor}
--              onOpenAssignment={(assignmentId, classId) => openAssignmentHub(assignmentId, classId)}
-+              onOpenAssignment={openAssignmentHub}
-             />
-           )}
- 
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
 index f2d2260d6..1a66b8208 100644
 --- a/src/app/teacher/assignmentsTabView.jsx

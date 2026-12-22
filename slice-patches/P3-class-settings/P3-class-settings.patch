@@ -1,6 +1,6 @@
-From 4a1f5d922b34b3a9630864dbd6494ec2c06fd713 Mon Sep 17 00:00:00 2001
+From 58e32397fa85cba0b7d2ed68f3039bb2183c58b2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 14:58:22 +0000
+Date: Tue, 22 Dec 2026 15:31:52 +0000
 Subject: [PATCH] New teacher view: Setup lists every class setting (patch 3)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
@@ -92,12 +92,12 @@ index 000000000..80e7e40ba
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
 new file mode 100644
-index 000000000..ef4f20eca
+index 000000000..1a1a3ea89
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ba6280116a5fae92","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: one more tab in Setup, Class settings"}
++{"key":"595a296d7c05346e","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: one more tab in Setup, Class settings"}
 +]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
 index 19049de48..4558ba2f0 100644
@@ -274,7 +274,7 @@ index 000000000..4399c66ae
 +  .map((group) => ({ ...group, rows: group.rows.filter((entry) => hasScreen(entry.tab, entry.view, places) && (!entry.feature || hasScreen(entry.feature.tab, entry.feature.view, places))) }))
 +  .filter((group) => group.rows.length > 0);
 diff --git a/src/platform/teacher/nextView/teacherPlaces.js b/src/platform/teacher/nextView/teacherPlaces.js
-index 4c0b74410..f16d3f74f 100644
+index 4c0b74410..64bf45d1d 100644
 --- a/src/platform/teacher/nextView/teacherPlaces.js
 +++ b/src/platform/teacher/nextView/teacherPlaces.js
 @@ -105,6 +105,8 @@ export const ALL_TEACHER_PLACES = Object.freeze([
@@ -282,7 +282,7 @@ index 4c0b74410..f16d3f74f 100644
    Object.freeze({ id: 'setup', label: 'Setup', tabs: Object.freeze([
      tab('classes', 'Schedule', 'class & bell schedule bells course rigor settings'),
 +    // Phase 6: every per-class setting in one list, each one press from the screen that holds it.
-+    tab('classes', 'Class settings', 'class settings per class per-class where is the setting late pass settings practice pass limit rewards list teams section weekly goal pacing marking periods class code', 'classSettings'),
++    tab('classes', 'Class settings', 'class settings per class per-class where is the setting late pass settings practice pass limit rewards list section weekly goal pacing marking periods class code', 'classSettings'),
      tab('access', 'Accounts', 'student access join codes pin reset sign-in district id'),
      needs('lmsSync', tab('classroom', 'Google Classroom', 'google classroom publish passback')),
      tab('mathTools', 'Math Tools', 'math tools lab try a tool'),

@@ -1,0 +1,316 @@
+From 8eba2b7c9975d078121f4fa7868af38c55783b13 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:51:26 +0000
+Subject: [PATCH] New teacher view: Files (CSV) says which lessons the sync
+ already has in TEAMS (patch 7)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            | 10 ++++
+ .../teacher/GradeTransferCenter.jsx.json      | 17 +++++++
+ .../teacher/nextView/filesModel.js.json       |  3 ++
+ .../teacher/GradeTransferCenter.jsx           | 48 ++++++++++++++-----
+ src/platform/teacher/nextView/filesModel.js   | 24 ++++++++++
+ .../newTeacherViewParityJourneys.mjs          | 39 +++++++++++++++
+ tests/platform/newTeacherViewFiles.test.mjs   | 25 ++++++++++
+ 7 files changed, 154 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
+ create mode 100644 src/platform/teacher/nextView/filesModel.js
+ create mode 100644 tests/platform/newTeacherViewFiles.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index d3b5a1bee..59d1f307f 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -73,3 +73,13 @@ view's Routes & make-ups tab (`focus === 'routes'`; Grade Export's is null).
+ The lines, the controls and every save are the ones it had; the new
+ `RoutesList.jsx` finds and folds them. Tests: `newTeacherViewRoutes.test.mjs`
+ and the journey `routes`.
++
++## Patch 7: TEAMS → Files (CSV)
++
++Only on the new view's Files tab (`view === 'files'`) the screen reads each
++class's sync state (the answer Home's card keeps for a minute), and a lesson never
++exported that the sync has in TEAMS is its own group and says so. The other
++sync tabs no longer say "Loading your classes' grades…": they list no lesson.
++The list is still built in the background there, because the sync's tools are
++drawn from it. In Grade Export (no view) nothing is read and nothing changes.
++Tests: `newTeacherViewFiles.test.mjs` and the journey `files`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+new file mode 100644
+index 000000000..47258fed2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -0,0 +1,17 @@
++[
++{"key":"044224bc783d3a75","at":"+497,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"1145d765bd9b4ec7","at":"+938","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"14764bcd63ca8dfd","at":"+85,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"1bef53433f2aae56","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"3365d6d57bd4e6c5","at":"+54,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"63a93edf3041b695","at":"+91","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"b248ca03e2f494fd","at":"+466,17","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
+new file mode 100644
+index 000000000..32659a478
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/filesModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"80a5398e1ade8383","at":"+1,24 (added)","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Which lessons the sync has"}
++]
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7e2734801..aa688251b 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -51,6 +51,8 @@ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+ import useGradeTransferUnits from './useGradeTransferUnits.js';
++import { lessonsSynced, syncedWords, unitSynced } from '../../platform/teacher/nextView/filesModel.js';
++import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
+ import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
+ import './teacherWorkspace.css';
+ import './gradeExport.css';
+@@ -80,11 +82,13 @@ const STATUS_GROUPS = [
+   { id: 'notReady', label: 'Not ready yet', statuses: [EXPORT_STATUS.NOT_DUE, EXPORT_STATUS.WAITING_EXTENSION, EXPORT_STATUS.NOTHING_TO_SEND] },
+ ];
+ const groupOf = (status) => STATUS_GROUPS.find((group) => group.statuses.includes(status))?.id || 'notReady';
+-const GROUP_ORDER = Object.fromEntries(STATUS_GROUPS.map((group, index) => [group.id, index]));
++const GROUP_ORDER = Object.fromEntries(STATUS_GROUPS.map((group, index) => [group.id, index]).concat([['synced', STATUS_GROUPS.length]]));
++const NO_CLASSES = Object.freeze([]);
+ 
+ // The district's word for its gradebook, and (fetched when a file is made) its grade file writer
+ // (gradeExportDistrict.js). For the current district: "TEAMS" and the TEAMS import file, as always.
+ const EXPORT_WORDS = gradeExportWords();
++const SYNCED = syncedWords(EXPORT_WORDS.gradebook);
+ const download = (bytes, fileName, type) => {
+   const url = URL.createObjectURL(new Blob([bytes], { type }));
+   const link = document.createElement('a'); link.href = url; link.download = fileName; link.click();
+@@ -112,10 +116,10 @@ const NO_STUDENTS = Object.freeze([]);
+  * `actions` are the screen's own functions (the same object for its life).
+  */
+ const ExportRow = memo(function ExportRow({
+-  unit, summary, checked, canSelect, busy, stateLoaded, periodLabel, peopleLabels, actions, opensAssignment, opensGrades,
++  unit, summary, checked, canSelect, busy, stateLoaded, periodLabel, peopleLabels, actions, opensAssignment, opensGrades, synced = false,
+ }) {
+   const { toggleSelected, openReview, markUploaded, downloadAgain, onOpenAssignment, onOpenGrades } = actions;
+-  const status = exportStatusLabel(summary);
++  const status = synced ? SYNCED.row : exportStatusLabel(summary);
+   const sections = (unit.sectionUnits || []).map((part) => part.sectionLabel).filter(Boolean);
+   // "Changes only" is the established update file: it exists only
+   // where a confirmed upload is the baseline and a grade moved since.
+@@ -459,6 +463,23 @@ export default function GradeTransferCenter({
+     // eslint-disable-next-line react-hooks/exhaustive-deps -- periodOf reads periodByAssignment
+   }, [listed, periodByAssignment]);
+ 
++  // On the new view's Files tab, a lesson never exported that the sync already has in TEAMS is its own group.
++  // Its class's sync state is asked for as the tab opens (an answer up to a minute old is used); one that cannot be read adds nothing.
++  const readsSync = view === 'files' && districtScreenOn('teacher.gradeTransfer.sync');
++  const [syncStates, setSyncStates] = useState(NO_CLASSES);
++  useEffect(() => {
++    if (!readsSync) return undefined;
++    let live = true;
++    Promise.all(authorizedClassIds.map((classId) => getTeamsSyncStateForVisit({ classId }).catch(() => null))).then((states) => { if (live) setSyncStates(states); });
++    return () => { live = false; };
++  }, [readsSync, authorizedClassIds]);
++  const synced = useMemo(() => {
++    const lessons = lessonsSynced(readsSync ? syncStates : NO_CLASSES);
++    return lessons.size ? new Set(listed.filter((unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY && unitSynced(unit, lessons)).map((unit) => unit.key)) : lessons;
++  }, [readsSync, syncStates, listed, summaries]);
++  const statusGroups = synced.size ? [...STATUS_GROUPS, SYNCED.group] : STATUS_GROUPS;
++  const groupOfUnit = (unit) => (synced.has(unit.key) ? SYNCED.group.id : groupOf(summaries.get(unit.key)?.status));
++
+   const inScope = (unit, { ignoreStatus = false } = {}) => {
+     if (classFilter.size && !classFilter.has(unit.classId)) return false;
+     if (assignmentFilter && unit.assignmentId !== assignmentFilter) return false;
+@@ -466,7 +487,7 @@ export default function GradeTransferCenter({
+     if (periodFilter !== 'current' && periodFilter !== 'all' && periodOf(unit).id !== periodFilter) return false;
+     const needle = search.trim().toLowerCase();
+     if (needle && !`${unit.assignmentTitle} ${unit.classLabel}`.toLowerCase().includes(needle)) return false;
+-    if (!ignoreStatus && statusFilter !== 'all' && groupOf(summaries.get(unit.key)?.status) !== statusFilter) return false;
++    if (!ignoreStatus && statusFilter !== 'all' && groupOfUnit(unit) !== statusFilter) return false;
+     return true;
+   };
+ 
+@@ -477,15 +498,15 @@ export default function GradeTransferCenter({
+     [listed, classFilter, assignmentFilter, periodFilter, search, periodByAssignment],
+   );
+   /* eslint-enable react-hooks/exhaustive-deps */
+-  const statusCounts = useMemo(() => STATUS_GROUPS.reduce((counts, group) => ({
++  const statusCounts = useMemo(() => statusGroups.reduce((counts, group) => ({
+     ...counts,
+-    [group.id]: scopedIgnoringStatus.filter((unit) => groupOf(summaries.get(unit.key)?.status) === group.id).length,
+-  }), {}), [scopedIgnoringStatus, summaries]);
++    [group.id]: scopedIgnoringStatus.filter((unit) => groupOfUnit(unit) === group.id).length,
++  }), {}), [scopedIgnoringStatus, summaries, synced]); // eslint-disable-line react-hooks/exhaustive-deps
+   const visible = useMemo(() => scopedIgnoringStatus
+-    .filter((unit) => statusFilter === 'all' || groupOf(summaries.get(unit.key)?.status) === statusFilter)
+-    .sort((left, right) => (GROUP_ORDER[groupOf(summaries.get(left.key)?.status)] - GROUP_ORDER[groupOf(summaries.get(right.key)?.status)])
++    .filter((unit) => statusFilter === 'all' || groupOfUnit(unit) === statusFilter)
++    .sort((left, right) => (GROUP_ORDER[groupOfUnit(left)] - GROUP_ORDER[groupOfUnit(right)])
+       || ((right.ordinaryDeadline || 0) - (left.ordinaryDeadline || 0))
+-      || String(left.assignmentTitle).localeCompare(String(right.assignmentTitle))), [scopedIgnoringStatus, statusFilter, summaries]);
++      || String(left.assignmentTitle).localeCompare(String(right.assignmentTitle))), [scopedIgnoringStatus, statusFilter, summaries, synced]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+   const classGroups = useMemo(() => {
+     const byClass = new Map();
+@@ -867,6 +888,8 @@ export default function GradeTransferCenter({
+   ), [districtRoster, visibleDistrictRoster, shownDistrictRoster, differingDistrictIds, districtSearch, districtNeedle, districtEditor, busy, saveDistrictId]);
+ 
+   const showsFiles = !view || view === 'files';
++  // The list is built in the background on every tab (the sync's tools are quick because of it); only a tab that lists it says so.
++  const listLoading = showsFiles && !listBuilt;
+   // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
+   if (view && view !== 'files') lastTeamsFocus.current = view;
+   const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
+@@ -921,7 +944,7 @@ export default function GradeTransferCenter({
+       </div>
+       <div className="tw-row" role="group" aria-label="Show">
+         <button type="button" className="tw-chip" aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All <span className="tw-chip__count">{scopedIgnoringStatus.length}</span></button>
+-        {STATUS_GROUPS.map((group) => (
++        {statusGroups.map((group) => (
+           <button key={group.id} type="button" className="tw-chip" aria-pressed={statusFilter === group.id} onClick={() => setStatusFilter(group.id)}>
+             {group.label} <span className="tw-chip__count">{statusCounts[group.id] || 0}</span>
+           </button>
+@@ -946,7 +969,7 @@ export default function GradeTransferCenter({
+ 
+     {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
+         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
+-    <div role="status" className={message || !stateLoaded || !listBuilt ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
++    <div role="status" className={message || !stateLoaded || listLoading ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : listLoading && !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
+ 
+     {showsFiles && classGroups.length === 0 && stateLoaded && listBuilt && (
+       <div className="tw-card tw-card--muted">
+@@ -981,6 +1004,7 @@ export default function GradeTransferCenter({
+               actions={rowActions}
+               opensAssignment={Boolean(onOpenAssignment)}
+               opensGrades={Boolean(onOpenGrades)}
++              synced={synced.has(unit.key)}
+             />
+           ))}
+         </section>
+diff --git a/src/platform/teacher/nextView/filesModel.js b/src/platform/teacher/nextView/filesModel.js
+new file mode 100644
+index 000000000..68171ad21
+--- /dev/null
++++ b/src/platform/teacher/nextView/filesModel.js
+@@ -0,0 +1,24 @@
++/*
++ * TEAMS → Files (CSV): which lessons the sync already has in TEAMS, so a
++ * lesson no file was ever made for is not called "Not exported" as if its
++ * grades were nowhere. From each class's own sync state: `columnMap` names the
++ * lesson sections ("<lesson key>@<TEAMS section>") the sync writes to.
++ */
++const NONE = Object.freeze(new Set());
++
++export const lessonsSynced = (states = []) => {
++  const keys = states.flatMap((state) => Object.keys(state?.columnMap || {}));
++  return keys.length ? new Set(keys.map((key) => key.slice(0, key.lastIndexOf('@')))) : NONE;
++};
++
++/** Every part of the lesson that has a grade to send is in TEAMS (one part missing: the file is still wanted). */
++export const unitSynced = (unit, lessons) => {
++  const parts = (unit.sectionUnits?.length ? unit.sectionUnits : [unit]).filter((part) => (part.rows || []).length > 0);
++  return parts.length > 0 && parts.every((part) => lessons.has(part.key));
++};
++
++/** The words for it, with the district's own name for its gradebook. */
++export const syncedWords = (gradebook) => ({
++  group: { id: 'synced', label: `In ${gradebook} by the sync`, statuses: [] },
++  row: { label: `In ${gradebook}`, tone: 'success', detail: `The sync has this lesson in ${gradebook}. A file is only needed if you stopped sending it.` },
++});
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index a722b7e72..00d5e0d2e 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -202,6 +202,45 @@ const JOURNEYS = [
+     const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
+     if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
+   }, AT_SCALE],
++  ['files', 'Files (CSV): a lesson the sync has in TEAMS says so and is counted apart; the others are still to export', async (page, done) => {
++    const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
++    const [section] = GRADE_EXPORT_SCALE.teamsSections[classId];
++    await place(page, 'teams');
++    await chooseClass(page, classId);
++    await tab(page, 'Files (CSV)');
++    const chip = (name) => page.getByRole('group', { name: 'Show' }).getByRole('button', { name });
++    const count = async (name) => Number(/(\d+)\s*$/.exec(await chip(name).innerText())[1]);
++    await page.locator('.tw-export-row').first().waitFor({ timeout: 60_000 });
++    // The counts are the whole list's only once nothing says it is still loading.
++    const settled = () => page.waitForFunction(() => !/Loading (your classes|export history)/.test(document.body.innerText) && document.querySelector('.tw-export-row'), null, { timeout: 60_000 });
++    await settled();
++    if (await chip(/^In TEAMS/).count()) throw new Error('a class that never synced shows an In TEAMS group');
++    const before = await count(/^To export/);
++    const title = (await page.locator('.tw-export-row[data-export-status="ready"] .tw-export-row__title').first().innerText()).trim();
++    // The sync has every part of that one lesson in TEAMS (what a real step records in columnMap).
++    await page.evaluate(([id, ref, name]) => {
++      const store = window.__mmHarnessStore;
++      const lesson = store.paths('assignments/').filter((entry) => entry.split('/').length === 2).find((entry) => store.get(entry).title === name).split('/')[1];
++      const map = Object.fromEntries(['warmup', 'classwork', 'practice', 'dol', 'exitTicket'].map((part) => [`${id}__${lesson}__${part}@${ref}`, `X-${part}`]));
++      store.set(`teamsSyncClasses/${id}`, { ...store.get(`teamsSyncClasses/${id}`), classId: id, columnMap: map });
++    }, [classId, section, title]);
++    // Linking the class is a write, so its sync state is asked for again.
++    await tab(page, 'Sync');
++    const card = page.locator(`[data-teams-sync-class="${classId}"]`);
++    await card.locator('input').first().fill(section);
++    await card.getByRole('button', { name: 'Save sections' }).click();
++    await card.getByRole('button', { name: 'Send now' }).waitFor({ timeout: WAIT });
++    await tab(page, 'Files (CSV)');
++    await chip(/^In TEAMS/).waitFor({ timeout: 60_000 });
++    await settled();
++    if (await count(/^In TEAMS/) !== 1 || await count(/^To export/) !== before - 1) throw new Error(`${await count(/^In TEAMS/)} in TEAMS, ${await count(/^To export/)} of ${before} to export`);
++    await chip(/^In TEAMS/).click();
++    const row = page.locator('.tw-export-row');
++    await page.waitForFunction(() => document.querySelectorAll('.tw-export-row').length === 1, null, { timeout: WAIT });
++    if (await row.count() !== 1 || !(await row.innerText()).includes(title) || /Not exported/.test(await row.innerText())) throw new Error(await row.first().innerText());
++    if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
++    await done('files');
++  }, AT_SCALE],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+diff --git a/tests/platform/newTeacherViewFiles.test.mjs b/tests/platform/newTeacherViewFiles.test.mjs
+new file mode 100644
+index 000000000..7915ed633
+--- /dev/null
++++ b/tests/platform/newTeacherViewFiles.test.mjs
+@@ -0,0 +1,25 @@
++// THE NEW TEACHER VIEW: TEAMS → FILES (CSV) AND THE SYNC
++// (docs/plans/2026-12-07-teacher-view-redesign.md, section 12). A lesson the
++// sync has in TEAMS is not "Not exported"; one it does not have still is.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { lessonsSynced, unitSynced } from '../../src/platform/teacher/nextView/filesModel.js';
++
++const answer = (columnMap) => ({ classId: 'c1', columnMap });
++const part = (key, rows = 1) => ({ key, rows: Array.from({ length: rows }, (_, index) => ({ studentId: `s${index}` })) });
++
++test('the lessons in TEAMS come from every class read, and a class that could not be read adds none', () => {
++  const lessons = lessonsSynced([answer({ 'c1__a__classwork@15001/01': 'A1', 'c1__a__classwork@15001/51': 'A9' }), null, answer(undefined), answer({ 'c3__b__dol@15003/03': 'B1' })]);
++  assert.deepEqual([...lessons], ['c1__a__classwork', 'c3__b__dol']);
++  assert.equal(lessonsSynced([answer({})]).size, 0);
++});
++
++test('a lesson is in TEAMS only when every part with a grade is', () => {
++  const lessons = lessonsSynced([answer({ 'a__classwork@15001/01': 'A1', 'a__practice@15001/01': 'A2' })]);
++  const unit = (...sectionUnits) => ({ key: 'a', sectionUnits });
++  assert.equal(unitSynced(unit(part('a__classwork'), part('a__practice')), lessons), true);
++  assert.equal(unitSynced(unit(part('a__classwork'), part('a__dol')), lessons), false, 'the DOL is not in TEAMS: its file is still wanted');
++  assert.equal(unitSynced(unit(part('a__classwork'), part('a__dol', 0)), lessons), true, 'a part with no grade waits for nothing');
++  assert.equal(unitSynced(unit(part('a__classwork', 0)), lessons), false, 'no grade at all');
++  assert.equal(unitSynced(part('a__classwork'), lessons), true, 'a lesson that is one file');
++});
+-- 
+2.43.0
+

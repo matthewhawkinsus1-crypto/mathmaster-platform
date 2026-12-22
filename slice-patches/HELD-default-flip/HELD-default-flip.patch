@@ -1,6 +1,6 @@
-From 5f20158264053d3ead53f96fd3d218e58cd8eca5 Mon Sep 17 00:00:00 2001
+From 35299cfb3b73c43720af6fd98e5d981e0a3ea680 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 15:18:13 +0000
+Date: Tue, 22 Dec 2026 15:51:29 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the default
 
@@ -24,13 +24,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index 5ec6e7ce4..c12d957b1 100644
+index 59d1f307f..6f77ce2e0 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -65,3 +65,20 @@ Rules in `teacherNext.css` only, each under `html[data-teacher-view='new']`,
- which the classic view never sets. No component changes. On a phone every
- button, chooser and fold is at least 32 px high; the lesson strip draws the
- same rows and buttons with lines in place of boxes.
+@@ -83,3 +83,20 @@ sync tabs no longer say "Loading your classes' grades…": they list no lesson.
+ The list is still built in the background there, because the sync's tools are
+ drawn from it. In Grade Export (no view) nothing is read and nothing changes.
+ Tests: `newTeacherViewFiles.test.mjs` and the journey `files`.
 +
 +## HELD: the new view becomes the standard
 +
@@ -58,10 +58,10 @@ index 000000000..e96433e6a
 +{"key":"6163a59a9691aa78","at":"+7","box":"c","what":"A comment"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 46a3adb79..d14c5cc76 100644
+index 6c834f8ce..7f03666e1 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -12,6 +12,7 @@
+@@ -11,6 +11,7 @@
  {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
  {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
@@ -113,7 +113,7 @@ index 53ffa5b13..e31ecff6b 100644
   * choice crashed the page again on every reload.
   *
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index d31bde8a4..98d21f902 100644
+index 070ebefeb..0d30db5b3 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -1059,7 +1059,7 @@ export default function TeacherWorkspace({
@@ -251,13 +251,13 @@ index 4b5a405cc..8874ebecc 100644
           harness: skipOpenedExample.mjs (a plugin in vite.config.mjs). -->
      <script type="module" src="/src/main.jsx"></script>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index a5630ac3e..b38b5ea80 100644
+index 00d5e0d2e..b494024ad 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -168,13 +168,29 @@ const JOURNEYS = [
-       }
-     }
-   }],
+@@ -241,13 +241,29 @@ const JOURNEYS = [
+     if (!await row.getByRole('button', { name: 'Export', exact: true }).isEnabled()) throw new Error('its file can no longer be made');
+     await done('files');
+   }, AT_SCALE],
 +  ['default', 'a teacher who never chose gets the new view; "Classic view" is one press and is kept after a reload; so is the way back', async (page, done) => {
 +    const frame = page.locator('nav[aria-label="Teacher places"]');
 +    await done('default-new');

@@ -1,0 +1,439 @@
+From ad5be99a16f17406183c7dfdd2cb78d2bc1780b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:43:14 +0000
+Subject: [PATCH] New teacher view: Routes & make-ups is one line a lesson
+ (patch 6)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/teacher-view-standard.md            |  8 +++
+ .../teacher/TeamsRoutingScreen.jsx.json       |  8 +++
+ .../teacher/TeamsSyncClassCard.jsx.json       |  3 +
+ .../teacher/next/RoutesList.jsx.json          |  3 +
+ .../teacher/next/teacherNext.css.json         |  2 +-
+ .../teacher/nextView/routesModel.js.json      |  3 +
+ src/components/teacher/TeamsRoutingScreen.jsx | 20 ++++--
+ src/components/teacher/TeamsSyncClassCard.jsx |  2 +-
+ src/components/teacher/next/RoutesList.jsx    | 51 +++++++++++++++
+ src/components/teacher/next/teacherNext.css   | 24 +++++++
+ src/platform/teacher/nextView/routesModel.js  | 40 ++++++++++++
+ .../newTeacherViewParityJourneys.mjs          | 34 ++++++++++
+ tests/platform/newTeacherViewRoutes.test.mjs  | 65 +++++++++++++++++++
+ 13 files changed, 255 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeamsRoutingScreen.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/RoutesList.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/routesModel.js.json
+ create mode 100644 src/components/teacher/next/RoutesList.jsx
+ create mode 100644 src/platform/teacher/nextView/routesModel.js
+ create mode 100644 tests/platform/newTeacherViewRoutes.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+index 5ec6e7ce4..d3b5a1bee 100644
+--- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
++++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
+@@ -65,3 +65,11 @@ Rules in `teacherNext.css` only, each under `html[data-teacher-view='new']`,
+ which the classic view never sets. No component changes. On a phone every
+ button, chooser and fold is at least 32 px high; the lesson strip draws the
+ same rows and buttons with lines in place of boxes.
++
++## Patch 6: TEAMS → Routes & make-ups, one line a lesson
++
++`TeamsRoutingScreen.jsx` takes `byLine`, which its card sets only on the new
++view's Routes & make-ups tab (`focus === 'routes'`; Grade Export's is null).
++The lines, the controls and every save are the ones it had; the new
++`RoutesList.jsx` finds and folds them. Tests: `newTeacherViewRoutes.test.mjs`
++and the journey `routes`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsRoutingScreen.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsRoutingScreen.jsx.json
+new file mode 100644
+index 000000000..cd016360a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsRoutingScreen.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"1bf1d1cbdc0eaef4","at":"+33,4","box":"c","what":"The row and the notice are named once and drawn by both layouts; the short layout only with byLine, which Grade Export never sets"},
++{"key":"3a5cc44a3ec690e2","at":"+349","box":"c","what":"The row and the notice are named once and drawn by both layouts; the short layout only with byLine, which Grade Export never sets"},
++{"key":"4ed7474a747fffcf","at":"+346","box":"c","what":"The row and the notice are named once and drawn by both layouts; the short layout only with byLine, which Grade Export never sets"},
++{"key":"e09811c464ba2155","at":"+320,6","box":"c","what":"The row and the notice are named once and drawn by both layouts; the short layout only with byLine, which Grade Export never sets"},
++{"key":"e7e7e779c1165700","at":"+183","box":"c","what":"The row and the notice are named once and drawn by both layouts; the short layout only with byLine, which Grade Export never sets"},
++{"key":"f798b9562637c20c","at":"+13","box":"c","what":"The row and the notice are named once and drawn by both layouts; the short layout only with byLine, which Grade Export never sets"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+new file mode 100644
+index 000000000..42beccec2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/RoutesList.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/RoutesList.jsx.json
+new file mode 100644
+index 000000000..667c7df56
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/RoutesList.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0057fec0bec43249","at":"+1,51 (added)","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The list of lines, its search and its filter"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index d425d5226..f8c936fe8 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"912b43189c887841","at":"+302,83","box":"a","what":"NEEDS THE OWNER'S YES. New view only (each rule is under data-teacher-view=new): the lesson strip is compact, and on a phone every control is at least 32 px high"},
++{"key":"09362900ffa9423c","at":"+302,107","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The look of the lines"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/routesModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/routesModel.js.json
+new file mode 100644
+index 000000000..051ef86d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/routesModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d5ca289ffd25b663","at":"+1,40 (added)","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. What a closed line says and what a filter keeps"}
++]
+diff --git a/src/components/teacher/TeamsRoutingScreen.jsx b/src/components/teacher/TeamsRoutingScreen.jsx
+index 1f16228c8..287befd08 100644
+--- a/src/components/teacher/TeamsRoutingScreen.jsx
++++ b/src/components/teacher/TeamsRoutingScreen.jsx
+@@ -10,6 +10,7 @@ import {
+ import {
+   getTeamsSyncMirror, getTeamsSyncState, setTeamsSyncCategory, setTeamsSyncMakeupRule, setTeamsSyncMatches, setTeamsSyncRoute,
+ } from '../../platform/gradeTransfer/teamsSyncStore.js';
++import RoutesList from './next/RoutesList.jsx';
+ import './teamsAudit.css';
+ 
+ /*
+@@ -29,6 +30,10 @@ import './teamsAudit.css';
+  * The route choices are TEAMS_ROUTE_CHOICES (teamsRouteChoices): Extra credit
+  * is shown but cannot be chosen in a class whose extra credit writes are off.
+  *
++ * `byLine` (the new view's Routes & make-ups tab): the same lines, one short
++ * line each until pressed, with a search (next/RoutesList.jsx). The controls
++ * and the saves are the ones here.
++ *
+  * Its own chunk (TeamsSyncClassCard lazy-loads it). It reads getTeamsSyncMirror
+  * once when opened (the copy, for the teacher's own TEAMS assignments, and the
+  * make-up rules); the class's sync state is the one the card already holds.
+@@ -175,7 +180,7 @@ const RoutingLine = memo(function RoutingLine({ line, saving, pendingMakeup, ass
+   );
+ });
+ 
+-export default function TeamsRoutingScreen({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], state: givenState = null, onSaved = () => {}, api = DEFAULT_API }) {
++export default function TeamsRoutingScreen({ classId, className = 'this class', buildTargets = () => [], labelFor, studentIdFor = () => '', makeupOptionsFor = () => [], state: givenState = null, onSaved = () => {}, api = DEFAULT_API, byLine = false }) {
+   const [loaded, setLoaded] = useState(null);
+   const [ownState, setOwnState] = useState(null);
+   const [error, setError] = useState('');
+@@ -312,6 +317,12 @@ export default function TeamsRoutingScreen({ classId, className = 'this class',
+   const shown = routing.lines.filter((line) => (only === 'unmatched' ? line.unmatched : only === 'makeups' ? Boolean(line.makeup?.current) : true));
+   const { counts } = routing;
+   const saving = false;
++  const drawLine = (line) => (
++    <RoutingLine key={line.key} line={line} saving={saving} pendingMakeup={line.makeup ? pendingMakeups[line.makeup.key] : undefined}
++      assignments={assignments} actions={actions} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} extraCreditWrites={extraCreditWrites} />
++  );
++  const said = <div role="status" className={notice ? 'tw-notice tw-small' : 'tw-sr-only'} data-tone={notice?.tone} data-routing-notice>{notice?.text}</div>;
++  if (byLine) return <div data-teams-routing={classId} style={{ marginTop: 6 }}><RoutesList lines={routing.lines} counts={counts} className={className} drawLine={drawLine} onRefresh={load} notice={said} /></div>;
+   return (
+     <div className="tw-stack" style={{ gap: 10, marginTop: 6, minWidth: 0 }} data-teams-routing={classId}>
+       <p className="tw-small tw-muted" style={{ margin: 0 }}>
+@@ -332,13 +343,10 @@ export default function TeamsRoutingScreen({ classId, className = 'this class',
+         </label>
+         <button type="button" className="tw-btn tw-btn--sm" onClick={load}>Refresh</button>
+       </div>
+-      <div role="status" className={notice ? 'tw-notice tw-small' : 'tw-sr-only'} data-tone={notice?.tone} data-routing-notice>{notice?.text}</div>
++      {said}
+       <div className="tw-route__head" aria-hidden="true"><span>MathMaster lesson, route and category</span><span>TEAMS assignment</span><span>Make-up rule</span></div>
+       <ul className="tw-route__list" aria-label={`How ${className}'s lessons and TEAMS assignments are routed`}>
+-        {shown.map((line) => (
+-          <RoutingLine key={line.key} line={line} saving={saving} pendingMakeup={line.makeup ? pendingMakeups[line.makeup.key] : undefined}
+-            assignments={assignments} actions={actions} partsFor={partsFor} countsOnItsOwn={countsOnItsOwn} extraCreditWrites={extraCreditWrites} />
+-        ))}
++        {shown.map(drawLine)}
+       </ul>
+       {shown.length === 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>Nothing to show.</p>}
+     </div>
+diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
+index c68fb9a6a..f5b396a2a 100644
+--- a/src/components/teacher/TeamsSyncClassCard.jsx
++++ b/src/components/teacher/TeamsSyncClassCard.jsx
+@@ -440,7 +440,7 @@ function TeamsSyncClassCard({
+           {asked.routing && !routingOpen && <div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}
+           {routingOpen && (
+             <Suspense fallback={<div role="status" className="tw-small tw-muted">Loading the routing screen…</div>}>
+-              <TeamsRoutingScreen classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} state={state} onSaved={load} />
++              <TeamsRoutingScreen classId={classId} className={name} buildTargets={targetsFor} labelFor={labelFor} studentIdFor={studentIdFor} makeupOptionsFor={makeupOptionsFor} byLine={focus === 'routes'} state={state} onSaved={load} />
+             </Suspense>
+           )}
+         </details>
+diff --git a/src/components/teacher/next/RoutesList.jsx b/src/components/teacher/next/RoutesList.jsx
+new file mode 100644
+index 000000000..99ba1e44e
+--- /dev/null
++++ b/src/components/teacher/next/RoutesList.jsx
+@@ -0,0 +1,51 @@
++/*
++ * TEAMS → Routes & make-ups in the new view: one line a lesson, found by name
++ * or by kind; a press opens that lesson's own controls. The controls are
++ * TeamsRoutingScreen's (`drawLine`), with its handlers and its saves: this
++ * file finds and folds, and changes nothing.
++ */
++import { useState } from 'react';
++import { ROUTE_FILTERS, filterRoutes, routeFacts } from '../../../platform/teacher/nextView/routesModel.js';
++import './teacherNext.css';
++
++// A marking period of lessons for one class; the rest are one press away.
++const FIRST = 30;
++
++export default function RoutesList({ lines, counts, className, drawLine, onRefresh, notice = null }) {
++  const [only, setOnly] = useState('all');
++  const [search, setSearch] = useState('');
++  const [open, setOpen] = useState(null);
++  const [all, setAll] = useState(false);
++  const kept = filterRoutes(lines, { only, search });
++  const shown = all ? kept : kept.slice(0, FIRST);
++  return (
++    <div className="tw-stack" style={{ gap: 10, minWidth: 0 }}>
++      <div className="tn-filters">
++        <label>Find a lesson<input className="tw-input" type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
++        <label>
++          Show
++          <select className="tw-input" value={only} onChange={(event) => setOnly(event.target.value)}>
++            {ROUTE_FILTERS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label} ({lines.filter(entry.keeps).length})</option>)}
++          </select>
++        </label>
++        <button type="button" className="tw-btn tw-btn--sm" onClick={onRefresh}>Refresh</button>
++      </div>
++      {counts.unmatched > 0 && <p className="tw-small" style={{ margin: 0 }}><strong>{counts.unmatched} unmatched:</strong> the next sync makes a new TEAMS assignment for {counts.unmatched === 1 ? 'it' : 'each'}, unless you match {counts.unmatched === 1 ? 'it' : 'one'} to your own.</p>}
++      {notice}
++      <ul className="tn-routes" aria-label={`How ${className}'s lessons and TEAMS assignments are routed`}>
++        {shown.map((line) => (
++          <li key={line.key} data-unmatched={line.unmatched && line.kind === 'lesson' ? '' : undefined}>
++            <button type="button" className="tn-routes__line" aria-expanded={open === line.key} onClick={() => setOpen(open === line.key ? null : line.key)}>
++              <span className="tn-routes__name">{line.name}</span>
++              <span className="tn-routes__due">{line.due ? line.due.replace(/^\d{4}-0?(\d+)-0?(\d+)$/, '$1/$2') : ''}</span>
++              <span className="tn-routes__facts">{routeFacts(line).map((fact) => <span key={fact.text} className="tw-pill" data-tone={fact.tone || undefined}>{fact.text}</span>)}</span>
++            </button>
++            {open === line.key && <ul className="tw-route__list">{drawLine(line)}</ul>}
++          </li>
++        ))}
++      </ul>
++      {kept.length === 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>Nothing matches.</p>}
++      {kept.length > shown.length && <button type="button" className="tw-btn tw-btn--sm" style={{ justifySelf: 'start' }} onClick={() => setAll(true)}>Show all {kept.length}</button>}
++    </div>
++  );
++}
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 486a4c208..110552476 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -382,3 +382,27 @@ html[data-teacher-view='new'] article[data-lesson-group] > .tw-stack { gap: 0 !i
+   html[data-teacher-view='new'] .tw-drawer input[type='checkbox'],
+   html[data-teacher-view='new'] .tw-drawer input[type='radio'] { min-width: 24px; min-height: 24px !important; }
+ }
++
++/* ------------------------------------------------------------ Routes & make-ups, one line a lesson */
++.tn-filters input[type='search'] { min-height: 36px; width: 260px; max-width: 100%; box-sizing: border-box; }
++.tn-routes { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--mm-border); text-align: left; }
++.tn-routes > li { border-bottom: 1px solid var(--mm-border); border-left: 3px solid transparent; }
++.tn-routes > li[data-unmatched] { border-left-color: var(--mm-warning-border); }
++.tn-routes__line {
++  display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 300px) 14px; gap: 2px 12px; align-items: center; width: 100%; min-height: 36px;
++  padding: 3px 8px; border: 0; background: none; color: var(--mm-text); font: inherit; font-size: calc(14 * var(--mm-px)); text-align: left; cursor: pointer;
++}
++.tn-routes__line:hover, .tn-routes__line[aria-expanded='true'] { background: var(--mm-surface-muted); }
++.tn-routes__line::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
++.tn-routes__line[aria-expanded='true']::after { transform: rotate(225deg) translate(-2px, -2px); }
++.tn-routes__name { font-weight: 700; color: var(--mm-text-strong); overflow-wrap: anywhere; }
++.tn-routes__due { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); }
++.tn-routes__facts { display: flex; flex-wrap: wrap; gap: 4px; }
++.tn-routes__facts .tw-pill { padding-block: 1px; }
++.tn-routes .tw-route__list { padding: 2px 8px 10px; }
++@media (max-width: 760px) {
++  .tn-routes__line { grid-template-columns: minmax(0, 1fr) auto 14px; padding-block: 7px; }
++  .tn-routes__facts { grid-column: 1 / 3; }
++  .tn-routes__line::after { grid-column: 3; grid-row: 1; }
++  .tn-filters input[type='search'] { min-height: 44px; width: 100%; }
++}
+diff --git a/src/platform/teacher/nextView/routesModel.js b/src/platform/teacher/nextView/routesModel.js
+new file mode 100644
+index 000000000..498d96586
+--- /dev/null
++++ b/src/platform/teacher/nextView/routesModel.js
+@@ -0,0 +1,40 @@
++/*
++ * TEAMS → Routes & make-ups, one line a lesson (plan 2026-12-07, section 12):
++ * what a line says before it is opened, and which lines a filter keeps. The
++ * lines are buildTeamsRouting's own (teamsRoutingModel.js), in its order:
++ * nothing here decides a route, a match or a grade.
++ */
++const isLesson = (line) => line.kind === 'lesson';
++
++export const ROUTE_FILTERS = Object.freeze([
++  Object.freeze({ id: 'all', label: 'Everything', keeps: () => true }),
++  Object.freeze({ id: 'unmatched', label: 'Unmatched lessons', keeps: (line) => isLesson(line) && line.unmatched }),
++  Object.freeze({ id: 'notSent', label: 'Not sent', keeps: (line) => isLesson(line) && line.route === 'none' }),
++  Object.freeze({ id: 'zero', label: '#Count 0 or extra credit', keeps: (line) => isLesson(line) && ['zero', 'extra'].includes(line.route) }),
++  Object.freeze({ id: 'test', label: 'Test category', keeps: (line) => line.category === 'Test' }),
++  Object.freeze({ id: 'makeups', label: 'With a make-up', keeps: (line) => Boolean(line.makeup?.current) }),
++  Object.freeze({ id: 'teams', label: 'My own TEAMS assignments', keeps: (line) => !isLesson(line) }),
++]);
++
++export const filterRoutes = (lines = [], { only = 'all', search = '' } = {}) => {
++  const { keeps } = ROUTE_FILTERS.find((entry) => entry.id === only) || ROUTE_FILTERS[0];
++  const words = String(search).trim().toLowerCase().split(/\s+/).filter(Boolean);
++  // A lesson is found by its own name or by the TEAMS assignment it goes to.
++  const says = (line) => [line.name, ...(line.sections || []).map((entry) => entry.columnName)].join(' ').toLowerCase();
++  return lines.filter((line) => keeps(line) && words.every((word) => says(line).includes(word)));
++};
++
++const ROUTE_WORDS = Object.freeze({ '': 'Counted', zero: '#Count 0', extra: 'Extra credit', none: 'Not sent' });
++
++/** The closed line's facts, in reading order: { text, tone } each. */
++export const routeFacts = (line) => {
++  const makeup = line.makeup?.current ? { text: 'Make-up' } : null;
++  if (!isLesson(line)) return [{ text: 'Your own' }, line.category && { text: line.category }, makeup].filter(Boolean);
++  return [
++    // A route the list does not know is said as it is stored, never as Counted.
++    { text: Object.hasOwn(ROUTE_WORDS, line.route) ? ROUTE_WORDS[line.route] : line.route, tone: line.route === '' ? null : 'warning' },
++    line.route !== 'none' && { text: line.category },
++    line.unmatched && { text: 'Unmatched', tone: 'warning' },
++    makeup,
++  ].filter(Boolean);
++};
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index a5630ac3e..a722b7e72 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -17,6 +17,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
++import { GRADE_EXPORT_SCALE } from './gradeExportScaleFixture.js';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -26,6 +27,7 @@ const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/t
+ const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
+ const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
+ // Twenty minutes into class, with a class of 30.
++const AT_SCALE = BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&gradeExport=scale&p3Over=1');
+ const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
+ const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
+ mkdirSync(ARTIFACTS, { recursive: true });
+@@ -168,6 +170,38 @@ const JOURNEYS = [
+       }
+     }
+   }],
++  ['routes', 'Routes & make-ups is a short line a lesson: found by name, and a route set from its line is saved', async (page, done) => {
++    const classId = Object.keys(GRADE_EXPORT_SCALE.teamsSections)[0];
++    await place(page, 'teams');
++    await chooseClass(page, classId);
++    const link = page.locator(`[data-teams-sync-class="${classId}"]`);
++    await link.locator('input').first().fill(GRADE_EXPORT_SCALE.teamsSections[classId].join(', '));
++    await link.getByRole('button', { name: /save|link/i }).first().click();
++    await link.getByRole('button', { name: 'Send now' }).waitFor({ timeout: WAIT });
++    await tab(page, 'Routes & make-ups');
++    const lines = page.locator('.tn-routes > li');
++    await lines.nth(5).waitFor({ timeout: WAIT });
++    const total = Number(/\((\d+)\)/.exec(await page.locator('.tn-filters select option').first().innerText())[1]);
++    if (total <= 30 || await lines.count() !== 30) throw new Error(`${await lines.count()} lines drawn of ${total}`);
++    const screens = await page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
++    if (screens > (page.viewportSize().width < 500 ? 4.5 : 3)) throw new Error(`${screens.toFixed(1)} screens`);
++    await done('routes');
++    const name = (await lines.nth(3).locator('.tn-routes__name').innerText()).trim();
++    await page.getByLabel('Find a lesson').fill(name);
++    const line = lines.first();
++    await page.waitForFunction((count) => document.querySelectorAll('.tn-routes > li').length < count, 30);
++    await line.locator('.tn-routes__line').click();
++    await line.getByLabel(`How ${name} goes to TEAMS`).selectOption('none');
++    await page.getByText(`${name}`, { exact: false }).first().waitFor();
++    await page.locator('[data-routing-notice]', { hasText: /^Saved/ }).waitFor({ timeout: WAIT });
++    if (!/Not sent/.test(await line.locator('.tn-routes__facts').innerText())) throw new Error('the line does not say Not sent');
++    await done('routes-open');
++    await page.getByLabel('Find a lesson').fill('');
++    await page.locator('.tn-filters select').selectOption('notSent');
++    if (await lines.count() !== 1 || !(await lines.first().innerText()).includes(name)) throw new Error('"Not sent" does not list it alone');
++    const routes = await page.evaluate((id) => Object.values(window.__mmHarnessStore.get(`teamsSyncClasses/${id}`).routes || {}).map((route) => route.post), classId);
++    if (routes.join() !== 'none') throw new Error(`stored: ${routes.join()}`);
++  }, AT_SCALE],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+diff --git a/tests/platform/newTeacherViewRoutes.test.mjs b/tests/platform/newTeacherViewRoutes.test.mjs
+new file mode 100644
+index 000000000..7cbf086df
+--- /dev/null
++++ b/tests/platform/newTeacherViewRoutes.test.mjs
+@@ -0,0 +1,65 @@
++// THE NEW TEACHER VIEW: TEAMS → ROUTES & MAKE-UPS, ONE LINE A LESSON
++// (docs/plans/2026-12-07-teacher-view-redesign.md, section 12). The lines come
++// from the real buildTeamsRouting; the controls and saves are TeamsRoutingScreen's.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { buildTeamsRouting } from '../../src/platform/gradeTransfer/teamsRoutingModel.js';
++import { ROUTE_FILTERS, filterRoutes, routeFacts } from '../../src/platform/teacher/nextView/routesModel.js';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const SECTION = '15001/01';
++const target = (id, name, more = {}) => ({ key: `c1__${id}__classwork`, name, dueDate: '2026-11-10', closed: true, rows: [], ...more });
++const targets = [target('roots', 'Roots - Classwork'), target('quiz', 'Quiz 3 - DOL', { category: 'Test' }), target('mu', 'Roots Make-Up - Classwork'), target('new', 'Curves - Classwork')];
++const routing = buildTeamsRouting({
++  targets,
++  sections: [{ sectionRef: SECTION }],
++  teamsColumns: { [SECTION]: { readAt: 'x', columns: [{ id: 'A1', name: 'Sq. roots (paper)', dueDate: '2026-11-10' }, { id: 'A2', name: 'Quiz 3', dueDate: '2026-11-10' }] } },
++  matches: { [`${targets[0].key}@${SECTION}`]: { columnId: 'A1' }, [`${targets[1].key}@${SECTION}`]: { columnId: 'A2' } },
++  routes: { [targets[2].key]: { post: 'none' } },
++});
++const names = (lines) => lines.map((line) => line.name);
++
++test('a lesson is found by its name or by the TEAMS assignment it goes to, and by kind', () => {
++  assert.deepEqual(names(filterRoutes(routing.lines)), names(routing.lines), 'everything, in the routing\'s own order');
++  assert.deepEqual(names(filterRoutes(routing.lines, { search: ' paper  SQ ' })), ['Roots - Classwork']);
++  assert.deepEqual(names(filterRoutes(routing.lines, { only: 'unmatched' })), ['Curves - Classwork']);
++  assert.deepEqual(names(filterRoutes(routing.lines, { only: 'notSent' })), ['Roots Make-Up - Classwork']);
++  assert.deepEqual(names(filterRoutes(routing.lines, { only: 'test' })), ['Quiz 3 - DOL']);
++  assert.deepEqual(names(filterRoutes(routing.lines, { only: 'notSent', search: 'quiz' })), []);
++  const own = { kind: 'teams', name: 'District Benchmark', category: 'Test', unmatched: true, makeup: { current: { assignmentId: 'm1' } } };
++  assert.deepEqual(ROUTE_FILTERS.filter((entry) => entry.keeps(own)).map((entry) => entry.id), ['all', 'test', 'makeups', 'teams'], 'a TEAMS assignment of the teacher\'s own is not an unmatched lesson');
++});
++
++test('a closed line says the route, the category and what is wrong, and never says Counted of a route it does not know', () => {
++  const says = (name) => routeFacts(routing.lines.find((line) => line.name === name)).map((fact) => fact.text);
++  assert.deepEqual(says('Roots - Classwork'), ['Counted', 'Daily']);
++  assert.deepEqual(says('Quiz 3 - DOL'), ['Counted', 'Test']);
++  assert.deepEqual(says('Roots Make-Up - Classwork'), ['Not sent']);
++  assert.deepEqual(says('Curves - Classwork'), ['Counted', 'Daily', 'Unmatched']);
++  assert.deepEqual(routeFacts({ kind: 'lesson', route: 'later', category: 'Daily' }).map((fact) => fact.text), ['later', 'Daily']);
++});
++
++test('one line opens at a time, on the screen\'s own controls; a long class shows 30 until asked', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const RoutesList = (await loader.ssrLoadModule('/src/components/teacher/next/RoutesList.jsx')).default;
++  const lines = Array.from({ length: 45 }, (_, index) => ({ key: `k${index}`, kind: 'lesson', name: `Lesson ${index}`, due: '2026-11-04', route: '', category: 'Daily', sections: [], unmatched: false }));
++  const drawn = [];
++  const view = mount(RoutesList, { lines, counts: { unmatched: 0 }, className: 'Period 1', drawLine: (line) => { drawn.push(line.key); return `controls of ${line.name}`; }, onRefresh: () => {} });
++  const all = (node, keeps, found = []) => {
++    if (Array.isArray(node)) node.forEach((child) => all(child, keeps, found));
++    else if (node && typeof node === 'object') { if (keeps(node)) found.push(node); all(node.props?.children, keeps, found); }
++    return found;
++  };
++  const toggles = () => all(view.output, (node) => node.props?.className === 'tn-routes__line');
++  assert.equal(toggles().length, 30);
++  assert.deepEqual(drawn, [], 'no lesson\'s controls are built until its line is pressed');
++  toggles()[2].props.onClick();
++  toggles()[4].props.onClick();
++  assert.deepEqual(toggles().map((node, index) => (node.props['aria-expanded'] ? index : null)).filter((index) => index !== null), [4]);
++  assert.equal(drawn.at(-1), 'k4');
++  findElement(view.output, (node) => node.type === 'button' && all([node], () => true)[0].props.children?.[0] === 'Show all ').props.onClick();
++  assert.equal(toggles().length, 45);
++});
+-- 
+2.43.0
+

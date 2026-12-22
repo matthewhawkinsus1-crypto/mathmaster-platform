@@ -1,6 +1,6 @@
-From d1ca347b6b28b58c270879cb3f5d68287d37e9c1 Mon Sep 17 00:00:00 2001
+From 64b9371b6a7bc381d2fbbe8db03fa6b5c27d19f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 15:15:27 +0000
+Date: Tue, 22 Dec 2026 15:43:11 +0000
 Subject: [PATCH] New teacher view: a compact lesson strip, and controls big
  enough to tap on a phone (patch 5)
 

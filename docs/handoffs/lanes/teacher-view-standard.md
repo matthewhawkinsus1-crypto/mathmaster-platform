@@ -91,7 +91,7 @@ Lane: `claude/lane-teacher-view-standard`. Read against main `c874fbe1d87f`. Thi
 |---|---|
 | Status, sections, Send now, what needs a decision, notes, for each class | TEAMS → Sync |
 | Audit grid | Differences |
-| Routing, match lessons, remove lessons | Routes & make-ups |
+| Routing, match lessons, remove lessons | Routes & make-ups (one line a lesson, patch 6) |
 | Outlook | Outlook, with a link to Failure notices |
 | TEAMS gradebook, choose lessons | TEAMS gradebook |
 | District ID list and problems | Sync and Files (CSV) |
