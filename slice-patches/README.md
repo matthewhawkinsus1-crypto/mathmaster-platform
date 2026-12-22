@@ -27,16 +27,21 @@ Each on its own checkout of the exact tree. 0 means passed.
 
 | Patch | sha256 of the patch | Tree after applying | Result |
 | --- | --- | --- | --- |
-| WRITING-STANDARD | `34c0f4bcf5ef2c65d18329abb5889de5fe0f781d76b3d8d02c1ea9427ed92742` | `1f927b46065b1b0e8cb97f4877e5a94f4fadda9f` | **running, not finished** |
-| MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `4e0b2a05da0823af6be9343956ca4176eb091562` | **running, not finished** |
-| MOVING-GRAPHS | `9aaad8f5cfcf6f23a280da2960e9cb6344ae72b622e6187f669c015401308f46` | `d118d3d867488afbefc8a95ab630511a888845a4` | **running, not finished** |
-| NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `2dc5c6152156d2c207bfe12c391a74c23298c2b8` | **running, not finished** |
-| PLATFORM-WORDS | `93222c6acc8523dfbe7e5ff7f9da0031b9b983b14aa8d5e41c85572745b8e8ac` | `fb15e419d53c29d992d04eb480da354115ee5c7a` | **running, not finished** |
+| WRITING-STANDARD | `b60e56d568326563922e630186f76324b0ee9037095ae6887b5ead7459f95b58` | `82471e2e290755640bcd52bb1ebeb7b731485935` | **running, not finished** |
+| MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `9899221991a0158958d4d0d1fba09852678aa6b4` | **running, not finished** |
+| MOVING-GRAPHS | `9aaad8f5cfcf6f23a280da2960e9cb6344ae72b622e6187f669c015401308f46` | `eec82e1a90473559c8b6399db7a61fd37417892c` | **running, not finished** |
+| NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `7fcdc88dd5476203cf043b4aabe3a3544a8439c4` | **running, not finished** |
+| PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `9ce75c67b3d6bf0a683b17285ab9d12f454a010f` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | **running, not finished** |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.
 
-WRITING-STANDARD was audited once as `862f4c410b3e` (TAKE WITH CHANGES). This is the re-cut with all four changes: money is no longer read as a formula, the problem a platform hint quotes is left out of the count, the page says what is not measured, and the designs are carried. The list went from 3,273 texts to 3,280: 22 came on, 15 came off. No file under `src/` or `functions/` changed in any of the patches above it.
+WRITING-STANDARD was audited once as `862f4c410b3e` (TAKE WITH CHANGES). This is the re-cut with all four changes: money is no longer read as a formula, the problem a platform hint quotes is left out of the count, the page says what is not measured, and the designs are carried. The list went from 3,273 texts to 3,280: 22 came on, 15 came off.
+
+It also has the integrator's ruling of 22 December: **an old long text may be corrected without being brought to the limit, as long as it gets no longer.** The test is `an old long text can be corrected without being rewritten: one word changed passes, one word more fails`. To know which old text was corrected, the list now has one line for each place a text is shown (7,899 lines for the 3,280 texts) and its length.
+
+I tried it on the real lesson files, one change at a time. 230 changed words: none called too long, and 2 asked for the list to be brought up to date, which is one command. 89 changed numbers in a question: 6 asked for that, and 2 were called too long, because the new numbers made the platform build an example with a long sentence of its own. That sentence is the platform's to shorten, not the lesson's.
+ No file under `src/` or `functions/` changed in any of the patches above it.
 
 If your copy of the repository has a short git history, `testsAffected.test.mjs` fails, on `main` too: it reads 80 past merges. Fetch the full history first.
 
@@ -62,7 +67,7 @@ Each fault was put in, the tests were run, and it was taken out. Every one turne
 
 | Patch | Faults | Examples |
 | --- | ---: | --- |
-| WRITING-STANDARD | 7 | a lesson hint grows; an entry is added to the list; money is read as a formula |
+| WRITING-STANDARD | 8 | one word is added to an old long hint; a line is added to the list; money is read as a formula |
 | MOVING-EQUATIONS | 7 | the wrong sign is struck out; the switch ships on; the picture moves under reduced motion |
 | MOVING-GRAPHS | 3 | an old point moves again; the line is drawn before the rise |
 | TIPS-RENAME | 2 | the old name comes back on the card, or in Pre-Flight |
