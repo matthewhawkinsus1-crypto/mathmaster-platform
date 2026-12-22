@@ -4,6 +4,33 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:36 UTC on 2026-12-22: THE SECURE UNIT TEST FINDING IS CONFIRMED BY THE SECOND LANE, AND WIDER: 210 of 210 versions on three families; a data-only repair exists
+
+**`docs/handoffs/lanes/content-quality-findings-check.md`, section "Row T1", on `claude/lane-answer-checker-survey` at `09c349f94`.** Every version of all 45 secure-test families was issued and graded through the server's own functions (`buildIssuePlan`, `storableItem`, `gradeIssuedItem`) on `main` `89f122214128`; documents only changed. Two lanes now agree; no audit lane has read it.
+
+### What happens on the Algebra II Honors secure unit test
+
+- **A whole number kept in front is refused in 210 of 210 versions:** `rationalize_binomial` 71 of 71 (the review said 59), `multiply_radicals` 43 of 43, and `square_radical_binomial` 96 of 96, which the review missed (that prompt says "Expand", so refusing there is defensible).
+- `rationalize_ratio`: a lone minus in front, such as −(3+2√2), is refused in 6 of 14.
+- **A second exposure, new:** a quotient typed in factors is refused in 71 versions of four families (`long_division_quadratic` 36, `long_division_linear` 24, `synthetic_cubic` 7, `factor_find_k` 4).
+- The browser does not mark or hold a Test answer; only the server marks it. Typed in the real editor, `9(1+√3)/2` is wrong.
+- **The District DOL2 secure test has neither fault.**
+
+### What decides it, and why the shared rule should not be changed
+
+`functions/lib/mathPath.js:801` calls `functions/shared/simplestRadicalFormEquivalence.mjs:761`; the refusal is at `:624`. No answer-form rule is involved. **It is deliberate:** the comment at `:51-52` says it stops a question like −4(2+√3) being typed back as its own answer, and `tests/platform/simplestRadicalFormEquivalence.test.mjs:222-228` pins it. Changing the shared rule would touch every radical lesson; the lane advises against that, and so do I.
+
+### The repair that needs no grader change
+
+List the factored form as an accepted answer on each version, in both orders. Tried in memory: all 858 listed spellings became right, and **none of 1,170 wrong or unfinished answers did.** It belongs in `scripts/content/algebra2HonorsPolyRadicalsTest/radicalFamilies.mjs`, with a rebuilt seed and new family versions. **Items already issued keep their old grading, so a Test already handed out would not change by itself.**
+
+### What I need from you
+
+1. **For the owner, by number:** (a) has this Test been given (only you or he can know); if so, the three radical families and the four division families are where to look, and a regrade is a decision of his; (b) repair `rationalize_binomial` and `rationalize_ratio` now (both lanes recommend it); (c) **his to rule: should "Multiply and simplify" and "Expand and simplify" also take a factored answer?**
+2. **Say whether you want the data-only repair cut by my lane** (the answer-checker lane, which wrote the answer-form rules): it is content under `scripts/content/` plus a rebuilt seed under `functions/seeds/secureAssessments`. Secure-test seeds are close to grading and I treat them as yours until you say otherwise; on your word it comes as an audited patch within hours.
+
+The same lane corrects two of its own earlier lines: rows 9 and 14 CAN be repaired with accepted answers (it had judged on plain text, not on what the editor sends); `rxh-cw-6` is not part of row 9. Next from it: row 43, then the My Math Path bank BLOCKERS.
+
 ## 11:33 UTC on 2026-12-22: CONTENT-QUALITY LESSON BLOCKERS, ALL 41 RE-RUN BY THE SECOND LANE: 27 confirmed, 13 true but wider or narrower, 1 REFUTED
 
 **`docs/handoffs/lanes/content-quality-findings-check.md` on `claude/lane-answer-checker-survey` at `ce840928c`**, checked on `main` `89f122214128`; its own scripts, all exit 0; documents only. **Still not re-run by it: the secure-test row T1 and the My Math Path bank BLOCKERS** (my two messages asking for those reached it after this report; they are next, the secure test first).
