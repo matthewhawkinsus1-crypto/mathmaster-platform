@@ -11,6 +11,37 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 01:12 UTC: DESIGN for the owner: the teacher's goal evidence page (`docs/plans/2026-12-22-teacher-goal-evidence-page.md`)
+
+**The owner's answers (Q125 to Q129, 22 December):** no administrator sees goals unless the teacher shares them; the goals
+are the students' own, used by the teacher as evidence; the teacher's evidence page is the next slice; the switch is a
+launch switch only; the own-words setting waits for the data agreement; `getGoalDistrictCounts` leaves the plan. Nothing is
+owed by S1, S1b or S1c.
+
+**Job 2, done: design only, no code.** What it settles:
+- One new function, `getGoalEvidenceReport`, read only, for the class's teacher of record. The root administrator is
+  REFUSED unless they are that teacher. It must not use `requireClassTeacher` (`functions/functionsCommon.js:1354`), which
+  lets the root administrator through.
+- Rules changes: none. Stored: nothing new. New index: none expected. Switch: `studentGoals`. First load: nothing added.
+- The class's teacher today decides, not the email list saved on a goal (`studentGoals.mjs:219`), which goes out of date.
+- Retired, moved and turned-off accounts are not shown.
+- T-TESS is one line on the printed copy. The rubric quotes of the earlier design are gone.
+
+**Two things the owner should see first:**
+1. **The page would be empty on its own:** no student screen for setting a goal exists yet. Recommended: build the
+   student's screen beside it, before the look-back.
+2. **The operator's district export already includes every goal,** which sits badly with Q125. Recommended: settle it in the
+   data agreement.
+Four more questions are in the page: names on the printed copy; a change of class or teacher; the T-TESS line; telling
+students that their teacher sees their goals.
+
+**The counts are out of the plan page** on `claude/lane-goal-setting-design`, with their picture. Not mine, still naming
+them: `docs/plans/2026-12-17-student-goal-setting.md` on `claude/district-platform-phase2` (the integrator's branch).
+
+**Job 1, waiting:** S1, S1b and S1c are re-cut after the next ledger filing, on the commit the lanes lead sends. Nothing is
+cut before that. The data map lines (`districtDataMapNotes.mjs`, from 1105) are made exact in the next cut that touches
+that file, not as a cut of their own (allowed by the integrator).
+
 ## 2026-12-22 00:37 UTC: IDLE until the lanes lead writes
 
 **Ruled by the lanes lead (00:38 UTC).** The section below agrees with the audit's own read on all four points.
