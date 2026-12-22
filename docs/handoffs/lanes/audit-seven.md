@@ -5,10 +5,14 @@ Every number below is this lane's own unless it says otherwise. Product code and
 
 **22 December.** The student lanes cut their patches again during this audit. The verdicts are for the hashes in this table, on main `53cb8403c`. A later cut needs its difference read.
 
+**Every student view TAKE below is on hold** (the integrator, 22 December) until SV-0 and TV-1 are in.
+
 | Patch | sha256 | Verdict |
 | --- | --- | --- |
+| SV-0 a secure Test takes the frame away | `52fde61b8780` | **TAKE**, once the full suite passes (running) |
+| TV-1 no navigation over a practice test | `6a615e9457ff` | **TAKE** with SV-0, once the full suite passes (running) |
 | SV-3-1, SV-3-2, SV-3-3 Assignments | `3623197e666b`, `196ebec0a674`, `f4905ae2d725` | **TAKE WITH CHANGES** |
-| SV-4-1, SV-4-2 Home | `615ba8089487`, `d0ad905ecb47` | **TAKE**, after SV-3 |
+| SV-4-1, SV-4-2 Home | `615ba8089487`, `d0ad905ecb47` | **TAKE**, after SV-3 and with 1c |
 | 05-A question frame | `72d3f394c639` | **TAKE WITH CHANGES** |
 | 05-C the Up place | `45c92eba8a83` | TAKE, with 05-A |
 | 05-D one full screen | `f81613a6466f` | Does what it says; must land with 1c. Not gated by its lane |
@@ -19,6 +23,30 @@ Every number below is this lane's own unless it says otherwise. Product code and
 | SV-4-3 Home on demand | `3049886fa1c1` | Not audited |
 
 **One full platform suite is still owed, on the final stack.** Mine ran on the earlier cuts. The stack is not final: it holds an older 05-A.
+
+## Leaving a secure Test (SV-0 and TV-1, on main `4d3a1e29f206`)
+
+**The fault is on main today, in both views.** I pressed every place during a practice test, on a laptop and a phone.
+
+| | New view | Today's view |
+| --- | --- | --- |
+| Main | The rail, the phone's bar and the older navigation all leave the test | The navigation leaves the test |
+| With SV-0 | The older navigation still leaves it | The same |
+| With SV-0 and TV-1 | Nothing left to press | Nothing left to press |
+
+Each time a student left, nothing was asked, no integrity event was recorded and the test stayed in progress. In today's view this is every student, now. A course Test opened from its card never had the older navigation.
+
+- Both trees match (`5557e42eefdd`, `cffb636a9802`). Ledger and lint exit 0. SV-0's switch-off build is identical to main's. TV-1 changes one built file, five bytes more for a student as written.
+- The lane's browser check, at 1366 and 390 wide: 34 checks fail on main; SV-0 passes 156 of 156; with TV-1, 192 of 192. It covers what can be pressed, the Tab order, Back and Forward, a typed address, both kinds of pause, and integrity events counted against today's view.
+- My planted faults: the old check put back turns the node test red; TV-1's condition removed turns 8 of 24 browser checks red.
+- Full platform suite on the two together: running.
+- TV-1 is seen by today's students, so it needs the owner's yes. The lane says it was given (Q189).
+
+**This check is now part of every student view gate.**
+- SV-3 and SV-4 do not mount the frame and add no way out of a Test.
+- 1c, 05-A and 05-C change the frame or sit in it. The thirteen-patch stack below, with TV-1, passes 192 of 192. A new cut needs it again.
+
+**SV-3 and SV-4 must land with 1c.** Without it, a phone's Home and Assignments have no way to Tests or Rewards: the older navigation is gone and "More" is not there yet.
 
 ## All of them together
 
