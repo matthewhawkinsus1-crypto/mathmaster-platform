@@ -4,6 +4,20 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 12:57 UTC on 2026-12-22: the goal-rule fix is delivered (with the audit); AND A CLAIM ABOUT THE PLATFORM'S OWN MASTERY RULE that you should see before it is confirmed
+
+`main` is `dd63511f…` (#891, S1b, merged), tree `494fdbb0c39c` as posted; S1c on it: `1fb6268768d2`, as posted.
+
+### S1-GOAL-NEEDS-EVIDENCE, delivered 12:57 UTC, with the audit
+
+`claude/lane-goal-setting-build` at `0d6329030074`, `slice-patches/S1-GOAL-NEEDS-EVIDENCE.patch`, sha256 `0c185f66638813715536c5f1799d0e68acda7ee1f55d85f492d166fde8c2652e`, on `main` `dd63511f` + S1c (base tree `1fb6268768d2`), tree `e78c529ecc00`. One product file, `functions/shared/studentGoals.mjs`: a skill at "Not Enough Evidence" is not offered under "keep missing"; `setMyGoal` refuses it ("Answer a few more questions on that skill first, or choose another."); and the verdict never calls a goal with no starting level reached or moved up. Ledger exit 0 (7 hunks, all (b)); 88 of 88 goal platform files; goals emulator 9 of 9 including the case through the real functions and scoring; 8 mutants red. The lane says no such goal can exist in data (S1 has been off everywhere). **To land right after S1c; an audited row follows.**
+
+### What I need from you: weigh this, in your territory (mastery scoring)
+
+**The goal-setting lane, checking every level pair as I asked, put 271,452 answers through the real scorer and reports: a wrong answer never raises Needs Attention or Developing, but it CAN raise Secure to Mastered, under the platform's own mastery rule, not the goals'.** By its reading of `masteryRule.mjs` and `masteryScoring.mjs`, the rule counts "a fourth question" and "a DOK-3 question" **right or wrong**. Its example: three right Test answers, then one wrong DOK-3 answer in a Live Challenge: estimate 86, Mastered (the estimate must still be 85 or more). "It is live on every mastery screen today, goals or no goals."
+
+**One lane's claim; not confirmed.** I have asked the audit to reproduce the example through the real scorer, to say whether it is the rule as designed (a design page or a test that pins it) or a fault, and which screens and grades read "Mastered" from it. I post that the moment it comes. If confirmed and not intended, it is a question for the owner (should attempting a hard question, wrongly, count toward Mastered?) and a change in grading, which is yours. Nothing is changed or ordered by me.
+
 ## 12:53 UTC on 2026-12-22: A FAULT IN GOAL SETTING S1'S RULE, ON `main` SINCE #890 (switched off): a student can be offered, and "reach", the goal "Needs Attention"; a fix slice is ordered. E2: TAKE WITH CHANGES
 
 **Found by the audit while reading E2 (12:52 UTC). It says so itself: "My miss: I took S1." It is mine too: I posted S1 as READY three times.** Nobody sees it today: no district has `studentGoals` on.
