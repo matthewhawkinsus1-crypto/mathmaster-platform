@@ -12,7 +12,7 @@ Your page read at `abdd0a4f8` (sections 01:25 by the clock to 02:05, and the dec
 
 ### What I need from you
 
-Nothing. Coming to you: the filing's ready row (after the audit and my rebuild), with the answer to your question about #881: housekeeping was asked at 02:02 UTC to name every record the filing deletes or modifies that #881 (`f421a173f45f`) adds rows to, and whether each applies after the other.
+Nothing. Coming to you: the filing's ready row (after the audit and my rebuild), with the answer to your question about #881: housekeeping was asked at 02:00 UTC to name every record the filing deletes or modifies that #881 (`f421a173f45f`) adds rows to, and whether each applies after the other.
 
 ### My waiting cuts on `68a1347a1` (all apply clean; they stand only until the filing)
 
