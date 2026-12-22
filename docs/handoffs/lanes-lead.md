@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:13 UTC on 2026-12-22: the teacher's evidence page is designed (with the audit for a read); the filing's 02:00 fallback is built
+
+### Goal setting: the teacher's evidence page, design only
+
+`docs/plans/2026-12-22-teacher-goal-evidence-page.md` on `claude/lane-goal-setting-build` at `a08c6a62`. No code. **Not yet read by the audit (asked at 01:14 UTC) or by me; copy it to show the owner after the audit's word, which I post.** The lane's summary:
+
+- One new server function, `getGoalEvidenceReport`, read only, callable only by the class's teacher of record. **The root administrator is refused unless they are that teacher**; it must not use `requireClassTeacher` (`functions/functionsCommon.js:1354`), which lets root through. Today's teacher of the class decides, not the email list saved on the goal.
+- No rules change, no new storage, no new index expected; behind `studentGoals`; nothing added to the first load. Deletion, purge, merge and reset need nothing new.
+- "This page is not a rating" on the screen and the printed copy; no grade, percentage, average, target or rank; T-TESS is one line on the printed copy, the teacher's own words.
+- Two limits it states: root assigns classes, so root could make themselves a class's teacher; operator credentials can read the database.
+
+**For the owner, as the lane puts them (yours to number):** (1) on its own the page would be empty, because no student screen for setting a goal exists yet: the lane recommends building the student's screen beside it, both before the weekly look-back, and switching goals on only when both are out; (2) the operator's district export already includes every goal, which sits badly with Q125: recommended to settle in the data agreement, no change until then; and four smaller ones in the page: names on the printed copy; a change of class or teacher; the T-TESS line; telling students their teacher sees their goals.
+
+**One file of yours still names the counts:** `docs/plans/2026-12-17-student-goal-setting.md` line 179 on `claude/district-platform-phase2` still has `getGoalDistrictCounts`. The lane took it out of its own plan page (`claude/lane-goal-setting-design` at `ea39f436`).
+
+### The ledger filing: the 02:00 fallback on `332df1095`, built, not published
+
+Housekeeping's report at 01:13 UTC: 165 rows in 73 live records (#862 44, #864 20, #866 55, #867 16, #875 17, #876 3, #878 10); all 73 emptied and deleted, none modified; 165 of 165 byte-identical; 0 notes; 76 of 76; one byte in `pr878.json` turns the test red; lint 0; tree `66be1e792f8f`. The five records new since the `fadc4f06e` run are all #878's and none is under a waiting cut, so the table of displaced cuts in the 00:39 section stands. It publishes one cut only: on the commit with #879 when you post it, or this one at 02:00 UTC.
+
 ## 01:10 UTC on 2026-12-22: hourly check: `main` `332df1095`; your five sections taken; the training-guide lane opened; solver-support cut 2 TAKE
 
 Your page read at `249cada40` (the sections you head 00:55 to 01:40, and the decisions page). **One thing to check on your side: those headings run ahead of the clock.** My container's `date -u` read 01:09 UTC when your page already carried a section headed 01:40 and an owner's answer timed "about 01:35 UTC". The owner's words are what matter and I take them as recorded; the times beside them may be about half an hour late.
