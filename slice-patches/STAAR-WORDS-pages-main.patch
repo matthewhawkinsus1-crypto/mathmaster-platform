@@ -1,0 +1,72 @@
+diff --git a/docs/commercial/2026-12-11-site-claims-ledger.md b/docs/commercial/2026-12-11-site-claims-ledger.md
+index 2c52bc110..d3a2f744e 100644
+--- a/docs/commercial/2026-12-11-site-claims-ledger.md
++++ b/docs/commercial/2026-12-11-site-claims-ledger.md
+@@ -32,3 +32,3 @@ No product code was changed. Gaps are reported to the lead, not fixed.
+ | A9 | runs in any modern browser on … tablets | **CANNOT BE SHOWN** ("any modern browser", "tablets") | Only Chromium is ever run. No Safari, Firefox or iPad run, and no tablet size for student screens. |
+-| S6 | (part) the Algebra I readiness/supporting split matches STAAR | **CANNOT BE SHOWN** | The code labels 16 readiness and 33 supporting; agreement with TEA's current blueprint needs a person to check. |
++| S6 | (part) the Algebra I readiness/supporting split matches the state's list | **SHOWN 2026-12-22** (was CANNOT BE SHOWN) | All 49 labels match TEA's SST Algebra I document. See row S6 under STANDARDS. |
+ | P3 | teachers see only their own students | **PARTLY**, with a part that **cannot be shown** | Student records are scoped. Classes are readable by any signed-in account. Assignments are readable by any signed-in account unless two Firestore flags are on, and their live values are not in the repository. |
+@@ -48,6 +48,6 @@ Recount every number with the commands in "Recount commands" below, or run `node
+ | S5 | every practice question names its TEKS expectation and its depth of knowledge | **PARTLY** | True of all 1,161 course families. The SAT, ACT and TSIA2 families carry up to 151 TEKS tags each, and only the first is attached to the question a student gets. DOK is shown to teachers and hidden from students by design. | New test (course families: one tag plus DOK). | "Every course practice family is tagged to one TEKS expectation and a depth-of-knowledge level teachers can see." Do not say "every question". |
+-| S6 | Algebra I tagged readiness/supporting and by the five STAAR reporting categories | **TRUE TODAY** in code. Its agreement with TEA's blueprint **cannot be shown**. | `texasStandards.mjs:40-46`, `:70-85`: 16 readiness, 33 supporting; reporting categories {1:13, 2:11, 3:12, 4:8, 5:5}. | New test: every Algebra I content expectation is readiness or supporting, in categories 1 to 5, all five used. | Keep, after someone checks 16/33 against TEA's current STAAR Algebra I blueprint. |
++| S6 | Algebra I tagged readiness/supporting and by the five STAAR reporting categories | **TRUE TODAY** in code. Agreement with TEA's list **shown 2026-12-22**: all 49 labels and categories match [SST Algebra I, revised August 2026](https://tea.texas.gov/data-reports/staar/sst-algebra-i-assessed-curriculum.pdf), which says its content standards "remain unchanged from the content standards for the STAAR assessed curriculum". Compared by script, not read by a specialist. | `texasStandards.mjs:40-46`, `:70-85`: 16 readiness, 33 supporting; reporting categories {1:13, 2:11, 3:12, 4:8, 5:5}. | New test: every Algebra I content expectation is readiness or supporting, in categories 1 to 5, all five used. | "Algebra I standards carry the readiness or supporting label and five reporting categories used for STAAR, and listed for the new state test (SST)." STAAR ends in December 2027 for end of course ([TEA, 19 March 2026](https://tea.texas.gov/taa-letters/school-year-2027-28-student-assessment-testing-calendar)). Not legal advice. |
+ | S7 | all Algebra II practice at depth of knowledge 2 or 3 | **TRUE TODAY** | 240 families: 127 at DOK 2, 113 at DOK 3. Across all 351 variants a student can be given (`functions/shared/pathQuestionGeneration.mjs:615-638`): 193 and 158. | New test (every family and every effective variant). | Keep. |
+ | S8 | each expectation links to the earlier-grade skills it builds on | **NOT TRUE** | `TEXAS_VERTICAL_ALIGNMENT` (`texasStandards.mjs:311-447`) has 130 entries. Unlinked: all 59 Grade 6 (no Grade 5 is loaded), 35 Grade 7, 34 Grade 8, and 7 each of the Algebra I and II process standards. Every Algebra I and Algebra II **content** expectation is linked to an earlier course. | New test pins the safe wording: every Algebra I and II content expectation links to a loaded expectation of an earlier course. | "Each Algebra I and Algebra II expectation links to the earlier-course skills it builds on; selected Grade 7 and 8 expectations do too." |
+-| S9 | a STAAR-style screen lays out a lesson like the STAAR online test | **PARTLY** | The layout exists: one question per page, mark for review, strikethrough, a review page, a calculator, and the Algebra I reference sheet (`tests/platform/staarShell.test.mjs:39`, `:122`). It is opt-in by a field in the assignment file. There is no control for it in the teacher editor, no shipped content uses it, it has no timer or lockdown, and the STAAR answer types are not built. | `staarShell.test.mjs`, `staarPresentation.test.mjs`. | "Teachers can show an assignment in an optional test-style layout (one question per page, mark for review, strikethrough, review page, calculator, reference sheet)." Comparing it to the official test is the owner's call. |
++| S9 | a STAAR-style screen lays out a lesson like the STAAR online test | **PARTLY** | The layout exists: one question per page, mark for review, strikethrough, a review page, a calculator, and the Algebra I reference sheet (`tests/platform/staarShell.test.mjs:39`, `:122`). It is opt-in by a field in the assignment file. There is no control for it in the teacher editor, no shipped content uses it, it has no timer or lockdown, and the STAAR answer types are not built. | `staarShell.test.mjs`, `staarPresentation.test.mjs`. | "Teachers can show an assignment in an optional test-style layout (one question per page, mark for review, strikethrough, review page, calculator, reference sheet)." Do not compare it to the official test: STAAR ends in 2027 ([TEA, 19 March 2026](https://tea.texas.gov/taa-letters/school-year-2027-28-student-assessment-testing-calendar)), and what the new test's screen looks like is **NOT VERIFIED** (2026-12-22). |
+ | S10 | CCMR-style practice counts: SAT math 664, ACT math 136, TSIA2 math 200, ASVAB math 1,176 | **PARTLY** | Each is a count of question **families** (each generates many questions), not items. Digital SAT has 664 written, 663 active: one cannot be given to a student. ACT 136, TSIA2 200 and ASVAB 1,176 are all active. | `pathBankSeed.test.mjs:368-376` (totals); new test (active: 663 / 136 / 200 / 1,176). | "Practice families: Digital SAT-style 663, ACT-style 136, TSIA2-style 200, ASVAB-style 1,176; each family generates many questions." SAT, ACT, TSIA2 and ASVAB are third-party marks. |
+diff --git a/docs/commercial/sales-readiness-checklist.md b/docs/commercial/sales-readiness-checklist.md
+index 080a48aa9..19626d343 100644
+--- a/docs/commercial/sales-readiness-checklist.md
++++ b/docs/commercial/sales-readiness-checklist.md
+@@ -55,3 +55,3 @@
+ | --- | --- | --- | --- |
+-| Alignment to TEKS and STAAR? | Content is tagged to Texas standards. | `teks-staar-alignment-summary.md` | A curriculum lead's review of the summary. |
++| Alignment to TEKS and the state test (STAAR through 2027, then SST)? | Content is tagged to Texas standards. | `teks-staar-alignment-summary.md` | A curriculum lead's review of the summary. |
+ | Accessibility statement (VPAT)? | **A draft exists** for the student product, unsigned and unpublished; it states that no screen reader has been used to test. | `docs/accessibility/VPAT_2.5_WCAG_MathMaster.md` | A human screen-reader review; a qualified sign-off; a contact; the teacher product (decisions 27, 7 and 16). *For counsel: federal accessibility dates for public schools are now 2027-04-26 (larger entities) and 2028-04-26 (smaller); districts will write the standard into contracts.* |
+diff --git a/docs/commercial/teks-staar-alignment-summary.md b/docs/commercial/teks-staar-alignment-summary.md
+index 84ef0e816..e4fc19e12 100644
+--- a/docs/commercial/teks-staar-alignment-summary.md
++++ b/docs/commercial/teks-staar-alignment-summary.md
+@@ -1,2 +1,2 @@
+-# TEKS and STAAR alignment: one-page summary
++# TEKS and state test alignment (STAAR, then SST): one-page summary
+ 
+@@ -4,2 +4,4 @@
+ 
++**The state test is changing. This page is not legal advice.** The Texas Education Agency (TEA) says the Student Success Tool (SST) "replaces the State of Texas Assessments of Academic Readiness (STAAR®) starting with the 2027–28 school year (the last administration of STAAR will be spring 2027 for grades 3–8 and December 2027 for end of course)" ([TEA, 19 March 2026](https://tea.texas.gov/taa-letters/school-year-2027-28-student-assessment-testing-calendar); read 22 December 2026).
++
+ ## What is in the platform
+@@ -33,6 +35,8 @@ Geometry and Precalculus have places in the course list and are marked "planned"
+ 
+-**Algebra I and the STAAR end-of-course test**
+-- The Algebra I standards carry the readiness or supporting designation and the five reporting categories used for the STAAR Algebra I test (Number and Algebraic Methods; Describing and Graphing Linear Functions, Equations and Inequalities; Writing and Solving Linear Functions, Equations and Inequalities; Quadratic Functions and Equations; Exponential Functions and Equations).
+-- The four STAAR performance levels (Did Not Meet, Approaches, Meets, Masters) are defined in the data for reporting.
+-- **STAAR mode** shows a lesson or a section on a screen laid out like the STAAR online test, so students practise in a familiar layout. It is a presentation only: the questions, grading and supports are the lesson's own (`docs/handoffs/STAAR_MODE_SHELL.md`). It is not a secure test, not a released STAAR form, and does not predict a STAAR score.
++**Algebra I and the state test: STAAR through December 2027, then SST**
++- The Algebra I standards carry the readiness or supporting designation and the five reporting categories used for the STAAR Algebra I test and listed for SST (Number and Algebraic Methods; Describing and Graphing Linear Functions, Equations and Inequalities; Writing and Solving Linear Functions, Equations and Inequalities; Quadratic Functions and Equations; Exponential Functions and Equations).
++- TEA says of SST: "The content standards for the SST assessed curriculum remain unchanged from the content standards for the STAAR assessed curriculum" ([SST Algebra I, revised August 2026](https://tea.texas.gov/data-reports/staar/sst-algebra-i-assessed-curriculum.pdf)). On 22 December 2026 our readiness and supporting labels and categories were compared by script with that document: all 49 match. No curriculum specialist has checked it.
++- The four STAAR performance levels (Did Not Meet, Approaches, Meets, Masters) are defined in the data for reporting. TEA says: "The new assessment program will continue to report Masters Grade Level, Meets Grade Level, Approaches Grade Level, and Did Not Meet Grade Level" ([HB 8 questions, August 2026](https://tea.texas.gov/data-reports/staar/hb-8-faq-update.pdf)).
++- **STAAR mode** shows a lesson or a section on a screen laid out like the STAAR online test, so students practise in a familiar layout. It is a presentation only: the questions, grading and supports are the lesson's own (`docs/handoffs/STAAR_MODE_SHELL.md`). It is not a secure test, not a released STAAR form, and does not predict a STAAR or SST score. What the SST screen will look like is **NOT VERIFIED**.
++- **Question types.** TEA says: "Approved item types for all SST assessments (except RLA EOY) are multiple choice, multiple select (2 points), inline choice (2 points), and multi-part items (2 points)" ([HB 8 questions](https://tea.texas.gov/data-reports/staar/hb-8-faq-update.pdf)). The platform also has placing tiles and table grids for STAAR practice; TEA's SST list does not include them.
+ - Grades 6 to 8 and Algebra II standards are not marked readiness or supporting in the data.
+@@ -47,3 +51,3 @@ Geometry and Precalculus have places in the course list and are marked "planned"
+ - That the platform covers Geometry, Precalculus or any course not listed.
+-- That practice results predict STAAR, SAT, ACT, TSIA2 or ASVAB results.
++- That practice results predict STAAR, SST, SAT, ACT, TSIA2 or ASVAB results.
+ - That the content is aligned to any other state's standards. The platform's content is Texas-only for now (decision Q10).
+diff --git a/docs/plans/2026-12-12-demo-school.md b/docs/plans/2026-12-12-demo-school.md
+index 66f7e875d..8925a1665 100644
+--- a/docs/plans/2026-12-12-demo-school.md
++++ b/docs/plans/2026-12-12-demo-school.md
+@@ -57,3 +57,3 @@ What the product records and shows, so the narration matches it:
+ 
+-## Shot 3: TEKS-tagged practice being assigned, the class's work by TEKS, and a lesson in STAAR mode
++## Shot 3: TEKS-tagged practice being assigned, the class's work by TEKS, and a lesson on a test-style screen
+ 
+@@ -65,3 +65,3 @@ What the product records and shows, so the narration matches it:
+ 
+-**STAAR mode** (a student tab): same school, `…&as=student&studentId=910029` → **Linear Equations and Functions — STAAR Review** → **Start** → in the question menu at the top, choose **Practice Q1**. The Practice section is in STAAR mode: the STAAR test screen, its tools and item strip, the graphing calculator.
++**Test-style screen** (a student tab; the feature is named STAAR mode in the code): same school, `…&as=student&studentId=910029` → **Linear Equations and Functions — STAAR Review** → **Start** → in the question menu at the top, choose **Practice Q1**. The Practice section shows the test-style screen: its tools and item strip, and the graphing calculator.
+ 

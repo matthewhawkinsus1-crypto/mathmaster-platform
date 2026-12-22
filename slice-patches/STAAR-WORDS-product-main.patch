@@ -1,0 +1,124 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/texasStandards.mjs.json b/docs/plans/switch-ledger/functions/shared/texasStandards.mjs.json
+new file mode 100644
+index 000000000..8441f3e24
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/texasStandards.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0fabeee80bff40d6","at":"+537","box":"c","what":"STAAR wording: two notes on TEXAS_STANDARDS_FRAMEWORK no longer name STAAR; no screen reads them and no number changes (tests/platform/siteClaimsStandards.test.mjs pins the counts)"},
++{"key":"45e54e11004de583","at":"+534","box":"c","what":"STAAR wording: two notes on TEXAS_STANDARDS_FRAMEWORK no longer name STAAR; no screen reads them and no number changes (tests/platform/siteClaimsStandards.test.mjs pins the counts)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/staar-words.md b/docs/plans/switch-ledger/notes/staar-words.md
+new file mode 100644
+index 000000000..e8a659e1b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/staar-words.md
+@@ -0,0 +1,8 @@
++# STAAR and T-TESS wording
++
++Words only. No grading, calculator rule, lesson name or stored value changes.
++
++- **(a), five hunks:** the Texas standards page, the export disclaimer and the lesson-writing contract. A visible change with **no decision number yet**: it awaits the owner's yes on `slice-patches/STAAR-WORDS-before-after.md`. Do not apply this patch before that yes.
++- **(c), two hunks:** two notes in `functions/shared/texasStandards.mjs`. No screen reads them. `tests/platform/siteClaimsStandards.test.mjs` pins the counts beside them.
++
++Why: TEA's letter of 19 March 2026 ends STAAR in spring 2027 (grades 3 to 8) and December 2027 (end of course). Sources and quotes are in the Texas adoption research (`docs/research/texas-adoption/README.md`).
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 000000000..902697d8f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1040d1f709b38b91","at":"+342","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the Texas standards page names the state test and the labels, not STAAR"},
++{"key":"f37190bb4db1301a","at":"+358","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the Texas standards page names the state test and the labels, not STAAR"}
++]
+diff --git a/docs/plans/switch-ledger/src/masteryEngine.js.json b/docs/plans/switch-ledger/src/masteryEngine.js.json
+new file mode 100644
+index 000000000..250c161ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/masteryEngine.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6f882902ae39a11d","at":"+457","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the disclaimer written into the standards export says state test, not STAAR"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+new file mode 100644
+index 000000000..3edb39f56
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"10e4d51793079f30","at":"+680","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"},
++{"key":"37a891123adf32cf","at":"+674,2","box":"a","what":"STAAR wording (slice-patches/STAAR-WORDS-before-after.md), awaits the owner's yes: the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"}
++]
+diff --git a/functions/shared/texasStandards.mjs b/functions/shared/texasStandards.mjs
+index b68a060e0..dd2aa2eaf 100644
+--- a/functions/shared/texasStandards.mjs
++++ b/functions/shared/texasStandards.mjs
+@@ -531,8 +531,8 @@ export const TEXAS_STANDARDS_FRAMEWORK = {
+       stateAssessmentBlueprint: null,
+       contentCount: 48,
+       processCount: 7,
+-      note: 'Algebra II is tracked as course TEKS. MathMaster does not assign Algebra I STAAR readiness/supporting labels to Algebra II standards.',
++      note: 'Algebra II is tracked as course TEKS. MathMaster does not assign Algebra I readiness/supporting labels to Algebra II standards.',
+     },
+   },
+-  note: 'MathMaster performance levels are instructional estimates, not official STAAR classifications or scale scores.',
++  note: 'MathMaster performance levels are instructional estimates, not official state test levels or scores.',
+ };
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb..3d48edbbe 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -339,7 +339,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         <div>
+           <h2 style={{ margin: 0 }}>Texas Math TEKS & Mastery</h2>
+           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
+-            Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official STAAR scores.
++            Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official state test scores.
+           </p>
+         </div>
+         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
+@@ -355,7 +355,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         <CourseTabs selectedCourseId={selectedCourseId} onSelect={handleCourseSelect} />
+         <div style={{ marginTop: '7px', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>
+           {selectedCourse?.label}: {selectedRegistry.length} TEKS expectations loaded
+-          {selectedCourseId === 'algebra1' ? ' · current STAAR readiness/supporting metadata available' : ' · course TEKS tracked without inventing Algebra I STAAR readiness/supporting labels'}
++          {selectedCourseId === 'algebra1' ? ' · readiness and supporting labels shown' : ' · no readiness labels for this course'}
+         </div>
+       </div>
+ 
+diff --git a/src/masteryEngine.js b/src/masteryEngine.js
+index 9fb2fb75b..a5b245147 100644
+--- a/src/masteryEngine.js
++++ b/src/masteryEngine.js
+@@ -454,7 +454,7 @@ export const buildItemAnalytics = ({ students = [], assignments = [] } = {}) =>
+ export const buildStandardsExportPayload = ({ students = [], assignments = [] } = {}) => ({
+   generatedAt: new Date().toISOString(),
+   framework: 'Texas TEKS + MathMaster instructional mastery estimate',
+-  disclaimer: 'Estimated performance levels are local instructional estimates and are not official STAAR classifications or scale scores.',
++  disclaimer: 'Estimated performance levels are local instructional estimates and are not official state test levels or scores.',
+   students: (Array.isArray(students) ? students : []).map((student) => ({
+     ...buildStudentMasteryProfile({ student, assignments }),
+     evidence: collectStudentEvidence({ student, assignments }),
+diff --git a/src/platform/contract/authoringContract.js b/src/platform/contract/authoringContract.js
+index d6c7877ec..e0a4c67c0 100644
+--- a/src/platform/contract/authoringContract.js
++++ b/src/platform/contract/authoringContract.js
+@@ -671,13 +671,13 @@ export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = nu
+   '- `radicalToExponent`: `"radical": { "index": 4, "coefficient": 5, "base": "x", "power": 3, "powerPlacement": "inside" }` (base a letter or a whole number ≥ 2; index 2–6; a power that is not a multiple of the index). `"reduceExponent": false` accepts an equal exponent not in lowest terms.',
+   '- `exponentToRadical`: `"rationalExponent": { "coefficient": 1, "base": "x", "numerator": 2, "denominator": 3 }` (lowest terms, denominator 2–6). `"radicalForm": "inside"` or `"outside"` only when the prompt fixes where the power goes; the default `"any"` accepts both.',
+   '',
+-  '## Answer Formats (STAAR\'s own non-multiple-choice formats; docs/platform/RESPONSE_FORMATS_TOOL.md)',
+-  '- Text with blanks marks each drop-down or answer box `[[id]]`; a stacked fraction of two boxes is `[[frac:numId/denId]]`. Mathematics goes in $...$ anywhere (options, sentences, tiles, rows, columns). Ids: letters, digits, - _ . (never __proto__, constructor or prototype). Every format is all or nothing unless `"partialCredit": "perPart"`; a partly completed answer always scores 0, as on STAAR.',
++  '## Answer Formats (answer types other than typing and single multiple choice; docs/platform/RESPONSE_FORMATS_TOOL.md)',
++  '- Text with blanks marks each drop-down or answer box `[[id]]`; a stacked fraction of two boxes is `[[frac:numId/denId]]`. Mathematics goes in $...$ anywhere (options, sentences, tiles, rows, columns). Ids: letters, digits, - _ . (never __proto__, constructor or prototype). Every format is all or nothing unless `"partialCredit": "perPart"`; a partly completed answer always scores 0. STAAR ends in 2027; the new state test (SST) lists only multiple choice, multiple select, inline choice (drop-down) and multi-part items for math.',
+   '- `selectMultiple`: `"options": [{ "id": "a", "label": "$y = -3x + 8$" }, …]` (3–12), `"correctChoices": ["a", "c"]` (at least 2: one correct answer is multiple choice, which is not authored), `"selectCount": 2` (equal to the number of correctChoices). The student sees "Select TWO correct answers." with the count in bold. perPart scores the share of correct selections.',
+   '- `chooseFromDropdown`: `"sentence": "The graph of $g$ [[rel]] the graph of $f$."` (or `"sentences": [...]`), `"dropdowns": [{ "id": "rel", "label": "How the graphs compare", "options": ["is parallel to", "intersects"], "correctOption": "is parallel to" }]`. Options are strings or { id, label }; a key names an id or the exact label.',
+   '- `placeTiles`: `"tiles": ["0", "240", { "id": "le", "label": "≤" }, …]`, `"lines": ["[[low]] [[op1]] $y$ [[op2]] [[high]]"]`, `"boxes": [{ "id": "low", "label": "Least value", "correctTile": "0" }, …]`. `"reuseTiles": true` lets a tile be used more than once ("Each answer may be used more than once."); otherwise each is used once ("Not all answers will be used."). `"correctTiles": [..]` accepts several tiles in one box; `"acceptedPlacements": [{ "num": "p5", "den": "n2" }]` accepts another whole arrangement (5 over −2 for −5/2).',
+   '- `matchTableGrid`: `"rowHeader": "Ordered Pair"`, `"columns": ["In the solution set", "Not in the solution set"]` (2–4), `"rows": [{ "id": "p1", "label": "$(2, 3)$", "correctColumn": "In the solution set" }, …]` (2–12). One choice per row.',
+-  '- `"presentation": "staar"` gives one item the STAAR look; a STAAR-mode screen switches every item at once.',
++  '- `"presentation": "staar"` gives one item the test-style look; a test-style screen switches every item at once.',
+   '',
+   '## Common studentActions',
+   AUTHORING_INTENT_V5_ACTIONS.join(', '),
