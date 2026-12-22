@@ -7,7 +7,7 @@ Read from `main` at `d9b7ad8`. Nothing was read from or written to production. *
 | # | Severity | Finding | How sure |
 |---|---|---|---|
 | 1 | BLOCKER | Nothing in the repository turns a server failure into a message to any person: no alert, no uptime check, no notification | READ |
-| 2 | BLOCKER | No backup, restore or "give one student their work back" step exists, and none has been rehearsed | READ |
+| 2 | SERIOUS | Deleted work is recoverable for 7 days at most, and no written or rehearsed step says how to give one student their work back | READ |
 | 3 | SERIOUS | A revoked Google token leaves grades unsent while the connection still says `connected`; a teacher learns of it only by opening Classroom Manager | SHOWN |
 | 4 | SERIOUS | 74 server log calls lose the reason for the failure, because a `message` field is overwritten by the logger | SHOWN (one call), READ (the count) |
 | 5 | SERIOUS | The Monday 7:00 weekly Path grade job reports success when a class failed, and does not run again | SHOWN |
@@ -24,7 +24,7 @@ Read from `main` at `d9b7ad8`. Nothing was read from or written to production. *
 
 ## 1. Nobody is told (BLOCKER)
 
-**Evidence.** A search of the repository (outside `node_modules`) for `alertPolic`, `notificationChannel`, `uptimeCheck`, `logging.metrics` and `monitoring.googleapis` finds no file. There is no status page or health endpoint a checker could poll (`platformBuildInfo` answers which commit is live; nothing calls it on a schedule). The only automatic "somebody hears" path is for CI: `.github/workflows/nightly-failure-issue.yml`. `scripts/check-live-site.mjs` runs after a release, never between releases. `docs/security/soc2-readiness.md:125` lists "Alerts to the owner" as still to do.
+**Evidence.** A search of the repository (outside `node_modules`) for `alertPolic`, `notificationChannel`, `uptimeCheck`, `logging.metrics` and `monitoring.googleapis` finds no file. There is no status page or health endpoint a checker could poll (`platformBuildInfo` answers which commit is live; nothing calls it on a schedule). The only automatic "somebody hears" path is for CI: `.github/workflows/nightly-failure-issue.yml`. `scripts/check-live-site.mjs` runs after a release, never between releases. `docs/security/soc2-readiness.md:125` lists "Alerts to the owner" as still to do, and `docs/security/policies/incident-response-DRAFT.md:48` says "Does not exist: automatic alerts".
 
 The code already expects alerting: `functions/lib/districtRequest.js:691-695` says a failed run is something "the platform's alerting sees". None is defined.
 
@@ -32,13 +32,13 @@ The code already expects alerting: `functions/lib/districtRequest.js:691-695` sa
 
 **Smallest fix.** The ten alerts in `docs/plans/2026-12-22-monitoring-proposal.md`. They need the owner's console.
 
-## 2. No way back for lost data (BLOCKER)
+## 2. No rehearsed way back for lost data (SERIOUS)
 
-**Evidence.** `docs/security/soc2-readiness.md:88` (CC7.5) lists as missing "Backups stated and a restore rehearsed"; line 107 says "backups unstated, no recovery test". No page under `docs/` gives steps to restore a student's assignment record, grades document or workspace from a backup. `applyWorkspaceDraftRecovery` (`functions/gradingFunctions.js:3642`) recovers from a draft that still exists; it is not a restore from backup. The break plan's steps A and B (save a backup, prove it) are marked "Not rehearsed (console steps)" (`docs/plans/2026-12-12-fresh-start-break-plan.md:52-58`).
+**Evidence.** `docs/commercial/owner-decisions.md:394` records that point-in-time recovery is on with 7-day retention (since 2026-12-11) and that **scheduled backups are off**, although the owner accepted daily backups kept 14 days (line 207). No page under `docs/` gives steps to read one student's `grades/{id}` (with its `responseDetail` subcollection) or workspace drafts as of an earlier time and put them back, and no script does it. `docs/security/security-overview.md:114` and `docs/security/policies/incident-response-DRAFT.md:48` say no restore has been rehearsed. `applyWorkspaceDraftRecovery` (`functions/gradingFunctions.js:3642`) recovers from a draft that still exists; it is not a restore.
 
-**Who.** A district whose teacher says "her work is gone", or a bad write across a class. Whether point-in-time recovery or a backup schedule is on in the live project was **not checked**.
+**Who.** A teacher says "her work is gone". Within 7 days the data exists but the owner has to work out the procedure that morning; after 7 days it is gone. The live setting itself was not looked at.
 
-**Smallest fix.** Owner, console: turn on point-in-time recovery and a daily backup schedule. Then one page: restore into a scratch database, copy one student's `grades/{id}` (and its `responseDetail` subcollection) back, and do it once, dated.
+**Smallest fix.** Owner, console: switch on the daily backup schedule already decided. Then one page: clone or read at a timestamp into a scratch database, copy one student back, and do it once, dated.
 
 ## 3. A revoked Google token fails quietly (SERIOUS)
 
@@ -108,7 +108,7 @@ teacherIntegrations/t1.connectionState = connected
 
 ## 9. Failed presses reach nobody (SERIOUS)
 
-**Evidence.** `src/classroomApi.js:12-23` turns an `internal` error into "`<name>` reached Firebase, but the server failed internally. Inspect the deployed Function log for that action." That is said to a teacher. Callable failures are not among the reported crash kinds (`CRASH_KINDS`, `functions/shared/crashReport.mjs`). Crash counting is off unless the root administrator turns it on (`resolveCrashReportingMode` answers `off` for a missing flag), and when on it is a page someone must open (Platform health).
+**Evidence.** `src/classroomApi.js:12-23` turns an `internal` error into "`<name>` reached Firebase, but the server failed internally. Inspect the deployed Function log for that action." That is said to a teacher. A callable failure the screen catches and shows is not one of the reported crash kinds (`CRASH_KINDS`, `functions/shared/crashReport.mjs`). Crash counting is off unless the root administrator turns it on (`resolveCrashReportingMode` answers `off` for a missing flag), and when on it is a page someone must open (Platform health).
 
 **Who.** The teacher gets an instruction they cannot follow; the owner hears nothing unless they write. The server does log most unhandled callable errors, so alert 1 of the proposal covers the server half.
 

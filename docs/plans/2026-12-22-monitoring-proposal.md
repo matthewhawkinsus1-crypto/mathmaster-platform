@@ -33,4 +33,4 @@
 
 ## Alongside, not alerts
 
-A budget alert on the Google Cloud billing account (console, five minutes), and, once, point-in-time recovery and daily backups (finding 2).
+A budget alert on the Google Cloud billing account (console, five minutes), and the daily database backup schedule (point-in-time recovery is recorded as already on; finding 2).
