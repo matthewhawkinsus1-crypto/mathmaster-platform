@@ -233,6 +233,18 @@ const homeAfterPaint = async () => {
   await context.close();
 };
 
+// The projected TEAMS grade is never shown without the word "estimate", on a phone too.
+const estimate = async () => {
+  const { page, context } = await open({ width: 390, height: 844, query: '&teamsGrades=latePass' });
+  const words = page.getByText('Projected TEAMS · estimate', { exact: true });
+  await words.waitFor({ timeout: 20000 });
+  const box = await words.boundingBox();
+  const other = await page.getByText('MathMaster', { exact: true }).first().boundingBox();
+  check('a phone\'s projected TEAMS grade says it is an estimate, in full, beside MathMaster\'s', box.x >= 0 && box.x + box.width <= 390 && Math.abs(box.y - other.y) < 2 && box.height < 30, JSON.stringify([box, other]));
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/home-phone-estimate.png` });
+  await context.close();
+};
+
 // Hidden once, hidden everywhere: pressed on a phone's Home, a grade is gone from the list, the page and Grades too.
 const hideEverywhere = async () => {
   const view = await open({ width: 390, height: 844, query: '&teamsGrades=latePass' });
@@ -276,7 +288,7 @@ const oneHome = async () => {
 };
 
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;

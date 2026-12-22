@@ -238,6 +238,51 @@ test('a calculator opens beside the work, and what the student moved is theirs',
   }
 });
 
+test('the frame is given Classroom\'s grade only when the student may see it', () => {
+  let given = null;
+  walk(astOf(WORKSPACE), (node, parents) => {
+    if (node.type === 'Property' && node.key?.name === 'classroomGrade' && parents.some((parent) => parent.type === 'JSXOpeningElement' && parent.name?.name === 'StudentQuestionSlot')) given = node.value;
+  });
+  const names = ['assignmentFeedbackHeld', 'classroomReceipt', 'classroomReceiptGrade', 'classroomReceiptStudentVisible', 'classroomReceiptFinal', 'classroomReceiptCurrent'];
+  // The workspace's own expression, run on every case.
+  const grade = new Function(...names, `return (${raw(WORKSPACE).slice(given.start, given.end)});`);
+  for (const held of [true, false]) for (const receipt of [null, {}]) for (const value of [null, 0, 85]) for (const visible of [true, false]) {
+    const may = !held && receipt !== null && value !== null && visible;
+    assert.deepEqual(grade(held, receipt, value, visible, true, false), may ? { grade: value, final: true, current: false } : null, JSON.stringify({ held, receipt, value, visible }));
+  }
+});
+
+test('Next and Previous go where the question says, and a closed question leaves nothing behind', async () => {
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  try {
+    await withReact(async ({ React, render, caught }) => {
+      window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+      globalThis.requestAnimationFrame ??= (run) => setTimeout(run, 0);
+      globalThis.cancelAnimationFrame ??= clearTimeout;
+      const { default: Frame } = await server.ssrLoadModule(`/${NEXT}StudentQuestionFrame.jsx`);
+      const { questionFrameNow } = await server.ssrLoadModule(`/${NEXT}questionFrameStore.js`);
+      const went = [];
+      const host = (number, more) => ({ number, sectionLabel: 'Classwork', backLabel: 'Home', leave: () => went.push('leave'), previous: () => went.push(`before ${number}`), next: () => went.push(`after ${number}`), ...more });
+      const draw = (given) => render(React.createElement(Frame, { host: given, touched: { current: true } }));
+      await draw(host(1, { hasPrevious: false, hasNext: true }));
+      assert.equal(questionFrameNow().previous, null, 'the first question has nothing before it');
+      questionFrameNow().next();
+      await draw(host(2, { hasPrevious: true, hasNext: true }));
+      questionFrameNow().next();
+      questionFrameNow().previous();
+      await draw(host(3, { hasPrevious: true, hasNext: false }));
+      assert.equal(questionFrameNow().next, null, 'the last has nothing after it');
+      questionFrameNow().leave();
+      assert.deepEqual(went, ['after 1', 'after 2', 'before 2', 'leave']);
+      await render(null);
+      assert.equal(questionFrameNow(), null, 'closed, the top bar and the phone\'s bar draw as before');
+      assert.equal(document.documentElement.dataset.questionLayout, undefined);
+      assert.deepEqual(caught, []);
+    });
+  } finally { await server.close(); }
+});
+
 test('no file of the frame decides about a calculator, an answer or a grade', () => {
   // Where a calculator that is offered opens is the frame's; whether one is offered is not. The file that places it knows
   // of no question: it imports nothing and is given a box.

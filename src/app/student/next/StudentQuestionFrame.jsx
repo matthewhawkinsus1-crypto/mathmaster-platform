@@ -18,6 +18,9 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
+import { DUE_WORDS } from '../../../platform/student/studentWords.js';
+import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
+import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
@@ -49,32 +52,31 @@ const Icon = ({ name }) => (
  * browser that has no full screen for a page (an iPhone), or that refuses it,
  * still gives the question the whole window, and the same button leaves it: a
  * button that went away when pressed would drop the student's focus. Escape
- * leaves the browser's own, as the browser says on screen.
+ * leaves the browser's own, as the browser says on screen. The browser's own
+ * full screen and the saved choice are the whole view's, shared with the top
+ * bar (studentFullScreen.js); only the window filled without it is ours.
  */
-function useFullScreen() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const follow = () => setOn(Boolean(document.fullscreenElement));
-    follow();
-    document.addEventListener('fullscreenchange', follow);
-    return () => {
-      document.removeEventListener('fullscreenchange', follow);
-      if (document.fullscreenElement === document.documentElement) document.exitFullscreen?.()?.catch?.(() => {});
-    };
-  }, []);
-  const toggle = useCallback(() => {
-    const root = document.documentElement;
-    if (document.fullscreenElement) { document.exitFullscreen?.()?.catch?.(() => {}); return; }
-    if (on || typeof root.requestFullscreen !== 'function') { setOn(!on); return; }
-    root.requestFullscreen().catch(() => setOn(true));
-  }, [on]);
-  return { on, toggle };
+function useFullScreen(studentId) {
+  const { offered, on, toggle: ask, leave } = useStudentFullScreen({ studentId });
+  const [filled, setFilled] = useState(false);
+  // Closing the question is not the student ending full screen: their choice stays for the next one.
+  useEffect(() => () => leave({ keep: true }), [leave]);
+  const toggle = useCallback(async () => {
+    if (on || filled) {
+      setFilled(false);
+      if (on) await ask();
+      return;
+    }
+    if (offered) await ask();
+    if (!document.fullscreenElement) setFilled(true);
+  }, [offered, on, filled, ask]);
+  return { on: on || filled, toggle };
 }
 
 function FullScreenButton({ full, className = '', onPressed = null }) {
   if (!full) return null;
   return (
-    <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
+    <button type="button" className={`sv-q-full ${className}`.trim()} data-student-full-screen="" data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
       <Icon name="full" /> <span>{full.on ? 'Exit full screen' : 'Full screen'}</span>
     </button>
   );
@@ -167,11 +169,26 @@ function HeaderLines({ host }) {
   );
 }
 
-export default function StudentQuestionFrame({ host }) {
+/** What the page opens at (useQuestionReveal.js): the live work of a question already started, or the question. */
+const pageParts = () => {
+  const stage = document.querySelector('.mathmaster-question-stage');
+  return {
+    live: [...(stage?.querySelectorAll('[data-work-view-focus="true"]') || [])].pop(), stage, work: stage?.querySelector('.math-tool-workspace'),
+    strip: document.querySelector('.mathmaster-assignment-unified-nav'), task: stage?.querySelector('.mathmaster-desktop-question-anchor'),
+  };
+};
+/** Before this layout: does the work start below the strip and the task, which are both pinned above it there? */
+const opensInView = () => {
+  const { live, work, strip, task } = pageParts();
+  const first = live || work;
+  return Boolean(first && strip) && first.getBoundingClientRect().top >= Math.max(...[strip, task].filter(Boolean).map((part) => part.getBoundingClientRect().bottom)) - 1;
+};
+
+export default function StudentQuestionFrame({ host, touched }) {
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
   const layout = questionLayout({ columns, phone });
-  const full = useFullScreen();
+  const full = useFullScreen(host.studentId);
   const { on, toggle } = full;
   const latest = useRef(host);
   useLayoutEffect(() => { latest.current = host; });
@@ -182,6 +199,21 @@ export default function StudentQuestionFrame({ host }) {
     dataset.questionLayout = layout;
     return () => { delete dataset.questionLayout; };
   }, [layout]);
+  // The page opens at its question, and aims again for 1.5 seconds only (useQuestionReveal.js). When this file comes
+  // after that, on a slow connection, the layout changes under it and the first row is left behind the strip: aim once
+  // more, unless the student had read on.
+  const [aimAgain] = useState(() => !touched.current || opensInView());
+  useLayoutEffect(() => {
+    if (!aimAgain || document.documentElement.dataset.questionLayout === QUESTION_LAYOUT.PHONE) return undefined;
+    const aim = () => {
+      const { live, stage, strip } = pageParts();
+      const target = live || stage;
+      if (target && strip && target.getBoundingClientRect().top < strip.getBoundingClientRect().bottom - 1) revealBelowSticky({ target, sticky: strip });
+    };
+    aim();
+    const frame = requestAnimationFrame(aim);
+    return () => cancelAnimationFrame(frame);
+  }, [aimAgain]);
   useLayoutEffect(() => {
     if (!full.on) return undefined;
     const { dataset } = document.documentElement;
@@ -255,19 +287,8 @@ export default function StudentQuestionFrame({ host }) {
   const [strip, setStrip] = useState(null);
   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
 
-  // ONE WAY OUT IN VIEW, ALWAYS. It is the top bar's while that is on screen. The page opens scrolled to the work, and
-  // the top bar scrolls away with it, so then it is the strip's own Back, which stays.
-  useEffect(() => {
-    const top = layout === QUESTION_LAYOUT.COLUMNS ? document.querySelector('[data-student-frame-top]') : null;
-    if (!top || typeof IntersectionObserver !== 'function') return undefined;
-    const { dataset } = document.documentElement;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[entries.length - 1].intersectionRatio >= 0.95) dataset.questionWayOut = 'top';
-      else delete dataset.questionWayOut;
-    }, { threshold: [0, 0.95, 1] });
-    observer.observe(top);
-    return () => { observer.disconnect(); delete dataset.questionWayOut; };
-  }, [layout]);
+  // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
+  const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
 
   return (
     <>
@@ -276,6 +297,7 @@ export default function StudentQuestionFrame({ host }) {
         <h1 className="mm-visually-hidden" data-question-heading="">{`${host.title}: ${host.sectionLabel}, question ${host.number} of ${host.count}`}</h1>
       )}
       {(layout !== QUESTION_LAYOUT.STACK || full.on) && <HeaderLines host={host} />}
+      {strip && due && (layout !== QUESTION_LAYOUT.STACK || full.on) && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
         <>
           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}

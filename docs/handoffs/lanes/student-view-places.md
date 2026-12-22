@@ -9,7 +9,7 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 ## State, 22 December
 
 **Slice 6 is WORKING, NOT GATED: the full platform suite is running on this cut.** Cut again on `main` `4d3a1e29f`. Passed on it:
-lint; the switch ledger (exit 0); two exact builds with the switch off, where slice 6 changes no file; 1,552 student-view and related
+lint; the switch ledger (exit 0); two exact builds with the switch off, where slice 6 changes no file; 4,907 student-view and related
 node tests; and every part of its browser driver, at 1366 x 768 and 390 wide, light and dark, by keyboard. **Slice 7 is not built:** it waits for question 2 below.
 
 **Two faults of this lane, fixed in this cut:**
@@ -30,19 +30,19 @@ and names each place, at both widths, hidden and shown again. Each mark taken ou
 its full run was stopped before them. They now read the line as it ships, with the switch off, and pass.
 
 **One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard. It passes
-in the combined copy, with their `SV-2b-join-hide`.
+in the combined copy, with the join, row 15.
 
 ## The patches
 
-Under `slice-patches/`, on rows 1 to 14 of the combined copy below (tree `5a3f5d251`). Checked in a clean worktree with
+Under `slice-patches/`, on rows 1 to 18 of the combined copy below (tree `6f077c847`). Checked in a clean worktree with
 `git apply --index`.
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 6 | `SV-6-1-places.patch` | `ff287855e77c135da4b9bef941d146eb2ea9230e8c432a027944999d69b6c8ea` | `a91460af70bd954a02bd0e0a754404e199026ee4` |
-| 6 | `SV-6-2-mount.patch` | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | `ed2cd00687fce3202c9cb8d0eb525446f829136c` |
+| 6 | `SV-6-1-places.patch` | `ff287855e77c135da4b9bef941d146eb2ea9230e8c432a027944999d69b6c8ea` | `ae76998eda95e60d4bb8e95e4568e63293070773` |
+| 6 | `SV-6-2-mount.patch` | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | `5adaa1e7cccdd7d9e7dc41ffcdeaf9796143c95b` |
 
-`SV-6-3-first-load-check.patch` (`3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d`) goes on top of the whole copy, tree `e82f8b4a7`. With the switch on, the first-load check
+`SV-6-3-first-load-check.patch` (`3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d`) goes on top of the whole copy, tree `1963f02ba`. With the switch on, the first-load check
 counts the frame and the new Home, which it did not see. With the switch off its output is the same. Five planted faults red.
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
@@ -52,42 +52,45 @@ in a file that already exists, with its ledger records. Pictures: `slice-patches
 
 This branch's files, apart from `slice-patches/` and this page, are `main` `4d3a1e29f` with every student-view lane's current patch
 on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
-again whenever a lane pushes. Tree without `slice-patches/` and this page: `e82f8b4a757fff8272e8d26f5a8ab96abdf3f497`.
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `1963f02bae84977c2a8571fae5e2ec8c65c2c9a8`.
 
-| # | Patch | From | sha256 | Goes on | Conflicts |
+| # | Patch | From | sha256 | Tree after it | Conflicts |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `SV-3-1-screens.patch` | screens `655069d95` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `main` | none |
-| 2 | `SV-3-2-mount.patch` | screens `655069d95` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | the row above | none |
-| 3 | `SV-3-3-hide-guard.patch` | screens `655069d95` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | the row above | none |
-| 4 | `SV-4-1-screen.patch` | screens `655069d95` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | SV-3 | none |
-| 5 | `SV-4-2-mount.patch` | screens `655069d95` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | SV-3 | none |
-| 6 | `base-05-A-on-SV-4.patch` | frame `776ada462` | `311404978d0cfac0c17fe3f4fe73bd5de5d7c53dd5c5d44b3adfe81d5aebe7a7` | SV-4 | none. The question lane's own `05-A` (`c9d6fd21`) clashes with SV-3 and SV-4 on neighbouring rows; this is it with both sides kept. Then brought up to the question lane's newer `05-A` (`43844464`, at 9874f3418) by hand |
-| 7 | `base-05-C-on-SV-4.patch` | frame `776ada462` | `6db9311b079d93befb12f2ad329be24dad0cae8e9b268b3a31f1660c05d4d53d` | 05-A | none. The same, for `05-C` (`45c92eba`) |
-| 8 | `SV-1c-frame-top-bar-more-full-screen.patch` | frame `776ada462` | `e5616351c6e3f54dc19a0f85f4c12ddad57139bc4d178ff298995cb205cf16ab` | 05-C | none |
-| 9 | `SV-2a-late-pass-move.patch` | frame `776ada462` | `10fc7e224b0092b406b58a59775f0b711dc82f3d15c30cd4151137a4cb817732` | 1c | none |
-| 10 | `SV-2b-grades.patch` | frame `776ada462` | `6b6a68deb7bdd42b67650f011c9cd2e0397610004ff8fbf51d6c458558fb562e` | 2a | none |
-| 11 | `SV-2c-late-passes.patch` | frame `776ada462` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | 2b | none |
-| 12 | `SV-2d-hand-over-the-way-out.patch` | frame `776ada462` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | 2c | none |
-| 13 | `SV-2b-join-hide.patch` | screens `655069d95` | `20f3a7acab87270962b2c58009e14e46a2118145a4cc3969b50a0122699df6b8` | 2b (also applies after 2d) | none |
-| 14 | `05-E` | question frame `9874f3418` | `d249220d2ae838eb305246b092806b55fa1165a6089c3dee995ac0d5f34dc1c4` | 05-A | none |
-| 15 | `SV-6-1-places.patch` | this lane | `ff287855e77c135da4b9bef941d146eb2ea9230e8c432a027944999d69b6c8ea` | 2d | none |
-| 16 | `SV-6-2-mount.patch` | this lane | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | the row above | none |
-| 17 | `base-SV-4-3-on-SV-6.patch` | screens `bb9a58eb3`, cut again here | `a9377bcbe44d46565dd127b9f736e7860fbbd875b6ac376c20bf1ac672269a65` | SV-6 | Their own `SV-4-3` (`3049886f`) was cut on this lane's older Rewards line and now clashes at `src/app/lazyScreens.js` 173 and its ledger file. This is it with the old Rewards line gone, nothing else changed |
-| 18 | `SV-6-3-first-load-check.patch` | this lane | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | SV-4 | none |
+| 1 | `SV-3-1-screens.patch` | screens `8f28d33bb` | `3623197e666b2eaa3b85220c8d197b204ccf100fe536bd1b355e969a755609da` | `4ace0da0d25b` | none |
+| 2 | `SV-3-2-mount.patch` | screens `8f28d33bb` | `196ebec0a67415ecfc9cd574f08278d71ce93b7942ca01652b4ab0972d118ccb` | `d6710d309833` | none |
+| 3 | `SV-3-3-hide-guard.patch` | screens `8f28d33bb` | `f4905ae2d725813eb7c549995258100c63d5fd9cc662b95e8c4dbf6d0e8d24f3` | `6a57c087eb1d` | none |
+| 4 | `SV-3-4-audit.patch` | screens `8f28d33bb` | `3780581b15c479eca7e1ddc7e8e144a2311a1c51c6c681066adfd37020e219ef` | `295d98ea2aaf` | none |
+| 5 | `SV-4-1-screen.patch` | screens `8f28d33bb` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `575dbec2404b` | none |
+| 6 | `SV-4-2-mount.patch` | screens `8f28d33bb` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | `00982edef6a9` | none |
+| 7 | `SV-4-2b-estimate.patch` | screens `8f28d33bb` | `13806370ef9685dc36065020e9962df2b65860fbed3c5aa1917798a4046a0ead` | `db8b3bdd9cfd` | none |
+| 8 | `05-A-on-SV-4.patch` | question frame `34b83401a` | `83cf6c7172848b96083aea110ff477e0d5c91a4536357525b4c3a1146edfccbc` | `066255c56505` | none |
+| 9 | `05-C-frame-chrome-up-place.patch` | question frame `34b83401a` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | `bba948d42f7f` | none |
+| 10 | `SV-1c-frame-top-bar-more-full-screen.patch` | frame `cc9ceee75` | `e5616351c6e3f54dc19a0f85f4c12ddad57139bc4d178ff298995cb205cf16ab` | `4d07d344a685` | none |
+| 11 | `SV-2a-late-pass-move.patch` | frame `cc9ceee75` | `10fc7e224b0092b406b58a59775f0b711dc82f3d15c30cd4151137a4cb817732` | `a41f4a49d880` | none |
+| 12 | `SV-2b-grades.patch` | frame `cc9ceee75` | `6b6a68deb7bdd42b67650f011c9cd2e0397610004ff8fbf51d6c458558fb562e` | `f8921a5bc7ed` | none |
+| 13 | `SV-2c-late-passes.patch` | frame `cc9ceee75` | `874df9658d3c7ae69f7f5753a8d6a91bcbf357f97d5d2039f767d8dffcda8268` | `b20ed07c9729` | none |
+| 14 | `SV-2d-hand-over-the-way-out.patch` | frame `cc9ceee75` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | `31b8f3564f9f` | none |
+| 15 | `base-SV-2b-join-on-05-C.patch` | this lane | `b42148a2acd265c7ad9c471655524737a1bd90e5db79c622d98614d3e62d3c93` | `4f0ed375fb75` | the screens lane's `SV-2b-join-hide` (`20f3a7ac`) clashes with their own `SV-3-4` and `SV-4-2b`: two ledger records and their browser check. This is it with both sides kept, until they cut it again |
+| 16 | `05-D-one-full-screen.patch` | question frame `34b83401a` | `d9b06d2c6cd62acdf430e51f72daeed71359f47d897061495c47a780e4f43d27` | `4e979ea67c99` | none |
+| 17 | `05-E-short-window.patch` | question frame `34b83401a` | `622f39736f9b8064c349ab91542df366690031842427e4b89a123c346a485029` | `9340ea97b887` | none |
+| 18 | `05-F-follow-ups.patch` | question frame `34b83401a` | `40b1c2b147a63db385eeaba784dfdf6faf55fcfb91f683150054ae07ef958c3f` | `6f077c847c39` | none |
+| 19 | `SV-6-1-places.patch` | this lane | `ff287855e77c135da4b9bef941d146eb2ea9230e8c432a027944999d69b6c8ea` | `ae76998eda95` | none |
+| 20 | `SV-6-2-mount.patch` | this lane | `231e4621809747ece606dd48b685fe2186b88553957d6146927d69ba028474d1` | `5adaa1e7cccd` | none |
+| 21 | `base-SV-4-3-on-SV-6.patch` | this lane | `552afedb1a35bcc34c44cfe21d5a1b8d6f77e53eec3cb61da363a1b668e24b08` | `8d91cc920720` | their `SV-4-3` (`3049886f`) was cut on this lane's older Rewards line. This is it with the old line replaced, cut again for `SV-4-2b` |
+| 22 | `SV-6-3-first-load-check.patch` | this lane | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | `1963f02bae84` | none |
 
-**Checked on 22 December, on the whole copy:** 1,552 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
+**Checked on 22 December, on the whole copy:** 4,907 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
 every part of this lane's browser driver. The full platform suite is running.
 
 **With the switch off, the copy is `main` except one file.** `StudentRewardsCenter.js`, fetched on demand, is 149 bytes larger as
 written: the frame lane's 2a moves the open Late Passes to a file of their own, as its ledger records say. Slice 6 and `SV-4-3` add no
 difference.
 
-**Waiting for the next copy:** the screens lane's `SV-3-4-audit.patch` (`3780581b`, at b58cc8482, after SV-3-3), whose join patch has
-to be cut again; and the question lane's new cuts of 05-A, C, D and E. Until then the assignment page shows one untrue sentence that
-`SV-3-4` corrects.
+**What this copy brings:** the untrue sentence on the assignment page is gone (`SV-3-4`); `05-D`, `05-E` and `05-F` are in, and go on 1c with 2a to
+2d without a clash. The first-load sizes and the timings below were measured on the copy before it.
 
-**Left out: `05-D`.** It and the question lane's new `05-A` change the same lines of `assignmentWorkspaceView.jsx` (about 814 to 834),
-so it has to be cut again on it. Until then the preview has the question frame's full screen as it was before `05-D`.
+**Still to come:** the frame lane's next 1c, and `05-D` cut again on it: until then a phone has no Log Out while a question is open. The
+screens lane's own join. `05-G` waits for `A11Y-M`.
 
 `latePassFinish.test.mjs` needs `functions/node_modules`. In a fresh container, `node --test tests/platform/latePassFinish.test.mjs`
 stops with `ERR_MODULE_NOT_FOUND: Cannot find package 'firebase-admin'`; after `npm ci --prefix functions` it passes. Nobody's code.

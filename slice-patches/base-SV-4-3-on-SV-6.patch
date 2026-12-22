@@ -208,10 +208,10 @@ index 6c2cb17fc..eaf2e33ca 100644
      <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)', fontSize: supportPresentation.largeText ? '120%' : undefined }}>
        <div style={{ maxWidth: '920px', margin: '0 auto' }}>
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 5b66e75a6..f9a26de9f 100644
+index 10ebfde97..53c2be6fd 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
-@@ -254,8 +254,29 @@ const hideEverywhere = async () => {
+@@ -266,8 +266,29 @@ const hideEverywhere = async () => {
    await context.close();
  };
  
@@ -237,8 +237,8 @@ index 5b66e75a6..f9a26de9f 100644
 +};
 +
  // Three at a time: each page runs the whole app.
--const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['hide', hideEverywhere], ['late pass', latePass]];
-+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['hide', hideEverywhere], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;
