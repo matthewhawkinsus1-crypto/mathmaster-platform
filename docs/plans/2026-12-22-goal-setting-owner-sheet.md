@@ -28,13 +28,14 @@ sees any of it today. The names in the pictures are made up.
 - only 1 or 2 students have set a goal; or
 - every student in the class is on the same line, such as "not yet".
 
-For the first two it says "Too few students to show numbers without names.", the words you approved. A copy with initials or names is not changed,
-and neither is the teacher's screen. It is built, off, and accepted by the audit.
+For the first two it says "Too few students to show numbers without names.", the words you approved. A copy with initials or names is not changed. It is built, off, and accepted by the audit.
 
-**Asked, not decided** (nothing is changed until you answer):
+**The two wordings, also decided on 22 December (Q206).** Built, off, and with the audit.
 
-1. The sentence for the last case, in a class of 10 or more. Built now: "These numbers would describe every student." The audit prefers: "Numbers are left out because they would describe every student."
-2. Should the teacher see on the screen, beside "Include students" while "No" is chosen, that the copy will have no numbers? Today they find out when they print.
+1. In the last case, in a class of 10 or more, it says "Numbers are left out because they would describe every student."
+2. The teacher sees the same sentence on the screen, beside "Include students" while "No" is chosen, before they print.
+
+![The sentence beside the choice](2026-12-22-goal-setting-owner-sheet/8-said-before-the-print.png)
 
 | A class of three, before | The same class, with your rule |
 | --- | --- |

@@ -11,6 +11,34 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 19:11 UTC: E3-SMALL-NUMBERS-WORDS delivered (the owner's Q206); E2 and E3 no longer apply whole on main
+
+**The owner decided both wordings** (relayed by the lanes lead). E3-SMALL-NUMBERS did not carry them, so this is the delta on top; that file is untouched. Off. Not before Friday 8 January 2027.
+
+| `slice-patches/evidence/E3-SMALL-NUMBERS-WORDS.patch`, sha256 `511a2aefaf5fdf52d479f74966ca4eea2e22ae44b9c7d6300658ad2fb234ca57` | Tree |
+| --- | --- |
+| On E3-SMALL-NUMBERS (`5cff323a945b`), head `0321c0618eb863d9129255841cc932c1760b2979` | `c4db6cd56ba988454f0a8218ed9e527c4cad0c5a` |
+| On main `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` (tree `11bdb4bc84fe`), after fix, note, E1, E2, E3 (`c40e0fa524b0911ea0842552d7ba6f21d84a1da2`) and E3-SMALL-NUMBERS (`eda669696ddea02d699ab9f475a48198b56bb6b4`), with the one row below settled | `12f656b34eb50d986ff8d2d302cd9bd6e984ce04` |
+| and then E2-NEW-VIEW-CHECK and E3-HARNESS-FAKE | `f194a8225a9e0ffba9a49045330ad1c9f3f177bd` |
+
+**What it does:** the new sentence for a class of 10 or more on one line; the copy's own sentence beside "Include students" while "No" is chosen, and nothing there with initials or names. The screen and the copy ask the same function. The browser check's header comment is put right too.
+
+**NEW, for whoever stacks these: E2 and E3 do not apply whole on main `32a5b9bb41f4`.** One documentation file only: `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, where commit `8eb1deca` (LIVE-CHALLENGE-SOUND) added a row beside the `DISTRICT_FEATURES.studentGoals` row that both change.
+**To settle it:** apply E2 and E3 with `git apply --exclude=docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, then put E3's own `studentGoals` row in place of the one there (that row had not changed on main). The trees above are made this way. No product code clashes. E2 and E3 stay as audited; they are re-cut at the January restack.
+
+| Run | Exit | Result |
+| --- | --- | --- |
+| goal platform tests, with the ledger, profile and font-size tests: on the patch's tree; on main with the stack | 0; 0 | 202 of 202, both (1 new) |
+| 4 mutants | | all red |
+| page check; journey on the emulator | 0; 0 | 30 of 30 (2 new); 12 of 12 |
+| E3-HARNESS-FAKE's check, on main with the stack | 0 | 28 of 28 |
+| ledger, `--base` E3-SMALL-NUMBERS; lint | 0; 0 | 4 hunks, all (b) |
+| build off and on; build:firebase; first-load budget off and on | 0 | within baseline, baseline untouched |
+| first load, off | | all 783 files identical to E3-SMALL-NUMBERS's |
+| first load, on, by content | | 0 files differ on all three pages; raw gzip +2, +33, +49, from file names only |
+
+The whole platform suite and the rules suites were not run.
+
 ## 2026-12-22 18:14 UTC: corrected, E1 and solver support's slice 0 conflict; #917 is open
 
 - **E1 and solver support's slice 0:** a real conflict in code, ledger record and test, not only a test. The entry "for E1's restack in January" below is corrected in place.
@@ -89,6 +117,8 @@ The whole platform suite was not run: only files under `tests/browser` change.
 ## 2026-12-22 16:07 UTC: For the student-view-places lane; the teacher's page inside the new teacher view
 
 ### For the student-view-places lane
+
+**On main `32a5b9bb41f4` or later,** E2 (and E3) need one documentation file left out; see "To settle it" in the newest section above.
 
 For `claude/lane-student-view-places` (the branch was not on the remote when this was written, so nothing here was tried on it). Goals stay off for every district; this turns them on only in a harness.
 

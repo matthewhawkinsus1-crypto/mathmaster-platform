@@ -1,0 +1,163 @@
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 92d442d54213999701c0f1e1072906e3faddcbe0..f11e3f50b610d6d811765498a074bbe78d6b4cfb 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -510,3 +510,20 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
+ | Counts left on | a copy without students has no numbers, skills or levels for a class o; nor when only 1 or 2 students set a goal, however large the class; 3 h; nor when every student of a class of 10 or more is on the same line, w |
+ | Limits left on | a copy without students has no numbers, skills or levels for a class o |
+ | Past the 500 limit | past the 500-goal limit the copy says that, as before, and not that th |
++
++
++## E3-SMALL-NUMBERS-WORDS: its two wordings (the owner's Q206)
++
++- For a class of 10 or more on one line, the copy says "Numbers are left out because they would describe every student." This replaces the
++  sentence given above.
++- The page says the copy's own sentence beside "Include students" while "No" is chosen, before the print. With initials or names chosen, or when the
++  copy has its numbers, it says nothing. The rule is asked once, in `copyWithoutNumbers()`, so the screen and the copy cannot disagree.
++
++Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
++
++| Mutant | Tests it turned red |
++| --- | --- |
++| Not said on the screen | while "No" is chosen, the screen says beside the choice that the copy  |
++| Said with initials or names too | while "No" is chosen, the screen says beside the choice that the copy  |
++| Said for every class | while "No" is chosen, the screen says beside the choice that the copy  |
++| The old sentence | nor when every student of a class of 10 or more is on the same line, w |
+diff --git a/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+index cada392ff3acc7eb4f0bea06d20c78c1e87656e5..e04f7c44f0c1e931405294d823f81c50fcb6fee8 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/goals/GoalEvidencePage.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"c4e30553d63aaec0","at":"+1,223 (added)","box":"b","what":"E3's page and its printed copy: reached only from the fold in the Standards dashboard; in no built file with the switch off; reads one report, stores nothing"}
++{"key":"961f79062d460adf","at":"+4","box":"b","what":"E3-SMALL-NUMBERS-WORDS (the owner's Q206): one sentence reworded, and said beside the choice on the screen; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"c4e30553d63aaec0","at":"+1,223 (added)","box":"b","what":"E3's page and its printed copy: reached only from the fold in the Standards dashboard; in no built file with the switch off; reads one report, stores nothing"},
++{"key":"d3e7702f307e74db","at":"+190,2","box":"b","what":"E3-SMALL-NUMBERS-WORDS (the owner's Q206): one sentence reworded, and said beside the choice on the screen; imported only by the page and its fold, in no built file with the switch off"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+index 42edf51842cd2cc62271470421e8eb0f69e73f56..d4bc7a484bb38cfba311f9c7bbc08ade876e2802 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+@@ -2,7 +2,9 @@
+ {"key":"128dea8f14d73ca1","at":"+32,4","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
+ {"key":"8606e8e8b97fec41","at":"+10,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
+ {"key":"9829ea7addd57b99","at":"+139,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"bf7b5c16595aa838","at":"+35","box":"b","what":"E3-SMALL-NUMBERS-WORDS (the owner's Q206): one sentence reworded, and said beside the choice on the screen; imported only by the page and its fold, in no built file with the switch off"},
+ {"key":"c25672fe38644049","at":"+132,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
++{"key":"c72d23b0216df2c4","at":"+110,2","box":"b","what":"E3-SMALL-NUMBERS-WORDS (the owner's Q206): one sentence reworded, and said beside the choice on the screen; imported only by the page and its fold, in no built file with the switch off"},
+ {"key":"d22591c11afd5acb","at":"+1,126 (added)","box":"b","what":"E3's words and what a printed copy holds: imported only by the page and its fold; in no built file with the switch off"},
+ {"key":"d4060f1af2b602cf","at":"+125,2","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"},
+ {"key":"fc434037b9bbf6cb","at":"+109,12","box":"b","what":"E3-SMALL-NUMBERS (the owner's Q186): what a printed copy without students leaves out for a small group; imported only by the page and its fold, in no built file with the switch off"}
+diff --git a/src/components/teacher/goals/GoalEvidencePage.jsx b/src/components/teacher/goals/GoalEvidencePage.jsx
+index 79aa56d6ceeb626b6f0dfc313bbd0dbd6e493e48..c354cba4d003bb5b675824e6ccba9232cb45b11b 100644
+--- a/src/components/teacher/goals/GoalEvidencePage.jsx
++++ b/src/components/teacher/goals/GoalEvidencePage.jsx
+@@ -1,7 +1,7 @@
+ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import {
+-  INCLUDE_CHOICES, IN_ORDER, NOT_A_RATING, PAGE_NOTES, classWords, countsLine, datesLine, limitLines, printedCopy, skillEntry, studentRow, totalLines,
++  INCLUDE_CHOICES, IN_ORDER, NOT_A_RATING, PAGE_NOTES, classWords, copyWithoutNumbers, countsLine, datesLine, limitLines, printedCopy, skillEntry, studentRow, totalLines,
+ } from '../../../platform/teacher/goalEvidenceModel.js';
+ import { fetchGoalEvidence } from '../../../services/goalEvidenceService.js';
+ 
+@@ -187,6 +187,8 @@ function ClassGoals({ classId, classLabel, load }) {
+                   <input type="radio" name="goal-copy-students" checked={include === value} onChange={() => setInclude(value)} style={{ width: 20, height: 20, margin: 0 }} />{words}
+                 </label>
+               ))}
++              {/* Said before the print, not found out after it (the owner's Q206). */}
++              <span role="status" data-goal-copy-without-numbers style={{ ...TEXT, margin: 0, alignSelf: 'center' }}>{include === 'no' ? copyWithoutNumbers(report) : null}</span>
+             </div>
+           </fieldset>
+           <button type="button" onClick={() => window.print()} style={BUTTON}>Print or save as PDF</button>
+diff --git a/src/platform/teacher/goalEvidenceModel.js b/src/platform/teacher/goalEvidenceModel.js
+index c5b231f2b27ec6c6a95e4304e380e0bfb4474d37..ece4e05d205d156176bb5fa5235bc4ee263ea7e7 100644
+--- a/src/platform/teacher/goalEvidenceModel.js
++++ b/src/platform/teacher/goalEvidenceModel.js
+@@ -32,7 +32,7 @@ const COPY_FLOOR = 3;
+ /** On a copy without students, the class needs this many before it has numbers (the owner's Q186). */
+ const COPY_CLASS_FLOOR = 10;
+ export const TOO_FEW_STUDENTS = 'Too few students to show numbers without names.';
+-export const EVERY_STUDENT_ON_ONE_LINE = 'These numbers would describe every student.';
++export const EVERY_STUDENT_ON_ONE_LINE = 'Numbers are left out because they would describe every student.';
+ 
+ export const INCLUDE_CHOICES = Object.freeze([['no', 'No'], ['initials', 'Initials'], ['names', 'Names']]);
+ 
+@@ -107,8 +107,8 @@ export const limitLines = ({ limits = {}, undatedClassWork = false } = {}) => [
+ ].filter(Boolean);
+ 
+ /**
+- * WHY A COPY WITHOUT STUDENTS HAS NO NUMBERS, SKILLS OR LEVELS, in the words it says instead; null when it has them (the
+- * owner's Q186). A reader who knows the class would know who each number is: a class under 10, only 1 or 2 students with
++ * WHY A COPY WITHOUT STUDENTS HAS NO NUMBERS, SKILLS OR LEVELS, in the words it says instead, on the copy and beside the
++ * choice on the screen (the owner's Q186 and Q206); null when it has them. A reader who knows the class would know who each number is: a class under 10, only 1 or 2 students with
+  * a goal, or every student of the class on the same one of the four lines.
+  */
+ export const copyWithoutNumbers = ({ studentsInClass, totals }) => {
+diff --git a/tests/browser/goalEvidencePage.mjs b/tests/browser/goalEvidencePage.mjs
+index 8181b7d52ee3b354e00f08bcada52ccff4e647d1..50b425af164e25cbca8dfbe5673ec75ae3890e22 100644
+--- a/tests/browser/goalEvidencePage.mjs
++++ b/tests/browser/goalEvidencePage.mjs
+@@ -7,7 +7,8 @@
+ //   1. The Goals button is there for a class's own teacher, and not for root or anyone else on another's class.
+ //   2. PAPER, by the browser's own Print: only the copy; no student until chosen, then initials or names, never an id;
+ //      the choice back at No after a print; the PDF's title names the class only; the T-TESS line on paper, not on screen.
+-//   3. A copy without students: a skill fewer than 3 chose is not named; with only such skills, none is.
++//   3. A copy without students: a skill fewer than 3 chose is not named; a class of two has no numbers, skills or levels, and
++//      the screen says so beside the choice, before the print, while "No" is chosen.
+ //   4. Switching class while the first class's report is on its way never shows its students.
+ //   5. No sideways scroll, no control under 44 px, text at 4.5 to 1: phone and desk, light and dark. No page error.
+ import path from 'node:path';
+@@ -98,6 +99,11 @@ try {
+   await page.getByRole('combobox').selectOption('c2');
+   await page.locator('[data-goal-evidence]').getByText('2 students in the class').waitFor();
+   check(!has(await page.locator('body').innerText(), PEOPLE.c1).length, 'the second class shows none of the first\'s students');
++  const beside = page.getByRole('group', { name: 'Include students' }).getByText('Too few students to show numbers without names.');
++  check(await beside.isVisible(), 'the screen says beside the choice that this copy will have no numbers');
++  await page.getByLabel('Initials').check();
++  check(await beside.count() === 0, 'and not with Initials chosen');
++  await page.getByLabel('No', { exact: true }).check();
+   copy = await printed(page);
+   check(copy.text.includes('Too few students to show numbers without names.') && !/students? in the class|reached|not yet|A\.3C|A\.5A|Secure|Developing/.test(copy.text), 'a copy of a class of two has no number, no skill and no level');
+   await page.getByRole('combobox').selectOption('c1');
+diff --git a/tests/platform/goalEvidencePage.test.mjs b/tests/platform/goalEvidencePage.test.mjs
+index 8ab28c4b05f1f12a0812b73d363b7a924fb5d291..619dbaf832b208a2eff666707e9fccafeeebf661 100644
+--- a/tests/platform/goalEvidencePage.test.mjs
++++ b/tests/platform/goalEvidencePage.test.mjs
+@@ -121,7 +121,7 @@ test('nor when only 1 or 2 students set a goal, however large the class; 3 have
+ });
+ 
+ test('nor when every student of a class of 10 or more is on the same line, whichever line; one on another line, and they are there', () => {
+-  assert.equal(EVERY_STUDENT_ON_ONE_LINE, 'These numbers would describe every student.');
++  assert.equal(EVERY_STUDENT_ON_ONE_LINE, 'Numbers are left out because they would describe every student.');
+   const ten = (level) => Array(10).fill(level);
+   const movedUp = classOf(10, ten(S));
+   assertNoNumbers(movedUp, EVERY_STUDENT_ON_ONE_LINE, 'all reached');
+@@ -264,6 +264,27 @@ test('the students choice starts at No, is on the copy before any print, and goe
+   assert.equal(page.copy().includes('Rosa'), false);
+ });
+ 
++test('while "No" is chosen, the screen says beside the choice that the copy will have no numbers, in the copy\'s own words; not with initials or names, nor when it has them', async () => {
++  const beside = (page) => textOf(all(page.tree, (node) => node.props?.['data-goal-copy-without-numbers'] !== undefined));
++  for (const [report, sentence] of [[classOf(9, [S, S, D]), TOO_FEW_STUDENTS], [classOf(30, [S]), TOO_FEW_STUDENTS], [classOf(10, Array(10).fill(D)), EVERY_STUDENT_ON_ONE_LINE]]) {
++    const page = openPage(async () => report);
++    await settle();
++    assert.equal(beside(page), sentence);
++    assert.ok(page.copy().includes(sentence), 'the same words on the copy');
++    const [group] = all(page.tree, (node) => node.type === 'fieldset');
++    assert.ok(textOf(group).includes('Include students') && textOf(group).includes(sentence), 'beside the choice');
++    for (const words of ['Initials', 'Names']) {
++      page.include(words);
++      assert.equal(beside(page), '', words);
++    }
++    page.include('No');
++    assert.equal(beside(page), sentence, 'and again at No');
++  }
++  const page = openPage(async () => classOf(10, [S, D, D]));
++  await settle();
++  assert.equal(beside(page), '');
++});
++
+ test('each class has a report component of its own', () => {
+   assert.match(readFileSync(new URL('../../src/components/teacher/goals/GoalEvidencePage.jsx', import.meta.url), 'utf8'), /<ClassGoals key=\{chosen\.classId\} classId=\{chosen\.classId\}/);
+ });

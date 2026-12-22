@@ -12,6 +12,8 @@ What moved: `E3-old-to-new.diff`. Figures lower down for the earlier E3 (`673eca
 
 **`E3-SMALL-NUMBERS.patch`** (Q186), on E3: sha256 291ee72946ba43f5bf3469d53be10bd337cdb15ba7c77119c722951a18a7006b, tree `5cff323a945b38d0fe4467948487213545506fee`.
 
+**`E3-SMALL-NUMBERS-WORDS.patch`** (Q206), on E3-SMALL-NUMBERS: sha256 511a2aefaf5fdf52d479f74966ca4eea2e22ae44b9c7d6300658ad2fb234ca57, tree `c4db6cd56ba988454f0a8218ed9e527c4cad0c5a`. On main `32a5b9bb41f4` or later, one documentation row in E2 and E3 must be settled by hand (lane notes).
+
 ## E1 and E2, re-stacked (current)
 
 **Order:** S1c, then S1-GOAL-NEEDS-EVIDENCE (`e50fcb67…`, tree `e78c529ecc00…`), then E1, then E2. These replace the earlier cuts.
