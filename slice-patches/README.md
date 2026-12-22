@@ -13,6 +13,24 @@ Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5
 
 Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
 
+## In the new student view
+
+Checked with `NEW_STUDENT_VIEW` on, at 1366 x 768 and 360 x 740, in the made-up school. `NEW-VIEW-CHECK.patch` (sha256 `01a4e0844bf905666bc69df4fe213ac8e64bdee6426ee1342ba1971c1327a80c`) is that check and its made-up lesson. It holds test files only and goes on top of the five; it has not been through the full gate.
+
+| Part | Where it sits | Result |
+| --- | --- | --- |
+| Moving example | A sheet over everything: centred on the laptop, the whole screen on the phone. It opens by itself on a new skill in Classwork, and from Hint after that | The step's words, the whole picture, Play and Next are in view without scrolling. The bottom bar never covers it |
+| Notes, first time | In the question's own place, before Classwork question 1, under the assignment bar | Every word and both buttons are in view and can be pressed |
+| Notes, later | Behind the Notes button in the tool row, as a sheet | Holds what the student filled in, with Tips under it |
+
+**One thing broke, and it was mine.** On the phone, a moving graph pushed the step's words below the buttons, so a student saw a graph move and no explanation. The words are now above the graph, and Play shares one row with Back and Next. That changed MOVING-GRAPHS, so its gate and the two after it start again.
+
+Still true, and not a fault in these slices: while the notes are open, the bar above them says "Question 1 of 2".
+
+Not checked: the new question frame, which is not pushed yet. It has to leave three things alone: the sheet stays above the frame and its tools sheet; the notes open where the question would; the Notes button stays one tap away. The check runs again when that branch exists.
+
+To see it: `npx vite --config tests/browser/teacherWorkflow/movingNotesNewView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort`, open `/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910006&studentView=new&questions=moving`, then `/assignments/a-today/classwork/1?as=student&studentId=910006&questions=moving`.
+
 ## NOTES-CLOZE adds up to 61 bytes to the first load, and the owner accepted that
 
 With its switch off, it adds 20 bytes to `App`: the words `classworkNotes:null,`. The owner's rule is that nothing is added to the first load. On 22 December the owner accepted this exception, as the integrator passed it on: first about 50 bytes (Q156), then **61 bytes**, as downloaded, for this slice alone. That is a yes to the bytes, not to merging. If either Home measures more than 61 for the slice alone, it stops.
@@ -40,9 +58,9 @@ Each on its own checkout of the exact tree. 0 means passed.
 | --- | --- | --- | --- |
 | WRITING-STANDARD | `b60e56d568326563922e630186f76324b0ee9037095ae6887b5ead7459f95b58` | `82471e2e290755640bcd52bb1ebeb7b731485935` | ledger 0, lint 0, build 0, first load 0, suite 0: 22039 pass, 0 fail, 2 skipped |
 | MOVING-EQUATIONS | `14074ed43b92444293a6d34c9401d47b67cbcf00b04970c26fb40857c8fde878` | `9899221991a0158958d4d0d1fba09852678aa6b4` | **running, not finished** |
-| MOVING-GRAPHS | `9aaad8f5cfcf6f23a280da2960e9cb6344ae72b622e6187f669c015401308f46` | `eec82e1a90473559c8b6399db7a61fd37417892c` | **running, not finished** |
-| NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `7fcdc88dd5476203cf043b4aabe3a3544a8439c4` | **running, not finished** |
-| PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `9ce75c67b3d6bf0a683b17285ab9d12f454a010f` | **running, not finished** |
+| MOVING-GRAPHS | `83cb4724af7f6568e71d47210ffdc9bac0233fbd8196fb41d0d64bcf054fde4f` | `77dd8cb65000135a7099195bd9a8086719271a84` | **running, not finished** |
+| NOTES-CLOZE | `3043542b5a4b299c42070a19bcac8bf84f13e3912d840e8c204ffa972162953f` | `d578412fd445d8caf71e8d854fe903799c72012a` | **running, not finished** |
+| PLATFORM-WORDS | `3ea05b30386b4b379cd130b75b3bdf60fffa626ff72e42ac74ff68457d0be437` | `87e15ca28f0d8509c5057b7680e16b35ad6bb430` | **running, not finished** |
 | TIPS-RENAME | `974b428abba2c9848def45dcf2d676fea1ffc4a48bf1ebc65710c46e6da70dac` | `b9229e35d791acf1d7d864b81c1b54a15c8d616d` | ledger 0, lint 0, build 0, first load 0, suite 0: 22027 pass, 0 fail, 2 skipped |
 
 Each patch was applied to its base and gives the tree named here. The five in a row, and TIPS-RENAME, also merge without a code conflict onto the newer `main` `0bf98dfbd`; there I ran only four test files, all green, not the full suite.

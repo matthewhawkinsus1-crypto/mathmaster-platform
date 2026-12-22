@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 10:49:01 +0000
+Date: Tue, 22 Dec 2026 14:54:49 +0000
 Subject: [PATCH] Moving explanations: a graph's example steps move, same
  switch, off
 
@@ -25,7 +25,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  tests/browser/planeReplayMoving.mjs           | 95 +++++++++++++++++++
  tests/platform/movingExplanations.test.mjs    | 18 ++++
  tests/platform/movingExplanationsOff.test.mjs |  4 +
- 14 files changed, 227 insertions(+), 15 deletions(-)
+ 14 files changed, 226 insertions(+), 16 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/planeReplay.js.json
  create mode 100644 tests/browser/planeReplayMoving.mjs
 
@@ -43,13 +43,13 @@ index d075d8f040461b663e3508a794c99d1c2309be61..4b82039c909239921b462cf281edd356
 +- `movingStage.js` (`withPlaneStages`) and the hunks in `planeReplay.js`: with the switch on, each step of a graph example also says what it adds to the picture. Off, the replay is returned as it was.
 +- `MovingBoard.jsx` (`MovingPlane`), `movingPlan.js`, and the hunks in `WorkedExamplePlayer.jsx`: what a step adds comes in one part at a time, on the player's own figure. `PlaneFigure`'s `arrive` is undefined off, so its marks have no `style`, as before; the why is drawn where it was.
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
-index 2f210e42cf8eba9507f113a5d66a641e4cf34fa0..5d177ebb6a55d219133ebdb80eb2f53c25393f95 100644
+index 2f210e42cf8eba9507f113a5d66a641e4cf34fa0..4f67b79585e4bc3decc70060fd082f9eddb2e86f 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/MovingBoard.jsx.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"352c8f133dc6c8b7","at":"+1,228 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { useEffect, useRef, useState } from 'react';"}
-+{"key":"5516853dc20f8d11","at":"+1,265 (added)","box":"b","what":"MOVING_EXPLANATIONS: +import { useEffect, useRef, useState } from 'react';"}
++{"key":"6efc6cfa0201a53f","at":"+1,263 (added)","box":"b","what":"Moving explanations, a graph (switch off): +import { useEffect, useRef, useState } from 'react';"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
 index b9ef6b7dbd849616618f5b6db2c234b1ea4b73f2..6abc7f591d9fdc20ee1a6ce2e3fcaa231e20fdee 100644
@@ -100,10 +100,10 @@ index 0000000000000000000000000000000000000000..b37d9be0e46e0634e9d108079e36db36
 +{"key":"bcfe54eb90bc9d74","at":"+792,3","box":"b","what":"MOVING_EXPLANATIONS: -    if (tool === PLANE_REPLAY_TOOL.LINE) return lineReplay(question);"}
 +]
 diff --git a/src/platform/supports/workedExample/MovingBoard.jsx b/src/platform/supports/workedExample/MovingBoard.jsx
-index f87af688a320b946b15f8bad1976304fb4bbd0f3..602efaea7aef9e0b8914fb8b1ba1293543e2802d 100644
+index f87af688a320b946b15f8bad1976304fb4bbd0f3..7011de155720728bd6af768a7bf9a06ec23dc23f 100644
 --- a/src/platform/supports/workedExample/MovingBoard.jsx
 +++ b/src/platform/supports/workedExample/MovingBoard.jsx
-@@ -98,7 +98,44 @@ function Struck({ on, still, slow }) {
+@@ -98,7 +98,42 @@ function Struck({ on, still, slow }) {
    );
  }
  
@@ -112,7 +112,7 @@ index f87af688a320b946b15f8bad1976304fb4bbd0f3..602efaea7aef9e0b8914fb8b1ba12935
 + * A STEP ON THE PLANE. The player's own figure (PlaneFigure), with what the
 + * step adds coming in one part at a time: the rise, the run, the point, the
 + * line from that point, the shading. The figure keeps its name in words, the
-+ * finished picture's; the step's sentence and its why sit beside it.
++ * finished picture's; the step's sentence is above it.
 + */
 +function MovingPlane({ MathText, slide, moving, Figure }) {
 +  const { board } = slide;
@@ -132,13 +132,11 @@ index f87af688a320b946b15f8bad1976304fb4bbd0f3..602efaea7aef9e0b8914fb8b1ba12935
 +  };
 +  return (
 +    <div data-moving-board={board.kind} data-moving-beat={moving.beat} data-moving-last={moving.last} data-moving-parts={stage.parts.join(' ')} style={{ display: 'grid', gap: 10, minWidth: 0 }}>
-+      {/* The words beside the picture where there is room, under it on a phone. */}
++      {/* The step's words come first: under the picture, a phone would hide them. */}
++      <p data-moving-words="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.55, overflowWrap: 'anywhere' }}><MathText>{slide.show}</MathText></p>
 +      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'flex-start', minWidth: 0 }}>
-+        <div style={{ flex: '0 1 20rem', minWidth: 0 }}><Figure plane={board.plane} arrive={arrive} /></div>
-+        <div style={{ flex: '1 1 12rem', minWidth: 0, display: 'grid', gap: 10 }}>
-+          <p data-moving-words="" style={{ margin: 0, fontWeight: 700, lineHeight: 1.55, overflowWrap: 'anywhere' }}><MathText>{slide.show}</MathText></p>
-+          {slide.why ? <p data-example-why="" className="mm-example-why"><strong>Why: </strong><MathText>{slide.why}</MathText></p> : null}
-+        </div>
++        <div style={{ flex: '0 1 18rem', minWidth: 0 }}><Figure plane={board.plane} arrive={arrive} /></div>
++        {slide.why ? <p data-example-why="" className="mm-example-why" style={{ flex: '1 1 12rem', minWidth: 0 }}><strong>Why: </strong><MathText>{slide.why}</MathText></p> : null}
 +      </div>
 +    </div>
 +  );
@@ -149,7 +147,16 @@ index f87af688a320b946b15f8bad1976304fb4bbd0f3..602efaea7aef9e0b8914fb8b1ba12935
    const { board } = slide;
    const { stage } = board;
    const picture = pictureAt(stage, moving.beat);
-@@ -205,7 +242,7 @@ export function MovingControls({ MathText, moving, slides, hideWhys, buttonStyle
+@@ -196,7 +231,7 @@ export function MovingPlay({ moving, slides, onNext, onRestart, buttonStyle }) {
+     moving.setPlaying(true);
+   };
+   return noMotion || asking ? null : (
+-    <button type="button" data-moving-play={running ? 'pause' : 'play'} onClick={press} style={buttonStyle}>{running ? PAUSE_LABEL : PLAY_LABEL}</button>
++    <button type="button" data-moving-play={running ? 'pause' : 'play'} onClick={press} style={{ ...buttonStyle, minWidth: 64, padding: '8px 12px' }}>{running ? PAUSE_LABEL : PLAY_LABEL}</button>
+   );
+ }
+ 
+@@ -205,7 +240,7 @@ export function MovingControls({ MathText, moving, slides, hideWhys, buttonStyle
    const { last, asking, slow, noMotion } = moving;
    return (
      <div data-moving-controls="" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-start', minWidth: 0 }}>
