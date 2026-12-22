@@ -1,4 +1,4 @@
-From 6a251928baa84d3e0fa3035912565936092a3001 Mon Sep 17 00:00:00 2001
+From 66ba0ce7e32bc0970ffc1ede355a42f905a41564 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:39 +0000
 Subject: [PATCH] New student view 2b: Grades, one screen in the place of
@@ -30,21 +30,21 @@ Claude-Session: https://claude.ai/code/session_01CM3eFkJmUHu2kvjR8HPnSv
  src/app/lazyScreens.js                        |   1 +
  src/app/student/next/StudentFrameChrome.js    |  29 +-
  src/app/student/next/StudentFrameParts.jsx    |   7 +-
- .../student/next/StudentGradesNext.jsx        | 533 ++++++++++++++++++
+ .../student/next/StudentGradesNext.jsx        | 541 ++++++++++++++++++
  .../student/next/StudentReportCardNext.jsx    |  43 ++
- .../student/next/studentGradesNext.css        | 167 ++++++
+ .../student/next/studentGradesNext.css        | 170 ++++++
  .../student/nextView/studentFrameInside.js    |  35 ++
  .../student/nextView/studentGradeHidden.js    |  33 ++
  .../student/nextView/studentGradesView.js     | 105 ++++
  tests/browser/newStudentGradesQa.html         |   8 +
  tests/browser/newStudentGradesQaMain.jsx      |  40 ++
  tests/browser/newStudentViewFrame.mjs         |   5 +-
- tests/browser/newStudentViewGrades.mjs        | 172 ++++++
+ tests/browser/newStudentViewGrades.mjs        | 176 ++++++
  tests/platform/fixtures/newStudentGrades.mjs  |  40 ++
  tests/platform/newStudentViewFold.test.mjs    |   9 +-
  .../newStudentViewFrameRoutes.test.mjs        |  66 ++-
- tests/platform/newStudentViewGrades.test.mjs  | 265 +++++++++
- 32 files changed, 1610 insertions(+), 30 deletions(-)
+ tests/platform/newStudentViewGrades.test.mjs  | 286 +++++++++
+ 32 files changed, 1646 insertions(+), 30 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentReportCardNext.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
@@ -217,12 +217,12 @@ index d08d61d8c3ba8ba42276cfdc236f6cb20bd4add1..4df28ed8f489e5194c5891a8d30ac632
  {"key":"f04ae28292e85406","at":"+298,47","box":"b","what":"Slice 1c: the parts of the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameParts.test.mjs, tests/browser/newStudentViewFrame.mjs"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1cf11d5de84ca10252bcf81e43eb41f8cba44fe9
+index 0000000000000000000000000000000000000000..c7d8b3753ab0e9b5c6dd471e976f65edad92ce7c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b1a98065b8fd5bbd","at":"+1,533 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
++{"key":"a0f7c12718f65517","at":"+1,541 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentReportCardNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentReportCardNext.jsx.json
 new file mode 100644
@@ -235,12 +235,12 @@ index 0000000000000000000000000000000000000000..9184b394bacf985c5c1235c7a1ce1a08
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a487d383cc8531b9e4cddae98d0169b187cf78c1
+index 0000000000000000000000000000000000000000..96310cf38d1de1443efb85bf7671f2ef3a0cf826
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7a49da4255658846","at":"+1,167 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
++{"key":"9a07b51b54a64a1e","at":"+1,170 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFrameInside.js.json
 new file mode 100644
@@ -431,10 +431,10 @@ index b6dc10bea15b72c55cc9ae8c1e347409a2dc9662..6363addfafca1f003cec59d93b3151b2
            </a>
 diff --git a/src/components/student/next/StudentGradesNext.jsx b/src/components/student/next/StudentGradesNext.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81
+index 0000000000000000000000000000000000000000..22bdf0233e31c98137ac1ff98fd8355caa275dc8
 --- /dev/null
 +++ b/src/components/student/next/StudentGradesNext.jsx
-@@ -0,0 +1,533 @@
+@@ -0,0 +1,541 @@
 +/*
 + * GRADES IN THE NEW STUDENT VIEW (docs/plans/2026-12-14-student-view-design.md,
 + * screens 06, 07, 08 and 10, and the phone's p06, p07, p08 and p10; the
@@ -663,8 +663,13 @@ index 0000000000000000000000000000000000000000..ce7b0bb85419d66afdfcdf9aa3b55d0c
 +
 +/* ---------------------------------------------------------------- the numbers */
 +
-+function HideGrade({ hidden, onToggle }) {
-+  return <button type="button" className="sv-g-button" data-hide-grade="" onClick={onToggle}><span aria-hidden="true">{hidden ? '👁 ' : '🙈 '}</span>{hidden ? 'Show grade' : 'Hide grade'}</button>;
++function HideGrade({ hidden, onToggle, compact = false }) {
++  const verb = hidden ? 'Show' : 'Hide';
++  return (
++    <button type="button" className={`sv-g-button${compact ? ' sv-g-hide' : ''}`} data-hide-grade="" onClick={onToggle}>
++      <span aria-hidden="true">{hidden ? '👁 ' : '🙈 '}</span>{compact ? <span>{verb}<span className="mm-visually-hidden"> grade</span></span> : `${verb} grade`}
++    </button>
++  );
 +}
 +
 +function Numbers({ summary, teams, gradebook, hidden, onToggleHidden, courseLine, onShowMissing, compact }) {
@@ -673,6 +678,10 @@ index 0000000000000000000000000000000000000000..ce7b0bb85419d66afdfcdf9aa3b55d0c
 +  const math = describeGradeMath(summary);
 +  const warning = missingGradeWarning(summary);
 +  const number = (value) => (hidden ? <HiddenGradeMask /> : value);
++  const checked = gradebook?.asOfLabel && <p className="sv-g-quiet">TEAMS checked {gradebook.asOfLabel}</p>;
++  const missingWords = warning && (
++    <p className="sv-g-warn" data-missing-warning="">{warning.text}{onShowMissing && <> <button type="button" className="sv-g-link" data-show-missing="" onClick={onShowMissing}>{warning.actionLabel}</button></>}</p>
++  );
 +  const counts = `${summary.graded} graded · ${summary.missing} missing · ${summary.pending} pending`;
 +  return (
 +    <section className="sv-g-card sv-g-numbers" aria-labelledby={`${id}-name`} data-grade-numbers="">
@@ -683,21 +692,20 @@ index 0000000000000000000000000000000000000000..ce7b0bb85419d66afdfcdf9aa3b55d0c
 +          {gradebook && <div data-number="teams"><dt>Report card <span className="sv-g-source">TEAMS</span></dt><dd>{gradebook.average === null ? 'No average yet' : number(gradebook.average)}</dd></div>}
 +          {gradebook?.projected && <div data-number="projected"><dt>Projected <span className="sv-g-source">TEAMS</span></dt><dd>{number(gradebook.projected.text)}</dd></div>}
 +        </dl>
-+        <HideGrade hidden={hidden} onToggle={onToggleHidden} />
++        <HideGrade hidden={hidden} onToggle={onToggleHidden} compact={compact} />
 +      </div>
-+      {/* Never a projected number without its sentence, which is the server's. */}
-+      {gradebook?.projected && !hidden && <p className="sv-g-quiet" data-projected-words="">{gradebook.projected.disclaimer || 'Projected is an estimate, not your grade.'}</p>}
-+      {gradebook?.asOfLabel && <p className="sv-g-quiet">TEAMS checked {gradebook.asOfLabel}</p>}
++      {/* Never a projected number without its sentence, which is the server's; a phone has it in a few words, and all of it
++          with how the numbers are figured (p06: one compact line). */}
++      {gradebook?.projected && !hidden && <p className="sv-g-quiet" data-projected-words="">{(!compact && gradebook.projected.disclaimer) || 'Projected is an estimate, not your grade.'}</p>}
++      {!compact && checked}
 +      {teams?.status === 'none' && teams.reason && <p className="sv-g-quiet" data-teams-grade-none="">{teams.reason}</p>}
 +      {teams?.status === 'error' && <p className="sv-g-quiet" role="status" data-teams-grade-error="">Your TEAMS grade did not load. <button type="button" className="sv-g-link" onClick={() => teams.reload?.()}>Try again</button></p>}
 +      {!compact && <p className="sv-g-quiet">MathMaster: {counts}</p>}
-+      {warning && (
-+        <p className="sv-g-warn" data-missing-warning="">{warning.text}{onShowMissing && <> <button type="button" className="sv-g-link" data-show-missing="" onClick={onShowMissing}>{warning.actionLabel}</button></>}</p>
-+      )}
++      {!compact && missingWords}
 +      <button type="button" className="sv-g-link" aria-expanded={open} onClick={() => setOpen((was) => !was)}>How these are figured</button>
 +      {open && (
 +        <div className="sv-g-math" data-grade-math="">
-+          {compact && <p>{counts}</p>}
++          {compact && <>{missingWords}<p>{counts}</p>{!hidden && gradebook?.projected?.disclaimer && <p>{gradebook.projected.disclaimer}</p>}{checked}</>}
 +          {hidden ? <p>Your grade is hidden. Press Show grade to see how it is figured.</p> : <><p><strong>{math.headline}</strong></p>{math.lines.map((line) => <p key={line}>{line}</p>)}</>}
 +          {gradebook && <p>The report card number is your average in TEAMS. It is the grade on your report card.</p>}
 +        </div>
@@ -1019,10 +1027,10 @@ index 0000000000000000000000000000000000000000..dc5ddfd8e1ba32362ee516e0c9dc73cb
 +}
 diff --git a/src/components/student/next/studentGradesNext.css b/src/components/student/next/studentGradesNext.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..5527ea79a4f5182144630e2749b79471ffeffc1a
+index 0000000000000000000000000000000000000000..ea799033490027fd5121f7fddc42b4aab4e86f4a
 --- /dev/null
 +++ b/src/components/student/next/studentGradesNext.css
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,170 @@
 +/*
 + * GRADES IN THE NEW STUDENT VIEW (screens 06, 07, 08 and 10, and p06 to p10;
 + * the build's slice 2b). Loaded by StudentGradesNext.jsx only, so today's
@@ -1140,6 +1148,9 @@ index 0000000000000000000000000000000000000000..5527ea79a4f5182144630e2749b79471
 +.sv-g-source { display: inline-block; padding: 0 5px; border: 1px solid var(--mm-border); border-radius: 5px; font-size: calc(10.5 * var(--mm-px)); font-weight: 800; }
 +.sv-g-math { display: grid; gap: 6px; }
 +.sv-g--phone .sv-g-numbers { padding: 10px 12px; }
++.sv-g--phone .sv-g-numbers dl { gap: 4px 12px; }
++.sv-g--phone .sv-g-numbers .sv-g-source { display: block; width: fit-content; }
++.sv-g-button.sv-g-hide { display: grid; justify-items: center; align-content: center; padding: 4px 10px; font-size: calc(13 * var(--mm-px)); }
 +.sv-g--phone .sv-g-numbers__row, .sv-g--tablet .sv-g-numbers__row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 +
 +/* ------------------------------------------------------------ Ways to raise it (08, p08) */
@@ -1459,10 +1470,10 @@ index 7b5d683fedc7d3b6119a1f68bc770df2d4fed807..9b3eb1ef0d94aabea73e1b928528ac10
      await page.locator('button[data-student-up]').click();
 diff --git a/tests/browser/newStudentViewGrades.mjs b/tests/browser/newStudentViewGrades.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6269a2251a25c70e2a3e0006b4666d0949b19a2d
+index 0000000000000000000000000000000000000000..2b4cfe8a3d2af29298f108203f319aa0ea0a2ecb
 --- /dev/null
 +++ b/tests/browser/newStudentViewGrades.mjs
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,176 @@
 +/*
 + * GRADES IN THE NEW STUDENT VIEW, IN A REAL BROWSER (the student view build, slice 2b). Two pages:
 + *   qa   tests/browser/newStudentGradesQa.html: the real screen in the real frame, on a week with a held grade, a Recovery,
@@ -1559,6 +1570,10 @@ index 0000000000000000000000000000000000000000..6269a2251a25c70e2a3e0006b4666d09
 +  phone: async () => {
 +    const { context, page, errors } = await openQa(PHONE);
 +    await wholePage(page, 'phone');
++    const numbers = await page.evaluate(() => [...document.querySelectorAll('[data-number] dd, [data-hide-grade]')].map((node) => Math.round(node.getBoundingClientRect().top)));
++    check(numbers.length === 4 && Math.max(...numbers.slice(0, 3)) - Math.min(...numbers.slice(0, 3)) <= 1, 'phone: the three numbers are one line', numbers);
++    const list = await page.evaluate(() => [...document.querySelectorAll('.sv-g-list__row')].filter((row) => row.getBoundingClientRect().bottom <= document.querySelector('.sv-bar').getBoundingClientRect().top).length);
++    check(list >= 3, 'phone: three grades are on the first screen', list);
 +    await shot(page, 'phone-grades-light');
 +    await page.locator('[data-open-grade="recovery"]').click();
 +    await wholePage(page, 'phone, a grade open');
@@ -1815,10 +1830,10 @@ index 00e708703b388438ba4a2ef0c5ce8b44234c99b7..b54950b63a1dfedac1a70eab32151158
      const page = document.documentElement.dataset;
 diff --git a/tests/platform/newStudentViewGrades.test.mjs b/tests/platform/newStudentViewGrades.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..27c51b375645e2ca811f00f2ddb0acd7f79fb160
+index 0000000000000000000000000000000000000000..55511c3ccc2ae9d37beb1cce2aaecb7a63349f0d
 --- /dev/null
 +++ b/tests/platform/newStudentViewGrades.test.mjs
-@@ -0,0 +1,265 @@
+@@ -0,0 +1,286 @@
 +// GRADES IN THE NEW STUDENT VIEW (the student view build, slice 2b: docs/plans/2026-12-14-student-view-design.md, screens
 +// 06, 07, 08, 10). The screen is really mounted (react-dom/client on helpers/minimalDom.mjs, its JSX compiled by Vite's
 +// SSR loader) on numbers the real models built (fixtures/newStudentGrades.mjs):
@@ -2024,6 +2039,27 @@ index 0000000000000000000000000000000000000000..27c51b375645e2ca811f00f2ddb0acd7
 +    assert.deepEqual(all(container, 'data-grade-status').map((row) => row.getAttribute('data-grade-status')), [GRADE_STATUS.MISSING]);
 +    await press(one(container, 'data-missing-filter'));
 +    assert.equal(all(container, 'data-grade-status').length, 11);
++  });
++});
++
++test('phone: one compact line says the projected number is an estimate; how they are figured has the rest, and its number only while shown', async () => {
++  await withGrades('phone', async ({ show, container, press }) => {
++    await show();
++    const card = () => words(one(container, 'data-grade-numbers'));
++    const { disclaimer } = buildNewStudentGrades().teamsGrades.grades.classes[0].projected;
++    const figured = () => elements(container).find((element) => element.localName === 'button' && words(element) === 'How these are figured');
++    assert.match(card(), /Projected is an estimate, not your grade/);
++    assert.ok(!card().includes(disclaimer) && !one(container, 'data-missing-warning'));
++    assert.equal(words(one(container, 'data-hide-grade')).replace(/^\S+ /, ''), 'Hide grade');
++    await press(figured());
++    assert.ok(card().includes(disclaimer));
++    assert.match(card(), /1 missing.*6 graded.*TEAMS checked/);
++    await press(one(container, 'data-show-missing'));
++    assert.deepEqual(all(container, 'data-grade-status').map((row) => row.getAttribute('data-grade-status')), [GRADE_STATUS.MISSING]);
++    await press(one(container, 'data-hide-grade'));
++    assert.doesNotMatch(card(), /\d%|estimate/);
++    assert.equal(words(one(container, 'data-hide-grade')).replace(/^\S+ /, ''), 'Show grade');
++    await press(one(container, 'data-hide-grade'));
 +  });
 +});
 +

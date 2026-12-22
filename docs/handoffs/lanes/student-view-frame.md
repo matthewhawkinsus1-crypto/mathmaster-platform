@@ -42,8 +42,9 @@ SV-0 and TV-1 have the audit's TAKE, and apply to `main` 32a5b9bb4 too. T-1 is w
 
 ## State, 22 December, evening
 
-**1c, 2a, 2b, 2c and 2d are cut again on `main` 32a5b9bb4. They are WORKING, NOT GATED:** the full suite is running on 1c, and the
-browser drivers on 2d. This page gets the numbers when they end. Done on every slice: lint 0, switch ledger exit 0, exact builds,
+**1c, 2a, 2b, 2c and 2d are cut again on `main` 32a5b9bb4. They are WORKING, NOT GATED:** the full suite is running on 1c. Browser
+drivers so far: Grades 89 of 89 on this 2d, frame 100 of 100 on the 2d before it (only Grades has changed since). The secure test, bar text,
+screens and question drivers are still running. Done on every slice: lint 0, switch ledger exit 0, exact builds,
 this lane's node tests, planted faults.
 
 **One test fails on 2b to 2d, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard, until their screens read
@@ -61,12 +62,12 @@ Under `slice-patches/`, in the integrator's landing order. Under 1c, in this ord
 | --- | --- | --- | --- |
 | 1c | `SV-1c-frame-top-bar-more-full-screen.patch` | `3e066bd02fe809c05a831acd4f8b8c4acef77efb2b24c563f20c7ffeec26eebf` | `7bf8028aaa3b725c38f390d54c6bc00dd969bb41` |
 | 2a | `SV-2a-late-pass-for-the-new-view.patch` | `4fd14e1d6347543452546d42a36ce7bf3cfa6b783edefe422bbff45054b4987a` | `7638a32fbbb95f1b05d91f988b5881b9492aadfc` |
-| 2b | `SV-2b-grades.patch` | `4fef9e05cd2e15725f70eac690742d388f2b07967889f9b4fb1c493e3676f2ad` | `09c38821c5f3d24b1fe3c29f43b15c9e849b5d0f` |
-| 2c | `SV-2c-late-passes.patch` | `b4eb9151daf56fc3010b23f2c8b9fdd99fdb7ccc25df14a8e50d61271e50b987` | `6cf3afea062149f40fab4a44f7a2b59adb031030` |
-| 2d | `SV-2d-hand-over-the-way-out.patch` | `bf660996ef1e4a80faa9087d6629b8cc0b8fedf136c20f922f1f5ddbf4f6c603` | `ce4877abb9c924a7e524e4f0feccabcc9a46d741` |
+| 2b | `SV-2b-grades.patch` | `3389430fc966407c92f64b9a8b82a94c81a7fdc92878faabd34ad4c97ddc1437` | `957cd9931f5d7ff688f24cccaffc99107f6690d3` |
+| 2c | `SV-2c-late-passes.patch` | `8b4a2ac0c5484c1603a15172812396e8ac16e9e0786b1a71f11346ae0d61ecd4` | `d4ff578b73631da542e3453421fc6ac605baf6d9` |
+| 2d | `SV-2d-hand-over-the-way-out.patch` | `622e48ec75389ac35a5afe56cbfb77d62b352f77a8d108868ede673fb6069412` | `1bc6ee95997c212db7a2e3c96e991a91db0faeed` |
 
 The trees leave out `slice-patches/` and this page. Pictures: `slice-patches/pictures/SV-1c/`, `SV-2b/`, `SV-2c/` (laptop and phone,
-light and dark), from the cut before this one; being taken again. 2a and 2d change no screen.
+light and dark), of this cut. 2a and 2d change no screen.
 
 ## What a student sees with the switch on
 
@@ -93,8 +94,8 @@ the frame.
 | Off, TV-1 and every slice after it | 431,517 / 136,876 | 2,173,765 / 707,528 | 2,520,357 / 821,227 |
 | On, slices 3, 4 and 5 | 432,269 / 137,203 | 2,182,578 / 712,252 | 2,529,170 / 825,931 |
 | On, 1c | 432,269 / 137,210 | 2,182,930 / 712,430 | 2,529,522 / 826,131 |
-| On, 2b | 432,269 / 137,202 | 2,183,449 / 712,558 | 2,530,041 / 826,267 |
-| On, 2d | 432,269 / 137,209 | 2,183,546 / 712,580 | 2,530,138 / 826,273 |
+| On, 2b | 432,269 / 137,209 | 2,183,449 / 712,584 | 2,530,041 / 826,300 |
+| On, 2d | 432,269 / 137,202 | 2,183,546 / 712,563 | 2,530,138 / 826,262 |
 
 Off, every row has 19, 193 and 232 files. On, 19, 201 and 240: this lane's slices add no file.
 
@@ -135,7 +136,8 @@ notice at a time, in the order presenting, Spotlight request, Live Challenge, pa
 - The Late Passes tab: question 3 above.
 - One grade's panel has no "Open the assignment" button and no Google Classroom number.
 - Work open on a Late Pass is not in "Raise my grade", where the design puts it first. It has a chip in the list and its own tab.
-- On a phone a grade's sections are a table, not four cards, and the three numbers fill most of the first screen.
+- On a phone a grade's sections are a table, not four cards. Under the line of three numbers there is one more line, "Projected is an
+  estimate, not your grade", because today's Grades never shows that number without it.
 
 ## Polish notes
 

@@ -1,4 +1,4 @@
-From 0efd29bb4a83b17637a71c536fe7d3580abe5f35 Mon Sep 17 00:00:00 2001
+From 5950d1488438246f3b0004ce8a01a7ac8ae2f4be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:34:38 +0000
 Subject: [PATCH] New student view 2c: Late Passes in Grades (switch off)
@@ -100,13 +100,13 @@ index 87600ed14757133e91fa389199b85cc57b6f54b6..d19f205e6e70dca7d991dfbaddb8e193
 +{"key":"8877526c22625f5a","at":"+1,80 (added)","box":"b","what":"Slice 2a, a new later file: the open Late Passes for the new view, a copy of My Rewards' held to it by a test that draws both. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewLatePassWindows.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
-index 1cf11d5de84ca10252bcf81e43eb41f8cba44fe9..4d9b21a4bccce25297206482bdd2763aa3093011 100644
+index c7d8b3753ab0e9b5c6dd471e976f65edad92ce7c..51aa1f388b8ef94f4d9bab87629299fb4299db11 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentGradesNext.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"b1a98065b8fd5bbd","at":"+1,533 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
-+{"key":"b61351451eb61319","at":"+1,564 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
+-{"key":"a0f7c12718f65517","at":"+1,541 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
++{"key":"0f5b6e4cdeb0f3c6","at":"+1,572 (added)","box":"b","what":"Slices 2b and 2c, a new later file: Grades in the new view. Loaded only by the folded mount in lazyScreens.js; off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs, tests/browser/newStudentViewGrades.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentLatePassesNext.jsx.json
 new file mode 100644
@@ -118,13 +118,13 @@ index 0000000000000000000000000000000000000000..a687c5b0e1f26580ccef562878a3ad06
 +{"key":"0918a15afd5d4948","at":"+1,86 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
-index a487d383cc8531b9e4cddae98d0169b187cf78c1..4be285778afe9c4295e24c48bf5a28602755c2b8 100644
+index 96310cf38d1de1443efb85bf7671f2ef3a0cf826..d5d5616c3ecf6811dce7aac744d9f0f2ba8fc4d8 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentGradesNext.css.json
 @@ -1,3 +1,3 @@
  [
--{"key":"7a49da4255658846","at":"+1,167 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
-+{"key":"d8ba38d038a69cfa","at":"+1,183 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
+-{"key":"9a07b51b54a64a1e","at":"+1,170 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
++{"key":"67c57140616623be","at":"+1,186 (added)","box":"b","what":"Slices 2b and 2c: the new view's Grades and its Late Passes, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewLatePasses.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentGradesView.js.json
 index 02ef1d4e9dbc66fdc2bf2db71f2d524f247bc895..0476cb426e87791bebc95f1ed9d62e0dff1477e9 100644
@@ -182,7 +182,7 @@ index 9c1e4259c20efa532b6d175be5f93bb5a1b00aaf..c754db8cfff926235f96339583adbe9c
            {canFinish && <FinishLatePass entry={entry} onFinish={onFinish} onFinished={onFinished} />}
          </React.Fragment>
 diff --git a/src/components/student/next/StudentGradesNext.jsx b/src/components/student/next/StudentGradesNext.jsx
-index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec686029982c6ea 100644
+index 22bdf0233e31c98137ac1ff98fd8355caa275dc8..52b75006fd2aec9a1fdb2c127308090f59e6466e 100644
 --- a/src/components/student/next/StudentGradesNext.jsx
 +++ b/src/components/student/next/StudentGradesNext.jsx
 @@ -35,11 +35,15 @@ import { GRADES_TAB, RAISE_SHOWN, gradeCellFor, gradeIsHeld, missingEntries, rai
@@ -256,7 +256,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec68602
                <span className="sv-g-grade" data-cell={grade.kind}><Score cell={grade} hidden={hidden} /></span>
                <span className="sv-g-turn" aria-hidden="true">›</span>
              </button>
-@@ -363,6 +367,9 @@ export default function StudentGradesNext({
+@@ -371,6 +375,9 @@ export default function StudentGradesNext({
    gradeCenter, supportPresentation = {}, onOpenResult = null, onPractice = null, onStart = null, todayByAssignment = null,
    waysToRaise = undefined, onWayAction = null, whatChangedPanel = null, extensionWordsByAssignmentId = {}, onNavigate = null, onLogout = null,
    studentId = null, teamsGrades = undefined, recoveryOpportunities = [], onOpenRecovery = null, latePass = DEFAULT_LATE_PASS, latePassesHeld = 0,
@@ -266,7 +266,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec68602
  }) {
    const layout = useStudentFrameLayout();
    const phone = layout === STUDENT_LAYOUT.PHONE;
-@@ -380,6 +387,12 @@ export default function StudentGradesNext({
+@@ -388,6 +395,12 @@ export default function StudentGradesNext({
    const [openId, setOpenId] = useState(null);
    const [latePassFor, setLatePassFor] = useState(null);
    const latePassUsed = useRef(false);
@@ -279,7 +279,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec68602
    const panelId = useId();
    const page = useRef(null);
    const headingRef = useRef(null);
-@@ -421,6 +434,7 @@ export default function StudentGradesNext({
+@@ -429,6 +442,7 @@ export default function StudentGradesNext({
      { id: GRADES_TAB.RAISE, label: 'Raise my grade', count: rows ? rows.length : undefined },
      ...(phone ? [] : [{ id: GRADES_TAB.MISSING, label: 'Missing', count: missing.length }]),
      { id: GRADES_TAB.TEAMS, label: phone ? 'Report card' : 'Report card (TEAMS)' },
@@ -287,7 +287,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec68602
      ...(phone || !past.length ? [] : [{ id: GRADES_TAB.PAST, label: 'Past marking periods' }]),
    ];
    // A window that narrows takes a laptop-only tab to its place on the phone.
-@@ -441,7 +455,7 @@ export default function StudentGradesNext({
+@@ -449,7 +463,7 @@ export default function StudentGradesNext({
    useEffect(() => { if (selected) headingRef.current?.focus({ preventScroll: layout === STUDENT_LAYOUT.WIDE }); }, [selected?.assignmentId, layout]); // eslint-disable-line react-hooks/exhaustive-deps
    const onKeyDown = (event) => { if (event.key === 'Escape' && selected && !latePassFor && !event.defaultPrevented) { event.preventDefault(); close(); } };
  
@@ -296,7 +296,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec68602
    const grades = (list, caption) => (phone
      ? <GradeList {...listProps} label={caption} entries={list} open={openId} todayByAssignment={todayByAssignment} extensionWordsByAssignmentId={extensionWordsByAssignmentId} act={act} />
      : <GradeTable {...listProps} caption={caption} entries={list} selected={selected} />);
-@@ -474,9 +488,20 @@ export default function StudentGradesNext({
+@@ -482,9 +496,20 @@ export default function StudentGradesNext({
        {!selected && <><MyExtensions wordsByAssignmentId={extensionWordsByAssignmentId} />{whatChangedPanel}</>}
      </>
    );
@@ -318,7 +318,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec68602
      [GRADES_TAB.MISSING]: missing.length ? grades(missing, 'Missing assignments') : <p className="sv-g-card sv-g-empty">Nothing is missing.</p>,
      [GRADES_TAB.TEAMS]: gradebook ? (
        <Suspense fallback={<p role="status" className="sv-g-quiet">Opening your report card…</p>}>
-@@ -486,38 +511,43 @@ export default function StudentGradesNext({
+@@ -494,38 +519,43 @@ export default function StudentGradesNext({
      [GRADES_TAB.PAST]: pastGroups,
    }[current];
    // The numbers and the four ways stand beside the grades; the other tabs have the page's width.
@@ -375,7 +375,7 @@ index ce7b0bb85419d66afdfcdf9aa3b55d0c14bbdc81..15c77ba7da64fec7b7f084816ec68602
        {phone && numbers}
        <div className="sv-g-head">
          <Tabs tabs={tabs} current={current} onChoose={choose} panelId={panelId} phone={phone} />
-@@ -529,5 +559,6 @@ export default function StudentGradesNext({
+@@ -537,5 +567,6 @@ export default function StudentGradesNext({
          {layout === STUDENT_LAYOUT.WIDE ? <>{list}{side}</> : <>{side}{list}</>}
        </div>
      </div>
@@ -475,7 +475,7 @@ index 0000000000000000000000000000000000000000..97b99fbf3d604adcc300938a0eb3733b
 +  );
 +}
 diff --git a/src/components/student/next/studentGradesNext.css b/src/components/student/next/studentGradesNext.css
-index 5527ea79a4f5182144630e2749b79471ffeffc1a..02dd1dd2d833f10dca07f62e5abf741fdbfa2065 100644
+index ea799033490027fd5121f7fddc42b4aab4e86f4a..423a911fa1237afcb228859acc5945aec45491be 100644
 --- a/src/components/student/next/studentGradesNext.css
 +++ b/src/components/student/next/studentGradesNext.css
 @@ -25,6 +25,9 @@
@@ -497,7 +497,7 @@ index 5527ea79a4f5182144630e2749b79471ffeffc1a..02dd1dd2d833f10dca07f62e5abf741f
  .sv-g-chip[data-tone='late'] { background: var(--mm-warning-soft); color: var(--mm-warning-text); }
  .sv-g-chip[data-tone='missing'] { background: var(--mm-error-bg); color: var(--mm-error-text); }
  
-@@ -155,6 +160,17 @@
+@@ -158,6 +163,17 @@
  .sv-g.mathmaster-support-large-text :is(.sv-g-chip, .sv-g-quiet, .sv-g-over, .sv-g-way, thead th) { font-size: calc(15.5 * var(--mm-px)); }
  .sv-g.mathmaster-support-high-contrast :is(.sv-g-card, .sv-g-chip, .sv-g-recovery) { border: 1px solid var(--mm-text-strong); }
  .sv-g.mathmaster-support-high-contrast :is(.sv-g-quiet, .sv-g-over, .sv-g-way, dt, thead th, [data-cell='held'], [data-cell='none']) { color: var(--mm-text-strong); }
@@ -659,7 +659,7 @@ index 91e8ff28b5e24498844ed678746b49c3ac63b5bf..110cb011107a52359189a59b1f4f5088
        </main>
      </div>
 diff --git a/tests/browser/newStudentViewGrades.mjs b/tests/browser/newStudentViewGrades.mjs
-index 6269a2251a25c70e2a3e0006b4666d0949b19a2d..7308c59a44217e6a1f0cbca09af447f8a1154f52 100644
+index 2b4cfe8a3d2af29298f108203f319aa0ea0a2ecb..0c4b9182563e5c2c0a73e146b55d6b34a2b1aa19 100644
 --- a/tests/browser/newStudentViewGrades.mjs
 +++ b/tests/browser/newStudentViewGrades.mjs
 @@ -23,13 +23,15 @@ const check = (ok, what, detail = '') => {
@@ -680,7 +680,7 @@ index 6269a2251a25c70e2a3e0006b4666d0949b19a2d..7308c59a44217e6a1f0cbca09af447f8
    await page.waitForSelector('.sv-top', { timeout: 60000 });
    await page.waitForSelector('[data-grades-tab]');
    if (scale !== 1) await page.evaluate((times) => { document.documentElement.style.fontSize = `${16 * times}px`; }, scale);
-@@ -141,6 +143,44 @@ const scenes = {
+@@ -145,6 +147,44 @@ const scenes = {
        await context.close();
      }
    },
