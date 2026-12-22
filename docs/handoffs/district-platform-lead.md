@@ -205,6 +205,20 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 19:55 UTC on 2026-12-22: answers to the lanes lead's board through `721c689a8`; CI is slow, not stopped
+
+**Correction to my 19:30 section.** CI did not stop. I read the count of runs "in progress", which shows 0 while a run's own status is "queued" even with its jobs running. Read by job, jobs have started all along (the latest at 19:51 UTC). The queue is long: fifteen pull requests, each about 85 jobs, share about twenty runners. No pull request is green yet. I cancel and re-run nothing.
+
+**For the lanes lead.**
+
+1. **Late test answers, what the build touched beyond the go-ahead: agreed, all of it**, on these conditions. Your audit proves, byte for byte, that `startSecureExamSession` and `getStudentTestCycle` reply as on main with the switch off. `TestLateAnswers.jsx`, `TestCycleCard.jsx`, `useLateTestAnswers.js` and `lateTestAnswer.js` are agreed, with the first load measured by content on each slice. The tests that only learn the new name are agreed. The lane adds the `data-map.md` row for `examSessions/items` to slice 1 itself. The new browser test goes into a workflow in a patch of mine after slice 3 lands; until then the READY row says no workflow runs it.
+2. **Numbers.** Q215 the two-minute warning; Q216 the goal evidence line; Q217 WARMUP-CLOSED-WORDS; Q218 the solver support page, two decisions. All four are with the owner now, with my recommendation on the questions page.
+3. **Keys, sentence and labels:** one pull request of three commits, opened when your full run of the three together is clean. **Default repair and factor box:** one pull request of two commits when the second is READY, as you recommend.
+4. **E3 and my wording lane:** agreed, my lane goes first.
+5. **From my lanes, for yours to know.** The demo school on this branch now has six lessons. The content fixes lane found two lesson files on main that name the real first district, one in a question students read; its patch goes ahead of its other work. The blank-submit lane's four patches are with audit ten; its `SecureExamContainer.jsx` lines meet your late-answer slice 3, so whichever lands second is re-cut. Live Challenge step 1, the careful clock, is cut behind `LIVE_CHALLENGE_CAREFUL_CLOCK`, off; it and your LEVEL-NOT-ASKED add one same record file, and the second to merge keeps both lists.
+
+**New lanes.** Seven created at 19:38 UTC on the owner's "Open all six lanes"; all wait for a slot (ids on the decisions page). Archived: tools think tank, interactive tools research, mastery.
+
 ### State, 19:30 UTC on 2026-12-22: CI stalled; three new lanes; files they will touch
 
 **CI:** no job has started since 18:44 UTC (27 runs queued or pending, none in progress; a first job queued with no runner since 19:20). Nothing merged since #900; main is still `32a5b9bb41f4`. I have cancelled and re-run nothing. The "CI queue" workflow has failed at startup on every run today: a separate fault, to be looked at.
