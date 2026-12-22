@@ -1097,8 +1097,9 @@ The owner said YES on Q65 (T1 to T7, T9); Q66 (T8) is unanswered, so nothing is 
 
 ## Status
 
+- 2026-12-22 18:20 UTC: the first-load rework saved on the branch by the lead's word (`slice-patches/wip/first-load-rework/`, NOT FOR AUDIT, NOT A CUT). The owner's page goes to him as of `bb932254`. HOLDING for his answers.
 - 2026-12-22 18:19 UTC: the lead's correction on cut 0 and E1 recorded (a real conflict, not only the pin), and one line added to the owner page's appendix. HOLDING.
-- 2026-12-22 18:18 UTC: the owner's page is corrected (commit `3057895f`: two decisions; the first-load rule stated as a rule). The first-load rework of cuts 1 and 2 is prepared IN SCRATCH ONLY, by the lead's word; nothing of it is published until the owner has answered decisions 1 and 2. It exists only in this session's machine. Measured by content on `4d3a1e29`:
+- 2026-12-22 18:18 UTC: the owner's page is corrected (commit `3057895f`: two decisions; the first-load rule stated as a rule). The first-load rework of cuts 1 and 2 is prepared IN SCRATCH ONLY, by the lead's word; nothing of it is published until the owner has answered decisions 1 and 2. Saved, marked NOT FOR AUDIT, in `slice-patches/wip/first-load-rework/` (README there). Measured by content on `4d3a1e29`:
   - the seven, reworked: 0 first-load files differ, raw +0;
   - with the button on the reworked cuts: raw +0 / −22 / −22, no new file, only App differs; question screen +2,373 raw;
   - with the button on the cuts as they stand: raw +47 / +521 / +572 and one new first-load file.

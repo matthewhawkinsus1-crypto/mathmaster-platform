@@ -1,0 +1,503 @@
+NOT FOR AUDIT, NOT A CUT. Saved so the work is not on one machine only. See README.md. Apply with git apply.
+The parked button (slice 5, source only) on the rework. Leaves out the one line in src/app/student/assignmentWorkspaceView.jsx.
+
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 361b4161..d8bd1e24 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -85,6 +85,10 @@ import { normalizeContextualQuestion } from './platform/context/wordProblemLayer
+ import { getEffectiveActivityPolicy, isActivityRole } from './platform/policies/activityPolicies';
+ import { CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy } from './platform/policies/calculatorPolicy';
+ import { useRuleCourse } from './platform/policies/courseRuleContext.js';
++import { assignmentCalculatorModeFrom } from './platform/policies/assignmentToolPolicy.js';
++import { solverSupportCandidate } from './platform/algebra/solverSupport/solverSupportCandidate.js';
++import { SOLVER_SUPPORT_POLICY_MODULES } from './platform/policies/solverSupportPolicyModules.js';
++import { SETUP_CHECK_MODULES } from './platform/algebra/solverSupport/setupCheckModules.js';
+ import { getToolDefinition } from './tools/toolRegistry';
+ import { buildRawPathResponse } from './platform/path/pathToolResponses';
+ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
+@@ -357,8 +361,11 @@ function QuestionEngineBody({
+   assessmentContext = null,
+   teacherCalculatorChoice = null,
+   // The assignment's calculator setting (toolPolicy.calculator), above the
+-  // question's own (calculatorPolicy.js resolveCalculatorPolicy).
+-  assignmentCalculatorMode = null,
++  // question's own (calculatorPolicy.js resolveCalculatorPolicy). The student
++  // assignment screen passes the whole `assignmentToolPolicy`; the Recovery
++  // runner still passes the calculator alone. Read in assignmentToolPolicy.js.
++  assignmentCalculatorMode: assignmentCalculatorModeProp = null,
++  assignmentToolPolicy = null,
+   // The host already has this question's calculator in its own toolbar (a
+   // Digital SAT or ACT item's graphing calculator, SecureExamContainer): the
+   // engine draws no Calculator of its own, so a student sees one calculator,
+@@ -1356,6 +1363,7 @@ function QuestionEngineBody({
+ 
+   // The no-calculator rule for grades 6 and 7 reads the course of the student's class (courseCalculatorRule.mjs).
+   const ruleCourse = useRuleCourse();
++  const assignmentCalculatorMode = assignmentCalculatorModeFrom({ assignmentToolPolicy, assignmentCalculatorMode: assignmentCalculatorModeProp });
+   const calculatorPolicy = useMemo(() => resolveCalculatorPolicy({
+     questionSpec: processedQuestion || {},
+     activityPolicy: resolvedActivityPolicy,
+@@ -1365,6 +1373,45 @@ function QuestionEngineBody({
+     assessmentContext,
+     course: ruleCourse,
+   }), [processedQuestion, resolvedActivityPolicy, studentProfile, teacherCalculatorChoice, assignmentCalculatorMode, assessmentContext, ruleCourse]);
++  // THE SOLVER AS A SUPPORT (slice 5). The cheap checks first: only when they
++  // all pass is solverSupportEntry.js fetched (the district gate, the resolver
++  // and the panel), so an assignment with the setting off fetches nothing new.
++  // The flag is kept for the attempt in which the first move was made: once a
++  // try is spent, the next attempt starts without it.
++  const solverSupportMaybe = solverSupportCandidate({ assignmentToolPolicy, executionScope, assessmentContext, activityRole, activityPolicy: resolvedActivityPolicy, course: ruleCourse });
++  const [solverSupportEntry, setSolverSupportEntry] = useState(null);
++  const [solverSupportOpen, setSolverSupportOpen] = useState(false);
++  const [solverSupportMoveAttempt, setSolverSupportMoveAttempt] = useState(null);
++  useEffect(() => {
++    if (!solverSupportMaybe || solverSupportEntry) return undefined;
++    let live = true;
++    import('./platform/algebra/solverSupport/solverSupportEntry.js').then((entry) => {
++      entry.bindSolverSupport({ policy: SOLVER_SUPPORT_POLICY_MODULES, setupCheck: SETUP_CHECK_MODULES });
++      if (live) setSolverSupportEntry(entry);
++    }).catch(() => {});
++    return () => { live = false; };
++  }, [solverSupportMaybe, solverSupportEntry]);
++  const solverSupportOffered = Boolean(solverSupportMaybe && solverSupportEntry?.solverSupportOfferFor({
++    toolPolicy: assignmentToolPolicy,
++    activityRole,
++    verdictsWithheld: !showOutcomeFeedback,
++    question: processedQuestion,
++    calculator: { questionSpec: processedQuestion || {}, activityPolicy: resolvedActivityPolicy, studentSupportProfile: studentProfile, teacherCalculatorChoice, assignmentCalculatorMode, assessmentContext, course: ruleCourse },
++  }).offered);
++  const solverSupportAttempt = Number(record.totalAttempts) || 0;
++  const solverSupportUsed = solverSupportOffered && solverSupportMoveAttempt === solverSupportAttempt;
++  const recordSolverSupportMove = useCallback(() => setSolverSupportMoveAttempt((at) => (at === solverSupportAttempt ? at : solverSupportAttempt)), [solverSupportAttempt]);
++  const SolverSupportPanel = solverSupportEntry?.SolverSupportPanel;
++  const solverSupportSlot = solverSupportOffered && SolverSupportPanel && !locked ? (
++    <div data-solver-support-slot>
++      {!solverSupportOpen && (
++        <button type="button" data-solver-support-button onClick={() => setSolverSupportOpen(true)} style={{ minHeight: 44, marginTop: 10, padding: '10px 16px', fontWeight: 800, borderRadius: 8 }}>
++          Solve it step by step
++        </button>
++      )}
++      {solverSupportOpen && <SolverSupportPanel key={solverSupportAttempt} StepByStepAlgebraCore={StepByStepAlgebraCore} onFirstMove={recordSolverSupportMove} onClose={() => setSolverSupportOpen(false)} />}
++    </div>
++  ) : null;
+   // A graphing calculator is a real one (enter f(x), trace, zeros, min, max),
+   // opened by the same control. Not inside an assessment context: a secure
+   // test brings its own (SecureExamContainer), and must not get a second.
+@@ -1476,10 +1523,13 @@ function QuestionEngineBody({
+     // multiple-choice item's choices the question's graphing calculator shows
+     // tried, read from its state at submit (never a key press). Never graded;
+     // never under an assessment context, where no graphing calculator is
+-    // offered. Off, the build folds this to `supportUsage` alone.
+-    supportUsage: globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered
+-      ? { ...supportUsage, ...answerChoicesEvidence(processedQuestion) }
+-      : supportUsage,
++    // offered. Off, the build folds this to `supportUsage` alone. The solver
++    // support's flag is added to whichever object results.
++    supportUsage: ((usage) => (solverSupportUsed ? { ...usage, solverSupportUsed: true } : usage))(
++      globalThis.__CALCULATOR_TECHNIQUES__ && calculatorUsed && graphingCalculatorOffered
++        ? { ...supportUsage, ...answerChoicesEvidence(processedQuestion) }
++        : supportUsage,
++    ),
+     hintUsed,
+     workedExampleUsed,
+     workedExampleShown,
+@@ -4170,6 +4220,7 @@ function QuestionEngineBody({
+           </div>
+         </fieldset>
+         )}
++        {solverSupportSlot}
+ 
+         {scaffoldRequired && (
+           // Not a page-wide modal (review of #463): it covers only the work
+diff --git a/src/platform/algebra/solverSupport/SolverSupportPanel.jsx b/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
+new file mode 100644
+index 00000000..f1a84939
+--- /dev/null
++++ b/src/platform/algebra/solverSupport/SolverSupportPanel.jsx
+@@ -0,0 +1,179 @@
++/*
++ * THE SOLVER AS A SUPPORT: THE PANEL (slice 5).
++ *
++ * Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md,
++ * sections 2.1 to 2.4 and mock-ups 11 to 13 (branch
++ * claude/lane-solver-anywhere-design; the owner's Q65).
++ *
++ *   - The two sentences come first, before anything can be done.
++ *   - The student writes the equation and chooses the letter; the set-up
++ *     check (setupCheck.js, slice 2) says ready, choose, refused or unreadable,
++ *     and the board opens only on ready.
++ *   - The board is the step solver at level 5 (Open), with no hint, no
++ *     worked example, nothing graded (no onStepGrade) and no tries: the panel
++ *     never touches the answer box or the record.
++ *   - `onFirstMove` is called at the first move the student submits on the
++ *     board, accepted or refused: the board's equation changes from the one
++ *     Started on, a step is committed, or the board refuses a try (onSlip).
++ *     Never on opening the panel, the set-up, Start, typing a value or close.
++ *     The host records it once.
++ *   - The result is shown, never copied: "Your result: … Does … make sense in
++ *     the question?"
++ *
++ * An equation the router sends to the relation workspace (a literal equation
++ * with another letter squared) is refused before Start, in plain words: the
++ * relation board does not yet tell its host when a move is made, so the
++ * attempt could not be recorded honestly.
++ *
++ * The board is handed in by the host (QuestionEngine already holds the step
++ * solver), as ShowTheStep's is: a static import here would make the dynamic
++ * entry reach the solver's whole graph and reshuffle chunks the first load
++ * fetches.
++ *
++ * Imports no answer, grading or record module (a test holds it).
++ */
++import React, { useCallback, useMemo, useRef, useState } from 'react';
++import { SETUP_STATUS, checkSolverSetup } from './setupCheck.js';
++
++export const SOLVER_SUPPORT_TEXT = Object.freeze({
++  button: 'Solve it step by step',
++  title: 'Solve it step by step',
++  cost: "If you make a move here, this question counts as done with help. It still earns its points, but it counts less toward mastering this skill and doesn't count toward unlocking Recovery.",
++  checkEquation: 'The solver checks your moves, not your equation. Check your equation against the question.',
++  yourEquation: 'Your equation',
++  solveFor: 'Solve for',
++  start: 'Start',
++  close: 'Close the solver',
++  relation: "The solver here can't solve this equation yet. Solve it in your own work.",
++  withHelp: 'This question counts as done with help.',
++});
++
++/** "x = 4" when the equation has the letter alone on one side, else null. */
++export const solverSupportResult = (equation, letter) => {
++  if (!equation || !letter) return null;
++  const left = String(equation.left ?? '').replace(/\s+/g, '');
++  const right = String(equation.right ?? '').replace(/\s+/g, '');
++  const holds = (side) => new RegExp(`(^|[^A-Za-z])${letter}([^A-Za-z]|$)`).test(side);
++  if (left === letter && right && !holds(right)) return `${letter} = ${right}`;
++  if (right === letter && left && !holds(left)) return `${letter} = ${left}`;
++  return null;
++};
++
++const box = { marginTop: 14, padding: 14, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)' };
++const note = { margin: '0 0 8px', fontWeight: 700, color: 'var(--mm-text)', lineHeight: 1.45 };
++const button = { minHeight: 44, padding: '10px 16px', fontWeight: 800, borderRadius: 8, border: '1px solid var(--mm-border-strong, var(--mm-border))', background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', cursor: 'pointer' };
++
++export default function SolverSupportPanel({ StepByStepAlgebraCore, onFirstMove, onResult = null, onClose = null }) {
++  const text = SOLVER_SUPPORT_TEXT;
++  const [typed, setTyped] = useState('');
++  const [letter, setLetter] = useState(null);
++  const [board, setBoard] = useState(null);
++  const [result, setResult] = useState(null);
++  const moved = useRef(false);
++  const check = useMemo(() => checkSolverSetup(typed, letter), [typed, letter]);
++  const relation = check.status === SETUP_STATUS.READY && check.workspace !== 'step';
++
++  const firstMove = useCallback(() => {
++    if (moved.current) return;
++    moved.current = true;
++    onFirstMove?.();
++  }, [onFirstMove]);
++  const onWorkStepsChange = useCallback((steps) => { if (Array.isArray(steps) && steps.length > 0) firstMove(); }, [firstMove]);
++  // The board reports its equation on every change (to a host that grades;
++  // this one grades nothing). The first report is the equation Started on;
++  // any later one is a move the student submitted and the board took.
++  const startedEquation = useRef(null);
++  const onBoardState = useCallback((state) => {
++    const latex = Array.isArray(state?.parts) ? state.parts[0]?.response : undefined;
++    if (startedEquation.current === null) { startedEquation.current = latex ?? ''; return; }
++    if ((latex ?? '') !== startedEquation.current) firstMove();
++  }, [firstMove]);
++  const onEquationChange = useCallback((equation) => {
++    const found = solverSupportResult(equation, board?.letter);
++    setResult(found);
++    onResult?.(found);
++  }, [board, onResult]);
++  const boardQuestion = useMemo(() => (board ? {
++    type: 'stepAlgebra',
++    leftExpression: board.equation.left,
++    rightExpression: board.equation.right,
++    solveFor: board.letter,
++    workspaceDifficulty: 5,
++  } : null), [board]);
++
++  return (
++    <section data-solver-support-panel aria-label={text.title} style={box}>
++      <p data-solver-support-cost style={note}>{text.cost}</p>
++      <p data-solver-support-check-equation style={note}>{text.checkEquation}</p>
++      {!board && (
++        <div data-solver-support-setup>
++          <label style={{ display: 'block', fontWeight: 800, marginTop: 8 }}>
++            {text.yourEquation}
++            <input
++              type="text"
++              inputMode="text"
++              autoComplete="off"
++              spellCheck={false}
++              data-solver-support-equation
++              value={typed}
++              onChange={(event) => { setTyped(event.target.value); setLetter(null); }}
++              style={{ display: 'block', width: '100%', boxSizing: 'border-box', minHeight: 44, marginTop: 6, fontSize: 'calc(18 * var(--mm-px))', padding: '6px 10px' }}
++            />
++          </label>
++          {check.letters.length > 1 && (
++            <div role="group" aria-label={text.solveFor} data-solver-support-letters style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
++              <span style={{ alignSelf: 'center', fontWeight: 800 }}>{text.solveFor}</span>
++              {check.letters.map((name) => (
++                <button key={name} type="button" aria-pressed={letter === name} onClick={() => setLetter(name)} style={{ ...button, minWidth: 44, background: letter === name ? 'var(--mm-info-bg)' : button.background }}>{name}</button>
++              ))}
++            </div>
++          )}
++          {typed.trim() !== '' && check.status !== SETUP_STATUS.READY && (
++            <p role="status" data-solver-support-setup-message data-reason={check.reason} style={{ margin: '10px 0 0', color: 'var(--mm-text)' }}>{check.message}</p>
++          )}
++          {relation && <p role="status" data-solver-support-setup-message data-reason="relationWorkspace" style={{ margin: '10px 0 0', color: 'var(--mm-text)' }}>{text.relation}</p>}
++          <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
++            <button
++              type="button"
++              data-solver-support-start
++              disabled={check.status !== SETUP_STATUS.READY || relation}
++              onClick={() => setBoard({ equation: check.equation, letter: check.letter })}
++              style={button}
++            >
++              {text.start}
++            </button>
++            {onClose && <button type="button" onClick={onClose} style={button}>{text.close}</button>}
++          </div>
++        </div>
++      )}
++      {board && StepByStepAlgebraCore && (
++        <div data-solver-support-board>
++          <StepByStepAlgebraCore
++            question={boardQuestion}
++            onStateChange={onBoardState}
++            embedded
++            embeddedTitle={text.yourEquation}
++            showPrompt={false}
++            hintsAllowed={false}
++            onWorkStepsChange={onWorkStepsChange}
++            onSlip={firstMove}
++            onEquationChange={onEquationChange}
++          />
++          {onClose && <button type="button" onClick={onClose} style={{ ...button, marginTop: 10 }}>{text.close}</button>}
++        </div>
++      )}
++      {result && <SolverSupportResult result={result} />}
++    </section>
++  );
++}
++
++/** The result line: shown, never copied into the answer box (S2). */
++export function SolverSupportResult({ result }) {
++  const text = SOLVER_SUPPORT_TEXT;
++  return (
++    <div data-solver-support-result role="status" style={{ marginTop: 10 }}>
++      <p style={{ margin: 0, fontWeight: 800 }}>Your result: {result}. Does {result} make sense in the question?</p>
++      <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)' }}>{text.withHelp}</p>
++    </div>
++  );
++}
+diff --git a/src/platform/algebra/solverSupport/setupCheck.js b/src/platform/algebra/solverSupport/setupCheck.js
+index 59c645be..341428ee 100644
+--- a/src/platform/algebra/solverSupport/setupCheck.js
++++ b/src/platform/algebra/solverSupport/setupCheck.js
+@@ -158,13 +158,14 @@ const bareFunctionRun = (text) => {
+ };
+ /*
+  * Function notation: f, g or h applied directly to a bracket that holds only
+- * one letter or one number (`f(x)`, `g(2)`), and not run on from a letter, a
+- * digit, a point, a bracket or a backslash. Refused by name: read as a
++ * one letter or one number (`f(x)`, `g(2)`, and `2f(x)`: a coefficient before
++ * it is most likely two times f at x, the lanes lead's slice 5 ruling), and not
++ * run on from a letter, a point, a bracket or a backslash. Refused by name: read as a
+  * product it would open the board on f times x. Every other letter before a
+  * bracket is a product, as middle-school students write it: `l(w)`, `r(t)`,
+  * `m(x)`, `a(2)`, `2(x)`, `a(x + 1)`, `(x)(3)`.
+  */
+-const FUNCTION_NOTATION = /(?<![A-Za-z0-9.\\)])([fgh])\s*\(\s*([A-Za-z]|\d+(?:\.\d+)?)\s*\)/;
++const FUNCTION_NOTATION = /(?<![A-Za-z.\\)])([fgh])\s*\(\s*([A-Za-z]|\d+(?:\.\d+)?)\s*\)/;
+ // The middle dot a student may type for times, read as * in this reader only.
+ const MIDDLE_DOT = /\u00B7/g;
+ 
+diff --git a/src/platform/algebra/solverSupport/solverSupportCandidate.js b/src/platform/algebra/solverSupport/solverSupportCandidate.js
+new file mode 100644
+index 00000000..bb115ae1
+--- /dev/null
++++ b/src/platform/algebra/solverSupport/solverSupportCandidate.js
+@@ -0,0 +1,33 @@
++/*
++ * THE SOLVER AS A SUPPORT: THE CHEAP CHECKS, BEFORE ANYTHING IS FETCHED (slice 5).
++ *
++ * QuestionEngine asks this on every question. Only when every check passes
++ * does it fetch solverSupportEntry.js (and with it the district gate in
++ * assignmentAiService.js, the resolver and the panel). With the assignment's
++ * setting off, which is every assignment today, a student's device fetches
++ * nothing it did not fetch before (the lanes lead's ruling B (a)).
++ *
++ * The checks are only a filter, never the decision: the resolver
++ * (solverSupportPolicy.js, slice 1) decides, with the district's switch.
++ */
++import { assignmentSolverSupportFrom } from '../../policies/assignmentToolPolicy.js';
++
++const ROLES = Object.freeze(['classwork', 'practice']);
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const role = (value) => String(value ?? '').trim().toLowerCase();
++
++export const solverSupportCandidate = ({
++  assignmentToolPolicy = null,
++  executionScope = null,
++  assessmentContext = null,
++  activityRole = null,
++  activityPolicy = null,
++  course = null,
++} = {}) => (
++  assignmentSolverSupportFrom(assignmentToolPolicy)
++  && executionScope === 'student'
++  && !assessmentContext
++  && ROLES.includes(role(activityRole))
++  && isObject(activityPolicy) && activityPolicy.secure !== true && ROLES.includes(role(activityPolicy.role))
++  && typeof course === 'string' && course.trim() !== ''
++);
+diff --git a/src/platform/algebra/solverSupport/solverSupportEntry.js b/src/platform/algebra/solverSupport/solverSupportEntry.js
+new file mode 100644
+index 00000000..f40b1c83
+--- /dev/null
++++ b/src/platform/algebra/solverSupport/solverSupportEntry.js
+@@ -0,0 +1,41 @@
++/*
++ * THE SOLVER AS A SUPPORT: WHAT A STUDENT'S DEVICE FETCHES ONLY WHEN THE CHEAP
++ * CHECKS PASS (slice 5). QuestionEngine reaches this module by dynamic
++ * import() alone (solverSupportCandidate.js decides when), so the district
++ * gate (assignmentAiService.js), the resolver and the panel are never fetched
++ * for an assignment with the setting off.
++ */
++import { SOLVER_SUPPORT_STUDENT_OFFERED } from '../../../services/assignmentAiService.js';
++import { SOLVER_SUPPORT_RUNTIME_MODE, bindSolverSupportPolicy, solverSupportOffer } from '../../policies/solverSupportPolicy.js';
++import { bindSetupCheck } from './setupCheck.js';
++import { solverSupportItemSetsUp } from './solverSupportItem.js';
++
++/** The shared modules, handed in by QuestionEngine before anything here is used; a missing one throws, and there is no button. */
++export const bindSolverSupport = ({ policy, setupCheck } = {}) => {
++  bindSolverSupportPolicy(policy);
++  bindSetupCheck(setupCheck);
++};
++
++export { default as SolverSupportPanel } from './SolverSupportPanel.jsx';
++
++/**
++ * The resolver's answer for one question on the student assignment screen,
++ * the only host that hands QuestionEngine the assignment's toolPolicy. The
++ * district's switch is the student gate; the course is passed by name.
++ */
++export const solverSupportOfferFor = ({
++  toolPolicy, activityRole, verdictsWithheld, question, calculator, districtFeatureOn = SOLVER_SUPPORT_STUDENT_OFFERED,
++} = {}) => {
++  const offer = solverSupportOffer({
++    districtFeatureOn,
++    toolPolicy,
++    host: 'assignment',
++    activityRole,
++    runtimeMode: SOLVER_SUPPORT_RUNTIME_MODE,
++    verdictsWithheld,
++    question,
++    calculator,
++  });
++  if (!offer.offered) return offer;
++  return solverSupportItemSetsUp(question) ? offer : Object.freeze({ offered: false, reason: 'itemDoesNotSetUp' });
++};
+diff --git a/src/platform/algebra/solverSupport/solverSupportItem.js b/src/platform/algebra/solverSupport/solverSupportItem.js
+new file mode 100644
+index 00000000..5a5ef203
+--- /dev/null
++++ b/src/platform/algebra/solverSupport/solverSupportItem.js
+@@ -0,0 +1,44 @@
++// The solver as a support (slice 5): does the question's own item set up?
++// Fetched with solverSupportEntry.js only; imported by nothing a first load holds.
++import { SETUP_STATUS, checkSolverSetup } from './setupCheck.js';
++
++/*
++ * THE ITEM MUST SET UP (the lanes lead's ruling on slice 1b, item 3). The
++ * button is offered only where the question's own prompt holds an equation
++ * the set-up check carries (ready, or ready once a letter is chosen). An item
++ * with no equation in it (a story the student would write the equation for)
++ * is refused, failing closed, until the owner rules otherwise.
++ */
++const MATH_CHARACTER = /[0-9A-Za-z().+\-*/^ ]/;
++const trimToMath = (segment, fromEnd) => {
++  const parts = segment.split(/(\s+)/);
++  const order = fromEnd ? parts.reverse() : parts;
++  const kept = [];
++  for (const part of order) {
++    if (/[A-Za-z]{2,}/.test(part)) break;
++    kept.push(part);
++  }
++  return (fromEnd ? kept.reverse() : kept).join('').trim();
++};
++/** The equations written in a prompt: inside $…$ or \(…\), else around each "=" in plain text. */
++export const solverSupportItemEquations = (prompt) => {
++  const text = String(prompt ?? '').replace(/\u2212/g, '-');
++  const found = [];
++  for (const match of text.matchAll(/\$([^$]+)\$|\\\(([^]*?)\\\)/g)) {
++    const math = match[1] || match[2] || '';
++    if ((math.match(/=/g) || []).length === 1) found.push(math);
++  }
++  if (found.length) return found;
++  for (let at = text.indexOf('='); at >= 0; at = text.indexOf('=', at + 1)) {
++    let from = at;
++    while (from > 0 && MATH_CHARACTER.test(text[from - 1])) from -= 1;
++    let to = at + 1;
++    while (to < text.length && MATH_CHARACTER.test(text[to])) to += 1;
++    const left = trimToMath(text.slice(from, at), true);
++    const right = trimToMath(text.slice(at + 1, to), false).replace(/[.,]+$/, '');
++    if (left && right && /[A-Za-z]/.test(left + right) && /\d/.test(left + right)) found.push(`${left} = ${right}`);
++  }
++  return found;
++};
++export const solverSupportItemSetsUp = (question) => solverSupportItemEquations(question?.prompt)
++  .some((equation) => [SETUP_STATUS.READY, SETUP_STATUS.CHOOSE].includes(checkSolverSetup(equation, null).status));
+diff --git a/src/platform/policies/assignmentToolPolicy.js b/src/platform/policies/assignmentToolPolicy.js
+new file mode 100644
+index 00000000..d57fae99
+--- /dev/null
++++ b/src/platform/policies/assignmentToolPolicy.js
+@@ -0,0 +1,27 @@
++/*
++ * THE ASSIGNMENT'S TOOL SETTINGS AS QUESTIONENGINE READS THEM.
++ *
++ * The student assignment screen (assignmentWorkspaceView.jsx, a first-load
++ * file) hands QuestionEngine the assignment's whole `toolPolicy`
++ * (`assignmentToolPolicy`), and QuestionEngine, fetched later, reads what it
++ * needs from it here. It replaced `assignmentCalculatorMode={assignment?.
++ * toolPolicy?.calculator || null}` so the solver-as-a-support setting could
++ * reach the engine without adding a byte to the first load (the lanes lead's
++ * way D, 2026-12-21). Hosts that still pass `assignmentCalculatorMode` (the
++ * Recovery runner, the calculator browser harness) are read as before.
++ *
++ * Imported only by QuestionEngine.jsx: it is part of that later chunk.
++ */
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++
++/**
++ * The assignment's calculator setting, exactly as the screen used to send it:
++ * the toolPolicy's `calculator`, or null. When a host passes no toolPolicy,
++ * the old prop as it came. The toolPolicy wins when both are passed.
++ */
++export const assignmentCalculatorModeFrom = ({ assignmentToolPolicy = null, assignmentCalculatorMode = null } = {}) => (
++  isObject(assignmentToolPolicy) ? (assignmentToolPolicy.calculator || null) : assignmentCalculatorMode
++);
++
++/** The solver-as-a-support setting (Pre-Flight, slice 4): on only for a plain `true`. */
++export const assignmentSolverSupportFrom = (assignmentToolPolicy = null) => isObject(assignmentToolPolicy) && assignmentToolPolicy.solverSupport === true;
+diff --git a/src/services/assignmentAiService.js b/src/services/assignmentAiService.js
+index baa42945..5005e141 100644
+--- a/src/services/assignmentAiService.js
++++ b/src/services/assignmentAiService.js
+@@ -10,6 +10,10 @@ export const AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair');
+ // The teacher's solver-support switch in Pre-Flight (SolverSupportSetting.jsx).
+ // Read here, not there, so the district gate stays one file imported once.
+ export const SOLVER_SUPPORT_OFFERED = laterScreenOn('teacher.solverSupport');
++// The student's "Solve it step by step" (slice 5). A student's device reaches
++// this file by dynamic import only after the cheap checks pass
++// (solverSupportCandidate.js): with the assignment's setting off it is never fetched.
++export const SOLVER_SUPPORT_STUDENT_OFFERED = laterScreenOn('student.solverSupport');
+ 
+ const authorAssignment = httpsCallable(functions, 'authorAssignmentWithAI', {
+   timeout: 300000,
