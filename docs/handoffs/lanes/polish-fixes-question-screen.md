@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-22, 23:20 UTC):** claims 1 to 6 are delivered as seven patches in `slice-patches/`, on main `870b3d781`, for the lead's audit. Claims 7 and 9 are held. Claim 8 is withdrawn. Next: claims for rows 13 and 33 (student half), then the parts not walked.
+- **State (2026-12-22, 23:20 UTC):** claims 1 to 6 are delivered as seven patches in `slice-patches/`, on main `870b3d781`, for the lead's audit. Claims 7 and 9 are held. Claim 8 is withdrawn. Rows 13 and 33 (student half) are claimed below and wait for an answer. Next: the parts not walked.
 - **Main walked:** `3c11bfcef`.
 
 ## The main result
@@ -33,6 +33,56 @@ What still goes wrong is narrower than row 5 says: some graphs do not fit in a C
 
 All nine change what students see today, so each needs the owner's yes. First-load bytes have not been measured for any of them.
 
+## Claims for rows 13 and 33 (student half)
+
+Tried in a scratch copy of main `870b3d781`. Nothing is cut. Pictures show before on the left, after on the right.
+
+### Row 13: a sample answer sits in the box
+
+**What a student sees:** "For example -7" above the box, and -7 again inside it, in the size of a typed answer. [picture](polish-fixes-question-screen/shots/11-sample-answer-in-box.jpg)
+
+**Proposed:** when the line above gives the example, the box is empty. Boxes with no example above keep "Type your answer", and a teacher's own words in a box stay.
+
+| | |
+| --- | --- |
+| File | `src/platform/interaction/answerFormatHints.js`, one line |
+| Who else is in it | Nobody |
+| First load | 0 bytes, by content |
+| Tests that move | 8 expectations, in the files that read this helper. They hold today's rule, "the box keeps the example alone", so each would move with its reason beside it |
+| Not covered | The same slip in the graph questions' own boxes (`src/InteractiveGraphWorkspace.jsx`, free), and shape samples such as "(x, y)" in Ordered Pair and Systems |
+
+**This reverses an earlier choice**, so it needs the owner's yes. The other way is to keep the example in the box, smaller and paler. **Recommendation:** the empty box: the example is still there, one line above.
+
+### Row 33, student half: blank strips down both sides
+
+**What a student sees:** a column 1,126 pixels wide with a blank 120-pixel strip on each side at 1366. [picture](polish-fixes-question-screen/shots/12-side-strips-home.jpg)
+
+**Proposed:** on student pages the column is as wide as the window, and its two border lines go. Only windows wider than 1,126 pixels change.
+
+| Page, at 1366 | What moves |
+| --- | --- |
+| Home, Assignments, Grades, My Rewards, Tests & Exams | Only the background and the top bar widen. The cards stay where they are |
+| My Math Path | The same, and its own header row spreads to the window's edges |
+| A lesson question | 36 pixels wider (1,084 to 1,120), its own limit. [picture](polish-fixes-question-screen/shots/14-side-strips-question.jpg) |
+| STAAR mode | The question stays where it is |
+| Secure Test, no tool open | The question stays where it is |
+| Secure Test, calculator open | The question gets about 175 pixels wider |
+| Secure Test, calculator and reference sheet both open | **The question goes from one word a line to a normal card.** [picture](polish-fixes-question-screen/shots/13-side-strips-test-two-tools.jpg) |
+
+The page heights are the same and nothing scrolls sideways. The secure Test was checked at 768 and 633 high; the other pages at 768 only.
+
+| | |
+| --- | --- |
+| File | `src/index.css`, the `#root` rule |
+| Who else is in it | The accessibility fixes lane (I, L, M, Q, T, U), in other rules. The teacher view lane has the teacher and sign-in half of the same rule |
+| First load, student half alone | **+97 bytes as written, +46 downloaded**, on every page |
+| First load, both halves in one change | **80 bytes fewer as written, 19 fewer downloaded** |
+| To mind | The student preview a teacher opens uses the same marker as the student's pages, so it would change too unless left out |
+
+**Recommendation:** one patch for both halves, by whichever lane you choose, because it is smaller and the two halves cannot end up mismatched. If the halves must stay apart, I need your word on the 46 bytes first.
+
+**Not checked yet:** STAAR mode and the lesson pages at 633, windows wider than 1366, dark mode, Live Challenge, and Recovery.
+
 ## Rows not claimed
 
 | Row | Why |
@@ -41,7 +91,6 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 | 6, 19, 142, 146 | Patches already wait in the polish fixes lane: WARMUP-BAND, TIMED-NOTICES-CLOSE, CALC-KEYS, STAAR-QUESTION-MENU |
 | 5, the see-through edges | PINNED-BARS-CLEAN-EDGES waits there too |
 | 21 | The integrator's blank-submit lane |
-| 13 | The sample answer in the box is still there on several kinds of question, such as ordered pairs. It is in the shared answer box and in question data, and the solver lane has raised it. Not claimed without your word |
 | 40, 242 | Marking, not the screen |
 | 166, 231, 232, 233 | Pop-ups, Spotlight, closed Warm-Up words and offline words: under `src/app/student`, or already with the Chromebook day lane. Not re-checked |
 | 226 | The accessibility lane's STAAR colours |
