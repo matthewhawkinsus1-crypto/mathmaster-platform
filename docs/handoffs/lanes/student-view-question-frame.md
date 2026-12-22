@@ -89,12 +89,13 @@ unless a row says otherwise. To see one, add what the last column says to the tr
    view's own bars are on top of that: at 250% the work shows for about 90 of 307 pixels. The mock-ups have no such
    screen. **The lead's ruling, 2026-12-22:** while a question is open and the window is under 500 pixels
    high, the places and the top bar are hidden, as on an upright phone, and the strip's Back is the way out. Built as 05-E.
-   A **departure for you to see**: at 200% on the left, at 250% on the right.
+   The strip there drops the words "Classwork, Question 1 of 9": the list beside it says "Classwork Q1", so only "of 9" is
+   lost, and More keeps its word. A **departure for you to see**: at 200% on the left, at 250% on the right.
    ![A question at 200% and at 250% zoom](student-view-question-frame-zoom.jpg)
 7. **Where the keyboard starts after the worked example closes**, on work that takes no typing (Graph a line, Step by
    step). It goes to Hint, by a written rule in `yourTurnFocus.js`, in both views. *Recommendation:* the heading of the
    work instead. That file is shared, and the change would be seen today, so it is not this lane's to make.
-8. **The due time on an open question** is in the strip, on a laptop and a phone, wherever one is set; once it has passed,
+8. **The due time on an open question** is in the strip, at every size, wherever one is set; once it has passed,
    the last day for late work (the lead's ruling, 2026-12-22, from Q191: due times are always kept). The mock-ups' strip
    has none, so it is a **departure for you to see**. Built as 05-F.
    ![The due time on a laptop and a phone](student-view-question-frame-due.jpg)
@@ -108,9 +109,8 @@ their one helper and lands with them (the lead's order, 2026-12-22).
 The second: with 05-C in, if the top bar loads after the question, both it and the strip show a way out. The frame
 looked for the bar once. 05-D has a style rule instead, which does not depend on the order.
 
-The third: on the combined copy a phone has no Log Out while a question is open. The frame lane's 1c moves it from
-today's name bar into the top bar and the bottom bar's More, and this frame hides both there (mock-up p04 has neither).
-It is one Back away. To be put in the strip's More, with 05-D.
+The third, until 05-D: a phone has no Log Out while a question is open. 05-D puts it in the strip's More, on a phone, in a
+short window and in full screen.
 
 With References **and** a calculator open on a laptop, the work is narrow again and Open Work View may cover its title.
 

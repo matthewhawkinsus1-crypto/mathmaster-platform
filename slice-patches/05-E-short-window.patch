@@ -1,26 +1,26 @@
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
-index 65202dfe0..9530843b1 100644
+index 919085b00..ca69caa98 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -1,3 +1,3 @@
  [
--{"key":"bc7a049e8766578e","at":"+1,305 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"55368e16d87f6977","at":"+1,305 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+-{"key":"95da69a575f58dbd","at":"+1,325 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"8edb7a10e49140cf","at":"+1,325 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-index 936e6445f..6fa2b9ed3 100644
+index f367f41ae..f1bc8af39 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -1,3 +1,3 @@
  [
--{"key":"b792af1dbc929894","at":"+1,186 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"00a4fd117cd87c04","at":"+1,206 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+-{"key":"2acce3d75f0499ec","at":"+1,192 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"4d36b34f3b410530","at":"+1,223 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
-index e05e48d08..71ac101fe 100644
+index ffb69af77..81f905784 100644
 --- a/src/app/student/next/StudentQuestionFrame.jsx
 +++ b/src/app/student/next/StudentQuestionFrame.jsx
-@@ -76,7 +76,7 @@ function FullScreenButton({ full, className = '', onPressed = null }) {
+@@ -78,7 +78,7 @@ function FullScreenButton({ full, className = '', onPressed = null }) {
    if (!full) return null;
    return (
      <button type="button" className={`sv-q-full ${className}`.trim()} data-student-full-screen="" data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
@@ -30,10 +30,10 @@ index e05e48d08..71ac101fe 100644
    );
  }
 diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
-index 563828f72..327bb557b 100644
+index 883e6b8bf..a7147074d 100644
 --- a/src/components/student/next/studentQuestion.css
 +++ b/src/components/student/next/studentQuestion.css
-@@ -127,6 +127,26 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
+@@ -133,6 +133,37 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
  html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
  html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
  
@@ -41,7 +41,7 @@ index 563828f72..327bb557b 100644
 +   work is 280px wide and its Open Work View button is on its own title. A calculator beside the work keeps its column. */
 +html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active),
 +html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: 0 minmax(0, 1fr) 190px; }
-+html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
++html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: relative; top: auto; max-height: none; margin-bottom: 12px; }
 +
 +/* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
 +/* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
@@ -50,21 +50,32 @@ index 563828f72..327bb557b 100644
 +  html[data-question-layout='stack'] :is(.sv-rail, .sv-top, .sv-bar) { display: none !important; }
 +  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 +  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; padding-bottom: 0; }
++  /* One row: the list beside it says which question too, so the title is for a screen reader only, and "More", the one way
++     to Log Out here, keeps its word. */
++  html[data-question-layout='stack'] .is-collapsed .mathmaster-collapsed-current-location { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-status-chip { min-width: max(68px, calc(68 * var(--mm-px))); }
++  /* More: the dates on one line, and it scrolls where the window is shorter than it. */
++  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-status-panel { max-height: calc(100dvh - 90px); overflow-y: auto; }
++  html[data-question-layout='stack'] [data-question-header-lines] { display: flex; flex-wrap: wrap; gap: 2px 16px; }
++  /* Where one row is still too wide (250%), a second line, and nothing leaves the screen. */
++  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; }
 +}
 +/* Beside a task the strip is one row of today's buttons with no room for this one's words: its picture stays, and its
-+   name for a screen reader. Where the row is still too wide (250%), it takes a second line instead of leaving the screen. */
++   name for a screen reader. */
 +html[data-question-layout='stack'] .sv-q-full--strip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++/* The list gives up width first, so the strip stays one row for as long as it can. */
++html[data-question-layout='stack'] .is-collapsed .mathmaster-unified-question-controls { flex: 1 1 0; min-width: min-content; grid-template-columns: max-content minmax(90px, 1fr) max-content; }
++html[data-question-layout='stack'] .is-collapsed .mathmaster-collapsed-current-location { flex: 0 0 max-content; }
 +html[data-question-layout='stack'] .sv-q-full--strip { position: relative; flex: 0 0 auto; }
-+@media (max-height: 20em) { html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; } }
 +
  /* ------------------------------------------------------------ Phone (p04): the strip, the task, the work, and one dock */
  /* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */
  html[data-question-layout='phone'] :is(.sv-top, .sv-bar) { display: none !important; }
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index d0c569539..409ca5f91 100644
+index a43198719..1a122103a 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -547,6 +547,47 @@ const frame = () => [
+@@ -598,6 +598,53 @@ const frame = () => [
      check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
      await close();
    }],
@@ -97,10 +108,16 @@ index d0c569539..409ca5f91 100644
 +        bars: ['.sv-rail', '.sv-top', '.sv-bar'].filter((part) => [...document.querySelectorAll(part)].some(shown)),
 +        cut: [...strip.querySelectorAll('button, select')].filter((element) => shown(element) && (element.getBoundingClientRect().right > innerWidth + 1 || element.getBoundingClientRect().left < 0)).map((element) => element.innerText || element.ariaLabel),
 +        work: innerHeight - strip.getBoundingClientRect().bottom,
++        more: (({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)(strip.querySelector('.mathmaster-assignment-status-chip')),
++        over: [...strip.querySelectorAll('button, select, strong')].filter((element) => shown(element) && getComputedStyle(element.parentElement).clipPath === 'none').flatMap((element, at, all) => all.slice(at + 1).filter((other) => {
++          const [a, b] = [element.getBoundingClientRect(), other.getBoundingClientRect()];
++          return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
++        }).map((other) => `${element.innerText} and ${other.innerText}`)),
 +      };
 +    });
 +    check(seen.bars.length === 0 && seen.work >= height * 0.5, `${label}, has no places and no top bar over the work`, JSON.stringify(seen));
 +    check(seen.cut.length === 0, `${label}, no button of the strip is off the window`, seen.cut.join('; '));
++    check(seen.more <= 1 && seen.over.length === 0, `${label}, More says its whole word and nothing in the strip is over anything else`, JSON.stringify([seen.more, seen.over]));
 +    check((await visibleWaysOut(page)).length === 1 && await sideways(page) <= 0, `${label}, has one way out and does not scroll sideways`);
 +    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `short-${width}.png`) });
 +    await page.locator('.mathmaster-unified-nav-back').focus(); await page.keyboard.press('Enter');
@@ -112,3 +129,14 @@ index d0c569539..409ca5f91 100644
    ['frame: a narrow laptop', async () => {
      const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1024, height: 768 } } });
      check(await page.locator('html[data-question-layout="stack"]').count() === 1 && await sideways(page) <= 0, 'frame: a narrow window keeps the task above the work, and does not scroll sideways');
+@@ -612,8 +659,8 @@ const frame = () => [
+     }));
+   }],
+   ['frame: Hide task beside an open calculator', async () => {
+-    // With one open the task is above the work: its button is on it, seen and pressed, and not under the tools.
+-    await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator']].map(async ([tool, name]) => {
++    // With a tool beside the page the task is above the work: its button is on it, seen and pressed, and not under the tools.
++    await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator'], [/References/, 'References']].map(async ([tool, name]) => {
+       const { page, close } = await openQuestion('classwork/1');
+       await press(page, tool);
+       await page.waitForTimeout(1200);
