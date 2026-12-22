@@ -7,7 +7,8 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 3 | Assignments list, assignment page | Gated; with audit seven. Notes: `slice-patches/SV-3-delivery.md` |
 | 4 | Home | Gated; with audit seven. Notes: `slice-patches/SV-4-delivery.md` |
 | 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | Taken by the integrator, to land with 2b. Full suite: 2 failures, both from `05-A`; waits for that to be green before the audit. Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
-| 4, Home on demand | Switch on: only the Home that is drawn is loaded; first load 697,452, under by 12,175 | Patch cut, last in the stack; full suite running. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
+| 4, Home on demand | Switch on: only the Home that is drawn is loaded; first load 697,452, under by 12,175 | Patch cut, last in the stack. Full suite: 4 failures, none from it (2 from the old `05-A`, 2 from slice 6). Final cut and rerun wait for the new `05-A`. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
+| After 3 and 4 land | Late Pass code, points celebration and build stamp fetched after Home has drawn; the TEAMS grade stays | Agreed by the integrator, not started. Needs a browser check: first paint unchanged, Late Pass appears without a press |
 
 ## Settled by the integrator (22 December)
 
