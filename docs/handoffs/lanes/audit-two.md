@@ -12,8 +12,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | REVIEW-FIRST-BOX-WORDS `c8b54a4b7a7f…` | **TAKE, words to the owner** |
 | Design page: the parent login, section 8 (`ebf63a25ce1e`) | **Corrections, not CONFIRMED** (list below) |
 | PACING-PLAIN-WORDS, re-cut `dcaa79376df0…` | **TAKE, words to the owner** |
-| REVIEW-ASKS-FIRST `8ead3176b9b3…` | **TAKE WITH CHANGES** (one, for screen readers), then the owner's yes to the layout |
-| OLDER-LESSON-WORDS `4728af9028e4…` | **TAKE, words to the owner** |
+| REVIEW-ASKS-FIRST, re-cut `1aeaba4d5d9b…` | **CONFIRMED: TAKE**, once the owner says yes to the layout |
+| OLDER-LESSON-WORDS, re-cut `e3ec1512ebf3…` | **CONFIRMED: TAKE, words to the owner** |
 | REVIEW-TITLE-ONCE `3876bcf5b039…` | **TAKE**, once the owner says yes to the look |
 | SOLVER-SUPPORT 5B, second re-cut `8a678eb6305f…` on `870b3d78` | **CONFIRMED**: the TAKE stands |
 | SOLVER-SUPPORT 5B, re-cut `4ee2621c98df…` on `870b3d78` | **TAKE**; the wording change beyond the order too |
@@ -37,6 +37,13 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## TWO RE-CUTS CONFIRMED: REVIEW-ASKS-FIRST and OLDER-LESSON-WORDS
+
+Branch `claude/lane-polish-fixes-assignments-library` at `60547c5e4`, each alone on main `870b3d781`. Both trees rebuilt from scratch match the lane's. Ledger 0 for each.
+
+- **REVIEW-ASKS-FIRST**, sha256 `1aeaba4d5d9b6cf5bf60449a1723ebd8fa80fd3f7cb874af9a0bf09f0c7c53ba`, tree `a817c4d8f6f5`: **stands. TAKE, once the owner says yes to the layout.** Against the cut I read, the product change is my heading-level change as written, with its comment. The tests change as I asked, plus the lane's own check that the panel obeys the level it is given. That check is needed: with the panel's level fixed at 3 again, it is the one that goes red. With the level not passed, two tests go red. 629 of 629 in the test files that name the changed files.
+- **OLDER-LESSON-WORDS**, sha256 `e3ec1512ebf347ecc0aa2001bfc87be7a55473f58d64a07ff604673397386ab6`, tree `db066fb5e64a`: **stands. TAKE, words to the owner.** The only change is the two comment lines in `tests/browser/accessibilityTeacherScreens.mjs`.
 
 ## THE PARENT LOGIN DESIGN, section 8: corrections before it goes to the owner
 
