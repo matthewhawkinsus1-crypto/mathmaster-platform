@@ -11,6 +11,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | CLIENT-VERDICT-NEVER-KEPT-ON-REPLACEMENT `ce00e34aba2c…` | **TAKE**, if my full run is clean (waiting its turn). The hole is real and closed |
 | GEOMETRY-B-PROOF-BUILDER `0db07ae4ef65…`, on GEOMETRY-A2 | **TAKE**, switch off. One thing owed before the switch goes on: a blank row makes the message name the wrong line |
 | CONTENT-FIXES-2-COURSE `70b131577ec0…`, answer keys | **TAKE**. Its note lists one change that is not in the patch |
+| CONTENT-FIXES-5-TAGS `8adae35af667…`, and the answer keys in CONTENT-FIXES-3-WORDING `fcf3825ec402…` | **TAKE** for the keys. No test holds a new key; one is suggested |
+| SYSTEMS-3X3-LESSON-TEST `f93f0a3a6134…` | **TAKE**. Test file only |
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
 | GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE** with GRADER-READER-KNOWS-FUNCTIONS-TESTS `ca9dbc158258…`; full run clean. Marks go from right to wrong, so the owner's yes |
@@ -25,13 +27,13 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
 | GRAB-THE-GRAPH `b5f1e00a8a3e…`, with patches 2 `35f2d278e973…` and 3 `2350efb2d4fc…`, grading half | **TAKE**, switch off. The one thing owed is in patch 3. The screen is with audit eleven |
 | AUTHORING-CARDS `4fa4932d6b61…`, on main `3c11bfcef` with the five AI patches | **TAKE**, switch off; full run clean. Four things owed before the switch goes on |
-| GRADES-6-8-5-circle-graphs, third cut `1907600ffb59…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Both things I raised are in |
+| GRADES-6-8-5-circle-graphs, fourth cut `b8d54e3ab7b5…`, on Grades 6–8 patches 1 to 3 | **TAKE** for the keys and the server half, switch off. Both things I raised are in |
 | GRADES-6-8-4-shapes-8-10C-drafts, second cut `a353d51bc672…`, on GEOMETRY-A2 | **TAKE**. Drafts only: no student can get one. All three notes on the first cut are in |
 | PLANE-SPACE-1-SWITCH `ac8ac5406d41…`, grading half | **TAKE**, switch off. Nothing owed. Patches 2 to 6 not read yet |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `ffb0148502af`, patch `ba00b6810b10…` | **TAKE**, switch off, if my full run is clean (running). The gap I asked for is closed |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run clean |
-| BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
-| BLANK-ATTEMPTS-COUNT `057fd609a7f3…`, TEST-BLANK-IS-UNANSWERED `304cab1081fe…` | **TAKE**, after the one above |
+| BLANK-SUBMIT-SPENDS-NO-TRY, recut `c4c01f4a84a8…`, on GEOMETRY-A and TOOL-FEEDBACK | **TAKE**. All three tests I asked for are in. The lane's full run is clean; mine is still to come. Owner's yes, students see it |
+| BLANK-ATTEMPTS-COUNT `0a49a322739b…`, TEST-BLANK-IS-UNANSWERED `7de843fded3c…`, cut again | **TAKE**, after the one above. Same lines as the cuts I audited |
 | IMPORT-KEEPS-EVERY-NUMBER | Not cut yet |
 | Content fixes that change marking (`5631867f97b1`, `6be120570aec`) | Audit six has them |
 
@@ -201,6 +203,37 @@ The rest of this section is the first cut, `8164a218e821…`.
 
 - INSTRUCTION-ALARMS: a new action, a new name for one, a new question field, a new tool and a new section role each turn it red, 5 of 5.
 - TEST-NETWORK-GUARD: 2 planted faults, 1 red. The green one lets a connection that names both a socket file and a port through; raised, not owed.
+
+## BLANK-SUBMIT-SPENDS-NO-TRY, recut (sha256 `c4c01f4a84a8…`, on main `32a5b9bb4` with GEOMETRY-A and TOOL-FEEDBACK, tree `8be7a00bddab`): TAKE
+
+I compared it line by line with the cut in the next section. In the server's code only one thing is new: the Geometry tool's rule for what counts as blank. So the marking results there still stand.
+
+- **All three tests I asked for are in.** I put the faults back that nothing caught before. Refusing work that is right as it opens now goes red for an assignment and for the Path. So does Recovery counting an empty answer. The Live Challenge test has its new sentence and passes.
+- **The save line is new and right.** An older page's queued empty answer is now said to be empty, not that the assignment is gone. Any other refusal, alone or beside an empty one, keeps its words.
+- **Planted faults:** 10, all red.
+- **Gates here:** trees and sha256s match for all three patches; ledger from main 0, lint 0, build 0, first load within its limit. 50 of 50 emulator tests in the files that name blank answers. Its browser check passes. **Not run by me:** the full platform suite on this cut. The lane's is clean (22,133 pass, 2 skipped).
+- The two patches behind it have the same lines as before, apart from their ledger records.
+
+## CONTENT-FIXES-5-TAGS (sha256 `8adae35af667…`, tree `ba618da98`), and the keys in CONTENT-FIXES-3-WORDING (sha256 `fcf3825ec402…`, tree `bf18bda3c`): TAKE for the answer keys
+
+The words are with audit eight. I applied patches 3, 4 and 5 in order; all three trees match, and each one's ledger is 0 on its own base.
+
+- **The seven rewritten Grade 8 questions:** I read each and worked it by hand. The keys are right and no other choice is right. With the three retagged questions beside them: 1,347 draws through the server's grader, every key accepted, 4,373 wrong answers refused, no two choices alike.
+- **Every question patches 3 to 5 touch:** 14,774 draws. No typed or chosen key is refused. 34 "wrong" tries were accepted, and all of those I looked at are the same answer in another form, such as `x` for `x^1`.
+- **The intercepts question that is now plotted:** 150 draws. The right plot is right every time; swapped points, swapped coordinates, a wrong sign and a blank are wrong every time.
+- **The ladder and the discount:** worked by hand, right.
+- **To correct in the note for patch 3:** it says the key changes in seven families. With the same draws, the key changes in 39 versions. In most, the rule is the same and only the numbers drawn are new, because zero terms are now left out or tax rates are more real. No key is wrong. The words "in seven" are. Patch 4 also changes the numbers of one, `mm_gen_6_6_4G_fraction-money`; the rule is the same.
+- **Planted faults:** I broke seven of the new keys at once (a triangle's angle, a segment's length, a reflection called a rotation, the ladder, the discount and two more) and ran the 102 test files that read the question bank. Three went red, and only because the files' bytes had changed. Rebuild the copies and nothing would be red. **Suggested, not a condition:** one test that works out each new key from the question's own numbers.
+- **Work in progress:** not checked by running. The questions' ids and families do not move.
+- 463 of 463 in the test files the three patches change; lint 0. **Not run by me:** the full platform suite. The lane's is clean on this tree.
+
+## SYSTEMS-3X3-LESSON-TEST (sha256 `f93f0a3a6134…`, on SYSTEMS-3X3-LESSON): TAKE
+
+It closes what I raised on the lesson. Every equation printed in a worked example is now checked at the solution, and each combined line against the two it came from. 12 of 12 pass. Three wrong lines of my own each turn it red.
+
+## GRADES-6-8-5-circle-graphs, fourth cut (sha256 `b8d54e3ab7b5…`, tree `dc6b31b8e093`): the TAKE carries over
+
+Only the drawing, its test and its ledger record changed. 38 of 38, ledger 0, off build the same as without the patch. The lane's full run is clean.
 
 ## The four blank-submit patches (`claude/lane-blank-submit` at `b5f822a17`)
 
