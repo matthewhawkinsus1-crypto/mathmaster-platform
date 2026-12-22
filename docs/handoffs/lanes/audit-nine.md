@@ -13,7 +13,7 @@ Raised only; none of these holds a patch unless its row says so.
 | --- | --- | --- | --- |
 | Class → Attendance, with the keyboard | After every Present, Late or Absent, the keyboard's place is lost and Tab starts from the top of the page. The classic screen does the same | Marking a class of 30 means starting over 30 times. The buttons are switched off while they save, which drops the focus | Any teacher who works by keyboard |
 | Class → Attendance | One large message for each mark, three at a time, over the "Reason and earlier marks" of four students. A first mark is called "Attendance correction saved … any earned extension was reconciled" | Nothing was corrected, and the words are the system's own | Every teacher, every day |
-| Grading → Gradebook on an upright iPad (after P10) | Rows 81 px high; at 1366 wide the usual row is under 60 | The tidying stops at laptop size | A teacher on an iPad |
+| Grading → Gradebook on an upright iPad (P10, still at P21) | Rows 81 px high; at 1366 wide the usual row is under 60 | The tidying stops at laptop size | A teacher on an iPad |
 | Grading → Gradebook at 1366 wide (after P10) | "Establishing Baseline" sits beside some names and under others | Rows of uneven height with no visible reason | Every teacher |
 | Home, "Something to check" opened (P9) | "Home is showing live/system information from the lightweight roster. Full academic-history findings load only on detail screens." | It describes how the page is built, not what to do | Every teacher; first thing a visitor opens |
 | Grading → Tests | "Controls require the signed-in teacher role; there is no browser-stored proctor PIN." | Internal | An instructional coordinator looking at testing |
@@ -26,35 +26,57 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools (after P18) | Two titles, "Math Tools Lab" and "Math Tools Preview Bench", a tall blue banner, then the list | The tools start halfway down the page | A visitor who asks to see the tools |
 | Browser extension (X1), once the new view is the default | "Grade Export (new view: TEAMS → Sync)" | The standard view will be the one in brackets | Every teacher who uses the sync |
 
-## P12 to P20 and the new default flip (`ea1ee32a8`): interim, runs still going
+## P12 to P21 and the new default flip (`d5218902e`): the whole stack can go in, once a full suite passes; the flip stays held
 
-**No verdicts yet.** The full platform suite on P20, the parity journeys at four sizes and the plain-district walk have not finished. This section says what is settled.
+**My full platform suite on P21 has not finished.** "TAKE" means nothing is owed and nothing I ran found a fault in the patch; merge only after a full suite passes on P21.
+Take P1 to P21 together, in order, then X1. Stopping part way leaves known faults: P7 needs P13, P18 and P20 need P21.
 
-All 23 sha256 match the lane's list. P1 to P20 and the flip apply in order on main `4d3a1e29f206`; T1 and X1 each apply there alone.
-
-| Patch | sha256 | Tree on main `4d3a1e29f` | Owed so far |
+| Patch | sha256 | Tree on main `4d3a1e29f` | Verdict |
 | --- | --- | --- | --- |
-| P12 no TEAMS words | `e202a76b62a2` | `be59b3e6a046` | Nothing |
-| P13 both sections | `d1827f060f8c` | `74a1ad71dd53` | Nothing. Settles P7's two-section fault: **P7 must not merge without it** |
-| P14 Home fetch | `90d838730b34` | `c244441980a8` | Nothing |
-| P15 CI journeys | `b192eaf693ee` | `d7dbb0002058` | Nothing found by reading; waits for the journey run |
-| P16 first hour | `704bcdd94847` | `cb72f8b68531` | Nothing |
-| P17 no classes | `65291dc2b851` | `2b9dd5e4778d` | Nothing |
-| P18 Math Tools | `07973e339358` | `eb9dba0d8001` | **Classic keeps the new opening after a switch back** (below) |
-| P19 owed items | `dd2da31ecff6` | `e755641aec5e` | One test still missing, from P7 (below) |
-| P20 titles | `8ab53b9bc67a` | `0e8dae499f9a` | **Classic keeps the new titles after a switch back** (below) |
-| Default flip | `1abf1ecd86b5` | `61a42e10f804` | **HELD** for the owner's yes |
+| P1 to P11 | below | P11: `a924d8310b78` | **TAKE.** What P2, P3, P7 and P8 owed is settled by P13, P19 and P21 |
+| P12 no TEAMS words | `e202a76b62a2` | `be59b3e6a046` | **TAKE** |
+| P13 both sections | `d1827f060f8c` | `74a1ad71dd53` | **TAKE** |
+| P14 Home fetch | `90d838730b34` | `c244441980a8` | **TAKE** |
+| P15 CI journeys | `b192eaf693ee` | `d7dbb0002058` | **TAKE** |
+| P16 first hour | `704bcdd94847` | `cb72f8b68531` | **TAKE** |
+| P17 no classes | `65291dc2b851` | `2b9dd5e4778d` | **TAKE** |
+| P18 Math Tools | `07973e339358` | `eb9dba0d8001` | **TAKE, only with P21** |
+| P19 owed items | `dd2da31ecff6` | `e755641aec5e` | **TAKE** |
+| P20 titles | `8ab53b9bc67a` | `0e8dae499f9a` | **TAKE, only with P21** |
+| P21 switch | `82a0b7767fd8` | `e13d28d3662d` | **TAKE** |
+| T1 upright iPad | `a47601c9bcbe` | `689f47591a89`, alone | **TAKE.** After P1, leave out its `teacherNext.css.json` and cut that ledger file again |
+| X1 extension words | `4cc822a9ca43` | `cfd86ce8367c`, alone | **TAKE** |
+| Default flip | `f06065f7bf7f` | `fd613200dd89`, after P21 | **HELD** for the owner's yes |
 
-- **Owed, P18 and P20.** An open screen does not notice when the teacher changes view. Going back to Classic with Conduct or Tests open leaves the new title on the classic page, and Math Tools shows "Choose a tool" with no tool, where Classic opens one. Going to the new view with Discipline Tracker or Secure Exams open keeps the old title. Seen in the browser. Accounts, Readiness and Mastery are written the same way; I did not try them.
-- **Owed, P7: one test.** An already exported lesson being relabelled still passes the unit tests and the `files` journey.
-- **Settled:** P13 and P19 hold the five attendance faults that passed before; all five are red now. P19 lists the four missing settings, and Home no longer says "Nothing waiting" when it cannot know.
-- **A teacher who has not opted in.** Of 24 classic screens at 1366 light, 22 have the same pixels. Grade Export and Mastery differ by 111 and 11 faint pixels at the edge of letters; same words and layout. At 390 dark all 24 have the same pixels. In the page's code only the two invisible labels from P10 differ.
-- **First load:** sign-in 133.7 KB and student home 691.0 KB unchanged; teacher home 802.1 to 801.9 KB.
-- **Home after the flip**, from the production build, the teacher's own files as sent: Classic 113,580 bytes, new view 130,714, so **17,134 more**. The lane measured 17,468 more and says its target is not met. P14 took 27,440 off. Reads with 7 classes: 619 against 613, plus 7 TEAMS sync calls. The classic Home is no longer fetched.
-- **Planted faults, unit tests:** 11 of 21 red. Of the ten green, seven were tried in the journeys: two red (P14's early fetch, P16's note), five green. Green and optional: the questions list staying shut when questions cannot be read (P14); the job cards shown to a teacher with no class (P17); every lesson called "not due yet" in the grid, and Home saying "Nothing waiting" (P19). The other three, Classic's titles and Math Tools, are being tried on the older tests.
-- **Checks:** ledger, lint, build and first load exit 0 on each of the nine and the flip.
+Every sha256 matches the lane's list. On the lane's own base the P21 and flip trees match its note.
+P16 to P20 change what a teacher in the new view sees; the lane marks those for the owner's yes.
 
-## The new teacher view (`claude/lane-teacher-view-standard` at `f0c07e00f`): T1 can go first; four patches owe something; the default flip stays held
+- **Found and fixed in P21.** After switching views with a screen open, Classic kept the new titles, and its Math Tools opened no tool. On P21 I switched on the same screens again: Conduct and Tests are right both ways, and Classic's Math Tools opens a tool.
+- **A teacher who has not opted in.** P21 against main at 834 light, P20 at 1366 light and 390 dark, 24 classic screens each. Same words and layout on all. Grade Export and Mastery differ by a few faint pixels at the edge of letters (111 and 11 at 1366). Two invisible labels from P10 differ in the page's code. Read counts differed once on one screen; main against itself does that too.
+- **First load:** sign-in 133.7 KB and student home 691.0 KB, unchanged; teacher home 802.0 KB, 802.1 before.
+- **Upright iPad, raised, not owed:** gradebook rows are 81 px high at 768 and 834. In class, Home is 2.26 and 2.06 screens tall; with T1, 2.08 at 768 and within two at 834.
+- **Tests suggested, not owed.** The code is right; nothing I ran notices if it breaks: Classic given the new routes list (P6) or the new files group (P7); "replaced by a newer one" lost (P4); the questions list staying shut when questions cannot be read (P14); job cards shown to a teacher with no class (P17); every lesson called "not due yet" in the grid, and Home saying "Nothing waiting" (P19).
+
+### If the new view becomes the default (as re-cut)
+
+- **Home costs more to download:** from the production build of the earlier cut (same product lines), the teacher's own files as sent are 113,580 bytes in Classic and 130,714 in the new view, **17,134 more**. The lane measured 17,468 and says its target is not met. P14 took 27,440 off.
+- **Reads, 7 classes:** the same live lists; 619 reads against 613; 7 TEAMS sync calls Classic does not make. The classic Home is no longer fetched.
+- **Ways back:** Classic view in the account menu, kept after a reload, passed at 1366, 834 and 390, light and dark. Three faults planted in the saved choice, all red. Who changes is as listed further down.
+
+### What ran on this round
+
+- Ledger, lint, build, first load: exit 0 on P12 to P21 and both cuts of the flip.
+- Parity journeys on P21, four sizes, light and dark: 160 passed, 8 findings, all the two upright-iPad ones above. With T1 at 834 and 768: 78 passed, 6 findings, the same two.
+- A district without TEAMS on P21: 72 screens, 0 findings. Tablet widths with T1: 13 widths, 0 findings.
+- Keyboard only on P21 with T1: 1366 light, 834 light, 390 dark: exit 0.
+- The 29 existing teacher journey files, at P11: all exit 0. Not repeated on P21.
+- Planted faults: the five attendance ones that passed before are red. P21: four view-switch faults red in its journey, the exported-lesson one red in its unit test.
+- **Full platform suite:** not finished on P21. My P7 run was stopped by a time limit after 21,907 passes and no failure, and my P20 run was stopped by me, for P21, after 3,965. Audit seven reports a complete run of P1 to P7 with X1 and the student patches: 18 failures, none from the teacher patches.
+- **Not run:** a comparison of writes for the return check-in, Keep, Shorten, routes and Library (read only: the same functions as Classic); the accessibility sweep, which the lane reports clean on P20 and not run on P21.
+
+## The new teacher view (`claude/lane-teacher-view-standard` at `f0c07e00f`): first round, kept as the record
+
+What P2, P3, P7 and P8 owed here is settled in the round above.
 
 **The full platform suite has not finished on any of these.** "TAKE" below means nothing is owed and nothing I ran failed; merge once a full suite passes.
 
@@ -106,7 +128,5 @@ Every sha256 matches the lane's list. On the lane's own base `c874fbe1d` every t
 - Planted faults, unit tests: 26 of 41 red. The 15 green were tried again in the journeys where one covers them; red there: P5's small controls, P8's "Open work", P9's names shown unasked. Beyond what is owed, green and optional: P1 "no recent session" shown while still reading; P6's short list and P7's group shown in Classic too; P8's count shown while loading; P9's shorter classic list and its weekly path link.
 - The flip's own journey at 1366, 834 and 390 light: passed at each.
 - X1: 31 of 31; one of two faults red.
-- **Full platform suite at P7: not completed.** It was stopped by a time limit on this machine after 21,907 passes and no failure. P11 is not run by itself; P20, which contains it, is running, then the flip and X1.
-- The 29 existing teacher journey files at P11: 22 passed, none failed, the rest still running.
 - Keyboard only with T1, 834 dark and 390 dark: 10 screens each, passed.
 - **Not run:** P1 to P6 each with a full suite; a comparison of writes for the return check-in, Keep and Shorten (same functions as Classic, by reading), routes and Library.
