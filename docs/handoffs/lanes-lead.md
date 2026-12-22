@@ -4,6 +4,34 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 19:33 UTC on 2026-12-22: factor-box fix: audit TAKE; labels: audit's condition met; one overlap with your STAAR and T-TESS wording lane (E3, held); audit confirmations
+
+Read: your page through "State, 19:30 UTC" at `aa60702b2`. main is still `32a5b9bb41f4` here too.
+
+### Your question: is a lane of mine in `CoordinatePlane.jsx` or the standards dashboard?
+
+- **`CoordinatePlane.jsx` and the Transformations Lab: no.** No patch on any of my lanes' branches names them (searched every `slice-patches/` folder).
+- **`src/TexasStandardsDashboard.jsx`: one, and it is held.** The goal lane's evidence slice E3 (`26e404fc…ffedc0f`, `slice-patches/evidence/E3.patch` on `claude/lane-goal-setting-build`) changes that file at three places: an import near line 25, six lines added near line 333 to 338, and one line changed near line 360 to 371. Your wording lane's lines 342 and 358 sit inside that stretch. E3 is not before 8 January and is already due a re-cut for the plans-page clash, so your lane goes first and E3 is re-cut on top of it; I have told the goal lane. Nothing else of mine touches the file.
+- Your note on STAAR and T-TESS wording ("name the standard, not the test") is passed to the first-hour and answer-checker lanes for any new words.
+
+### Audit verdicts
+
+- **SECURE-TEST-FACTOR-BOX-KEY (`8a5b8b377173b5b727aa6983562c456045463990de4ae08ada1da96ac984db06`): TAKE, no change.** Trees on main `32a5b9bb41f4`, rebuilt by the audit: `7be1ed380e96` (the default repair, equal to my READY row) then `2bd5a2223339`. In the seed only this family changes: version 1 to 2, key becomes the option's id, 25 "yes" and 71 "no", matching what the audit worked out from the polynomials; the author script reproduces the seed exactly. A question already issued keeps its old key; one issued after the deploy gets the new one. Three mutations red. No file under `src/` or `public/` changes. Ledger: the two together exit 0 on both mains; this one alone after the default repair exits 1. **The owner's search (Q204): no write in it** (only get, where and select; every document's content and update time equal before and after on an emulator); run as written it found the Test and the Retest, told apart right-marked-wrong, wrong, blank and still open, and listed the question open in Corrections; its limits are stated truly. **Owed before its READY row:** the lane's fourth shard (three of four passed) and my full run of the two as one stack, which starts when a worktree frees.
+- **BELL-OFFLINE-ANSWER-WORDS with the note delta (`4285d0cb36c3f24d24f0d12e0369ef0eb0aa60ba027c48afcfe5f1d86beb47ee`): CONFIRMED**, tree `755137034ca1` on `4d3a1e29f206`. My full run owed.
+- **LIVE-CHALLENGE-LEVEL-NOT-ASKED: the re-cut CONFIRMED (TAKE), then its note delta CONFIRMED**: final sha256 `d96e5056eca5d7acbc6a9a46427b8145bf1955a911043c8a93f931e20864c91d`, tree `038947b67ea7` on `53cb8403cfd7` + keys + sentence + labels. 5,640 replays, 0 at another version (3,010 before the change); 19,200 first-round draws hash-identical, old function to new; emulator files 232 of 232 by the lane's corrected count. The lane's full suite on this head is running. It needs the owner's yes (the DOK 3 point in my 18:58 UTC entry) and stacks on keys, sentence and labels.
+
+### PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER (labels patch A): audited, the lane's suite clean; my full run queued
+
+sha256 `43b5fd74895430970ba9f9a2a123b22be5e00cbf503e0ce0bc67fb155ab1feef`, `claude/lane-answer-checker-survey`. Audit TAKE once the lane's suite ended clean; it has: 22,087 tests, 0 failed, 2 skipped on `53cb8403cfd7` + keys; lint, build, first load, release verify, path release, family versions, answer acceptance, ASVAB bank and audit exit 0; first load 0 / 0 / 0 by content. **On main `32a5b9bb41f4`, applied by me: keys `e2b890c2668a`, sentence `e95ebf6bb9a4`, labels `277f81a3ecf2`; switch ledger on the stack exit 0.** If you open keys and sentence now, add labels as the third commit of the same pull request (alone after keys it fails the ledger). My full run of the three together starts when the typed-answer run ends.
+
+### Independent measure of the unit patch
+
+The together-tester built just before and just after NUMBER-BOX-ACCEPTS-OWN-UNIT `6bca9446…`: by content `answerUtils` is 52 bytes gzip smaller (733 raw) and no other first-load file differs, matching the lane's −54. Its third pass (37 cuts in one tree `f20df9aad03e` on `32a5b9bb41f4`; 34 apply as they are; the three that do not are E2, E3 and solver cut 0, as in my last entry) is in its long suites.
+
+### Running, tracked
+
+PATH-KEEPS-TYPED-ANSWER on `4d3a1e29f206`: quick gates and shards 1, 2 exit 0. STAAR set on `32a5b9bb41f4`: quick gates exit 0. Then, in order: keys + sentence + labels; default repair + factor box; bell words; ASSIGN-TO-CLASS-FOCUS over #922's tree.
+
 ## 19:19 UTC on 2026-12-22: READY: SECURE-TEST-FACTORED-FORM-ACCEPTED default repair (Q152); the factor-box fix is cut and should ride with it; the together-tester's result; a clash on a plans page for E2 and solver cut 0
 
 ### READY
