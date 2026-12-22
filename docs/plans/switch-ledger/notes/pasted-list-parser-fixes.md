@@ -12,3 +12,7 @@ header say the new rule. No file under `functions/` changes.
 A limit, not closed: headings the screen does not know, in a row that names no ID column (for example another
 language), are shown as a bad row, and the rows under it are read in the screen's column order. The preview heads the
 columns "First name" and "Last name".
+
+**A title above the header (audit four, the same day).** Only the first line was checked, so a title line hid a
+misordered header. Every line that reads as headings is now checked, wherever it sits, and "stu" is read like
+"student". A title above a header in the right order is as before: both are bad rows and the students are ready.

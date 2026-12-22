@@ -1,10 +1,10 @@
 [
-{"key":"3642dbc92553636a","at":"+96,3","box":"d","what":"a header naming the columns in another order refuses the whole paste, so swapped names are never previewed as ready; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
-{"key":"6199a2aed9b3547a","at":"+17,5","box":"c","what":"imports only, from a module the file already imported"},
+{"key":"17e97a5e285cf82d","at":"+55,18","box":"d","what":"the column headings recognised (\"stu\" read like \"student\"), and when a row reads as headings; pastedRosterParse.test.mjs"},
+{"key":"1a0b92d838f26cbf","at":"+97,6","box":"d","what":"any line that reads as headings in another order refuses the whole paste, so a title above the header cannot hide it; pastedRosterParse.test.mjs, pastedRosterRun.test.mjs"},
 {"key":"6a5197fe2dd5c81b","at":"+90","box":"d","what":"a first row is a header only when it reads as headings, so a student with a blank or wrong ID is never dropped; pastedRosterParse.test.mjs"},
-{"key":"6e20de26ddd5ceb4","at":"+55,18","box":"d","what":"the column headings recognised, and when a row reads as headings; pastedRosterParse.test.mjs"},
+{"key":"82290073731f7525","at":"+74,6","box":"c","what":"comment only: what the parser does with a header and a first row"},
+{"key":"6199a2aed9b3547a","at":"+17,5","box":"c","what":"imports only, from a module the file already imported"},
 {"key":"775ba82c51c0e0dc","at":"+151,8","box":"d","what":"the roster's names, combined records left out, for the namesake warning (advised by audit four); pastedRosterValidation.test.mjs"},
-{"key":"c989aec034a0513c","at":"+74,5","box":"c","what":"comment only: what the parser does with a first row"},
 {"key":"dbc8da69347ed52c","at":"+187,5","box":"d","what":"a ready row with a namesake carries a warning and is still sent: it guards against a second account for one child (advised by audit four; not an owner decision); pastedRosterValidation.test.mjs"},
 {"key":"eba3bd23241fd7e0","at":"+137,3","box":"c","what":"comment only"},
 {"key":"f66c68bfd97f623e","at":"+125,5","box":"d","what":"how two names are compared for the warning; pastedRosterValidation.test.mjs"}
