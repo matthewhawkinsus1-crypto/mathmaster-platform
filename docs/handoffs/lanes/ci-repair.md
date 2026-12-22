@@ -120,3 +120,83 @@ What would cut minutes, each the owner's decision and none in the patch:
 
 Not done: nothing runs the health report on a timer. A scheduled workflow that opens an issue
 on exit 2 (as `nightly-failure-issue.yml` does for nightlies) is the next step if wanted.
+
+## 4. "Graph the Line Sprint, 30 students": how often it fails, and whose fault
+
+Asked by the integrator, 22 December 2026, 21:33 UTC. Read only: job lists and job logs. Nothing
+was cancelled or re-run by this lane.
+
+The test is `tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs`, the step
+"Certify Graph the Line at class scale against Firestore" in the Full Platform Test Suite.
+
+**How often (8 to 22 December, every run of CI and every attempt).** The step ran 281 times.
+
+| | Ran | Failed |
+| --- | --- | --- |
+| Main | 88 | 0 |
+| Pull requests | 192 | 5 |
+| By hand | 1 | 0 |
+
+All five failures are on 21 and 22 December (86 runs on those two days). The 195 runs from 8 to
+20 December all passed. The harness's own notes (`deviceFarm.mjs`) record a sighting on 20
+December that is not in the run history I could read.
+
+| When (UTC) | Run / job | What failed | Kind |
+| --- | --- | --- | --- |
+| 21 Dec 16:07 | 50839093463 / 156907881830 | Classic, 35 students: timed out after 25 s waiting for "finished on every screen, with its final standings" | a screen without its final |
+| 21 Dec 18:31 | 50865238394 / 156997612934 | Sprint: a Listen stream died, "Received message larger than max (3641053336 vs 17825792)" | transport |
+| 22 Dec 19:57 | 51127960481 / 157902062519 (#906) | Sprint: the same, "(3641053408 vs 17825792)" | transport |
+| 22 Dec 20:49 | 51127919839 / 157902780106 (#902) | Sprint: `ll-sprint-s28` needed the final standings repair | a screen without its final |
+| 22 Dec 20:54 | 51128024942 / 157903072785 | Sprint: `ll-sprint-s08` needed the final standings repair | a screen without its final |
+
+The fifth was not in the integrator's message. Since the repair check has been in the test
+(main, 22 December 01:50) the step has run about 65 times: two "needed the repair", one transport
+fault. None of the five depends on what the pull request changed (two change only rules files).
+
+**Are the two one cause?** Not shown either way. They are two different signatures on the same
+thing, a simulated device's Firestore Listen stream from Node (grpc-js) to the emulator:
+
+- Transport, twice: the stream dies loudly on a mis-framed message. The "length" is four bytes
+  from inside a message (`d9 06 10 e0` and `d9 06 10 98`, nearly the same both days).
+- A screen without its final, three times: no SDK error at all in the log. One screen heard the
+  room finish and did not hear the final standings that the same commit wrote.
+
+A stream that can mis-frame a message could also lose one silently, so one cause is plausible.
+Nothing in the logs proves it.
+
+**Is the second the test being fragile on a crowded runner?** Not a crowded runner: each job has
+its own machine, and the failing runs were not slow. The sprint's own timings in the two failing
+runs (the close 1,224 and 1,236 ms after the last answer; the round 19.8 s) are the same as in a
+run where the sprint passed (1,227 ms; 19.8 s).
+
+**Is it the product losing a delivery a class would see?** In the test, yes, by design: the test
+runs the screen's real logic, and it fails on purpose when the screen's own repair had to act,
+"rather than let the repair hide it". What the logs show for both screens is
+`{"asked":1,"read":1,"applied":1}`: the screen heard "finished", had no final after 2.5 s, asked
+the server, still had none 5 s after the answer, read the final from the server, and showed it.
+So with the Final Standings guard (main since 22 December 01:50; whether it is deployed is not
+something this lane can see), the most a class would see is **one student's screen saying
+"Loading your final place…" for about eight seconds, then the right place.** Before the guard it
+stayed until a reload (the 21 December 16:07 failure is that case).
+
+Whether real devices lose that delivery at all is **not known**, and CI cannot say. The loss
+happens on the test's own transport (Node gRPC to the emulator), which is proven faulty twice
+this week; a browser uses a different transport (WebChannel) to real Firestore. That makes the
+harness the more likely cause. But the screen does reopen its standings listener at the last
+round's close, about 150 ms before the finish (`docs/plans/switch-ledger/notes/final-standings-guard.md`),
+so the product does depend on that one delivery arriving.
+
+**What would settle it.**
+
+1. In the field: have the screen report its repair counts (asked, read, applied) with the launch
+   milestones it already sends. Any real class with a count above zero is the product. Zero over
+   many classes is the harness.
+2. In CI: on a failure, keep the emulator's `firestore-debug.log` and the device's raw stream
+   log. If the emulator sent the final to that screen's target, the test's client lost it; if it
+   did not, the emulator did. Either way it is the test side.
+3. B3 in the guard's note (the repair call returns the final itself) would cut the eight seconds
+   to about three and no longer depend on the stream.
+
+**For the two pull requests.** Their failures say nothing about their changes. The step fails
+about one run in twenty at the moment, so a re-run usually passes; that is a judgement on the
+test, not a reason to weaken it.
