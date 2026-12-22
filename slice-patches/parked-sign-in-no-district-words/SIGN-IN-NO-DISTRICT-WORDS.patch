@@ -1,0 +1,515 @@
+From 0db1b1b0500521676246dc73ed0bcd1cf85baf86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:22:00 +0000
+Subject: [PATCH] SIGN-IN-NO-DISTRICT-WORDS: a sign-in refused for no district
+ says the owner's words
+
+No switch changes value, and nothing in the browser changes. When one of the
+three sign-in callables (studentSignIn, resolveSignedInRole,
+linkGoogleAccount) refuses because the account belongs to no district the
+platform has, its message is now the owner's words (Q175, yes on 2026-12-22):
+"This account is not set up for a school yet. Your password is fine. Please
+tell your teacher, or your school's MathMaster administrator, so they can add
+you." The code is the same and no field is added; the sign-in screen already
+shows a callable's message as written.
+
+Every other refusal for no district says today's sentence, byte for byte: a
+callable mid-session, the Google link's return page, operator tools, a work
+receipt. Tests that held the old sentence on one of the three callables hold
+the new one. Cut on the lead's order of 2026-12-22; cutting is not a yes to
+merge or to release.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ .../functions/lib/districtRequest.js.json     |   6 +
+ .../functions/shared/districtTenancy.mjs.json |   9 +
+ .../notes/sign-in-no-district-words.md        |  23 +++
+ functions/lib/districtRequest.js              |  24 ++-
+ functions/shared/districtTenancy.mjs          |  25 ++-
+ tests/platform/districtSignInClaims.test.mjs  |   2 +-
+ .../helpers/wrappedFunctionsProof.mjs         |  12 +-
+ tests/platform/signInNoDistrictWords.test.mjs | 187 ++++++++++++++++++
+ .../signInUnderClaimRequired.test.mjs         |   8 +-
+ tests/platform/studentSignInDistrict.test.mjs |   2 +-
+ .../studentSignInIdNotOnRoster.test.mjs       |   2 +-
+ 11 files changed, 285 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/sign-in-no-district-words.md
+ create mode 100644 tests/platform/signInNoDistrictWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/lib/districtRequest.js.json b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+new file mode 100644
+index 00000000..5ae38840
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/districtRequest.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"6b52a7bfb799b2a5","at":"+177","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the refusal is held in a variable so one throw serves both cases"},
++{"key":"7a6fa9119860b112","at":"+185","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the one throw at the end of asRefusal"},
++{"key":"8b331e8dbcb30cac","at":"+130,15","box":"a","what":"SIGN-IN-NO-DISTRICT-WORDS (the owner's yes to Q175, 2026-12-22): the three sign-in doors named, and how a \"no district\" refusal is known (code, sentence, no details); docs/plans/switch-ledger/notes/sign-in-no-district-words.md"},
++{"key":"dc42bc91234063d1","at":"+179,5","box":"a","what":"SIGN-IN-NO-DISTRICT-WORDS (the owner's yes to Q175, 2026-12-22): a sign-in door's \"no district\" refusal says the owner's words as its message; same code, no field added; no other callable's answer changes; docs/plans/switch-ledger/notes/sign-in-no-district-words.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+new file mode 100644
+index 00000000..89f3f21b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtTenancy.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"5c59b90a9ee5ebd2","at":"+298","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the refusal says the same sentence, now read from the one constant NO_DISTRICT_MESSAGE"},
++{"key":"5c59b90a9ee5ebd2#2","at":"+319","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the refusal says the same sentence, now read from the one constant NO_DISTRICT_MESSAGE"},
++{"key":"7c06f662eef44dda","at":"+291","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the refusal says the same sentence, now read from the one constant NO_DISTRICT_MESSAGE"},
++{"key":"7c06f662eef44dda#2","at":"+312","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the refusal says the same sentence, now read from the one constant NO_DISTRICT_MESSAGE"},
++{"key":"bcc9622e14815bd0","at":"+488","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the refusal says the same sentence, now read from the one constant NO_DISTRICT_MESSAGE"},
++{"key":"e5f565117b705362","at":"+486","box":"c","what":"SIGN-IN-NO-DISTRICT-WORDS: no behaviour change, the refusal says the same sentence, now read from the one constant NO_DISTRICT_MESSAGE"},
++{"key":"edc787b7b851e1f2","at":"+269,13","box":"a","what":"SIGN-IN-NO-DISTRICT-WORDS (the owner's yes to Q175, 2026-12-22): the owner's words written once as NO_DISTRICT_SIGN_IN_MESSAGE (said only by the three sign-in doors), and the unchanged sentence written once as NO_DISTRICT_MESSAGE; docs/plans/switch-ledger/notes/sign-in-no-district-words.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/sign-in-no-district-words.md b/docs/plans/switch-ledger/notes/sign-in-no-district-words.md
+new file mode 100644
+index 00000000..787d66f9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sign-in-no-district-words.md
+@@ -0,0 +1,23 @@
++# SIGN-IN-NO-DISTRICT-WORDS: what a person is told when a sign-in is refused for no district
++
++Cut by the last-three-switches lane on the lead's order of 2026-12-22 (his ruling "C"), after the owner's yes to Q175 the same day. No switch changes value. Cutting is not a yes to merge or to release.
++
++**What the person now reads on the sign-in screen, the owner's words exactly:** "This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school's MathMaster administrator, so they can add you."
++
++**What it replaces there:** "This account is not assigned to a district."
++
++**Said to a Google sign-in too.** "Your password is fine" is also shown to someone who signed in with Google, where no MathMaster password was typed. That is the owner's sentence as given; the lead is mentioning it to him.
++
++**How.** On the server only, and only at the three callables a person signs in through: `studentSignIn` (student ID and PIN), `resolveSignedInRole` (a teacher's, the administrator's or a student's Google sign-in) and `linkGoogleAccount` (a student's first Google link). When one of them answers "no district" (permission-denied with the old sentence and no details), the wrapper every callable already runs in (`functions/lib/districtRequest.js`) answers with the owner's words as the message. The code (`permission-denied`, HTTP 403) is the same and no field is added, so no client branches differently.
++
++**Nothing in the browser changes, and nothing is added to the first load.** The sign-in screen already shows a callable's own message as written (`src/auth/authErrorText.js`), so an app built before this patch draws the owner's words as soon as the server has it.
++
++**Everywhere else the sentence is unchanged, byte for byte:** every other callable (a refusal mid-session), the Google link's return page (its 403 body), the operator tools, a work receipt, a trigger, a scheduled job. "Your password is fine" would be wrong there, and a receipt keeps only 120 characters.
++
++**Who sees it today.** Nobody in the current district whose records are in order. It is said only to a sign-in whose label or record names a district the platform does not have; once `claimRequired` is on (release R5), also to an account whose sign-in and own record name no district at all, which readiness lines 23 and 24 are there to rule out at the release.
++
++**Not changed, and worth knowing.** The district-claims stack (not on `main` yet) has two more sentences a sign-in can be refused with for a district reason, each its own words: a student whose class has no district, and a roster row that disagrees with its class. This patch does not touch them.
++
++**The tests.** `tests/platform/signInNoDistrictWords.test.mjs`: the exact words; each of the three doors, by the wrapper and by the real callable against a record naming a district the platform does not have; what goes over the wire has the same status and no new field; every other refusal and every answer untouched; every other wrapped callable, found by name from the source, still says today's sentence; the page, a trigger and a job never say the words; the words are written once and the browser is not changed. `tests/platform/helpers/wrappedFunctionsProof.mjs` (the proof that a wrapped callable answers as the bare one) holds this as the one difference the wrapper makes to an answer. Tests that held the old sentence on one of the three doors hold the new one; the list is in the patch's record (`slice-patches/README.md` on the lane's branch).
++
++**The undo:** revert this patch.
+diff --git a/functions/lib/districtRequest.js b/functions/lib/districtRequest.js
+index 46794436..485b471b 100644
+--- a/functions/lib/districtRequest.js
++++ b/functions/lib/districtRequest.js
+@@ -127,6 +127,21 @@ const awaitsItsDistrict = (loaded, name, auth) => FIRST_SIGN_IN_CALLABLES.includ
+   && (auth?.token?.[DISTRICT_FIELD] === undefined || auth?.token?.[DISTRICT_FIELD] === null)
+   && loaded.accountRecordPathFor(auth) === null;
+ 
++/**
++ * THE SIGN-IN DOORS (the owner's yes to Q175, 2026-12-22): the three callables a person signs in through,
++ * a student's ID and PIN, and a teacher's or a Google student's first call and link. When one of them
++ * answers "no district" (permission-denied with NO_DISTRICT_MESSAGE and no details, from wherever in the
++ * handler it came: several places turn that refusal into the answer), the answer's message is the owner's
++ * words, NO_DISTRICT_SIGN_IN_MESSAGE, which the sign-in screen shows as written. The code is unchanged and
++ * no field is added. No other callable's answer changes: mid-session, on the Google link's return page, in
++ * an operator tool and on a work receipt, the sentence is NO_DISTRICT_MESSAGE as before.
++ */
++const SIGN_IN_DOOR_CALLABLES = Object.freeze(["studentSignIn", "resolveSignedInRole", "linkGoogleAccount"]);
++const isNoDistrictRefusal = (loaded, error) => error instanceof HttpsError
++  && error.code === "permission-denied"
++  && error.message === loaded.NO_DISTRICT_MESSAGE
++  && (error.details === undefined || error.details === null);
++
+ function withCallerDistrict(name, handler) {
+   if (typeof handler !== "function") throw new Error("withCallerDistrict needs the handler it wraps.");
+   return async function callerDistrictHandler(request, ...rest) {
+@@ -159,10 +174,15 @@ function withCallerDistrict(name, handler) {
+     // handler's own object, unchanged. Not awaited here: an await would add this function to the stack of
+     // every error a handler logs, and the wrapper adds none (tests/platform/helpers/wrappedFunctionsProof.mjs).
+     const asRefusal = (error) => {
++      let refusal = error;
+       if (error?.name === "DistrictTenancyError" && loaded.DistrictTenancyError && error instanceof loaded.DistrictTenancyError) {
+-        throw new HttpsError(error.code, error.message);
++        refusal = new HttpsError(error.code, error.message);
+       }
+-      throw error;
++      // A sign-in door only: its "no district" refusal says the owner's words. Same code, nothing else changed.
++      if (SIGN_IN_DOOR_CALLABLES.includes(name) && isNoDistrictRefusal(loaded, refusal)) {
++        refusal = new HttpsError("permission-denied", loaded.NO_DISTRICT_SIGN_IN_MESSAGE);
++      }
++      throw refusal;
+     };
+     let answer;
+     try {
+diff --git a/functions/shared/districtTenancy.mjs b/functions/shared/districtTenancy.mjs
+index f415dafa..d613edc3 100644
+--- a/functions/shared/districtTenancy.mjs
++++ b/functions/shared/districtTenancy.mjs
+@@ -266,6 +266,19 @@ export const districtProfileOf = (districtId) => {
+   }
+ };
+ 
++/**
++ * What an account, or a request, that belongs to no district the platform has is told. Written once: the six
++ * refusals below say it, and the callable wrapper knows a sign-in door's refusal by it
++ * (functions/lib/districtRequest.js).
++ */
++export const NO_DISTRICT_MESSAGE = 'This account is not assigned to a district.';
++/**
++ * What a person whose SIGN-IN is refused for that is told instead: the owner's words (Q175, 2026-12-22). Said
++ * by the three sign-in doors only (functions/lib/districtRequest.js); the sign-in screen shows a callable's
++ * own words. Every other refusal says NO_DISTRICT_MESSAGE.
++ */
++export const NO_DISTRICT_SIGN_IN_MESSAGE = "This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school's MathMaster administrator, so they can add you.";
++
+ /**
+  * The district a signed-in caller belongs to. `auth` is a callable's
+  * `request.auth`; left out (a scheduled job, a trigger), as a caller with no
+@@ -275,14 +288,14 @@ export const districtProfileOf = (districtId) => {
+ export const callerDistrictId = (auth = null) => {
+   const claim = auth?.token?.[DISTRICT_FIELD];
+   if (claim === undefined || claim === null) {
+-    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
++    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE);
+     return resolveDistrictProfile().id;
+   }
+   try {
+     if (typeof claim !== 'string') throw new Error('not text');
+     return districtProfileOf(claim).id;
+   } catch {
+-    throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
++    throw new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE);
+   }
+ };
+ 
+@@ -296,14 +309,14 @@ export const callerDistrictId = (auth = null) => {
+ export const accountDistrictId = (record = null) => {
+   const found = record?.[DISTRICT_FIELD];
+   if (found === undefined || found === null) {
+-    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
++    if (districtTenancy().claimRequired) throw new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE);
+     return resolveDistrictProfile().id;
+   }
+   try {
+     if (typeof found !== 'string') throw new Error('not text');
+     return districtProfileOf(found).id;
+   } catch {
+-    throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
++    throw new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE);
+   }
+ };
+ 
+@@ -470,9 +483,9 @@ export const requestDistrict = (auth = null) => {
+   if (!districtTenancy().requestDistrictFromAccount) return callerDistrictId(auth);
+   const current = requestContext();
+   if (!current) return callerDistrictId(auth);
+-  if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
++  if (current.unknownDistrict) throw new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE);
+   // A first sign-in whose district is not settled yet (KG14) acts in no district: nothing it would stamp is written.
+-  if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', 'This account is not assigned to a district.');
++  if (current.awaitingDistrict === true) throw new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE);
+   if (isText(current.district)) return current.district;
+   // A request with no district of its own (a callable before sign-in): as today.
+   return callerDistrictId(auth);
+diff --git a/tests/platform/districtSignInClaims.test.mjs b/tests/platform/districtSignInClaims.test.mjs
+index 09f73a13..0ecf2ed3 100644
+--- a/tests/platform/districtSignInClaims.test.mjs
++++ b/tests/platform/districtSignInClaims.test.mjs
+@@ -245,7 +245,7 @@ test('on: a PIN sign-in puts the district in the token and on the account, from
+     const db = school();
+     db.docsOf('grades').get(STUDENT)[DISTRICT_FIELD] = 'no-such-district';
+     const auth = fakeAdminAuth();
+-    await assert.rejects(pinSignIn(db, auth), (error) => error.code === 'permission-denied' && /not assigned to a district/.test(error.message));
++    await assert.rejects(pinSignIn(db, auth), (error) => error.code === 'permission-denied' && /not set up for a school yet/.test(error.message));
+     assert.equal(auth.claims.has(`student:${STUDENT}`), false, 'and no claims were written');
+   });
+ });
+diff --git a/tests/platform/helpers/wrappedFunctionsProof.mjs b/tests/platform/helpers/wrappedFunctionsProof.mjs
+index 78db0da9..4b668dd0 100644
+--- a/tests/platform/helpers/wrappedFunctionsProof.mjs
++++ b/tests/platform/helpers/wrappedFunctionsProof.mjs
+@@ -78,6 +78,7 @@ const withoutTestFrames = (value) => {
+   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, withoutTestFrames(entry)]));
+   return value;
+ };
++const SIGN_IN_DOORS = Object.freeze(['studentSignIn', 'resolveSignedInRole', 'linkGoogleAccount']);
+ const outcomeOf = ({ outcome }) => (outcome.failed ? `${outcome.failed.code ?? outcome.failed.message}` : 'answered');
+ 
+ /**
+@@ -94,7 +95,16 @@ export const compareCase = async (spec, name, input, setup, expected, where, { d
+   const wrappedExtra = extra ? extra() : null;
+   const unwrapped = await runOnce(modules.unwrapped, name, input, options);
+   const unwrappedExtra = extra ? extra() : null;
+-  assert.deepEqual(wrapped.outcome, unwrapped.outcome, `${where}: the same answer or the same error`);
++  // THE ONE DIFFERENCE THE WRAPPER MAKES TO AN ANSWER (SIGN-IN-NO-DISTRICT-WORDS, the owner's yes to Q175): a
++  // sign-in door's "no district" refusal says the owner's words. Held here, then set aside; the code, the
++  // details and every other field of every answer are the handler's own.
++  let wrappedOutcome = wrapped.outcome;
++  const bare = unwrapped.outcome.failed;
++  if (SIGN_IN_DOORS.includes(name) && bare && bare.code === 'permission-denied' && bare.message === 'This account is not assigned to a district.' && bare.details === undefined) {
++    assert.equal(wrapped.outcome.failed?.message, "This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school's MathMaster administrator, so they can add you.", `${where}: a sign-in door's "no district" refusal says the owner's words`);
++    wrappedOutcome = { ...wrapped.outcome, failed: { ...wrapped.outcome.failed, message: bare.message } };
++  }
++  assert.deepEqual(wrappedOutcome, unwrapped.outcome, `${where}: the same answer or the same error`);
+   if (wrapped.outcome.failed) assert.equal(wrapped.outcome.failed.class, unwrapped.outcome.failed.class, `${where}: the same kind of error`);
+   assert.deepEqual(wrapped.after, unwrapped.after, `${where}: the same database after`);
+   assert.deepEqual(withoutTestFrames(wrapped.logged), withoutTestFrames(unwrapped.logged), `${where}: the same log lines`);
+diff --git a/tests/platform/signInNoDistrictWords.test.mjs b/tests/platform/signInNoDistrictWords.test.mjs
+new file mode 100644
+index 00000000..f784b4ed
+--- /dev/null
++++ b/tests/platform/signInNoDistrictWords.test.mjs
+@@ -0,0 +1,187 @@
++// SIGN-IN-NO-DISTRICT-WORDS (the owner's yes to Q175, 2026-12-22; the lead's ruling "C" the same day).
++//
++// A person whose SIGN-IN is refused because the account belongs to no district the platform has is told:
++// "This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your
++// school's MathMaster administrator, so they can add you."
++//
++// Only the three sign-in doors say it (studentSignIn, resolveSignedInRole, linkGoogleAccount), as the
++// refusal's message, with the same code and no other field; the sign-in screen shows a callable's message as
++// written, so nothing in the browser changes. Every other refusal for no district says today's sentence,
++// byte for byte: a callable mid-session, the Google link's return page, an operator tool, a work receipt.
++// Those are also held, untouched by this change, in districtWrappedOAuthCallback.test.mjs (the page's 403
++// body), callerWithoutDistrictWritesNothing.test.mjs (the receipt, the page, three callables) and
++// adminWithoutDistrictWritesNothing.test.mjs (the operator tools and administrator callables).
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import test from 'node:test';
++
++import { DISTRICT_FIELD, DistrictTenancyError, NO_DISTRICT_MESSAGE, NO_DISTRICT_SIGN_IN_MESSAGE, accountDistrictId, callerDistrictId, requestDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
++import { describeAuthError } from '../../src/auth/authErrorText.js';
++import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const require = createRequire(import.meta.url);
++const { withCallerDistrict, withRecordDistrict, withEachDistrict } = require('../../functions/lib/districtRequest.js');
++const { withRequestBeforeSignIn } = require('../../functions/lib/districtHttpRequest.js');
++const { HttpsError } = createRequire(new URL('../../functions/lib/districtRequest.js', import.meta.url))('firebase-functions/v2/https');
++
++const THE_OWNERS_WORDS = "This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school's MathMaster administrator, so they can add you.";
++const THE_SERVERS_SENTENCE = 'This account is not assigned to a district.';
++const DOORS = ['studentSignIn', 'resolveSignedInRole', 'linkGoogleAccount'];
++const SOMEONE = { auth: { uid: 'u-1', token: {} }, data: {} };
++const NOWHERE_CALLER = { auth: { uid: 'u-1', token: { [DISTRICT_FIELD]: 'no-such-district' } }, data: {} };
++
++const refusalOf = async (run) => {
++  try {
++    await run();
++  } catch (error) {
++    return error;
++  }
++  return null;
++};
++/** What the browser's callable hands the screen for a server refusal: "functions/<code>", the message, the details. */
++const asTheBrowserGetsIt = (error) => Object.assign(new Error(error.message), { code: `functions/${error.code}`, ...(error.details === undefined ? {} : { details: error.details }) });
++const WAYS = {
++  'a tenancy refusal thrown as it is': () => { throw new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE); },
++  'one already turned into the answer': async () => { throw new HttpsError('permission-denied', NO_DISTRICT_MESSAGE); },
++};
++
++test('the words are the owner\'s, exactly; the server\'s sentence is as it was, and every refusal in the switches\' file still says it', () => {
++  assert.equal(NO_DISTRICT_SIGN_IN_MESSAGE, THE_OWNERS_WORDS);
++  assert.equal(NO_DISTRICT_MESSAGE, THE_SERVERS_SENTENCE);
++  for (const refused of [
++    () => callerDistrictId({ uid: 'u', token: { [DISTRICT_FIELD]: 'no-such-district' } }),
++    () => callerDistrictId({ uid: 'u', token: { [DISTRICT_FIELD]: 7 } }),
++    () => accountDistrictId({ [DISTRICT_FIELD]: 'no-such-district' }),
++    () => accountDistrictId({ [DISTRICT_FIELD]: 7 }),
++  ]) {
++    assert.throws(refused, (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && error.message === THE_SERVERS_SENTENCE);
++  }
++  const tenancy = executableSource(readFileSync('functions/shared/districtTenancy.mjs', 'utf8'));
++  assert.equal(tenancy.split("new DistrictTenancyError('permission-denied', NO_DISTRICT_MESSAGE)").length - 1, 6);
++  assert.doesNotMatch(tenancy, /DistrictTenancyError\([^)]*NO_DISTRICT_SIGN_IN_MESSAGE/, 'no refusal there says the sign-in words');
++});
++
++for (const door of DOORS) {
++  test(`${door}: a "no district" refusal says the owner's words, however the handler came to it; the code is the same and no field is added`, async () => {
++    for (const [way, handler] of Object.entries(WAYS)) {
++      const refused = await refusalOf(() => withCallerDistrict(door, handler)(NOWHERE_CALLER));
++      assert.ok(refused instanceof HttpsError, way);
++      assert.deepEqual([refused.code, refused.httpErrorCode?.status, refused.message, refused.details], ['permission-denied', 403, THE_OWNERS_WORDS, undefined], way);
++      assert.deepEqual(Object.keys(refused.toJSON()).sort(), ['message', 'status'], way);
++      assert.deepEqual(refused.toJSON(), { status: 'PERMISSION_DENIED', message: THE_OWNERS_WORDS }, `${way}: what goes over the wire`);
++      // The sign-in screen shows a callable's message as written: today's bundle, unchanged, draws the words.
++      assert.equal(describeAuthError(asTheBrowserGetsIt(refused)), THE_OWNERS_WORDS, way);
++    }
++  });
++
++  test(`${door}: every other refusal, and every answer, is the handler's own, untouched`, async () => {
++    const others = [
++      new HttpsError('permission-denied', 'That account belongs to another district.'),
++      new HttpsError('permission-denied', 'That record belongs to another district.'),
++      new HttpsError('failed-precondition', NO_DISTRICT_MESSAGE),
++      new HttpsError('permission-denied', NO_DISTRICT_MESSAGE, { reason: 'needs-setup' }),
++      new HttpsError('permission-denied', `${NO_DISTRICT_MESSAGE} `),
++      new HttpsError('unauthenticated', 'Those sign-in details are not correct.'),
++      new Error(NO_DISTRICT_MESSAGE),
++      Object.assign(new Error(NO_DISTRICT_MESSAGE), { code: 'permission-denied' }),
++    ];
++    for (const own of others) {
++      const refused = await refusalOf(() => withCallerDistrict(door, async () => { throw own; })(SOMEONE));
++      assert.equal(refused, own, `${own.code}: ${own.message}`);
++      assert.notEqual(refused.message, THE_OWNERS_WORDS);
++    }
++    assert.equal(await withCallerDistrict(door, async () => 'answered')(SOMEONE), 'answered');
++    assert.deepEqual(await withCallerDistrict(door, async () => ({ message: NO_DISTRICT_MESSAGE }))(SOMEONE), { message: THE_SERVERS_SENTENCE }, 'an answer is never rewritten');
++  });
++}
++
++test('mid-session: every callable that is not a sign-in door answers "no district" with today\'s sentence, byte for byte', async () => {
++  // Every callable the server exports through the wrapper, by name, from the source; the three doors apart.
++  const files = execFileSync('git', ['ls-files', 'functions'], { encoding: 'utf8' }).split('\n').filter((file) => /^functions\/[^/]+\.js$/.test(file));
++  const names = [...new Set(files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/withCallerDistrict\("([A-Za-z0-9_]+)"/g)].map((match) => match[1])))];
++  assert.ok(names.length > 150, `the wrapped callables were found (${names.length})`);
++  for (const door of DOORS) assert.ok(names.includes(door), `${door} is a wrapped callable`);
++  const others = names.filter((name) => !DOORS.includes(name));
++  assert.equal(others.length, names.length - 3);
++  for (const name of [...others, 'studentSignInAgain', 'StudentSignIn', 'x']) {
++    for (const [way, handler] of Object.entries(WAYS)) {
++      const refused = await refusalOf(() => withCallerDistrict(name, handler)(NOWHERE_CALLER));
++      assert.deepEqual([refused.code, refused.message, refused.details], ['permission-denied', THE_SERVERS_SENTENCE, undefined], `${name}, ${way}`);
++      assert.equal(describeAuthError(asTheBrowserGetsIt(refused)), THE_SERVERS_SENTENCE, `${name}: and that is what a screen shows`);
++    }
++  }
++});
++
++test('the Google link\'s return page, a record\'s trigger and a scheduled job are not sign-in doors: today\'s sentence, even under a door\'s name', async () => {
++  for (const name of [...DOORS, 'oauthCallback']) {
++    // The page (an HTTP request before sign-in): the refusal reaches the handler's own catch as it was thrown.
++    const page = await refusalOf(() => withRequestBeforeSignIn(name, async () => { throw new HttpsError('permission-denied', NO_DISTRICT_MESSAGE); })({}, {}));
++    assert.deepEqual([page.code, page.message], ['permission-denied', THE_SERVERS_SENTENCE], `${name}, the page`);
++    const pageStamp = await refusalOf(() => withRequestBeforeSignIn(name, async () => requestDistrict())({}, {}));
++    assert.notEqual(pageStamp?.message, THE_OWNERS_WORDS, `${name}, the page asking for a stamp`);
++    const trigger = await refusalOf(() => withRecordDistrict(name, () => ({ [DISTRICT_FIELD]: 'no-such-district' }), async () => { throw new HttpsError('permission-denied', NO_DISTRICT_MESSAGE); })({ data: null }));
++    assert.notEqual(trigger?.message, THE_OWNERS_WORDS, `${name}, a trigger`);
++    const job = await refusalOf(() => withEachDistrict(name, async () => { throw new HttpsError('permission-denied', NO_DISTRICT_MESSAGE); })({}));
++    assert.notEqual(job?.message, THE_OWNERS_WORDS, `${name}, a job`);
++  }
++});
++
++test('the owner\'s words are written once on the server and said in one place; the browser is not changed', () => {
++  const tracked = execFileSync('git', ['ls-files', 'functions', 'src', 'scripts'], { encoding: 'utf8' }).split('\n').filter((file) => /\.(js|jsx|mjs|cjs)$/.test(file));
++  assert.deepEqual(tracked.filter((file) => readFileSync(file, 'utf8').includes('not set up for a school yet')), ['functions/shared/districtTenancy.mjs']);
++  assert.deepEqual(tracked.filter((file) => executableSource(readFileSync(file, 'utf8')).includes('NO_DISTRICT_SIGN_IN_MESSAGE')), ['functions/lib/districtRequest.js', 'functions/shared/districtTenancy.mjs']);
++  const wrapper = readFileSync('functions/lib/districtRequest.js', 'utf8');
++  assert.match(wrapper, /const SIGN_IN_DOOR_CALLABLES = Object\.freeze\(\["studentSignIn", "resolveSignedInRole", "linkGoogleAccount"\]\);/);
++  assert.equal(executableSource(wrapper).split('NO_DISTRICT_SIGN_IN_MESSAGE').length - 1, 1);
++  // The three doors are the three the browser signs in through, and its sign-in screens show the message as written.
++  const service = readFileSync('src/auth/authService.js', 'utf8');
++  for (const door of DOORS) assert.match(service, new RegExp(`callable\\('${door}'\\)`), door);
++  assert.equal(executableSource(readFileSync('src/auth/AuthProvider.jsx', 'utf8')).split('setError(describeAuthError(caught))').length - 1, 2);
++});
++
++// THE REAL DOORS. One student's PIN sign-in, and a Google sign-in resolved from a record, each against a
++// record that names a district the platform does not have, with the label read from the account (R2's
++// switches, stood in: on main they are off, and then no sign-in with a record is refused this way).
++const STUDENT = '555001';
++const PIN = '2580';
++const TEACHER = 'teacher.rivera@school.example';
++const STUDENT_EMAIL = 'ada.testerling@students.example';
++const school = (mark = {}) => new FakeFirestore({
++  classes: { 'class-1': { name: 'Algebra 1', period: 'Period 2', teacherOfRecord: TEACHER, status: 'active' } },
++  teacherDirectory: { [TEACHER]: { email: TEACHER, active: true, ...mark } },
++  grades: { [STUDENT]: { firstName: 'Ada', lastName: 'Testerling', classId: 'class-1', classPeriod: 'Period 2', status: 'active', assignedTeacherEmail: TEACHER, linkedEmail: STUDENT_EMAIL, ...mark } },
++  studentDirectory: { [STUDENT_EMAIL]: { email: STUDENT_EMAIL, studentId: STUDENT, uid: 'google-uid-ada' } },
++  studentCredentials: { [STUDENT]: { studentIdKey: STUDENT, ...authLib.hashPasscode(PIN, 'fixed-test-salt'), resetRequired: false } },
++});
++const withSwitches = async (switches, run) => {
++  const restore = standInDistrictTenancyForTest(switches);
++  try {
++    return await run();
++  } finally {
++    restore();
++  }
++};
++const R2 = { stampNewWrites: true, issueDistrictClaim: true, requestDistrictFromAccount: true };
++const NOWHERE = { [DISTRICT_FIELD]: 'no-such-district' };
++const REAL_DOORS = {
++  'the student\'s ID and PIN (studentSignIn)': (db, auth) => runServerCallable('studentSignIn', { db, auth, request: { data: { studentId: STUDENT, passcode: PIN } } }),
++  'a teacher\'s Google sign-in (resolveSignedInRole)': (db, auth) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: 'uid-teacher', token: { email: TEACHER, email_verified: true } }, data: {} } }),
++  'a student\'s Google sign-in (resolveSignedInRole)': (db, auth) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: 'google-uid-ada', token: { email: STUDENT_EMAIL, email_verified: true } }, data: {} } }),
++};
++for (const [door, signIn] of Object.entries(REAL_DOORS)) {
++  test(`${door}: a record naming a district the platform does not have is refused with the owner's words, and nobody is signed in`, async () => {
++    await withSwitches(R2, async () => {
++      const auth = fakeAdminAuth();
++      const refused = await refusalOf(() => signIn(school(NOWHERE), auth));
++      assert.ok(refused, 'refused');
++      assert.deepEqual([refused.code, refused.message, refused.details], ['permission-denied', THE_OWNERS_WORDS, undefined]);
++      assert.equal(describeAuthError(asTheBrowserGetsIt(refused)), THE_OWNERS_WORDS);
++      assert.equal(auth.claims.size, 0, 'and nobody was signed in');
++      // The same person with a record in order signs in.
++      assert.ok(await signIn(school(), fakeAdminAuth()));
++    });
++  });
++}
+diff --git a/tests/platform/signInUnderClaimRequired.test.mjs b/tests/platform/signInUnderClaimRequired.test.mjs
+index b325cec0..5b17d97f 100644
+--- a/tests/platform/signInUnderClaimRequired.test.mjs
++++ b/tests/platform/signInUnderClaimRequired.test.mjs
+@@ -61,6 +61,8 @@ const refusal = async (promise) => {
+   try { await promise; return null; } catch (error) { return `${error.code}: ${error.message}`; }
+ };
+ const NOT_ASSIGNED = 'permission-denied: This account is not assigned to a district.';
++// What a sign-in door says for the same refusal: the owner's words (SIGN-IN-NO-DISTRICT-WORDS).
++const SIGN_IN_REFUSED = 'permission-denied: This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school\'s MathMaster administrator, so they can add you.';
+ const ANOTHER = 'permission-denied: That record belongs to another district.';
+ 
+ const schoolWithAdmin = (adminRecord) => new FakeFirestore({
+@@ -99,7 +101,7 @@ test('KG13: under claim required, the administrator carrying their district sign
+ test('KG13: the administrator stays refused with no staff record, a record with no district, or one naming another district', async () => {
+   let db = null;
+   await withSwitches(CLAIM_REQUIRED, () => db, async () => {
+-    for (const [adminRecord, expected] of [[null, NOT_ASSIGNED], [{}, NOT_ASSIGNED], [{ [DISTRICT_FIELD]: OTHER }, ANOTHER], [{ [DISTRICT_FIELD]: 'no-such-district' }, NOT_ASSIGNED]]) {
++    for (const [adminRecord, expected] of [[null, SIGN_IN_REFUSED], [{}, SIGN_IN_REFUSED], [{ [DISTRICT_FIELD]: OTHER }, ANOTHER], [{ [DISTRICT_FIELD]: 'no-such-district' }, SIGN_IN_REFUSED]]) {
+       db = schoolWithAdmin(adminRecord);
+       const auth = fakeAdminAuth();
+       assert.equal(await refusal(resolve(db, auth, 'uid-root', { ...ROOT_TOKEN, [DISTRICT_FIELD]: HERE })), expected, JSON.stringify(adminRecord));
+@@ -203,7 +205,7 @@ test('KG14: a first sign-in whose record has no district, or one the platform do
+     const teacherDb = january({ teacherDistrict: district });
+     await withSwitches(CLAIM_REQUIRED, () => teacherDb, async () => {
+       const auth = fakeAdminAuth();
+-      assert.equal(await refusal(resolve(teacherDb, auth, 'uid-new-teacher', firstTeacherToken)), NOT_ASSIGNED, `teacher ${district}`);
++      assert.equal(await refusal(resolve(teacherDb, auth, 'uid-new-teacher', firstTeacherToken)), SIGN_IN_REFUSED, `teacher ${district}`);
+       assert.equal(auth.claims.size, 0);
+       assert.deepEqual(teacherDb.writes, []);
+     });
+@@ -213,7 +215,7 @@ test('KG14: a first sign-in whose record has no district, or one the platform do
+       // A row naming no district reaches the settle, which refuses it. A row naming a district the platform
+       // does not know, typed with this district's class code, is answered as an id not on the roster, as for a
+       // caller who has a district (the audit's SI2b), and counted.
+-      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), district === null ? NOT_ASSIGNED : 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.', `student ${district}`);
++      assert.equal(await refusal(link(studentDb, auth, firstStudentToken)), district === null ? SIGN_IN_REFUSED : 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.', `student ${district}`);
+       assert.equal(auth.claims.size, 0);
+       assert.deepEqual(studentDb.writes.filter((entry) => !String(entry.collection).startsWith('authThrottle')), []);
+     });
+diff --git a/tests/platform/studentSignInDistrict.test.mjs b/tests/platform/studentSignInDistrict.test.mjs
+index 0756ff7c..9d3c7b5d 100644
+--- a/tests/platform/studentSignInDistrict.test.mjs
++++ b/tests/platform/studentSignInDistrict.test.mjs
+@@ -214,7 +214,7 @@ test('ON: a student whose roster record names a district the platform does not k
+       const [data, seed] = all[label];
+       // eslint-disable-next-line no-await-in-loop
+       const run = await signIn(data, seed);
+-      assert.deepEqual(run.answer, { refused: 'permission-denied: This account is not assigned to a district.' }, label);
++      assert.deepEqual(run.answer, { refused: 'permission-denied: This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school\'s MathMaster administrator, so they can add you.' }, label);
+       assert.deepEqual(run.calls.filter((call) => WRITE.test(call)), [], `${label}: nothing written`);
+       assert.deepEqual(run.auth, [], `${label}: no sign-in account touched`);
+       assert.equal(run.calls[0], `get studentAliases/${STUDENT_ID}`, `${label}: the decision is the first thing it does`);
+diff --git a/tests/platform/studentSignInIdNotOnRoster.test.mjs b/tests/platform/studentSignInIdNotOnRoster.test.mjs
+index ce222c1f..0dbb0ca1 100644
+--- a/tests/platform/studentSignInIdNotOnRoster.test.mjs
++++ b/tests/platform/studentSignInIdNotOnRoster.test.mjs
+@@ -245,7 +245,7 @@ test('with claimRequired on and requestDistrictFromAccount off, every PIN sign-i
+   // The student on the roster, with their PIN set by a first sign-in, every switch off.
+   const withPin = await withSwitches(ALL_OFF, () => stateAfter(ACCOUNTS, 'studentSignIn', { data: { studentId: ON_ROSTER, classCode, passcode: PIN }, rawRequest: { headers: {} } }, seed));
+   assert.equal(withPin.outcome.failed, undefined);
+-  const NO_DISTRICT = 'permission-denied: This account is not assigned to a district.';
++  const NO_DISTRICT = 'permission-denied: This account is not set up for a school yet. Your password is fine. Please tell your teacher, or your school\'s MathMaster administrator, so they can add you.';
+   const tries = {
+     'on the roster, PIN set, the right PIN': [{ studentId: ON_ROSTER, passcode: PIN }, withPin.seed],
+     'on the roster, PIN set, a wrong PIN': [{ studentId: ON_ROSTER, passcode: '9731' }, withPin.seed],
+-- 
+2.43.0
+

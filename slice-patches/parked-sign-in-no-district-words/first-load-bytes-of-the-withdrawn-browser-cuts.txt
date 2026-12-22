@@ -1,0 +1,15 @@
+== main
+signIn: 136885 bytes gzip in 19 files; raw 431517
+studentHome: 707549 bytes gzip in 193 files; raw 2173760
+teacherHome: 821236 bytes gzip in 232 files; raw 2520352
+words file in signIn list: false in studentHome: false in teacherHome: false
+== A
+signIn: 137007 bytes gzip in 19 files; raw 431744
+studentHome: 707679 bytes gzip in 193 files; raw 2173987
+teacherHome: 821381 bytes gzip in 232 files; raw 2520579
+words file in signIn list: false in studentHome: false in teacherHome: false
+== B
+signIn: 136970 bytes gzip in 19 files; raw 431699
+studentHome: 707641 bytes gzip in 193 files; raw 2173942
+teacherHome: 821335 bytes gzip in 232 files; raw 2520534
+words file in signIn list: false in studentHome: false in teacherHome: false

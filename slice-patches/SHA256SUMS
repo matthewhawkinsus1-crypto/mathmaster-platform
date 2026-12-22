@@ -1,8 +1,11 @@
-cdde9149fadffd24647a71a7b6bd24ccc097f986d037c31dc4fb285b7569efe5  ./README.md
+2e5b8ea8119c39fd661fbb5578ea734d7779911efcd2cf75a9ae4dcc040cf8d8  ./README.md
 b88c43d137d08cd40783ad6e7fe359329ce13f26fe800d32024fc7326dae928c  ./fixes-on-f3156b0b3/README.md
 773ab1ca1feb35794aa0406d7f383bdc537ca28067a17ce6ac4f5fe53865a2fb  ./fixes-on-f3156b0b3/emulators.txt
 ae2ce844d9c44f55779265cf7f21ce1555b67a1cb9a4fa4f968803ad34a06106  ./fixes-on-f3156b0b3/ledger-tip-against-main.txt
 7fd1475be9645eb8c8787e86390749ccbf2bfc61f71c1bf68b722ad017c52408  ./fixes-on-f3156b0b3/mutations-r5-pre2.txt
+dcbbf63a4719a030a09259c3fcb806b69f84adff34fd24d96aecb1734e0eb005  ./parked-sign-in-no-district-words/SIGN-IN-NO-DISTRICT-WORDS.patch
+f69e9c1ce6d2f3302c38d2d50254d96f1d4e40736a53b9dcd7b4e1233d43c9eb  ./parked-sign-in-no-district-words/first-load-bytes-of-the-withdrawn-browser-cuts.txt
+556f7337c43ac15b56f311765ed6f6e7bf7bffbc00dc4c02417e956f84075e99  ./parked-sign-in-no-district-words/mutations.txt
 b955f578d5befe7b0aa8cbfebbf79baddaa1889cf9c165005a8cdbf930b2fc32  ./r5-fault/result-on-main.txt
 8119dfc3ce74441d872eee46fcdd6baa28c0d3300966262f816b7439a30d6230  ./r5-fault/result-on-recut-base.txt
 87afa6907594ddafba368a6b6a1e814f877bd0652521f059bbbe65791b7f7a72  ./r5-fault/studentIdNotOnRosterUnderClaimRequired.test.mjs
