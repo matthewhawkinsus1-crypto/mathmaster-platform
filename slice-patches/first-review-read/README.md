@@ -1,0 +1,78 @@
+# FIRST-REVIEW-READ: a teacher's first review note on an assignment is refused
+
+Two options, each one patch on `main` d9b7ad8b57e4. Nothing here is applied to a branch.
+
+**Gates: still running when this page was written; not to be taken yet.**
+
+| Patch | Tree after it | sha256 |
+|---|---|---|
+| `option-browser.patch` | `ecd95f86671348aaa62f28d1b0a8ea0f71e70995` | `8059d58f32f7350e1cd7736f3e29074f28431b321c4d6b397e5fdca01e56ab6e` |
+| `option-rules.patch` (rules in force, and the district draft) | `f76adbf2336a11f57739c238e8862ed8c984ff7a` | `cf427fd00acdd32e98f55f99077e1fc0eac8934d1d31ee8eedcde96258e56559` |
+| `on-880-promoted-rules.patch`, on #880's head 7f193d5c404e | `2bec4da831923606e7c703453fe590ee084609dd` | `0e3a31834a113a64807810fd85425c89a41fabc4d8895d508b5bb51822b0552c` |
+
+## Recommendation: the browser option now, the rules hunk inside #880
+
+- The browser option goes out with the next ordinary release and widens no permission. It works under the rules in force, the draft, and the draft enforced.
+- The rules option is the root fix, and it also helps a tab opened before the release. But it needs a rules deploy, with the owner's own yes and a release window. #880 is a rules deploy already, so the hunk can go there at no extra cost.
+- Both can be in: they apply together, and once the rules answer the read, the browser's second question is never asked.
+
+## The fault
+
+`src/platform/preflight/assignmentQuestionReviewStore.js` reads `assignmentQuestionReviews/{uid}__{assignment}` before it exists. The read rule asks for `resource.data.ownerUid`, and a missing record has no `resource`, so the read is refused. The root administrator is let in before that question is asked.
+
+**The screens that read it:**
+
+| Screen | Where | On `main`, for a teacher |
+|---|---|---|
+| View as Student, "Teacher review": on opening | `TeacherQuestionReviewPanel.jsx:176` | shows the refusal; the assignment's own record is dropped with it |
+| The same: every save (new flag, screenshot removed or replaced, flag verified, repair reported or applied) | `:303`, `:344`, `:380`, `:399`, `:498`, `:563` | shows the refusal; nothing saved |
+| Repair Center / Edit Questions: on opening | `AssignmentQuestionEditor.jsx:143` | shows the refusal |
+| The same: after repairs are applied | `:333` | not reached: it needs a saved flag |
+
+A flag with a screenshot uploads the screenshot first (`:330`), so each refused save leaves an unattached screenshot in the teacher's own records (read from the code, not run).
+
+**Seen in the real app on the emulators** (`app-check/run.sh`), as a teacher who is not an administrator:
+
+| | Repair Center opens | Review panel opens | A first note |
+|---|---|---|---|
+| `main` | shows the refusal | shows the refusal | refused, nothing stored |
+| rules option | clean | clean | saved and stored |
+| browser option | clean | clean | saved and stored |
+
+The emulator words a refusal its own way. A live project's wording was not seen.
+
+**Since when:** the rule came in 1cbcba3183 and the store in 4406cd6650, both on 7 September 2026, and reached `main` the same day with #154 (24d58442e6). The store has read before writing from its first version, and the rule has asked for the owner from its first version, so this has never worked for an ordinary teacher on `main`.
+
+**Not determined:**
+- which release first carried it, and so since when it has been live: the repository holds no release tags or release record that says;
+- whether the rules live now are `main`'s;
+- whether any teacher who is not the root administrator has met it. That needs a look at production, which this lane does not do. One sign would be `assignmentQuestionReviews` holding reviews by the root administrator only.
+
+## The rules option
+
+A missing review may be read by a teacher whose uid is the part of the id before `__`. A stored one is decided by its `ownerUid`, as before. It is the pattern `studentWorkspaceDrafts` and the class-points accounts already use.
+
+**The id shape is NOT enforced on create.** The rule asks only that `ownerUid` is the caller and `assignmentId` is a string. So another teacher who knew a uid could store their own review under that teacher's id. That does not widen this change: a stored record is never decided by its id, so the read is still refused (tested). It would lock the teacher out of that one review, today as after either option. Pinning the id on create would close it. That is a separate change, not made here.
+
+**Red first:** on `main`'s rules, exactly the two new "goes through" checks fail (267 of 269). With the change, 269 of 269.
+
+**Mutations, each red:**
+
+| Mutation | What goes red |
+|---|---|
+| any teacher, any missing review | another teacher's missing review; an id that only starts with the uid |
+| the uid as a bare prefix | an id that only starts with the uid |
+| the id decides, whoever owns the record | a record under one's id that another teacher owns |
+| the stored owner no longer asked | another teacher's review; listing everything |
+| any signed-in user | a student; an account with no role |
+| anyone | all of these, and signed out |
+
+**The district draft** needs the same change, in the same patch. #880 has no separate draft (it is promoted into `firestore.rules`), so the patch does not apply there and #880 has its own. #880's branch was not touched.
+
+## The browser option
+
+When the read is refused, the store asks the server for the teacher's own reviews of that assignment, which the rules already allow, and only an empty answer means "none yet".
+
+Treating every refusal as "none yet" would be shorter, but wrong once districts are enforced: a teacher's own notes stamped with another district are refused too, and would then look like no notes at all. Here that stays an error (tested against the draft, enforced). Any other failure, being offline among them, also stays an error.
+
+The cost is one refused read and one small query each time a teacher opens an assignment they have not reviewed. No index is needed: both conditions are plain equalities.

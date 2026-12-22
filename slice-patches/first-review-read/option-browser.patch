@@ -1,0 +1,212 @@
+From a2d533838afd3ff99611f80a5f6319c1e76bafc9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 09:39:47 +0000
+Subject: [PATCH] Browser: a teacher's first assignment review opens and saves
+
+The review store reads assignmentQuestionReviews/{uid}__{assignment}
+before it exists, and the rules refuse every teacher but the root
+administrator that read, so the first review could be neither opened nor
+saved. When the read is refused, the store now asks the teacher's own
+list, which the rules allow, and only an empty answer from the server
+means none yet. Notes that are there but cannot be read stay an error,
+so they are never shown as none nor saved over. No rules change.
+---
+ .../notes/first-review-read-browser.md        |  9 ++++
+ .../assignmentQuestionReviewStore.js.json     |  7 +++
+ .../assignmentQuestionReviewStore.js          | 40 +++++++++++++---
+ ...gnmentQuestionReviewStoreContract.test.mjs | 20 ++++++++
+ tests/rules/firstReviewReadInBrowser.test.mjs | 48 +++++++++++++++++++
+ 5 files changed, 118 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/first-review-read-browser.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
+ create mode 100644 tests/rules/firstReviewReadInBrowser.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/first-review-read-browser.md b/docs/plans/switch-ledger/notes/first-review-read-browser.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc3303375bbc2d3b0d1de87ffb2cb947bce425ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/first-review-read-browser.md
+@@ -0,0 +1,9 @@
++# FIRST-REVIEW-READ, the browser option
++
++`src/platform/preflight/assignmentQuestionReviewStore.js`, five hunks, all (d) a fix.
++
++**What was wrong:** the store reads a teacher's review of an assignment before it exists, and `firestore.rules` refuses that read to every teacher but the root administrator. The first review could be neither opened nor saved.
++
++**What changes:** when that read is refused, the store asks the server for the teacher's own list, which the rules allow. An empty list means none yet. Anything else stays the error it was.
++
++**What does not:** a review that can be read is read exactly as before, and no list is asked. No rule and no index changes.
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f42601670c93508608c7be2d238dfaaca2f1fbe2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentQuestionReviewStore.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"a4aa333581eb8ec3","at":"+68,2","box":"d","what":"the load asks readOwnReview, so a first review opens empty instead of refused"},
++{"key":"c1978fb626f4aa97","at":"+80","box":"d","what":"the save asks readOwnReview, so a first review saves instead of being refused"},
++{"key":"c7c4a6a99a84dbe7","at":"+1","box":"d","what":"the imports for the teacher's own list"},
++{"key":"d7775227d976be57","at":"+31,29","box":"d","what":"a refused read counts as none yet only when the teacher's own list, from the server, is empty; anything else stays the error it was"},
++{"key":"feca9a606b2907e9","at":"+88","box":"d","what":"createdAt from the record readOwnReview returns, the same value as before"}
++]
+diff --git a/src/platform/preflight/assignmentQuestionReviewStore.js b/src/platform/preflight/assignmentQuestionReviewStore.js
+index 04764bd9037294a5dac4dabdb6279049f135d963..38a29fac4db33303f7d0e59f6c27b9fcf823cfa8 100644
+--- a/src/platform/preflight/assignmentQuestionReviewStore.js
++++ b/src/platform/preflight/assignmentQuestionReviewStore.js
+@@ -1,4 +1,4 @@
+-import { doc, getDoc, setDoc } from 'firebase/firestore';
++import { collection, doc, getDoc, getDocsFromServer, query, setDoc, where } from 'firebase/firestore';
+ import { auth, db } from '../../firebase.js';
+ import { emptyTeacherReviewContext } from './teacherReviewContext.js';
+ 
+@@ -28,6 +28,35 @@ const reviewRef = (ownerUid, assignmentId) => doc(
+   assignmentQuestionReviewDocId(ownerUid, assignmentId),
+ );
+ 
++/**
++ * One review by its id, or null when there is none yet. The rules refuse a
++ * teacher the read of a review that does not exist, exactly as they refuse
++ * someone else's, so a refusal alone is not "none yet". A teacher may list
++ * their own reviews: the list is asked, of the server, and only an empty one
++ * is. Anything else stays the error it was, so notes that are there but could
++ * not be read are never shown as none, nor saved over.
++ */
++export const readReviewOrNone = async ({ readOne, listOwn }) => {
++  try {
++    const snapshot = await readOne();
++    return snapshot.exists() ? snapshot.data() || {} : null;
++  } catch (error) {
++    if (error?.code !== 'permission-denied') throw error;
++    const own = await listOwn();
++    if (!own.empty) throw error;
++    return null;
++  }
++};
++
++const readOwnReview = (ref, ownerUid, assignmentId) => readReviewOrNone({
++  readOne: () => getDoc(ref),
++  listOwn: () => getDocsFromServer(query(
++    collection(db, ASSIGNMENT_QUESTION_REVIEWS_COLLECTION),
++    where('ownerUid', '==', ownerUid),
++    where('assignmentId', '==', assignmentId),
++  )),
++});
++
+ /**
+  * Teacher review notes are intentionally stored outside /assignments because
+  * assignment documents are student-readable. A missing review document is the
+@@ -36,9 +65,8 @@ const reviewRef = (ownerUid, assignmentId) => doc(
+ export const loadAssignmentTeacherReviewContext = async (assignmentId) => {
+   const owner = currentTeacherIdentity();
+   const safeAssignmentId = requireAssignmentId(assignmentId);
+-  const snapshot = await getDoc(reviewRef(owner.uid, safeAssignmentId));
+-  if (!snapshot.exists()) return emptyTeacherReviewContext();
+-  const record = snapshot.data() || {};
++  const record = await readOwnReview(reviewRef(owner.uid, safeAssignmentId), owner.uid, safeAssignmentId);
++  if (!record) return emptyTeacherReviewContext();
+   if (record.ownerUid !== owner.uid || record.assignmentId !== safeAssignmentId) {
+     throw new Error('Assignment review ownership does not match the signed-in teacher.');
+   }
+@@ -49,7 +77,7 @@ export const saveAssignmentTeacherReviewContext = async (assignmentId, teacherRe
+   const owner = currentTeacherIdentity();
+   const safeAssignmentId = requireAssignmentId(assignmentId);
+   const ref = reviewRef(owner.uid, safeAssignmentId);
+-  const existing = await getDoc(ref);
++  const existing = await readOwnReview(ref, owner.uid, safeAssignmentId);
+   const nowIso = new Date().toISOString();
+   const safeContext = jsonSafe(teacherReviewContext || emptyTeacherReviewContext());
+   const record = {
+@@ -57,7 +85,7 @@ export const saveAssignmentTeacherReviewContext = async (assignmentId, teacherRe
+     ownerEmail: owner.email,
+     assignmentId: safeAssignmentId,
+     teacherReviewContext: safeContext,
+-    createdAt: existing.exists() ? existing.data()?.createdAt || nowIso : nowIso,
++    createdAt: existing?.createdAt || nowIso,
+     updatedAt: nowIso,
+   };
+   if (globalThis.__BROWSER_CARRIES_DISTRICT__) await db.callerDistrictReady();
+diff --git a/tests/platform/assignmentQuestionReviewStoreContract.test.mjs b/tests/platform/assignmentQuestionReviewStoreContract.test.mjs
+index 946c068e18bc39bb585e9a4bb1d2868b2bae66f2..3a77d8378452654ee8f20c00fecc6e2c5eefb859 100644
+--- a/tests/platform/assignmentQuestionReviewStoreContract.test.mjs
++++ b/tests/platform/assignmentQuestionReviewStoreContract.test.mjs
+@@ -20,3 +20,23 @@ test('Firestore rules keep library teacher notes out of student-readable assignm
+   assert.match(rules, /request\.auth\.uid/);
+   assert.match(rules, /teacher\(\)/);
+ });
++
++const denied = () => Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied' });
++const stored = (data) => ({ exists: () => data !== undefined, data: () => data });
++
++test('a first review: the refused read counts as none yet only when the teacher\'s own list is empty', async () => {
++  const { readReviewOrNone } = await import('../../src/platform/preflight/assignmentQuestionReviewStore.js');
++  const refused = async () => { throw denied(); };
++  assert.equal(await readReviewOrNone({ readOne: refused, listOwn: async () => ({ empty: true }) }), null);
++  await assert.rejects(readReviewOrNone({ readOne: refused, listOwn: async () => ({ empty: false }) }), { code: 'permission-denied' },
++    'notes that exist but could not be read are an error, never an empty review a save would write over');
++  await assert.rejects(readReviewOrNone({ readOne: refused, listOwn: refused }), { code: 'permission-denied' });
++});
++
++test('a review that can be read is read as before, and any other failure stays a failure', async () => {
++  const { readReviewOrNone } = await import('../../src/platform/preflight/assignmentQuestionReviewStore.js');
++  const listOwn = async () => { throw new Error('the list must not be asked'); };
++  assert.deepEqual(await readReviewOrNone({ readOne: async () => stored({ ownerUid: 'u' }), listOwn }), { ownerUid: 'u' });
++  assert.equal(await readReviewOrNone({ readOne: async () => stored(undefined), listOwn }), null);
++  await assert.rejects(readReviewOrNone({ readOne: async () => { throw Object.assign(new Error('offline'), { code: 'unavailable' }); }, listOwn }), { code: 'unavailable' });
++});
+diff --git a/tests/rules/firstReviewReadInBrowser.test.mjs b/tests/rules/firstReviewReadInBrowser.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e2fbd5f57f5692c4892dfeda7be9aa90afe045a
+--- /dev/null
++++ b/tests/rules/firstReviewReadInBrowser.test.mjs
+@@ -0,0 +1,48 @@
++// A TEACHER'S FIRST REVIEW, as the browser reads it (readReviewOrNone in
++// src/platform/preflight/assignmentQuestionReviewStore.js): the by-id read of a
++// review that does not exist may be refused, and the teacher's own list, which
++// the rules allow, says whether there is one. Against the rules in force and
++// the district draft (switch off, and enforced).
++// The emulator only, made-up project ids, synthetic identities.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { collection, doc, getDoc, getDocsFromServer, query, setDoc, where } from 'firebase/firestore';
++
++import { readReviewOrNone } from '../../src/platform/preflight/assignmentQuestionReviewStore.js';
++
++const NAME = 'assignmentQuestionReviews';
++const review = (ownerUid, assignmentId, district) => ({ ownerUid, assignmentId, teacherReviewContext: { flags: [] }, district });
++
++const CASES = [['firestore.rules', false], ['firestore.rules.district-draft', false], ['firestore.rules.district-draft', true]];
++for (const [index, [file, enforced]] of CASES.entries()) {
++  test(`${file}${enforced ? ', enforced' : ''}: a first review is none yet, and one that cannot be read is an error`, async (t) => {
++    const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++    const env = await initializeTestEnvironment({
++      projectId: `demo-first-review-browser-${index}`,
++      firestore: { rules: await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'), host, port: Number(port) },
++    });
++    t.after(() => env.cleanup());
++    await env.clearFirestore();
++    await env.withSecurityRulesDisabled(async (context) => {
++      const db = context.firestore();
++      if (enforced) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: true });
++      await setDoc(doc(db, NAME, 't-2__a'), review('t-2', 'a', 'tx-desoto'));
++      await setDoc(doc(db, NAME, 't-1__elsewhere'), review('t-1', 'elsewhere', 'tx-other'));
++    });
++    const db = env.authenticatedContext('t-1', { role: 'teacher', email: 't1@example.test', district: 'tx-desoto' }).firestore();
++    const read = (uid, assignmentId) => readReviewOrNone({
++      readOne: () => getDoc(doc(db, NAME, `${uid}__${assignmentId}`)),
++      listOwn: () => getDocsFromServer(query(collection(db, NAME), where('ownerUid', '==', uid), where('assignmentId', '==', assignmentId))),
++    });
++
++    assert.equal(await read('t-1', 'a'), null);
++    await setDoc(doc(db, NAME, 't-1__a'), review('t-1', 'a', 'tx-desoto'), { merge: false });
++    assert.equal((await read('t-1', 'a')).ownerUid, 't-1');
++    await assert.rejects(read('t-2', 'a'), { code: 'permission-denied' });
++    // Their own notes, stamped with another district: once enforced they cannot be read, and must not look like none.
++    if (enforced) await assert.rejects(read('t-1', 'elsewhere'), { code: 'permission-denied' });
++    else assert.equal((await read('t-1', 'elsewhere')).assignmentId, 'elsewhere');
++  });
++}
+-- 
+2.43.0
+

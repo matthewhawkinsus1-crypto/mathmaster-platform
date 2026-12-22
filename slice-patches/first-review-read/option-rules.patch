@@ -1,0 +1,170 @@
+From 21beadc5e2d6fd277d71014a4967ca96d807b7bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 09:39:09 +0000
+Subject: [PATCH] Rules: a teacher may read their own assignment review before
+ it exists
+
+The review store reads assignmentQuestionReviews/{uid}__{assignment}
+before it writes it, and the read rule asked who owns a record that is
+not there, so every teacher but the root administrator was refused at the
+first review of an assignment. A missing review is now readable when its
+id names the teacher, as a missing studentWorkspaceDrafts record already
+is by its student. A stored review is decided by its ownerUid as before.
+
+The same change in the district draft.
+---
+ firestore.rules                      |  8 ++++-
+ firestore.rules.district-draft       |  8 ++++-
+ tests/firestore-rules.test.mjs       | 25 +++++++++++++
+ tests/rules/firstReviewRead.test.mjs | 54 ++++++++++++++++++++++++++++
+ 4 files changed, 93 insertions(+), 2 deletions(-)
+ create mode 100644 tests/rules/firstReviewRead.test.mjs
+
+diff --git a/firestore.rules b/firestore.rules
+index 85626dfd4bd501b7c92ca5b448b8cc89fe171b3a..ee8374fa041e0306c4b46c88d271d8c67f020c71 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2440,9 +2440,15 @@ service cloud.firestore {
+         && request.resource.data.ownerUid == request.auth.uid
+         && request.resource.data.assignmentId is string
+       )) && browserDistrictKeyAllowed();
++      // The review panel, the Repair Center and every save READ the review first,
++      // so a teacher must be able to read their own before it exists. With no
++      // document there is no resource.data to check; the id itself
++      // ({ownerUid}__{assignmentId}) is what names the owner.
+       allow read: if adminHere() || (
+         teacher()
+-        && resource.data.ownerUid == request.auth.uid
++        && (resource == null
++          ? reviewId.split('__')[0] == request.auth.uid
++          : resource.data.ownerUid == request.auth.uid)
+       );
+       allow update: if (adminHere() || (
+         teacher()
+diff --git a/firestore.rules.district-draft b/firestore.rules.district-draft
+index c060112fe79d9a897f0093c11b2beaa1fd5b7783..870e405bdbad870d78cfad6c5f0d46ce91d5a27e 100644
+--- a/firestore.rules.district-draft
++++ b/firestore.rules.district-draft
+@@ -2594,9 +2594,15 @@ service cloud.firestore {
+         && request.resource.data.ownerUid == request.auth.uid
+         && request.resource.data.assignmentId is string
+       )) && (recordInCallerDistrict())) && browserDistrictKeyAllowed();
++      // The review panel, the Repair Center and every save READ the review first,
++      // so a teacher must be able to read their own before it exists. With no
++      // document there is no resource.data to check; the id itself
++      // ({ownerUid}__{assignmentId}) is what names the owner.
+       allow read: if (adminHere() && recordInCallerDistrict()) || (
+         teacher()
+-        && resource.data.ownerUid == request.auth.uid
++        && (resource == null
++          ? reviewId.split('__')[0] == request.auth.uid
++          : resource.data.ownerUid == request.auth.uid)
+         && ownerTiedInCallerDistrict());
+       allow update: if ((adminHere() || (
+         teacher()
+diff --git a/tests/firestore-rules.test.mjs b/tests/firestore-rules.test.mjs
+index ecf6126c9c4c93b98056e13833c71cd9e1358168..51be51e0e51e8b1fecdc13307f2ccdf7e1543233 100644
+--- a/tests/firestore-rules.test.mjs
++++ b/tests/firestore-rules.test.mjs
+@@ -123,6 +123,9 @@ await testEnv.withSecurityRulesDisabled(async (ctx) => {
+     assignmentId: 'A1',
+     teacherReviewContext: { flags: [{ id: 'f2', scope: 'question', targetId: 'q-1', note: 'Another teacher private note.' }] },
+   });
++  await setDoc(doc(db, 'assignmentQuestionReviews/teacher-uid__planted'), {
++    ownerUid: 'other-teacher-uid', assignmentId: 'planted', teacherReviewContext: { flags: [] },
++  });
+   await setDoc(doc(db, 'assignmentReviewScreenshots/shot-mine'), {
+     ownerUid: 'teacher-uid', assignmentId: 'A1', questionId: 'q-1', flagId: 'f1',
+     mediaType: 'image/png', byteSize: 128, dataUrl: 'data:image/png;base64,AAAA',
+@@ -510,6 +513,28 @@ await check('teacher CANNOT reassign ownership of own review notes', assertFails
+ await check('teacher CANNOT repoint review notes at a different assignment', assertFails(setDoc(reviewDoc(teacher, 'teacher-uid__A1'), { ownerUid: 'teacher-uid', assignmentId: 'A9', teacherReviewContext: { flags: [] } })));
+ await check('teacher CANNOT create review notes with no assignment id', assertFails(setDoc(reviewDoc(teacher, 'teacher-uid__none'), { ownerUid: 'teacher-uid', teacherReviewContext: { flags: [] } })));
+ 
++/*
++ * A TEACHER'S FIRST REVIEW OF AN ASSIGNMENT. The review panel, the Repair
++ * Center and every save READ the review before it exists. The id
++ * ({ownerUid}__{assignmentId}) names whose it would be, and only that teacher
++ * may be told it is not there.
++ */
++await check('teacher reads their own review before it exists', assertSucceeds(getDoc(reviewDoc(teacher, 'teacher-uid__first'))));
++await check('teacher\'s first save, read then write, goes through', assertSucceeds((async () => {
++  const ref = reviewDoc(teacher, 'teacher-uid__first');
++  if ((await getDoc(ref)).exists()) throw new Error('the review must not exist yet');
++  await setDoc(ref, { ownerUid: 'teacher-uid', assignmentId: 'first', teacherReviewContext: { flags: [] } }, { merge: false });
++})()));
++await check('teacher CANNOT read another teacher\'s review that does not exist', assertFails(getDoc(reviewDoc(teacher, 'other-teacher-uid__first'))));
++await check('teacher CANNOT read a missing review whose id only starts with their uid', assertFails(getDoc(reviewDoc(teacher, 'teacher-uid-2__first'))));
++await check('teacher CANNOT read a review under their own id that another teacher owns', assertFails(getDoc(reviewDoc(teacher, 'teacher-uid__planted'))));
++await check('teacher CANNOT list all review notes', assertFails(getDocs(collection(teacher, 'assignmentQuestionReviews'))));
++await check('teacher lists only their own review notes', assertSucceeds(getDocs(query(collection(teacher, 'assignmentQuestionReviews'), where('ownerUid', '==', 'teacher-uid')))));
++await check('student CANNOT read a missing review under their own uid', assertFails(getDoc(reviewDoc(student, 'student:S1042__first'))));
++await check('student CANNOT read a missing review of a teacher', assertFails(getDoc(reviewDoc(student, 'teacher-uid__none-yet'))));
++await check('roleless user CANNOT read a missing review under their own uid', assertFails(getDoc(reviewDoc(roleless, 'random-uid__first'))));
++await check('anonymous CANNOT read a missing review', assertFails(getDoc(reviewDoc(anon, 'teacher-uid__none-yet'))));
++
+ await check('other teacher reads their own review notes', assertSucceeds(getDoc(reviewDoc(otherTeacher, 'other-teacher-uid__A1'))));
+ await check('student CANNOT read teacher review notes', assertFails(getDoc(reviewDoc(student, 'teacher-uid__A1'))));
+ await check('student CANNOT list teacher review notes', assertFails(getDocs(collection(student, 'assignmentQuestionReviews'))));
+diff --git a/tests/rules/firstReviewRead.test.mjs b/tests/rules/firstReviewRead.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ec63e31714308f39a1345936b084436e33a277d
+--- /dev/null
++++ b/tests/rules/firstReviewRead.test.mjs
+@@ -0,0 +1,54 @@
++// A TEACHER'S FIRST REVIEW OF AN ASSIGNMENT, in the rules in force and in the
++// district draft (switch off, and enforced). The app reads the review before
++// it exists (src/platform/preflight/assignmentQuestionReviewStore.js): the
++// owner is told it is not there, and nobody else is told anything.
++// The rules in force have more cases in tests/firestore-rules.test.mjs.
++// The emulator only, made-up project ids, synthetic identities.
++import test from 'node:test';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
++
++const DISTRICT = 'tx-desoto';
++const claims = (uid, district = DISTRICT) => ({ role: 'teacher', email: `${uid}@example.test`, ...(district ? { district } : {}) });
++const review = (ownerUid, assignmentId, district) => ({ ownerUid, assignmentId, teacherReviewContext: { flags: [] }, ...(district ? { district } : {}) });
++
++const CASES = [['firestore.rules', false], ['firestore.rules.district-draft', false], ['firestore.rules.district-draft', true]];
++for (const [index, [file, enforced]] of CASES.entries()) {
++  test(`${file}${enforced ? ', enforced' : ''}: a teacher may read their own review before it exists, and nothing else`, async (t) => {
++    const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++    const env = await initializeTestEnvironment({
++      projectId: `demo-first-review-${index}`,
++      firestore: { rules: await readFile(new URL(`../../${file}`, import.meta.url), 'utf8'), host, port: Number(port) },
++    });
++    t.after(() => env.cleanup());
++    await env.clearFirestore();
++    const as = (uid, token) => env.authenticatedContext(uid, token).firestore();
++    const at = (db, id) => doc(db, 'assignmentQuestionReviews', id);
++    const mine = as('t-1', claims('t-1'));
++
++    // Nothing stored yet: a list of the whole collection is still refused.
++    await assertFails(getDocs(collection(mine, 'assignmentQuestionReviews')));
++    await env.withSecurityRulesDisabled(async (context) => {
++      const db = context.firestore();
++      if (enforced) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: true });
++      await setDoc(at(db, 't-2__a'), review('t-2', 'a', DISTRICT));
++      await setDoc(at(db, 't-1__planted'), review('t-2', 'planted', DISTRICT));
++      await setDoc(at(db, 't-1__elsewhere'), review('t-1', 'elsewhere', 'tx-other'));
++    });
++
++    await assertSucceeds(getDoc(at(mine, 't-1__a')));
++    await assertSucceeds(setDoc(at(mine, 't-1__a'), review('t-1', 'a', DISTRICT)));
++    await assertSucceeds(getDoc(at(mine, 't-1__a')));
++
++    await assertFails(getDoc(at(mine, 't-2__none')));
++    await assertFails(getDoc(at(mine, 't-2__a')));
++    await assertFails(getDoc(at(mine, 't-1__planted')));
++    await assertFails(getDocs(collection(mine, 'assignmentQuestionReviews')));
++    // Their own record, stamped with another district: decided as before.
++    await (enforced ? assertFails : assertSucceeds)(getDoc(at(mine, 't-1__elsewhere')));
++    await assertFails(getDoc(at(as('student:1', { role: 'student', studentId: '1', district: DISTRICT }), 'student:1__a')));
++    await assertFails(getDoc(at(as('none', {}), 'none__a')));
++    await assertFails(getDoc(at(env.unauthenticatedContext().firestore(), 't-1__none')));
++  });
++}
+-- 
+2.43.0
+
