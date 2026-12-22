@@ -183,7 +183,7 @@ const opensInView = () => {
   return Boolean(first && strip) && first.getBoundingClientRect().top >= Math.max(...[strip, task].filter(Boolean).map((part) => part.getBoundingClientRect().bottom)) - 1;
 };
 
-export default function StudentQuestionFrame({ host }) {
+export default function StudentQuestionFrame({ host, touched }) {
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
   const layout = questionLayout({ columns, phone });
@@ -201,9 +201,9 @@ export default function StudentQuestionFrame({ host }) {
   // The page opens at its question, and aims again for 1.5 seconds only (useQuestionReveal.js). When this file comes
   // after that, on a slow connection, the layout changes under it and the first row is left behind the strip: aim once
   // more, unless the student had read on.
-  const [wasInView] = useState(opensInView);
+  const [aimAgain] = useState(() => !touched.current || opensInView());
   useLayoutEffect(() => {
-    if (!wasInView || document.documentElement.dataset.questionLayout === QUESTION_LAYOUT.PHONE) return undefined;
+    if (!aimAgain || document.documentElement.dataset.questionLayout === QUESTION_LAYOUT.PHONE) return undefined;
     const aim = () => {
       const { live, stage, strip } = pageParts();
       const target = live || stage;
@@ -212,7 +212,7 @@ export default function StudentQuestionFrame({ host }) {
     aim();
     const frame = requestAnimationFrame(aim);
     return () => cancelAnimationFrame(frame);
-  }, [wasInView]);
+  }, [aimAgain]);
   useLayoutEffect(() => {
     if (!full.on) return undefined;
     const { dataset } = document.documentElement;

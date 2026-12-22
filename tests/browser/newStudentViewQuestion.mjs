@@ -419,7 +419,7 @@ const frame = () => [
     await Promise.all([false, true].map(async (scrolled) => {
       const { page, close } = await openQuestion('classwork/8', { whileLate: async (target) => {
         await target.waitForTimeout(2200);
-        if (scrolled) await target.evaluate(() => window.scrollTo(0, document.querySelector('.math-tool-workspace').getBoundingClientRect().top + window.scrollY + 60));
+        if (scrolled) { await target.mouse.move(700, 500); await target.mouse.wheel(0, 400); }
         await target.waitForTimeout(300);
       } });
       const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);

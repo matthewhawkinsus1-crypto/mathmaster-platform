@@ -30,22 +30,40 @@
  *
  * Plain JS (createElement, no JSX), so a node test can draw it.
  */
-import { Fragment, Suspense, createElement, lazy } from 'react';
+import { Fragment, Suspense, createElement, lazy, useEffect, useRef } from 'react';
 import { StudentFrameBoundary } from './studentFrameSlot.js';
 import { calculatorPlace } from './questionCalculatorPlace.js';
 import { useQuestionFrame } from './questionFrameStore.js';
 
 const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
 
+/**
+ * Has the student scrolled, typed or pressed since this question opened? The
+ * signs are useQuestionReveal.js's. The frame's file may come late, and it
+ * moves the page only for a student who has not.
+ */
+function useStudentTouched(question) {
+  const touched = useRef(false);
+  useEffect(() => {
+    touched.current = false;
+    const touch = () => { touched.current = true; };
+    const signs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    signs.forEach((type) => window.addEventListener(type, touch, { passive: true }));
+    return () => signs.forEach((type) => window.removeEventListener(type, touch, { passive: true }));
+  }, [question]);
+  return touched;
+}
+
 /** The question frame, and after it what it is given, as it is. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
 export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
   // Before the question after this draws its bar; the same component every time.
   globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
   globalThis.mathmasterCalculatorPlace = calculatorPlace;
+  const touched = useStudentTouched(`${host.sectionLabel} ${host.number}`);
   return createElement(
     Fragment,
     null,
-    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, frame ? createElement(frame, { host }) : null)),
+    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, frame ? createElement(frame, { host, touched }) : null)),
     children,
   );
 }
