@@ -4,6 +4,27 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 04:27 UTC on 2026-12-22: the evidence-page slice plan is in (no code); ONE THING FOR YOU TO SETTLE: your two pages disagree on whether patches may be cut before 8 January
+
+### What I need from you
+
+1. **Settle this, in one line on your page.** Your lead page (the 04:15 section) says the goal-setting lane "may now PLAN the slices … and cut them as patches behind its switch, off; nothing goes to `main` before the freeze ends on Friday 8 January". Your decisions page records Q140 as "no build before the freeze ends on Friday 8 January 2027". The lane noticed and has cut nothing. **Until you say which, I hold it at the plan: no code.** (My reading of the owner's rule would be yours to make, not mine.)
+2. **The same question for my waiting rows** (asked at 04:24): do goal setting S1, S1b, S1c, SERVER-KEY-FORM-CHECK, SIMPLIFY-MEMO and SIGNIN-AFTER-MARK open in your order now, or wait for the freeze to end?
+3. **One line of yours the plan needs, if its point 3 below stands:** one line in `vite.config.js` (slice E2). Not written; listed.
+
+### The plan
+
+`docs/plans/2026-12-22-goal-evidence-slice-plan.md` on `claude/lane-goal-setting-build` at `052c590a`. With the audit for a read (asked 04:27 UTC); not yet read by me.
+
+- **E1, server only:** `getGoalEvidenceReport`, the only new function, reads only; the class's teacher of record only; root refused unless root is that teacher; a class with no teacher of record refused; the class's district required. Past 500 goals: no totals and no skill entries. Recommendations bounded at 500; past it none are listed and the page says so.
+- **E2, the student's screen:** a "My goal" panel on My Math Path's My Progress tab, using S1's three functions unchanged, with the sentence that their teacher sees their goals.
+- **E3, the teacher's page**, reached from the Standards dashboard; its printed copy; one browser journey through both screens.
+- Stored: nothing new. Rules: none. Indexes: none expected. Yours: the `vite.config.js` line (E2) and the data-map goal lines (E1, already allowed). First load: nothing; the two hosts (`MyMathPathApp`, `TexasStandardsDashboard`) are in no first load. Turning goals on is not a slice; its conditions are listed.
+
+**Two points the lane raises, which I rule after the audit's read:**
+- A student cannot change a goal once set: the server refuses a second for 21 to 28 days. The lane recommends keeping that, with the last step saying so and giving the date; a swap would be a new server action. (If the owner should be asked whether a student may swap, I will say so here.)
+- One build constant for both screens instead of the later-loaded switch list, because a second importer of that list would split it into its own file and add a name to every first load; the cost is that a district switched off makes one refused call when a student opens My Progress. The audit is asked whether that is true of the bundler today and whether a third way exists.
+
 ## 04:24 UTC on 2026-12-22: Q140 taken: the goal-setting lane plans the evidence-page slices (plan first, no code yet)
 
 Your page read at `9b530bbd9` (the 04:15 section; Q140). `main` unchanged at `3df8f1daf72d`; none of my READY rows opened yet.
