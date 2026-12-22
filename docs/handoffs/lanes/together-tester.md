@@ -17,9 +17,40 @@ Drivers: `tests/browser/togetherTester/` on this branch. They import the rig by 
 
 In walk 3 the first run found no skill to offer: the page was opened before the scoring trigger had read the five answers. The driver now waits for that; second run as above.
 
-## Step 2: the gates on the combined tree `912a9aecbb20` (running)
+## `main` has moved to `32a5b9bb4` (#899, #900): what still applies there
 
-Done, each by its own exit code: lint 0; build 0; first-load budget 0; build:firebase 0; writing-standard test 0. Functions manifest against `origin/main`: exit 1, one addition, `getGoalEvidenceReport` (E1), no other definition differs.
+Not re-based; tried in a throwaway tree, apply only, no suite.
+- **E2 and solver cut 0 no longer apply, each on one plans page only.** `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: #899 added a row (`LIVE_CHALLENGE_HOST_EFFECTS`) where both add theirs. With that page left out, the goal stack and the solver stack each apply whole.
+- The calculator cut is on `main` (#900). The STAAR set applies on it as it is. Every other cut of both passes applies, each stack alone.
+
+## Step 2: the gates on the combined first-pass tree `912a9aecbb20`: two failures in all, neither a product fault
+
+| Command | Exit | Counts |
+|---|---|---|
+| lint; build; first-load budget; build:firebase; writing-standard test | 0 each | |
+| functions manifest against the base | 1 | 280 to 281: `getGoalEvidenceReport` added (E1), no other definition differs |
+| platform shard 1 | **1** | 5,766 of 5,770, **2 failed**, 2 skipped |
+| platform shard 2 | 0 | 5,407 of 5,407 |
+| platform shard 3 | 0 | 5,495 of 5,495 |
+| platform shard 4 | 0 | 5,636 of 5,637, 1 skipped |
+| `test:rules` | 0 | 439 of 439 (its first script runs before these and must pass too) |
+| `test:challenge-finish` | 0 | 685 of 685 |
+| callable isolation; callable boundaries | 0; 0 | 5; 101 |
+| secure exam navigation; auto-finalize; test-cycle certification | 0; 0; 0 | 26; 11; 41 |
+| My Math Path journey; record district | 0; 0 | 12; 13 |
+| district readiness; district records; district guard | 0; 0; 0 | 9; 6; 11 |
+| `goalJourney.mjs` on the Firestore emulator | 0 | |
+| teacher journeys, fresh run | 0 | 28 of 28, 1440 and 1024 wide |
+| `assignmentGraphingCalculator`, the four STAAR tests, `secureTestSavesWhatIsShown`, `submitWhatIsShown` | 0 each | STAAR complete: 22,960 pairs, 0 failing, 31 listed |
+| `studentGoalPanel`, `goalEvidencePage`, `studentGoalNewView`, `goalEvidenceNewTeacherView` | 0 each | |
+
+**Platform: 22,304 of 22,309 passed, 2 failed, 3 skipped.** No suite was re-run whole. The two:
+1. `districtLaterScreens.test.mjs`: finding T2. `main` with the goal cuts to E1 passes it; the whole first pass before solver cut 0 passes it; with both it fails.
+2. `testsAffected.test.mjs`, "over past pull requests…", "a real sample was checked (0)": this machine, not a cut. The clone held only part of the history. It failed on plain `main` too; with the full history fetched the file passes, 5 of 5, on the combined tree.
+
+**A run of mine that counts for nothing:** the first run of the teacher journeys (exit 1). I stopped the harness server it was using.
+
+**Not run:** the other emulator suites of `ci.yml` (purges, exports, backfills, lesson import, storage rules, account merge and the like), the accessibility, theme, keyboard and capability browser workflows, `tests/tools`, the answer-acceptance audit.
 
 **First load by content** (both built with the same fixed stamp, file names' hashes held still): sign-in and student Home, 0 files differ. Teacher Home, 2 files: `TeacherWorkspace` +13 bytes gzip, `needsAttention` −20; 7 fewer in all. Both are form F.
 
@@ -93,8 +124,8 @@ Done, each by its own exit code: lint 0; build 0; first-load budget 0; build:fir
 |---|---|---|---|
 | BELL-OFFLINE-ANSWER-WORDS | `dc8be651002d96db` | `e13e4eff683e` | matches |
 | WARMUP-CLOSED-WORDS | `3c5b3854ccbcb703` | `627d7f1b7ed7` | matches, shortened |
-| NUMBER-BOX-ACCEPTS-OWN-UNIT | `6b4ce12fb2fd633a` | `bc98b213d06b` | differs: board begins e33c9f3b; the lane pushed a new file at 18:11 |
-| PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER | `43b5fd7489543097` | `0518f5843383` | none on the board |
+| NUMBER-BOX-ACCEPTS-OWN-UNIT | `6b4ce12fb2fd633a` | `bc98b213d06b` | current: confirmed by the lanes lead (the board lagged) |
+| PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER | `43b5fd7489543097` | `0518f5843383` | current: confirmed by the lanes lead |
 | LIVE-CHALLENGE-LEVEL-NOT-ASKED | `53d3fc3fde02b89f` | `78c685280b4e` | matches |
 | SIMILAR-PROBLEM-AVOIDS-ANSWER-FRACTION | `11dff8c75780bd90` | `b64cf7c1ebe8` | matches, shortened |
-| PATH-BANK-REGRESSION-TOLERANCE, stacked-on-keys | `2b15011eee235979` | `fda122b89e13` | differs: board c699aa5a…b214 |
+| PATH-BANK-REGRESSION-TOLERANCE, stacked-on-keys | `2b15011eee235979` | `fda122b89e13` | current: confirmed by the lanes lead (the board lagged) |
