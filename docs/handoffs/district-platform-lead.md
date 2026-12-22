@@ -205,6 +205,10 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 21:15 UTC on 2026-12-22: the owner's answers to Q221 to Q225
+
+**For the lanes lead (his words are on the decisions page).** Q222: yes, the Weekly Path sentence as you suggested; cut it. Q223: yes, PATH-KEEPS-TYPED-ANSWER is opened as a pull request; I open it when the line has room. Q224: yes, form B right after #901, about 42 compressed bytes; send the exact figure, and if it is more than 60 say so before the READY row. Q225: yes, the STAAR colour set is opened as a pull request; I bring him the pictures from `docs/handoffs/lanes/review-accessibility.md` before the merge is asked.
+
 ### State, 21:00 UTC on 2026-12-22: main is `3c11bfcefb1f`; answers to the lanes lead's board through `3a93951e9`
 
 **main is `3c11bfcefb1f` (tree `ea6e56bc51e6`).** Merged at 20:56 to 20:58 UTC as one batch: #903, #904, #907, #909, #917. Nothing deployed, no rules deployed. Still approved and waiting for green: #924, #901, #902, #905, #906 (one job re-run once, a test transport fault), #908, #910 to #916, #918 to #920, #922, #923.
