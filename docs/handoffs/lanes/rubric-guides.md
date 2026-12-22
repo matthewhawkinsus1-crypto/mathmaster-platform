@@ -40,7 +40,7 @@ Numbered for this lane only.
 
 1. **Who may have the rubric map?** The legal research says never to print a dimension number in the product or in sales material. The map has to name dimensions to be useful. *Recommended: give it to teachers on request, after the appraiser's check. Never put it in the product, on the website or in a sales packet.*
 2. **Who checks it?** You decided that an outside curriculum specialist checks standards codes (Q211). That person may not be an appraiser. *Recommended: ask a certified T-TESS appraiser as well, for about an hour, and hold the map until then.*
-3. **May a former teacher still open a student's records?** The database keeps earlier teachers on a student's mastery record, so they may. The privacy draft tells teachers "You cannot see other teachers' students". *Recommended: decide which is right. If former teachers should lose access, that is a rules change for the integrator. Until then the family guide says it plainly, and the privacy draft needs the same line.*
+3. **Which staff may open a student's earlier records?** The details went to the lanes lead by message.
 4. **May the leader guide say that the administrator account can open student records across classes, and ask leaders not to use it that way?** *Recommended: yes. It is true, and a coordinator will ask.*
 5. **May the family guide say "We do not sell student information"?** Code cannot prove it; it is your promise. *Recommended: yes, once you confirm it.*
 6. **Who hands out the family guide?** *Recommended: the school district, with its own contact for records requests added. We give the district the text.*
@@ -54,6 +54,7 @@ From the lanes lead's brief of 22 December 2026:
 - "The owner's position, which every page must keep: goal setting is a teacher's OWN evidence, never dictated by administration, and nothing here is a rating."
 - Q211: standards codes are checked by an outside curriculum specialist.
 - Every factual sentence about the product has its proof in a table at the end of the page. What could not be verified goes in a "not verified" list.
+- Standing instruction, later the same day: polish notes go in the table below, one row each; a security weakness is never pushed, only sent to the lanes lead by message.
 - Public text uses the contact@ address only. Nothing may imply that parents can sign in.
 
 Read in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, and followed:
@@ -67,14 +68,19 @@ No audit verdict yet.
 
 ## Polish notes
 
-Raised only. Nothing here was fixed.
+Raised only; nothing here was fixed. Newest at the top. All rows were seen in the made-up demo school at 1366 by 768, on 22 December 2026, on `main`'s `3c11bfcef` code.
 
-1. **"100%" beside "Insufficient"** in TEKS & Mastery. It is correct (too few questions), but it reads as a mistake. A few words, such as "1 question so far", would help. Seen in Algebra I Period 1.
-2. **"Weekly Path goal"** is a session count set for a class. Once students can set goals, two different things will be called a goal.
-3. **The exit ticket has two names** on one student Grades page: "Exit ticket (DOL)" and "Exit ticket".
-4. **Section shares add to 101%** on the student Grades page (9, 9, 74 and 9), from rounding.
-5. **"Assignments, eight class periods, DOL schedules…"** is under the teacher dashboard's title for a teacher with four classes.
-6. **The privacy draft is behind in two places:** it says no contact address exists (one was chosen on 16 December), and it says a teacher "may briefly view a student's work screen" without saying that the student must press Present Now.
-7. **The demo school needs a module `main` does not have,** `src/platform/algebra/committedWorkSteps.js`. It will not open on `main` without it.
-8. **Path recommendations are logged by the server** (`studentPathInterventionAudit`), but no teacher screen lists them. The rubric map would be stronger if one did.
-9. **`ShowcaseClassroomDashboard.jsx`** has "Principal", "District" and "Parent" demo views and is loaded by nothing. Someone could mistake it for a feature.
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| TEKS & Mastery, Student Matrix (left menu, then one class) | "100%" with "Insufficient" under it. Correct (too few questions), but it reads as a mistake. "1 question so far" would help. | yes | teacher | `src/TexasStandardsDashboard.jsx`, matrix cell; `src/masteryEngine.js:55` | Algebra I Period 1 |
+| Student Grades (student menu, Grades) | The four section shares add to 101% (9, 9, 74 and 9), from rounding | yes | student | not traced | Student in Algebra I Period 1 |
+| Student Grades (student menu, Grades) | Two names for one section on the same page: "Exit ticket (DOL)" and "Exit ticket" | yes | student | not traced | Student in Algebra I Period 1 |
+| Teacher dashboard header (every screen, today's teacher view) | "Assignments, eight class periods, DOL schedules…" for a teacher with four classes | yes | teacher | not traced | Demo teacher, four classes |
+| Weekly Path (left menu) | "Weekly Path goal" is a session count for a class. Once students can set goals, two different things will be called a goal. | no | teacher | `src/components/teacher/WeeklyPathControls.jsx:120` | Algebra II Period 3 |
+
+## Other notes, not about a screen
+
+- **The privacy draft is behind in two places:** it says no contact address exists (one was chosen on 16 December), and it says a teacher "may briefly view a student's work screen" without saying that the student must press Present Now.
+- **The demo school needs a module `main` does not have,** `src/platform/algebra/committedWorkSteps.js`. It will not open on `main` without it.
+- **Path recommendations are logged by the server** (`studentPathInterventionAudit`), but no teacher screen lists them. The rubric map would be stronger if one did.
+- **`ShowcaseClassroomDashboard.jsx`** has "Principal", "District" and "Parent" demo views and is loaded by nothing. Someone could mistake it for a feature.
