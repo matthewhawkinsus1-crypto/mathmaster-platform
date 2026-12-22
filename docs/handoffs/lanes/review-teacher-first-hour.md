@@ -342,12 +342,12 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 ### `slice-patches/assign-to-class-dead-end.patch` (finding 2), third version
 
-- sha256 `3d6f623687d81e8169fb41864bd56db9a3dc1eac38433b217c4f4235cfd314c4`. **Needs the owner's yes.** 4 hunks, all box a, one product file. No hunk is without a test.
+- sha256 `3d6f623687d81e8169fb41864bd56db9a3dc1eac38433b217c4f4235cfd314c4`. 4 hunks, all box a, one product file. No hunk is without a test.
 - Tree on `c874fbe1d`: `36e587c9c688a17053873b64423c2c2f91854151`. There: journeys 0 (26 of 26 in one run), build 0, budget 0, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0. Journey L red under both mutations.
 - Tree on `d542afea7`: `0700617bfad1de9c87c2f377b40f9cc6b06c6435`. There: ledger 0, lint 0, build 0, budget 0, build:firebase 0, six related test files 0 (79 of 79). The full suite and the journeys were not run again on this main.
 - First load: 0 bytes added on all three paths.
-- **READY on the lead's board, waiting only for the owner's yes.** The lead's full gates passed (22,079 of 22,081, as told by the lead).
-- **The lead's audit: TAKE, once the owner says yes** (26 of 26 journeys in one run, before and after). The audit had not seen a save go through, because the harness cannot rebuild this lesson's review. It was shown on the emulators in the sixth pass.
+- **Pull request #922 (tree `da35838587d1`). The owner said yes to merging it when green: Q203, as told by the lead.** The lead's full gates passed (22,079 of 22,081, as told by the lead).
+- **The lead's audit: TAKE** (26 of 26 journeys in one run, before and after). The audit had not seen a save go through, because the harness cannot rebuild this lesson's review. It was shown on the emulators in the sixth pass.
 - Do not use the first version (`629bbb7`) or the second (`8c2a434`): each made platform tests fail. No test was changed to pass.
 
 ### `slice-patches/open-administration-for-a-teacher.patch` (finding 3)
@@ -358,7 +358,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 ### `slice-patches/open-administration-form-f.patch` (finding 3), the one to use
 
 - **The lead's audit: TAKE, no change.**
-- **To be cut again, not yet:** the integrator asked for the class bar's sentence (`ClassContextBar.jsx:226`) to be brought into line in this patch, on the main the lead will send once 1c is merged.
+- **Cut again on 22 December over main `32a5b9bb4` with #901 (slice 1c) merged in**, at the lead's word. The class bar's sentence on students with no roster now has the approved words too, at the integrator's request. It is in its full gates and will replace this file when they pass.
 - **The class bar's first line (`ClassContextBar.jsx:108`).** On main `53cb8403c` with form F, an ordinary teacher in a school with no classes reads "Create a class in Administration so rosters…" and, lower down, "Only an administrator can create one." With 1c underneath, the first line is already "Ask your administrator to create a class so rosters, pacing and grades have somewhere to live.", and the two agree. Shown both ways with one new journey step: red without 1c, green with it.
 - sha256 `68965c9adcaf3044ca0159fe7366a5f092359e5eb94f62d06b81591dac5cce1d`. The owner's yes to its words is Q170, as told by the lead. 4 hunks, all box a.
 - On main `53cb8403c`, on top of assign-to-class: tree `6d1575b7d5c35de5566c3009ebc094ca119fb23f`. Journeys 0 (28 of 28 in one run); build, budget, build:firebase 0; ledger 0; lint 0; platform shards 0, **1, then 0**, 0, 0.
@@ -369,7 +369,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 ### `slice-patches/assign-to-class-focus.patch` (found by the accessibility lane), second cut
 
-- **The lead's audit: CONFIRMED, TAKE once the owner says yes.** On the lead's board beside assign-to-class; no question number yet.
+- **The lead's audit: CONFIRMED, TAKE once the owner says yes.** The lead runs the gates over #922, then it gets its question number.
 - sha256 `75645374940db9009e721dcba3a9b6d3f617b3825e723426f24f9205adaeea97`. **Needs the owner's yes.** One hunk, box a, on top of assign-to-class: when the class and date boxes open, the keyboard is in "Regular due", unless the teacher is already in another box or list.
 - On main `53cb8403c`: tree `83e8e2e2bd425636e6aa2af8d88b0e78791949e2`. Journeys 0 (28 of 28 in one run), build, budget, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0, first load 0 bytes.
 - **Do not use the first cut** (`5504019479fe`, or `760b08502277` for 1c). With the form open, typing in Search sent all but the first letter into the due date: "L3" changed 17 December to 17 March. The lead's audit found it. Journey N now types in Search; it is red on the first cut, with no focus at all, and when Search is not spared.
