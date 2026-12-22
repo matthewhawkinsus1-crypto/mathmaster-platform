@@ -1,0 +1,5 @@
+Use synthetic division to divide $P(x) = x^{4} - 4x^{3} - 7x + 5$ by $x + 3$. Give the quotient and the remainder, then decide whether $x + 3$ is a factor of $P(x)$. 
+key stored: No 
+sent: {"quotient":"x^3-7x^2+21x-70","remainder":"215","factor":"choice_f86f9f929628eddea196642be752"} 
+verdict: {"isCorrect":false,"score":0.6666666666666666,"parts":[{"id":"quotient","isCorrect":true},{"id":"remainder","isCorrect":true},{"id":"factor","isCorrect":false}],"rejected":false,"reason":null,"detail":null}
+{"families":["a2h_pr_synthetic_quartic"],"versions":96,"answeredFullyRight":96,"markedRight":0,"scoresGiven":["0.667"]}

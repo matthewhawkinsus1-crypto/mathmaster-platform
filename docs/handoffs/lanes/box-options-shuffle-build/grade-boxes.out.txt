@@ -1,0 +1,14 @@
+{
+ "boxes": 984,
+ "issued": 5898,
+ "sent": 14034,
+ "placeOfAcceptedOption": {
+  "0": 551,
+  "1": 334,
+  "2": 2,
+  "not shown: the question is a tool": 1,
+  "none": 96
+ },
+ "notExactlyOneAccepted": 576,
+ "boxesWhosePlaceVaries": 0
+}

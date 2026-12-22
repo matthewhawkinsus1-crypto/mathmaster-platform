@@ -1,0 +1,33 @@
+rule	bank	family	box	options	versions
+X / not X	algebra1	mm_A_12A_v2_error-repeated-output	classification	FUNCTION | NOT A FUNCTION	1
+X / not X	algebra1	mm_A_12A_v2_error-repeated-output	original	FUNCTION | NOT A FUNCTION	2
+X / not X	algebra1	mm_A_12A_v2_error-repeated-output	swapped	FUNCTION | NOT A FUNCTION	2
+X / not X	algebra1_district_dol2	mm_district_dol2_q12	A	Function | Not a function	64
+X / not X	algebra1_district_dol2	mm_district_dol2_q12	B	Function | Not a function	64
+X / not X	algebra1_district_dol2	mm_district_dol2_q12	C	Function | Not a function	64
+closing option	algebra2	mm_A2_3D_v2_table-invalid-candidate	decision	Candidate A only | Candidate B only | Both candidates	1
+count scale	algebra2	mm_A2_3C_v2_no-real-solution	conclusion	No real ordered-pair solutions | Exactly one real ordered-pair solution | Exactly two real ordered-pair solutions	1
+letters a-z	algebra1_district_dol2	mm_district_dol2_q07	variable	x | y	64
+letters a-z	algebra1_district_dol2	mm_district_dol2_q11	variable	x | y	64
+relation symbols	algebra1_district_dol2	mm_district_dol2_q07	leftComparison	< | ≤ | > | ≥	64
+relation symbols	algebra1_district_dol2	mm_district_dol2_q07	rightComparison	< | ≤ | > | ≥	64
+yes/no	algebra1	mm_A_2A_v2_table-domain-range	extra-input	No | Yes	1
+yes/no	algebra1	mm_A_2H_v2_error-analysis-symbol-and-boundary	test-point	Yes | No	1
+yes/no	algebra1	mm_A_3B_v2_temperature-rate	verdict	Yes | No	1
+yes/no	algebra1	mm_A_5B_v2_error-negative-division	test-verdict	Yes | No	2
+yes/no	algebra1	mm_A_7C_v2_recover-shift	reflection	Yes | No	1
+yes/no	algebra1_district_dol2	mm_district_dol2_q01	association	Yes | No	64
+yes/no	algebra1_district_dol2	mm_district_dol2_q01	causation	Yes | No	64
+yes/no	algebra2	mm_A2_4C_v2_combined-symbolic-effects	horizontal-reflection	Yes | No	1
+yes/no	algebra2	mm_A2_4C_v2_combined-symbolic-effects	reflection	No | Yes	1
+yes/no	algebra2	mm_A2_4C_v2_combined-symbolic-effects	x-reflection	Yes | No	1
+yes/no	algebra2	mm_A2_4C_v2_horizontal-factor-error-analysis	vertical-reflection	No | Yes	1
+yes/no	algebra2	mm_A2_4C_v2_point-map-horizontal-reflection	horizontal-reflection	Yes | No	1
+yes/no	algebra2	mm_A2_4G_v2_domain-is-not-enough	domain	Yes | No	1
+yes/no	algebra2	mm_A2_6A_v2_cubic-combined-symbolic-effects	horizontal-reflection	Yes | No	3
+yes/no	algebra2	mm_A2_6A_v2_cubic-combined-symbolic-effects	x-reflection	Yes | No	3
+yes/no	algebra2	mm_A2_6C_v2_combined-effects	x-reflection	Yes | No	3
+yes/no	algebra2	mm_A2_6G_v2_combined-symbolic-effects	horizontal-reflection	Yes | No	2
+yes/no	algebra2	mm_A2_6G_v2_combined-symbolic-effects	x-reflection	Yes | No	2
+yes/no	algebra2	mm_A2_6G_v2_negative-b-point-map	horizontal-reflection	Yes | No	1
+yes/no	algebra2_honors_polynomials_radicals_test	a2h_pr_synthetic_quartic	factor	Yes | No	96

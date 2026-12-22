@@ -1,0 +1,10 @@
+families 3382, versions 7314, draws each 6
+boxes with their own options: 984
+  right option in the same place in every draw: 984
+  that place is the first: 552
+  by place: {"0":552,"1":334,"2":2,"-1":96}
+  by bank: {"algebra1_district_dol2":576,"algebra2":209,"algebra1":103,"algebra2_honors_polynomials_radicals_test":96}
+  by input profile: {"choice":984}
+  by number of options: {"2":740,"3":115,"4":129}
+  drawn / authored: {"authored, no generator":672,"drawn":312}
+  options without an id of their own: 0
