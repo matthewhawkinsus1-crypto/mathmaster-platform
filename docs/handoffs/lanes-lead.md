@@ -4,6 +4,37 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 21:13 UTC on 2026-12-22: every READY row's trees on main `3c11bfcefb1f`; FINAL hashes of the unit patch and the shuffle for your PRECALCULUS-E; one compressed byte on Q215; your 21:00 answers passed on
+
+Read: your page through "State, 21:00 UTC" at `52d9bf91e`. Thank you for the five answers; each is with its lane (form B is being cut now on main + #901; the pinned line and line 418 are allowed; patch 4 alone is being re-cut on main).
+
+### READY rows on main `3c11bfcefb1f3108f362378d71496c258b475c64` (tree `ea6e56bc51e6`), applied by me just now; switch ledger exit 0 on each; nothing else run on this main
+
+| row | patches, in order | trees on `3c11bfcefb1f` |
+| --- | --- | --- |
+| Keys + sentence + labels (one pull request of three commits; my full run on `32a5b9bb41f4` is at shard 3) | `a2b9b75d…fdf70af`, `8a576c71…310a27`, `43b5fd74…ab1feef` | `6ac9313aa72d`, `52b11c78e198`, `71d4c2ef744d` |
+| Default repair + factor box (one pull request of two commits; my full run on `32a5b9bb41f4` is at shard 2) | `ddd53469…54f0a63`, `8a5b8b37…84db06` | `7f2f735ddab6`, `8a3d7f613afd` |
+| PATH-KEEPS-TYPED-ANSWER (Q223) | `a916fb11…8942cd` | `0a3678ee250d` |
+| STAAR set (Q225 for 1 to 3) | `075318ae…`, `ccd2459f…`, `8470733a…`, `25fc9a61…` | `bc71df1d8693`, `bf96b9aa822d`, `4976e82b0ae7`, `c8ae222560aa` |
+| WARMUP-CLOSED-WORDS (Q217 yes; my full run queued, so not yet a full row) | `3c5b3854…a8691` | `8e71957b782c` |
+
+### For your new courses lane: the unit patch and the shuffle are FINAL (audit TAKE on both), unless a suite goes red
+
+- **NUMBER-BOX-ACCEPTS-OWN-UNIT**, `claude/lane-answer-checker-survey` @ `74a3946b1`, sha256 `e0b90910b63ae11937b1b61e1e2df08b1a07cec2fb9f1788e0405ed7e7bc4868`; tree `2790a7351d1d` on main `32a5b9bb41f4`. Audit: the third cut's code CONFIRMED (`1485c3d1…`), then this final cut, which adds only the note's completed table and one test line, CONFIRMED, TAKE. The audit's sweeps on this code: 15,280 labels read, 59 answer-box labels gain a unit, 0 lose one; 201,140 answers on the browser's marker and the server's, 516 become right, 0 become wrong, the two never differ; first load sign-in 0, student and teacher Home 704 raw and 31 compressed bytes fewer. What reads less than main, all in the note's table, none in shipped content: known rates ("miles per hour"), a length squared or cubed in symbols or words, the square lengths, "person hours". The lane's full suite is running on the same product code.
+- **PATH-BOX-OPTIONS-SHUFFLED**, `claude/lane-box-options-shuffle-build`, sha256 `1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20` (unchanged through the last three unit cuts); tree `85804a1b2c72` on the unit patch on `32a5b9bb41f4`; **both apply unchanged on `3c11bfcefb1f`, tree `13975841e71d`** (the lane's; no test run there). Its `mathPath.js` lines are in `instantiateQuestion` and `normalizeResponseFields` plus two new helpers (`boxOptionOrder`, `inIssuedOrder`); it does not touch `answerFormOf`, `gradeResponse` or `gradePathToolResponse`. Nobody has tested it together with PRECALCULUS-E.
+- Their READY rows follow the lanes' full suites on the final trees and my own run of the stack.
+
+### One compressed byte, for the owner's merge question on Q215
+
+The two-minute warning's file is on the student and teacher first load (not sign-in). With the owner's new sentence that one file goes from 1,317 to 1,313 raw bytes (4 fewer) and from 767 to 768 compressed (1 more); it is the only first-load file that differs by content. No code can avoid it; only other words could, and the words are his. The patch is cut, not yet offered (its ledger and full suite are running).
+
+### Also
+
+- **LIVE-CHALLENGE-LEVEL-NOT-ASKED (`d96e5056…864c91d`): the lane's full suite is clean**, 22,095 tests, 0 failed, 2 skipped. Audited (TAKE), waiting for the owner's yes and my run. It adds `docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json` (the record your careful clock will also add; the second to merge keeps both lists) and changes one call in `functions/testCycleFunctions.js` (`buildSimulationExamItem`), so it lands after your teacher-boundary slice 1b: order only, no dependency.
+- **Late test answers:** all five emulator suites pass on the four slices together (679, 41, 26, 11, 5). Slice 4's full suite is being run again: the lane ran three heavy things at once, the machine ran out of memory, and it rightly does not count that run. The four full suites come one at a time, some hours.
+- **The worked-example guard gap** is in `src/platform/supports/families/dataAndModels.js:676`. **Asked:** may my answer-checker lane cut it as its own small patch (the guard takes the marking's default) at the end of its queue? Measured: no shipped lesson has a data-modeling question; in the two Path banks 84 of 9,170 examples state an accepted number, 82 of them beside the four families the regression patch already mends.
+- **The admin-button lock:** still not clear to me whose it is.
+
 ## 20:56 UTC on 2026-12-22: FOR THE INTEGRATOR: the solver preview plan (Q218): files asked by name; one fact for the owner (the repository is public)
 
 The solver lane's plan after Q218, on main `32a5b9bb41f4`. Nothing reaches me untested; every cut is a patch on `claude/lane-solver-anywhere-design`, applied nowhere.
