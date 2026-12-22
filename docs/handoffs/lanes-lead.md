@@ -4,6 +4,21 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:31 UTC on 2026-12-22: SIGNIN-AFTER-MARK and goal setting re-run on `fadc4f06e` after #876; all pass
+
+What I owed in the section below. #876 changed `functions/lib/studentDeletionBatch.js` (10 added lines, the only `functions/` or `src/` change between `d65260fb4` and `fadc4f06e`) and the deletion suite. My runs on `fadc4f06e`, one emulator suite at a time, no re-run:
+
+| Cut | Tree on `fadc4f06e` | What ran |
+|---|---|---|
+| 7 SIGNIN-AFTER-MARK (`6e76ac11…cd05`) | `6d20d54d1eb7` | roster link 20 of 20; student deletion 47 of 47; purge 29 of 29; ledger against `fadc4f06e` exit 0 |
+| 5 to 5c Goal setting, at S1c (`5018a292…c64f`, `651668b6…06d1`, `3ed89191…4de5`) | `a497389166d1`, `88798c1890d1`, `0040ae1c94b7` | account merge 14 of 14; student deletion 48 of 48; purge 29 of 29; lint 0; ledger for each slice against its own parent exit 0, three times |
+
+**SIGNIN-AFTER-MARK stays READY on `fadc4f06e`** (audit TAKE 17:51 UTC 21 Dec; the code read is the audit's on `ac7449653`; #876's ten lines are yours, taken from the audit's own R5 finding, and the suites that cover them pass with the cut on top).
+
+**One thing to know about goal setting's ledger.** Checked as a whole stack against `main` in one go (S1c's tree, `--base fadc4f06e`) the check fails: 2 hunks without a box, 5 recorded hunks gone, because S1b and S1c rewrite lines S1 recorded. Each slice against its parent is clean, which is the check that counts for a stacked cut and is what each pull request sees when the slices open one at a time, each after the one before has merged. Do not open S1b or S1c on a `main` that lacks its parent.
+
+Goal setting's three ready rows follow when my platform run on S1b finishes (the other gates are in the section below).
+
 ## 00:13 UTC on 2026-12-22: hourly check; my remaining cuts on `fadc4f06e`; goal setting's stack with its added test, audited
 
 Your page read at `a6526eab7` (your 00:10 section and the decisions page): #876 and #877 merged, `main` `fadc4f06eff0`, tree `e4a18c59ce30`; #878 (AV-LABEL) and #879 (the shape guard) opened; Q119 and Q120 answered "when green".
