@@ -544,6 +544,28 @@ Shared by the current and new student views unless their code differs: the quest
 | F37 | SERIOUS | none by itself (browser zoom still works, 1.4.4) | **SHOWN.** "Larger text" does not enlarge the question. Classwork, practice, Warm-Up, exit ticket, STAAR view: task 17 px without and with it, answer box 24 and 24, Submit 16 and 16, choices 16 and 16. The toolbar goes 13.3 to 25.9 px (two 120% wrappers nest). Secure test: nothing changes. My Math Path: the card's base goes 18 to 21.24 px and no word changes. **The support evidence report still says "Larger text — provided", "Recorded by MathMaster"** for the assignment. At 125% in a 1366 by 633 window the bigger toolbar covers 30% of the exit ticket's answer box as it opens; without the support it covers none. Picture: `review-accessibility/f37-larger-text-off-above-on-below.png` (off above, on below) | Students whose plan has larger text, and every student marked inclusion; teachers who rely on the report | Scale `--mm-px` itself on the wrapper (`App.css:353`; `PathSupportBar.jsx:42` for My Math Path), once and not nested, and give the secure test the same wrapper. A guess at the fix, not tried |
 | F38 | SERIOUS | 1.4.3 | **SHOWN**, light theme. My Math Path with "High contrast": the card is painted black and its inherited text white, but its inner boxes stay white. The letters **A, B, C, D on the choices are white on white, 1:1**; the label above the answer is `#3c4043` on black, 2.01:1; "Language tools" 3.47:1. The dark theme has none of these. The supports were given to the page as the server names them, not through the teacher's editor. Picture: `review-accessibility/f38-path-high-contrast-letters-gone.png` | Students whose plan has high contrast, and every student marked inclusion, on My Math Path | Set the colour tokens inside the card, not `background` and `color` alone (`PathSupportBar.jsx:49-53`) |
 
+**F37, the method and the numbers.** As the teacher: Students, Dunn Harper, support profile, tick "Larger text" ("Applied automatically", "Applies to: All activities, Warm-Up,
+Classwork, Practice, DOL, Quiz, Test"), save. Then as that student, each question's own address, before and after, at 1366 by 768. Computed font size in px of every visible word;
+nothing scrolled by the script. Inclusion alone was repeated on the Warm-Up, classwork and practice: the same sizes.
+
+| Page | Task | Answer box or choices | Submit | Toolbar | Also grew |
+| --- | --- | --- | --- | --- | --- |
+| Classwork, a fraction | 17, 17 | 24, 24 | 16, 16 | 13.3, 25.9 | the box's label 18, 25.9 |
+| Classwork, four choices | 17, 17 | 16, 16 | 16, 16 | 13.3, 25.9 | the prompt line above the choices 18, 25.9 |
+| Practice, an ordered pair | 17, 17 | 24, 24 | 16, 16 | 13.3, 25.9 | |
+| Exit ticket | 17, 17 | 24, 24 | 16, 16 | 13.3, 25.9 | |
+| Warm-Up, already completed | 17, 17 | 24, 24 | not shown | 13.3, 25.9 | the button to Classwork 14, 25.9 |
+| STAAR view | 17, 17 | 24, 24 | 16, 16 | 13.3, 20.4 | the box's label 17, 20.4 |
+| My Math Path | 17, 17 | 24, 24; choices 16, 16 | 16, 16 | none | nothing |
+| Secure test | 27, 27 | 17, 17 | 13.3, 13.3 (its buttons) | none | nothing |
+
+Cause: `App.css:353` sets 120% on a wrapper; only words with no size of their own, or a size in em, follow it, and the question's are written against `--mm-px`, which comes from the
+page root. The toolbar grows more because two such wrappers nest (21.6, then 25.92 px). The secure test has neither. **Browser zoom still enlarges everything compared**: at 200% the task
+is 32 px and the box 48; with the browser's text size at 200% every word matched grew at least 1.9 times.
+
+Limits: the secure test is the repository's stand-in page with one question, given the profile with supports confirmed in a scratch copy; Read aloud, in the same profile, did appear there. On My Math
+Path the support was given to the page as the server names it. Zoom was imitated by window size.
+
 Not checked: high contrast elsewhere; Live Challenge; phones; other question types.
 
 # Eighth part: what a visiting coordinator or teacher meets first (22 December 2026, 16:22 UTC)
