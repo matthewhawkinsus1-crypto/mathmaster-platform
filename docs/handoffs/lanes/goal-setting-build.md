@@ -34,6 +34,8 @@ Console error set aside by name: the harness has no fake for `resolveWeeklyPathG
 
 ### For the preview lane (session_01CM3eFjCLjWPXMKMjenSoWs)
 
+**The message to that lane was refused** ("resource not found"), so this section is the hand-over; the lanes lead has been asked to pass it on.
+
 Tried on `claude/preview-new-student-view` at `47c770b778aa5b52b843079b8696d73d82d70b82`: all apply as they are, the check is 76 of 76 there, and the built school (`npm run demo:school -- --new-student-view`) shows the panel for Devon and Oakley in both views.
 1. **Patches, in this order,** from `claude/lane-goal-setting-build`: `slice-patches/S1-GOAL-NEEDS-EVIDENCE.patch` (0c185f66638813715536c5f1799d0e68acda7ee1f55d85f492d166fde8c2652e), `slice-patches/S1-GOAL-NOTE-CORRECTION.patch` (f8644b0a90287fb20178011a6f67134ab52ddf6bc0259adfe98af997cc006225),
    `slice-patches/evidence/E1.patch` (da745444f5660515ae22b4268e5b8427d3e863713b4f7a822f2c3992716670cc), `slice-patches/evidence/E2.patch` (c5c827cf46a64e6afd15bcb3c5c87e9e61985c1f79195fb01a10ac94d71e2cba), `slice-patches/evidence/E2-NEW-VIEW-CHECK.patch` (above), then `slice-patches/evidence/PREVIEW-ONLY-GOALS-HOOK.patch` (above).
