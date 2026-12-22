@@ -3,8 +3,21 @@
 Independent audit lane for the integrator, beside audit four. Newest first. Every number below is this lane's own unless it says otherwise.
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
-Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, not delivered yet;
-3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being read; 5. the moving-explanations and guided-notes slices: the first is below.
+Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
+3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being re-cut; 5. the moving-explanations and guided-notes slices: the first is below.
+
+## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `ec09ecf43`): IN PROGRESS
+
+All twelve sha256 match, and so do the trees on `73f7c5aeb75b` and `dc3ce3280282`, and both `-880` trees on `7f193d5c404e`, still the head of PR #880.
+I read every diff. Nothing is wrong in what they do so far. These are my runs, on main `dd63511ff` with all ten main patches together (tree `7fed919560c5`):
+
+- **Applying on today's main:** nine apply as they are. `MASTERY-TEACHER-LIST` stops on one switch-ledger record, `mathPathFunctions.js.json`, that main now has too. I kept both sides' entries; the code does not conflict. **Owed: that re-cut.**
+- **Passing:** ledger for each patch, lint, build, first load, 102 tests in the changed platform test files, and the 10 emulator tests of the mastery list and its backfill.
+- **The rules clause on a list:** the TEKS dashboard lists mastery profiles across students, and Firestore allows ten lookups per query. I tried it at 5 to 150 students, with and without former students: it still works, because on a list the lookup never answers and the access list decides (control: the lookup alone is refused even at 5).
+  No test in the patch holds this. **Suggested, not owed:** put `authorizedTeacher()` before `teachesPresenceStudent(studentId)`, as `studentCcmrPlans` does, and add the list as a case.
+- **Planted faults:** red for any error swallowed, a whole class refused, the Spotlight filter, any screenshot error swallowed, the stored list ignored, the class not asked.
+  **One green, owed on `CLASS-GRADES-ONE-MOVED`:** with `gradebookNavigation.js` put back as it was, the hub gets a list where it now expects `{ students, notOpened }`, so a class's progress would not show, and all 211 related tests pass. One case has to hold what `loadClassGradeRecords` returns.
+- **Still to come:** the full rules suites (main and #880), planted faults in the rules, the full platform suite and `tests/tools`, three Live Challenge browser drivers.
 
 ## WRITING-STANDARD, third cut (`claude/lane-design-moving-explanations` at `4db23babe`): nothing owed, TAKE once the full suite is green
 
@@ -19,7 +32,10 @@ sha256 `b60e56d56832`; tree `82471e2e2907` on `73f7c5aeb75b` (as its page says) 
 - **Known limits, stated on its page:** renaming a lesson file or question after a correction brings the limit back for that text; a new number in a question can ask for the list to be brought up to date (one command).
 - **What I ran:** its 12 tests on main, ledger and lint, all pass. **Still running:** the full platform suite and `tests/tools` with it on main `dd63511ff`. The lane's own gate had not finished when it wrote.
 
-## LIVE-CHALLENGE-SOUND (`claude/lane-live-challenge-sound` at `84018c3a4`): IN PROGRESS, nothing against it so far
+## LIVE-CHALLENGE-SOUND (`claude/lane-live-challenge-sound` at `84018c3a4`): replaced by its lane, no verdict
+
+The lane is re-cutting after an owner ruling it reports: music and the announcer from the teacher's computer, effects from student devices only. I stopped here and will audit the new cut.
+Three browser drivers had passed on this one (`liveChallengeShellQa`, `liveChallengeTeachingQa`, `liveChallengeProjectorPrivacyQa`). What I had found, for the old cut:
 
 sha256 `2c4d0b4245a7`, tree `861d0fa00c97` on main `dd63511ff`: both match.
 My runs so far: 1,426 tests in the 141 related files pass, and the ledger and lint pass.
