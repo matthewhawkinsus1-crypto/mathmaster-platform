@@ -1,12 +1,14 @@
 # Lane review: a student's day on a Chromebook
 
 Branch `claude/lane-review-student-chromebook-day`, base `main` at `dc3ce328`. First page written 2026-12-22, 11:30 UTC;
-findings 16 to 18 added at 11:38 UTC. Numbers do not change once given, so a later serious finding sits lower down.
+findings 16 to 18 added at about 11:36 UTC and 19 at 11:39 UTC. Numbers do not change once given, so a later serious finding sits lower down.
 
 **The short answer.** Work that reaches the device's outbox is safe: across lost connections, closed tabs, refreshes,
 lost server replies, server errors, two tabs and an offline log-out, every submitted answer was recorded exactly once.
-The one serious break is earlier than the outbox: **on a page that has stalled, Submit can grade the student's previous
+The worst break is earlier than the outbox: **on a page that has stalled, Submit can grade the student's previous
 answer while the screen shows the new one** (finding 1). On an exit ticket, that costs the only try.
+The other real losses are answers typed but **not submitted** when a clock runs out offline (findings 2 and 19) and answers
+typed in My Math Path (finding 3).
 
 ## How this was driven
 
@@ -44,6 +46,7 @@ New student view: **off** (as shipped). Every finding is on the current student 
 | 16 | **SERIOUS** | SHOWN | **Submitting a Test with no connection shows one word: "internal".** Review page, "Submit test", offline: a red box says "internal" and nothing else; it stays after reconnecting (`p1.mjs`, `shots/p1-submit-offline.png`). The same word appears when the Test **was** submitted and only the reply was lost; after a refresh the page says "TEST SUBMITTED". No answers were lost (3 of 3 on the server). | The worst moment of a Test, and the screen does not say whether it went in, whether the answers are safe, or what to do. | In `src/components/assessment/SecureExamContainer.jsx`, about line 1029, a `network` problem gets its own words, as opening a question already does at line 682: "Your test has not been turned in yet. Your answers are saved. Check the Wi-Fi, then press Submit test again." On a lost reply, read the session again before saying anything (`refreshSession`, already used when time runs out). |
 | 17 | MINOR | SHOWN | **Grades says a Test the student has not started has nothing to grade:** "NOT STARTED", "Not counted — this assignment has no gradeable questions." beside a "Start" button (`p2.mjs`). After release it reads "0% GRADED". | A student may decide the Test does not count. | For a Test, before its result: "Not counted yet. Your Test counts once your teacher releases results." (`src/platform/student/studentGradeCenterModel.js:144`, chosen about line 285). |
 | 18 | MINOR | SHOWN | **With the large-text support on, the pinned bars take about 300 of the 768 pixels:** question bar and task card at the top, a two-row toolbar at the bottom (`shots/s3-large-text.png`). | The students with this support get the smallest window onto the question; with Chrome's bars showing it is smaller still. | Keep the toolbar on one row on a short screen, the rest under "More", or let the task card scroll away. |
+| 19 | **SERIOUS** | SHOWN | **A timed Test drops the answer typed while offline if time runs out before the Wi-Fi is back.** 60-second Test, question 1 saved, connection lost, question 2 typed with about 50 s left (`t1.mjs <student> <s>`, two students, reconnected about 5 and 15 s after the end). The screen says "Offline — your answer is kept on this device and will save when you reconnect.", then "Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept." After reconnecting: "Your saved answers were turned in when time ran out. You answered 1 of 3 questions." Question 2 is not in the server's record. Shots `shots/t1-timeup-910001.png`, `shots/t1-back-910001.png`. | An answer finished in time counts as blank on a Test, after three promises that it was kept. With finding 4, at most one answer is lost: the one on screen. | The server's clock deciding is right, and accepting a late draft is the owner's decision (as in finding 2). The words can be fixed now: at time up, when a draft is unsaved, "The answer on this screen had not reached MathMaster, so it is not part of your Test. Tell your teacher."; keep the draft on the device or send it to the teacher as unscored work, so there is something to look at. |
 
 ### Finding 1 in detail
 
@@ -112,4 +115,4 @@ change alone made no difference.
 - **Token expiry** after a true hour, and the Firestore SDK's own long reconnect back-off.
 - **Scheduled jobs** do not run by themselves on the emulator; the deadline job was run by hand (`rig/runScheduled.mjs`).
 - Dragging (as against clicking) a point or a card with the trackpad; a scored rush answer given while offline; a Test's
-  corrections and retest under a lost connection; a timed Test whose time runs out offline.
+  corrections and retest under a lost connection.
