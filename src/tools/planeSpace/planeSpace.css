@@ -18,7 +18,15 @@
   --ps-dot: var(--mm-surface);
   --ps-star: #f0c000;
   display: grid;
-  grid-template-columns: minmax(280px, var(--ps-picture, 430px)) minmax(300px, 1fr);
+  /*
+   * The picture is as tall as the window allows once the app's own bars are counted: its
+   * navigator and the task above (about 200px), the bar of support buttons below (about
+   * 100px), and the row of view buttons under the picture. At 1366 by 768 that is 380px,
+   * and the whole tool, Submit included, is on screen at once. A taller window gets a
+   * larger picture.
+   */
+  --ps-picture: clamp(280px, calc(100dvh - 388px), 560px);
+  grid-template-columns: minmax(280px, var(--ps-picture)) minmax(300px, 1fr);
   gap: 14px;
   align-items: start;
   text-align: left;
@@ -95,15 +103,19 @@
   font-weight: 700;
   cursor: pointer;
 }
-.mm-plane-space button:disabled { opacity: 0.45; cursor: not-allowed; }
+.mm-plane-space button:disabled, .mm-plane-space button[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 .mm-plane-space button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
-.mm-plane-space .ps-planes { display: grid; gap: 4px; margin: 0 0 8px; }
+.mm-plane-space .ps-planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 8px; }
 .mm-plane-space .ps-plane {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
   width: 100%;
+  padding: 4px 8px;
   text-align: left;
+  line-height: 1.25;
   border-left-width: 6px;
   border-left-style: solid;
 }
@@ -115,8 +127,8 @@
   border-color: var(--mm-primary);
   box-shadow: inset 0 0 0 1px var(--mm-primary);
 }
-.mm-plane-space .ps-plane .ps-letter { font-weight: 900; }
-.mm-plane-space .ps-plane .ps-equation { font-variant-numeric: tabular-nums; }
+.mm-plane-space .ps-plane .ps-letter { font-weight: 900; font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); }
+.mm-plane-space .ps-plane .ps-equation { font-variant-numeric: tabular-nums; font-size: calc(15 * var(--mm-px)); overflow-wrap: anywhere; }
 .mm-plane-space fieldset { border: 1px solid var(--mm-border); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px 8px; min-width: 0; }
 .mm-plane-space legend { font-weight: 800; font-size: calc(13 * var(--mm-px)); padding: 0 4px; color: var(--mm-text-strong); }
 .mm-plane-space .ps-steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }

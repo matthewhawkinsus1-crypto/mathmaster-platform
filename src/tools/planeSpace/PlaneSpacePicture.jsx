@@ -89,7 +89,10 @@ export default function PlaneSpacePicture({ planes, selected, onSelect, editable
       }
       if (!state.editable) { drag = { kind: 'view', x, y }; return; }
       const base = state.planes[index];
-      drag = hit.onKnob ? { kind: 'tilt', x, y, index, base, pivot: scene.pivot() } : { kind: 'slide', x, y, index, base };
+      // The planes as they were when the drag began. While it goes on, the planes handed in are the dragged ones,
+      // so a move is measured against these, not against what is shown.
+      const start = copyPlanes(state.planes);
+      drag = hit.onKnob ? { kind: 'tilt', x, y, index, base, start, pivot: scene.pivot() } : { kind: 'slide', x, y, index, base, start };
     };
     const move = (event) => {
       if (!drag) return;
@@ -106,9 +109,9 @@ export default function PlaneSpacePicture({ planes, selected, onSelect, editable
         const through = drag.pivot ? Math.round(facing[0] * drag.pivot[0] + facing[1] * drag.pivot[1] + facing[2] * drag.pivot[2]) : drag.base[3];
         next = [...facing, clamp(through, BUILD_LIMITS.constant)];
       }
-      const all = copyPlanes(live.current.planes);
+      const all = copyPlanes(drag.start);
       all[drag.index] = next;
-      made = samePlaneNumbers(all, live.current.planes) ? null : all;
+      made = samePlaneNumbers(all, drag.start) ? null : all;
       live.current.onDrag?.(made);
     };
     const up = (event) => {
