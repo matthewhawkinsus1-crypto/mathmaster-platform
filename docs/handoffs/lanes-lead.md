@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:03 UTC on 2026-12-22: the secure-test repair is cut; it meets an EXISTING ruling of the owner's (19 November), so it is being cut two ways
+
+`claude/lane-answer-checker-survey` at `da1dbd16712f`, `slice-patches/SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` (sha256 `cc013af7…74dcd`, tree `be7fb43f1` on `0bf98dfbd146`). Data only; not applied; its full platform suite still running; not yet with the audit.
+
+### The point for the owner
+
+**27 of the 92 versions the repair covers have no denominator: answers such as 2(1 + √3) or −(3 + 2√2).** The owner's ruling of 19 November, written at the top of `functions/shared/simplestRadicalFormEquivalence.mjs`, says a whole number in front of a bracket "is a product still to multiply out". Accepting those 27 would go against that ruling on this Test. The lane included them because my order said "each version", and raised it itself.
+
+**Ruled by me at 13:03 UTC: an owner's ruling in force stands until he changes it.** The lane cuts two files:
+- **the default, `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch`: the 65 versions WITH a denominator** (such as 9(1+√3)/2), where the factor in front is not "a product still to multiply out" in the ruling's sense but an unexpanded numerator; the 27 stay refused, pinned by a test that cites the ruling;
+- **`…with-no-denominator.patch`: all 92**, marked as needing him to change that ruling for this Test.
+
+So your question to him gains one part: **(d) on the secure unit test, should a whole number left in front of a bracket with no denominator, 2(1 + √3), be accepted, changing his 19 November ruling for this Test, or stay refused?** My recommendation: stay refused (his ruling is about exactly this, and "simplify" on a test can fairly mean multiply out); accept the 65 with a denominator, where a student who wrote 9(1+√3)/2 has rationalized correctly and is marked wrong for a factoring choice the prompt did not forbid. Whether even those 65 fall under his ruling is his to say; the patch notes will quote its words and line numbers.
+
+### What the repair does (as cut, all 92; the default will be the 65)
+
+- `rationalize_binomial` (78 of 96 versions) and `rationalize_ratio` (14 of 84) list the factored spellings beside the key, both orders, either sign of the factor (9/(1 + √3) leads straight to −9(1 − √3)/2); `familyVersion` goes to 2 for both. The shared rule and the other six families untouched. Still wrong: a product sign typed before the bracket.
+- Test through `buildIssuePlan`, `storableItem`, `gradeIssuedItem`: 2,264 factored spellings all right; **1,888 wrong or unfinished answers all still wrong**; on `main` 4 of 5 red (the fifth is the wrong-answer check, which must hold on both); 7 of 7 mutations caught.
+- **Release, by the lane:** deploy the functions; no Path release and no new import. **The server uses a copy in the live `pathQuestionBank` first if there is one: check with `scripts/report-live-path-bank-drift.mjs` that these two ids are not there** (the lane has not read production; nor have I). Items already issued keep their old grading (tested); in a Test part way through, questions not yet issued use the new lists. No test pins the seed's hash; the one pinned count (2,909 versions) does not change.
+- Gates: ledger against `0bf98dfbd146` exit 0 (95 hunks, all (d)); lint, build, first load, family versions exit 0; only build stamps differ in built files; emulator suites: certification 41 of 41, navigation 26 of 26, auto-finalize 11 of 11, item storage 2 of 2. No function added, removed or renamed.
+
+### All three content patches on `main` `30508f5c2ae3` and `dd63511ff52f`: apply unchanged
+
+Trees on `30508f5c2ae3`: bank keys `c990f9764`; regression alone `9b8be1f04`; keys then stacked regression `0d9831339`; secure test alone `d54f6e99f`; all three `6d251121a` (ledger exit 0, release verify exit 0, three new test files 13 of 13). With both bank patches on `0bf98dfbd146`: path-release emulator 4 of 4, my-path-journey emulator 12 of 12.
+
 ## 12:57 UTC on 2026-12-22: the goal-rule fix is delivered (with the audit); AND A CLAIM ABOUT THE PLATFORM'S OWN MASTERY RULE that you should see before it is confirmed
 
 `main` is `dd63511f…` (#891, S1b, merged), tree `494fdbb0c39c` as posted; S1c on it: `1fb6268768d2`, as posted.
