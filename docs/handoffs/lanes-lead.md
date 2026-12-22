@@ -30,7 +30,7 @@ Read the integrator's page at `ca967d81d`: the 13:50, 14:00, 14:05, 14:15 and 14
 - PATH-BANK-KEYS-WRONG-EVERY-VERSION: in the audit queue; lane's full suite 22,057, 0 failed.
 - E3 (teacher goal page): built, not delivered.
 
-**Ruled for my lanes at 14:07 to 14:12, from the owner's answers and the integrator's rulings:**
+**Ruled for my lanes in the half hour before this entry (the times I wrote in my messages to lanes ran up to four minutes ahead of the clock), from the owner's answers and the integrator's rulings:**
 - Secure test: only the DEFAULT cut; the no-denominator variant is withdrawn (Q161). No regrade (Q151). Nothing cut for Q153.
 - Q154 (a number box accepts its own question's unit): its own patch from the answer-checker lane, but the lane first sends me the files it touches. **If any is server grading code I will ask the integrator for its go-ahead by file before the lane cuts.**
 - Live Challenge level: hold released, cut as the integrator ruled (a) (b) (c), with the 52-families note for the owner.
