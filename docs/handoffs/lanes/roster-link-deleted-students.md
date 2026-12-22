@@ -557,9 +557,47 @@ Everything passed.
   - `test:challenge-finish` 665.
 - No test changed in this recut, so there was nothing new to mutation-check.
 
+## Row 3 recut on the ledger filing's head `5ec10f9da` (22 Dec)
+
+The integrator ruled that the next ledger filing merges before every waiting cut. That filing is
+`slice-patches/LEDGER-FILING-68A1347.patch` on `claude/lane-integrator-housekeeping` (sha256 `0585c96e…a57a969`):
+- `git am` of it on main `68a1347a1684cb63ea0524acb934d4ac2c59e113` gives `5ec10f9da`, tree
+  `34a8fc62346e960e761a9140f9d408a1d51a48a0`. My own `git am` gives the same tree; its commit hash
+  differs only by committer and date.
+- It deletes `docs/plans/switch-ledger/functions/accountsFunctions.js.json`, which the taken cut adds
+  rows to.
+
+| Patch | Base | Tree (base + patch) | sha256 | Size |
+| --- | --- | --- | --- | --- |
+| `slice-patches/SIGNIN-AFTER-MARK-ON-5EC10F9.patch` | `5ec10f9da` (tree `34a8fc62346e`) | `447ff3819fc715cef8d54a3c2fe1dd96ebc749e0` | `fc04058c991e227e9aad1dbb0a2f478ca36de184027383da4f0d57e1be7f4292` | 4 files, +205 −21 |
+
+**Against the taken cut** (`SIGNIN-AFTER-MARK.patch`, sha256 `6e76ac11…cd05`), only one file differs.
+- **Differs:** `docs/plans/switch-ledger/functions/accountsFunctions.js.json`. It is made again as a new
+  file holding only this lane's five rows, in key order. They were regenerated with the ledger tool;
+  their keys and boxes are unchanged.
+- **Byte-identical, `index` lines included:** `functions/accountsFunctions.js`, the suite
+  `tests/integration/rosterLinkDeletedStudent/rosterLinkDeletedStudent.test.mjs`, and the notes
+  `docs/plans/switch-ledger/notes/roster-link-deleted-students.md`.
+- The taken cut stays in `slice-patches/SIGNIN-AFTER-MARK.patch` for main as it is today.
+
+**Checks on `5ec10f9da` plus this patch** (a worktree). All passed.
+- `node scripts/switch-ledger.mjs --base <5ec10f9da>` exits 0: 5 hunks, all (d), none unexplained.
+- Lint.
+- Emulator suites, one at a time:
+  - `test:roster-link-deleted-student:emulator` 20;
+  - `test:student-deletion:emulator` 47;
+  - `test:student-purge:emulator` 29.
+- The 32 platform test files that read the deletion or the switch ledger: 373 passed, 0 failed.
+
+**Next.** Goal setting's S1b re-makes the same record file and lands before this cut in the
+integrator's order. Once S1b's re-cut is published, the lead will ask for a second variant joining the
+two records. It is not made yet, as instructed.
+
 ## Status
 
 - Rows 1 and 2 are on main (#851).
-- Row 3 (SIGNIN-AFTER-MARK) is recut on main `ac74496` (#868's head, now merged), with its gates above.
+- Row 3 (SIGNIN-AFTER-MARK) is ready on today's main (the taken cut), and recut on the ledger filing's
+  head `5ec10f9da` (`SIGNIN-AFTER-MARK-ON-5EC10F9.patch`). A variant joining S1b's rows will follow
+  when asked.
 - One question for the owner: retiring `linkStudentToClassroom`.
 - Known residual 2 is described and not built.
