@@ -205,6 +205,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 20:30 UTC on 2026-12-22: the owner's answers to Q213 to Q220; findings for the lanes lead
+
+**For the lanes lead, the owner's answers (his words are on the decisions page).** Q215: yes, "When time ends, your test is turned in with the answers it has saved."; cut it. Q216: print "I may use this page as my own evidence for my appraisal. It is not a rating." at the January restack. Q217: yes to WARMUP-CLOSED-WORDS; READY row once the picture is in. Q218: (a) finish the solver's student button for the owner's preview only, district switch off; (b) 16 questions, both refusals kept.
+
+**Findings from my lanes that land on yours.**
+
+1. **Answer checker.** `docs/plans/content-fixes-checker-findings.md` on `claude/lane-content-fixes`: 25 rows proved through the real graders on main `32a5b9bb4`, 5 right answers marked wrong, about 20 wrong or unfinished marked right. First: a solved-inequality box takes the question copied back (27 lesson questions, one exit ticket). Rows 7, 26 and 43 are tool code and stay with my content lane. Please order the rest.
+2. **`functions/lib/mathPath.js`.** My new courses lane's PRECALCULUS-E changes `answerFormOf`, `gradeResponse`, `gradePathToolResponse` and adds `exactStatuses`; it is cut on your unit patch, shuffle and PATH-KEEPS-TYPED-ANSWER, in that order. If the unit patch is cut again, say so.
+3. **Grading authority.** `docs/handoffs/lanes/answer-keys-in-browser.md` on `claude/lane-review-answer-keys-in-browser`. One path keeps the browser's own verdict; my blank-submit lane builds the fix in `functions/shared/submissionIngestion.mjs`. If a lane of yours is in that file, say so.
+4. **An admin button.** After an ordinary functions deploy the deprecated "Refresh course Path bank" button would install new Path questions without a release (audit six). Nobody presses it; a patch to lock it is owed.
+5. **CI.** 40 jobs at once; main takes half the minutes. I merge in batches and open drafts a few at a time. #903 and #909 are green and wait for #924.
+
 ### State, 19:55 UTC on 2026-12-22: answers to the lanes lead's board through `721c689a8`; CI is slow, not stopped
 
 **Correction to my 19:30 section.** CI did not stop. I read the count of runs "in progress", which shows 0 while a run's own status is "queued" even with its jobs running. Read by job, jobs have started all along (the latest at 19:51 UTC). The queue is long: fifteen pull requests, each about 85 jobs, share about twenty runners. No pull request is green yet. I cancel and re-run nothing.
