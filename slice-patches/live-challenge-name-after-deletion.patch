@@ -1,0 +1,250 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+new file mode 100644
+index 000000000..4f17a2e40
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentSharedRecordScrub.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"166467ce6dedb48e","at":"+117,7","box":"d","what":"a permanent deletion now takes the student's name out of a finished match's recognitions, on the room and its result (restore/deletion review, finding 5)"},
++{"key":"a730691fd5c44dba","at":"+13,3","box":"c","what":"the header comment naming those two records"},
++{"key":"c2cb367625b95c6e","at":"+51","box":"d","what":"the collection name the fix reads"},
++{"key":"d60dcdcafa804ed7","at":"+99,14","box":"d","what":"the change to one document's recognitions: the deleted player's alias and key become the deletion's placeholders"}
++]
+diff --git a/docs/plans/switch-ledger/notes/deletion-match-recognitions.md b/docs/plans/switch-ledger/notes/deletion-match-recognitions.md
+new file mode 100644
+index 000000000..97383381b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/deletion-match-recognitions.md
+@@ -0,0 +1,5 @@
++# A deleted student's name on a finished match (restore and deletion review, finding 5)
++
++`functions/lib/studentSharedRecordScrub.js`, box (d), a fix: a permanent deletion left the student's alias in
++`recognitions[]` on the finished room and on its match result. Both now become "A deleted student" beside a
++placeholder key. No switch: a deletion that keeps a deleted child's name is wrong with every switch off.
+diff --git a/functions/lib/studentSharedRecordScrub.js b/functions/lib/studentSharedRecordScrub.js
+index 38964c90e..220ab0b2c 100644
+--- a/functions/lib/studentSharedRecordScrub.js
++++ b/functions/lib/studentSharedRecordScrub.js
+@@ -10,6 +10,9 @@
+  * ANONYMISED IN PLACE, where a number a teacher or a class saw counts the student.
+  * Their entry stays as a placeholder that keeps only what the shown numbers need,
+  * never the child's own record:
++ *   liveChallengeRooms/{room} and liveChallengeMatchResults/{room}  recognitions[]:
++ *       the alias and player key beside each other in a finished match's lists
++ *       become the same two placeholders; the recognition stays.
+  *   liveChallengeRooms/{room}/rounds, hostRounds, standings
+  *       rank, position, points and the totals the table shows; the alias becomes
+  *       "A deleted student" and the player key a placeholder; every other field
+@@ -45,6 +48,7 @@ const NOTICE_REASON = "A student in this email was deleted. Send again to check
+ const REMOVED_REASON = "(A deleted student was named here.)";
+ 
+ const LIVE_CHALLENGE_ROOMS = "liveChallengeRooms";
++const LIVE_CHALLENGE_MATCH_RESULTS = "liveChallengeMatchResults";
+ const LIVE_CHALLENGE_ROOM_RECORDS = Object.freeze(["rounds", "hostRounds", "standings"]);
+ const LIVE_CHALLENGE_ROW_LISTS = Object.freeze(["standings", "standingsAfterRound", "top"]);
+ /** What a standings table shows for a row, beside the alias: the numbers and flags, nothing the player did. */
+@@ -92,10 +96,31 @@ function studentTraces({ studentId, districtNumber, roster = {} }) {
+     .filter((value) => value.length >= 3))];
+ }
+ 
++/** The patch that takes these players' names out of a document's recognitions, or null when it names none of them. */
++function recognitionsWithout(data, playerKeys, placeholderId) {
++  const ours = (key) => playerKeys.has(String(key));
++  const list = Array.isArray(data?.recognitions) ? data.recognitions : [];
++  if (!list.some((entry) => Array.isArray(entry?.playerKeys) && entry.playerKeys.some(ours))) return null;
++  return {
++    recognitions: list.map((entry) => (Array.isArray(entry?.playerKeys) && entry.playerKeys.some(ours) ? {
++      ...entry,
++      aliases: entry.playerKeys.map((key, index) => (ours(key) ? DELETED_STUDENT_LABEL : String(entry.aliases?.[index] ?? "Player"))),
++      playerKeys: entry.playerKeys.map((key) => (ours(key) ? placeholderId : key)),
++    } : entry)),
++  };
++}
++
+ async function anonymiseLiveChallengeRooms({ db, roomIds, playerKeys, studentId, placeholderId, projectionDigest, deleted }) {
+   const ours = (row) => row && typeof row === "object" && (playerKeys.has(String(row.playerKey ?? "")) || row.studentId === studentId);
+   for (const roomId of roomIds) {
+     const roomRef = db.collection(LIVE_CHALLENGE_ROOMS).doc(roomId);
++    // A finished match names its recognised players on the room and on its result (liveChallengeRecognitions.mjs:
++    // `aliases` and `playerKeys`, side by side). Neither is one of the records below.
++    for (const [ref, label] of [[roomRef, "liveChallengeRoomRecognitionsAnonymised"], [db.collection(LIVE_CHALLENGE_MATCH_RESULTS).doc(roomId), "liveChallengeResultRecognitionsAnonymised"]]) {
++      // eslint-disable-next-line no-await-in-loop
++      const changed = await rewrite(db, ref, (data) => recognitionsWithout(data, playerKeys, placeholderId));
++      if (changed) count(deleted, label);
++    }
+     for (const recordName of LIVE_CHALLENGE_ROOM_RECORDS) {
+       // eslint-disable-next-line no-await-in-loop
+       const records = await roomRef.collection(recordName).get();
+diff --git a/scripts/lib/studentPurge.mjs b/scripts/lib/studentPurge.mjs
+index e813b6fa9..cad6a14b0 100644
+--- a/scripts/lib/studentPurge.mjs
++++ b/scripts/lib/studentPurge.mjs
+@@ -815,6 +815,28 @@ export const checkedAgainstLine = (dryRunSha256, typed) => {
+   return `The dry-run file checked against: sha256 ${dryRunSha256}${which}.`;
+ };
+ 
++/**
++ * A finished Live Challenge match names its recognised players beside their player keys, on its result and on the room.
++ * A deleted player is gone from the result's standings, so a key that is in no standing and is not the deletion's
++ * placeholder is a name left behind. Counts documents only: { liveChallengeMatchResults, liveChallengeRooms }.
++ */
++export const namesLeftOnMatches = async (db) => {
++  const left = { liveChallengeMatchResults: 0, liveChallengeRooms: 0 };
++  const results = await db.collection('liveChallengeMatchResults').get();
++  for (const result of results.docs) {
++    const data = result.data() ?? {};
++    const standing = new Set((Array.isArray(data.standings) ? data.standings : []).map((row) => String(row?.playerKey ?? '')));
++    const orphaned = (held) => (Array.isArray(held?.recognitions) ? held.recognitions : [])
++      .some((entry) => (Array.isArray(entry?.playerKeys) ? entry.playerKeys : [])
++        .some((key) => !standing.has(String(key)) && !String(key).startsWith('deleted-student:')));
++    if (orphaned(data)) left.liveChallengeMatchResults += 1;
++    // eslint-disable-next-line no-await-in-loop
++    const room = await db.collection('liveChallengeRooms').doc(result.id).get();
++    if (room.exists && orphaned(room.data())) left.liveChallengeRooms += 1;
++  }
++  return left;
++};
++
+ /**
+  * --verify <plan>: READS ONLY, writes nothing (the lead's KG21 design). Whether the plan's purge is complete, judged
+  * from the database, not from arithmetic. Five lines, each PASS or FAIL, with why (counts, never a student):
+@@ -919,9 +941,15 @@ export const verifyStudentPurge = async ({
+     if (!found || typeof found.byCollection !== 'object' || found.byCollection === null) throw new Error('the search gave no counts (byCollection)');
+     const named = Object.entries(found.byCollection).filter(([, count]) => count);
+     const total = named.reduce((sum, [, count]) => sum + count, 0);
+-    say(3, 'no record names a planned student', total === 0, total === 0
++    // The search is for ids; a name left on a finished match holds none (namesLeftOnMatches).
++    const left = Object.entries(await namesLeftOnMatches(db)).filter(([, count]) => count);
++    const why = [
++      total === 0 ? '' : `${total} document(s) still name a planned student: ${named.map(([collection, count]) => `${collection} (${count})`).join(', ')}`,
++      left.length ? `a finished match still carries the name of a player no longer in it: ${left.map(([collection, count]) => `${collection} (${count})`).join(', ')}` : '',
++    ].filter(Boolean).join('; ');
++    say(3, 'no record names a planned student', why === '', why === ''
+       ? `${found?.read ?? 'every'} document(s) read; none names a planned student${reviewed.deleteKeptRecords ? '' : ' (the kept records are kept, as the plan says, and not searched)'}`
+-      : `${total} document(s) still name a planned student: ${named.map(([collection, count]) => `${collection} (${count})`).join(', ')}`);
++      : why);
+   } catch (error) {
+     say(3, 'no record names a planned student', false, `the search could not be run: ${String(error?.message ?? error).slice(0, 200)}`);
+   }
+diff --git a/tests/integration/studentDeletion/studentDeletion.test.mjs b/tests/integration/studentDeletion/studentDeletion.test.mjs
+index bc6e9d35d..d9169d539 100644
+--- a/tests/integration/studentDeletion/studentDeletion.test.mjs
++++ b/tests/integration/studentDeletion/studentDeletion.test.mjs
+@@ -79,7 +79,7 @@ export const KEPT = Object.freeze({
+ const KEPT_COUNTED = Object.freeze(['adminAuditLog', 'disciplineIncidents', 'familyMessages', 'parentContactLogs', 'studentAccountMerges']);
+ /** Shared documents that keep existing, with the student taken out of them: no trace may remain. */
+ const SCRUBBED = Object.freeze([
+-  'assignments', 'assignmentOverrideArchives', 'liveChallengeMatchResults', 'liveChallengeReports', 'liveChallengePrivate/rounds', 'disciplineStatus',
++  'assignments', 'assignmentOverrideArchives', 'liveChallengeRooms', 'liveChallengeMatchResults', 'liveChallengeReports', 'liveChallengePrivate/rounds', 'disciplineStatus',
+   // Group 1 of the owner's deletion rule (2026-12-12): the student's entry inside a record that is not theirs alone.
+   'classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState', 'weeklyPathClassroomSyncs', 'testCycleOperations',
+   'testCycleAnswerReleases', 'teamsSyncTargets', 'teamsSyncLedger',
+@@ -109,6 +109,7 @@ const CLASSMATE_ENTRIES = Object.freeze({
+   'teamsSyncLedger/zzp-class-1~SHA40': (data) => ({ ...data, entry: { ...data.entry, cells: { ...data.entry.cells, [CLASSMATE]: { pending: null, written: { value: 77 } } } } }),
+   'teamsSyncTargets/zzp-class-1~SHA40': (data) => ({ ...data, target: { ...data.target, rows: [...data.target.rows, { grade: 77, sisStudentId: '880044101', studentId: CLASSMATE }] } }),
+   // Group 2: the class's shared records.
++  'liveChallengeRooms/zzp-room-1': (data) => ({ ...data, recognitions: data.recognitions.map((entry) => ({ ...entry, aliases: [...entry.aliases, 'Brisk Otter'], playerKeys: [...entry.playerKeys, CLASSMATE_KEY] })) }),
+   'liveChallengeRooms/zzp-room-1/standings/current': (data) => ({ ...data, count: data.count + 1, top: [...data.top, { alias: 'Brisk Otter', playerKey: CLASSMATE_KEY, rank: 2, score: 700, tied: false }] }),
+   'liveChallengeRooms/zzp-room-1/rounds/0': (data) => ({ ...data, participantCount: data.participantCount + 1, standings: [...data.standings, { alias: 'Brisk Otter', matchPointsAwarded: 8, participated: true, playerKey: CLASSMATE_KEY, position: 2, rank: 2, roundPoints: 150, tied: false }] }),
+   'liveChallengeRooms/zzp-room-1/hostRounds/0': (data) => ({ ...data, participantCount: data.participantCount + 1, standings: [...data.standings, { alias: 'Brisk Otter', finished: true, matchPointsAwarded: 8, participated: true, playerKey: CLASSMATE_KEY, position: 2, rank: 2, roundPoints: 150, tied: false }] }),
+@@ -155,6 +156,7 @@ const JSON_FIELDS = Object.freeze(['copy', 'mirror']);
+  */
+ const ANONYMISED = Object.freeze({
+   'liveChallengeRooms/zzp-room-1/standings/current': ['digest'],
++  'liveChallengeRooms/zzp-room-1': [],
+   'liveChallengeRooms/zzp-room-1/rounds/0': [],
+   'liveChallengeRooms/zzp-room-1/hostRounds/0': [],
+   'gradeTransferSnapshots/h157622fd7e470a819146': [],
+diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
+index 39dc3914e..a15f6cb49 100644
+--- a/tests/integration/studentDeletion/studentDeletionSeed.json
++++ b/tests/integration/studentDeletion/studentDeletionSeed.json
+@@ -1083,6 +1083,28 @@
+    "updatedAt": "hf211911a7f2f4fe60e3d"
+   }
+  },
++ "liveChallengeRooms/zzp-room-1": {
++  "collection": "liveChallengeRooms",
++  "data": {
++   "classId": "zzp-class-1",
++   "phase": "finished",
++   "recognitions": [
++    {
++     "aliases": [
++      "Quillon Vantress"
++     ],
++     "classWide": false,
++     "detail": "Answered every round",
++     "id": "steadiest",
++     "label": "Steadiest",
++     "playerKeys": [
++      "pk-zzprobe7731"
++     ]
++    }
++   ],
++   "status": "finished"
++  }
++ },
+  "liveChallengeMatchResults/zzp-room-1": {
+   "collection": "liveChallengeMatchResults",
+   "data": {
+@@ -1094,6 +1116,20 @@
+    "finalizedAt": "he42a40c6da0f7383dbc2",
+    "modeId": "standard",
+    "playedCount": 1,
++   "recognitions": [
++    {
++     "aliases": [
++      "Quillon Vantress"
++     ],
++     "classWide": false,
++     "detail": "Answered every round",
++     "id": "steadiest",
++     "label": "Steadiest",
++     "playerKeys": [
++      "pk-zzprobe7731"
++     ]
++    }
++   ],
+    "roomId": "zzp-room-1",
+    "schemaVersion": 1,
+    "standings": [
+diff --git a/tests/integration/studentPurge/studentPurge.test.mjs b/tests/integration/studentPurge/studentPurge.test.mjs
+index 08868a348..288417324 100644
+--- a/tests/integration/studentPurge/studentPurge.test.mjs
++++ b/tests/integration/studentPurge/studentPurge.test.mjs
+@@ -1003,6 +1003,22 @@ test('31. a class purge: the retired half of a combined account is counted and f
+   assert.ok((await auth.getUser(studentAccount('zz-retired-1111'))).uid, 'it is not deleted');
+ });
+ 
++test('32. --verify sees a deleted player\'s name left on a finished match, which holds no id to search for; the deletion\'s placeholder passes', async () => {
++  await seedWorldWithoutTheKnownLeftover();
++  const out = path.join(scratch(), 'plan');
++  const { sha } = plan(out);
++  assert.equal(run([...EXECUTE(sha), '--out', out]).status, 0);
++  const clean = run([...VERIFY(sha), '--out', out]);
++  assert.equal(clean.status, 0, clean.stdout + clean.stderr);
++  const room = (await db.doc('liveChallengeRooms/zzp-room-1').get()).data();
++  assert.deepEqual(room.recognitions[0].aliases, ['A deleted student']);
++  // As a room the deletion did not rewrite would be: a name and a key that no standing has.
++  await db.doc('liveChallengeRooms/zzp-room-1').update({ recognitions: [{ id: 'steadiest', aliases: ['Made Up Name'], playerKeys: ['pk-gone'] }] });
++  const left = run([...VERIFY(sha), '--out', out]);
++  assert.equal(left.status, 1, left.stdout + left.stderr);
++  assert.equal(verifyLines(left.stdout)[3].why, 'a finished match still carries the name of a player no longer in it: liveChallengeRooms (1)');
++});
++
+ test('29. the real-shape sweep\'s D1: --assume-current-district is refused while another district has a record, and plans as before once it has none', async () => {
+   await seedWorldWithoutTheKnownLeftover();
+   // A clean plan first (no other district yet), to try the run and --verify against once one appears.
+diff --git a/tests/platform/studentDeletionCoverage.test.mjs b/tests/platform/studentDeletionCoverage.test.mjs
+index b6b63f63c..2781dbdf3 100644
+--- a/tests/platform/studentDeletionCoverage.test.mjs
++++ b/tests/platform/studentDeletionCoverage.test.mjs
+@@ -54,7 +54,6 @@ export const HOLDS_NO_ONE_STUDENT = Object.freeze({
+   "liveChallengeDryRuns": "a teacher's preview",
+   "liveChallengeExperience": "room settings",
+   "liveChallengePrivate": "room-level server state",
+-  "liveChallengeRooms": "room-level public state",
+   "liveChallengeRooms/solutions": "worked solutions and class-level facts",
+   "liveChallengeTeacherActive": "a teacher's active-room pointer",
+   "modelingLabDefinitions": "a lab definition",

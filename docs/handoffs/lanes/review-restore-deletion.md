@@ -18,7 +18,7 @@
 | 5 | SERIOUS | A finished Live Challenge room keeps a deleted student's name; `--verify` does not see it | SHOWN |
 | 6 | SERIOUS | A combined (retired) second account survives a one-student deletion and a class purge | SHOWN |
 | 7 | SERIOUS | Sign-in accounts have no routine backup; teacher accounts have none at all | READ |
-| 8 | SERIOUS | A stale address on one roster row deletes another, out-of-scope student's Google account | SHOWN |
+| 8 | MINOR | A `linkedEmail` a teacher can write leads a deletion to an account with no directory entry (the worse case is fixed on `main`) | SHOWN (rules) / READ |
 | 9 | MINOR | After a partial failure the receipt calls a short account count exact | SHOWN |
 | 10 | MINOR | A district purge can orphan uploaded lesson PDFs in Storage | READ |
 | 11 | MINOR | The data map and the deletion's coverage test disagree with the code in places | SHOWN / READ |
@@ -127,7 +127,11 @@ room document afterwards: [{"id":"steadiest",...,"aliases":["Quillon Vantress"],
 
 `tests/platform/studentDeletionCoverage.test.mjs` excuses `liveChallengeRooms` as "room-level public state" holding nothing about one student, so the suite never seeds it.
 
-**Smallest fix.** In the room scrub, replace the student's alias and player key inside `recognitions` as `rounds` already does; seed the room document in the deletion suite and drop the excuse. Server code, so not patched here.
+**Also on the match result.** `liveChallengeMatchResults/{room}` keeps the same list with the name; the deletion filtered its standings and left it.
+
+**Patch (cut, not applied): `slice-patches/live-challenge-name-after-deletion.patch`** (server code, box (d) in the switch ledger). The deletion rewrites both documents, and `--verify` line 3 fails on a finished match that still names a player who is no longer in its standings. Names already left by earlier deletions are not rewritten: line 3 will find them, and nothing here repairs them. Second in the sequence:
+- sha256 `a89e8253549bbdf9ed637a97f462d75907f2e9c8c0f842d3b4fae13f96c06aa8`. Applies to `main` at `30508f5c2` **after** `purge-leftover-accounts.patch`; tree with both `2cf40da8eda2e4ae89a8640885c5dd5c7bbf23fc`.
+- On that tree: full `npm run test:platform` 22079 pass, 0 fail; student-deletion emulator 47 of 47; student-purge emulator 32 of 32; ledger and lint clean. A planted fault (the two documents left unchanged) turned both emulator suites red.
 
 ## 6. SERIOUS: a combined account's retired half survives
 
@@ -151,15 +155,19 @@ The admin screen's one-student deletion runs the same rule and has no `--verify`
 
 **Smallest fix.** Export accounts on the same schedule as the database backups, to a locked bucket with the same lifetime. (The file holds names, addresses and teachers' password hashes: it is a deletion-promise item too, and must expire.)
 
-## 8. SERIOUS: a stale address deletes someone else's account
+## 8. MINOR: a stale address can delete an account that is not the student's (mostly fixed on `main`)
 
-`linkedEmail` on a row is taken as that student's (`accountsFunctions.js` about line 2937) even when the directory says the address is another student's.
+**Run, on `d9b7ad8b5`.** A class-1 row carrying a class-2 student's address: class-1 purge DONE, `--verify` PASS, the class-2 student's Google account deleted.
 
-**Run.** A class-1 row carrying a class-2 student's address: class-1 purge DONE, `--verify` PASS, the class-2 student's row and directory entry intact and **their Google account deleted**. Today's linking code writes both together and unlinking removes both. **But the rules let a teacher write `linkedEmail` from the browser** (rules emulator, 22 December: a teacher of record set it to another address on their own student's row, and created a row carrying one; both ALLOWED; the student themselves refused). So a teacher can cause any non-teacher Google account to be deleted by a later deletion. Also worth doing: add `linkedEmail` to the fields no browser may write (a rules change, not patched). **Fix:** skip an address whose directory row names another student.
+**Since then.** `main` at `30508f5c2` (commit `aa7812203`) skips an address whose directory entry names another student, and tests it (`tests/integration/rosterLinkDeletedStudent`). No patch from this lane.
+
+**What is left (READ, plus a rules run).** An address with **no** directory entry is still looked up and its account deleted. The rules let a teacher of record write `linkedEmail` from the browser (rules emulator, 22 December: on their own student's row and on a new row, both ALLOWED; the student refused). So a teacher can cause a later deletion to remove the account of somebody who never linked, was unlinked, or is not a student at all. A teacher record or the root administrator's address still protects. **Fix:** add `linkedEmail` to the fields no browser may write (a rules change, not patched).
 
 ## 9. MINOR: "exact" count that is short
 
 Delete of a student's second account made to fail after their first succeeded: the receipt of that run says 28 accounts deleted with `signInAccountsExact: true`; 29 were gone. After `--resume` it correctly says "at least". **Fix:** a failed student makes the count inexact.
+
+**Patch (cut, not applied): `slice-patches/purge-receipt-exact.patch`.** While any student has failed and is not finished, the receipt says not exact and the run says "at least". It changes two earlier expectations that asserted the old wording and `signInAccountsExact: true` after a failure (one unit, one emulator). Third in the sequence below.
 
 ## 10. MINOR: lesson PDFs can be orphaned
 
