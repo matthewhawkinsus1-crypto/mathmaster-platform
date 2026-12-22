@@ -163,7 +163,7 @@ Two that exist but should **not** be used as evidence: `pathHistory/{studentId}`
 ### 2.2 Not on `main` yet, or off
 
 - **The answer history (#843)**: `studentAnswerHistory`, every attempt's answer (first plus the latest nine), behind `platformFlags/studentDataCapture`, off, and only while district stamping is on (`functions/shared/studentAnswerHistory.mjs`). **No browser can read it**, teacher included (`firestore.rules` 2298 to 2300). With it on, a goal could later show *which* wrong answer the student keeps giving. The design does not need it.
-- **The pilot report** (`createPilot`, `storePilotWeeks`, `getPilotReport`) is on `claude/district-platform-phase2` only, behind its own switch. Its **small-numbers rule** (fewer than 10 students not shown, counts rounded) is the one the district view reuses. Its honest finding applies here too: the mastery history "rises with practice whether or not anyone learned more"; its real growth measure is a start and end check.
+- **The pilot report** (`createPilot`, `storePilotWeeks`, `getPilotReport`) is on `claude/district-platform-phase2` only, behind its own switch. Its **small-numbers rule** (fewer than 10 students not shown, counts rounded) was the one the counts would have reused (now out of the plan). Its honest finding applies here too: the mastery history "rises with practice whether or not anyone learned more"; its real growth measure is a start and end check.
 - **My Path time on task** (`activeSeconds`) is recorded only with its switch on, which is off (`functions/lib/pathActiveTime.js`).
 
 ### 2.3 What is missing
