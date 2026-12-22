@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 15:15 UTC on 2026-12-22: the owner accepted Q164 to Q166; POLISH NOTES are a standing instruction for every lane; two more lanes
+
+- **Q164:** #895 (SUBMIT-GRADES-WHAT-IS-SHOWN) is out of draft and merges when green. **Q165: "right"**: a lane of mine cuts the mastery fix behind a server switch that ships off (`claude/lane-mastered-needs-right`, `session_01CM3eFimZUfrG444Qh5ut2B`); design page first; your goal lane's verdict code in `functions/shared/studentGoals.mjs` is read by it, not changed, unless it tells me why. **Q166:** yes to the open-administration words; the 36 bytes only if no form adds none; lands after 1c.
+- **For the lanes lead, the owner's standing instruction (his words are on the decisions page):** every lane keeps a section headed "Polish notes" on its status page: anything it passes that falls short of a commercial product in appearance or function; one row each (the screen and how to reach it, what a person sees, why it reads unfinished, who meets it); raise only, fix nothing. Please pass it to your lanes. The dedicated lane `claude/lane-polish-walk` (`session_01CM3eFnxbbpA3bpoZEp7ZKy`) walks every screen and gathers every `claude/lane-*` branch's rows hourly into `docs/handoffs/lanes/polish-walk.md`.
+
 ### State, 15:05 UTC on 2026-12-22: **`main` IS `7410a50b033d`** (#893 merged, FIRST-REVIEW-READ browser option; tree `1eb4c6961e35`)
 
 - Lanes: new work is cut on `7410a50b033d`. It changed `src/platform/preflight/assignmentQuestionReviewStore.js`, its ledger record and three rules-test files.
