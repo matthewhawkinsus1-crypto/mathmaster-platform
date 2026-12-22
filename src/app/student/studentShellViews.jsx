@@ -36,7 +36,7 @@ export function createStudentShellViews(
   setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
   respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
   studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
-  openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
+  openStudentAssignmentResult, startAssignment, studentLateOrMissingNow, studentAssignmentsLoadProblem,
 ) {
   const renderStudentPackUpNotice = () => {
     if (user?.role !== 'student' || !user.classPeriod) return null;
@@ -355,6 +355,14 @@ export function createStudentShellViews(
       )}
       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.ACCEPTED && (
         <section role="status" style={{ margin: '10px auto', maxWidth: 760, padding: '10px 14px', borderRadius: 10, background: '#681da8', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}><strong>Presenting to class</strong><button type="button" onClick={stopStudentSpotlight} style={{ padding: '7px 11px', border: '1px solid var(--mm-border-soft)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Stop Presenting</button></section>
+      )}
+      {/* The live class list could not be read (row 8 of the district queries
+          plan): the owner's sentence, on every student screen, until the
+          list answers again. Never drawn with the role-wide lists' switch off. */}
+      {globalThis.__QUERIES_ASK_BY_DISTRICT__ && !preview && studentAssignmentsLoadProblem && (
+        <p role="alert" data-student-assignments-load-problem style={{ margin: '8px auto', maxWidth: 760, padding: '8px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', border: '1px solid #f9ab00', color: 'var(--mm-warning-text)', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' }}>
+          {studentAssignmentsLoadProblem}
+        </p>
       )}
       {!preview && studentSpotlightMessage && <div role="status" style={{ margin: '8px auto', maxWidth: 760, padding: '8px 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{studentSpotlightMessage}</div>}
       {/* How much is late or missing, for the navigation of whichever

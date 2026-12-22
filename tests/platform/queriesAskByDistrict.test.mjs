@@ -71,8 +71,8 @@ const switchedSites = (text) => {
   return sites;
 };
 
-test('the switch is off as shipped, and the build defines it', () => {
-  assert.equal(QUERIES_ASK_BY_DISTRICT, false);
+test('the switch is on as shipped (R4), and the build defines it', () => {
+  assert.equal(QUERIES_ASK_BY_DISTRICT, true, 'R4: the role-wide lists ask by district (cut on the lead\'s order, 2026-12-19)');
   assert.match(read('vite.config.js'), /import \{ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT \} from '\.\/src\/platform\/district\/browserCarriesDistrict\.js'/);
   assert.match(read('vite.config.js'), /'globalThis\.__QUERIES_ASK_BY_DISTRICT__': JSON\.stringify\(QUERIES_ASK_BY_DISTRICT\),/);
   assert.equal(globalThis.__QUERIES_ASK_BY_DISTRICT__, undefined, 'nothing defines it in node: every site reads it as off');

@@ -24,7 +24,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
 import { skipOpenedExample } from './skipOpenedExample.mjs';
-import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../../..');
@@ -55,16 +55,16 @@ export default defineConfig({
       { find: /^firebase\/functions$/, replacement: path.join(here, 'fakeFunctions.js') },
     ],
   },
-  // The browser carries its district as the app's own build folds the switch
-  // (vite.config.js): whatever src/platform/district/browserCarriesDistrict.js
-  // ships, the harness runs. Without this the constant reads undefined, off,
-  // and a journey on a branch that ships it on would test writes no student
-  // makes. fakeAuth.js labels every account, so the writes carry the district.
-  // The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT) is not defined here
-  // yet, so it reads off: on, the lists ask by district, and the fake school's
-  // records (fixture.js) carry none, so they would come back empty.
+  // The district switches as the app's own build folds them (vite.config.js):
+  // whatever src/platform/district/browserCarriesDistrict.js ships, the
+  // harness runs. Without this the constants read undefined, off, and a
+  // journey on a branch that ships them on would test code no student gets.
+  // fakeAuth.js labels every account, so the writes carry the district; the
+  // fake school is stamped (fixture.js stampFixtureDistrict), so the role-wide
+  // lists that ask by district find its records.
   define: {
     'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
+    'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),
   },
   optimizeDeps: { exclude: ['firebase'] },
   server: { host: '127.0.0.1', port: Number(process.env.TEACHER_HARNESS_PORT || 5188), strictPort: true },

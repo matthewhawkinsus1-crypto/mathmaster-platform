@@ -697,6 +697,11 @@ function App() {
     studentReportingErrorRef.current = reason;
     setStudentReportingError(reason);
   };
+  // The student's live class list stopped with an error (row 8 of the district
+  // queries plan): the owner's sentence, drawn by the student shell, until the
+  // list answers again (useAssignmentListeners.js). Only with the role-wide
+  // lists' switch on; off it stays null.
+  const [studentAssignmentsLoadProblem, setStudentAssignmentsLoadProblem] = useState(null);
   // Bumped when a server-held draft that this device did not have is restored.
   // It is part of the QuestionEngine key, so the workspace remounts and the
   // tools read the recovered work — without the first render having waited.
@@ -1691,12 +1696,13 @@ function App() {
     teacherSharedAssignmentsRef.current = [];
     lastPublishedRef.current = null;
     setAssignments([]);
+    if (globalThis.__QUERIES_ASK_BY_DISTRICT__) setStudentAssignmentsLoadProblem(null);
   };
 
   useAssignmentListeners({
     user, tracker, setNow, testCycleGrades, studentAssignmentControls, studentClassAssignmentsRef,
     studentPriorWorkAssignmentsRef, studentViewerRef, publishStudentAssignments, teacherClassControls,
-    teacherSharedAssignmentsRef, publishTeacherAssignments,
+    teacherSharedAssignmentsRef, publishTeacherAssignments, setStudentAssignmentsLoadProblem,
   });
 
   // Pacing and overrides are advisory: a failure here must not stop a teacher
@@ -3921,7 +3927,7 @@ function App() {
     setStudentDashboardMode, liveChallengeInvite, lastActivityRef, whatChangedItems, studentRecord, handleLogout,
     respondToSpotlight, stopStudentSpotlight, studentSpotlightMessage, studentSpotlightRequest, isIdle, setIsIdle,
     studentScreenAnnouncement, studentSaveStatusNow, classroomAnnouncementText, joinLiveChallenge,
-    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow,
+    openStudentAssignmentResult, startAssignment, studentLateOrMissingNow, studentAssignmentsLoadProblem,
   );
   // THE NEW STUDENT VIEW (src/platform/student/newStudentViewSwitch.js): this
   // render's routes for its frame, set on this render's shell. Off, the build

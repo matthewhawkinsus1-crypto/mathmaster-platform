@@ -45,8 +45,9 @@ export default defineConfig(() => {
     // since R3; off, every one of the 22 writes builds to exactly the code
     // before it: not one first-load byte. In node, where nothing defines it,
     // it reads undefined: off as well. The role-wide lists' switch
-    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way: off, the
-    // seven list queries build to exactly today's.
+    // (QUERIES_ASK_BY_DISTRICT, the same module) folds the same way. On as
+    // shipped since R4; off, the seven list queries build to exactly the
+    // queries before it.
     define: {
       'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
       'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),

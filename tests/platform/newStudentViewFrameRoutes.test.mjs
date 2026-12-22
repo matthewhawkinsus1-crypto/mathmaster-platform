@@ -127,7 +127,8 @@ test('each render makes its own shell, and App\'s statement puts this render\'s 
     const { createStudentShellViews } = await server.ssrLoadModule(`/${SHELL}`);
     const { StudentFrameSlot } = await server.ssrLoadModule('/src/app/student/next/studentFrameSlot.js');
     const names = shellParameters();
-    assert.equal(names.length, 36);
+    // Today's 36 and R4's studentAssignmentsLoadProblem (behind QUERIES_ASK_BY_DISTRICT): none is the new view's.
+    assert.equal(names.length, 37);
     const setRoutes = appStatement();
     // As App unpacks it: the sixth of what createStudentShellViews returns.
     const shellOf = (views) => views[5];
