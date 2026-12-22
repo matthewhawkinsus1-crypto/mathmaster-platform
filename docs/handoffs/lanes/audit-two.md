@@ -6,6 +6,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | --- | --- |
 | SOLVER-SUPPORT 0, 3A, 3B, 4 (restack on `3c11bfce`) | **CONFIRMED** |
 | SOLVER-SUPPORT 1, 2, 1B, 5A | **TAKE** |
+| SOLVER-SUPPORT 5B, second re-cut `8a678eb6305f…` on `870b3d78` | **CONFIRMED**: the TAKE stands |
 | SOLVER-SUPPORT 5B, re-cut `4ee2621c98df…` on `870b3d78` | **TAKE**; the wording change beyond the order too |
 | SOLVER-SUPPORT 5B, first cut `e35999ab950b…` | TAKE WITH CHANGES (two); replaced by the re-cut |
 | GRAB-THE-GRAPH 01 `b5f1e00a8a3e…` | **TAKE WITH CHANGES**, switch off: cut the file again with the lane's own two later commits |
@@ -27,6 +28,10 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SOLVER-SUPPORT 5B, the second re-cut: CONFIRMED, the TAKE stands
+
+Covers `claude/lane-solver-anywhere-design` at `f1f9a470e0a9`, the same path, sha256 `8a678eb6305f725108b316eaf1ab7e344e0ed762a8fe69640bfe92b42cf71c00`, over 5A on main `870b3d78159b`. Tree rebuilt from scratch: `5a18220843c3`, the lane's. Compared with the re-cut below, the two patch files differ by one added line in `tests/platform/solverSupportButton.test.mjs`, and by the patch's own header and counts. My ninth fault, planted again, now turns that test red (9 pass, 1 fail; 10 of 10 without it). Ledger against its parent: 0. The eight cuts before it are still byte for byte the same.
 
 ## SOLVER-SUPPORT 5B, the re-cut: TAKE
 
