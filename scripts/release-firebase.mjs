@@ -30,6 +30,8 @@
  *                         deploy rules/Hosting even if a function did not ship
  *                         or the functions do not prove the commit
  *   --yes                 do not ask for the project id before executing
+ *   --readiness <file>    the district's readiness report as JSON; asked for by one
+ *                         release only, the one that turns claimRequired on (below)
  *   --project <id>        default FIREBASE_PROJECT or mathmaster-aleks
  *   --whats-live          print the commit Hosting, the functions (platformBuildInfo)
  *                         and, when gcloud is on PATH, every function's mm-git-sha
@@ -52,6 +54,15 @@
  * (scripts/verify-callable-access.mjs). A callable a browser still cannot
  * reach stops the release the same way.
  *
+ * The release that turns claimRequired on (this checkout has it on, it ships
+ * functions, and the commit the deployed functions run is not known to have it
+ * on: platformBuildInfo is asked, never Hosting's commit or --since) is
+ * refused, before anything deploys, unless
+ * --readiness names that project's readiness report for the current district,
+ * made within a day, judged with claimRequired on, READY, with lines 21, 23 and
+ * 24 in order (scripts/lib/releaseReadinessGate.mjs). No other release is
+ * asked for one, and none reads the option.
+ *
  * The plan, the order, the verify decision and the retry rules live in
  * scripts/lib/releasePlan.mjs and scripts/lib/releaseExecutor.mjs and are
  * unit-tested without Firebase or a network (tests/platform/releasePlan.test.mjs).
@@ -62,7 +73,7 @@
 
 import './lib/operatorLoadGuard.mjs';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -88,6 +99,8 @@ import {
   summarizeFunctionLabels,
 } from './lib/releasePlan.mjs';
 import { executeReleasePlan } from './lib/releaseExecutor.mjs';
+import { TENANCY_SOURCE_FILE, functionsCommitFrom, readinessCommandFor, readinessInQuestion, readinessNeededForRelease, readinessProblemsForRelease } from './lib/releaseReadinessGate.mjs';
+import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { releaseAccessVerdict } from './lib/callableAccess.mjs';
 import { ensureCallableAccess } from './verify-callable-access.mjs';
 
@@ -361,10 +374,51 @@ if (shipsFirst.length) console.log(`  First, each alone: ${shipsFirst.join(', ')
 if (shipsEarly.length) console.log(`  Then, before the functions that write what they read: ${shipsEarly.join(', ')}. If one does not deploy, no later function group does.`);
 if (shipsAfterChecks.length) console.log(`  After both checks, each alone, and only if every other function shipped and both passed: ${shipsAfterChecks.join(', ')}.`);
 
+// READINESS GATE, the plan's note: begin
+// The release that turns claimRequired on needs the district's readiness report (releaseReadinessGate.mjs).
+// "Turns on" is judged by the commit the FUNCTIONS run (they hold the switch), not by Hosting's or --since.
+// They are asked only when this checkout has the switch on and functions ship; no other release asks.
+const readinessAsked = readinessInQuestion({ headSource: fileAt('HEAD', TENANCY_SOURCE_FILE), shipsFunctions: plannedFunctions.length > 0 });
+const functionsRun = readinessAsked ? functionsCommitFrom(await callBuildInfo({ region: BUILD_INFO_REGION })) : null;
+const readinessNeeded = readinessAsked && readinessNeededForRelease({
+  headSource: fileAt('HEAD', TENANCY_SOURCE_FILE),
+  functionsSource: functionsRun ? fileAt(functionsRun, TENANCY_SOURCE_FILE) : null,
+  shipsFunctions: plannedFunctions.length > 0,
+});
+if (readinessNeeded) {
+  const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
+  const why = !functionsRun ? 'the commit the deployed functions run could not be read here (no answer, a dirty tree, or not a whole commit id), so they are taken to have it off'
+    : fileAt(functionsRun, TENANCY_SOURCE_FILE) === null ? `the deployed functions run ${functionsRun.slice(0, 12)}, which this checkout does not have, so they are taken to have it off`
+      : `the deployed functions run ${functionsRun.slice(0, 12)}, which does not have it on`;
+  console.log(`\n  This release turns claimRequired on: ${why}. --execute is refused without --readiness <file>, made by:\n    ${readinessCommandFor({ project: PROJECT, district: CURRENT_DISTRICT_ID })}`);
+}
+// READINESS GATE, the plan's note: end
+
 if (!EXECUTE) {
   console.log('\nPlan only. Re-run with --execute to deploy.');
   process.exit(0);
 }
+
+// READINESS GATE, the refusal: begin
+if (readinessNeeded) {
+  const CURRENT_DISTRICT_ID = resolveDistrictProfile().id;
+  const readinessFile = option('readiness');
+  let readiness = null;
+  if (readinessFile) {
+    try {
+      readiness = JSON.parse(readFileSync(readinessFile, 'utf8'));
+    } catch {
+      readiness = 'unreadable';
+    }
+  }
+  const readinessProblems = readinessProblemsForRelease({ report: readiness, project: PROJECT, district: CURRENT_DISTRICT_ID, now: new Date() });
+  if (readinessProblems.length) {
+    fail(`this release turns claimRequired on, and it is refused: ${readinessProblems.join('; ')}. Nothing was deployed. `
+      + `Make the report and hand it in with --readiness <file>:\n  ${readinessCommandFor({ project: PROJECT, district: CURRENT_DISTRICT_ID })}`);
+  }
+  console.log(`\n== Readiness report for "${CURRENT_DISTRICT_ID}" accepted (${readiness.checkedAt}): READY, judged with claimRequired on.`);
+}
+// READINESS GATE, the refusal: end
 
 if (!flag('yes')) {
   const prompt = readline.createInterface({ input: process.stdin, output: process.stdout });
