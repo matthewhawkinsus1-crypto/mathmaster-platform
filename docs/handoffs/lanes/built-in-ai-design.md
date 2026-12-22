@@ -1,0 +1,45 @@
+# Lane: built-in AI design
+
+Branch `claude/lane-built-in-ai-design`, cut from `main` `d542afea7b2f`. Reports to the integrator lead. Updated 2026-12-22.
+Design only. No product code was changed. Nothing was merged, deployed, switched on or read from production, and no AI provider was called.
+
+## What this lane made
+
+`docs/plans/2026-12-22-built-in-ai-design.md`: A, the AI stays current by itself; B, a help assistant for teachers; C, help for students; one page on the company account; fourteen numbered questions (AI-1 to AI-14); polish notes.
+
+It builds on `docs/plans/2026-12-17-platform-ai-proposal.md` (district branch), whose first slices the owner approved on 2026-12-19. It does not reopen that approval. The map of today's AI is the audit lane's page, `docs/handoffs/lanes/built-in-ai-audit.md` on `claude/lane-built-in-ai-audit`. It is not repeated here.
+
+## What the next person must know
+
+- **The most important item is a fault, not a design:** some tools fall back to a built-in sample problem when their data is missing or misnamed, and grade that. The audit lane found it; this lane ran its `wrong-problem.mjs` again and got the same three wrong grades (factoring, logarithm, parabola). Slice A1, question AI-1.
+- **An answer-key check cannot see that fault.** It would read the sample's key and pass it. A3 therefore has a separate step, "Nothing lost", which must come first.
+- The lead's answer ("do not train; feed it the current lists") holds, with four corrections written on the page.
+- Do not demand that every question type is named in the contract. `aiAuthoringTextCurrency.test.mjs` forbids that on purpose. Ask whether each type is reached by an action.
+
+## Measured here
+
+| What | Result | How |
+| --- | --- | --- |
+| Contract size | 101,716 characters (Algebra I); 102,837 (Algebra II); 109,791 (grade 6) | `buildAuthoringContract` run in Node |
+| Student actions | 93 named, 63 of them only in the list | Text of the built contract |
+| Lesson files | 57 files, 1,729 questions; all compile | `teacher-import-jsons/` |
+| Keyed answers put through `gradeServerResponse` | 934 tried: 625 right, 0 wrong, 309 not graded (numbers not drawn yet) | Throwaway script, not committed. All 934 are `multiAnswer`. |
+| No answer writer yet | 795 questions | Same |
+| Written hints | 1,431 of 1,574 Warm-Up, Classwork and Practice questions | Same files |
+| Find | "exit ticket" and "reopen" return nothing | `findScreens` |
+
+## Not done, not known
+
+- Cost of a lesson: not measured. The page gives a planning figure only, from prices in the code.
+- Whether the AI keys are set in production: not checked.
+- Whether the 57 lesson files, or any lesson given to students, hold the sample-problem fault: not checked.
+- The provider's extra guidelines for products serving minors: not read, here or in the legal research.
+- The word mock-ups were not drawn as pictures. The help steps for reopening a DOL come from the code, not from the live screen.
+
+## Checks
+
+The repository's document tests (171 files that name `docs/handoffs` or `docs/plans`): 2,000 of 2,000 pass. They need `npm ci` in both the root and `functions/`; without the second, 61 fail for missing packages.
+
+## Waiting on the owner
+
+AI-1, AI-2 and AI-12 first. No slice may start before the question named beside it is answered.
