@@ -34,7 +34,9 @@ Raised only; none of these holds a patch unless its row says so.
 - **All seven also apply together on today's main, `4d3a1e29f`,** in this order: GRADER-FUNCTION-NAME-FORMS, HONORS-BUILDER-OFF, PROVIDER-MOVE, LESSON-LINKS, INSTRUCTION-ALARMS, TEST-NETWORK-GUARD, GRADES-6-8-1. Tree `6d7b91ca8c2c`.
 - On that tree: ledger 0, lint 0, build 0, `release:path:verify` 0. First load within baseline (sign-in 133.7 KB, student home 692.0 KB, teacher home 803.1 KB).
 - Emulator suites on that tree: `lesson-import` 6 of 6, `callable-boundaries` 101 of 101. `callable-isolation` did not finish in 400 seconds and is running again.
-- **The full platform suite has not finished.** It is running on `53cb8403cfd7` with HONORS-BUILDER-OFF and GRADER-FUNCTION-NAME-FORMS: 8,502 tests passed and none failed at the last look. The other five patches have had their own test files run, not the full suite.
+- **Four of these were read before their lane had finished its gates:** PROVIDER-MOVE, LESSON-LINKS, INSTRUCTION-ALARMS and TEST-NETWORK-GUARD. The lane asked for them to wait, and I read that after auditing them. Their verdicts hold only for the sha256 given here; a new cut is read again.
+- The lanes report their own full runs clean on `d542afea7b2f` for HONORS-BUILDER-OFF (22,085 passed, 2 skipped) and GRADER-FUNCTION-NAME-FORMS (22,086 passed, 2 skipped).
+- **My own full platform suite has not finished.** It is running on `53cb8403cfd7` with HONORS-BUILDER-OFF and GRADER-FUNCTION-NAME-FORMS: 8,502 tests passed and none failed at the last look. The other five patches have had their own test files run, not the full suite.
 - **With the lanes still to be cut** (grades 6 to 8 patches 2 and 3, tool samples at `f40ac9822`, blank submit at `b369e071d`): the code merges. The only conflicts are in seven switch ledger record files, where both sides add rows; keep both. 178 tests in six of their test files pass on the merged tree.
 
 ## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE once the full run is clean
