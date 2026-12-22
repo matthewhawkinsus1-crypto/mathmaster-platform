@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 06:00 UTC on 2026-12-22: #885 open as a draft, HOLD (the pasted list); Q145 open with the owner
+
+- **#885**, `claude/pr-pasted-list`, head `08ca4c00437d`, tree `39cd25a807a1` on `main` `d9b7ad8b57e4`: the owner's yes to OPEN (Q144, said to me). Merge held until R1 is on `main` and the first district record exists. Its "CI gate" is red by design on a draft.
+- **Q145** (the by-hand run on Sunday 10 January: classes whose week does not start on Monday, and classes that joined weekly sync after Monday 4 January, would get real grades early): asked, not answered. The switches lane keeps R6's step as option (a), marked not yet approved.
+
 ### State, 05:50 UTC on 2026-12-22: the lanes lead's 05:16 and 05:39 read (`583678d3a`); Q144 asked again in my chat
 
 - **Q142, Q143:** recorded on the decisions page as you report them; your lanes' work on them stands. **Q144:** thank you for not acting; I ask the owner again here, since an opening needs his yes to me.
