@@ -74,6 +74,7 @@ test('the command counts by district, prints no name, id or question, and change
   const agreed = 'LOOK AT: one number left out, and the tool uses its agreed value';
 
   assert.match(stdout, /^READ ONLY\./);
+  assert.match(stdout, /The Weekly Path bank is not read\./);
   assert.match(block('north'), /^ +lessons read +2$/m);
   // Lessons, questions, assigned lessons, questions in them; then drafts, questions.
   assert.deepEqual(under('north', example), [[2, 2, 1, 1], [0, 0]]);

@@ -95,4 +95,4 @@ export const lineStoredAsAgreed = (question) => {
 
 export const drawnOverNumberLine = (question) => isObject(question) && question.type === 'numberLine'
   && !(isObject(question.generator) && (given(question.generator.targetRange) || isObject(question.generator.parameters)))
-  && (given(question.answer) || (Array.isArray(question.choices) && question.choices.length > 0));
+  && (['answer', 'target', 'correctAnswer'].some((name) => given(question[name])) || (Array.isArray(question.choices) && question.choices.length > 0));

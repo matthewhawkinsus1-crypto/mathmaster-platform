@@ -48,6 +48,17 @@ test("the tool's own example is counted as the example, whatever else is read", 
   assert.deepEqual(gaps, ['polynomialWorkshop: coefficients missing']);
 });
 
+test('every variant is judged, and what cannot be built or is not read is reported', () => {
+  const factoring = { type: 'polynomialWorkshop', mode: 'factorQuadratic', prompt: 'P', questionId: 'q' };
+  const { gaps } = judged({ ...factoring, variants: [{ coefficients: [1, 7, 12] }, { polynomial: 'x^2+5x+6' }] });
+  assert.deepEqual(gaps, ['polynomialWorkshop: coefficients missing'], 'the second of two variants');
+  const unread = { ...COMPLETE.graphAnalysis, prompt: 'P', questionId: 'q', functionSpec: { ...quadratic, vertexX: 2 } };
+  assert.equal(questionToolData(unread).unread, true);
+  assert.equal(questionToolData({ ...unread, functionSpec: quadratic }).unread, false);
+  const unbuildable = { type: 'numeric', prompt: 'P', questionId: 'q', questionFamily: { id: 'no-such-family', scope: 'assignment' } };
+  assert.equal(questionToolData(unbuildable).unbuilt, true);
+});
+
 test('each number a tool has an agreed value for is counted when it is left out, by name', () => {
   const CASES = [
     [{ ...COMPLETE.graphAnalysis, functionSpec: without(quadratic, 'h') }, 'graphAnalysis: functionSpec.h left out'],
@@ -73,6 +84,8 @@ test('a line the import may have filled in is counted apart, and so is a line me
 test("a number line is counted when its author's numbers are drawn over, and not when it draws from a range", () => {
   const authored = { type: 'numberLine', prompt: 'P', questionId: 'q', choices: [3, 4, 5], answer: 5 };
   assert.equal(judged(authored).drawnOver, true);
+  // An old record's own target; import stores `answer`.
+  ['target', 'correctAnswer'].forEach((name) => assert.equal(judged({ type: 'numberLine', [name]: 5 }).drawnOver, true, name));
   assert.equal(judged({ type: 'numberLine', generator: { targetRange: [-5, 5], spacing: 1 }, answer: 5 }).drawnOver, false);
   assert.equal(judged({ type: 'numberLine' }).drawnOver, false, 'an author who gave no numbers lost none');
   // Why it is under WRONG: no student is asked for the author's 5.

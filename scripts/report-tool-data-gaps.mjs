@@ -17,11 +17,16 @@
  *       # Reads the stored lessons (assignments) and the unfinished authoring
  *       # drafts, only the fields that hold them. Prints COUNTS ONLY, by district: no
  *       # title, no id, no question text, no person. No student record is read.
+ *       # NOT read: the Weekly Path bank (pathQuestionBank).
  *
  *   [--page-size <n>]   lessons read at a time (default 100, at most 500)
  *
  * It writes nothing, to the database or to a file, in any form of the command:
  * there is no --execute and no --out.
+ *
+ * The list of what each tool reads (functions/shared/toolQuestionData*.mjs)
+ * also describes the authoring checks and the refusal built on it. Those are a
+ * separate patch: this command needs neither.
  *
  * Run only by the owner, or the one person the owner names.
  */
@@ -53,7 +58,7 @@ if (problems.length) {
 try {
   const { db } = openDatabase(project);
   const report = await gatherToolDataGaps({ db, documentIdField: firestoreValues().FieldPath.documentId(), pageSize });
-  console.log(`READ ONLY. Stored lessons of project "${project}". Nothing was written.\n`);
+  console.log(`READ ONLY. Stored lessons of project "${project}". The Weekly Path bank is not read. Nothing was written.\n`);
   countLines(report).forEach((text) => console.log(text));
   process.exit(0);
 } catch (error) {
