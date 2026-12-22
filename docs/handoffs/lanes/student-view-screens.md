@@ -10,15 +10,14 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 ## Settled by the integrator (22 December)
 
 - The frame lane owns the hidden-grade choice and passes it in; grades show until then.
-- The Late Pass reads are made on Assignments, never on Home.
+- The Late Pass reads are made when Assignments opens, and on Home only after it has painted.
 - "Ask my teacher" is left off when no question is open.
 
 ## Questions still open (built the recommended way)
 
-1. An open Late Pass is not on Home, though the design shows it there. Recommended: leave it on Assignments.
-2. The mock-up says missing work "counts as 0 until it is done". MathMaster's own number leaves missing work out, so today's true words are kept: "N missing — your Classroom grade may be lower".
-3. Rewards and Recommended skills are not on the new Home; the design puts them in Rewards and My Path.
-4. A "Can reopen" row with no pass in hand still shows, and says the student does not have one right now.
+1. The mock-up says missing work "counts as 0 until it is done". MathMaster's own number leaves missing work out, so today's true words are kept: "N missing — your Classroom grade may be lower".
+2. Rewards and Recommended skills are not on the new Home; the design puts them in Rewards and My Path.
+3. A "Can reopen" row with no pass in hand still shows, and says the student does not have one right now.
 
 ## Polish notes
 

@@ -1,6 +1,6 @@
-From ec4db4f671463d5008d40da996a983e62afb5234 Mon Sep 17 00:00:00 2001
+From eee5b447bab400a19de318cc4a2865a4e747ed10 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 14:57:02 +0000
+Date: Tue, 22 Dec 2026 15:06:26 +0000
 Subject: [PATCH] Student view slice 4: mount Home behind NEW_STUDENT_VIEW
  (off)
 
@@ -13,14 +13,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  scripts/lib/ciAreas.mjs                       |  2 +-
  src/App.jsx                                   |  1 +
  src/app/lazyScreens.js                        |  3 +
- .../student/StudentDashboardView.jsx          |  4 ++
- tests/browser/newStudentViewScreens.mjs       | 61 ++++++++++++++-----
- tests/platform/newStudentViewFold.test.mjs    | 18 +++++-
- 10 files changed, 78 insertions(+), 19 deletions(-)
+ .../student/StudentDashboardView.jsx          |  4 +
+ tests/browser/newStudentViewScreens.mjs       | 88 ++++++++++++++++---
+ tests/platform/newStudentViewFold.test.mjs    | 18 +++-
+ 10 files changed, 105 insertions(+), 19 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index c2ed24e5c..7d52a2d3e 100644
+index c2ed24e5c..c655c5683 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -157,7 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -28,18 +28,18 @@ index c2ed24e5c..7d52a2d3e 100644
  | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
  | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
 -| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
-+| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and no read of its own; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 14d5f033f..9d98561d0 100644
+index 14d5f033f..29e4abd99 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -1,4 +1,5 @@
  [
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-+{"key":"e62d11e7a12eb9fe","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
@@ -76,14 +76,14 @@ index 3f7294430..8c9bff291 100644
      'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
      'functions/shared/**',
 diff --git a/src/App.jsx b/src/App.jsx
-index a200ced81..7a9ee5bbd 100644
+index a200ced81..11cb125ef 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -4639,6 +4639,7 @@ function App() {
            pathOptions: studentPathOptionsNow(),
            onChooseSkill: handleChooseSkill,
          }}
-+        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
++        {...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}
          />
        </>,
      );
@@ -117,7 +117,7 @@ index eaf2e33ca..6c2cb17fc 100644
      <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)', fontSize: supportPresentation.largeText ? '120%' : undefined }}>
        <div style={{ maxWidth: '920px', margin: '0 auto' }}>
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 46e0da5bd..824fee796 100644
+index 46e0da5bd..974887d9e 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -1,16 +1,17 @@
@@ -220,7 +220,7 @@ index 46e0da5bd..824fee796 100644
    await page.getByRole('tab', { name: /Can reopen/ }).click();
    await page.getByRole('button', { name: /^Use a Late Pass: Slope/ }).click();
    const dialog = page.getByRole('dialog');
-@@ -173,8 +187,27 @@ const latePass = async () => {
+@@ -173,8 +187,54 @@ const latePass = async () => {
    await context.close();
  };
  
@@ -243,13 +243,40 @@ index 46e0da5bd..824fee796 100644
 +  await context.close();
 +};
 +
++// Home's own read, the student's Late Pass uses, waits until Home has painted: with the browser's idle time held back,
++// Home is all there and the open pass is not; let go, it comes.
++const homeAfterPaint = async () => {
++  const { page, context } = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
++  await openList(page);
++  await page.getByRole('tab', { name: /Can reopen/ }).click();
++  await page.getByRole('button', { name: /^Use a Late Pass: Slope/ }).click();
++  await page.getByRole('dialog').getByRole('button', { name: /^Use/ }).click();
++  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click({ timeout: 15000 });
++  await page.evaluate(() => {
++    const idle = window.requestIdleCallback.bind(window);
++    const held = [];
++    window.requestIdleCallback = (run) => { held.push(run); return 1e9 + held.length; };
++    window.letIdleGo = () => { window.requestIdleCallback = idle; const count = held.length; held.splice(0).forEach((run) => idle(run)); return count; };
++  });
++  await page.locator('[data-place="home"]').click();
++  await page.waitForSelector('[data-student-next="home"] [data-next-row]', { timeout: 20000 });
++  await page.waitForTimeout(1500);
++  const drawn = await page.locator('[data-next-home-grade], #svn-week, #svn-path').count();
++  check('Home paints whole without its Late Pass read', drawn === 3 && await page.locator('[data-next-way="latePass"]').count() === 0, `${drawn} of 3 cards`);
++  const held = await page.evaluate(() => window.letIdleGo());
++  await page.waitForSelector('[data-next-way="latePass"]', { timeout: 10000 }).catch(() => {});
++  check('then, once idle, the open Late Pass is on Home', held > 0 && await page.locator('[data-next-way="latePass"]').count() === 1, await page.locator('[data-next-way]').allInnerTexts().then((all) => all.join(' | ')));
++  if (SHOTS) await page.screenshot({ path: `${SHOTS}/home-late-pass-laptop.png` });
++  await context.close();
++};
++
  // Three at a time: each page runs the whole app.
 -const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass]];
-+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;
-@@ -187,5 +220,5 @@ if (failures.length) {
+@@ -187,5 +247,5 @@ if (failures.length) {
    console.error(`\n${failures.length} failure(s):\n${failures.map((failure) => `  ${failure}`).join('\n')}`);
    process.exit(1);
  }
@@ -257,7 +284,7 @@ index 46e0da5bd..824fee796 100644
 +console.log('\nHome, the Assignments list and the assignment page hold on every size measured.');
  process.exit(0);
 diff --git a/tests/platform/newStudentViewFold.test.mjs b/tests/platform/newStudentViewFold.test.mjs
-index 79a95afa1..dc08f1f62 100644
+index 79a95afa1..6575becee 100644
 --- a/tests/platform/newStudentViewFold.test.mjs
 +++ b/tests/platform/newStudentViewFold.test.mjs
 @@ -56,6 +56,8 @@ const APP_SCREEN_LINES = [
@@ -265,7 +292,7 @@ index 79a95afa1..dc08f1f62 100644
    '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet } } : null)}',
  ];
 +// Slice 4: Home's, between the list's and the page's.
-+const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
++const APP_HOME_LINE = '{...(globalThis.__NEW_STUDENT_VIEW__ ? { next: { draw: StudentAssignmentsCenter.drawNextHome, student: user, latePass: studentLatePass, rewardWallet: studentRewardWallet, weeklyPath: studentWeeklyPathProgress, gradeCenter: studentGradeCenterNow(), gradingPeriodSettings, recoveryByAssignment: studentRecoveryByAssignment, ways: studentWaysToRaiseNow() } } : null)}';
  
  const walk = (node, visit, parents = []) => {
    if (!node || typeof node.type !== 'string') return;
@@ -304,7 +331,7 @@ index 79a95afa1..dc08f1f62 100644
 +  assert.equal(source.split('__NEW_STUDENT_VIEW__').length - 1, 1);
 +});
 
-base-commit: 9863847cda2757a08ff613e7f3d670794ae32afd
+base-commit: db2f4e84afe50d29cf462d40ec6f6088157a5f60
 -- 
 2.43.0
 

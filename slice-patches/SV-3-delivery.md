@@ -44,7 +44,7 @@ Off, nothing is added. On, the screens themselves load when opened; the added by
 
 ## Reads with the switch on
 
-Two, both already allowed to a student: the student's own Late Pass uses, and the class's Late Pass policy. Both are made once when Assignments opens. The assignment page makes the same two, once, only when the assignment is closed. Each is made again after a pass is used. None on Home.
+Two, both already allowed to a student: the student's own Late Pass uses, and the class's Late Pass policy. Both are made once when Assignments opens. The assignment page makes the same two, once, only when the assignment is closed. Each is made again after a pass is used.
 
 ## Not checked
 

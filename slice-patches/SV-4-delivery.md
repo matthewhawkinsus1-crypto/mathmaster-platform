@@ -15,8 +15,8 @@ On `main` `c874fbe1d87f` (or `7410a50b0`) with both SV-3 patches applied.
 
 | Patch, in this order | sha256 | Tree after `git am` | Files |
 | --- | --- | --- | --- |
-| `slice-patches/SV-4-1-screen.patch` | `ed701600c5a654c9881f599489897a5ec7f26bb7c2ccf2574d8e2f9bb7707e5e` | `9ae37ab6455e616395de3ec4306155c005245fd4` | 8 |
-| `slice-patches/SV-4-2-mount.patch` | `7cb3a1df4bc791323abdb5208fff8aa1a954f0a340b6ea4fe763f50c9135668d` | `c45b2b5c9448baef2e0a610d7b4f56adeb376181` | 10 |
+| `slice-patches/SV-4-1-screen.patch` | `615ba8089487d1904e868878ed51106fb58e3ee5299eeed71a0ba127a76ef1ed` | `d23e8f2f494465f47996b83e571ddb73b9fe34a6` | 10 |
+| `slice-patches/SV-4-2-mount.patch` | `d0ad905ecb474f10c79c2678110bb24ece909231b7d346adeff3471047db16ad` | `70a9745ef326308252c3d5ecfaa74eaa9973260b` | 10 |
 
 No new server function and no rules change. After each patch, not only the last: ledger exit 0, lint 0, off build identical to main's, and this lane's own tests pass.
 
@@ -27,20 +27,22 @@ Ledger records are keyed from main without SV-3. Once SV-3 is on main, the chang
 - `npm run lint`: exit 0. Ledger against `c874fbe1d87f`: **exit 0**.
 - **Off build against main's exact build: identical, 783 files** (`diff -r`).
 - `npm run test:platform`: **still running**; this line will be filled in with its real result.
-- `tests/browser/newStudentViewScreens.mjs`: exit 0, **67 checks** (Home added to the nine cases, and Home by keyboard). The accessibility audit finds nothing.
-- Mutations: 14 of 14 caught. One (a countdown on a second open Warm-Up) got through at first and showed a loose test, since tightened.
+- `tests/browser/newStudentViewScreens.mjs`: exit 0, **69 checks** (Home added to the nine cases, Home by keyboard, and its later read). The accessibility audit finds nothing.
+- Mutations: 16 of 16 caught. Two got through at first (a countdown on a second open Warm-Up; leaving Home before its read) and showed loose tests, since tightened.
 - Forced colours: looked at, laptop and phone, Home, the list and the page.
 
-First load, exact bytes (as written / as downloaded): off, the same as main's (SV-3's table). Switch on: signIn 432,146 / 137,151; studentHome 2,180,214 / 711,087; teacherHome 2,526,807 / 824,780. Home's own screen (18.9 KB as written) is loaded after, on demand.
+First load, exact bytes (as written / as downloaded): off, the same as main's (SV-3's table). Switch on: signIn 432,146 / 137,154; studentHome 2,180,190 / 711,063; teacherHome 2,526,783 / 824,763. Home's own screen (18.9 KB as written) is loaded after, on demand.
 
 ## Reads with the switch on
 
-None of its own (tested). The TEAMS answer is the one the page already asks for.
+One: the student's own Late Pass uses, so that an open Late Pass is on Home as the design draws it. It is made **after Home has painted** (the first frame, then an idle moment; two seconds at the latest), once a visit, and not at all if the student leaves first. The class's Late Pass policy is not read: Home offers no pass. The TEAMS answer is the one the page already asks for.
 
-**So one thing in the design is missing:** its Home lists an open Late Pass under "Ways to raise my grade", and that needs the student's own uses. It is on Assignments instead. If it should be on Home, the choice is one read of the student's own uses after Home is drawn.
+Shown two ways: in node, nothing is asked before the first frame or before the idle moment; in the browser, with idle time held back, Home is all there without the pass, and once let go the pass comes. It loads no new file, so the first load is unchanged by it.
+
+The Late Pass line arrives a moment after the rest, so the cards under it move down once.
 
 ## Not checked
 
-As SV-3. Also: a live challenge and an open exit ticket on Home are proven in node or by the model, not in the browser; the goal slot is empty.
+As SV-3. Also: a live challenge and an open exit ticket on Home are proven in node or by the model, not in the browser; the goal slot is empty. The harness does not reopen the lesson itself when a pass is used, so its row moving to To do is not seen there.
 
 Pictures: `slice-patches/pictures/SV-4/`.

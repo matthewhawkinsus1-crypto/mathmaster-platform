@@ -1,19 +1,21 @@
-From 9863847cda2757a08ff613e7f3d670794ae32afd Mon Sep 17 00:00:00 2001
+From db2f4e84afe50d29cf462d40ec6f6088157a5f60 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 14:57:02 +0000
+Date: Tue, 22 Dec 2026 15:06:26 +0000
 Subject: [PATCH] Student view slice 4: Home (screen, not yet mounted)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
 ---
- .../notes/student-view-screens.md             |  16 +
+ .../notes/student-view-screens.md             |  18 ++
  .../student/next/StudentNextHome.jsx.json     |   3 +
  .../student/next/studentNextScreens.css.json  |   2 +-
+ .../next/useStudentNextLatePass.js.json       |   2 +-
  .../student/nextView/studentNextHome.js.json  |   3 +
- .../student/next/StudentNextHome.jsx          | 292 ++++++++++++++++++
+ .../student/next/StudentNextHome.jsx          | 293 ++++++++++++++++++
  .../student/next/studentNextScreens.css       |  31 ++
- .../student/nextView/studentNextHome.js       | 154 +++++++++
- tests/platform/studentNextHome.test.mjs       | 238 ++++++++++++++
- 8 files changed, 738 insertions(+), 1 deletion(-)
+ .../student/next/useStudentNextLatePass.js    |  25 +-
+ .../student/nextView/studentNextHome.js       | 160 ++++++++++
+ tests/platform/studentNextHome.test.mjs       | 267 ++++++++++++++++
+ 10 files changed, 798 insertions(+), 6 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json
  create mode 100644 src/components/student/next/StudentNextHome.jsx
@@ -21,10 +23,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  create mode 100644 tests/platform/studentNextHome.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/student-view-screens.md b/docs/plans/switch-ledger/notes/student-view-screens.md
-index f2351bba2..8205b8579 100644
+index f2351bba2..0b2ec8636 100644
 --- a/docs/plans/switch-ledger/notes/student-view-screens.md
 +++ b/docs/plans/switch-ledger/notes/student-view-screens.md
-@@ -29,3 +29,19 @@ exact builds, `main` and the slice, then `diff -r`: no difference in any file.
+@@ -29,3 +29,21 @@ exact builds, `main` and the slice, then `diff -r`: no difference in any file.
  and the Late Pass policy through the two loaders My Rewards uses today
  (`studentLatePass` in `src/App.jsx`), once when Assignments opens and once on a
  closed assignment's page. Both are reads the rules already allow a student.
@@ -41,17 +43,19 @@ index f2351bba2..8205b8579 100644
 +  `src/platform/student/nextView/studentNextHome.js`; and Home's rules in
 +  `studentNextScreens.css`.
 +
-+**With the switch on**, Home makes no read of its own. The TEAMS answer is the
-+one `useReopenedWork.js` already asks for. An open Late Pass is therefore on
-+Assignments, not on Home (the integrator's ruling, 22 December).
++**With the switch on**, Home reads the student's own Late Pass uses, once a
++visit, after it has painted and the browser is idle, so that an open Late Pass
++is on Home as the design draws it (the integrator's ruling, 22 December). It
++does not read the policy: Home offers no pass. The TEAMS answer is the one
++`useReopenedWork.js` already asks for.
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 new file mode 100644
-index 000000000..5a6c1b0c5
+index 000000000..38368c001
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d54431fc3fdf5b25","at":"+1,292 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"48b4e27d96451e88","at":"+1,293 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 index e03da7150..91cdc9cb1 100644
@@ -62,21 +66,30 @@ index e03da7150..91cdc9cb1 100644
 -{"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +{"key":"b8ebca070dd9ffae","at":"+1,186 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
+index c452644f9..9028e78e6 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
++++ b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"f1e3a73058509b5f","at":"+1,65 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json
 new file mode 100644
-index 000000000..fa03b2107
+index 000000000..92b37e141
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"8dffd44888259eb0","at":"+1,154 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"0cbf8acfa57c5c2b","at":"+1,160 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +]
 diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
 new file mode 100644
-index 000000000..0050e0844
+index 000000000..aa5ad8f3b
 --- /dev/null
 +++ b/src/components/student/next/StudentNextHome.jsx
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,293 @@
 +import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 +import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
 +import { firstOpenLiveQuestionIndex } from '../../../platform/student/liveSectionEntry.js';
@@ -89,6 +102,7 @@ index 000000000..0050e0844
 +import ClassPointsCelebrations from '../ClassPointsCelebrations.jsx';
 +import DOLCountdown from '../DOLCountdown.jsx';
 +import HiddenGradeMask from '../HiddenGradeMask.jsx';
++import useStudentNextLatePass from './useStudentNextLatePass.js';
 +import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
 +
 +/*
@@ -96,9 +110,8 @@ index 000000000..0050e0844
 + * slice 4): "what now, and how am I doing?"
 + *
 + * Drawn only inside the new view's frame, from the same props today's Home
-+ * takes, plus `next`: App's Grade Center, ways to raise, weekly Path and
-+ * student. Everything it says is decided in studentNextHome.js. It makes no
-+ * read of its own: an open Late Pass is on Assignments, which reads for it.
++ * takes, plus `next`: App's Grade Center, ways to raise, Late Pass, weekly
++ * Path and student. Everything it says is decided in studentNextHome.js.
 + *
 + * The laptop has two columns; a tablet has one, the side cards after the
 + * list. A phone is a glance: the grade, what is due next, one row each for
@@ -124,6 +137,7 @@ index 000000000..0050e0844
 +  const hideCountdowns = supportPresentation.hideCountdowns === true;
 +  const hidden = next?.gradesHidden === true;
 +  const nowValue = dashboard?.nowValue;
++  const latePass = useStudentNextLatePass(next, nowValue, { home: true });
 +  const teams = useMyTeamsGrades({ studentId: next?.student?.id || student?.id || null });
 +  const [updatesOpen, setUpdatesOpen] = useState(false);
 +  const updatesRef = useRef(null);
@@ -133,11 +147,11 @@ index 000000000..0050e0844
 +  const others = otherLiveWork(dashboard, nextAction);
 +  const toDo = buildNextAssignments({
 +    dashboard, gradeCenter: next?.gradeCenter || null, gradingPeriodSettings: next?.gradingPeriodSettings || null,
-+    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, hideCountdowns,
++    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, windows: latePass.windows, hideCountdowns,
 +  }).tabs.find((tab) => tab.id === NEXT_TAB.TO_DO).entries;
 +  const week = nextHomeRows(toDo, { nowValue, most: phone ? HOME_ROWS.phone : HOME_ROWS.wide });
 +  const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams: teams.grades, classId: next?.student?.classId || null });
-+  const ways = nextHomeWays({ ways: next?.ways || [] });
++  const ways = nextHomeWays({ ways: next?.ways || [], windows: latePass.windows, hideCountdowns, nowValue });
 +  const path = nextHomePath(next?.weeklyPath || null, { hideCountdowns });
 +  const updates = whatChangedPanel ? whatChangedUpdatesLabel(whatChangedUnseenCount) : null;
 +
@@ -418,12 +432,55 @@ index 2d23f0262..bd943d146 100644
  
  /* ------------------------------------------------------------ Accommodations: today's two classes, on the page itself */
  .svn-page.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
+diff --git a/src/components/student/next/useStudentNextLatePass.js b/src/components/student/next/useStudentNextLatePass.js
+index 4eb330552..c7561026c 100644
+--- a/src/components/student/next/useStudentNextLatePass.js
++++ b/src/components/student/next/useStudentNextLatePass.js
+@@ -16,7 +16,20 @@ import { rosterMembershipOf } from '../../../platform/student/rosterMembership.j
+  */
+ const NONE = Object.freeze([]);
+ 
+-export default function useStudentNextLatePass(next, nowValue) {
++/** `run` once the browser has painted and is idle. Returns how to call it off. */
++const afterPaint = (run) => {
++  if (typeof window.requestAnimationFrame !== 'function' || typeof window.requestIdleCallback !== 'function') {
++    const timer = setTimeout(run, 200);
++    return () => clearTimeout(timer);
++  }
++  let idle = null;
++  // The frame first: an idle callback asked for before it could run before Home is on the screen.
++  const frame = window.requestAnimationFrame(() => { idle = window.requestIdleCallback(run, { timeout: 2000 }); });
++  return () => { window.cancelAnimationFrame(frame); if (idle !== null) window.cancelIdleCallback(idle); };
++};
++
++// `home`: Home shows an open window and offers no pass, so it reads the uses alone, and only after it has painted.
++export default function useStudentNextLatePass(next, nowValue, { home = false } = {}) {
+   const latePass = next?.latePass || null;
+   const student = next?.student || null;
+   const [read, setRead] = useState({ owner: null, uses: NONE, policy: null });
+@@ -31,9 +44,13 @@ export default function useStudentNextLatePass(next, nowValue) {
+     if (!owner) return;
+     const keep = (change) => { if (live.current === owner) setRead((held) => ({ ...(held.owner === owner ? held : { uses: NONE, policy: null }), owner, ...change })); };
+     latest.current?.loadUses?.().then((uses) => keep({ uses: Array.isArray(uses) ? uses : NONE }), () => {});
+-    latest.current?.loadPolicy?.().then((policy) => keep({ policy: policy || null }), () => {});
+-  }, [owner]);
+-  useEffect(() => { live.current = owner; refresh(); return () => { live.current = null; }; }, [owner, refresh]);
++    if (!home) latest.current?.loadPolicy?.().then((policy) => keep({ policy: policy || null }), () => {});
++  }, [owner, home]);
++  useEffect(() => {
++    live.current = owner;
++    const callOff = home ? afterPaint(refresh) : (refresh(), null);
++    return () => { live.current = null; callOff?.(); };
++  }, [owner, home, refresh]);
+ 
+   // The next student on a shared Chromebook never sees the last one's.
+   const mine = read.owner === owner ? read : null;
 diff --git a/src/platform/student/nextView/studentNextHome.js b/src/platform/student/nextView/studentNextHome.js
 new file mode 100644
-index 000000000..d4c448e0a
+index 000000000..add578ce3
 --- /dev/null
 +++ b/src/platform/student/nextView/studentNextHome.js
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,160 @@
 +/*
 + * WHAT THE NEW STUDENT VIEW'S HOME SAYS (docs/plans/2026-12-14-student-view-design.md,
 + * screens 01 and p01; the build's slice 4).
@@ -444,6 +501,7 @@ index 000000000..d4c448e0a
 +import { EXIT_TICKET } from '../studentWords.js';
 +import { formatWhenDateTime, toWhenDate } from '../studentWhen.js';
 +import { questionAddressLabel } from '../../../app/routes/questionAddress.js';
++import { latePassLeftText } from './studentNextWork.js';
 +
 +const list = (value) => (Array.isArray(value) ? value : []);
 +const DAY_MS = 86_400_000;
@@ -509,7 +567,7 @@ index 000000000..d4c448e0a
 +  const rows = list(toDo).filter((row) => !row.weeklyPath);
 +  const thisWeek = rows.filter((row) => {
 +    const due = toWhenDate(row.dueAt)?.getTime() ?? null;
-+    return due === null || due < nowValue + 7 * DAY_MS || row.standing?.standing === STANDING.LATE_OR_MISSING || list(row.recovery).length > 0 || list(row.reopened).length > 0;
++    return due === null || due < nowValue + 7 * DAY_MS || Boolean(row.window) || row.standing?.standing === STANDING.LATE_OR_MISSING || list(row.recovery).length > 0 || list(row.reopened).length > 0;
 +  });
 +  const chosen = thisWeek.length ? thisWeek : rows;
 +  return { title: thisWeek.length || !rows.length ? 'To do this week' : 'Due later', rows: chosen.slice(0, most), count: chosen.length, all: rows.length };
@@ -536,15 +594,20 @@ index 000000000..d4c448e0a
 +/* ------------------------------------------------------------------ Ways to raise my grade */
 +
 +const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
-+export const HOME_WAY = Object.freeze({ RECOVERY: 'recovery', TEST: 'test', MISSING: 'missing', LATE: 'late', PRACTICE_PASS: 'practicePass' });
++export const HOME_WAY = Object.freeze({ LATE_PASS: 'latePass', RECOVERY: 'recovery', TEST: 'test', MISSING: 'missing', LATE: 'late', PRACTICE_PASS: 'practicePass' });
 +
 +/**
 + * One line for each kind of way. `count` is how many ways there are, by the
 + * rule Grades lists them with, so Home and Grades say the same number.
 + */
-+export const nextHomeWays = ({ ways = [] } = {}) => {
++export const nextHomeWays = ({ ways = [], windows = [], hideCountdowns = false, nowValue = Date.now() } = {}) => {
 +  const of = (kind) => list(ways).filter((way) => way.kind === kind);
 +  const rows = [];
++  list(windows).forEach((window) => rows.push({
++    id: `pass:${window.assignmentId}`, kind: HOME_WAY.LATE_PASS, assignmentId: window.assignmentId,
++    chip: { kind: 'pass', icon: '⏰', text: 'Late Pass' }, title: `${window.title} is open`,
++    detail: hideCountdowns ? `Finish by ${window.endsWords}` : `${latePassLeftText(window, { nowValue })} · finish by ${window.endsWords}`,
++  }));
 +  const recoveries = of(WAY_KIND.RECOVERY);
 +  const ready = recoveries.filter((way) => way.recoveryState !== 'locked');
 +  if (recoveries.length) rows.push({
@@ -580,10 +643,10 @@ index 000000000..d4c448e0a
 +};
 diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
 new file mode 100644
-index 000000000..2763b21a0
+index 000000000..7c40e55b7
 --- /dev/null
 +++ b/tests/platform/studentNextHome.test.mjs
-@@ -0,0 +1,238 @@
+@@ -0,0 +1,267 @@
 +// THE NEW STUDENT VIEW'S HOME (the student view build, slice 4): what it says
 +// (src/platform/student/nextView/studentNextHome.js) and what it draws
 +// (src/components/student/next/StudentNextHome.jsx).
@@ -597,6 +660,7 @@ index 000000000..2763b21a0
 +import { ASSIGNMENTS, CLASS_ID, NOW, STUDENT_ID, buildScreens, inHours } from './fixtures/studentTodayScreens.mjs';
 +import { resolveNextAction } from '../../src/studentDashboardModel.js';
 +import { buildWaysToRaise, countWaysToRaise } from '../../src/platform/student/waysToRaiseModel.js';
++import { openLatePassWindows } from '../../src/platform/rewards/latePassCandidates.js';
 +import { evaluateWeeklyGoalProgress } from '../../src/platform/path/weeklyPathGoal.js';
 +import { buildNextAssignments } from '../../src/platform/student/nextView/studentNextWork.js';
 +import { nextHomeAction, nextHomeGrade, nextHomePath, nextHomeRows, nextHomeWays, otherLiveWork } from '../../src/platform/student/nextView/studentNextHome.js';
@@ -657,12 +721,16 @@ index 000000000..2763b21a0
 +  assert.equal(nextHomeGrade({ gradeCenter: { currentSummary: { score: null } } }).score, null, 'nothing graded is no number, never 0%');
 +});
 +
-+test('ways to raise my grade: Grades\' own count, one line a kind', () => {
-+  const said = nextHomeWays({ ways });
++test('ways to raise my grade: Grades\' own count, one line a kind, and an open Late Pass first', () => {
++  const windows = openLatePassWindows({ uses: [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(17.5) }], assignments: ASSIGNMENTS, nowValue: NOW });
++  const said = nextHomeWays({ ways, windows, nowValue: NOW });
 +  assert.equal(said.count, countWaysToRaise(ways));
-+  assert.deepEqual(said.rows.map((row) => row.kind), ['recovery', 'missing']);
-+  assert.deepEqual([said.rows[0].title, said.rows[0].assignmentId], ['1 Recovery open', 'recovery']);
-+  assert.equal(said.rows[1].title, '1 missing assignment');
++  assert.deepEqual(said.rows.map((row) => row.kind), ['latePass', 'recovery', 'missing']);
++  assert.equal(said.rows[0].title, 'Linear Functions is open');
++  assert.match(said.rows[0].detail, /^18 h left · finish by /);
++  assert.match(nextHomeWays({ ways, windows, nowValue: NOW, hideCountdowns: true }).rows[0].detail, /^Finish by /);
++  assert.deepEqual([said.rows[1].title, said.rows[1].assignmentId], ['1 Recovery open', 'recovery']);
++  assert.equal(said.rows[2].title, '1 missing assignment');
 +  const locked = nextHomeWays({ ways: ways.map((way) => (way.kind === 'recovery' ? { ...way, recoveryState: 'locked' } : way)) });
 +  assert.equal(locked.rows[0].title, 'Practice to unlock 1 Recovery', 'one that is not open is not called open');
 +});
@@ -750,19 +818,43 @@ index 000000000..2763b21a0
 +  });
 +});
 +
-+test('Home makes no read of its own: no Late Pass read, and the TEAMS answer is the one already asked for', async () => {
++test('Home reads the student\'s own Late Pass uses once, after it has painted, never the class\'s policy; TEAMS\'s answer is the one already asked for', async () => {
 +  const store = await server.ssrLoadModule('/src/platform/student/useMyTeamsGrades.js');
 +  let calls = 0;
 +  const answer = { classes: [{ classId: CLASS_ID, projected: { value: 76, shown: true, disclaimer: 'An estimate.' }, items: [] }] };
 +  await store.requestMyTeamsGrades(STUDENT_ID, { service: async () => ({ loadMyTeamsGrades: async () => { calls += 1; return answer; } }) });
 +  const asked = [];
-+  const read = (name) => async () => { asked.push(name); return null; };
-+  await drawn({ next: { student: { id: STUDENT_ID, classId: CLASS_ID }, latePass: { assignments: ASSIGNMENTS, loadUses: read('uses'), loadPolicy: read('policy') } } }, async ({ container }) => {
-+    assert.match(container.textContent, /76Projected · TEAMS/);
-+    assert.equal(calls, 1, 'Home made no second call');
-+    assert.deepEqual(asked, [], 'an extra read on every visit to Home is the integrator\'s to allow');
-+  });
-+  store.resetMyTeamsGrades();
++  const latePass = { assignments: ASSIGNMENTS, loadUses: async () => { asked.push('uses'); return [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(5) }]; }, loadPolicy: async () => { asked.push('policy'); return null; } };
++  const next = { latePass, student: { id: STUDENT_ID, classId: CLASS_ID } };
++  const held = { frame: window.requestAnimationFrame, cancelFrame: window.cancelAnimationFrame, idle: window.requestIdleCallback, cancelIdle: window.cancelIdleCallback };
++  let frames = []; let idles = [];
++  window.requestAnimationFrame = (run) => frames.push(run);
++  window.cancelAnimationFrame = (id) => { frames[id - 1] = null; };
++  window.requestIdleCallback = (run) => idles.push(run);
++  window.cancelIdleCallback = (id) => { idles[id - 1] = null; };
++  try {
++    await drawn({ next }, async ({ container, calls: pressed, press }) => {
++      assert.match(container.textContent, /76Projected · TEAMS/);
++      assert.ok(find(container, 'data-next-row').length > 0, 'Home is drawn');
++      assert.deepEqual([asked, idles], [[], []], 'and has neither read nor asked for an idle moment before its first frame');
++      const step = (list) => React.act(async () => { list.splice(0).forEach((run) => run?.()); await Promise.resolve(); });
++      await step(frames);
++      assert.deepEqual(asked, [], 'the frame alone does not read');
++      await step(idles);
++      assert.deepEqual(asked, ['uses']);
++      await press(find(container, 'data-next-way', 'latePass')[0]);
++      assert.deepEqual(pressed, [['open', 'past-due']]);
++      assert.equal(calls, 1, 'Home made no second call for TEAMS');
++    });
++    frames = []; idles = []; asked.length = 0;
++    await drawn({ next }, async () => {});
++    frames.forEach((run) => run?.());
++    idles.forEach((run) => run?.());
++    assert.deepEqual(asked, [], 'left before its idle moment, Home reads nothing');
++  } finally {
++    Object.assign(window, { requestAnimationFrame: held.frame, cancelAnimationFrame: held.cancelFrame, requestIdleCallback: held.idle, cancelIdleCallback: held.cancelIdle });
++    store.resetMyTeamsGrades();
++  }
 +});
 +
 +test('a student who sees no countdowns sees none on Home', async () => {
