@@ -231,6 +231,10 @@ student (new, no class, archived class, deleted class, class with no teacher), o
 - **Deleted class:** the class reward catalog and Late Pass settings are refused to its former teacher, and so is Spotlight.
   The server refuses to delete a class that still has students, so this should not arise in use.
 - **Missing game room, as a student:** refused, but a student opens only the room their invite names, which the rule allows.
+- **A running game, before anything is written in it:** the host and an invited student are allowed every read their
+  screens make (room, rounds, standings, solutions, own row and summary, the final standings query; the host also players
+  and diagnostics), on main and on PR #880. A student invited to a newer game is refused the older room, because the
+  rule follows the current invite.
 - **PR #880, switch on:** a student's class assignment list is refused unless the query names the district. This is
   already known: row 8 of `tests/rules/helpers/districtListQueries.mjs`.
 - **The 43 list queries on top-level collections** are covered by `tests/rules/districtListQueries.test.mjs`, which passed in the full rules run.
@@ -243,5 +247,4 @@ student (new, no class, archived class, deleted class, class with no teacher), o
 - How many live records are affected: nothing was read from production.
 - The Path editors and the read-only simulation, and the administrator-only screens, beyond the root administrator's
   contrast runs above. The root administrator is allowed almost everything by rule, so these came last.
-- Reads inside a live game with a real room: standings, players, rounds and solutions were tried only for a missing room.
 - Indexes: the emulator does not enforce them, so a query allowed here could still fail for a missing index.
