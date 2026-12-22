@@ -1,0 +1,159 @@
+{
+ "switches": {
+  "scopeJobWalks": true,
+  "claimRequired": false,
+  "stampNewWrites": true
+ },
+ "closedWeek": "2026-12-14",
+ "copiedDocuments": 82,
+ "run1": {
+  "googleCalls": {
+   "getClassroomClient": 2,
+   "findCourseWork": 2,
+   "createCourseWork": 2,
+   "findSubmission": 6,
+   "patchGrade": 6,
+   "returnSubmission": 6
+  },
+  "gradeWrites": [
+   [
+    "g-half",
+    23.34
+   ],
+   [
+    "g-meets",
+    50
+   ],
+   [
+    "g-opened",
+    0
+   ],
+   [
+    "h-half",
+    23.34
+   ],
+   [
+    "h-meets",
+    50
+   ],
+   [
+    "h-opened",
+    0
+   ]
+  ],
+  "published": {
+   "journey-class-2__2026-12-14": {
+    "k2-opened-only": {
+     "score": 0,
+     "at": 1797909158435,
+     "gradedAsOf": 1797858000000,
+     "points": 0
+    },
+    "k2-meets": {
+     "score": 100,
+     "at": 1797909158435,
+     "gradedAsOf": 1797858000000,
+     "points": 50
+    },
+    "k2-half": {
+     "score": 46.67,
+     "at": 1797909158435,
+     "gradedAsOf": 1797858000000,
+     "points": 23.34
+    }
+   },
+   "journey-class__2026-12-14": {
+    "jr-opened-only": {
+     "score": 0,
+     "at": 1797909158376,
+     "gradedAsOf": 1797858000000,
+     "points": 0
+    },
+    "jr-meets": {
+     "score": 100,
+     "at": 1797909158376,
+     "gradedAsOf": 1797858000000,
+     "points": 50
+    },
+    "jr-half": {
+     "score": 46.67,
+     "at": 1797909158376,
+     "gradedAsOf": 1797858000000,
+     "points": 23.34
+    }
+   }
+  }
+ },
+ "run2": {
+  "googleCalls": {
+   "getClassroomClient": 2,
+   "findCourseWork": 2,
+   "findSubmission": 6
+  },
+  "gradeWrites": [],
+  "publishedIdentical": true,
+  "classroomIdentical": true,
+  "syncFieldsThatChanged": {
+   "journey-class-2__2026-12-14": [
+    "lastPublishedCount",
+    "lastSkippedCount",
+    "lastRunAt"
+   ],
+   "journey-class__2026-12-14": [
+    "lastPublishedCount",
+    "lastSkippedCount",
+    "lastRunAt"
+   ]
+  }
+ },
+ "lateThroughCallables": {
+  "status": "completed",
+  "weekKey": "2026-12-14",
+  "sameSession": true
+ },
+ "run3_afterLateWorkThroughCallables": {
+  "googleCalls": {
+   "getClassroomClient": 2,
+   "findCourseWork": 2,
+   "findSubmission": 6
+  },
+  "gradeWrites": [],
+  "publishedIdentical": true,
+  "classroomIdentical": true,
+  "half": {
+   "score": 46.67,
+   "at": 1797909158376,
+   "gradedAsOf": 1797858000000,
+   "points": 23.34
+  }
+ },
+ "run4_afterARecordChanged": {
+  "googleCalls": {
+   "getClassroomClient": 2,
+   "findCourseWork": 2,
+   "findSubmission": 6,
+   "patchGrade": 1,
+   "returnSubmission": 1
+  },
+  "gradeWrites": [
+   [
+    "h-half",
+    36.67
+   ]
+  ],
+  "publishedIdentical": false,
+  "classroomIdentical": false,
+  "twinHalfBefore": {
+   "score": 46.67,
+   "at": 1797909158435,
+   "gradedAsOf": 1797858000000,
+   "points": 23.34
+  },
+  "twinHalfAfter": {
+   "gradedAsOf": 1797858000000,
+   "score": 73.33,
+   "at": 1797909159037,
+   "points": 36.67
+  }
+ }
+}

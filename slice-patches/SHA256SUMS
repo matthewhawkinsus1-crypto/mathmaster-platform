@@ -54,5 +54,8 @@ b9de2baf5d76e6e3b797603eb9ce170cf155da39f43d23d4974bbaa245c09c0b  ./r5/emulators
 7aadc767dc8c28440dfaa79f3a0f1c7b2465b7c3c64d36194f24aa2da80e1d77  ./r5/old-base/emulators.txt
 f6d98a7f44f9b0a50ac653ffe16207c00ac2e6158e2fa99cd179bc241324e644  ./r5/old-base/ledger.txt
 94dda252b994d79322be8d3167ab587fa9240a6a8371a023abe1c72281965f3d  ./r5/old-base/mutations.txt
+38799c9d88150f54cb6159a73047916326206eeacc0f88336c53ff7b8150345e  ./r6-q107-measurement/README.md
+60214ad9cb52e0f3ef5eee104db307af796b9b192531a2f3570eb69fb4a51171  ./r6-q107-measurement/report.json
+bb4996a8f1b99f9bb2ec433d023b3a4fad750629a898ffa93dbabdbc8ef17a74  ./r6-q107-measurement/secondRun.probe.mjs
 b837e39da789256212274847ab89cfd81f6d93f118c831305ad69bf205a93fa2  ./rebuild/build-base.sh
 a71ead8c524177fa2b90299353355e724328c7fecf58512c5cfd985d2e488a84  ./rebuild/union-ledger.py
