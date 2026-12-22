@@ -1,0 +1,9 @@
+/* One three.js scene, two ways of drawing it: WebGL when the browser gives it, else three's own SVGRenderer. Research only. */
+import { Scene, OrthographicCamera, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, BoxGeometry, DoubleSide, HemisphereLight, DirectionalLight, WebGLRenderer } from 'three';
+const scene = new Scene(), cam = new OrthographicCamera(-9, 9, 5.6, -5.6, 0.1, 100); cam.up.set(0, 0, 1);
+if (new URLSearchParams(location.search).get('what') === 'cubes') { scene.add(new HemisphereLight(0xffffff, 0x888888, 2)); const d = new DirectionalLight(0xffffff, 2); d.position.set(6, 4, 10); scene.add(d); for (let i = 0; i < 27; i++) { const m = new Mesh(new BoxGeometry(.92, .92, .92), new MeshLambertMaterial({ color: [0x1a73e8, 0xea4335, 0x34a853][i % 3] })); m.position.set(i % 3 - 1, (i / 3 | 0) % 3 - 1, (i / 9 | 0) - 1); scene.add(m); } }
+else [[0, 0], [0.45, 0], [0, 0.5]].forEach(([rx, ry], i) => { const m = new Mesh(new PlaneGeometry(9, 9), new MeshBasicMaterial({ color: [0x1a73e8, 0xea4335, 0x34a853][i], transparent: true, opacity: .4, side: DoubleSide })); m.rotation.set(rx, ry, 0); scene.add(m); });
+let r, how = 'webgl'; try { r = new WebGLRenderer({ antialias: true }); } catch { const { SVGRenderer } = await import('three/examples/jsm/renderers/SVGRenderer.js'); r = new SVGRenderer(); how = 'svg'; }
+r.setClearColor(0xffffff); r.setSize(900, 560); document.getElementById('stage').append(r.domElement);
+const gaps = []; let last = 0, az = .6; const tick = (now) => { if (last) gaps.push(now - last); last = now; az += .012; cam.position.set(-20 * Math.sin(az), -20 * Math.cos(az), 10); cam.lookAt(0, 0, 0); r.render(scene, cam); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+window.__fallback = () => ({ how, fps: Math.round(1000 * gaps.length / gaps.reduce((a, b) => a + b, 0)), marks: document.querySelectorAll('#stage path').length });

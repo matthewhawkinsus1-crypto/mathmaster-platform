@@ -1,0 +1,20 @@
+/* The WebGL half of the bench, drawn with three.js. Labels are HTML over the canvas: text a screen reader and a zoom can reach. */
+import { WebGLRenderer, Scene, OrthographicCamera, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, BufferGeometry, BufferAttribute, LineSegments, LineBasicMaterial, DoubleSide, InstancedMesh, BoxGeometry, SphereGeometry, ConeGeometry, PlaneGeometry, Matrix4, Color, DirectionalLight, HemisphereLight, Plane, Vector3 } from 'three';
+export function start({ scene, n, stage, W, H, S, COL, planes, axes, labels, f, cubeAt, run, proj, msaa, getCam }) {
+  const r = new WebGLRenderer({ antialias: msaa, alpha: false }); r.setClearColor(0xffffff); r.setSize(W, H); stage.append(r.domElement);
+  const world = new Scene(), cam = new OrthographicCamera(-W / 2 / S, W / 2 / S, H / 2 / S, -H / 2 / S, 0.1, 100); cam.up.set(0, 0, 1);
+  const seg = (ls, color, opacity = 1) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(ls.flat(2)), 3)); world.add(new LineSegments(g, new LineBasicMaterial({ color, transparent: opacity < 1, opacity }))); };
+  seg(axes, 0x444444); let frame = () => {};
+  if (scene === 'planes') planes.forEach((p, i) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(p.quad.flat()), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); world.add(new Mesh(g, new MeshBasicMaterial({ color: COL[i], transparent: true, opacity: .28, side: DoubleSide, depthWrite: false }))); seg(p.lines, COL[i], .7); });
+  else { world.add(new HemisphereLight(0xffffff, 0x888888, 2)); const d = new DirectionalLight(0xffffff, 2); d.position.set(6, 4, 10); world.add(d);
+    if (scene === 'surface') { const m = n || 40, g = new PlaneGeometry(10, 10, m, m), p = g.attributes.position; world.add(new Mesh(g, new MeshLambertMaterial({ color: COL[0], side: DoubleSide }))); frame = (t) => { for (let i = 0; i < p.count; i++) p.setZ(i, f(p.getX(i), p.getY(i), t)); p.needsUpdate = true; g.computeVertexNormals(); }; }
+    if (scene === 'cubes') { const side = Math.ceil(Math.cbrt(n)) * 1.5 | 0, k = 6 / side, mesh = new InstancedMesh(new BoxGeometry(.92 * k, .92 * k, .92 * k), new MeshLambertMaterial(), n), m = new Matrix4(); for (let i = 0; i < n; i++) { const o = cubeAt(i, side); mesh.setMatrixAt(i, m.makeTranslation(o[0] * k, o[1] * k, o[2] * k)); mesh.setColorAt(i, new Color(COL[i % 3])); } world.add(mesh); }
+    if (scene === 'solid') { // the "impressive" case: lit solids with a shadow and a moving cut
+      r.shadowMap.enabled = true; r.localClippingEnabled = true; d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+      const cut = new Plane(new Vector3(0, 0, -1), 1), mat = (c) => new MeshStandardMaterial({ color: c, side: DoubleSide, clippingPlanes: [cut], roughness: .6 });
+      const a = new Mesh(new ConeGeometry(2, 4, 64, 8), mat(COL[1])); a.rotation.x = Math.PI / 2; a.position.x = -3; const b = new Mesh(new SphereGeometry(2, 48, 32), mat(COL[0])); b.position.x = 3;
+      const floor = new Mesh(new PlaneGeometry(14, 10), new MeshStandardMaterial({ color: 0xe8eaed })); floor.position.z = -2.2; floor.receiveShadow = true; a.castShadow = b.castShadow = true; world.add(a, b, floor); frame = (t) => { cut.constant = 1.2 * Math.sin(t) + .6; }; } }
+  const lb = labels.map(([t, p]) => { const e = document.createElement('div'); e.className = 'lab'; e.style.inset = 'auto'; e.style.left = e.style.top = 0; e.textContent = t; stage.append(e); return [p, e]; });
+  run((t) => { const [az, el] = getCam(); frame(t); cam.position.set(-20 * Math.sin(az) * Math.cos(el), -20 * Math.cos(az) * Math.cos(el), 20 * Math.sin(el)); cam.lookAt(0, 0, 0); r.render(world, cam); lb.forEach(([p, e]) => { const v = proj(p); e.style.transform = `translate(${v[0].toFixed(1)}px,${v[1].toFixed(1)}px)`; }); });
+  window.__info = () => ({ ...r.info.render, geometries: r.info.memory.geometries });
+}

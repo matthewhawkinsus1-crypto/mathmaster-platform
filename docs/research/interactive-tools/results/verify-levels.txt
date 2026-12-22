@@ -1,0 +1,4 @@
+ok   three planes: 3000 systems, 0 disagreements between the two methods, {"infinite":477,"none":581,"unique":1942}
+ok   cube nets: 35 six-square shapes, 11 fold into a cube, folding and die-rolling agree on all
+ok   cube slices: 432 cuts, sides by count {"3":144,"4":225,"5":36,"6":27}, 0 where corners and faces disagree; no slice has more than 6 sides
+ok   turning puzzle: 24 positions, hardest needs 3 quarter turns; its mirror image can NOT be reached, so that level would be refused

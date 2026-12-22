@@ -1,0 +1,7 @@
+{"height":768,"page":1135,"equations":{"top":212,"bottom":592,"width":345},"model":{"top":273,"bottom":657,"width":560},"resetRow":{"top":701,"bottom":745,"width":78},"choices":{"top":800,"bottom":898,"width":1020},"check":{"top":912,"bottom":956,"width":203}}
+{"height":768,"views":63,"viewsWithAPlaneCutOff":63,"worstPx":73}
+{"height":657,"page":1080,"equations":{"top":212,"bottom":592,"width":345},"model":{"top":273,"bottom":601,"width":560},"resetRow":{"top":645,"bottom":689,"width":78},"choices":{"top":744,"bottom":843,"width":1020},"check":{"top":857,"bottom":901,"width":203}}
+{"height":657,"views":63,"viewsWithAPlaneCutOff":63,"worstPx":62}
+{"throttle":1,"fps":60,"gapP50":16.7,"gapP95":16.7,"mainPerFrame":4.9}
+{"throttle":4,"fps":50.2,"gapP50":16.7,"gapP95":33.4,"mainPerFrame":20.1}
+{"throttle":6,"fps":36.2,"gapP50":33.3,"gapP95":33.4,"mainPerFrame":28}
