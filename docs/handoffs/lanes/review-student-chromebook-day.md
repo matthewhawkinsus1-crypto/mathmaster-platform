@@ -32,8 +32,8 @@ New student view: **off** (as shipped). Every finding is on the current student 
 | --- | --- | --- | --- | --- | --- |
 | 1 | **BLOCKER** | SHOWN | **Submit grades the answer before the one on screen.** The student types and submits while the page is held up: the answer before the last keys is graded, whether an earlier answer or a half-typed one. Exit ticket (`o1.mjs <student> 900`): box shows 5, which is right; the screen says "Incorrect", "This question is closed after 1 try."; the server recorded 4. Shot `shots/o1-dol-stale-910001.png`. Classwork (`rig/stallAnswer.mjs`): shown 3/5, graded 1/9, one try used. See "Finding 1 in detail". | The student did the right thing and is marked wrong. On an exit ticket there is no second try, and neither the student nor the teacher can see why. Slow Chromebooks are where it happens. | `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`: a submit waits until the box's last keys have arrived. See below. |
 | 2 | **SERIOUS** | SHOWN | **An exit ticket answer finished before the bell gets no grade if the Wi-Fi was down at the bell.** Before the close the screen promises "When time ends, your latest completed answers are turned in." Student offline 30 s before the close, answer typed, reconnected after it (`d3.mjs`). Screen: "Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed." The deadline job closed it as `recovered-after-close`, reason `acknowledged-after-close`: no grade. Shot `shots/d3-dol-back.png`. The same student who had pressed Submit while offline got full credit (`d1.mjs`), and an online student who typed and did not submit was graded (`d4.mjs`). | One dropout at the end of class hits the whole room at once. The student was promised it would be turned in, and is not told it was not. The server's rule is deliberate (`functions/shared/responseCheckpointFinalizer.mjs:283-289`: "Work MathMaster only heard about after the close cannot change a grade. It stays recoverable history instead."; the test is `!acknowledgedAt \|\| acknowledgedAt > close.closesAtMs`) and the work goes to the teacher's review list, so this is a promise and wording problem first (the teacher's list is READ: `functions/gradingFunctions.js`, about line 3340). | Words only (`src/platform/assessment/dolCloseCopy.js`, the promise at line 47 and the close at lines 80 and 81): when the close passes and the answer had not reached the server, say so: "Time is up. Your answer had not reached MathMaster, so it was not turned in. Your teacher can still see it." Whether to accept the device's own capture time, as Submit does, is the owner's decision. |
-| 3 | **SERIOUS** | SHOWN | **My Math Path does not keep a typed answer.** Under "Your work so far is saved. You can pick this session up again.", type an answer, then refresh (even 6 s later), or press "← Back to My Math Path" and come back: the box is empty (`j3.mjs`, `j4.mjs`). Classwork, exit tickets and Tests all keep it, even when the page closes 20 to 100 ms after the last key. | The sentence is false for the question in hand. A closed lid or a refresh loses the working-out on every multi-part item. | Give the session's question the same local draft key the classwork boxes use; until then: "Your checked answers are saved." (`src/components/student/PathSessionPlayer.jsx:177`). |
-| 4 | **SERIOUS** | SHOWN | **A Test stops at the current question when the connection drops.** Next does nothing but show "You're offline, so this answer isn't saved yet. It is kept on this device — reconnect, then try again." (`j1.mjs`, `shots/j1-offline-next.png`). The answer is safe. | On patchy Wi-Fi a student cannot go on to the next question, though they were told "You can skip a question and come back to it." | Not small: it needs the test's questions on the device. Short of that, say it before the Test starts and tell the student to raise a hand. |
+| 3 | **SERIOUS** | SHOWN | **My Math Path does not keep a typed answer.** Under "Your work so far is saved. You can pick this session up again.", type an answer, then refresh (even 6 s later), or press "← Back to My Math Path" and come back: the box is empty (`j3.mjs`, `j4.mjs`). Classwork, exit tickets and Tests all keep it, even when the page closes 20 to 100 ms after the last key. | The sentence is false for the question in hand. A closed lid or a refresh loses the working-out on every multi-part item. | `slice-patches/PATH-KEEPS-TYPED-ANSWER.patch`, on `main` `0bf98dfb`, for audit, applied nowhere: the boxes keep a copy on the device, as Path questions with a tool already do. See below. |
+| 4 | **SERIOUS** | SHOWN | **A Test stops at the current question when the connection drops.** Next does nothing but show "You're offline, so this answer isn't saved yet. It is kept on this device — reconnect, then try again." (`j1.mjs`, `shots/j1-offline-next.png`). The answer is safe. | On patchy Wi-Fi a student cannot go on to the next question, though they were told "You can skip a question and come back to it." | Not small. One-page design: `review-student-chromebook-day/test-next-while-offline-design.md`. |
 | 5 | MINOR | SHOWN | **The Test's red offline notice stays after the answer is saved.** Six seconds after reconnecting the screen says both "You're offline, so this answer isn't saved yet." and "Answer saved" (`j1.mjs`). | The student cannot tell which is true during a Test. | Clear that notice when the save succeeds. |
 | 6 | MINOR | SHOWN | **After Enter finishes one part, the next keys go nowhere.** In a "Complete Each Part" question, Enter opens "Part 2 of 2" with the cursor on that heading, not in the box, and what is typed is dropped without a word (`b1.mjs`, `shots/b1-after-enter.png`). After the last part, focus is on "Review all parts" and Enter does nothing. | A fast typist types the second answer, looks up, and it is not there. | Put focus in the part's answer box, named by the heading (`src/MultiAnswerGrader.jsx`, `partFocusRef`, about line 446). Check with the accessibility lane: the heading was chosen for screen readers. |
 | 7 | MINOR | SHOWN | **A developer's sentence is shown to students whenever they are offline:** "Device reporting unavailable (callable-internal); locally saved work is unchanged." (`shots/b1-offline-submitted.png`). | It appears under the honest line "Waiting for connection · 1 answer saved on this device, not recorded yet." and makes it look as if something is broken. | Do not show it to students (`src/app/student/assignmentWorkspaceView.jsx:1612`). |
@@ -106,6 +106,11 @@ renders, then acts by the same checks as before. It touches no grading code, no 
 | Browser drivers that submit: `submitNotQueued`, `closedQuestionEnter`, `workflowStepEnter`, `typedEntryRefusal`, `unansweredChoiceGates`, `afterLastMiss`, `composedReopenSubmit`, `unchangedConfirmWorkView`, `toolAttemptOutcome`, `fractionTemplateGrading`, `stepAlgebraFirstOperand`, `assessmentLeakGates` | exit 0, all twelve |
 | First load | the same three totals (133.6, 690.9 and 801.9 KB). Of 679 built files, only `QuestionEngine.js` changes in code (+315 bytes, loaded when a question opens). Other files, some of them in the first load, change only the hashed names they refer to |
 
+The patch is now cut on `main` `0bf98dfb`; `src/QuestionEngine.jsx` is the same there as at `89f12221`, so the measurements
+stand. **To run the test in CI** (for the integrator; nothing under `.github/` is edited here): one more step after line 691 of
+`student-teacher-journeys.yml`, in the "submit and finish" job, which already starts the harness this driver needs:
+`run: node tests/browser/teacherWorkflow/submitWhatIsShown.mjs`, with `PLAYWRIGHT_MODULE: playwright`.
+
 **For the auditor, two honest gaps.** Of the fix's two waits, only the first (the timer) is shown to be needed: without it
 8 of 40 slowed tries went wrong. Without the second ("held still for two renders") 40 of 40 were right; it is kept by
 reading, for composed questions. And the full platform suite, the rules suite and a composed question under a stall were
@@ -113,6 +118,48 @@ not run with the fix.
 
 Two earlier ideas were wrong and are recorded so nobody repeats them: that the `flushSync` in `src/MathInput.jsx` was being
 skipped (changing it alone did nothing), and that waiting a fixed number of frames was the right shape.
+
+### Finding 3: the patch
+
+A small fix, so a patch and not a design: a Path question **with a tool** already kept its work on the device under its own
+id; only the ordinary ones (boxes and choices) did not. The copy is kept until the question closes, so a miss with tries
+left keeps it, as the box on the screen does. That differs from "cleared on submit": clearing at every Check would empty
+the box after a miss and a refresh.
+
+**Never another student's:** the key is a random id the server makes each time it gives one student one question. Driven on
+the emulators (`rig/journeys/pathKeeps.mjs`), two students taking turns on one browser:
+
+| Check | `main` | With the patch |
+| --- | --- | --- |
+| Refresh 100 ms after typing | empty | kept |
+| "Back to My Math Path", then back in | empty | kept |
+| A miss, then a refresh | not reached | kept |
+| The next student signs in and opens the same session | not reached | an empty box |
+| The first student signs in again | not reached | their own answer |
+| Answered right | not reached | the copy is removed, the other student's stays |
+| The next question | not reached | empty |
+
+Demo Experience does not use it (its question ids are the same every time). Nine mutations, nine caught by
+`tests/platform/pathAnswerDraft.test.mjs`. Ledger exit 0 (8 hunks, all (d)); lint exit 0; first-load totals identical; two
+lazily loaded chunks change (`PathSessionPlayer.js` +454 bytes, `MyMathPathApp.js` +15). No grading code and no server
+code, and nothing is sent.
+
+## Proposed words for findings 2, 16 and 19
+
+Words only. They describe what the platform does today, and do not decide what a late answer is worth: that rule is the
+owner's. If the rule changes, the first and last rows change with it.
+
+| Finding | Where | Now | Proposed |
+| --- | --- | --- | --- |
+| 2 | Exit ticket, while it is open and the device is offline (`dolCloseCopy.js:47`) | "When time ends, your latest completed answers are turned in. An answer you have not finished is not." | Add: "You are offline. Press Submit before time ends, or an answer still on this screen may not be turned in." (True today: pressing Submit offline counts, typing alone does not.) |
+| 2 | At the close, answer not yet received (`dolCloseCopy.js:80-81`) | "Time is up for this exit ticket. Your saved response is available for review, but no new submission is allowed." | "Time is up. Your answer had not reached MathMaster, so it was not turned in. Your teacher can still see it." |
+| 16 | "Submit test", no connection (`SecureExamContainer.jsx`, about line 1029) | "internal" | "Your test has not been turned in yet. Your answers are saved. Check the Wi-Fi, then press Submit test again." |
+| 16 | "Submit test", reply lost | "internal" | Ask the server first; if it cannot be reached: "We could not tell whether your test was turned in. Your answers are saved. Check the Wi-Fi, then press Submit test again. It cannot be turned in twice." |
+| 19 | Time runs out offline, an answer unsaved (`TIME_UP_OFFLINE`) | "Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept." | "Time is up. Reconnect so your test can be turned in. The answer on this screen had not reached MathMaster, so it will not count. Tell your teacher." |
+| 19 | After reconnecting | "Your saved answers were turned in when time ran out. You answered 1 of 3 questions." | Add, when an answer was left behind: "One answer was typed while you were offline and is not part of your test. Tell your teacher." |
+
+Before the second row for finding 2 ships, someone should confirm the teacher's screen really shows that answer: this lane
+read the server list it goes to and did not open the teacher's page.
 
 ## What holds up well
 

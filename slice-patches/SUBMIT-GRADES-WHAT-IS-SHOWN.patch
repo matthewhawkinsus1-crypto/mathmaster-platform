@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/submit-grades-what-is-shown.md b/docs/plans/switch-ledger/notes/submit-grades-what-is-shown.md
 new file mode 100644
-index 0000000..6eb92f4
+index 000000000..6eb92f4a9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/submit-grades-what-is-shown.md
 @@ -0,0 +1,21 @@
@@ -27,7 +27,7 @@ index 0000000..6eb92f4
 +What a student may notice: a submit acts a few renders later than it did. A second press while it waits is ignored.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 new file mode 100644
-index 0000000..abb21f7
+index 000000000..abb21f7f4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -0,0 +1,5 @@
@@ -37,7 +37,7 @@ index 0000000..abb21f7
 +{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 8982b8d..361b416 100644
+index 8982b8dd3..361b41612 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -1680,8 +1680,25 @@ function QuestionEngineBody({
@@ -88,7 +88,7 @@ index 8982b8d..361b416 100644
    // "sending" moment that the student's next edit (an Undo) cancels. It goes
 diff --git a/tests/browser/teacherWorkflow/submitWhatIsShown.mjs b/tests/browser/teacherWorkflow/submitWhatIsShown.mjs
 new file mode 100644
-index 0000000..0ac87cc
+index 000000000..0ac87cc05
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/submitWhatIsShown.mjs
 @@ -0,0 +1,83 @@

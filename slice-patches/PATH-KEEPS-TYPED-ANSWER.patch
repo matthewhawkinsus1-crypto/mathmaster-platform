@@ -1,0 +1,238 @@
+diff --git a/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md b/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md
+new file mode 100644
+index 000000000..2bc340b5b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md
+@@ -0,0 +1,19 @@
++# Lane review of a student's Chromebook day (finding 3, PATH-KEEPS-TYPED-ANSWER): why each box
++
++Every box is d (a fix to live behaviour, not behind a switch; whether it opens is the integrator's decision).
++
++An ordinary My Math Path question (answer boxes, choices) kept what was typed only in the page, so a refresh or "Back to My
++Math Path" emptied it under the line "Your work so far is saved. You can pick this session up again." A Path question
++with a tool already kept its work on the device. The ordinary one now does the same: `src/platform/path/pathAnswerDraft.js`
++(new), read and written by `PathSessionPlayer.jsx`, asked for by the student's own container. Kept until the question
++closes; a miss with tries left keeps it, as the box on the screen does.
++
++Whose it is: the key is the question instance's id, a random id made by the server each time it gives one student one
++question. Another student on the same Chromebook has other ids. Demo Experience, whose ids are the same every time, does
++not ask for it and keeps nothing.
++
++No grading code, no server code, nothing sent: the kept copy only fills the boxes. Nothing in the first load.
++
++Proof: `tests/platform/pathAnswerDraft.test.mjs` (nine mutations, each red). Driven on the emulators
++with the real app, rules and functions, two students taking turns on one browser: seven checks of seven, two of the first
++two red on main (chromebook-day review, `rig/journeys/pathKeeps.mjs`).
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+new file mode 100644
+index 000000000..54a637ff6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f5bf96dda82c923a","at":"+838","box":"d","what":"The student's session asks for typed answers to be kept (path-keeps-typed-answer)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+new file mode 100644
+index 000000000..d08ffb7d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"062d351d8733c935","at":"+29","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): import { forgetPathAnswers, readPathAnswers, savePathAnswers"},
++{"key":"08dd6bf69be565d3","at":"+358,6","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): const keptAnswers = useMemo(() => (keepAnswers ? readPathAns"},
++{"key":"0e626fda773c93b5","at":"+647,4","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): [instanceId]: { ...(current[instanceId] || {}), [fieldId]: v"},
++{"key":"53a35439fd9758a4","at":"+337,3","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): keepAnswers = false,"},
++{"key":"6181cf90536d7951","at":"+635","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): const values = responsesByQuestion[instanceId] || {};"},
++{"key":"9dfa48f706e86ce4","at":"+644","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): setResponsesByQuestion((current) => ({"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathAnswerDraft.js.json b/docs/plans/switch-ledger/src/platform/path/pathAnswerDraft.js.json
+new file mode 100644
+index 000000000..d8d424172
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/pathAnswerDraft.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b247a3c82023adcd","at":"+1,33 (added)","box":"d","what":"What a student typed into a Path question, kept on this device under the question's own id (path-keeps-typed-answer)"}
++]
+diff --git a/src/components/student/MyMathPathProductionContainer.jsx b/src/components/student/MyMathPathProductionContainer.jsx
+index 5f2430a94..c4af44da0 100644
+--- a/src/components/student/MyMathPathProductionContainer.jsx
++++ b/src/components/student/MyMathPathProductionContainer.jsx
+@@ -835,6 +835,7 @@ export const MyMathPathProductionContainer = ({
+       )}
+       <PathSessionPlayer
+         mainLandmark={mainLandmark}
++        keepAnswers
+         onExit={onReturnToDashboard}
+         session={session}
+         questionInstance={currentQuestion}
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index b6b59bb1a..289629985 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -26,6 +26,7 @@ import { getAssessmentStandardReferences, referenceLabel } from '../../platform/
+ import { assessmentItemTypeLabel, describeChallengeTier, frameworkExperience } from '../../platform/ccmr/assessmentFidelity.js';
+ import { ENTER_TO_CONTINUE_HINT, shouldAdvanceOnEnter } from '../../platform/interaction/answerEntryUx.js';
+ import { gradingClosesQuestion, latestAttemptCount, pathEngineQuestionRecord, sessionHeaderQuestionNumber } from '../../platform/path/pathProgression.js';
++import { forgetPathAnswers, readPathAnswers, savePathAnswers } from '../../platform/path/pathAnswerDraft.js';
+ import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
+ import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
+ import { toneTextColor } from '../../theme/themeColorRoles.js';
+@@ -333,6 +334,9 @@ export const PathSessionPlayer = ({
+   // Simulator, Demo Experience) has one already and passes false: the session is then a plain
+   // <div>, so the page has one main and not a main inside a main (TT27).
+   mainLandmark = true,
++  // A student's own session keeps what is typed on this device (pathAnswerDraft.js).
++  // Demo Experience does not: its questions have the same ids every time.
++  keepAnswers = false,
+ }) => {
+   const [responsesByQuestion, setResponsesByQuestion] = useState({});
+   // SHOW THE STEP (SP-4b): whether each field's step lets its box open, for
+@@ -351,6 +355,12 @@ export const PathSessionPlayer = ({
+   useActionBarFocusReveal(workspaceRef);
+ 
+   const instanceId = questionInstance?.questionInstanceId || '';
++  // What this device kept of the question on screen: its boxes open with it.
++  const keptAnswers = useMemo(() => (keepAnswers ? readPathAnswers(instanceId) : {}), [keepAnswers, instanceId]);
++  // Closed (right, or out of tries): the kept copy has done its work.
++  useEffect(() => {
++    if (keepAnswers && gradingClosesQuestion(lastGradingResult)) forgetPathAnswers(instanceId);
++  }, [keepAnswers, lastGradingResult, instanceId]);
+   // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+   // is on screen; until it is in, those boxes hold their entry and Check waits (useAnswerFormRules.js).
+   useAnswerFormRules(questionInstance?.responseFields);
+@@ -622,7 +632,7 @@ export const PathSessionPlayer = ({
+   const fields = questionInstance.responseFields?.length
+     ? questionInstance.responseFields
+     : [{ id: 'answer', label: 'Answer', inputProfile: questionInstance.choices?.length ? 'choice' : 'text' }];
+-  const values = responsesByQuestion[instanceId] || {};
++  const values = responsesByQuestion[instanceId] || keptAnswers;
+   // A field with a step is not answered, and Check waits, until its step lets
+   // the box open (SP-4b). The student's See every part at once support opens
+   // every box at once.
+@@ -631,12 +641,13 @@ export const PathSessionPlayer = ({
+   const complete = pathResponseComplete(fields, values) && stepsReady;
+ 
+   const setFieldValue = (fieldId, value) => {
+-    setResponsesByQuestion((current) => ({
+-      ...current,
++    setResponsesByQuestion((current) => {
+       // Keyed by question instance, so a second attempt opens with the work the
+       // student already did rather than an empty box.
+-      [instanceId]: { ...(current[instanceId] || {}), [fieldId]: value },
+-    }));
++      const next = { ...(current[instanceId] || keptAnswers), [fieldId]: value };
++      if (keepAnswers) savePathAnswers(instanceId, next);
++      return { ...current, [instanceId]: next };
++    });
+   };
+ 
+   const submit = async () => {
+diff --git a/src/platform/path/pathAnswerDraft.js b/src/platform/path/pathAnswerDraft.js
+new file mode 100644
+index 000000000..e4def8be9
+--- /dev/null
++++ b/src/platform/path/pathAnswerDraft.js
+@@ -0,0 +1,33 @@
++/*
++ * WHAT A STUDENT TYPED INTO A MY MATH PATH QUESTION, KEPT ON THIS DEVICE.
++ *
++ * A tool question on the Path always kept its work here (its engine's draft
++ * key). An ordinary one, answer boxes and choices, kept it only in the page: a
++ * refresh, a closed lid or "Back to My Math Path" emptied the boxes under the
++ * line "Your work so far is saved." (chromebook-day review, finding 3).
++ *
++ * WHOSE IT IS. The key is the question instance's own id: a random id the
++ * server makes each time it gives one student one question. Another student on
++ * the same Chromebook is given another id, so there is nothing here for them
++ * to read. The server is still the only judge: this is what the box shows,
++ * never an answer that counts.
++ *
++ * HOW LONG. Until the question closes. A miss with tries left keeps it, as the
++ * box on the screen does. What is left behind by a session never finished
++ * goes with the other drafts' age limit (questionDraftStorage.js).
++ */
++import { removeQuestionDraft, writeQuestionDraft } from '../../questionDraftStorage.js';
++import { readCheckedQuestionDraft } from '../persistence/checkedQuestionDraft.js';
++import { draftNormalizer, draftShape } from '../../tools/shared/toolDraftShape.js';
++
++// Each box's entry by its field id (a step's line beside it); anything else is dropped.
++const ANSWERS = draftNormalizer(draftShape.map(draftShape.cell()));
++const NOTHING_TYPED = Object.freeze({});
++
++export const pathAnswerDraftKey = (questionInstanceId) => (questionInstanceId ? `path-${questionInstanceId}:answers` : null);
++
++export const readPathAnswers = (questionInstanceId) => readCheckedQuestionDraft(pathAnswerDraftKey(questionInstanceId), NOTHING_TYPED, { normalize: ANSWERS });
++
++export const savePathAnswers = (questionInstanceId, answers) => writeQuestionDraft(pathAnswerDraftKey(questionInstanceId), answers, { edit: true });
++
++export const forgetPathAnswers = (questionInstanceId) => { if (questionInstanceId) removeQuestionDraft(pathAnswerDraftKey(questionInstanceId)); };
+diff --git a/tests/platform/pathAnswerDraft.test.mjs b/tests/platform/pathAnswerDraft.test.mjs
+new file mode 100644
+index 000000000..0b3fb8c4e
+--- /dev/null
++++ b/tests/platform/pathAnswerDraft.test.mjs
+@@ -0,0 +1,62 @@
++// MY MATH PATH KEEPS WHAT A STUDENT TYPED (chromebook-day review, finding 3).
++//
++// An ordinary Path question's boxes lived only in the page: a refresh or "Back
++// to My Math Path" emptied them, under "Your work so far is saved." Held here:
++// the kept copy comes back after a reload, belongs to one question given to one
++// student, keeps nothing that is not an entry, goes when the question closes,
++// and is wired into the student's session and not into Demo Experience, whose
++// questions have the same ids every time.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++class Storage {
++  constructor() { this.values = new Map(); }
++  get length() { return this.values.size; }
++  key(index) { return [...this.values.keys()][index] ?? null; }
++  getItem(name) { return this.values.get(String(name)) ?? null; }
++  setItem(name, value) { this.values.set(String(name), String(value)); }
++  removeItem(name) { this.values.delete(String(name)); }
++}
++globalThis.window = { localStorage: new Storage(), addEventListener() {}, removeEventListener() {} };
++const { forgetPathAnswers, pathAnswerDraftKey, readPathAnswers, savePathAnswers } = await import('../../src/platform/path/pathAnswerDraft.js');
++const read = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++
++test('what was typed is there again, every box of it, for that question only', () => {
++  savePathAnswers('qi_one', { x: '4', y: '\\frac{1}{2}' });
++  assert.deepEqual(readPathAnswers('qi_one'), { x: '4', y: '\\frac{1}{2}' });
++  // The next student on this Chromebook is given a question of their own.
++  assert.deepEqual(readPathAnswers('qi_two'), {});
++  assert.notEqual(pathAnswerDraftKey('qi_one'), pathAnswerDraftKey('qi_two'));
++});
++
++test('with no question there is no key, so nothing is ever shared under an empty one', () => {
++  assert.equal(pathAnswerDraftKey(''), null);
++  savePathAnswers('', { x: '4' });
++  assert.deepEqual(readPathAnswers(''), {});
++  assert.doesNotThrow(() => forgetPathAnswers(''));
++});
++
++test('a damaged copy keeps its entries and drops the rest', () => {
++  window.localStorage.setItem(pathAnswerDraftKey('qi_bad'), JSON.stringify({ value: { x: '4', y: { deep: true } }, savedAt: Date.now() }));
++  assert.deepEqual(readPathAnswers('qi_bad'), { x: '4' });
++  window.localStorage.setItem(pathAnswerDraftKey('qi_worse'), '{not json');
++  assert.deepEqual(readPathAnswers('qi_worse'), {});
++});
++
++test('a closed question leaves nothing behind', () => {
++  savePathAnswers('qi_done', { x: '4' });
++  forgetPathAnswers('qi_done');
++  assert.equal(window.localStorage.getItem(pathAnswerDraftKey('qi_done')), null);
++});
++
++test('the student\'s session keeps answers, forgets them when the question closes, and a demo keeps none', () => {
++  const player = read('src/components/student/PathSessionPlayer.jsx');
++  assert.match(player, /keepAnswers = false/, 'off unless the host asks');
++  assert.match(player, /if \(keepAnswers\) savePathAnswers\(instanceId, next\);/);
++  assert.match(player, /responsesByQuestion\[instanceId\] \|\| keptAnswers;/, 'the boxes open with the kept copy');
++  assert.match(player, /if \(keepAnswers && gradingClosesQuestion\(lastGradingResult\)\) forgetPathAnswers\(instanceId\);/);
++  assert.match(read('src/components/student/MyMathPathProductionContainer.jsx'), /<PathSessionPlayer[^>]*?\bkeepAnswers\b/);
++  assert.doesNotMatch(read('src/components/demo/DemoExperience.jsx'), /keepAnswers/);
++});
