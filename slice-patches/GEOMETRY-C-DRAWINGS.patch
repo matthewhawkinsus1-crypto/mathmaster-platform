@@ -1,0 +1,1331 @@
+From 25a9649911c6fdef80d9b701c7842325da679dad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:14:10 +0000
+Subject: [PATCH 1/5] Geometry diagrams behind NEW_COURSES: named points joined
+ by segments, lines, rays and circles, shown in answer-box questions and
+ beside a proof
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../teacher-import/Proof_Builder.json         | 267 ++++++++++++++-
+ .../notes/geometry-c-drawings.md              |   3 +
+ functions/shared/pathProofBuilderGrading.mjs  |   3 +
+ src/platform/contract/newCourseIntents.js     |  11 +-
+ src/platform/contract/proofBuilderIntent.js   |   2 +-
+ src/platform/figures/diagramFigure.js         | 313 ++++++++++++++++++
+ src/platform/figures/questionFigure.js        |  27 +-
+ src/tools/proofBuilder/ProofBuilder.jsx       |  21 +-
+ tests/browser/proofBuilder.mjs                |  29 ++
+ tests/browser/proofBuilderItems.mjs           |  10 +-
+ tests/platform/diagramFigure.test.mjs         | 147 ++++++++
+ tests/platform/fixtures/diagrams.mjs          |  16 +
+ 12 files changed, 820 insertions(+), 29 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-c-drawings.md
+ create mode 100644 src/platform/figures/diagramFigure.js
+ create mode 100644 tests/platform/diagramFigure.test.mjs
+ create mode 100644 tests/platform/fixtures/diagrams.mjs
+
+diff --git a/docs/plans/new-courses/teacher-import/Proof_Builder.json b/docs/plans/new-courses/teacher-import/Proof_Builder.json
+index d99c470c0..14e67e35d 100644
+--- a/docs/plans/new-courses/teacher-import/Proof_Builder.json
++++ b/docs/plans/new-courses/teacher-import/Proof_Builder.json
+@@ -98,7 +98,47 @@
+             }
+           ],
+           "prove": "f",
+-          "questionWeight": 1
++          "questionWeight": 1,
++          "figure": {
++            "type": "diagram",
++            "points": [
++              {
++                "name": "A",
++                "x": -5,
++                "y": 2
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": -2
++              },
++              {
++                "name": "C",
++                "x": -5,
++                "y": -2
++              },
++              {
++                "name": "D",
++                "x": 5,
++                "y": 2
++              },
++              {
++                "name": "E",
++                "x": 0,
++                "y": 0
++              }
++            ],
++            "lines": [
++              "AB",
++              "CD"
++            ],
++            "angles": {
++              "AEC": "1",
++              "AED": "2",
++              "DEB": "3"
++            },
++            "accessibleDescription": "Two lines cross at a point. Going around the crossing, the angles are 1 on the left, 2 on top and 3 on the right."
++          }
+         },
+         {
+           "questionId": "pb-02",
+@@ -196,7 +236,46 @@
+             "d",
+             "f"
+           ],
+-          "questionWeight": 1
++          "questionWeight": 1,
++          "figure": {
++            "type": "diagram",
++            "points": [
++              {
++                "name": "P",
++                "x": 0,
++                "y": 5
++              },
++              {
++                "name": "A",
++                "x": -4,
++                "y": 0
++              },
++              {
++                "name": "B",
++                "x": 4,
++                "y": 0
++              },
++              {
++                "name": "M",
++                "x": 0,
++                "y": 0
++              }
++            ],
++            "segments": [
++              "AB",
++              "PA",
++              "PB",
++              "PM"
++            ],
++            "ticks": {
++              "AM": 1,
++              "MB": 1
++            },
++            "rightAngles": [
++              "PMB"
++            ],
++            "accessibleDescription": "Segment AB with M on it. Line PM crosses AB at M. Segments PA and PB join P to the ends of AB."
++          }
+         },
+         {
+           "questionId": "pb-03",
+@@ -299,7 +378,47 @@
+             "SSS congruence",
+             "Definition of midpoint"
+           ],
+-          "questionWeight": 1
++          "questionWeight": 1,
++          "figure": {
++            "type": "diagram",
++            "points": [
++              {
++                "name": "A",
++                "x": -3,
++                "y": 0
++              },
++              {
++                "name": "B",
++                "x": 0,
++                "y": 5
++              },
++              {
++                "name": "C",
++                "x": 3,
++                "y": 0
++              },
++              {
++                "name": "D",
++                "x": 0,
++                "y": 0
++              }
++            ],
++            "segments": [
++              "AB",
++              "CB",
++              "AC",
++              "BD"
++            ],
++            "ticks": {
++              "AB": 1,
++              "CB": 1
++            },
++            "angleMarks": {
++              "ABD": 1,
++              "CBD": 1
++            },
++            "accessibleDescription": "Triangle ABC with B at the top and D on side AC. Segment BD is drawn. Sides AB and CB have matching marks. Angles ABD and CBD have matching marks."
++          }
+         }
+       ]
+     },
+@@ -418,7 +537,50 @@
+             "ASA congruence",
+             "Reflexive property"
+           ],
+-          "questionWeight": 1
++          "questionWeight": 1,
++          "figure": {
++            "type": "diagram",
++            "points": [
++              {
++                "name": "A",
++                "x": -4,
++                "y": 2
++              },
++              {
++                "name": "B",
++                "x": -3,
++                "y": -2
++              },
++              {
++                "name": "C",
++                "x": 4,
++                "y": -2
++              },
++              {
++                "name": "D",
++                "x": 3,
++                "y": 2
++              },
++              {
++                "name": "E",
++                "x": 0,
++                "y": 0
++              }
++            ],
++            "segments": [
++              "AC",
++              "BD",
++              "AB",
++              "CD"
++            ],
++            "ticks": {
++              "AE": 1,
++              "EC": 1,
++              "BE": 2,
++              "ED": 2
++            },
++            "accessibleDescription": "Segments AC and BD cross at E. AE and CE have matching marks, and BE and DE have different matching marks. Segments AB and CD are drawn."
++          }
+         },
+         {
+           "questionId": "pb-05",
+@@ -426,13 +588,13 @@
+             "orderProofLines"
+           ],
+           "standard": "G.6D",
+-          "prompt": "Line m passes through vertex B of triangle ABC, parallel to AC. ∠1 and ∠3 are the angles between line m and BA and BC, and ∠2 is ∠ABC. Put the lines of this proof in an order that works.",
++          "prompt": "Line PQ passes through vertex B of triangle ABC, parallel to AC. ∠1 is ∠PBA, ∠2 is ∠ABC and ∠3 is ∠CBQ. Put the lines of this proof in an order that works.",
+           "dok": 2,
+           "difficultyBand": 2,
+           "statements": [
+             {
+               "id": "p",
+-              "text": "Line m is parallel to AC",
++              "text": "Line PQ is parallel to AC",
+               "because": [
+                 {
+                   "reason": "Given"
+@@ -488,7 +650,55 @@
+             }
+           ],
+           "prove": "g",
+-          "questionWeight": 1
++          "questionWeight": 1,
++          "figure": {
++            "type": "diagram",
++            "points": [
++              {
++                "name": "P",
++                "x": -6,
++                "y": 4
++              },
++              {
++                "name": "B",
++                "x": 0,
++                "y": 4
++              },
++              {
++                "name": "Q",
++                "x": 6,
++                "y": 4
++              },
++              {
++                "name": "A",
++                "x": -4,
++                "y": 0
++              },
++              {
++                "name": "C",
++                "x": 3,
++                "y": 0
++              }
++            ],
++            "lines": [
++              "PQ"
++            ],
++            "segments": [
++              "AB",
++              "BC",
++              "AC"
++            ],
++            "parallel": {
++              "PQ": 1,
++              "AC": 1
++            },
++            "angles": {
++              "PBA": "1",
++              "ABC": "2",
++              "CBQ": "3"
++            },
++            "accessibleDescription": "Triangle ABC with B at the top. Line PQ passes through B, parallel to AC. Angle 1 is between BP and BA, angle 2 is angle ABC, and angle 3 is between BC and BQ."
++          }
+         },
+         {
+           "questionId": "pb-06",
+@@ -596,7 +806,48 @@
+             "t",
+             "g"
+           ],
+-          "questionWeight": 1
++          "questionWeight": 1,
++          "figure": {
++            "type": "diagram",
++            "points": [
++              {
++                "name": "A",
++                "x": 0,
++                "y": 0
++              },
++              {
++                "name": "B",
++                "x": 7,
++                "y": 0
++              },
++              {
++                "name": "C",
++                "x": 9,
++                "y": 4
++              },
++              {
++                "name": "D",
++                "x": 2,
++                "y": 4
++              }
++            ],
++            "segments": [
++              "AB",
++              "BC",
++              "DC",
++              "AD",
++              "AC"
++            ],
++            "parallel": {
++              "AB": 1,
++              "DC": 1
++            },
++            "ticks": {
++              "AB": 1,
++              "DC": 1
++            },
++            "accessibleDescription": "Quadrilateral ABCD with diagonal AC. Sides AB and DC are marked parallel and have matching marks."
++          }
+         }
+       ]
+     }
+diff --git a/docs/plans/switch-ledger/notes/geometry-c-drawings.md b/docs/plans/switch-ledger/notes/geometry-c-drawings.md
+new file mode 100644
+index 000000000..25e19dd6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-c-drawings.md
+@@ -0,0 +1,3 @@
++# GEOMETRY-C-DRAWINGS: the boxes
++
++Every hunk is box **(b)**: behind `NEW_COURSES`, off as shipped. Off, `diagram` is not a figure type, the Proof Builder is not a screen that shows a figure, and the build is main's, file by file. The words `export` added in `questionFigure.js` change nothing it does.
+diff --git a/functions/shared/pathProofBuilderGrading.mjs b/functions/shared/pathProofBuilderGrading.mjs
+index a0aab9c9d..c6e247084 100644
+--- a/functions/shared/pathProofBuilderGrading.mjs
++++ b/functions/shared/pathProofBuilderGrading.mjs
+@@ -11,6 +11,8 @@ import { proofParts } from './toolMath/proofBuilder/proofMarks.mjs';
+ import { marksOf } from './toolMath/partMarks.mjs';
+ 
+ const KEPT = /* @__PURE__ */ Object.freeze(['mode', 'statements', 'prove', 'reasons', 'asked']);
++// The picture, by named field: anything else an author left in it stays on the server.
++const FIGURE = /* @__PURE__ */ Object.freeze(['type', 'vertices', 'points', 'segments', 'lines', 'rays', 'circles', 'sides', 'angles', 'angleMarks', 'rightAngles', 'ticks', 'parallel', 'split', 'vertexLabel', 'rayLabels', 'crossing', 'radius', 'diameter', 'center', 'notToScale', 'accessibleDescription']);
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ const WORK = /* @__PURE__ */ Object.freeze({
+   writeProof: (raw) => Array.isArray(raw.lines),
+@@ -25,6 +27,7 @@ export const proofBuilderContract = /* @__PURE__ */ Object.freeze({
+   responseShape: 'proof',
+   sanitizePublicQuestion: (question = {}) => ({
+     prompt: String(question.prompt || ''), ...issuedProof(question),
++    ...(isObject(question.figure) ? { figure: Object.fromEntries(FIGURE.filter((field) => question.figure[field] != null).map((field) => [field, question.figure[field]])) } : {}),
+   }),
+   buildPrivateGradingDefinition: (question = {}) => Object.fromEntries(KEPT.filter((key) => question[key] != null).map((key) => [key, question[key]])),
+   validateStudentResponse: (raw, definition) => (isObject(raw) && WORK[readProof(definition).mode]?.(raw)
+diff --git a/src/platform/contract/newCourseIntents.js b/src/platform/contract/newCourseIntents.js
+index d89619406..4b872e34d 100644
+--- a/src/platform/contract/newCourseIntents.js
++++ b/src/platform/contract/newCourseIntents.js
+@@ -11,7 +11,16 @@ import { planeFigureActions, planeFigureContractLines, planeFigureFields, planeF
+ import { proofActions, proofContractLines, proofFields, proofModeFor } from './proofBuilderIntent.js';
+ 
+ export const newCourseActions = () => [...planeFigureActions(), ...proofActions()];
+-export const newCourseContractLines = () => [...planeFigureContractLines(), ...proofContractLines()];
++// The one question field these courses add: a drawn diagram (src/platform/figures/diagramFigure.js).
++const diagramContractLines = () => [
++  '## Diagrams (Geometry — the picture for a question with typed answers or choices, or for a proof)',
++  '- `"figure": { "type": "diagram", "points": [{ "name": "A", "x": 0, "y": 4 }, …], "segments": ["AB", "BC"], "accessibleDescription": "…" }` draws named points (one capital letter each, y up, any scale) and what joins them. Also `"lines": ["AB"]` (arrows both ways), `"rays": ["AB"]` (from A) and `"circles": [{ "center": "O", "through": "A" }]`.',
++  '- Marks: `"sides": { "AB": "x + 4" }`, `"angles": { "ABC": "50°" }` (a bare number such as "1" names the angle), `"rightAngles": ["ABC"]`, and matching marks 1 to 3: `"ticks": { "AB": 1, "CD": 1 }`, `"angleMarks": { "ABC": 1, "DEF": 1 }`, `"parallel": { "AB": 1, "CD": 1 }`. Name a part between two points on a longer segment the same way.',
++  '- Choose coordinates that look like what the marks say, or add `"notToScale": true`; marks the drawing contradicts are refused. Mark only what is given, never what the student is to find.',
++  '- `accessibleDescription` is required: every point, segment, label and mark in words, and nothing that gives the answer away.',
++  '',
++];
++export const newCourseContractLines = () => [...planeFigureContractLines(), ...diagramContractLines(), ...proofContractLines()];
+ 
+ /** The tool these studentActions name, or null. */
+ export const newCourseTypeFor = (actions) => (planeFigureModeFor(actions) ? 'planeFigures' : proofModeFor(actions) ? 'proofBuilder' : null);
+diff --git a/src/platform/contract/proofBuilderIntent.js b/src/platform/contract/proofBuilderIntent.js
+index 890755d87..e9f83660a 100644
+--- a/src/platform/contract/proofBuilderIntent.js
++++ b/src/platform/contract/proofBuilderIntent.js
+@@ -20,6 +20,6 @@ export const proofContractLines = () => [
+   '- `writeTwoColumnProof`: the student picks each line\'s statement, its reason and the lines it uses. Up to 12 steps. A statement without `because` is a decoy; it must be one that is false or does not follow. `"reasons": [ … ]` adds reasons that are not used.',
+   '- `orderProofLines`: the lines are shown mixed up, each with its first reason, and the student numbers them. 3 to 12 lines, no decoys, every line needed, written in an order that proves the last. Any order that works is right.',
+   '- `linkProofSteps`: the proof is shown in the order you write it, and the student picks the earlier lines each asked line uses. `"asked": ["s3", "s5"]` names one or more lines that use another. Prefer two: one line alone is easier to guess.',
+-  '- Use the course\'s own names for its reasons. There is no picture yet, so say in the prompt where every point is. The tool prints Given and Prove itself. Not on a DOL, a quiz or a test yet.',
++  '- Use the course\'s own names for its reasons. Give every proof a `figure` (see Diagrams) that marks only what is given, and say the same in the prompt. The tool prints Given and Prove itself. Not on a DOL, a quiz or a test yet.',
+   '',
+ ];
+diff --git a/src/platform/figures/diagramFigure.js b/src/platform/figures/diagramFigure.js
+new file mode 100644
+index 000000000..3deb49b34
+--- /dev/null
++++ b/src/platform/figures/diagramFigure.js
+@@ -0,0 +1,313 @@
++/*
++ * A GEOMETRY DIAGRAM: named points joined by segments, lines, rays and circles
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece C).
++ *
++ * One more `figure.type` for questionFigure.js, "diagram", for what its named
++ * shapes cannot show: two triangles that share a side, a segment that joins
++ * midpoints, two parallel lines and a transversal, chords and tangents.
++ *
++ *   points      [{ "name": "A", "x": 0, "y": 0 }, …]   y up, any scale
++ *   segments    ["AB", "BC"]      lines ["AB"]      rays ["AB"], from A
++ *   circles     [{ "center": "O", "through": "A" }]
++ *   sides       { "AB": "x" }     a length's label
++ *   angles      { "ABC": "50°" }  or "1", which names the angle
++ *   angleMarks  { "ABC": 1 }      1 to 3 arcs: angles with the same number match
++ *   rightAngles ["ABC"]
++ *   ticks, parallel  { "AB": 1 }  as in the named shapes
++ *
++ * A mark says something is true, so the drawing must agree with it: matching
++ * ticks on visibly unequal segments are refused unless the figure is
++ * `notToScale`. Every label has to have room, or Pre-Flight refuses the figure.
++ *
++ * Used only with NEW_COURSES on (functions/shared/newCoursesSwitch.mjs).
++ */
++import {
++  FIGURE_FONT_SIZE, angleLabel, arcPath, boxTouchesSegment, boxesOverlap, clearance, figureLabelRuns, fitPoints, labelProblems, rightAngleMark, textItem,
++} from './questionFigure.js';
++
++export const MAX_DIAGRAM_POINTS = 14;
++const MAX_CIRCLES = 2;
++const WIDTH = 330;
++const HEIGHT = 230;
++const LINE_OVERHANG = 30;
++const POINT_NAME = /^[A-Z][0-9]*[′']?$/;
++const NAME_IN_PATH = /[A-Z][0-9]*[′']?/g;
++
++const isObject = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value));
++const clean = (value) => String(value ?? '').trim();
++const finite = (value) => typeof value === 'number' && Number.isFinite(value);
++const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
++const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
++const scale = (a, k) => [a[0] * k, a[1] * k];
++const length = (a) => Math.hypot(a[0], a[1]);
++const unit = (a) => { const l = length(a); return l > 1e-12 ? scale(a, 1 / l) : [0, 0]; };
++const degreesBetween = (u, v) => Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1]))) * (180 / Math.PI);
++
++/** "AB" → ["A", "B"], "A1B′C" → ["A1", "B′", "C"]; null when it is not `count` names. */
++const namesIn = (path, count) => {
++  const text = clean(path).replace(/[\s\-–—]/g, '');
++  const names = text.match(NAME_IN_PATH) || [];
++  return names.join('') === text && names.length === count && new Set(names).size === count ? names : null;
++};
++const list = (value) => (Array.isArray(value) ? value : []);
++const entries = (value) => (isObject(value) ? Object.entries(value) : []);
++
++/* The straight pieces: each knows its two points and how far it goes past them. */
++const PIECES = /* @__PURE__ */ Object.freeze([['segments', false, false], ['lines', true, true], ['rays', false, true]]);
++const piecesOf = (figure) => PIECES.flatMap(([field, before, after]) => list(figure[field]).map((path) => ({ field, path, names: namesIn(path, 2), before, after })));
++
++/** Is `p` on this piece? `slack` is a share of the piece's length. */
++const isOn = (piece, at, p, slack = 0.004) => {
++  const [a, b] = piece.names.map((name) => at.get(name));
++  const d = sub(b, a);
++  const size = length(d);
++  const along = ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (size * size);
++  const away = Math.abs(d[0] * (p[1] - a[1]) - d[1] * (p[0] - a[0])) / size;
++  return away <= slack * size && (piece.before || along >= -slack) && (piece.after || along <= 1 + slack);
++};
++
++/** Is the part from `a` to `b` drawn, as a whole piece or as a part of one? */
++const isDrawn = (pieces, at, a, b) => pieces.some((piece) => isOn(piece, at, at.get(a)) && isOn(piece, at, at.get(b)));
++
++const MARKS = /* @__PURE__ */ Object.freeze({
++  ticks: { what: 'the same length', measure: (at, [a, b]) => length(sub(at.get(b), at.get(a))), agree: (x, y) => Math.abs(x - y) <= 0.04 * Math.max(x, y) },
++  parallel: {
++    what: 'parallel',
++    measure: (at, [a, b]) => unit(sub(at.get(b), at.get(a))),
++    agree: (u, v) => Math.abs(u[0] * v[1] - u[1] * v[0]) <= 0.035,
++  },
++  angleMarks: { what: 'equal', measure: (at, names) => angleSize(at, names), agree: (x, y) => Math.abs(x - y) <= 3 },
++});
++const angleSize = (at, [a, vertex, b]) => degreesBetween(unit(sub(at.get(a), at.get(vertex))), unit(sub(at.get(b), at.get(vertex))));
++
++/** Everything wrong with a diagram, as sentences a teacher can act on. */
++export const diagramProblems = (figure, at) => {
++  const points = figure.points;
++  if (!Array.isArray(points) || points.length < 2 || points.length > MAX_DIAGRAM_POINTS) {
++    return [`${at} needs "points": 2 to ${MAX_DIAGRAM_POINTS} of them, such as { "name": "A", "x": 0, "y": 0 }.`];
++  }
++  const errors = [];
++  const where = new Map();
++  points.forEach((point, index) => {
++    const name = clean(point?.name);
++    if (!POINT_NAME.test(name)) errors.push(`${at}'s point ${index + 1} is named "${name}". Name a point with one capital letter, optionally followed by a number or a prime (A, B1, C′).`);
++    else if (where.has(name)) errors.push(`${at} names point ${name} twice.`);
++    else if (!finite(point.x) || !finite(point.y)) errors.push(`${at}'s point ${name} needs numeric x and y coordinates.`);
++    else where.set(name, [point.x, point.y]);
++  });
++  if (errors.length) return errors;
++  const xs = points.map((point) => point.x);
++  const ys = points.map((point) => point.y);
++  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
++  points.forEach((point, index) => points.slice(index + 1).forEach((other) => {
++    if (Math.hypot(point.x - other.x, point.y - other.y) < span * 0.04) errors.push(`${at}'s points ${clean(point.name)} and ${clean(other.name)} are too close together to tell apart.`);
++  }));
++
++  // Every path is letters of points the figure has.
++  const named = (field, path, count) => {
++    const names = namesIn(path, count);
++    if (!names) { errors.push(`${at}'s ${field} has "${clean(path)}". Write ${count === 2 ? 'the two points it joins, such as "AB"' : 'three points with the corner in the middle, such as "ABC"'}.`); return null; }
++    const missing = names.find((name) => !where.has(name));
++    if (missing) { errors.push(`${at}'s ${field} names point ${missing}, which is not one of its points.`); return null; }
++    return names;
++  };
++  PIECES.forEach(([field]) => {
++    if (figure[field] == null) return;
++    if (!Array.isArray(figure[field])) errors.push(`${at}'s ${field} must be a list, such as ["AB"].`);
++    else figure[field].forEach((path) => named(field, path, 2));
++  });
++  if (figure.circles != null) {
++    if (!Array.isArray(figure.circles) || figure.circles.length > MAX_CIRCLES) errors.push(`${at}'s circles must be a list of 1 or ${MAX_CIRCLES}, such as [{ "center": "O", "through": "A" }].`);
++    else figure.circles.forEach((circle) => {
++      const [center, through] = [clean(circle?.center), clean(circle?.through)];
++      if (!where.has(center) || !where.has(through) || center === through) errors.push(`${at}'s circle needs a "center" and a point it goes "through", both among its points.`);
++    });
++  }
++  if (errors.length) return errors;
++  const pieces = piecesOf(figure);
++  if (!pieces.length && !list(figure.circles).length) return [`${at} joins no points. List the "segments", "lines", "rays" or "circles" to draw.`];
++
++  const drawn = (field, names) => {
++    if (names.length === 2) {
++      if (!isDrawn(pieces, where, names[0], names[1])) errors.push(`${at}'s ${field} marks ${names.join('')}, which is not drawn.`);
++      return;
++    }
++    const [a, vertex, b] = names;
++    if (![a, b].every((arm) => isDrawn(pieces, where, vertex, arm))) errors.push(`${at}'s ${field} marks angle ${names.join('')}, whose two sides are not both drawn.`);
++    else if (angleSize(where, names) < 12 || angleSize(where, names) > 178) errors.push(`${at}'s angle ${names.join('')} is too flat or too narrow to mark.`);
++  };
++  const keyed = (field, count, checkValue) => {
++    if (figure[field] == null) return;
++    if (!isObject(figure[field])) { errors.push(`${at}'s ${field} must be an object, such as { "${count === 2 ? 'AB' : 'ABC'}": 1 }.`); return; }
++    Object.entries(figure[field]).forEach(([path, value]) => {
++      const names = named(field, path, count);
++      if (!names) return;
++      drawn(field, names);
++      errors.push(...checkValue(value, path));
++    });
++  };
++  const oneToThree = (field) => (value, path) => (Number.isInteger(value) && value >= 1 && value <= 3 ? [] : [`${at}'s ${field} for ${path} must be 1, 2 or 3; those with the same number match.`]);
++  keyed('sides', 2, (value, path) => labelProblems(`${at}'s label for ${path}`, value));
++  keyed('angles', 3, (value, path) => labelProblems(`${at}'s label for angle ${path}`, value));
++  keyed('ticks', 2, oneToThree('ticks'));
++  keyed('parallel', 2, oneToThree('parallel'));
++  keyed('angleMarks', 3, oneToThree('angleMarks'));
++  if (figure.rightAngles != null && !Array.isArray(figure.rightAngles)) errors.push(`${at}'s rightAngles must be a list, such as ["ABC"].`);
++  list(figure.rightAngles).forEach((path) => { const names = named('rightAngles', path, 3); if (names) drawn('rightAngles', names); });
++  if (errors.length || figure.notToScale === true) return errors;
++
++  // The picture has to look like what its marks say.
++  Object.entries(MARKS).forEach(([field, { what, measure, agree }]) => {
++    const groups = new Map();
++    entries(figure[field]).forEach(([path, count]) => {
++      const seen = groups.get(count);
++      const value = measure(where, namesIn(path, field === 'angleMarks' ? 3 : 2));
++      if (!seen) groups.set(count, { path, value });
++      else if (!agree(seen.value, value)) errors.push(`${at} marks ${seen.path} and ${path} as ${what}, but they are not drawn that way. Move the points, or add "notToScale": true.`);
++    });
++  });
++  list(figure.rightAngles).forEach((path) => {
++    if (Math.abs(angleSize(where, namesIn(path, 3)) - 90) > 3) errors.push(`${at} marks a right angle at ${path}, but it is not drawn as one. Move the points, or add "notToScale": true.`);
++  });
++  return errors;
++};
++
++/* -------------------------------- drawing -------------------------------- */
++
++const COMPASS = /* @__PURE__ */ Array.from({ length: 24 }, (_, index) => [Math.cos((index * Math.PI) / 12), Math.sin((index * Math.PI) / 12)]);
++const ANGLE_NAME = /^\d{1,2}$/;
++
++/** A diagram as questionFigure.js's drawing items. Only for one diagramProblems passes. */
++export const layoutDiagram = (figure) => {
++  const names = figure.points.map((point) => clean(point.name));
++  const math = figure.points.map((point) => [point.x, point.y]);
++  const place = new Map(names.map((name, index) => [name, math[index]]));
++  const circles = list(figure.circles).map((circle) => ({ center: clean(circle.center), radius: length(sub(place.get(clean(circle.through)), place.get(clean(circle.center)))) }));
++  // The circles take part in the fit, not only the points on them.
++  const edges = circles.flatMap(({ center, radius }) => [[-1, -1], [1, 1]].map((corner) => add(place.get(center), scale(corner, radius))));
++  const fitted = fitPoints([...math, ...edges], WIDTH, HEIGHT);
++  const at = new Map(names.map((name, index) => [name, fitted[index]]));
++
++  const items = [];
++  const strokes = [];
++  const stroke = (role, a, b) => { items.push({ kind: 'line', role, x1: a[0], y1: a[1], x2: b[0], y2: b[1] }); strokes.push([a, b]); };
++  piecesOf(figure).forEach((piece) => {
++    const [a, b] = piece.names.map((name) => at.get(name));
++    const u = unit(sub(b, a));
++    // A line goes past the last named point on it, not only past the two that name it.
++    const along = names.filter((name) => isOn(piece, at, at.get(name))).map((name) => { const d = sub(at.get(name), a); return d[0] * u[0] + d[1] * u[1]; });
++    const start = piece.before ? add(a, scale(u, Math.min(...along) - LINE_OVERHANG)) : a;
++    const end = piece.after ? add(a, scale(u, Math.max(...along) + LINE_OVERHANG)) : b;
++    stroke(piece.field.slice(0, -1), start, end);
++    if (piece.before) items.push({ kind: 'arrow', role: 'lineEnd', at: start, direction: scale(u, -1) });
++    if (piece.after) items.push({ kind: 'arrow', role: 'lineEnd', at: end, direction: u });
++  });
++  circles.forEach(({ center }, index) => {
++    const c = at.get(center);
++    const r = length(sub(at.get(clean(figure.circles[index].through)), c));
++    items.push({ kind: 'circle', role: 'shape', cx: c[0], cy: c[1], r });
++    const rim = Array.from({ length: 48 }, (_, step) => add(c, [r * Math.cos((step * Math.PI) / 24), r * Math.sin((step * Math.PI) / 24)]));
++    rim.forEach((point, step) => strokes.push([point, rim[(step + 1) % rim.length]]));
++  });
++
++  const texts = [];
++  const marks = [];
++  const free = (item, gap = 2) => !texts.some((other) => boxesOverlap(item.box, other.box, gap))
++    && !marks.some((box) => boxesOverlap(item.box, box, 0))
++    && !strokes.some(([a, b]) => boxTouchesSegment(item.box, a, b));
++  const put = (item) => { texts.push(item); items.push(item); };
++  const boxAround = (center, half) => ({ left: center[0] - half, right: center[0] + half, top: center[1] - half, bottom: center[1] + half });
++
++  // Marks on segments, at the middle of the named part.
++  const marked = new Map();
++  ['ticks', 'parallel'].forEach((field) => entries(figure[field]).forEach(([path, count]) => {
++    const pair = namesIn(path, 2);
++    const id = [...pair].sort().join(' ');
++    marked.set(id, { ...marked.get(id), [field]: { count, pair } });
++  }));
++  marked.forEach((part) => {
++    const pair = (part.parallel || part.ticks).pair;
++    const [a, b] = pair.map((name) => at.get(name));
++    const u = unit(sub(b, a));
++    const normal = [-u[1], u[0]];
++    const mid = scale(add(a, b), 0.5);
++    const tickAt = part.parallel ? add(mid, scale(u, -11)) : mid;
++    // Arrows stand anywhere on the line, so they keep away from a crossing.
++    const clearAt = [0.5, 0.35, 0.65, 0.25, 0.75].map((share) => add(a, scale(sub(b, a), share))).find((spot) => [...at.values()].every((point) => length(sub(point, spot)) > 34)) || mid;
++    const arrowAt = part.ticks ? add(mid, scale(u, 11)) : clearAt;
++    for (let k = 0; k < (part.ticks?.count || 0); k += 1) {
++      const c = add(tickAt, scale(u, (k - (part.ticks.count - 1) / 2) * 5));
++      const [p, q] = [add(c, scale(normal, 7)), sub(c, scale(normal, 7))];
++      items.push({ kind: 'line', role: 'tick', side: pair.join(''), x1: p[0], y1: p[1], x2: q[0], y2: q[1] });
++      marks.push(boxAround(c, 6));
++    }
++    for (let k = 0; k < (part.parallel?.count || 0); k += 1) {
++      const tip = add(arrowAt, scale(u, (k - (part.parallel.count - 1) / 2) * 6 + 4));
++      const back = sub(tip, scale(u, 7));
++      items.push({ kind: 'polyline', role: 'parallel', side: pair.join(''), points: [add(back, scale(normal, 5)), tip, sub(back, scale(normal, 5))] });
++      marks.push(boxAround(sub(tip, scale(u, 3)), 6));
++    }
++  });
++
++  // Angles: the square corner and the arcs.
++  const arms = (path) => { const [a, vertex, b] = namesIn(path, 3); const v = at.get(vertex); return { v, vertex, u1: unit(sub(at.get(a), v)), u2: unit(sub(at.get(b), v)), reach: Math.min(length(sub(at.get(a), v)), length(sub(at.get(b), v))) }; };
++  const angleId = (path) => { const [a, vertex, b] = namesIn(path, 3); return `${vertex} ${[a, b].sort().join(' ')}`; };
++  const square = new Set(list(figure.rightAngles).map(angleId));
++  list(figure.rightAngles).forEach((path) => { const { v, u1, u2 } = arms(path); items.push({ ...rightAngleMark(v, u1, u2, 12), angle: path }); marks.push(boxAround(add(v, scale(add(u1, u2), 6)), 5)); });
++  const angles = new Map();
++  entries(figure.angleMarks).forEach(([path, count]) => angles.set(angleId(path), { path, count }));
++  entries(figure.angles).forEach(([path, label]) => angles.set(angleId(path), { path, count: 0, ...angles.get(angleId(path)), label }));
++  const labels = [];
++  angles.forEach(({ path, count, label }, id) => {
++    const { v, vertex, u1, u2, reach } = arms(path);
++    const named = label != null && ANGLE_NAME.test(clean(label));
++    const arcs = square.has(id) ? 0 : count || (label != null && !named ? 1 : 0);
++    // Short arms get a smaller arc, so it never runs past the end of a side.
++    const first = Math.min(20, reach * 0.45);
++    const radius = arcs ? first + (arcs - 1) * 4 : square.has(id) ? 14 : 4;
++    for (let k = 0; k < arcs; k += 1) items.push({ ...arcPath(v, u1, u2, first + k * 4), angle: path });
++    if (arcs) [u1, unit(add(u1, u2)), u2].forEach((u) => marks.push(boxAround(add(v, scale(u, radius)), 2)));
++    if (label != null) labels.push({ path, label, radius, v, vertex, u1, u2, reach });
++  });
++
++  // Each point's letter goes in the widest gap around it that has room.
++  names.forEach((name) => {
++    const p = at.get(name);
++    const near = strokes.flatMap(([a, b]) => (boxTouchesSegment(boxAround(p, 1.5), a, b) ? [a, b].filter((end) => length(sub(end, p)) > 3).map((end) => unit(sub(end, p))) : []));
++    const room = (direction) => Math.min(180, ...near.map((other) => degreesBetween(direction, other)));
++    const runs = [{ text: name, italic: false }];
++    const tries = [4, 8, 12].flatMap((gap) => [...COMPASS].sort((a, b) => room(b) - room(a))
++      .map((direction) => textItem('vertex', runs, add(p, scale(direction, gap + clearance(runs, direction))), FIGURE_FONT_SIZE, { name })));
++    const fits = tries.find((item) => free(item, 1));
++    put(fits || { ...tries[0], crowded: true });
++    // A dot where nothing turns or ends: a point on a segment, or a center.
++    const corner = near.some((a) => near.some((b) => { const d = degreesBetween(a, b); return d > 5 && d < 175; }));
++    if (!corner) items.push({ kind: 'dot', role: 'pointDot', cx: p[0], cy: p[1], r: 2.6 });
++  });
++
++  // Angle labels come after the letters: at a crossing they step out past the letter.
++  labels.forEach(({ path, label, radius, v, vertex, u1, u2, reach }) => {
++    const item = angleLabel('angle', figureLabelRuns(label), v, u1, u2, radius, { avoid: texts });
++    put({ ...item, vertex, angle: path, crowded: item.crowded || !free(item, 0) || item.distance > Math.max(70, reach * 0.75) });
++  });
++
++  entries(figure.sides).forEach(([path, value]) => {
++    const [a, b] = namesIn(path, 2).map((name) => at.get(name));
++    const u = unit(sub(b, a));
++    const runs = figureLabelRuns(value);
++    // Outside the shape the segment belongs to: away from the points its ends are joined to.
++    const joined = [...at.values()].filter((point) => strokes.some(([p, q]) => [[p, q], [q, p]].some(([from, to]) => (from === a || from === b) && to === point)));
++    const middle = joined.reduce((sum, point) => add(sum, scale(point, 1 / joined.length)), [0, 0]);
++    const outward = [[-u[1], u[0]], [u[1], -u[0]]].sort((m, n) => { const d = sub(scale(add(a, b), 0.5), middle); return (n[0] * d[0] + n[1] * d[1]) - (m[0] * d[0] + m[1] * d[1]); });
++    const tries = [5, 9, 13].flatMap((gap) => [0.5, 0.4, 0.6, 0.3, 0.7].flatMap((share) => outward
++      .map((normal) => textItem('side', runs, add(add(a, scale(sub(b, a), share)), scale(normal, gap + clearance(runs, normal))), FIGURE_FONT_SIZE, { side: path }))));
++    const fits = tries.find((item) => free(item));
++    put(fits || { ...tries[0], crowded: true });
++  });
++  return items;
++};
++
++/** What had no room, for Pre-Flight. */
++export const crowdedDiagramLabels = (layout, label) => layout.items
++  .filter((item) => item.kind === 'text' && item.crowded)
++  .map((item) => `${label}'s figure has no room for ${item.role === 'vertex' ? `the letter ${item.text}` : `the label "${item.text}"${item.angle ? ` in angle ${item.angle}` : ''}`}: it would sit on a line or another label. Shorten it, or move the points apart.`);
+diff --git a/src/platform/figures/questionFigure.js b/src/platform/figures/questionFigure.js
+index f42d96080..4077064f5 100644
+--- a/src/platform/figures/questionFigure.js
++++ b/src/platform/figures/questionFigure.js
+@@ -22,11 +22,15 @@
+  * docs/authoring/QUESTION_FIGURES.md.
+  */
+ 
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { crowdedDiagramLabels, diagramProblems, layoutDiagram } from './diagramFigure.js';
++
+ export const POLYGON_FIGURE_TYPES = Object.freeze([
+   'triangle', 'rightTriangle', 'rectangle', 'square', 'parallelogram', 'trapezoid', 'polygon',
+ ]);
+ export const ANGLE_FIGURE_TYPES = Object.freeze(['anglesOnLine', 'verticalAngles', 'complementaryAngles']);
+-export const FIGURE_TYPES = Object.freeze([...POLYGON_FIGURE_TYPES, ...ANGLE_FIGURE_TYPES, 'circle']);
++// A `diagram` (named points joined by segments, lines and circles: diagramFigure.js) is for the new courses.
++export const FIGURE_TYPES = Object.freeze([...POLYGON_FIGURE_TYPES, ...ANGLE_FIGURE_TYPES, 'circle', ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['diagram'] : [])]);
+ 
+ // The longest label a figure draws, in visible characters (a placeholder
+ // counts as two: the numbers it is filled with). "3(x − 2) + 15 cm" fits;
+@@ -178,7 +182,7 @@ const presetPoints = (type, names, figure) => {
+   return names.map((unused, index) => preset[(index - right + 1 + 3) % 3]);
+ };
+ 
+-const labelProblems = (where, value) => {
++export const labelProblems = (where, value) => {
+   if (value == null || (typeof value !== 'string' && typeof value !== 'number')) return [`${where} must be text, such as "x" or "3(x − 2)".`];
+   if (!labelText(value)) return [`${where} is empty. Delete it, or write the label.`];
+   const length = visibleLabelLength(value);
+@@ -214,6 +218,7 @@ export const validateQuestionFigure = (figure, { label = 'This question' } = {})
+   else if (type === 'anglesOnLine' || type === 'complementaryAngles') errors.push(...rayAngleProblems(figure, type, at));
+   else if (type === 'verticalAngles') errors.push(...verticalAngleProblems(figure, at));
+   else if (type === 'circle') errors.push(...circleProblems(figure, at));
++  else if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) errors.push(...diagramProblems(figure, at));
+   return errors;
+ };
+ 
+@@ -360,7 +365,7 @@ const circleProblems = (figure, at) => {
+  * drop the figure without a word, so Pre-Flight refuses a figure there rather
+  * than let a teacher believe students see it.
+  */
+-export const FIGURE_QUESTION_TYPES = Object.freeze(['multiAnswer', 'numberLine', 'fraction', 'system', 'table', 'orderedPair']);
++export const FIGURE_QUESTION_TYPES = Object.freeze(['multiAnswer', 'numberLine', 'fraction', 'system', 'table', 'orderedPair', ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? ['proofBuilder'] : [])]);
+ 
+ /*
+  * Angle labels the layout could not place well: one that had to land on
+@@ -372,6 +377,7 @@ export const FIGURE_QUESTION_TYPES = Object.freeze(['multiAnswer', 'numberLine',
+ const crowdedLabelProblems = (figure, label) => {
+   const layout = layoutQuestionFigure(figure);
+   if (!layout) return [];
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && layout.type === 'diagram') return crowdedDiagramLabels(layout, label);
+   return layout.items
+     .filter((item) => item.kind === 'text' && item.crowded)
+     .map((item) => `${label}'s figure has no room for the angle label "${item.text}"${item.vertex ? ` at ${item.vertex}` : ''}: it would sit on another label or nearer another angle. Shorten it, or give the vertices coordinates that make that angle wider.`);
+@@ -423,7 +429,7 @@ const unit = (a) => { const l = length(a); return l > 1e-12 ? [a[0] / l, a[1] /
+ const round = (value) => Math.round(value * 100) / 100;
+ const fromAngle = (degrees) => [Math.cos((degrees * Math.PI) / 180), -Math.sin((degrees * Math.PI) / 180)];
+ 
+-const textItem = (role, runs, center, fontSize = FIGURE_FONT_SIZE, extra = {}) => {
++export const textItem = (role, runs, center, fontSize = FIGURE_FONT_SIZE, extra = {}) => {
+   const width = estimateTextWidth(runs, fontSize);
+   const height = fontSize * 1.05;
+   return {
+@@ -440,7 +446,7 @@ const textItem = (role, runs, center, fontSize = FIGURE_FONT_SIZE, extra = {}) =
+ };
+ 
+ // How far a box's center must sit from a line, along `direction`, to clear it by `gap`.
+-const clearance = (runs, direction, fontSize = FIGURE_FONT_SIZE) => {
++export const clearance = (runs, direction, fontSize = FIGURE_FONT_SIZE) => {
+   const width = estimateTextWidth(runs, fontSize);
+   const height = fontSize * 1.05;
+   return Math.abs(direction[0]) * (width / 2) + Math.abs(direction[1]) * (height / 2);
+@@ -451,7 +457,7 @@ const clearance = (runs, direction, fontSize = FIGURE_FONT_SIZE) => {
+ // The nearest point on the bisector, beyond the arc, where every corner of
+ // the label's box is inside the angle by a small margin.
+ const ANGLE_MARGIN = 5;
+-const boxesOverlap = (a, b, gap = 2) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
++export const boxesOverlap = (a, b, gap = 2) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
+ /*
+  * `reflex`: the angle is the larger turn from u1 to u2 (a concave polygon's
+  * interior angle at a notch), so the label goes on the far side of both rays.
+@@ -459,7 +465,7 @@ const boxesOverlap = (a, b, gap = 2) => a.left < b.right + gap && b.left < a.rig
+  * along its bisector until it clears them. `within`: the shape the label
+  * should stay inside where it can (a polygon's interior angles).
+  */
+-const angleLabel = (role, runs, vertex, u1, u2, radius, { reflex = false, avoid = [], within = null } = {}) => {
++export const angleLabel = (role, runs, vertex, u1, u2, radius, { reflex = false, avoid = [], within = null } = {}) => {
+   const bisector = scale(unit(add(u1, u2)), reflex ? -1 : 1);
+   const width = estimateTextWidth(runs);
+   const height = FIGURE_FONT_SIZE * 1.05;
+@@ -502,7 +508,7 @@ const angleLabel = (role, runs, vertex, u1, u2, radius, { reflex = false, avoid
+ 
+ // An arc from direction u1 to u2 at `radius` round `vertex`: the smaller
+ // turn, or with `reflex` the larger one.
+-const arcPath = (vertex, u1, u2, radius, { reflex = false } = {}) => {
++export const arcPath = (vertex, u1, u2, radius, { reflex = false } = {}) => {
+   const start = add(vertex, scale(u1, radius));
+   const end = add(vertex, scale(u2, radius));
+   const cross = u1[0] * u2[1] - u1[1] * u2[0];
+@@ -510,7 +516,7 @@ const arcPath = (vertex, u1, u2, radius, { reflex = false } = {}) => {
+   return { kind: 'path', role: 'arc', d: `M ${round(start[0])} ${round(start[1])} A ${radius} ${radius} 0 ${reflex ? 1 : 0} ${sweep} ${round(end[0])} ${round(end[1])}` };
+ };
+ 
+-const rightAngleMark = (vertex, u1, u2, size = RIGHT_MARK) => {
++export const rightAngleMark = (vertex, u1, u2, size = RIGHT_MARK) => {
+   const a = add(vertex, scale(u1, size));
+   const b = add(a, scale(u2, size));
+   const c = add(vertex, scale(u2, size));
+@@ -523,7 +529,7 @@ const vertexItem = (name, point, direction) => {
+ };
+ 
+ // Fit math-coordinate points (y up) into the drawing box, in pixels (y down).
+-const fitPoints = (points, maxWidth = DRAW_WIDTH, maxHeight = DRAW_HEIGHT) => {
++export const fitPoints = (points, maxWidth = DRAW_WIDTH, maxHeight = DRAW_HEIGHT) => {
+   const xs = points.map((p) => p[0]);
+   const ys = points.map((p) => p[1]);
+   const minX = Math.min(...xs); const maxX = Math.max(...xs);
+@@ -796,6 +802,7 @@ export const layoutQuestionFigure = (figure) => {
+   else if (type === 'anglesOnLine') items = layoutAnglesOnLine(figure);
+   else if (type === 'complementaryAngles') items = layoutComplementary(figure);
+   else if (type === 'verticalAngles') items = layoutVerticalAngles(figure);
++  else if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'diagram') items = layoutDiagram(figure);
+   else items = layoutCircle(figure);
+ 
+   const all = items.flatMap(pointsOf);
+diff --git a/src/tools/proofBuilder/ProofBuilder.jsx b/src/tools/proofBuilder/ProofBuilder.jsx
+index 6dd67462e..dc0672803 100644
+--- a/src/tools/proofBuilder/ProofBuilder.jsx
++++ b/src/tools/proofBuilder/ProofBuilder.jsx
+@@ -1,4 +1,4 @@
+-import React, { useEffect, useRef } from 'react';
++import React, { Suspense, lazy, useEffect, useRef } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard } from '../shared/ToolShell';
+@@ -25,6 +25,7 @@ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/p
+  * shared grader's, the one the server runs. The tool knows only the steps the
+  * author stored, so it says a line is not one of them, never that it is false.
+  */
++const QuestionFigure = lazy(() => import('../../components/question/QuestionFigure.jsx'));
+ const key = () => s.text({ or: '' });
+ const keys = () => s.list(s.text());
+ const normalizeLines = draftNormalizer(s.list(s.record({
+@@ -33,6 +34,8 @@ const normalizeLines = draftNormalizer(s.list(s.record({
+ const normalizeOrder = draftNormalizer(keys());
+ const normalizeUses = draftNormalizer(s.map(keys()));
+ 
++// Just under the pinned task card (App.css), where the screen has one.
++const UNDER_TASK = 'calc(var(--mm-sticky-task-top, 0px) + var(--mm-sticky-task-height, 0px) + 8px)';
+ const BLANK = Object.freeze({ statement: '', reason: '', from: [] });
+ const fieldStyle = { width: '100%', minWidth: 0, minHeight: 44, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box', background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontSize: 'calc(16 * var(--mm-px))' };
+ const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
+@@ -53,16 +56,20 @@ export default function ProofBuilder({ questionData = {}, onAction }) {
+ /* What the three views share: what is given, what to prove, Check, the verdict and the hints. */
+ function Frame({ questionData, read, task, steps, hints, onAction, title, children, feedback, right, wrong, check }) {
+   const textOf = new Map(read.statements.map((entry) => [entry.key, entry.text]));
++  const goal = (
++    <p data-proof-goal="" style={{ margin: '0 0 12px', lineHeight: 1.6 }}>
++      {read.given.length ? <><strong>Given:</strong> {read.given.map((entry) => textOf.get(entry)).join('; ')}<br /></> : null}
++      <strong>Prove:</strong> {textOf.get(read.prove)}
++    </p>
++  );
+   return (
+     <ToolShell title="Proof Builder" subtitle="Each line needs a reason, and the lines it uses come first.">
+       <TaskCard question={questionData} task={task} steps={steps} />
+       <Panel title={title}>
+-        <div style={{ textAlign: 'left' }}>
+-          <p data-proof-goal="" style={{ margin: '0 0 12px', lineHeight: 1.6 }}>
+-            {read.given.length ? <><strong>Given:</strong> {read.given.map((entry) => textOf.get(entry)).join('; ')}<br /></> : null}
+-            <strong>Prove:</strong> {textOf.get(read.prove)}
+-          </p>
+-          {children}
++        {/* The picture stays beside the lines, and on screen while a long proof scrolls. On a phone it comes first. */}
++        <div style={questionData.figure ? { textAlign: 'left', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 360px), 1fr))', gap: '0 20px' } : { textAlign: 'left' }}>
++          {questionData.figure ? <div style={{ minWidth: 0 }}><div data-proof-picture="" style={{ position: 'sticky', top: UNDER_TASK }}><Suspense fallback={null}><QuestionFigure figure={questionData.figure} /></Suspense>{goal}</div></div> : goal}
++          {questionData.figure ? <div style={{ minWidth: 0 }}>{children}</div> : children}
+         </div>
+         <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
+         {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? right : wrong(feedback.metadata || {})}</ResultPill></div> : null}
+diff --git a/tests/browser/proofBuilder.mjs b/tests/browser/proofBuilder.mjs
+index 1ac155162..e29dfe0c0 100644
+--- a/tests/browser/proofBuilder.mjs
++++ b/tests/browser/proofBuilder.mjs
+@@ -56,6 +56,20 @@ const check = async (page, count) => {
+ };
+ const backToStart = (page) => page.evaluate(() => { document.activeElement?.blur(); window.getSelection()?.removeAllRanges(); });
+ 
++/** The picture's letters that something covers, or that are off the screen. */
++const pictureCovered = (page) => page.evaluate(() => [...document.querySelectorAll('[data-proof-picture] svg [data-figure-part="vertex"]')].filter((letter) => {
++  const box = letter.getBoundingClientRect();
++  const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
++  return !top?.closest('[data-proof-picture]');
++}).map((letter) => letter.textContent));
++/** Does the picture's block overlap the block of lines, wherever the page is scrolled? */
++const linesClear = (page) => page.evaluate(() => {
++  const picture = document.querySelector('[data-proof-picture]');
++  const a = picture.getBoundingClientRect();
++  const b = picture.parentElement.nextElementSibling.getBoundingClientRect();
++  return a.right <= b.left + 1 || a.bottom <= b.top + 1;
++});
++
+ const captured = {};
+ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true]]) {
+   const at = `${width}x${height}${issued ? ', issued by the server' : ''}`;
+@@ -91,6 +105,13 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+       await choose(page, `[data-proof-line="${number}"] [data-proof-field="reason"]`, reason);
+       for (const used of uses) await press(page, `[data-proof-line="${number}"] [data-proof-uses="${used}"]`);
+     };
++    // The picture: drawn, said, and with its lines beside it on the laptop.
++    const picture = page.getByRole('img', { name: /^Triangle ABC with B at the top/ });
++    await picture.waitFor();
++    assert.equal(await picture.locator('[data-figure-part="tick"]').count(), 2, `${at}: both marks`);
++    const [seen, first] = [await picture.boundingBox(), await page.locator('[data-proof-line="1"]').boundingBox()];
++    if (device === 'laptop') assert.ok(first.x >= seen.x + seen.width && Math.abs(first.y - seen.y) < 60, `${at}: the lines are beside the picture`);
++    else assert.ok(first.y >= seen.y + seen.height, `${at}: the lines are under the picture`);
+     await write(1, 'AB = CB', 'Given');
+     await write(2, 'BD bisects ∠ABC', 'Given');
+     await write(3, '∠ABD ≅ ∠CBD', 'Definition of angle bisector', [1]);
+@@ -98,6 +119,13 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await write(5, 'BD = BD', 'Reflexive property');
+     assert.equal((await check(page, 1)).isCorrect, false, `${at}: two lines do not follow`);
+     await says(page, 'Look again at lines 3 and 4');
++    if (device === 'laptop') {
++      // Line 5 is off the first screen; with it in view the picture still is.
++      await page.locator('[data-proof-line="5"]').evaluate((line) => line.scrollIntoView({ block: 'end', behavior: 'instant' }));
++      if (shots) await page.screenshot({ path: path.join(shots, 'proof-beside.png') });
++      assert.deepEqual(await pictureCovered(page), [], `${at}: the picture stays in view beside line 5, with nothing over it`);
++    }
++    assert.ok(await linesClear(page), `${at}: the picture is not over the lines`);
+     await view.shot('write-wrong');
+     await backToStart(page);
+     await press(page, '[data-proof-line="3"] [data-proof-uses="1"]');
+@@ -124,6 +152,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     assert.equal(await page.evaluate(() => document.activeElement?.dataset.proofUp), late, `${at}: the keyboard stays with the line`);
+     assert.match(await page.locator('[data-proof-order] li').nth(3).textContent(), /AB = CB/);
+     assert.equal((await check(page, 2)).isCorrect, true, `${at}: another right order`);
++    assert.ok(await linesClear(page), `${at}: the picture is not over the lines`);
+     await view.shot('order-right');
+     await close(view, 'order');
+   }
+diff --git a/tests/browser/proofBuilderItems.mjs b/tests/browser/proofBuilderItems.mjs
+index fb9550080..20e4d5c59 100644
+--- a/tests/browser/proofBuilderItems.mjs
++++ b/tests/browser/proofBuilderItems.mjs
+@@ -8,13 +8,19 @@ const BISECTOR = [
+   { id: 'triangles', text: '△ABD ≅ △CBD', because: [{ reason: 'SAS congruence', from: ['sides', 'angles', 'shared'] }] },
+   { id: 'corners', text: '∠A ≅ ∠C', because: [{ reason: 'Corresponding parts of congruent triangles are congruent', from: ['triangles'] }, { reason: 'Isosceles triangle theorem', from: ['sides'] }] },
+ ];
++const FIGURE = {
++  type: 'diagram',
++  points: [{ name: 'A', x: -3, y: 0 }, { name: 'B', x: 0, y: 5 }, { name: 'C', x: 3, y: 0 }, { name: 'D', x: 0, y: 0 }],
++  segments: ['AB', 'CB', 'AC', 'BD'], ticks: { AB: 1, CB: 1 }, angleMarks: { ABD: 1, CBD: 1 },
++  accessibleDescription: 'Triangle ABC with B at the top and D on side AC. Segment BD is drawn. AB and CB have matching marks. Angles ABD and CBD have matching marks.',
++};
+ export const PROOF_ITEMS = Object.freeze({
+   write: {
+-    ...base, questionId: 'proof-write', mode: 'writeProof', prove: 'triangles', prompt: 'In △ABC, D is on AC, AB = CB, and BD bisects ∠ABC. Prove that △ABD ≅ △CBD.',
++    ...base, questionId: 'proof-write', mode: 'writeProof', prove: 'triangles', prompt: 'In △ABC, D is on AC, AB = CB, and BD bisects ∠ABC. Prove that △ABD ≅ △CBD.', figure: FIGURE,
+     // The last is never true here: a line nobody can earn.
+     statements: [...BISECTOR, { id: 'decoy', text: '∠ADB ≅ ∠ABD' }],
+     reasons: ['SSS congruence', 'ASA congruence', 'Definition of midpoint'],
+   },
+-  order: { ...base, questionId: 'proof-order', mode: 'orderProof', prove: 'corners', prompt: 'Put the lines of this proof in an order that works.', statements: BISECTOR },
++  order: { ...base, questionId: 'proof-order', mode: 'orderProof', prove: 'corners', prompt: 'Put the lines of this proof in an order that works.', figure: FIGURE, statements: BISECTOR },
+   link: { ...base, questionId: 'proof-link', mode: 'linkSteps', prove: 'triangles', asked: ['angles', 'triangles'], prompt: 'For each marked line, choose the earlier lines it uses.', statements: BISECTOR.slice(0, 5) },
+ });
+diff --git a/tests/platform/diagramFigure.test.mjs b/tests/platform/diagramFigure.test.mjs
+new file mode 100644
+index 000000000..1e154938e
+--- /dev/null
++++ b/tests/platform/diagramFigure.test.mjs
+@@ -0,0 +1,147 @@
++/*
++ * THE GEOMETRY DIAGRAM (src/platform/figures/diagramFigure.js), with NEW_COURSES
++ * on and off: what it refuses, where its marks and labels land, who may show one,
++ * and what a browser is sent. The on state runs in a child process, as in
++ * newCoursesSwitch.test.mjs, because the switch is read when the modules load.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import { DIAGRAMS } from './fixtures/diagrams.mjs';
++import { validateQuestionFigure, layoutQuestionFigure, auditQuestionFigures, FIGURE_QUESTION_TYPES, FIGURE_TYPES } from '../../src/platform/figures/questionFigure.js';
++
++const ON = 'data:text/javascript,globalThis.__NEW_COURSES__=true';
++const root = new URL('../../', import.meta.url);
++/** The value `body` returns, with the switch on. It sees D (the diagrams), f (questionFigure.js) and svg. */
++const on = (body) => JSON.parse(execFileSync(process.execPath, ['--import', ON, '--input-type=module', '-e', `
++  const f = await import('${new URL('src/platform/figures/questionFigure.js', root)}');
++  const { figureSvgMarkup: svg } = await import('${new URL('src/platform/figures/figureSvg.js', root)}');
++  const { DIAGRAMS: D } = await import('${new URL('tests/platform/fixtures/diagrams.mjs', root)}');
++  const load = (path) => import(new URL(path, '${root}'));
++  process.stdout.write(JSON.stringify(await (async () => { ${body} })()));
++`], { encoding: 'utf8' }));
++
++test('off: a diagram is not a figure, and the Proof Builder shows none', () => {
++  assert.ok(!FIGURE_TYPES.includes('diagram') && !FIGURE_QUESTION_TYPES.includes('proofBuilder'));
++  assert.match(validateQuestionFigure(DIAGRAMS.bisector).join(' '), /has type "diagram"\. Use one of: triangle/);
++  assert.equal(layoutQuestionFigure(DIAGRAMS.bisector), null);
++  assert.equal(auditQuestionFigures([{ figure: DIAGRAMS.bisector }]).errors.length, 1);
++});
++
++test('on: every example is drawn, with no label on a line, on a mark or on another label', () => {
++  const found = on(`return Object.entries(D).map(([name, figure]) => {
++    const layout = f.layoutQuestionFigure(figure);
++    const texts = layout.items.filter((item) => item.kind === 'text' && item.role !== 'note');
++    const lines = layout.items.flatMap((item) => (item.kind === 'line' ? [[[item.x1, item.y1], [item.x2, item.y2]]]
++      : item.kind === 'polyline' ? item.points.slice(1).map((point, i) => [item.points[i], point]) : []));
++    const circles = layout.items.filter((item) => item.kind === 'circle');
++    const touches = texts.filter((t) => lines.some(([a, b]) => f.boxTouchesSegment(t.box, a, b))
++      || circles.some((c) => { const d = [[t.box.left, t.box.top], [t.box.right, t.box.top], [t.box.right, t.box.bottom], [t.box.left, t.box.bottom]].map(([x, y]) => Math.hypot(x - c.cx, y - c.cy)); return Math.min(...d) < c.r && Math.max(...d) > c.r; }));
++    const overlaps = texts.flatMap((a, i) => texts.slice(i + 1).filter((b) => f.boxesOverlap(a.box, b.box, 0)).map((b) => a.text + '/' + b.text));
++    const outside = texts.filter((t) => t.box.left < 0 || t.box.top < 0 || t.box.right > layout.width || t.box.bottom > layout.height);
++    return { name, errors: f.auditQuestionFigures([{ figure }]).errors, touches: touches.map((t) => t.text), overlaps, outside: outside.map((t) => t.text), letters: texts.filter((t) => t.role === 'vertex').length, points: figure.points.length, widthOk: layout.width <= 420 };
++  });`);
++  assert.equal(found.length, Object.keys(DIAGRAMS).length);
++  found.forEach(({ name, errors, touches, overlaps, outside, letters, points, widthOk }) => {
++    assert.deepEqual({ errors, touches, overlaps, outside }, { errors: [], touches: [], overlaps: [], outside: [] }, name);
++    assert.equal(letters, points, `${name}: every point has its letter`);
++    assert.ok(widthOk, name);
++  });
++});
++
++test('on: an angle\'s label is in its own angle, and a number names an angle without an arc', () => {
++  const { numbers, arcs, marked } = on(`
++    const layout = f.layoutQuestionFigure(D.transversal);
++    const at = Object.fromEntries(D.transversal.points.map((p) => [p.name, [p.x, p.y]]));
++    const dot = (name) => layout.items.find((i) => i.kind === 'text' && i.role === 'vertex' && i.name === name);
++    const [p, q] = layout.items.filter((i) => i.kind === 'line' && i.role === 'line');
++    const third = layout.items.filter((i) => i.kind === 'line' && i.role === 'line')[2];
++    const cross = (l, m) => { const [x1, y1, x2, y2, x3, y3, x4, y4] = [l.x1, l.y1, l.x2, l.y2, m.x1, m.y1, m.x2, m.y2]; const d = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4); const a = x1 * y2 - y1 * x2; const b = x3 * y4 - y3 * x4; return [(a * (x3 - x4) - (x1 - x2) * b) / d, (a * (y3 - y4) - (y1 - y2) * b) / d]; };
++    const corner = { G: cross(p, third), H: cross(q, third) };
++    const numbers = Object.entries(D.transversal.angles).map(([path, label]) => {
++      const text = layout.items.find((i) => i.angle === path && i.kind === 'text');
++      const [a, v, b] = path; const [vx, vy] = corner[v];
++      const dir = (n) => [at[n][0] - at[v][0], -(at[n][1] - at[v][1])];
++      const to = [text.x - vx, text.y - vy]; const u = dir(a); const w = dir(b);
++      const c = (m, n) => Math.sign(m[0] * n[1] - m[1] * n[0]);
++      return { label, inside: text.text === label && c(u, to) === c(u, w) && c(to, w) === c(u, w), near: Math.hypot(...to) < 45 };
++    });
++    return { numbers, arcs: layout.items.filter((i) => i.role === 'arc').length, marked: f.layoutQuestionFigure(D.circle).items.filter((i) => i.role === 'arc').length };`);
++  numbers.forEach(({ label, inside, near }) => assert.ok(inside && near, `angle ${label}`));
++  assert.equal(numbers.length, 8);
++  assert.deepEqual([arcs, marked], [0, 1]);
++});
++
++test('on: marks the drawing contradicts, and things that are not drawn, are refused in words a teacher can use', () => {
++  const change = (name, extra) => ({ ...DIAGRAMS[name], ...extra });
++  const moved = (name, letter, x, y) => ({ ...DIAGRAMS[name], points: DIAGRAMS[name].points.map((p) => (p.name === letter ? { name: letter, x, y } : p)) });
++  const wrong = [
++    [moved('bisector', 'A', 2, 5), /marks AB and AC as the same length, but they are not drawn that way/],
++    [{ ...moved('mid', 'N', 3, 3.8), ticks: {} }, /marks MN and BC as parallel, but/],
++    [change('twoTriangles', { points: DIAGRAMS.twoTriangles.points.map((p) => (p.name === 'D' ? { ...p, x: 7.4 } : p)), ticks: {} }), /marks ABC and DEF as equal, but/],
++    [moved('altitude', 'D', 4, 3), /marks a right angle at CDB, but it is not drawn as one/],
++    [change('bisector', { ticks: { AB: 1, BZ: 1 } }), /names point Z, which is not one of its points/],
++    [change('bisector', { segments: ['AB', 'AC', 'BC'] }), /angleMarks marks angle BAD, whose two sides are not both drawn/],
++    [change('mid', { ticks: { AN: 1, BN: 1 } }), /ticks marks BN, which is not drawn/],
++    // E is in line with side BC, past its end.
++    [change('bisector', { points: [...DIAGRAMS.bisector.points, { name: 'E', x: 5, y: 0 }], ticks: { CE: 1 } }), /ticks marks CE, which is not drawn/],
++    [change('bisector', { segments: ['AB', 'ABC'] }), /segments has "ABC"\. Write the two points it joins/],
++    [change('bisector', { angles: { BAC: 'a label that goes on and on' } }), /at most 18/],
++    [change('bisector', { ticks: { AB: 4 } }), /ticks for AB must be 1, 2 or 3/],
++    [change('bisector', { angles: { BDC: 'x°' } }), /too flat or too narrow/],
++    [change('bisector', { points: DIAGRAMS.bisector.points.slice(0, 1) }), /needs "points": 2 to 14/],
++    [change('bisector', { points: [...DIAGRAMS.bisector.points, { name: 'A', x: 9, y: 9 }] }), /names point A twice/],
++    [change('bisector', { points: [...DIAGRAMS.bisector.points, { name: 'E', x: 0.05, y: 0 }] }), /D and E are too close together/],
++    [change('bisector', { points: [{ name: 'A', x: '0', y: 1 }, { name: 'B', x: 1, y: 1 }] }), /point A needs numeric x and y/],
++    [change('circle', { circles: [{ center: 'O', through: 'Q' }] }), /circle needs a "center"/],
++    [{ type: 'diagram', points: DIAGRAMS.bisector.points, accessibleDescription: 'x' }, /joins no points/],
++    [change('bisector', { accessibleDescription: '' }), /no accessibleDescription/],
++  ];
++  const said = on(`return ${JSON.stringify(wrong.map(([figure]) => figure))}.map((figure) => f.validateQuestionFigure(figure).join(' '));`);
++  wrong.forEach(([, expected], index) => assert.match(said[index], expected));
++  // A label with no room is Pre-Flight's to refuse, and "not to scale" lifts only the comparison.
++  const { crowded, scaled } = on(`return {
++    crowded: f.auditQuestionFigures([{ figure: { ...D.circle, angles: { BAC: 'x°' } } }]).errors,
++    scaled: f.validateQuestionFigure({ ...${JSON.stringify(moved('bisector', 'A', 2, 5))}, notToScale: true }) };`);
++  assert.equal(crowded.length, 1);
++  assert.match(crowded[0], /no room for the label "x°" in angle BAC/);
++  assert.deepEqual(scaled, []);
++});
++
++test('on: arrows reach past the last named point, a middle point has a dot, and text is escaped', () => {
++  const { line, ray, dots, markup, past } = on(`
++    const layout = f.layoutQuestionFigure(D.vertical);
++    const rays = f.layoutQuestionFigure({ type: 'diagram', points: [{ name: 'B', x: 0, y: 0 }, { name: 'A', x: 4, y: 3 }, { name: 'C', x: 5, y: 0 }], rays: ['BA', 'BC'], angles: { ABC: '37°' }, accessibleDescription: 'An angle.' });
++    const ends = (role) => layout.items.filter((i) => i.role === role);
++    const stroke = ends('line')[0]; const [a, b] = ends('pointDot').slice(0, 2).map((d) => [d.cx, d.cy]);
++    return { past: Math.hypot(stroke.x1 - stroke.x2, stroke.y1 - stroke.y2) - Math.hypot(a[0] - b[0], a[1] - b[1]), line: layout.items.filter((i) => i.kind === 'arrow').length, ray: rays.items.filter((i) => i.kind === 'arrow').length,
++      dots: f.layoutQuestionFigure(D.mid).items.filter((i) => i.kind === 'dot').length + '/' + layout.items.filter((i) => i.kind === 'dot').length,
++      markup: svg(f.layoutQuestionFigure({ ...D.bisector, sides: { BC: '<b>x</b>' }, accessibleDescription: 'A "<script>"' })) };`);
++  assert.deepEqual([line, ray], [4, 2]);
++  assert.ok(Math.abs(past - 60) < 1, `30 past each end, found ${past}`);
++  assert.equal(dots, '0/4', 'where lines cross or meet needs no dot; the ends of a line do');
++  assert.doesNotMatch(markup, /<b>|<script>/);
++  assert.match(markup, /data-question-figure="diagram"/);
++});
++
++test('on: the Proof Builder may show one, Shapes on the Plane may not, and the browser gets only the picture\'s own fields', () => {
++  const { proof, plane, sent, none } = on(`
++    const { proofBuilderContract: contract } = await load('functions/shared/pathProofBuilderGrading.mjs');
++    const { PROOF_ITEMS } = await load('tests/browser/proofBuilderItems.mjs');
++    const question = { ...PROOF_ITEMS.write, figure: { ...PROOF_ITEMS.write.figure, teacherNote: 'use SAS' } };
++    const audit = (type) => f.auditQuestionFigures([{ type, figure: D.bisector }]).errors;
++    return { proof: audit('proofBuilder'), plane: audit('planeFigures'), sent: contract.sanitizePublicQuestion(question).figure, none: 'figure' in contract.sanitizePublicQuestion(PROOF_ITEMS.link) };`);
++  assert.deepEqual(proof, []);
++  assert.match(plane.join(' '), /opens in planeFigures, which does not show figures yet/);
++  assert.deepEqual(Object.keys(sent).sort(), ['accessibleDescription', 'angleMarks', 'points', 'segments', 'ticks', 'type']);
++  assert.equal(none, false);
++});
++
++test('on: every example proof has its picture, and it marks only what is given', () => {
++  const questions = JSON.parse(readFileSync(new URL('docs/plans/new-courses/teacher-import/Proof_Builder.json', root), 'utf8')).sections.flatMap((section) => section.questions);
++  const errors = on(`return f.auditQuestionFigures(${JSON.stringify(questions.map(({ questionId, figure }) => ({ questionId, figure, type: 'proofBuilder' })))}).errors;`);
++  assert.equal(questions.length, 6);
++  questions.forEach(({ figure }) => assert.equal(figure.type, 'diagram'));
++  assert.deepEqual(errors, []);
++});
+diff --git a/tests/platform/fixtures/diagrams.mjs b/tests/platform/fixtures/diagrams.mjs
+new file mode 100644
+index 000000000..66f69fdad
+--- /dev/null
++++ b/tests/platform/fixtures/diagrams.mjs
+@@ -0,0 +1,16 @@
++/* The diagrams a Geometry course draws most, for diagramFigure.test.mjs. Synthetic. */
++const P = (o) => Object.entries(o).map(([name,[x,y]])=>({name,x,y}));
++const c = Math.cos(Math.PI / 5) * 5;
++const s = Math.sin(Math.PI / 5) * 5;
++const F = {
++ vertical:{points:P({A:[-5,2],B:[5,-2],C:[-5,-2],D:[5,2],E:[0,0]}),lines:['AB','CD'],angles:{AED:'2',AEC:'1',DEB:'3',CEB:'4'}},
++ transversal:{points:P({A:[-5,2],B:[5,2],C:[-5,-2],D:[5,-2],E:[-1.6,-4],F:[1.6,4],G:[0.8,2],H:[-0.8,-2]}),lines:['AB','CD','EF'],parallel:{AB:1,CD:1},angles:{AGF:'1',BGF:'2',AGH:'3',BGH:'4',CHG:'5',DHG:'6',CHE:'7',DHE:'8'}},
++ bisector:{points:P({A:[0,5],B:[-3,0],C:[3,0],D:[0,0]}),segments:['AB','AC','BC','AD'],ticks:{AB:1,AC:1},angleMarks:{BAD:1,CAD:1}},
++ share:{points:P({A:[-4,0],B:[0,3],C:[4,0],D:[0,-3]}),segments:['AB','BC','CD','DA','BD'],ticks:{AB:1,BC:1,CD:1,DA:1}},
++ twoTriangles:{points:P({A:[0,4],B:[-1,0],C:[4,0],D:[8,4],E:[7,0],F:[12,0]}),segments:['AB','BC','CA','DE','EF','FD'],ticks:{AB:1,DE:1,BC:2,EF:2},angleMarks:{ABC:1,DEF:1},sides:{AC:'2x + 1',DF:'15'}},
++ mid:{points:P({A:[1,6],B:[-4,0],C:[6,0],M:[-1.5,3],N:[3.5,3]}),segments:['AB','BC','CA','MN'],ticks:{AM:1,MB:1,AN:2,NC:2},parallel:{MN:1,BC:1},sides:{MN:'x + 4',BC:'3x'}},
++ circle:{points:P({O:[0,0],A:[5,0],B:[-c,s],C:[-c,-s]}),circles:[{center:'O',through:'A'}],segments:['OA','OB','AB','AC','BC','OC'],angles:{BOC:'72°'}},
++ tangent:{points:P({O:[0,0],T:[0,5],P:[10,5]}),circles:[{center:'O',through:'T'}],segments:['OT','OP','TP'],rightAngles:['OTP'],sides:{OT:'5',TP:'12',OP:'13'},notToScale:true},
++ altitude:{points:P({C:[0,0],A:[0,6],B:[8,0],D:[2.88,3.84]}),segments:['AC','CB','AB','CD'],rightAngles:['ACB','CDB'],sides:{AC:'6',CB:'8',CD:'h',AD:'x'}},
++};
++export const DIAGRAMS = Object.fromEntries(Object.entries(F).map(([name, figure]) => [name, { type: 'diagram', accessibleDescription: `The ${name} diagram.`, ...figure }]));
+
+base-commit: 6b607d0aada33b03425c29a4fd30b695c51efa7f
+-- 
+2.43.0
+
+
+From d080f3a3c3f6b3eeecab88eb12d2ac9c677465d9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:14:12 +0000
+Subject: [PATCH 2/5] Geometry diagrams: the switch ledger's boxes
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../platform/contract/newCourseIntents.js.json   |  2 +-
+ .../platform/contract/proofBuilderIntent.js.json |  2 +-
+ .../src/platform/figures/diagramFigure.js.json   |  3 +++
+ .../src/platform/figures/questionFigure.js.json  | 16 ++++++++++++++++
+ 4 files changed, 21 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/figures/diagramFigure.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/figures/questionFigure.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index fab2f5027..21b6dc434 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"53d906e7a75133ef","at":"+1,30 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"a22732f2c16f5cd4","at":"+1,39 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
+index 93c3bb310..677059325 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"02b52bc98d016ce4","at":"+1,25 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"47b2fa7c3a952c4a","at":"+1,25 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/figures/diagramFigure.js.json b/docs/plans/switch-ledger/src/platform/figures/diagramFigure.js.json
+new file mode 100644
+index 000000000..09e81e388
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/figures/diagramFigure.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c03ffa47ba5005a5","at":"+1,313 (added)","box":"b","what":"geometry diagrams, off as shipped"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/figures/questionFigure.js.json b/docs/plans/switch-ledger/src/platform/figures/questionFigure.js.json
+new file mode 100644
+index 000000000..3d35e5f33
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/figures/questionFigure.js.json
+@@ -0,0 +1,16 @@
++[
++{"key":"2958f5604080306c","at":"+221","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"5504105a0195364e","at":"+460","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"589318f5288b1109","at":"+449","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"64146dcbf6bac7cb","at":"+368","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"6acbeae7ef30529e","at":"+519","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"9b2e677fc4a79d3a","at":"+511","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"a37358cc0f1ca9dc","at":"+380","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"c1b2108d4f496bb9","at":"+32,2","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"ca9904c0f42c610c","at":"+468","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"dc465ae2f15d7ac1","at":"+805","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"f3203275ff3eebf2","at":"+532","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"f593ddc440e1a4f1","at":"+25,3","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"f60e4b140fb2ef01","at":"+432","box":"b","what":"geometry diagrams, off as shipped"},
++{"key":"ff732bfb5cd1a010","at":"+185","box":"b","what":"geometry diagrams, off as shipped"}
++]
+-- 
+2.43.0
+
+
+From 07ea5247bed865fbd367621ed08cf30947da0e30 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:31:43 +0000
+Subject: [PATCH 3/5] Geometry diagrams: a proof's picture is one of the fields
+ sent, and only its own fields
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/platform/proofBuilderIssued.test.mjs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/tests/platform/proofBuilderIssued.test.mjs b/tests/platform/proofBuilderIssued.test.mjs
+index fc3edd6bc..58a14fe9d 100644
+--- a/tests/platform/proofBuilderIssued.test.mjs
++++ b/tests/platform/proofBuilderIssued.test.mjs
+@@ -19,9 +19,12 @@ const grade = (question, raw) => gradePathResponse({ privateGrading: JSON.parse(
+ test('only named fields travel', () => {
+   Object.entries(ITEMS).forEach(([name, item]) => {
+     const statements = item.statements.map((entry) => ({ ...entry, note: 'SECRET', because: entry.because?.map((way) => ({ ...way, note: 'SECRET' })) }));
+-    const { tool } = buildPublicToolPayload({ ...item, statements, answer: 'SECRET', explanation: 'SECRET', solution: 'SECRET', lines: 'SECRET', studentActions: ['SECRET'] });
++    const figure = item.figure && { ...item.figure, note: 'SECRET', answer: 'SECRET' };
++    const { tool } = buildPublicToolPayload({ ...item, ...(figure ? { figure } : {}), statements, answer: 'SECRET', explanation: 'SECRET', solution: 'SECRET', lines: 'SECRET', studentActions: ['SECRET'] });
+     assert.doesNotMatch(JSON.stringify(tool), /SECRET|because|"from"|"id"/, name);
+-    assert.deepEqual(Object.keys(tool).sort(), ['given', 'lines', 'mode', 'prompt', 'prove', ...{ write: ['reasons'], link: ['asked'] }[name] || []].sort(), name);
++    assert.deepEqual(Object.keys(tool).sort(), ['given', 'lines', 'mode', 'prompt', 'prove', ...(item.figure ? ['figure'] : []), ...{ write: ['reasons'], link: ['asked'] }[name] || []].sort(), name);
++    // The picture goes whole, with nothing else an author left in it.
++    assert.deepEqual(tool.figure, item.figure, name);
+     tool.lines.forEach((line) => assert.deepEqual(Object.keys(line), name === 'write' ? ['ref', 'text'] : ['ref', 'text', 'reason'], name));
+     assert.equal(certifySecureItem(item).compatible, true, name);
+   });
+-- 
+2.43.0
+
+
+From 36aaef26103093149dd2dacbb3970efede880a85 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 19:39:29 +0000
+Subject: [PATCH 4/5] Geometry diagrams: the switch ledger's box for the
+ proof's picture
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/pathProofBuilderGrading.mjs.json           | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
+index ed1bcdf96..7c40d3efe 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"22aca9a9ea944ca0","at":"+1,39 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"e7b6eaf08f39fbf7","at":"+1,42 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
+
+From 1f445336ba861bbd77d6eeaf532c6883f2b25be6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:37:11 +0000
+Subject: [PATCH 5/5] The switch ledger's boxes on the new base
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+index 5018d12ce..d4a40de57 100644
+--- a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"efaad8405efef1f2","at":"+1,310 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"f43a169f6d0d0202","at":"+1,317 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+-- 
+2.43.0
+
