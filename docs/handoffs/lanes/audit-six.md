@@ -42,7 +42,24 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
   The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
 
-## MASTERED-NEEDS-RIGHT (`claude/lane-mastered-needs-right` at `00bd1b293`): nothing owed with both switches off; TAKE once my full platform suite passes (queued)
+## MASTERED-NEEDS-RIGHT, re-cut with a third patch (`claude/lane-mastered-needs-right` at `8466cc349`, `slice-patches/recut/`): nothing owed with both switches off; TAKE once my full platform suite passes (queued)
+
+| Patch | sha256 | Tree on the stack at PLATFORM-WORDS (`ecd05385f4b7`) |
+| --- | --- | --- |
+| 01-mastered-needs-harder-right | `87143bb29f6c` | `b61578df9fe2` |
+| 02-count-mastered-without-harder-right | `0afc3b0597f4` | `a9ffd9036d4f` |
+| 03-assignment-average-secure-at-most (new) | `ec9ea80b5cb1` | `ebeb1991597a` |
+
+They apply after the moving and notes patches, so the clash I raised is gone. 01 and 02 are the patches in the row below with one ledger entry moved. **03 is grading code.** The lane reports the owner answered "Yes to 167": with the rule on, the assignment average shows Secure at most.
+- **Off:** no app file in the build differs in size from the same stack without the three. First load within baseline. The lane pins what main says for 600 made-up students in every reader.
+- **01's rule is rewritten in 03:** the old rule is main's function again and the new one wraps it. My own probe from the row below, run again on 03: 149,826 answers, no wrong level, no moved estimate.
+- **Six planted faults, all red:** the average still saying Mastered; the Path left to its own 0.9 cut-off; the Path saying Mastered from the average; a wrong DOK-3 answer counted; the assignment count laid over a server record; the count tool ignoring records stored split.
+- **Emulator, 17 files:** 107 of 107 as shipped; 105 of 107 with both forced on. One is the lane's test of the shipped state; the other builds its students with the rule already on, so the tool rightly counts three drops where it expects one.
+- **For the owner, before turning it on:** a skill that is Mastered only by the assignment average drops to Secure **that day**, with no new answer from the student, and its place on the Path can change. The count tool says how many; it reads real records, so only the operator can run it.
+- **Two cut-offs at 90% the lane's page does not list, both unchanged by 03:** the weekly plan still labels a skill at 90 or more as "Challenge" work (`recommendationV2.js:169`), and the server still lets a Challenge open at a stored estimate of 90 (`courseChallengeEarned`, `mathPathFunctions.js:1246`). Neither shows the word Mastered. Worth a line on that page.
+- **Not run:** the rules suite (no rules change); browser journeys.
+
+## MASTERED-NEEDS-RIGHT, first cut (`00bd1b293`): replaced by the re-cut above; its checks stand
 
 | Patch | sha256 | Tree on `7410a50b033d` |
 | --- | --- | --- |
@@ -77,7 +94,7 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
   - Closed work that is practice only never opens on notes: the check on closed work still comes first.
   - Browser driver, 23 of 23 with the switch on. Build with it off: the notes are not in it, no app file but the example player (the moving patches) differs by more than 25 bytes, first load within baseline.
 - **NOTES-TESTS `01fab9a47e0a`:** nothing owed, TAKE with NOTES-CLOZE.
-- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once a full platform suite passes. It also applies without the notes, straight after MOVING-BACK (tree `ec68cc953b4f`). After NOTES-TESTS the tree is `ecd05385f4b7`; my full suite is queued on that with both mastery patches on top (`27e8bc463ee6`). The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
+- **PLATFORM-WORDS `60b7e5f1a66e`** (tree `3ec99e4f0940`, matches; the earlier cuts `3ea05b30386b` and `6c832fe8583d` are dead): nothing owed. TAKE with the owner's own yes, once a full platform suite passes. It also applies without the notes, straight after MOVING-BACK (tree `ec68cc953b4f`). After NOTES-TESTS the tree is `ecd05385f4b7`; my full suite is queued on that with the three mastery patches on top (`ebeb1991597a`). The asymptote sentence, its Spanish, the "Give" wording and both red tests are fixed.
   One of those tests asked for at least three lines naming log_0.5 and there are now two, because the shortened opening hint no longer repeats the function. It now requires exactly those two, word for word, and still checks how each is drawn: not weaker.
 
 What follows was written on the earlier cut.
@@ -99,7 +116,7 @@ All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDA
 - **Optional:** the domain tip says "List every allowable input" and then asks for an interval; "Give" fits both. The absolute-value hint no longer says that zero gives one equation; no lesson question I found needs it.
 - **Ran:** build, first load, lint with no errors. 78 test files that reach these words: 1,078 of 1,080 pass, the two above fail. **Not run:** the full platform suite on this patch, and its drivers.
 
-## Teacher boundaries and rules-reads, current cuts (`claude/lane-review-rules-reads` at `6f39e1e88c16`): nothing owed on any; each is TAKE once the runs below pass
+## Teacher boundaries and rules-reads, current cuts (`claude/lane-review-rules-reads` at `6f39e1e88c16`, 1b at `3fe66b5e9`): TAKE, every one, in the order and with the yes the table names
 
 | Patch | sha256 | Tree, on its base | Needs |
 | --- | --- | --- | --- |
@@ -126,7 +143,9 @@ All of it applies together on main `53cb8403c` (tree `007ad0866dab`): ledger cle
 - **Ran:** 123 tests in the changed platform files; Test Cycle certification, 1b's file and 2's file, 60 of 60; lint on the boundary four, no errors.
   On the first re-cut, whose rules are the same and whose functions differ only in 1b's fix: the full rules suite with 1a, 467 of 467, and the whole functions emulator suite, 691 of 691. Journeys on 1c that pass so far: colleagueClassJourneys (C1 to C12), journeys, studentNameJourneys, appUrlJourneys, findWorkJourneys.
 - **Full rules suite with every rules patch:** 481 of 481 on main, 468 of 468 on #880.
-- **Running or queued, on the tree with everything:** the platform suite, `tests/tools`, the whole functions emulator suite; and 17 more teacher journeys.
+- **On the tree with everything (`007ad0866dab`), all green:** platform suite 22,102 tests, 22,100 pass, 2 skipped, 0 fail; `tests/tools` 2,029 of 2,029; the whole functions emulator suite 703 of 703.
+- **Teacher journeys on the four boundary patches: 22 of 22.** `assignmentChromeJourneys` stopped the first time because I had not started its second server; with it, it passes.
+- **Not run:** journeys on the rules-reads patches; browsers against real rules; anything on a live project.
 
 ## MOVING-GRAPHS and MOVING-BACK (`claude/lane-design-moving-explanations` at `83295af1f596`): nothing owed for a merge with the switch off; TAKE after MOVING-EQUATIONS, once a full suite passes
 
