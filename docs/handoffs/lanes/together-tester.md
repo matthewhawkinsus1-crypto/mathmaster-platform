@@ -17,6 +17,62 @@ Drivers: `tests/browser/togetherTester/` on this branch. They import the rig by 
 
 In walk 3 the first run found no skill to offer: the page was opened before the scoring trigger had read the five answers. The driver now waits for that; second run as above.
 
+## Third pass, on `main` `32a5b9bb41f4` (tree `11bdb4bc84fe`): 37 cuts in one tree, `f20df9aad03e` (suites running)
+
+The lanes lead sent the new base and newer cuts. This tree holds everything still offered: the calculator cut is on `main`, and the retired forms are replaced. 34 apply as they are; three do not, resolved here by keeping both sides.
+
+**NUMBER-BOX-ACCEPTS-OWN-UNIT `6bca9446…` does not grow a first load.** Built just before and just after it: `answerUtils` 52 bytes gzip smaller (733 raw), no other first-load file differs in content. The old form `6b4ce12f…` added 493 (finding T6, closed by the re-cut).
+
+**Whole tree against `main`, by content:** sign-in 0 files; student Home `answerUtils` −52 and `App` +3 (10 raw bytes fewer); teacher Home's own `TeacherWorkspace` +3, `needsAttention` −23.
+
+Exit 0: lint, build, first-load budget, build:firebase, writing standard, Path release check. Functions manifest exit 1: only `getGoalEvidenceReport` added. Ledger exit 1: the same three stack files as the first pass, none new.
+
+| Cut | sha256 | Tree after | Applies |
+|---|---|---|---|
+| 02-staar1 | `075318aec14c128a` | `fcd20cd1c440` | as is |
+| 03-staar2 | `ccd2459f595cd3ee` | `b7c1f975bf19` | as is |
+| 04-staar3 | `8470733a236a89c0` | `11cfe70bdd35` | as is |
+| 05-staar4 | `25fc9a6186ad7f24` | `36a149d5fa75` | as is |
+| 06-sectest | `4caab40f3de7ff33` | `7f1980d30bf5` | as is |
+| 07-pathkeeps | `a916fb11e5f84ccf` | `baf2e07c04f7` | as is |
+| 08-goalfix | `0c185f6663881371` | `68eff91bfc16` | as is |
+| 09-goalnote | `f8644b0a90287fb2` | `ea782f90c617` | as is |
+| 10-E1 | `da745444f5660515` | `bfba6d2d67a8` | as is |
+| 11-E2 | `c5c827cf46a64e6a` | `d28b8eeb7cbd` | plans page; kept both sides |
+| 12-E3 | `26e404fc23b7f231` | `0c4fe3a96ce3` | plans page; kept both sides |
+| 13-E3small | `291ee72946ba43f5` | `11f7c5aaf118` | as is |
+| 14-E2newview | `cededca52e119462` | `eaf212d4bd76` | as is |
+| 15-E3fake | `161172293d790d48` | `8355ea86ea25` | as is |
+| 16-assign | `3d6f623687d81e81` | `77b5f08e9b80` | as is |
+| 17-formF | `68965c9adcaf3044` | `feaab2c11d95` | as is |
+| 18-keys | `a2b9b75db663df9f` | `0ad2f860ecc9` | as is |
+| 19-keysnote | `8a576c715a365f30` | `7841f39d2e9c` | as is |
+| 20-factored | `ddd5346921327046` | `858945b4b88a` | as is |
+| 21-solver-0-DISTRICT-SWITCH | `b4df75ad7f0d8410` | `b5505511d327` | plans page, `districtFeatureGate.mjs`, its record; kept both sides |
+| 22-solver-1-RESOLVER | `79315f30dea50606` | `e75d712a092e` | as is |
+| 23-solver-2-SETUP-CHECK | `97dbc976c4fb7bf8` | `03038c53d14b` | as is |
+| 24-solver-3A-RECORD | `ba9a8ba81cf27ede` | `99617c66e6ef` | as is |
+| 25-solver-3B-CALLER | `f9c97b2a5e2c9fab` | `2f232812c257` | as is |
+| 26-solver-4-PREFLIGHT-SETTING | `7ab09a53346089de` | `329d4453a97e` | as is |
+| 27-solver-1B-V5-QUESTIONS | `913fbaf16a385b17` | `6bbdaa34756d` | as is |
+| 30-memo | `c2f7a5282e6542c3` | `bc97ef38098d` | as is |
+| 32-factorbox | `8a5b8b377173b5b7` | `5b4e3a07d383` | as is |
+| 40-bell | `4285d0cb36c3f24d` | `92cef8bbff8f` | as is |
+| 41-warmup | `3c5b3854ccbcb703` | `4dca6c8c147b` | as is |
+| 42-focus | `75645374940db900` | `97ba2e60e41f` | as is |
+| 43-unit | `6bca9446406de12d` | `6dcec4b2faf9` | as is |
+| 44-domrange | `43b5fd7489543097` | `8f49675225bf` | as is |
+| 45-live | `e17ba838fa421927` | `b9c0ca8bd856` | as is |
+| 46-similar | `11dff8c75780bd90` | `3297b44592c2` | as is |
+| 47b-regrkeys | `2b15011eee235979` | `20416824f1bf` | as is |
+| 48-shuffle | `9d24ef47651fd1f1` | `f20df9aad03e` | as is |
+
+## Second pass, on the old base: stopped part-way
+
+Tree `fda122b89e13`, with the old unit cut. Lint, both builds, budget, writing standard and Path release check exit 0; `dolCloseCopy.mjs` exit 0. **Its platform and emulator suites were stopped by me and count as no result**, because the third pass holds all of it. The only failure by then was T2.
+
+On a screen, in the harness, a box labelled "Length (cm)", answer 5: "5 cm" right, "5" right, "5 m" "Not quite". Labelled "Length", "5 cm" is "Not quite" though the question is in centimetres: as the cut is designed, which reads the label only.
+
 ## `main` has moved to `32a5b9bb4` (#899, #900): what still applies there
 
 Not re-based; tried in a throwaway tree, apply only, no suite.
@@ -62,6 +118,7 @@ Not re-based; tried in a throwaway tree, apply only, no suite.
 | T2 | SERIOUS, for the merge order only | In a run | **A test cut 0 changes goes red once E1 is there.** `districtLaterScreens.test.mjs`, "solverSupport guards no function, and student goals keep their three callables beside it": it pins three names and E1 makes four. Behaviour intact; the pin needs `getGoalEvidenceReport` |
 | T3 | SERIOUS | On a screen, both switches on (it does not depend on them) | **Home tells an ordinary teacher with no classes two opposite things.** The first line of the page: "No classes yet. Create a class in Administration so rosters, pacing and grades have somewhere to live." Further down, form F's line: "Only an administrator can create one." That teacher has no Administration. The first is `ClassContextBar.jsx:108`, on `main` before any cut; form F made the second line right and left the first. The board lists line 108 among "words that still say in Administration" but the re-cut of form F is asked only for line 226. Take both. Reached: rig, teacher signed in by email, the classes deleted, page reloaded; nothing scrolled |
 | T4 | MINOR | By reading, and the run | **A STAAR cut's test works round the fault the calculator cut fixes, and says it is still there.** `staarColourChoicesComplete.mjs`, near line 343: "Opened a second time, the calculator keeps the equation but does not draw its line until the row is edited". Untrue with both in. It types a digit and takes it back, so it would not notice the fault coming back; `assignmentGraphingCalculator.mjs` would. The test passes: 22,960 pairs, 0 failing, 31 listed |
+| T6 | SERIOUS, closed | In a build | The old NUMBER-BOX-ACCEPTS-OWN-UNIT `6b4ce12f…` added 493 bytes gzip to the student's first load (`answerUtils` pulled `fieldUnits.mjs` in). The re-cut `6bca9446…` does not |
 | T5 | MINOR | On a screen | In a STAAR colour choice the calculator says "Tap a gray point on line 1 to see its coordinates." The points are yellow in Yellow on Blue. Not checked on `main` |
 
 ## Polish notes (raise only)
