@@ -56,7 +56,7 @@ Exit 0: lint, build, first-load budget, `build:firebase`, writing check. The swi
 
 ### What a visitor sees
 
-Every one: demo school, 1366 by 768. "All off" is my tree with every build switch off.
+**The scratch-only workaround for F0 was in force for every finding and polish row from builds with Plane Space on** (the demo seed answers the two Plane Space questions; it is not on this branch and will not be). Every one: demo school, 1366 by 768. "All off" is my tree with every build switch off.
 
 | # | Rate | Switches | What a visitor sees |
 |---|---|---|---|
