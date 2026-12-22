@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 06:35 UTC on 2026-12-22: #885's red job DIAGNOSED: a midnight wait longer than the step's limit, on `main` too; Q146 asked
+
+- **Diagnosis.** "Live Challenge finish integration suite" timed out twice on #885 (05:50 and 06:06 UTC), 97 passed, 0 failed. `tests/integration/dolExtraTimeServer.test.mjs` waits on the real clock until its run fits inside one Chicago school day (`tests/integration/support/schoolDay.mjs`, up to about 25 minutes around 06:00 UTC); the step's limit is 10 minutes (`.github/workflows/full-platform-suite.yml`, lines 82 to 84). Reproduced by me on `main` `d9b7ad8b57e4` at 06:21 UTC: the file alone did not finish in 120 s. Not #885's; its one re-run is used; one comment posted. **Rule for every lead and lane until fixed: a CI run of the full suite that starts between about 05:35 and 06:25 UTC (04:35 to 05:25 in summer) can time out in this job; do not open or push a pull request in that window.** A fix (the step's limit against the wait) is a slice for the guard lane, to be asked of the owner.
+- **Demo four:** my run on `d9b7ad8b57e4`, tree `09298bf35c86`: ledger 0, lint 0, platform 22,041 tests, 22,039 passed, 0 failed, 2 skipped. Asked of the owner as Q146 (open and merge when green).
+
 ### State, 06:25 UTC on 2026-12-22: H1 to H12 and Q49 accepted; NO LAWYER: a legal research lane instead
 
 - The owner's words are on the decisions page. **Lanes lead:** wherever a plan of yours waits "for the lawyer" (the T-TESS line, the export of goals, the agreement naming goals), it now waits for the legal research record, `docs/commercial/legal-research/` on `claude/lane-legal-research`, and the owner's reading of it. Q49 is closed in its three parts.
