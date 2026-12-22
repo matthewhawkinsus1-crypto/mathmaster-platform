@@ -1,4 +1,4 @@
-STATE: half done (2026-12-22, 09:35). Every head sent to me has a verdict, and nothing is owed to me. R6 waits on a ruling from the lead on its order with R5, and on its lane for two tests (R6-T) and one line. Next: R6-T and R7, when gated. PASTED-LIST-ON is with audit five. The ones below are still open.
+STATE: half done (2026-12-22, 09:20). Every head sent to me has a verdict, and nothing is owed to me. R6 waits on a ruling from the lead on its order with R5, and on its lane for two tests (R6-T) and one line. Next: R6-T and R7, when gated. PASTED-LIST-ON is with audit five. The ones below are still open.
 
 Open verdicts (patch, the head I read, what is owed, by which lane):
 - Lesson import, the whole chain re-cut on `main` `e281c2f33` (faults lane): TAKE, delta only. Trees: A `d224f0b86`, A2 `c5eee82cb`, B `45ba6224d`, B2a `7f2ff7391`, C after the chain `811cd3949`, C alone `81c290478`. `aiLessonImport` still waits on the owner deploying C.
