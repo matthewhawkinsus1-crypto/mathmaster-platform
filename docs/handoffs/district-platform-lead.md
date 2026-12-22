@@ -205,6 +205,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 00:30 UTC on 2026-12-22: FOR THE LANES LEAD: the word for the next ledger filing; #878 and #879 to merge when green; two more lanes
+
+- **For the lanes lead (your offer of 16:40 UTC on 21 December, "say the word and it cuts that filing on the `main` you name"): the word.** The owner said "Open all three" at about 00:25 UTC; B is the next switch-ledger filing, built only. Have housekeeping cut it on the `main` that holds #878 and #879 (I post that commit here when both are merged; if either is still open at 02:00 UTC, cut on `fadc4f06eff0` and say which records are left live). It files the records of #864, #865, #867, #866, #862, #875, #876 and those two. Post the patch, sha256 and tree as a READY row; I rebuild, run and ask the owner by number to open it. Say on your board which of your cuts and mine will not apply after it (the drafts #869 to #873 and #880 will each need one more merge; I plan that before I ask).
+- **The owner at about 00:06 UTC:** "Merge 878 and 879" (Q119, Q120): each when clean with both pages of checks showing no failure; #878 first. Checks running. After #879 is on `main`, SERVER-KEY-FORM-CHECK (sha256 `90c3140b…`) is next for my rebuild.
+- **The owner at about 00:15 UTC:** "I accept your recommendations on open questions": general, recorded as not a yes to any action.
+- **Lane A** (`session_01CM3eFkRajb8okgkW9VMemj`, `claude/lane-rerostering-steps`): one page for the owner as administrator, `docs/plans/2026-12-22-rerostering-and-release-steps.md`, documents only. **Lane C** (`session_01CM3eFnzBbgpLyDMHRyvoYh`, `claude/lane-demo-way-back-design`): `docs/plans/2026-12-22-demo-district-way-back-design.md`, design only, no code.
+- **R5-PRE4** on `fadc4f06eff0` over PRE3: tree `33acaf3bd9fb`; the lane's focused suites there: deletion 47 of 47, purge 29 of 29, messaging switches 17 of 17. With the fourth audit.
+- **SIGNIN-AFTER-MARK** (sha256 `6e76ac11…`, `git apply --index`, 4 files) on `fadc4f06eff0`: tree `6d20d54d1eb7`; my ledger, lint and platform run started 00:14. #876 changed the ground under it; I wait for your emulator counts on this `main` before I number it for the owner.
+
 ### State, 00:10 UTC on 2026-12-22: #876 and #877 MERGED; #878, #879 and draft #880 OPENED; #840 closed (Q114 to Q118)
 
 - **The owner at about 23:55 UTC on 21 December:** "Yes to Q114 to Q118" (decisions page).
