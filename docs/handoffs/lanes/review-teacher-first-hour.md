@@ -276,6 +276,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 ### `slice-patches/open-administration-form-f.patch` (finding 3), the one to use
 
+- **The lead's audit: TAKE, no change.**
 - sha256 `68965c9adcaf3044ca0159fe7366a5f092359e5eb94f62d06b81591dac5cce1d`. The owner's yes to its words is Q170, as told by the lead. 4 hunks, all box a.
 - On main `53cb8403c`, on top of assign-to-class: tree `6d1575b7d5c35de5566c3009ebc094ca119fb23f`. Journeys 0 (28 of 28 in one run); build, budget, build:firebase 0; ledger 0; lint 0; platform shards 0, **1, then 0**, 0, 0.
 - Shard 2 failed once because two of my own emulator files were in that folder (`deploymentVouches.test.mjs`). With them moved out the whole shard passes, 5,697 of 5,697.
@@ -285,6 +286,7 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 ### `slice-patches/assign-to-class-focus.patch` (found by the accessibility lane)
 
+- **DO NOT USE this cut, nor its on-1c version.** With the form open, typing in Search sends all but the first letter into the due date: "L3" changed 17 December to 17 March, unsaved and unannounced. The lead's audit found it, and I reproduced it. My journey N had not tried it. A re-cut is in its full gates and will replace both files.
 - sha256 `5504019479feb87d023085a2e2cc50dce2c6aa57334e4fc7a1e91d1a0e2a8ce1`. **Needs the owner's yes.** One attribute, box a, on top of assign-to-class: when the class and date boxes open, the keyboard is in "Regular due".
 - On main `53cb8403c`: tree `cce07730c4383f92b56ccd41e8498f41b3e467bd`. Journeys 0 (28 of 28 in one run), build, budget, build:firebase 0, platform shards 0, 0, 0, 0, ledger 0, lint 0, first load 0 bytes.
 - Journey N covers both ways in, the Library and a lesson's "Dates & Classes". Red with no focus, and with focus in the wrong box.
