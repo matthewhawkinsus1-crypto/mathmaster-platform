@@ -54,7 +54,7 @@ test('a first row of column headings is a header, shown and not sent; a numeric 
 });
 
 test('headings are read however a school system words them, when they are in the screen\'s order', () => {
-  for (const line of ['ID\tFirst\tLast', 'Student ID,First Name,Last Name', 'Student Number\tGiven name\tSurname', 'SIS ID\tLegal First Name\tLegal Last Name', 'District/SIS student ID\tFirst name\tLast name', 'student_id\tfname\tlname', 'Student #\tPreferred First Name\tFamily Name']) {
+  for (const line of ['ID\tFirst\tLast', 'Student ID,First Name,Last Name', 'Student Number\tGiven name\tSurname', 'SIS ID\tLegal First Name\tLegal Last Name', 'District/SIS student ID\tFirst name\tLast name', 'student_id\tfname\tlname', 'Student #\tPreferred First Name\tFamily Name', 'Stu ID\tStu First Name\tStu Last Name']) {
     const parsed = parsePastedRoster(`${line}\n1500123\tJordan\tWilliams`);
     assert.equal(parsed.error, null, line);
     assert.equal(parsed.header?.line, 1, line);
@@ -63,11 +63,26 @@ test('headings are read however a school system words them, when they are in the
 });
 
 test('a header naming the columns in another order refuses the whole paste: swapped names are never previewed as ready', () => {
-  for (const line of ['Student ID\tLast name\tFirst name', 'ID,Last,First', 'Last Name\tFirst Name\tStudent ID', 'First name\tLast name\tID', 'Student ID\tSurname\tGiven name', 'Student ID\tStudent Name', 'Student ID\tFirst name\tLast name\tGrade', 'Student ID\tApellido\tNombre', 'Code\tLast name\tFirst name']) {
+  for (const line of ['Student ID\tLast name\tFirst name', 'ID,Last,First', 'Last Name\tFirst Name\tStudent ID', 'First name\tLast name\tID', 'Student ID\tSurname\tGiven name', 'Student ID\tStudent Name', 'Student ID\tFirst name\tLast name\tGrade', 'Student ID\tApellido\tNombre', 'Code\tLast name\tFirst name', 'Stu ID\tStu Last Name\tStu First Name']) {
     const parsed = parsePastedRoster(`${line}\n1500123\tWilliams\tJordan`);
     assert.deepEqual(parsed.rows, [], `no row to preview or send: ${line}`);
     assert.match(parsed.error, /The header row reads ".+"\. The columns must be District\/SIS student ID, First name, Last name, in that order\./, line);
   }
+});
+
+test('a header in another order refuses the paste wherever it sits: a title line above it hides nothing', () => {
+  for (const [text, line] of [
+    ['Period 2 roster\nStudent ID\tLast name\tFirst name\n1500123\tWilliams\tJordan', 2],
+    ['Period 2 roster\n\nPrinted 12/21\nID,Last,First\n1500123,Williams,Jordan', 4],
+    ['Algebra I\nLast name\tFirst name\tStudent ID\nWilliams\tJordan\t1500123', 2],
+    ['1500122\tAvery\tLee\nStudent ID\tLast name\tFirst name\n1500123\tWilliams\tJordan', 2],
+  ]) {
+    const parsed = parsePastedRoster(text);
+    assert.deepEqual(parsed.rows, [], `no row to preview or send: ${text}`);
+    assert.ok(parsed.error.startsWith(`The header row on line ${line} reads "`), parsed.error);
+  }
+  // In the right order under a title, nothing is refused: the title and the header are bad rows, the student is ready.
+  assert.deepEqual(preview('Period 2 roster\nStudent ID\tFirst name\tLast name\n1500123\tJordan\tWilliams').map((row) => row.status), ['blocked', 'blocked', 'ready']);
 });
 
 test('a first row with a blank or wrong ID that carries names is a bad row, counted and listed as not created', () => {
