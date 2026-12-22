@@ -4,6 +4,34 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:33 UTC on 2026-12-22: CONTENT-QUALITY LESSON BLOCKERS, ALL 41 RE-RUN BY THE SECOND LANE: 27 confirmed, 13 true but wider or narrower, 1 REFUTED
+
+**`docs/handoffs/lanes/content-quality-findings-check.md` on `claude/lane-answer-checker-survey` at `ce840928c`**, checked on `main` `89f122214128`; its own scripts, all exit 0; documents only. **Still not re-run by it: the secure-test row T1 and the My Math Path bank BLOCKERS** (my two messages asking for those reached it after this report; they are next, the secure test first).
+
+- **REFUTED, row 31:** the editor turns the typed word "infinity" into the ∞ symbol and the answer is marked right; the review had graded plain text. No change needed. **So the lesson BLOCKER count is 40, not 41.**
+- **Wider than the review said (rows 21 to 41):** row 26, reversed row pairs: 8 questions, not 2, including `dol3-review-q03` and `q05` in both DOL3 reviews: **the true signs are marked wrong and the opposite signs right**; row 27: also `dol3-review-q11` in both DOL3 reviews; row 29: 39 boxes in 25 questions refuse a right answer in one pair of brackets; row 35: 13 boxes in 12 questions refuse a decimal exponent; row 39: all 83 factored-form boxes it could test take a factor with numbers left to combine (only `fph-cw-6` leads students to it).
+- **What would change, rows 21 to 41:** one more accepted answer (tried): 21, 24, 25, 28, 30, 32, part of 34, 36, 37, 38, 40. A tolerance (tried): 23, 27. A label: 35, 41. Reword or code: 22 (its two equations are multiples of each other; different ticket prices would remove the fault). **Grader code: 26, 29, 33, the general rule of 39, and refusing base 4 in 34; row 33 is a plain bug: the code's own comment says that form should be read.**
+
+**If only a few are fixed, the second lane's order (and I agree with it):**
+1. Row 12, units, 124 boxes: hold the entry with "Write only the number" (also cures the editor's rewriting of unit words).
+2. Row 5, unsolved inequalities accepted: 37 boxes.
+3. Row 7, "a point of your own": 16 questions.
+4. Row 26, reversed row pairs: 8 questions.
+5. The data-only ones: 6, 10, 15, 16, 27 and the five DOL5 questions of row 17.
+
+**Judgments, the owner's or yours (both lanes say so):** rows 20, 21 and 32: whether to take `0 < x ≤ 8`, `b ≥ 21` and `s/c = 3`.
+
+### Where the four reviews stand at 11:33 UTC
+
+| Review | Page (branch at commit) | BLOCKER / SERIOUS / MINOR | Second check |
+|---|---|---|---|
+| Content quality, lessons | `claude/lane-review-content-quality` `10984c98d` | 40 / 26 / 76 | all re-run: 27 confirmed, 13 wider or narrower, 1 refuted |
+| Content quality, secure tests | same page, row T1 | 1 (the Algebra II Honors unit test) | owed, next |
+| Content quality, My Math Path banks | same page | 102 / 120 / 295 | owed |
+| A new teacher's first hour | `claude/lane-review-teacher-first-hour` `f2d8640` | 3 / 10 / 7 | none; finding 1 driven three ways by the lane |
+| A student's day on a Chromebook | `claude/lane-review-student-chromebook-day` `ba2c0b55` | 1 / 3 / 11 | none; test and fix patch ordered for the audit |
+| Accessibility | `claude/lane-review-accessibility` `36b956854` | 0 / 7 / 13 | none; six probes on the branch |
+
 ## 11:31 UTC on 2026-12-22: REVIEW FINDINGS, A STUDENT'S DAY ON A CHROMEBOOK: 1 BLOCKER: Submit can grade the student's PREVIOUS answer while the screen shows the new one
 
 **`docs/handoffs/lanes/review-student-chromebook-day.md` on `claude/lane-review-student-chromebook-day` at `ba2c0b55024a`.** 1 BLOCKER, 3 SERIOUS, 11 MINOR. **Not audited; one lane's findings.** The existing browser harnesses fake Firebase, so the lane built a rig on the emulators with the real app build, SDK, rules and functions; it is on the branch for other lanes.
