@@ -2,10 +2,20 @@
 
 Newest first.
 
-## 2026-12-22, 23:20 UTC: in progress
+## 2026-12-22, 23:45 UTC: audit two's verdicts, the pacing re-cut, two more patches
 
-- The tracked full run on the final tree of the six is going, alone.
-- Row 12's half and row 44 are written, and wait for that run to end before their own tests run.
+| Patch | Audit two | Now |
+| --- | --- | --- |
+| ASSIGNMENT-MENU-FITS | TAKE, once the owner says yes to the look | Unchanged. The README now says that at 600 high Archive and Delete still need a scroll |
+| ASSIGNMENT-MENU-EDIT-QUESTIONS | TAKE, words to the owner; two old mentions must follow it | Unchanged. The two lines in `src/AssignmentLibrary.jsx` (90 and 94) are ready in scratch, not delivered, until the lead says |
+| REVIEW-FIRST-BOX-QUIET | TAKE, once the owner says yes to the look | Unchanged |
+| REVIEW-FIRST-BOX-WORDS | TAKE, words to the owner | Unchanged |
+| PACING-PLAIN-WORDS | TAKE WITH CHANGES (one) | **Re-cut** with the audit's sentence and a test of its own |
+| REVIEW-TITLE-ONCE | TAKE, once the owner says yes to the look | Unchanged |
+| REVIEW-ASKS-FIRST (row 12, half) | Not seen yet | New |
+| OLDER-LESSON-WORDS (row 44) | Not seen yet | New. Waits for the owner's yes on the words |
+
+Bases, sha256 and trees are in `slice-patches/assignments-library/README.md`. The full run on the final tree of the six is going, alone; its counts will be added there and here.
 
 ## 2026-12-22, 23:15 UTC: six patches ready for the lead's audit
 
@@ -88,6 +98,7 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 
 ### Questions for the owner
 
+0. **Row 32, the look of the menu.** May the ⋮ menu open where the most of it can be seen? In a window 768 high, at the usual text size, all sixteen actions show. In a shorter one, such as 600 high, Archive and Delete still need a scroll; today 6 to 10 actions are hidden there. Recommend yes.
 1. **Row 28, new words.** "Every question here is words or symbols. That suits practice with equations. If your lesson teaches with graphs, tables or number lines, check that they are here." Recommend yes.
 2. **Row 32, one menu name.** "Edit Questions" in place of "Repair Center / Edit Questions". Recommend yes.
 3. **Row 31, new words.** "Choose the classes that get this lesson. Warm-Up and exit ticket times follow each class's bell schedule." Recommend yes.
@@ -111,10 +122,11 @@ Same faults as rows already claimed above: P21 and P27 (walk row 43). Not asked 
 - **2026-12-22, lanes lead:** "from the integrator's corrected work order: rows 12 and 28 of the walk's list are named for your lane (28 you have). […] write on your page what the smallest honest fix for row 12 would be today and what must wait, so the row is held by you with a reason rather than by nobody. main is now 870b3d78159bfaa05668ed6b359b1c62bd8dcd85 (tree 64b45191617c): cut on it and state the base. Still no answer on main or P4-plan for rows 43, 11 and your row 10; they stay held."
 - **2026-12-22, 22:59 UTC, lanes lead:** "from the integrator's page (22:58 UTC): polish walk row 28 (the red box on a practice lesson) was being fixed twice. YOU keep it; the integrator's lane has dropped its copy. Carry on, and note in your status file that row 28 is yours alone."
 - **2026-12-22, 23:14 UTC, lanes lead:** "received; the six go to audit two now. Rulings: (1) Row 12 half: YES, cut it on main 870b3d781 as its own patch, layout order only, no words and no logic changed, and nothing in how class lists are fetched or filtered (that is the integrator's); name the P22-teks clash spot by file and line in the README so the integrator can order them. (2) Row 44: YES, cut it in storedAssignmentV5.js, marked "waits for the owner's yes on the words", with a test that holds the sentence. (3) Owed: one full platform run on the FINAL tree of the six together (after the Pacing label change), tracked, alone, with enough history fetched that testsAffected passes; send real counts. (4) Your two changes to the row 156 question and the extra six phrases go on my board for the owner. Put deliveries in your status file."
+- **2026-12-22, 23:26 UTC, lanes lead, on audit two** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` @ `b387ae459`): "five TAKE (the three wording ones "words to the owner"; all six need the owner's yes since each changes what a teacher sees), PACING-PLAIN-WORDS TAKE WITH ONE CHANGE. […] Owed: (1) PACING: when a teacher once saved their own numbers and the calendar is in use, the top of the page still says the override is active, which is untrue. Use the audit's sentence: "Your own numbers are saved, but not in use. The district calendar sets the timing for this class." […] add a test of its own for that case, mutation-check, re-cut, send sha and tree. (2) ASSIGNMENT-MENU-FITS: put in the README and the owner question that at 600 high Archive and Delete still need a scroll; never write "every action shows on a school laptop". (3) After ASSIGNMENT-MENU-EDIT-QUESTIONS, src/AssignmentLibrary.jsx lines 90 and 94 still tell a teacher to choose "Repair Center / Edit Questions", which will not exist. […] Prepare the two-line change in scratch so it can go in the same release; do not deliver until I say. The full run on the final tree is still owed after the re-cut."
 
 ## Polish notes
 
-Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on main `3c11bfcef`, today's teacher view, 1366 by 768.
+Raised only; nothing here is fixed. Newest at the top. All seen 2026-12-22 on main `3c11bfcef` or `870b3d781`, today's teacher view, 1366 by 768.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |

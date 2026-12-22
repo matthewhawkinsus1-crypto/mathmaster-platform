@@ -1,0 +1,176 @@
+From 5aeba32a54c2898c807e0fa9c750178e52b5407b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:26:50 +0000
+Subject: [PATCH 1/2] The review asks for title, dates and classes before it
+ advises
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/notes/review-asks-first.md  | 11 ++++++
+ .../teacher/LessonPreflightModal.jsx          | 20 +++++------
+ .../teacher/RepresentationAudit.jsx           |  2 +-
+ tests/platform/reviewAsksFirst.test.mjs       | 36 +++++++++++++++++++
+ 4 files changed, 58 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/review-asks-first.md
+ create mode 100644 tests/platform/reviewAsksFirst.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/review-asks-first.md b/docs/plans/switch-ledger/notes/review-asks-first.md
+new file mode 100644
+index 000000000..e76c41f15
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-asks-first.md
+@@ -0,0 +1,11 @@
++# The review before assigning asks before it advises (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** two panels of advice about the lesson filled the first screen of the review, above the title, the dates and the classes.
++
++**What changes:** the title, folder and dates come first. "What students will actually do" and "Section Balance & Rigor" open the last step, Check. On a phone, where each step is its own page, they move from the first page to the last.
++
++**What does not:** any word, any check, what stops a lesson being created, and how classes are listed.
++
++Held by `tests/platform/reviewAsksFirst.test.mjs`.
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index c2364232e..b63ffb571 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1349,8 +1349,13 @@ export const LessonPreflightModal = ({
+   const renderDetails = () => (
+     <section aria-label="Details">
+       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'details')} />}
+-      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />
+-      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
++      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14, marginBottom: 16 }}>
++        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
++        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
++        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
++      </div>
+ 
+       <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+         <strong>AI-prepared Classroom and notes package.</strong> MathMaster carries the AI-written topic, post text, grade-passback settings, and two-page student-notes plan into the saved lesson. The teacher still chooses classes and dates here before anything is published.
+@@ -1404,14 +1409,6 @@ export const LessonPreflightModal = ({
+           </div>
+         )}
+       </div>
+-
+-      <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
+-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
+-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
+-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
+-      </div>
+     </section>
+   );
+ 
+@@ -2116,6 +2113,9 @@ export const LessonPreflightModal = ({
+   const renderCheck = () => (
+     <section aria-label="Check">
+       {isNarrow && <StepBlockers blockers={blockersForStep(readiness, 'check')} />}
++      {/* Advice on the lesson itself: after what a teacher must choose (title, dates, classes), before the preview. */}
++      <RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />
++      <SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />
+ 
+       {(preflightModel.questionGeneration?.notes?.length > 0 || preflightModel.questionGeneration?.warnings?.length > 0) && (
+         <div data-question-generation-panel="true" style={{ marginBottom: 18, padding: 14, border: '1px solid var(--mm-info-border)', borderRadius: 10, background: 'var(--mm-info-bg)', color: 'var(--mm-text)' }}>
+diff --git a/src/components/teacher/RepresentationAudit.jsx b/src/components/teacher/RepresentationAudit.jsx
+index 05894b77f..46c4573e1 100644
+--- a/src/components/teacher/RepresentationAudit.jsx
++++ b/src/components/teacher/RepresentationAudit.jsx
+@@ -58,7 +58,7 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
+ 
+   return (
+     <section style={{ padding: '13px 15px', marginBottom: 16, borderRadius: 9, background: palette.bg, border: `1px solid ${palette.border}`, textAlign: 'left' }}>
+-      {/* Level 3 for a screen reader: a part of the lesson review's Details step (LessonPreflightModal.jsx). */}
++      {/* Level 3 for a screen reader: a part of the lesson review's Check step (LessonPreflightModal.jsx). */}
+       <h4 aria-level={3} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
+         What students will actually do
+       </h4>
+diff --git a/tests/platform/reviewAsksFirst.test.mjs b/tests/platform/reviewAsksFirst.test.mjs
+new file mode 100644
+index 000000000..860c47160
+--- /dev/null
++++ b/tests/platform/reviewAsksFirst.test.mjs
+@@ -0,0 +1,36 @@
++/*
++ * THE REVIEW BEFORE ASSIGNING ASKS BEFORE IT ADVISES.
++ *
++ * A teacher needs a title, two dates and a class. Two panels of advice about
++ * the lesson ("What students will actually do", "Section Balance & Rigor")
++ * filled the first screen, above all of them. They open the last step now,
++ * Check, beside the review's other advice.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const modal = executableSource(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'));
++const step = (name) => region(modal, `const render${name} = () => (`, '\n  );\n', `the ${name} step`);
++const FIELDS = ['Assignment title<input', 'Library folder<input', 'Regular due date<input', 'Final late due date<input', 'Automatic release (optional)<input'];
++const ADVICE = ['<RepresentationAudit questions={previewQuestions} warnings={authoringWarnings} />', '<SectionBalanceRigorAudit assignmentV5={effectiveAssignmentV5} />'];
++
++test('step 1 opens on the title, folder and dates: nothing but a phone\'s list of what to fix comes before them', () => {
++  const details = step('Details');
++  const title = details.indexOf(FIELDS[0]);
++  assert.ok(title > 0);
++  const above = details.slice(0, title);
++  assert.deepEqual([...above.matchAll(/<([A-Z]\w+)/g)].map((match) => match[1]), ['StepBlockers']);
++  assert.doesNotMatch(above, /<(strong|h\d|p)\b/, 'no panel of words');
++  for (const field of FIELDS) assert.equal(details.split(field).length, 2, `${field} is there, once`);
++});
++
++test('the advice is kept, once, at the start of the last step', () => {
++  const check = step('Check');
++  for (const panel of ADVICE) {
++    assert.equal(modal.split(panel).length, 2, `${panel} is drawn once`);
++    assert.ok(check.includes(panel), `${panel} is in Check`);
++    assert.ok(check.indexOf(panel) < check.indexOf('preflightModel.questionGeneration'), 'before the other checks');
++  }
++});
+-- 
+2.43.0
+
+
+From defaf4aeefe8b131a1689d653300fb4fc348feab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 23:26:51 +0000
+Subject: [PATCH 2/2] Switch ledger: The review asks for title, dates and
+ classes before it advises
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/components/teacher/LessonPreflightModal.jsx.json     | 5 ++++-
+ .../src/components/teacher/RepresentationAudit.jsx.json      | 3 +++
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 8c6bf7711..09a0fbef0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -2,5 +2,8 @@
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+-{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "}
++{"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
++{"key":"ba6f39c5e557ad28","at":"+1352,7","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"bae17de08a5738e6","at":"+2116,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"ec085c3e8a920afc","at":"+1411,0","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+new file mode 100644
+index 000000000..e7ad2ad36
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/RepresentationAudit.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a830a2747330bc0e","at":"+61","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"}
++]
+-- 
+2.43.0
+
