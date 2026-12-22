@@ -149,19 +149,23 @@ Not re-based; tried in a throwaway tree, apply only, no suite.
 | T6 | SERIOUS, closed | In a build | The old NUMBER-BOX-ACCEPTS-OWN-UNIT `6b4ce12f…` added 493 bytes gzip to the student's first load (`answerUtils` pulled `fieldUnits.mjs` in). The re-cut `6bca9446…` does not |
 | T5 | MINOR | On a screen | In a STAAR colour choice the calculator says "Tap a gray point on line 1 to see its coordinates." The points are yellow in Yellow on Blue. Not checked on `main` |
 
-## Polish notes (raise only)
+## Polish notes
 
-| Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
-|---|---|---|---|
-| Classic teacher view, every page, top | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under "Instructor Dashboard" | A fixed sentence: this school has four classes | Every visiting teacher |
-| Library, Assign to class, tick a class, Save Dates | The review is headed "Solving Linear Equations (M3 T1 L1) · Library · Solving Linear Equations (M3 T1 L1)" | The title twice | A teacher's first lesson |
-| Right after Create & Assign | Three notices at once, oldest on top: "Review before assigning", still there after assigning; "Classroom needs a mapping"; then, lowest, "Published" | The good news is last, under a warning about a service the teacher may not use | A teacher's first lesson |
-| Assign to class, the date and class boxes, 1366 by 768 | The notice "Choose the class and dates" lies over the bottom right of the form until it is closed | A notice about the form covers part of it | A teacher's first lesson |
-| My Math Path, My Progress, a student with no scored work, press "Set a goal" (goals on) | "There is no skill to suggest yet…" with the "Set a goal" button still under it | Pressing it again changes nothing | A new student, when goals are on |
-| My Progress | "SKILLS PRACTISED" | British spelling; the rest of the product says "practice" | Every student |
-| My Math Path, a two-box choice question, one box wrong, first try | "That is the last attempt for this question." and the general method; not which box was wrong, nor that it was wrong | The student is told it is over, not what happened. Seen on a made-up question | Every student on Path |
-| Goals page, class bar on "All classes" (goals on) | The bar says "Showing mastery across all classes"; the page is one class, Algebra I, Period 1 | The two name different things (the goal lane found the same in the new view) | A teacher, when goals are on |
-| New teacher view, Home, no classes | "Needs you (1): 1 student to check on" and no word that a class is missing | Known, first-hour lane row 37; still so with form F in | A teacher with no classes |
+Raise only, fix nothing. Newest at the top. Lines are on the third-pass tree `f20df9aad03e`.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| Home, a teacher with no classes; sign in | The first line says "Create a class in Administration so rosters, pacing and grades have somewhere to live." With form F in, a line further down says "Only an administrator can create one." This teacher has no Administration (finding T3) | yes | teacher | `src/components/teacher/ClassContextBar.jsx:108` | Yes: the test rig's made-up school, classes and people, on a local build; its classes deleted |
+| STAAR question, a colour choice such as Yellow on Blue, calculator, select a line | "Tap a gray point on line 1 to see its coordinates." The points are yellow (finding T5; not checked on `main`) | no | student | `src/components/assessment/GraphingCalculatorPanel.jsx`, line not found | Yes: the test rig's made-up school, classes and people, on a local build |
+| Classic teacher view, every page, top | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" under "Instructor Dashboard". A fixed sentence: this school has four classes | yes | teacher | `src/app/teacher/TeacherWorkspace.jsx:1042` | Yes: the test rig's made-up school, classes and people, on a local build |
+| Library, Assign to class, tick a class, Save Dates | The review is headed "Solving Linear Equations (M3 T1 L1) · Library · Solving Linear Equations (M3 T1 L1)": the title twice | yes | teacher | not known | Yes: the test rig's made-up school, classes and people, on a local build; the lesson is a real one from the repository |
+| Library, Assign to class, right after Create & Assign | Three notices at once, oldest on top: "Review before assigning", still there after assigning; "Classroom needs a mapping"; then, lowest, "Published". The good news is last, under a warning about a service the teacher may not use | yes | teacher | `src/app/teacher/workspaceAssignmentActions.js:1423` and `:642` | Yes: the test rig's made-up school, classes and people, on a local build |
+| Library, Assign to class, the date and class boxes, 1366 by 768 | The notice "Choose the class and dates" lies over the bottom right of the form until it is closed | yes | teacher | `src/app/teacher/TeacherWorkspace.jsx:517` | Yes: the test rig's made-up school, classes and people, on a local build |
+| My Math Path, My Progress, a student with no scored work, press "Set a goal" (goals switched on) | "There is no skill to suggest yet…" with the "Set a goal" button still under it; pressing it again changes nothing | no | student | `src/components/student/goals/MyGoalPanel.jsx:136` | Yes: the test rig's made-up school, classes and people, on a local build |
+| My Math Path, My Progress | "SKILLS PRACTISED": British spelling; the rest of the product says "practice" | yes | student | `src/platform/mastery/progressPresentation.js:76` and `:110` | Yes: the test rig's made-up school, classes and people, on a local build |
+| My Math Path, a two-box choice question, one box wrong on the first try | "That is the last attempt for this question." and the general method; not which box was wrong, nor that it was wrong | yes | student | `functions/shared/pathSolutionSupport.mjs:213` | Yes: the test rig's made-up school, classes and people, on a local build; the question is made up too |
+| Goals page, class bar on "All classes" (goals switched on) | The bar says "Showing mastery across all classes"; the page is one class, Algebra I, Period 1. The goal lane found the same in the new view | yes | teacher | `src/components/teacher/ClassContextBar.jsx:219` | Yes: the test rig's made-up school, classes and people, on a local build |
+| New teacher view, Home, a teacher with no classes | "Needs you (1): 1 student to check on" and no word that a class is missing. Known: first-hour lane row 37; still so with form F in | yes | teacher | `src/platform/teacher/nextView/homeModel.js:207` | Yes: the test rig's made-up school, classes and people, on a local build; its classes deleted |
 
 ## Step 1: what applies
 
