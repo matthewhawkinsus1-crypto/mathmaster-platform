@@ -39,7 +39,7 @@ Today's list: 62 actions named with no field or example; 8 actions the AI is not
 | Build | 0 | 0 | 0 | no product file changed |
 | First load | within the baseline, no bytes added | the same | the same | the same |
 | Its own faults, planted one at a time | 8 of 8 fail a test | 16 of 16 | 10 of 10 | 11 of 11 |
-| `npm run test:platform` | not finished | not finished | not finished | not finished |
+| `npm run test:platform` | 22,085 pass, 0 fail, 2 skipped | not finished | not finished | not finished |
 
 **TEST-NETWORK-GUARD,** on `53cb8403c`: tree `1a28bc333bbf`; its own tests 11 of 11; ledger 0; lint 0; no product file changed; 7 of 7 planted faults fail a test. Its full run is the one with all five patches together on `53cb8403c`: not finished.
 
