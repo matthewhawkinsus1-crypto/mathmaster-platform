@@ -507,7 +507,9 @@ test('a finished game is never swept again, even if its private state outlived t
   await call('finishLiveChallenge', klass.as({ roomId }));
   const finished = await roomOf(roomId);
   // The private state's cleanup failed and left a due time behind.
-  await privateRef(roomId).set({ roomId, serverSweepDueAt: Timestamp.fromMillis(LONG_AGO_MS) }, { merge: true });
+  // It kept its district, as the server stamped it when the room was made (release R1): the scoped sweep
+  // (release R6) asks for its own district's due rooms only.
+  await privateRef(roomId).set({ roomId, [DISTRICT_FIELD]: resolveDistrictProfile().id, serverSweepDueAt: Timestamp.fromMillis(LONG_AGO_MS) }, { merge: true });
   await runSweep();
   assert.equal((await privateOf(roomId)).serverSweepDueAt, null, 'the sweep drops it');
   assert.equal((await roomOf(roomId)).finalizationId, finished.finalizationId, 'and changes nothing about the game');
