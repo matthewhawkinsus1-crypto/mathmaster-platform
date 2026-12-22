@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md b/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md
 new file mode 100644
-index 000000000..df0c9dd8c
+index 000000000..228796748
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-keeps-typed-answer.md
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,58 @@
 +# Lane review of a student's Chromebook day (finding 3, PATH-KEEPS-TYPED-ANSWER): why each box
 +
 +Every box is d (a fix to live behaviour, not behind a switch; whether it opens is the integrator's decision).
@@ -58,7 +58,8 @@ index 000000000..df0c9dd8c
 +session is left, so its copy would have stayed until the browser's data was cleared. The first save for each question now
 +drops the other `path-…:answers` copies older than that limit. Fresh ones, tool drafts and every other draft are untouched,
 +and full or blocked storage breaks nothing. A student who never opens another Path question on that device leaves the last
-+copy there: nothing runs to drop it.
++copy there: nothing runs to drop it. The old copies are looked at through the checked read,
++as every draft in `src` must be (`tests/platform/moduleDraftDamagedRestore.test.mjs`).
 +
 +Broken on purpose, each red: no dropping, any old draft dropped, fresh copies dropped too, blocked storage not caught.
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
@@ -86,12 +87,12 @@ index 000000000..d08ffb7d7
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/pathAnswerDraft.js.json b/docs/plans/switch-ledger/src/platform/path/pathAnswerDraft.js.json
 new file mode 100644
-index 000000000..accd6e235
+index 000000000..5f7e231e9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/pathAnswerDraft.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b192a9d4f7f00f8c","at":"+1,52 (added)","box":"d","what":"What a student typed into a Path question, kept on this device under the question's own id, and old copies dropped (path-keeps-typed-answer)"}
++{"key":"9c19c12afa36814f","at":"+1,54 (added)","box":"d","what":"What a student typed into a Path question, kept on this device under the question's own id, and old copies dropped (path-keeps-typed-answer)"}
 +]
 diff --git a/src/components/student/MyMathPathProductionContainer.jsx b/src/components/student/MyMathPathProductionContainer.jsx
 index 5f2430a94..c4af44da0 100644
@@ -169,10 +170,10 @@ index b6b59bb1a..289629985 100644
    const submit = async () => {
 diff --git a/src/platform/path/pathAnswerDraft.js b/src/platform/path/pathAnswerDraft.js
 new file mode 100644
-index 000000000..1be7e40f0
+index 000000000..e48b00cc4
 --- /dev/null
 +++ b/src/platform/path/pathAnswerDraft.js
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,54 @@
 +/*
 + * WHAT A STUDENT TYPED INTO A MY MATH PATH QUESTION, KEPT ON THIS DEVICE.
 + *
@@ -193,7 +194,7 @@ index 000000000..1be7e40f0
 + * drops every other Path question's copy older than the drafts' age limit (45
 + * days, questionDraftStorage.js). No other draft is touched.
 + */
-+import { readQuestionDraft, removeQuestionDraft, writeQuestionDraft } from '../../questionDraftStorage.js';
++import { removeQuestionDraft, writeQuestionDraft } from '../../questionDraftStorage.js';
 +import { readCheckedQuestionDraft } from '../persistence/checkedQuestionDraft.js';
 +import { draftNormalizer, draftShape } from '../../tools/shared/toolDraftShape.js';
 +
@@ -203,7 +204,9 @@ index 000000000..1be7e40f0
 +
 +export const pathAnswerDraftKey = (questionInstanceId) => (questionInstanceId ? `path-${questionInstanceId}:answers` : null);
 +
-+export const readPathAnswers = (questionInstanceId) => readCheckedQuestionDraft(pathAnswerDraftKey(questionInstanceId), NOTHING_TYPED, { normalize: ANSWERS });
++const readPathDraft = (key) => readCheckedQuestionDraft(key, NOTHING_TYPED, { normalize: ANSWERS });
++
++export const readPathAnswers = (questionInstanceId) => readPathDraft(pathAnswerDraftKey(questionInstanceId));
 +
 +const PATH_ANSWERS_KEY = /^path-.+:answers$/;
 +let sweptFor = null;
@@ -214,7 +217,7 @@ index 000000000..1be7e40f0
 +    const { localStorage } = window;
 +    Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index))
 +      .filter((key) => key !== ownKey && PATH_ANSWERS_KEY.test(key))
-+      .forEach((key) => readQuestionDraft(key)); // a read past the age limit removes the draft
++      .forEach(readPathDraft); // a read past the age limit removes the draft
 +  } catch { /* storage blocked: there is nothing to drop */ }
 +};
 +

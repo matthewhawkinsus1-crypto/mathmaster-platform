@@ -1,0 +1,43 @@
+3c3
+< index 000000000..df0c9dd8c
+---
+> index 000000000..228796748
+6c6
+< @@ -0,0 +1,57 @@
+---
+> @@ -0,0 +1,58 @@
+61c61,62
+< +copy there: nothing runs to drop it.
+---
+> +copy there: nothing runs to drop it. The old copies are looked at through the checked read,
+> +as every draft in `src` must be (`tests/platform/moduleDraftDamagedRestore.test.mjs`).
+89c90
+< index 000000000..accd6e235
+---
+> index 000000000..5f7e231e9
+94c95
+< +{"key":"b192a9d4f7f00f8c","at":"+1,52 (added)","box":"d","what":"What a student typed into a Path question, kept on this device under the question's own id, and old copies dropped (path-keeps-typed-answer)"}
+---
+> +{"key":"9c19c12afa36814f","at":"+1,54 (added)","box":"d","what":"What a student typed into a Path question, kept on this device under the question's own id, and old copies dropped (path-keeps-typed-answer)"}
+172c173
+< index 000000000..1be7e40f0
+---
+> index 000000000..e48b00cc4
+175c176
+< @@ -0,0 +1,52 @@
+---
+> @@ -0,0 +1,54 @@
+196c197
+< +import { readQuestionDraft, removeQuestionDraft, writeQuestionDraft } from '../../questionDraftStorage.js';
+---
+> +import { removeQuestionDraft, writeQuestionDraft } from '../../questionDraftStorage.js';
+206c207,209
+< +export const readPathAnswers = (questionInstanceId) => readCheckedQuestionDraft(pathAnswerDraftKey(questionInstanceId), NOTHING_TYPED, { normalize: ANSWERS });
+---
+> +const readPathDraft = (key) => readCheckedQuestionDraft(key, NOTHING_TYPED, { normalize: ANSWERS });
+> +
+> +export const readPathAnswers = (questionInstanceId) => readPathDraft(pathAnswerDraftKey(questionInstanceId));
+217c220
+< +      .forEach((key) => readQuestionDraft(key)); // a read past the age limit removes the draft
+---
+> +      .forEach(readPathDraft); // a read past the age limit removes the draft

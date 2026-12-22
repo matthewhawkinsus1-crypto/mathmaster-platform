@@ -1,6 +1,6 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-22 16:20 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
+As of 2026-12-22 17:08 UTC. Findings: `../review-student-chromebook-day.md` (24). Patches are files under `slice-patches/`,
 applied nowhere.
 
 | Patch | Finding | State | sha256 | Cut on, tree |
@@ -10,12 +10,12 @@ applied nowhere.
 | SECURE-TEST-NEXT-SAVES-WHAT-IS-SHOWN | 22 | **Audit: TAKE, no change. Frozen.** three secure-exam emulator suites exit 0; full platform suite on tree `eb1d76eb693f` (this patch less 14 lines of notes): exit 0, 22,081 tests, 22,079 pass, 0 failed, 2 skipped | `4caab40f3de7ff333d4c78f2d1de39e0cec6f08c69697d33dd0af1d07a5b98d2` | `d542afea`, `236aa5918fce` |
 | BELL-OFFLINE-ANSWER-WORDS | 2 | Recut, stacked on the Submit fix; the closing words only for a student offline at the close; **full suite queued** | `dc8be651002d96dbad3c7bbd9ddf6bc66d99aad2919694073b2934a25e4eeba0` | `53cb8403`, `08bebf73c606` |
 | WARMUP-CLOSED-WORDS | 21 | One line. **Needs the owner's yes, not given yet;** full suite queued | `3c5b3854ccbcb703be8bd04eb2cae02bdedd8a0b6e353975f73f4991902a8691` | `d542afea`, `33626118ddcd` |
-| PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE; the change is made (`path-keeps-typed-answer.delta.txt`); **full suite queued** | `e2a61f5387efe07e0718d0b8c68c996e92a1389ec1879062197acb127aae1cb3` | `c874fbe1`, `d4dbfc6ffc93`; on `d542afea`, `7ca6f8ff7024` |
+| PATH-KEEPS-TYPED-ANSWER | 3 | Audit: TAKE WITH ONE CHANGE. **The first re-cut failed the full suite (1 of 22,088, exit 1):** it read old copies past the checked reader, which `moduleDraftDamagedRestore.test.mjs` forbids. Fixed (`path-keeps-typed-answer.delta-2.txt`); full suite running again | `a916fb11e5f84ccffeaae0cdaaa0880f2e21aa4f814e86d23c81b702c28942cd` | `6279164f`, `b0a9448b84cb` |
 | GRAPH-CALCULATOR-REDRAWS-ON-REOPEN | 20 | With the lead | `bc2c7d326ea0692d02233ab2051ffa9c086454a5fd3074aceee2067f25aac489` | `c874fbe1`, `6a620ffb853a` |
 | chromebook-day-0001-submit-what-is-shown | 1 | The test alone, already inside the first patch | | |
 
-`main` is now `53cb8403`. All four waiting patches apply to it, ledger exit 0. Trees there: Test Next `6cdddab35835`, bell words
-`08bebf73c606`, Warm-Up words `e3dd3a8017a3`, Path `c73f864d1a2e`.
+`main` is now `6279164f`. The three waiting patches apply to it, ledger exit 0, and their suites run on these trees: Path `b0a9448b84cb`,
+bell words `4dbae08c01d0`, Warm-Up words `322991a79d79`.
 
 Late Test answers (Q171, Q172): design in `late-test-answer-design.md`, sent to the lead; nothing cut.
 
