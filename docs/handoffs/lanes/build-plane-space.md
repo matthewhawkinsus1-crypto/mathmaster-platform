@@ -18,16 +18,16 @@ The owner's decisions of 22 December that this follows: the meeting point is a d
 ## The patches
 
 
+Patches 1 to 4 are runs of commits on the branch as they stand. Patches 5, 6 and 7 are in delivery order, not branch order, because later fixes to patch 5 and the lesson were committed on the branch after other work, and history on the branch is never rewritten. They were put together in a scratch worktree by replaying the branch's own commits. Patch 7 is cut on the content fixes lane's lesson: apply that lane's patch with `git apply` after patch 6, then `git am` patch 7. Its "tree after" includes that lane's patch. The branch's tip holds the same code as the seven patches, without that lane's patch.
+
 | Patch | Applies onto | Made from (commits on the branch) | Tree after | sha256 of the file | Commits in the file | Full platform suite on that tree |
 |---|---|---|---|---|---|---|
 | `PLANE-SPACE-1-SWITCH.patch` | main `32a5b9bb41f4` | `32a5b9bb4..44bf2ffac` | `e8efa1fd451f36cc603946b3c32e532d391bafce` | `ac8ac5406d41c424407f1dfae4db536bc5e41ce54acb78ec139ea52e7922fa6f` | 3 | not run yet |
 | `PLANE-SPACE-2-BUILD.patch` | `PLANE-SPACE-1-SWITCH` | `44bf2ffac..c23c7e352` | `759a6b7b08844056306cff9c38cda65683e100f9` | `4d8992aab572d67fefe8591ec0f70c0c54583bba680c541bfe323bc5362b875b` | 3 | not run yet |
 | `PLANE-SPACE-3-TURN.patch` | `PLANE-SPACE-2-BUILD` | `c23c7e352..e16b6aee6` | `c486077da8f794a530622f881471ec7cdf927b6b` | `87732ed492aa0fbe60af17a8ed09d5231f3ea37aa7d2bd24ec2346dd5085c3fa` | 2 | not run yet |
 | `PLANE-SPACE-4-FIT.patch` | `PLANE-SPACE-3-TURN` | `e16b6aee6..eee58c04d` | `511fc23b76fcc9c8681ded07ce6d6d2dbff5797f` | `f94f27a7e0a46aec00ab2d0c25bf101a3e6a92ed058c912483889a7acea1d272` | 3 | not run yet |
-| `PLANE-SPACE-5-TEACHER.patch` | `PLANE-SPACE-4-FIT` | `eee58c04d..daba40ced` | `5f6308fc732a1a93bba09895a6a5f7be3267dea3` | `a37e5df0a2ffff5f4dd304a9ee0f3d2d25e84c245b167af06b7f5fdef3e23ad2` | 2 | not run yet |
-| `PLANE-SPACE-6-SERVER.patch` | `PLANE-SPACE-5-TEACHER` | `62513438b..73d75c1fd` | `b655d53229175d4cec532c8aa370f25bbeb081d9` | `f1c33935204d7f7b07eb21292edc3092e900b87411d0eb214dea54ab7bdf3103` | 2 | not run yet |
 
-Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, is provisional, and can be left out: the tool lands without it.
+Patches 1 to 6 are the tool and its tests. Patch 7 is the lesson, lands last, and can be left out: the tool lands without it.
 
 ## How the switch keeps it off
 
@@ -52,18 +52,19 @@ Everything else is a new file.
 
 ## What the lesson patch does
 
-It is provisional: cut on main, and to be cut again on the content fixes lane's tree when the integrator names it.
+It is cut on the content fixes lane's lesson (tree `1b973d894` on main; `SYSTEMS-3X3-LESSON.patch`, sha256 `968f4b89…a27d70`), applied after patch 6. That patch is still with its auditors. If it changes, this one is cut again. That lane's tests of the lesson pass with the blocks in place.
 
 Of the lesson's four multiple-choice plane questions:
 
 - Classwork 1 carries a `planeSpace` block for Build it (three stacked planes to bring to exactly one point).
-- Practice 4 carries one for Turn the planes, on the system the question always had. Its one solution is (1, 2, −1), inside the picture. A student can finish it in eight moves.
+- Practice 4 carries one for Turn the planes, on the system the question always had. Its one solution is (1, 2, −1), inside the picture. A student can finish it in eight moves. The block has a hint of its own.
 - Classwork 3 and the exit ticket's second question stay as written reflection. This patch does not touch them: moving their right option off first place is the content fixes lane's change.
 
 The blocks are read only while the switch is on. With it off the lesson compiles to exactly what it did before.
 
-Three things to know:
+Four things to know:
 
+0. **Words written for the multiple-choice form do not travel.** The content fixes lane gave practice 4 a hint about hiding and showing planes. With the switch on, the tool's item takes its hint, review and translations from the `planeSpace` block only, so that hint is not shown on Turn the planes.
 1. **Turning the switch on does not change lessons already saved.** A lesson imported while the switch is off is stored with the multiple-choice questions. After the switch is turned on, the lesson has to be imported again for the two questions to become Plane Space. Assignments already given to a class stay as they are.
 2. **While the switch is off, classwork 1 and practice 4 are still multiple choice.** Where their right option sits is whatever the content fixes lane leaves.
 3. **A stored question names its planes A, B and C** (`{ "A": [2, 3, -1, 9], "B": [...], "C": [...] }`), because the database cannot hold a list inside a list. Pre-Flight refuses planes written as a list of lists and says why.
@@ -85,7 +86,7 @@ For every patch, on a clean checkout of the tree it leaves: lint; all of `tests/
 
 The switch ledger: each patch's records are keyed against the patch before it, which is the tree it lands on. Checked with `node scripts/switch-ledger.mjs --base <patch before> --head <this patch>`; every hunk has a box.
 
-Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (88 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
+Each patch has tests that fail without it. They are in `tests/tools/planeSpace*.test.mjs` and `tests/platform/planeSpace*.test.mjs` (85 tests by patch 7). For the lesson, the tests were run against the lesson as it was and six failed.
 
 In a browser (Chromium, 1366 by 768, a dev server with the switch on, the item mounted through the app's own question engine):
 
@@ -125,7 +126,7 @@ Things passed by that a person would notice. None stops the tool working.
 | Turn the planes, Rename | Only "× (−1)", "× 2", "× 3" and one divide button. | To multiply by 5 a student has to go another way. The server accepts any whole multiplier to 12; the screen offers three. | Students |
 | Teacher's preview of the item | The note "For the teacher" adds about 80 pixels under the buttons, so on a 1366 by 768 screen the whole tool may no longer be on screen at once. | The fit was held for the student's screen only. | Teachers |
 | Either activity, a student whose profile names Spanish | The tool's own words (buttons, the description of how the planes meet) are in English. | No translation of the tool's words was written. The question's prompt follows the lesson. | Spanish-speaking students |
-| Either activity, Help or Hint | No hint of the tool's own. | The lesson's plane questions had none, and none was written. | Students |
+| Build it in the lesson, Hint | No hint. | Turn the planes has one of its own in the lesson; Build it has none, and the tool has no built-in hints. | Students |
 | Turn the planes, a long session | The move log is one running line: "Moves (9 of 40): 1. …; 2. …". | It wraps and is hard to scan after about ten moves. | Students |
 | Math Tools Lab (developers' page), switch on | One sample item. | Only Build it has a sample there. | Developers |
 | The browser checks | The assignment's bars are a copy made from the app's class names. | If the real bars change height, the copy will not know. | Whoever maintains the checks |

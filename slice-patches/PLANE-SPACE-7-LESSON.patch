@@ -1,39 +1,39 @@
-From 686dc39219bfda2267fee4381898903ae37dcf8a Mon Sep 17 00:00:00 2001
+From b4ca984339d462610e942ecb076cff9f1d4653be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 20:48:40 +0000
+Date: Tue, 22 Dec 2026 21:16:38 +0000
 Subject: [PATCH] PLANE-SPACE-7-LESSON: the 3x3 lesson's two plane questions
  become Build it and Turn the planes
 
 In the Algebra II lesson "3x3 Systems: Planes & Elimination" (A2.3B),
 classwork 1 carries a planeSpace block for Build it and practice 4
 carries one for Turn the planes, on the system it always had (one
-solution, (1, 2, -1), inside the picture). Nothing else in the lesson
-is changed.
+solution, (1, 2, -1), inside the picture), with a hint of its own.
+Nothing else in the lesson is changed.
 
 The blocks are read only while PLANE_SPACE is on, which ships off. With
 it off the lesson compiles to exactly what it did. Tests: the lesson
 with the switch on and off, and the real lesson in a browser at
 1366x768 by keyboard and by mouse.
 
-PROVISIONAL: cut on main. To be cut again on the content fixes lane's
-tree when the integrator names it.
+Cut on the content fixes lane's lesson (SYSTEMS-3X3-LESSON.patch,
+sha256 968f4b89...a27d70), applied after PLANE-SPACE-6-SERVER.
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
 ---
- ...a_II_Honors_3x3_Systems_Day1_V5_FINAL.json |  49 +++++
- tests/browser/planeSpaceLesson.mjs            | 177 ++++++++++++++++++
+ ...a_II_Honors_3x3_Systems_Day1_V5_FINAL.json |  52 ++++++
+ tests/browser/planeSpaceLesson.mjs            | 173 ++++++++++++++++++
  tests/browser/planeSpaceMain.jsx              |  12 +-
  tests/platform/planeSpaceLessonDay1.test.mjs  | 119 ++++++++++++
  .../planeSpaceTeacherSideOff.test.mjs         |  13 ++
- 5 files changed, 368 insertions(+), 2 deletions(-)
+ 5 files changed, 367 insertions(+), 2 deletions(-)
  create mode 100644 tests/browser/planeSpaceLesson.mjs
  create mode 100644 tests/platform/planeSpaceLessonDay1.test.mjs
 
 diff --git a/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json b/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json
-index 18dce8534..364bcdd25 100644
+index dd7b03f8b..ca17208fc 100644
 --- a/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json
 +++ b/docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json
-@@ -124,6 +124,31 @@
+@@ -201,6 +201,31 @@
            "spatialModel": {
              "kind": "threePlanes"
            },
@@ -65,7 +65,7 @@ index 18dce8534..364bcdd25 100644
            "prompt": "With your teacher, rotate the 3D model and show or hide the three planes. Before any coordinates are revealed, decide what a solution to all three equations must represent.",
            "answerFields": [
              {
-@@ -376,6 +401,30 @@
+@@ -469,6 +494,33 @@
              "kind": "threePlanes",
              "allowSolutionReveal": false
            },
@@ -91,17 +91,20 @@ index 18dce8534..364bcdd25 100644
 +                6
 +              ]
 +            },
-+            "prompt": "Turn the planes. Add a multiple of one equation to another, one move at a time, until x, y and z each stand alone in an equation. Watch the picture as you work: each move turns one plane, and the point where all three meet never moves."
++            "prompt": "Turn the planes. Add a multiple of one equation to another, one move at a time, until x, y and z each stand alone in an equation. Watch the picture as you work: each move turns one plane, and the point where all three meet never moves.",
++            "supportHints": [
++              "Look for an equation where one letter has no number in front of it. Add multiples of that equation to the other two until that letter is gone from them."
++            ]
 +          },
            "prompt": "Use the 3D model of this system. Rotate the three planes and study the lines where each pair of planes meets. What does the geometry show about the solutions of the system?",
            "answerFields": [
              {
 diff --git a/tests/browser/planeSpaceLesson.mjs b/tests/browser/planeSpaceLesson.mjs
 new file mode 100644
-index 000000000..5b797d340
+index 000000000..f02e48192
 --- /dev/null
 +++ b/tests/browser/planeSpaceLesson.mjs
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,173 @@
 +/*
 + * THE REAL LESSON WITH PLANE SPACE ON, IN A BROWSER AT 1366x768.
 + * "3×3 Systems: Planes & Elimination" (docs/assignments), imported the way a
@@ -118,9 +121,8 @@ index 000000000..5b797d340
 + *                marked right. The solution's numbers are nowhere on the page
 + *                until the student's own moves produce them.
 + *   BOTH         fit between the app's bars with the lesson's own words above them.
-+ *   CLASSWORK 3 and the exit ticket's second question are still the written
-+ *                reflection, four options (their order is the
-+ *                content fixes lane's change).
++ *   CLASSWORK 3 and the exit ticket's second question are not Plane Space: what
++ *                they ask is the content fixes lane's to say.
 + */
 +import assert from 'node:assert/strict';
 +import { mkdirSync } from 'node:fs';
@@ -264,14 +266,11 @@ index 000000000..5b797d340
 +}
 +
 +/* ------------------------------- the two that stay: written reflection, right one not first */
-+for (const [id, right] of [['3x3-d1-cw-3', 'The ordered triple satisfies all three equations, so the point lies on all three planes.'], ['3x3-d1-dol-2', 'Its coordinates make all three equations true at the same time.']]) {
++for (const id of ['3x3-d1-cw-3', '3x3-d1-dol-2']) {
 +  const { page, errors } = await open(id, 'body');
 +  const asked = await question(page);
-+  assert.equal(asked.type, 'systemsWorkspace');
-+  assert.equal(asked.mode, 'spatial');
-+  const [field] = asked.answerFields;
-+  assert.equal(field.answer, right);
-+  assert.ok(field.options.includes(right));
++  assert.equal(asked.type, 'systemsWorkspace', `${id} is still a Systems Workspace question`);
++  assert.equal('planeSpace' in asked, false);
 +  assert.equal(await page.locator(ROOT).count(), 0, `${id} is not a Plane Space item`);
 +  await page.close();
 +  assert.deepEqual(errors.filter((error) => !/WebGL|three/i.test(error)), [], id);
@@ -325,7 +324,7 @@ index a52d56e42..3bb25c6b2 100644
  
 diff --git a/tests/platform/planeSpaceLessonDay1.test.mjs b/tests/platform/planeSpaceLessonDay1.test.mjs
 new file mode 100644
-index 000000000..0bdf6405c
+index 000000000..12c5ae2e4
 --- /dev/null
 +++ b/tests/platform/planeSpaceLessonDay1.test.mjs
 @@ -0,0 +1,119 @@
@@ -398,6 +397,10 @@ index 000000000..0bdf6405c
 +  assert.deepEqual(authoredById('3x3-d1-pr-4').equations, ['2x + 3y - z = 9', '3x - 2y + 2z = -3', 'x + 4y + 3z = 6']);
 +  assert.deepEqual(turn.system, { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] });
 +  assert.match(turn.prompt, /^Turn the planes\. /);
++  // Its hint is its own: the multiple-choice form's hint (about hiding and showing planes) does not travel.
++  assert.equal(turn.supportHints.length, 1);
++  assert.match(turn.supportHints[0], /^Look for an equation where one letter has no number in front of it\./);
++  assert.doesNotMatch(JSON.stringify(turn), /Hide and show/);
 +  assert.deepEqual(planeSpaceQuestionProblems(turn), []);
 +  assert.deepEqual(validateToolQuestion(turn).errors, []);
 +  for (const key of ['answerFields', 'answer', 'equations', 'spatialModel', 'planeSpace']) assert.equal(key in turn, false, key);
@@ -431,14 +434,10 @@ index 000000000..0bdf6405c
 +  assert.equal(model.isValid, true);
 +});
 +
-+test('the two that stay are still the written reflection, and carry no Plane Space block', () => {
-+  // Where their right option sits is the content fixes lane's change, not this patch's.
++test('the other two plane questions are not Plane Space and carry no block', () => {
++  // What they ask, and where their right option sits, is the content fixes lane's to say.
 +  for (const id of ['3x3-d1-cw-3', '3x3-d1-dol-2']) {
-+    const question = byId(id);
-+    assert.equal(question.type, 'systemsWorkspace');
-+    assert.equal(question.mode, 'spatial');
-+    assert.equal(question.answerFields[0].type, 'choice');
-+    assert.ok(question.answerFields[0].options.includes(question.answerFields[0].answer));
++    assert.equal(byId(id).type, 'systemsWorkspace');
 +    assert.equal('planeSpace' in authoredById(id), false);
 +  }
 +});

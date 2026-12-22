@@ -1,7 +1,7 @@
-From 0969927cc6dcf24f0f42920aca418acf85645da5 Mon Sep 17 00:00:00 2001
+From d97205085ce9054b5b61eac220cdc892e547f1d6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:06 +0000
-Subject: [PATCH 1/2] PLANE-SPACE-5-TEACHER: review before assigning, and View
+Subject: [PATCH 1/5] PLANE-SPACE-5-TEACHER: review before assigning, and View
  Student Work
 
 Review before assigning. A lesson question that carries a planeSpace
@@ -825,10 +825,10 @@ index 215e2c259..c9b556eaa 100644
 2.43.0
 
 
-From daba40ced2868b48daeae63e8667cba09be86dcc Mon Sep 17 00:00:00 2001
+From 2507591d60ed774f8deb9a0c472f7b746d79ba16 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:29:21 +0000
-Subject: [PATCH 2/2] PLANE-SPACE-5-TEACHER: switch-ledger records and the
+Subject: [PATCH 2/5] PLANE-SPACE-5-TEACHER: switch-ledger records and the
  lane's notes
 
 https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
@@ -979,6 +979,129 @@ index c757463f7..3115b0917 100644
  [
 +{"key":"2caf0341563a12be","at":"+25","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's loader and its Math Tools Lab sample, called only inside switched branches. This hunk: -  startPlanes: [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]], Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"e6917559aee0b905","at":"+1,26 (added)","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's loader and its Math Tools Lab sample, called only inside switched branches. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+-- 
+2.43.0
+
+
+From 8893427d0788f71e071255e726df04fc5a2179ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:15:28 +0000
+Subject: [PATCH 3/5] PLANE-SPACE-5-TEACHER: the tool's item takes its hints
+ and reviews from the block, not from the multiple-choice form
+
+A hint such as "hide and show one plane at a time", or a review of the
+right option, was written for the form the question has with the switch
+off and says nothing true on a Plane Space item. With the switch on the
+compiled item now carries only the planeSpace block's own.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ src/platform/contract/authoringIntentV5Core.js |  6 ++++--
+ tests/platform/planeSpaceTeacherSide.test.mjs  | 16 ++++++++++++++++
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index d736b9cf6..06d24f588 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -2459,9 +2459,11 @@ const compileOne = (q, index, repairs) => {
+         break;
+       }
+       if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') {
+-        // The block's own words replace the question's, which were written for the form it has with the switch off.
++        // The block's own words replace the question's, which were written for the form it has with the switch
++        // off: a hint about choosing an option, or a review of the right option, says nothing true here.
+         const planes = q.planeSpace;
+-        out = copyCommon({ ...q, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.activity, goal: planes.goal, startPlanes: planes.startPlanes, throughPoint: planes.throughPoint, system: planes.system });
++        const ownWords = Object.fromEntries(['example', 'scaffold', 'solutionReview', 'attemptFeedback', 'misconceptions', 'supportHints', 'hints', 'hint', 'translations', 'guidedNotes', 'guidedSteps', 'directionSteps', 'representSolution', 'solutionRepresentations', 'representationAsk', 'showEquation', 'figure'].map((key) => [key, planes[key]]));
++        out = copyCommon({ ...q, ...ownWords, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.activity, goal: planes.goal, startPlanes: planes.startPlanes, throughPoint: planes.throughPoint, system: planes.system });
+         break;
+       }
+       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);
+diff --git a/tests/platform/planeSpaceTeacherSide.test.mjs b/tests/platform/planeSpaceTeacherSide.test.mjs
+index 7fc5adc71..8e69b5f85 100644
+--- a/tests/platform/planeSpaceTeacherSide.test.mjs
++++ b/tests/platform/planeSpaceTeacherSide.test.mjs
+@@ -93,6 +93,22 @@ test('a lesson question with a planeSpace block is compiled to the tool, with th
+   }
+ });
+ 
++test('hints and reviews written for the multiple-choice form do not travel onto the tool\'s item; the block\'s own do', () => {
++  const lesson = structuredClone(AUTHORED);
++  const [first, second] = lesson.sections[0].questions;
++  Object.assign(first, { supportHints: ['Look for the option about all three planes.'], solutionReview: { why: 'The first option is right.' }, misconceptions: [{ match: 'A point on two planes.', message: 'Two is not three.' }], translations: { es: { prompt: 'La pregunta de opciones.' } } });
++  Object.assign(second, { supportHints: ['Hide and show one plane at a time.'] });
++  second.planeSpace.supportHints = ['Find an equation where one letter has 1 in front of it.'];
++  const [build, turn] = parseAssignmentBlueprintText(JSON.stringify(lesson)).questions;
++  for (const key of ['supportHints', 'solutionReview', 'misconceptions', 'translations']) assert.equal(key in build, false, `the build item carries no ${key} from the multiple-choice form`);
++  assert.doesNotMatch(JSON.stringify(build), /option|opciones/);
++  assert.deepEqual(turn.supportHints, ['Find an equation where one letter has 1 in front of it.']);
++  // What the item is and where it sits still comes from the question.
++  assert.equal(build.dok, 2);
++  assert.equal(build.questionId, 'planes-1');
++  assert.deepEqual(build.alignments, TEKS);
++});
++
+ /* ------------------------------------------------------------------ Pre-Flight */
+ test('Pre-Flight passes Plane Space items that can be given', () => {
+   const model = buildAssignmentV5PreflightModel(assignmentWith([['classwork', [BUILD]], ['practice', [TURN]]]));
+-- 
+2.43.0
+
+
+From 0be403df132d239b7a1f0c119f90abadc59b8ee4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:15:29 +0000
+Subject: [PATCH 4/5] PLANE-SPACE-5-TEACHER: switch-ledger record for the
+ block's own words
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../src/platform/contract/authoringIntentV5Core.js.json       | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index d78377c2d..813def3d1 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"03286327aa77d9a1","at":"+28","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"2983fba6c37e0029","at":"+2461,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"5f1f94864ed82122","at":"+2465,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: -        out = copyCommon({ ...q, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.acti Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"f7d06f149149bcd1","at":"+2462,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: -        // The block's own words replace the question's, which were written for the form it has with the swit Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+-- 
+2.43.0
+
+
+From 1836713a810370f33d01471020924d4e8d6abda6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:19:10 +0000
+Subject: [PATCH 5/5] PLANE-SPACE-5-TEACHER: ledger record keyed against the
+ patch it lands on
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../src/platform/contract/authoringIntentV5Core.js.json     | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index 813def3d1..7e61ede6e 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -1,7 +1,5 @@
+ [
+ {"key":"03286327aa77d9a1","at":"+28","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"2983fba6c37e0029","at":"+2461,6","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"5f1f94864ed82122","at":"+2465,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: -        out = copyCommon({ ...q, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.acti Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"f7d06f149149bcd1","at":"+2462,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: -        // The block's own words replace the question's, which were written for the form it has with the swit Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"18736dc9698b7776","at":"+2461,8","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 -- 
 2.43.0

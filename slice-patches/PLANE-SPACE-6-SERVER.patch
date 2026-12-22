@@ -1,4 +1,4 @@
-From 4ed93b95a41d1d26c2a68e2f12b77a636d227777 Mon Sep 17 00:00:00 2001
+From 29b4aaeb9f906412e1f4eb8d226ef8795ba3fd93 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:47:26 +0000
 Subject: [PATCH 1/2] PLANE-SPACE-6-SERVER: the real grading function on the
@@ -426,7 +426,7 @@ index 000000000..1a05915ce
 2.43.0
 
 
-From 73d75c1fd69385ed0ab1c1367c8b8edc577c3292 Mon Sep 17 00:00:00 2001
+From 0780d20262f9d55cd1d189aaa13641f8d75b762a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 20:47:42 +0000
 Subject: [PATCH 2/2] PLANE-SPACE-6-SERVER: switch-ledger records and the
