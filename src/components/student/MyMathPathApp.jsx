@@ -906,6 +906,7 @@ export const MyMathPathExperience = ({
             ? 'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'
             : undefined}
           onOpenPath={readOnly ? null : () => setActiveTab('path')}
+          {...(globalThis.__STUDENT_GOALS__ && !readOnly && !sessionProvider ? { myGoal: { studentId, onPractice: startSession } } : null)}
         />
       )}
       {/* "See the solution" asks the student's own review callable, so it is

@@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -56,6 +57,11 @@ export default defineConfig(() => {
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+      // Student goals, read from the checked-in district profile so there is one
+      // true/false to change (studentGoals, OFF for every district as shipped):
+      // off, the student's My goal panel is in no built file
+      // (tests/platform/studentGoalPanelFold.test.mjs).
+      'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student
@@ -63,6 +69,12 @@ export default defineConfig(() => {
       // dot-directories, so it is never deployed.
       manifest: true,
       modulePreload: { resolveDependencies: preload.resolveDependencies },
+      // The student goals modules only declare things: importing one runs nothing.
+      // Said here, a build with the switch off drops them whole; without it their
+      // top-level constants stay in the Path screen's file and every file name
+      // that follows from it moves. Read by the build only; with the switch on it
+      // changes nothing, as all four are used.
+      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
     },
     resolve: {
       // The shared graders under functions/shared import mathjs, and so does

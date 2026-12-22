@@ -231,3 +231,83 @@ assignment's class work, as in the server's other question counts. A skill left 
 - Each student row carries `studentId`, which can be a district number. **It must never reach the printed copy.**
 - The page says: "Assignments you have unpublished are not listed."
 - The refusal past 100 accounts says turned-off ones are included; the page shows the server's words.
+
+## E2: the student's "My goal" panel, on My Math Path's My Progress
+
+No server function is new or changed. The panel calls S1's three: `getMyGoal` when My Progress opens, `suggestMyGoals` when
+"Set a goal" is pressed, `setMyGoal` when "Set my goal" is.
+
+- **`vite.config.js`**: the constant `globalThis.__STUDENT_GOALS__`, read from the district profile, and one line telling the
+  build that the four student goals modules run nothing when imported. (Not under `src/` or `functions/`, so no ledger row.)
+- **`MyMathPathProgress.jsx`, `MyMathPathApp.jsx`** (b): the panel's place and its one prop, both inside a test of the constant.
+- **`goals/goalPanelSlot.js`, `goals/MyGoalPanel.jsx`, `studentGoalModel.js`, `studentGoalService.js`** (b): new, reached only from there.
+
+**Off, the whole browser build is byte for byte S1c's**, every file and every name. **On**, the first loads grow by 7 bytes
+(sign-in), 58 (student's Home) and 79 (teacher's Home): file names in lists and one small shared helper's own file, none of
+the panel. They move by tens with any edit, as names follow content (an earlier build of this slice gave -2, 37 and 22).
+Within the budget, which is not raised. The panel is in My Math Path's own file, fetched when a student opens it (14 KB more there, before
+compression). A file of its own was tried and cost each Home about 1.1 KB, because the bundler split what it shares.
+
+What it does that the plan left open:
+
+- **"Do my Corrections" is not offered.** This screen is not told whether the student's Test has any.
+- **"Not now" is for the rest of the school week**, on this device, for this student, and leaves a "Set a goal" button.
+- **The suggestions are asked for when "Set a goal" is pressed**, not on opening. With none, it says so plainly.
+- **A set that fails asks once whether a goal was set after all** (the answer may have been lost), and never sets again by itself.
+- **From Secure, one level up is Mastered**, so it is offered once. Where the student has met no harder question on the skill,
+  it says Mastered also needs one. The server accepts that goal today.
+- **A class whose district is not known** sees the server's sentence, "Goals are not available for your class yet.", and no button.
+  A district without goals sees nothing at all, and is asked once a session.
+- **`student.goals` in `districtLaterScreens.js`** says the device asks there. It asks the constant now, which a test holds
+  equal. That file is the integrator's: not changed.
+
+In a real browser (`tests/browser/studentGoalPanel.mjs`, run by hand, at 375 and 1366 pixels, light and dark): a goal set by keyboard
+alone; the teacher's read-only view and the Path Simulator draw no panel and make no call; no sideways scroll, no control under
+44 pixels, text at 4.5 to 1.
+
+Each mutant alone, and the tests it turned red (`studentGoalPanel.test.mjs`, `studentGoalPanelFold.test.mjs`):
+
+| Mutant | Tests it turned red |
+| --- | --- |
+| Teacher sentence removed | before any goal; "Not now" puts the offer away and leaves a way back, which says the te |
+| Lock removed on step 1 | three steps, choices only |
+| Lock removed on the last step | three steps, choices only |
+| Day removed on the last step | three steps, choices only |
+| Date a day off | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
+| Last day a day off | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
+| The device's own zone | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only; and 1 more |
+| End counted 21 days flat | the day a new goal can be set is said in Central time, whatever the de; three steps, choices only |
+| Teacher preview handed the panel | the host hands the panel its student only as the signed-in student |
+| Simulator handed the panel | the host hands the panel its student only as the signed-in student |
+| Host outside the fold | the host hands the panel its student only as the signed-in student |
+| Drawn outside the fold | built with goals off, My Progress is exactly what it is without the pa; everything that reaches the panel is inside the fold |
+| Side-effect line removed | built with goals off, My Progress is exactly what it is without the pa |
+| Panel used outside the fold in a constant | built with goals off, My Progress is exactly what it is without the pa; everything that reaches the panel is inside the fold |
+| A goal prop named beside the others | built with goals off, My Progress is exactly what it is without the pa |
+| Constant typed on | one true/false |
+| Constant typed off | one true/false |
+| Typed box with the setting off | three steps, choices only |
+| Typed words sent with the setting off | typed words |
+| Mastered offered where it cannot be reached | Mastered is offered only where it can be reached, and once |
+| Mastered offered twice | Mastered is offered only where it can be reached, and once |
+| Set not guarded against a second press | Set pressed twice before the screen answers makes one goal |
+| A lost answer not checked | a set that is refused says the server's words, keeps the choices, and ; a set whose answer was lost shows the goal that was set, and does not  |
+| A failed load retried by itself | a district without goals |
+| A failed set set again | a set that is refused says the server's words, keeps the choices, and ; a set whose answer was lost shows the goal that was set, and does not  |
+| A refusal offers Try again | a district without goals |
+| No-goals district says something | a district without goals |
+| No-goals answer not remembered | the service calls the three student functions, naming no student |
+| No-goals answer remembered for everyone | the service calls the three student functions, naming no student |
+| A failure remembered as no goals | the service calls the three student functions, naming no student |
+| Not now kept for the device | "Not now" is kept for the week and for one student |
+| Not now shared by all students | "Not now" is kept for the week and for one student |
+| Not now kept for ever | "Not now" is kept for the week and for one student; before any goal; and 7 more |
+| Corrections offered | every choice offered is one the server accepts, and "do my Corrections |
+| Not now leaves no way back | "Not now" puts the offer away and leaves a way back, which says the te |
+| Suggestions asked for on opening | before any goal; three steps, choices only; and 5 more |
+| Past goals hidden | a running goal shows its level now, the week and practice |
+| Switched has no words | this week's tries are said as facts |
+| Practice starts another skill | a running goal shows its level now, the week and practice |
+| A goal offered beside a running one | three steps, choices only |
+| No skill: silence | no skill to suggest, or suggestions that did not come |
+| Week invented for a new goal | this week's tries are said as facts |
