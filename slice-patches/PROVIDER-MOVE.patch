@@ -1,3 +1,56 @@
+diff --git a/docs/commercial/subprocessors-and-data-flows.md b/docs/commercial/subprocessors-and-data-flows.md
+index b813bc336..d6c0108cc 100644
+--- a/docs/commercial/subprocessors-and-data-flows.md
++++ b/docs/commercial/subprocessors-and-data-flows.md
+@@ -12,7 +12,7 @@ Line numbers are those of the day of writing and will drift; the function named
+ 
+ 1. **All student records are stored in one place: Google's Firebase / Google Cloud**, in the platform's own project. Nothing else stores them.
+ 2. **No advertising, analytics, tracking or error-reporting service receives anything.** The code contains none. Google Analytics is configured with an id but is never switched on (`src/firebaseApp.js:36-39`; the browser loads only Firebase's sign-in, functions and database modules). Crash counts go to the platform's own database, with no student identity (`functions/shared/crashReport.mjs:13-31`).
+-3. **AI: two providers are used today, for teachers writing assignments, and Claude (Anthropic) is planned to replace both (owner's direction, 2026-12-11; not built, section 3). No student record is sent to either by the program.** What is sent is the lesson plan a teacher typed, the assignment's questions, and the teacher's free-text instruction. The program never reads a roster, a grade, a student's work or an accommodation into an AI request, and a test holds that. **One honest limit:** a teacher can type anything into the free-text box, including a student's name, and the server does not screen it. **A district can now turn AI off:** the switch `aiAssist` is off for a new district and on for the current one; with it off, the server refuses before anything is sent. See section 3.
++3. **AI: two providers are used today, for teachers writing assignments, and Claude (Anthropic) is to replace both (owner's direction, 2026-12-11). It is built and switched off: nothing is sent to it (section 3). No student record is sent to either by the program.** What is sent is the lesson plan a teacher typed, the assignment's questions, and the teacher's free-text instruction. The program never reads a roster, a grade, a student's work or an accommodation into an AI request, and a test holds that. **One honest limit:** a teacher can type anything into the free-text box, including a student's name, and the server does not screen it. **A district can now turn AI off:** the switch `aiAssist` is off for a new district and on for the current one; with it off, the server refuses before anything is sent. See section 3.
+ 4. **Student data does leave the platform in five ways, all to systems the district itself already uses, and all started by a teacher:**
+    - grades and assignments to **Google Classroom**, through the teacher's own Google account;
+    - grades to the **district gradebook** (TEAMS), typed in by a browser extension in the teacher's own signed-in tab;
+@@ -46,7 +46,7 @@ flowchart LR
+   P -->|"scores and family messages, typed by the extension in the teacher's own signed-in tab; the servers never contact these systems"| DG["District gradebook and messaging system"]
+   DG -->|"attendance and gradebook averages, read the same way"| P
+   P -->|"a filled-in email draft"| OL["The teacher's own school mailbox"]
+-  P -.->|"lesson plan, questions, teacher's typed note, built in the teacher's browser and passed on unchanged: no student record from the program"| AI["AI providers today: OpenAI and Google Gemini (planned: Claude, from Anthropic)"]
++  P -.->|"lesson plan, questions, teacher's typed note, built in the teacher's browser and passed on unchanged: no student record from the program"| AI["AI providers today: OpenAI and Google Gemini (built, switched off, sent nothing: Claude, from Anthropic)"]
+ ```
+ 
+ Two things the picture cannot show (conclusion 3): the AI text is not screened, so a teacher's own note goes as typed; and the AI arrow exists only in a district whose `aiAssist` switch is on.
+@@ -75,7 +75,15 @@ These are not vendors the platform chose. They are the district's own systems; t
+ 
+ ## 3. AI used for writing assignments (the part that matters most)
+ 
+-**Planned: Claude (Anthropic) replaces OpenAI and Gemini.** By the owner's direction of 2026-12-11 (02:18 UTC), recorded as `owner-decisions.md` question 46, MathMaster is replacing OpenAI and Google Gemini with Claude, from Anthropic, for the platform's own AI calls and direct integrations. **Not built:** today the code still calls OpenAI and Gemini (the table below, `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js`), and nothing in `functions/` or `src/` calls Anthropic. Until the change ships, this section describes what runs; the agreement and the questionnaire name what runs, with Anthropic as the planned replacement. When it ships:
++**Anthropic (Claude) is built and switched off. It is not in use, and nothing is sent to it.** By the owner's direction of 2026-12-11 (`owner-decisions.md`, question 46), Claude, from Anthropic, is to replace OpenAI and Google Gemini for the platform's own AI calls. The code for it was added in December 2026 (`functions/lib/anthropicModel.js`, the one place that calls it). Until it is switched on, today's two providers answer, as in the table below.
++
++- **Two locks keep it off:** a line of code, `ANTHROPIC_KEY_BOUND` in `functions/lib/config.js`, without which no server function can read an Anthropic key; and the server's own setting, `platformSettings/aiProvider`. Turning it on needs both, and the owner's own yes (`docs/plans/switch-ledger/notes/provider-move.md`).
++- **If it is switched on, every AI request a teacher makes goes to Anthropic instead of OpenAI or Gemini:** building an assignment, writing notes and Classroom wording, repairing one question, the Honors-depth repair, and drafting an assignment from a lesson file. Sent: MathMaster's fixed instructions, the lesson plan or question, and whatever the teacher typed. From a lesson file, also its text, after the program takes out the names, email addresses and phone numbers it finds. It may not find every one.
++- **Not sent by the program:** a roster, a grade, a student's work, a support or accommodation, the teacher's name or email, the school or the district.
++- **The limit is the same as today:** the teacher's own words go as typed. A teacher who types a student's name sends it.
++- **How long Anthropic keeps it:** the model now named in the code is one whose requests Anthropic keeps for at least 30 days and may review for safety. The quotes, their dates and the other choice are in `docs/plans/2026-12-22-built-in-ai-design.md`, "Which Anthropic model". The owner has not chosen yet.
++
++When it is switched on, this page must be changed on the same day, and a district told as its agreement requires:
+ 
+ - **What is sent should not change**, only where it goes: the same lesson plan, questions and teacher's typed note, built in the teacher's browser, with no student record from the program ("What is sent", below). Re-read that section against the new code on the day; the outbound-services scanner (section 7) will show the new service and the removal of the old two.
+ - **The district switch `aiAssist` stays the one way to turn it off**, for the new provider as for the old.
+@@ -87,6 +95,7 @@ These are not vendors the platform chose. They are the district's own systems; t
+ | Scanner id | Provider | Used for | Who can start it |
+ | --- | --- | --- | --- |
+ | `openai` | **OpenAI** (API at `api.openai.com`) | "Build inside MathMaster": drafting a whole assignment from a teacher's plan; repairing one question; writing lesson notes and Classroom wording for an existing lesson. | Any signed-in teacher in a district whose `aiAssist` switch is on (`requireTeacher` and `requireDistrictFeature("aiAssist")`, `functions/authoringFunctions.js:255-257`), limited per teacher per day. |
++| `anthropic` | **Anthropic** (Claude; API at `api.anthropic.com`). **Not in use: switched off** | Nothing today. Switched on, every use in the two rows around this one, and drafting from a lesson file. | Nobody today. Switched on, the same teachers, under the same `aiAssist` switch and daily limits, and a monthly limit for each district. |
+ | `gemini` | **Google Gemini API** (`generativelanguage.googleapis.com`) | One narrow job: repairing the Honors-depth part of an assignment. The server refuses any other request (`functions/entry.js:212-214`). | Any signed-in teacher in a district whose `aiAssist` switch is on (`functions/entry.js:202-208`), same limits. |
+ 
+ ### What is sent
+@@ -172,4 +181,4 @@ These are what the sources say, collected on 2026-12-10, not legal conclusions.
+ 
+ - Run `node scripts/list-outbound-services.mjs --check` before a release. It exits with an error when the code names an address nobody has classified.
+ - When the test `tests/platform/outboundServices.test.mjs` fails on a change, that change added an outside address: classify it in `scripts/lib/outboundServices.mjs`, and if it carries data, add a row here.
+-- The script proves the **list of services** is complete. It cannot prove **what is sent**; that needs a person to read the code again when a service's code changes. Re-read section 3 whenever anything under `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js` or the five request builders changes.
++- The script proves the **list of services** is complete. It cannot prove **what is sent**; that needs a person to read the code again when a service's code changes. Re-read section 3 whenever anything under `functions/lib/assignmentAi.js`, `functions/lib/geminiAssignmentAi.js`, `functions/lib/anthropicModel.js` or the five request builders changes.
 diff --git a/docs/handoffs/lanes/anthropic-key-steps.md b/docs/handoffs/lanes/anthropic-key-steps.md
 new file mode 100644
 index 000000000..08fd56228
@@ -1213,6 +1266,25 @@ index 000000000..b8dceafad
 +}
 +
 +process.exitCode = await main();
+diff --git a/scripts/lib/outboundServices.mjs b/scripts/lib/outboundServices.mjs
+index 90e3a1051..9ecdae07f 100644
+--- a/scripts/lib/outboundServices.mjs
++++ b/scripts/lib/outboundServices.mjs
+@@ -71,6 +71,14 @@ export const SERVICE_CATALOGUE = Object.freeze([
+     hosts: ['generativelanguage.googleapis.com'],
+     sdk: [],
+   },
++  {
++    id: 'anthropic',
++    name: 'Anthropic API (Claude)',
++    kind: 'receivesData',
++    purpose: 'NOT IN USE: built, and switched off by two locks. Switched on, it answers every AI request a teacher makes, in place of OpenAI and Gemini.',
++    hosts: ['api.anthropic.com'],
++    sdk: ['@anthropic-ai/sdk'],
++  },
+   {
+     id: 'openai',
+     name: 'OpenAI API',
 diff --git a/tests/platform/anthropicProvider.test.mjs b/tests/platform/anthropicProvider.test.mjs
 new file mode 100644
 index 000000000..019f6b4e3
