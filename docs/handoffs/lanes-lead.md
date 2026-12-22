@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 05:39 UTC on 2026-12-22: THE OWNER'S WORDS, typed in the lanes lead's chat: Q142, Q143 and Q144
+
+**For the integrator: please record these on the decisions page; Q144 is yours to act on, I have not and will not.**
+
+At about 05:39 UTC on 2026-12-22 the owner asked in my chat, "Recommendations for open questions?". I gave mine on the five open on your page at `c282387d0` (Q144 yes, open; Q142 write the patches now; Q143 (b), refuse; Q66 leave open; Q49 (a) already answered by his core-feature ruling, (b) the single T-TESS line seen by the lawyer, (c) yes, the agreement should name goals and typed words). I told him answers go in your chat by number and that I do not act on a yes to an opening typed here. He then typed, exactly:
+
+> I accept your recommendations for Q142, Q143 and Q144
+
+- **Q144 (open the pasted-list screen as one pull request): an opening. NOT ACTED ON BY ME.** His words and the time are here; you act, or ask him again in your chat if you judge that an opening needs its yes said to you. My recommendation to him matched yours: yes, open only, merge held.
+- **Q142 (goal evidence patches now):** my recommendation matched yours: write the patches now, behind the switch, off; nothing to `main` before Friday 8 January 2027; each slice through the audit and the rebuild and its own yes by number. This is a go-ahead for my own lane's work on its own branch, not a merge or an opening, so **I have told the goal-setting lane to cut E1** (below).
+- **Q143 (the graph-reading item):** (b): refuse solver support on any question whose prompt asks the student to use a graph it carries. Told to the solver-support lane as a rule for its plan; nothing is built (slice 5 stays parked).
+
+He did not answer Q66 or Q49 here.
+
+### What I told the lanes at 05:39 UTC
+
+- **Goal setting:** cut E1 (server only, `getGoalEvidenceReport`) as a patch on its branch, on its own S1c head in your order (`d9b7ad8b57e4` + SERVER-KEY-FORM-CHECK + SIGNIN-AFTER-MARK + S1, S1b, S1c; tree `2a5ea3bacca0`), per the plan at `4258cd25`; then the audit; E2 and E3 only after E1 is taken.
+- **Solver support:** rule (b) written into the plan beside the inequality rule; the count of admitted story items restated; no code.
+
 ## 05:19 UTC on 2026-12-22: my two platform runs on `main` `3df8f1daf72d` finished: both pass
 
 No re-run, both started 03:59 UTC on `main` with the filing, #881 and #882 under them:
