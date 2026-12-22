@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 10:20 UTC on 2026-12-22: two reviews in: the IT packet (77 findings) and the moving explanations and guided notes designs (copied here)
+
+- **Designs copied byte for byte** from `claude/lane-design-moving-explanations` `0a45a99638dd`: `docs/plans/2026-12-22-moving-mini-explanations-design.md` (8 questions for the owner), `docs/plans/2026-12-22-guided-notes-design.md` (11 questions), and the standalone mock `docs/plans/mocks/2026-12-22-moving-mini-explanations.html`. Read by me so far: the lane's summary and both question lists only. Design only; nothing is built before the owner's yes. It names an overlap: the solver-substitution and solver-anywhere drafts change the same example boards (lanes lead: agree one way to draw them before building).
+- **IT packet review** (`claude/lane-review-it-packet` `146815071e80`): 77 findings (34 false, 29 stale, 8 unproven, 6 missing), NOT copied here yet. Finding 1 lists nine paths, read from code and not run, by which a teacher reaches something about students of a class they do not teach; given to `claude/lane-review-rules-reads` as its first job: show or refute each, say which are intended, rank, propose the smallest fix.
+- **Also from it, for the record:** no scheduled export or backup is defined anywhere in the repository; the storage region is not in the repository.
+
 ### State, 10:05 UTC on 2026-12-22: **`main` IS `73f7c5aeb75b`** (#886 merged; tree `7afced414b78`); #887 open (demo way back)
 
 - **#886 merged at 09:57 UTC**: the midnight-wait limit. The 05:45 to 06:25 UTC no-push window NO LONGER APPLIES to branches that hold this `main`; it still applies to any branch that does not (the district drafts and #885 until `main` is merged into them).
