@@ -127,6 +127,10 @@ const run = async (viewName, toolName) => {
   await submit.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
+  await wait(200);
+  const said = page.locator('[data-mm-blank-status][role="status"]');
+  check(`${label}: a press is answered aloud, once`, await said.count() === 1 && (await said.textContent()) === 'Nothing is entered yet. Enter an answer first.', await said.allTextContents().then(String));
+  const closedButton = await submit.elementHandle();
   if (boxSelector) { await stage.locator(boxSelector).first().focus(); await page.keyboard.press('Enter'); }
   await wait(1500);
   const after = await recorded();
@@ -137,6 +141,7 @@ const run = async (viewName, toolName) => {
     await answer(page, boxSelector ? stage.locator(boxSelector).first() : null, stage);
     await wait(400);
     check(`${label}: with an answer in, Submit is open`, await submit.getAttribute('aria-disabled') === null && (await submit.innerText()).trim() !== BLANK_LABEL, await submit.innerText());
+    check(`${label}: and it is the same button, so focus is never lost`, await submit.evaluate((node, before) => node === before, closedButton));
     await submit.focus();
     await page.keyboard.press('Enter');
     await stage.getByText(/Not yet|Not quite/).first().waitFor({ timeout: 15000 }).then(() => check(`${label}: and it is marked`, true), () => check(`${label}: and it is marked`, false, 'no verdict in 15 s'));

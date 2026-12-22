@@ -171,7 +171,19 @@ export const useSubmitActionName = (ownName) => {
 // tool at once: `aria-disabled` rather than `disabled`, so a student on a
 // keyboard still reaches it and hears why, and the press goes nowhere — not
 // even to a tool's own "Submit anyway?" question.
-const stopPress = (event) => { event.preventDefault(); event.stopPropagation(); };
+//
+// A pressed button's name is not read again, so a press is answered in a
+// status region that is there before it (beside the button's own dialog when
+// it is in one: a modal hides the page behind it from a screen reader).
+export const BLANK_SUBMIT_STATUS = 'Nothing is entered yet. Enter an answer first.';
+const openBlankStatus = (button) => {
+  const region = document.createElement('div');
+  region.className = 'mm-sr-only';
+  region.setAttribute('role', 'status');
+  region.setAttribute('data-mm-blank-status', '');
+  (button.closest('[role="dialog"]') || document.body).append(region);
+  return region;
+};
 // `useBlankSubmitRef` is the closing alone, for a button that writes its own
 // `useSubmitLabel` text: put it on the button.
 export const useBlankSubmitRef = () => {
@@ -182,8 +194,20 @@ export const useBlankSubmitRef = () => {
     if (!button) return undefined;
     button.setAttribute('aria-disabled', 'true');
     button.setAttribute('data-mm-blank-submit', '');
+    const region = openBlankStatus(button);
+    let speaking = null;
+    const stopPress = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      // Emptied first, so a second press is said again.
+      region.textContent = '';
+      clearTimeout(speaking);
+      speaking = setTimeout(() => { region.textContent = BLANK_SUBMIT_STATUS; }, 60);
+    };
     button.addEventListener('click', stopPress);
     return () => {
+      clearTimeout(speaking);
+      region.remove();
       button.removeAttribute('aria-disabled');
       button.removeAttribute('data-mm-blank-submit');
       button.removeEventListener('click', stopPress);
