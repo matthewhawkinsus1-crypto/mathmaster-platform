@@ -1,0 +1,641 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index 052204c65fee8b34ff7404c024ad9572c8cef6ec..c69eba426209ef7bf120eb07da6513e17c893e3e 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."}
++{"key":"18f190c8840b50c5","at":"+397","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"32e5cfb75212971d","at":"+52","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."},
++{"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/boxOptionOrder.mjs.json b/docs/plans/switch-ledger/functions/shared/boxOptionOrder.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..85a14f993b370a68b72b78ac86fa1d7e7c05b2e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/boxOptionOrder.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b061bd6843f8f2bd","at":"+1,87 (added)","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
++]
+diff --git a/docs/plans/switch-ledger/notes/path-box-options-shuffled.md b/docs/plans/switch-ledger/notes/path-box-options-shuffled.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a816fe217742bb289018695e3dedac0535fd6b19
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-box-options-shuffled.md
+@@ -0,0 +1,48 @@
++# A box's own options change places: the boxes of PATH-BOX-OPTIONS-SHUFFLED
++
++## What was wrong
++
++A question can give each of its boxes its own options. The server shuffled a question's shared options but never these. In all 984 such boxes in the My Math Path banks and the secure tests, the right option was in the same place on every issue. A student who met the question again found it in the same spot.
++
++## What changes, and its box
++
++| File | Change | Box |
++| --- | --- | --- |
++| `functions/shared/boxOptionOrder.mjs` (new) | Which boxes keep their order, and the order drawn for the others | **(d)**, a fix |
++| `functions/lib/mathPath.js` | An issued item is given the order; the copy sent to the browser is put in it | **(d)**, a fix |
++
++Only the order shown changes. The option ids and the private grading are what they were. An item already issued has no order stored, so it is shown as before. A Live Challenge round open during the deploy is graded right.
++
++## Which boxes keep their order
++
++The rule is `FIXED_ORDERS` in `boxOptionOrder.mjs`. These are all the lists it holds back today: 708 of the 984 boxes.
++
++| Rule | Lists | Boxes |
++| --- | --- | --- |
++| Yes or no | Yes / No; No / Yes | 250 |
++| A name and its opposite | Function / Not a function; FUNCTION / NOT A FUNCTION | 197 |
++| Relation symbols | < / ≤ / > / ≥ | 128 |
++| Letters in order | x / y | 128 |
++| A count | 0 / 1 / 2 (3 boxes); No / Exactly one / Exactly two real ordered-pair solutions (1) | 4 |
++| A closing option | Candidate A only / Candidate B only / Both candidates | 1 |
++| How often | none today: Never / Sometimes / Always is held for later content | 0 |
++
++The other 276 shuffle, all in the Path banks. One of them is in a question drawn as a tool, so it is never shown.
++
++All 672 boxes of the secure tests keep their order. In District DOL 2 the answer itself is the same in all 64 versions, which no shuffle could change.
++
++Three lists that look ordered do shuffle:
++- **1 / 2 / 0** is not in counting order: the right answer was written first.
++- **Increasing / Decreasing / Constant**: the bank writes Increasing / Decreasing both ways round, so it relies on no order.
++- **"All real x" last**: it is one of three answers and does not refer to the others.
++
++## Two counts of "first", and why they differ
++
++This lane counts 551; the answer-checker lane counts 577. Both are right.
++- **551** is what the server's grader accepts.
++- **577** also counts 25 Honors unit test boxes keyed by the label "Yes", which the grader refuses, and one box in a question drawn as a tool. 551 + 25 + 1 = 577.
++
++## Not changed
++
++- **Assignments.** The browser draws them itself, on every open. An order there would move an assignment already begun.
++- **The teacher's simulated Path** (`src/platform/simulation/teacherPathRuntime.js`). It has its own copy of the public payload, so a teacher there still sees the author's order.
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index f04d9f1fa2954fa8f06dc82419c864a159c70e1e..8883e7475156584c64e12c19feaa217d452fafc0 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -23,6 +23,13 @@ async function pathGeneration() {
+   return generationModule;
+ }
+ 
++// Where the options a box holds for itself stand on the screen.
++let boxOptionOrderModule = null;
++async function boxOptionOrder() {
++  if (!boxOptionOrderModule) boxOptionOrderModule = await import('../shared/boxOptionOrder.mjs');
++  return boxOptionOrderModule;
++}
++
+ /**
+  * The question a student is actually given, from the family that was selected.
+  *
+@@ -31,19 +38,24 @@ async function pathGeneration() {
+  * graded. A question with no generator is returned unchanged, which is every
+  * question in the bank today — this is additive, and nothing that works now
+  * changes shape.
++ *
++ * Either way, a box with its own options is given the order to show them in,
++ * from the same seed (shared/boxOptionOrder.mjs). Grading does not read it.
+  */
+ async function instantiateQuestion(question, seedKey, {
+   preferredDok = null,
+   preferredDifficultyBand = null,
+ } = {}) {
+   const generation = await pathGeneration();
++  const { withBoxOptionOrder } = await boxOptionOrder();
+   if (!generation.hasPathGenerator(question) && !generation.hasPathVariants(question)) {
+-    return { question, parameters: null, reason: null };
++    return { question: withBoxOptionOrder(question, seedKey), parameters: null, reason: null };
+   }
+-  return generation.generatePathInstanceWithRetries(question, seedKey, 4, {
++  const drawn = generation.generatePathInstanceWithRetries(question, seedKey, 4, {
+     preferredDok,
+     preferredDifficultyBand,
+   });
++  return { ...drawn, question: withBoxOptionOrder(drawn.question, seedKey) };
+ }
+ 
+ /**
+@@ -342,6 +354,16 @@ function normalizeChoices(choices, question = {}, sourceKey = 'question', { keep
+   })).filter((choice) => choice.label !== '');
+ }
+ 
++// A box's options in the order its item was issued with (`choiceOrder`,
++// shared/boxOptionOrder.mjs). Their ids are already made, so only their places
++// change. An item issued without an order, or with one that does not fit its
++// options, is shown as the author wrote it.
++function inIssuedOrder(choices, order) {
++  const fits = Array.isArray(order) && order.length === choices.length
++    && new Set(order).size === order.length && order.every((place) => choices[place]);
++  return fits ? order.map((place) => choices[place]) : choices;
++}
++
+ function normalizeResponseFields(fields = [], question = {}, { keepIssued = false } = {}) {
+   const safeSymbols = (value) => (Array.isArray(value) ? value : [])
+     .map((symbol) => String(symbol || '').trim())
+@@ -372,7 +394,7 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
+       // that has one carries it.
+       ...answerFormOf(field),
+       placeholder: field?.placeholder ? String(field.placeholder).slice(0, 60) : null,
+-      ...(Array.isArray(field?.choices) ? { choices: normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }) } : {}),
++      ...(Array.isArray(field?.choices) ? { choices: inIssuedOrder(normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }), field.choiceOrder) } : {}),
+       // SP-3: the parts this field's label builds on, so the screen writes the
+       // student's own values into it. Never the follow-through answer: a key.
+       ...(publicFollowThrough(field) ? { followThrough: publicFollowThrough(field) } : {}),
+diff --git a/functions/shared/boxOptionOrder.mjs b/functions/shared/boxOptionOrder.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3a91ba5d17f5504f4027c10b5a70107a8dff98c
+--- /dev/null
++++ b/functions/shared/boxOptionOrder.mjs
+@@ -0,0 +1,87 @@
++/*
++ * WHERE A BOX'S OWN OPTIONS STAND ON THE SCREEN.
++ *
++ * A question may give each of its boxes its own list of options. The server
++ * shuffles a question's shared options, but these were always shown as the
++ * author wrote them, so the right one stood in the same place every time.
++ *
++ * This works out an order to SHOW them in. It never reorders the options
++ * themselves: an option's runtime id is made from its place in the author's
++ * list (lib/mathPath.js choiceRuntimeId), so moving it there would change the
++ * ids and the key. The order is stored beside the box as `choiceOrder`, and
++ * only the public copy is put in it. An item issued before this has none and
++ * is shown as it always was; every item is graded as it always was.
++ *
++ * The order depends only on the question, the seed it was drawn from and the
++ * list, so the same issued item always shows the same order, and boxes of one
++ * question with the same list show it alike.
++ *
++ * Server only. The browser draws assignments with pathQuestionGeneration.mjs,
++ * which is left as it is, so an assignment already begun keeps its order.
++ */
++
++import { createSeededRandom } from './pathQuestionGeneration.mjs';
++
++/** The most options a box shows (lib/mathPath.js normalizeChoices). */
++const MOST_OPTIONS = 12;
++
++const labelOf = (choice) => String((choice && typeof choice === 'object'
++  ? choice.label ?? choice.text ?? choice.value
++  : choice) ?? '');
++
++/** A label as the rules below read it: no capitals, no closing full stop. */
++const plain = (choice) => labelOf(choice).trim().replace(/\s+/g, ' ').replace(/\.+$/, '').toLowerCase();
++
++const VERDICTS = new Set(['yes', 'no', 'true', 'false']);
++const RELATIONS = new Set(['<', '≤', '=', '≠', '≥', '>']);
++const FREQUENCIES = ['never', 'sometimes', 'always'];
++const COUNT_WORDS = { no: 0, zero: 0, none: 0, one: 1, two: 2, three: 3, four: 4, 'infinitely many': Infinity };
++const CLOSING = /^(all|none|any|both|neither) of (the above|these|those|them)$|^(both|neither)( [a-z]+)?$/;
++
++const climbs = (values) => values.every((value, index) => value !== null && (index === 0 || value > values[index - 1]));
++const countOf = (label) => {
++  if (/^\d$/.test(label)) return Number(label);
++  const word = label.match(/^(?:exactly )?(infinitely many|[a-z]+)\b/)?.[1];
++  return Object.hasOwn(COUNT_WORDS, word ?? '') ? COUNT_WORDS[word] : null;
++};
++
++/** Each rule reads the plain labels in the author's order; the first that holds names why the box stays. */
++const FIXED_ORDERS = [
++  ['yes or no', (labels) => labels.every((label) => VERDICTS.has(label))],
++  ['a name and its opposite', ([name, opposite, ...more]) => !more.length && [`not ${name}`, `not a ${name}`, `not an ${name}`].includes(opposite)],
++  ['relation symbols', (labels) => labels.every((label) => RELATIONS.has(label))],
++  ['letters in order', (labels) => labels.every((label) => /^[a-z]$/.test(label)) && climbs(labels)],
++  ['how often', (labels) => labels.length > 2 && [labels, [...labels].reverse()].some((list) => climbs(list.map((label) => (FREQUENCIES.includes(label) ? FREQUENCIES.indexOf(label) : null))))],
++  ['a count', (labels) => labels.length > 2 && climbs(labels.map(countOf))],
++  ['a closing option', (labels) => labels.some((label) => CLOSING.test(label))],
++];
++
++/** Why this list keeps the author's order, or null when it may be shuffled. */
++export const fixedOrderReason = (choices) => {
++  const labels = (Array.isArray(choices) ? choices : []).map(plain);
++  if (labels.length < 2) return 'nothing to move';
++  return FIXED_ORDERS.find(([, holds]) => holds(labels))?.[0] ?? null;
++};
++
++/** The places of the author's options in the order to show them: [2, 0, 1] shows the third first. */
++const drawnOrder = (choices, seedKey) => {
++  const order = choices.slice(0, MOST_OPTIONS).map((choice, index) => index);
++  const random = createSeededRandom(`${seedKey}|${choices.map(labelOf).join('\u241f')}`);
++  for (let index = order.length - 1; index > 0; index -= 1) {
++    const other = Math.floor(random() * (index + 1));
++    [order[index], order[other]] = [order[other], order[index]];
++  }
++  return order;
++};
++
++/** The drawn question with an order for each box that may have one. The question given is not changed. */
++export const withBoxOptionOrder = (question, seedKey) => {
++  if (!Array.isArray(question?.responseFields)) return question;
++  let moved = false;
++  const responseFields = question.responseFields.map((field) => {
++    if (String(field?.inputProfile || '').toLowerCase() !== 'choice' || fixedOrderReason(field.choices)) return field;
++    moved = true;
++    return { ...field, choiceOrder: drawnOrder(field.choices, `${question.id || 'question'}|${seedKey}|box-options`) };
++  });
++  return moved ? { ...question, responseFields } : question;
++};
+diff --git a/tests/integration/pathBoxOptionOrder.test.mjs b/tests/integration/pathBoxOptionOrder.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b4d24735436926d6ebf91934a8d455a021656db
+--- /dev/null
++++ b/tests/integration/pathBoxOptionOrder.test.mjs
+@@ -0,0 +1,163 @@
++// A box's own options, shown in a drawn order, through the real Cloud Functions
++// against a real Firestore (functions/shared/boxOptionOrder.mjs).
++//
++// HOW TO RUN:
++//   firebase emulators:exec --only firestore --project mathmaster-box-options \
++//     --config tests/browser/emulator/firebase.json \
++//     "node --import ./tests/integration/support/emulatorTransactions.mjs --test tests/integration/pathBoxOptionOrder.test.mjs"
++// (`npm run test:challenge-finish` globs tests/integration/*.test.mjs and picks this file up too.)
++//
++// WHY. My Math Path stores the item it issued; Live Challenge draws it again to
++// grade. So both an item stored, and a round opened, BEFORE the change have to
++// be shown in their old order and graded right after it. Only the callables,
++// with a database between them, can show that.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { randomUUID } from 'node:crypto';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const require = createRequire(import.meta.url);
++assert.ok(
++  process.env.FIRESTORE_EMULATOR_HOST,
++  'FIRESTORE_EMULATOR_HOST must be set — run this through firebase emulators:exec, never against a real project.',
++);
++
++const functionsIndex = require(path.join(repo, 'functions/index.js'));
++const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
++const secureItems = require(path.join(repo, 'functions/lib/secureItems.js'));
++const db = admin.firestore();
++
++const TEACHER = 'box-options-teacher@example.com';
++const CLASS_ID = 'box-options-class';
++const STANDARD = 'BOXOPTIONSSUITE1';
++const [S1, S2] = ['box-options-s1', 'box-options-s2'];
++const AUTHORED = ['The student reversed the sign.', 'The student is right.', 'The student added first.'];
++
++const student = (studentId, data) => ({
++  auth: { uid: `${studentId}-uid`, token: { role: 'student', studentId, email: `${studentId}@example.com`, email_verified: true } },
++  data, rawRequest: { headers: {} },
++});
++const teacher = (data) => ({
++  auth: { uid: 'box-options-teacher-uid', token: { role: 'teacher', email: TEACHER, email_verified: true } },
++  data, rawRequest: { headers: {} },
++});
++const call = (name, request) => functionsIndex[name].run(request);
++
++const family = (index) => ({
++  id: `box-options-${index}--suite`, active: true, courseId: 'algebra1',
++  alignmentKeys: ['texas:A.5A', `texas:${STANDARD}`], familyId: `mathmaster:A.5A:box-options:${index}`, familyVersion: 1,
++  questionType: 'response', activityRole: 'practice', difficultyBand: 3, dok: 2, calculatorPolicy: 'inherit',
++  prompt: `A student solves $x + {{a}} = ${index}$. What happened?`,
++  generator: { parameters: { a: { min: 2, max: 90 } } },
++  responseFields: [{
++    id: 'reason', label: 'What happened?', inputProfile: 'choice', expected: 'sign',
++    choices: [{ id: 'sign', label: AUTHORED[0] }, { id: 'right', label: AUTHORED[1] }, { id: 'added', label: AUTHORED[2] }],
++  }],
++});
++const FAMILIES = [1, 2, 3].map(family);
++await Promise.all(FAMILIES.map((entry) => db.collection('pathQuestionBank').doc(entry.id).set(entry)));
++await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Box options' });
++await Promise.all([S1, S2].map((studentId) => db.collection('grades').doc(studentId).set({
++  studentId, assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '5', firstName: 'Box', lastName: 'Student',
++})));
++
++const optionsOf = (question) => question.responseFields[0].choices;
++const labelsOf = (question) => optionsOf(question).map((choice) => choice.label);
++const withoutOrder = (question) => ({ ...question, responseFields: question.responseFields.map(({ choiceOrder, ...field }) => field) });
++
++/** A seed whose item is not shown in the author's order, so the two cannot be confused. */
++const movedDraw = async (seedOf) => {
++  for (let index = 0; index < 50; index += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    const { question } = await mathPath.instantiateQuestion(FAMILIES[0], seedOf(index));
++    if (labelsOf(mathPath.buildSanitizedQuestion(question, {})).join() !== AUTHORED.join()) return question;
++  }
++  throw new Error('no draw moved the options');
++};
++
++/** The session issueNextQuestion leaves open for this item. */
++const openSession = async (tag, question) => {
++  const plan = await mathPath.buildIssuePlan(question);
++  const sessionId = `box-options-${tag}`;
++  const now = Date.now();
++  await db.collection('pathSessions').doc(sessionId).set({
++    sessionId, studentId: S1, status: 'active', sessionKind: 'practice', assessmentFramework: null, coursePracticeIntent: null,
++    courseId: 'algebra1', classId: CLASS_ID, weekKey: null, weeklySlotKey: null, weeklySlot: null, requiredQuestions: 5, coursePassLevel: 1,
++    target: { alignmentKey: 'texas:A.5A' }, summary: { completedQuestions: 0, correctQuestions: 0, independentSuccesses: 0 },
++    pathState: { counters: { questionsThisSession: 0 } }, currentSkillCode: 'A.5A', excursion: null, diagnosing: null, lastDecision: null,
++    evidenceBySkill: {}, route: [], createdAt: now, updatedAt: now,
++    currentQuestion: secureItems.storableItem({
++      ...mathPath.buildSanitizedQuestion(question, { questionInstanceId: `qi-${tag}`, attemptsAllowed: 3, attemptsUsed: 0 }),
++      bankQuestionId: question.id, sourceBankQuestionId: question.id, generatorParameters: null, skillCode: 'A.5A', pathRole: 'continue',
++      coursePassLevel: 1, alignmentKeys: ['texas:A.5A'], attemptsAllowed: 3, attemptsUsed: 0, applicableSupports: [], authorizedSupports: [],
++      privateGrading: plan.privateGrading,
++    }),
++  });
++  return sessionId;
++};
++
++const answerPath = async (sessionId, questionInstance, label) => (await call('submitPathResponse', student(S1, {
++  sessionId, questionInstanceId: questionInstance.questionInstanceId, submissionId: randomUUID(),
++  responsePayload: { responses: { reason: optionsOf(questionInstance).find((choice) => choice.label === label).id } },
++}))).grading;
++
++for (const [tag, when] of [['before', 'stored before the change'], ['after', 'issued now']]) {
++  test(`My Math Path, an item ${when}: one order on every resume, a wrong option refused, the right one accepted`, async () => {
++    const drawn = await movedDraw((index) => `path|${index}`);
++    const sessionId = await openSession(tag, tag === 'before' ? withoutOrder(drawn) : drawn);
++    const resume = async () => (await call('issueNextQuestion', student(S1, { sessionId }))).questionInstance;
++    const shown = await resume();
++    if (tag === 'before') assert.deepEqual(labelsOf(shown), AUTHORED);
++    else assert.notDeepEqual(labelsOf(shown), AUTHORED);
++    assert.equal((await answerPath(sessionId, shown, AUTHORED[2])).isCorrect, false);
++    const again = await resume();
++    assert.deepEqual(optionsOf(again), optionsOf(shown), 'the options did not move after a miss');
++    assert.equal((await answerPath(sessionId, again, AUTHORED[0])).isCorrect, true);
++  });
++}
++
++test('Live Challenge: a round opened before the change is graded right after it, and so is one opened now', async () => {
++  const { roomId } = await call('createLiveChallenge', teacher({
++    classId: CLASS_ID, courseId: 'algebra1', standardCode: STANDARD, questionStyle: 'noTools', roundCount: 3, roundSeconds: 30,
++  }));
++  const roomRef = db.collection('liveChallengeRooms').doc(roomId);
++  const roomNow = async () => (await roomRef.get()).data();
++  for (const studentId of [S1, S2]) await call('joinLiveChallenge', student(studentId, { roomId })); // eslint-disable-line no-await-in-loop
++  await call('startLiveChallenge', teacher({ roomId }));
++
++  const orders = [];
++  for (let round = 0; round < 2; round += 1) {
++    /* eslint-disable no-await-in-loop */
++    let room = await roomNow();
++    assert.equal(room.currentRound, round);
++    const opened = room.currentQuestion;
++    assert.doesNotMatch(JSON.stringify(room), /choiceOrder/, 'the class is not sent the order');
++    if (round === 0) {
++      // What the code before the change stored for this very round: the same draw, in the author's order.
++      const questionId = (await db.collection('liveChallengePrivate').doc(roomId).get()).data().questionIds[round];
++      const authored = (await db.collection('pathQuestionBank').doc(questionId).get()).data();
++      const { question } = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${round}|${questionId}`);
++      const old = mathPath.buildSanitizedQuestion(withoutOrder(question), {}).responseFields;
++      assert.deepEqual(old[0].choices.map((choice) => choice.label), AUTHORED);
++      await roomRef.update({ currentQuestion: { ...opened, responseFields: old } });
++      room = await roomNow();
++    }
++    orders.push(labelsOf(room.currentQuestion));
++    await new Promise((resolve) => { setTimeout(resolve, Math.max(0, room.startsAt.toMillis() - Date.now() + 25)); });
++    const answer = async (studentId, label) => call('submitLiveChallengeResponse', student(studentId, {
++      roomId, roundIndex: round, roundVersion: room.roundVersion, roundToken: room.roundToken, submissionId: randomUUID(), humanElapsedMs: 2000,
++      responsePayload: { responses: { reason: optionsOf(room.currentQuestion).find((choice) => choice.label === label).id } },
++    }));
++    assert.equal((await answer(S1, AUTHORED[0])).isCorrect, true, `round ${round + 1}: the right option`);
++    assert.equal((await answer(S2, AUTHORED[1])).isCorrect, false, `round ${round + 1}: a wrong option`);
++    if (round === 0) await call('advanceLiveChallenge', teacher({ roomId, expectedRoundIndex: 0, expectedRoundVersion: room.roundVersion }));
++    /* eslint-enable no-await-in-loop */
++  }
++  assert.deepEqual(orders[0], AUTHORED);
++  assert.deepEqual([...orders[1]].sort(), [...AUTHORED].sort());
++});
+diff --git a/tests/platform/boxOptionOrder.test.mjs b/tests/platform/boxOptionOrder.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa5546ed5f3ff09fcc7cf747662fe55b68b2fda0
+--- /dev/null
++++ b/tests/platform/boxOptionOrder.test.mjs
+@@ -0,0 +1,222 @@
++// A box's own options are shown in an order drawn from the item's seed, and
++// nothing about grading moves (functions/shared/boxOptionOrder.mjs).
++//
++// Before this, only a question's shared options were shuffled. All 984 boxes
++// with options of their own, in the My Math Path banks and the secure tests,
++// showed the right one in the same place on every issue, first in 551 of them.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fixedOrderReason, withBoxOptionOrder } from '../../functions/shared/boxOptionOrder.mjs';
++import { effectivePathVariants, generatePathInstanceWithRetries, hasPathVariants } from '../../functions/shared/pathQuestionGeneration.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++
++const DRAWS = 40;
++const SEEDS = new URL('../../functions/seeds/', import.meta.url);
++const documents = ['pathQuestionBank', 'secureAssessments'].flatMap((folder) => (
++  readdirSync(new URL(`${folder}/`, SEEDS)).filter((name) => name.endsWith('.json')).flatMap((name) => {
++    const parsed = JSON.parse(readFileSync(new URL(`${folder}/${name}`, SEEDS), 'utf8'));
++    return (Array.isArray(parsed) ? parsed : parsed.documents || []).filter((entry) => entry?.id);
++  })
++));
++
++/** Every version of every question that has a box with its own options. */
++const versions = documents.flatMap((document) => (
++  (hasPathVariants(document) ? effectivePathVariants(document) : [{ template: document, variantIndex: null }])
++    .filter(({ template }) => (template.responseFields || []).some((field) => field.choices?.length))
++    .map(({ template, variantIndex }) => ({ name: `${document.id} version ${variantIndex}`, template }))
++));
++const ownBoxes = (question) => question.responseFields.filter((field) => field.choices?.length);
++const shownBox = (question, id, extra = {}) => mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'q', ...extra })
++  .responseFields.find((field) => field.id === id);
++const labels = (choices) => choices.map((choice) => choice.label);
++const issue = async (template, seed) => (await mathPath.instantiateQuestion(template, seed)).question;
++
++const permutations = (places) => (places.length < 2 ? [places] : places.flatMap((place, index) => (
++  permutations([...places.slice(0, index), ...places.slice(index + 1)]).map((rest) => [place, ...rest])
++)));
++
++test('the rule: which lists keep the order the author wrote', () => {
++  const kept = {
++    'yes or no': [['Yes', 'No'], ['No', 'Yes'], ['TRUE', 'False.']],
++    'a name and its opposite': [['Function', 'Not a function'], ['Linear', 'Not linear'], ['Integer', 'Not an integer']],
++    'relation symbols': [['<', '≤', '>', '≥']],
++    'letters in order': [['x', 'y'], ['a', 'b', 'c']],
++    'how often': [['Always', 'Sometimes', 'Never'], ['never', 'sometimes', 'always']],
++    'a count': [['0', '1', '2'], ['No solution', 'Exactly one solution', 'Infinitely many solutions']],
++    'a closing option': [['4', '5', 'None of these'], ['Only A', 'Only B', 'Both candidates'], ['4', '5', 'All of the above.'], ['a = 2', 'a = 3', 'Neither']],
++  };
++  for (const [reason, lists] of Object.entries(kept)) for (const list of lists) {
++    assert.equal(fixedOrderReason(list.map((label) => ({ id: label, label }))), reason, list.join(' | '));
++  }
++  const moved = [
++    ['Yes; both sides are equal.', 'No; the two sides differ.'], ['Increasing', 'Decreasing'], ['Down', 'Up'],
++    ['Student A', 'Student B'], ['Linear', 'Quadratic', 'Exponential'], ['1', '2', '0'], ['No solutions', 'One solution'],
++    ['Infinitely many solutions', 'No solutions', 'One solution'], ['y', 'x'], ['Undefined', '0'],
++    ['All real numbers', '$t \\ge 0$'], ['Both methods are valid because each is an equivalent step.', 'Only distribution is allowed.'],
++    ['Argument is positive', 'Argument is not positive'],
++  ];
++  for (const list of moved) assert.equal(fixedOrderReason(list.map((label) => ({ id: label, label }))), null, list.join(' | '));
++});
++
++test('every list in the banks and the tests that stays put is one of these', () => {
++  const found = new Map();
++  for (const { template } of versions) for (const box of ownBoxes(template)) {
++    const reason = fixedOrderReason(box.choices);
++    if (reason) found.set(labels(box.choices).join(' | '), reason);
++  }
++  // A new list here is a decision: read it, then add it with its reason.
++  assert.deepEqual(Object.fromEntries([...found].sort()), {
++    '0 | 1 | 2': 'a count',
++    '< | ≤ | > | ≥': 'relation symbols',
++    'Candidate A only | Candidate B only | Both candidates': 'a closing option',
++    'FUNCTION | NOT A FUNCTION': 'a name and its opposite',
++    'Function | Not a function': 'a name and its opposite',
++    'No real ordered-pair solutions | Exactly one real ordered-pair solution | Exactly two real ordered-pair solutions': 'a count',
++    'No | Yes': 'yes or no',
++    'Yes | No': 'yes or no',
++    'x | y': 'letters in order',
++  });
++});
++
++test(`across ${DRAWS} issues the right option changes place, and an exempt box never moves`, async () => {
++  let moving = 0; let still = 0; let first = 0; let shown = 0;
++  for (const { name, template } of versions) {
++    const issues = [];
++    // eslint-disable-next-line no-await-in-loop
++    for (let draw = 0; draw < DRAWS; draw += 1) issues.push(await issue(template, `issue-${draw}`));
++    for (const box of ownBoxes(template)) {
++      const places = new Set();
++      const exempt = fixedOrderReason(box.choices);
++      for (const question of issues) {
++        const drawn = question.responseFields.find((field) => field.id === box.id);
++        const order = labels(shownBox(question, box.id).choices);
++        if (exempt) {
++          assert.deepEqual(order, labels(drawn.choices), `${name}, ${box.id}: an exempt box moved`);
++          continue;
++        }
++        const right = drawn.choices.find((choice) => String(choice.id) === String(drawn.expected));
++        const place = order.indexOf(right.label);
++        assert.ok(place >= 0, `${name}, ${box.id}: the right option is not shown`);
++        places.add(place); shown += 1; first += place === 0 ? 1 : 0;
++      }
++      if (exempt) { still += 1; continue; }
++      moving += 1;
++      // By chance a box with two options would keep one place in 2^-39 of tries; these seeds are fixed.
++      assert.equal(places.size, box.choices.length, `${name}, ${box.id}: the right option was only at ${[...places]}`);
++    }
++  }
++  assert.ok(moving >= 250 && still >= 600, `boxes that move ${moving}, boxes that stay ${still}`);
++  assert.ok(first / shown < 0.55, `the right option is first in ${Math.round((100 * first) / shown)}% of issues`);
++});
++
++test('in every order a box can be shown in, the right option is accepted and each other one refused', async () => {
++  let checked = 0;
++  for (const { name, template } of versions) {
++    // eslint-disable-next-line no-await-in-loop
++    const question = await issue(template, 'grade');
++    // eslint-disable-next-line no-await-in-loop
++    const plan = await mathPath.buildIssuePlan(question);
++    if (plan.toolPayload) continue; // Drawn as a tool: its boxes are not shown.
++    for (const box of ownBoxes(question)) {
++      const right = box.choices.find((choice) => String(choice.id) === String(box.expected));
++      if (!right) continue; // Keyed by its label (an exempt Yes / No box); not this rule's to judge.
++      const orders = fixedOrderReason(box.choices) ? [undefined] : permutations(box.choices.map((choice, index) => index));
++      for (const choiceOrder of orders) {
++        const item = { ...question, responseFields: question.responseFields.map((field) => (field === box ? { ...field, choiceOrder } : field)) };
++        // eslint-disable-next-line no-await-in-loop
++        const { privateGrading } = await mathPath.buildIssuePlan(item);
++        const { choices } = shownBox(item, box.id);
++        assert.deepEqual(labels(choices), (choiceOrder || box.choices.map((choice, index) => index)).map((place) => box.choices[place].label));
++        for (const choice of choices) {
++          // eslint-disable-next-line no-await-in-loop
++          const result = await mathPath.gradePathToolResponse(privateGrading, { responses: { [box.id]: choice.id } });
++          assert.equal(result.fieldResults.find((field) => field.id === box.id).isCorrect, choice.label === right.label,
++            `${name}, ${box.id}, order ${choiceOrder}: "${choice.label}"`);
++        }
++      }
++      checked += 1;
++    }
++  }
++  assert.ok(checked >= 880, `${checked} boxes checked`);
++});
++
++test('an order changes no option id and no part of the private grading', async () => {
++  for (const { name, template } of versions) {
++    // eslint-disable-next-line no-await-in-loop
++    const issued = await issue(template, 'same-key');
++    const before = { ...issued, responseFields: issued.responseFields.map(({ choiceOrder, ...field }) => field) };
++    // eslint-disable-next-line no-await-in-loop
++    const [now, then] = [await mathPath.buildIssuePlan(issued), await mathPath.buildIssuePlan(before)];
++    assert.deepEqual(now, then, `${name}: the grading moved`);
++    for (const box of ownBoxes(issued)) {
++      const byId = (choices) => [...choices].sort((a, b) => (a.id < b.id ? -1 : 1));
++      assert.deepEqual(byId(shownBox(issued, box.id).choices), byId(shownBox(before, box.id).choices), `${name}, ${box.id}: an option changed id`);
++    }
++  }
++});
++
++const TWO_BOXES = {
++  id: 'two-boxes', prompt: 'Name the axes when $a = {{a}}$.', choices: ['p', 'q', 'r', 's'].map((label) => ({ id: label, label })),
++  generator: { parameters: { a: { min: 2, max: 99 } } },
++  responseFields: ['across', 'up'].map((id, index) => ({
++    id, label: id, inputProfile: 'choice', expected: index ? 'water' : 'time',
++    choices: [{ id: 'time', label: 'Time' }, { id: 'water', label: 'Water' }, { id: 'depth', label: 'Depth' }],
++  })),
++};
++
++test('one issued item keeps its order, and boxes with the same list agree', async () => {
++  const orders = new Set();
++  for (let draw = 0; draw < 24; draw += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    const [question, again] = [await issue(TWO_BOXES, `s-${draw}`), await issue(TWO_BOXES, `s-${draw}`)];
++    assert.deepEqual(again, question, 'the same seed draws the same item');
++    const [across, up] = ['across', 'up'].map((id) => labels(shownBox(question, id).choices));
++    assert.deepEqual(up, across, 'two boxes with one list show it alike');
++    orders.add(across.join());
++  }
++  assert.equal(orders.size, 6, 'every order of three options is met');
++});
++
++test('the numbers and the shared options are drawn as before, the bank record is not changed, and assignments get no order', async () => {
++  const before = structuredClone(TWO_BOXES);
++  const drawn = generatePathInstanceWithRetries(TWO_BOXES, 'same').question;
++  const question = await issue(TWO_BOXES, 'same');
++  assert.ok(question.responseFields.every((field) => Array.isArray(field.choiceOrder)));
++  // The browser draws an assignment with this function: an order here would move one already begun.
++  assert.ok(drawn.responseFields.every((field) => !('choiceOrder' in field)));
++  assert.deepEqual({ ...question, responseFields: null }, { ...drawn, responseFields: null });
++  const authored = { ...drawn, generator: undefined };
++  const frozen = structuredClone(authored);
++  const ordered = withBoxOptionOrder(authored, 'same');
++  assert.notEqual(ordered, authored);
++  assert.deepEqual(authored, frozen);
++  assert.deepEqual(TWO_BOXES, before);
++});
++
++test('an item issued before this keeps the order it had; one issued after keeps its own when it is sent again', async () => {
++  const authored = ['Time', 'Water', 'Depth'];
++  let question; let shown;
++  for (let draw = 0; draw < 50 && (!shown || labels(shown.choices).join() === authored.join()); draw += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    question = await issue(TWO_BOXES, `again-${draw}`);
++    shown = shownBox(question, 'across');
++  }
++  assert.notDeepEqual(labels(shown.choices), authored, 'no draw moved the options');
++  const old = { ...question, responseFields: question.responseFields.map(({ choiceOrder, ...field }) => field) };
++  assert.deepEqual(labels(shownBox(old, 'across').choices), authored, 'a secure item stored without an order');
++  for (const item of [old, question]) {
++    // My Math Path stores the public copy and makes it public again on every resume.
++    const stored = mathPath.buildSanitizedQuestion(item, { questionInstanceId: 'q' });
++    assert.doesNotMatch(JSON.stringify(stored), /choiceOrder/, 'the browser is not sent the order');
++    assert.deepEqual(shownBox(stored, 'across', { issued: true }).choices, shownBox(item, 'across').choices);
++  }
++  for (const broken of [[0, 1], [0, 0, 1], [0, 1, 7], 'abc', null]) {
++    const item = { ...question, responseFields: question.responseFields.map((field) => ({ ...field, choiceOrder: broken })) };
++    assert.deepEqual(labels(shownBox(item, 'across').choices), authored, 'an order that does not fit shows the options as written');
++  }
++});

@@ -1,4 +1,4 @@
-# NOT FOR AUDIT, NOT A CUT. See README.md beside this file. Run from a checkout with the patch applied; its scratch copies go in ../mut/.
+# The mutation run. From a checkout with the patch applied; its copies go in ../mut/.
 import subprocess,re
 B='functions/shared/boxOptionOrder.mjs'; M='functions/lib/mathPath.js'
 muts=[

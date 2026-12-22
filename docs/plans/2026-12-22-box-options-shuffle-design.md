@@ -1,6 +1,6 @@
 # A box's own options change places: the design (PATH-BOX-OPTIONS-SHUFFLED)
 
-Base: main `4d3a1e29f`. It is built and tested in scratch only. It waits for the integrator's go-ahead for `functions/lib/mathPath.js`. The lanes lead has answered the three questions at the end.
+Base: main `4d3a1e29f`. The integrator gave its go-ahead for `functions/lib/mathPath.js` on 22 December. The cut is `slice-patches/PATH-BOX-OPTIONS-SHUFFLED.patch`, on top of the unit patch. The lanes lead has answered the three questions at the end.
 
 ## What was measured
 

@@ -5,6 +5,27 @@
 
 ## Latest, newest first
 
+### 2026-12-22 19:20 UTC: CUT, `slice-patches/PATH-BOX-OPTIONS-SHUFFLED.patch`. The long gates are running
+
+- **Go-ahead:** the integrator's, in writing for `functions/lib/mathPath.js`, passed on by the lanes lead at 19:06 UTC. Order: the unit patch first, this cut on it.
+- **sha256:** `9d24ef47651fd1f1093ffdb4b6534d940e75507b1e328e21557c0194b65609ce`
+- **Base:** main `32a5b9bb41f4` (tree `11bdb4bc84fe`) and NUMBER-BOX-ACCEPTS-OWN-UNIT (`6bca9446…f7c8df`), tree `65b649979`. **Tree after:** `9b6373a08`. Both applied to a clean main give exactly those trees.
+- **Changed since the scratch work:** nothing in the code. The ledger record for `mathPath.js` now holds both patches' rows.
+- **Server code:** `functions/lib/mathPath.js` (instantiateQuestion, normalizeResponseFields) and the new `functions/shared/boxOptionOrder.mjs`.
+
+| Ran on tree `9b6373a08` | Exit |
+| --- | --- |
+| Switch ledger against the unit patch, and against main | 0, 0 |
+| Build | 0 |
+| First-load budget | 0 |
+| `compare.mjs`, names held still: sign-in, student home, teacher home | 0 bytes each; no file changed |
+| `against-main.mjs`, set against the unit patch's tree: 7,314 versions, identical private grading | 0 |
+| `mutate.py`: 19 of 19 caught, the control green | each mutant 1, the control 0 |
+
+- **Running, no result yet:** lint, the two Path release checks and the full platform suite; then six emulator suites, one at a time. The new emulator test has passed only on the earlier scratch tree so far.
+- **On the earlier base (`4d3a1e29f`, tree `97a7756e5`):** shards 1, 2 and 3 of 4 exit 0. Shard 4 was stopped after one red, `testsAffected.test.mjs`, "over past pull requests". It needs the old history, which this clone did not have: it failed the same way on clean main. The full history is fetched now, so it runs for real in the new round.
+- **Watch for:** the new-courses lane's exact-answer checker may touch the same file; this may need to be applied again.
+
 ### 2026-12-22: built and tested in scratch; saved as work in progress, NOT a cut. Waiting for the integrator's go-ahead for `functions/lib/mathPath.js`
 
 - **276 boxes shuffle and 708 stay.** The draft said 279 and 705: it missed three lists written 0 / 1 / 2, which the "counts" ruling covers.
@@ -15,7 +36,7 @@
 - **Mutations:** 19 of 19 caught. The first run hung on a loop in my test that had no limit; it has one now.
 - **Lint exit 0. Switch ledger `--base 4d3a1e29f` exit 0.** Scratch tree `97a7756e5`.
 - **Build, first load, `release:path:verify`, `test:path-release`:** exit 0 each. The release identity does not move. Browser files are main's by content, except the build stamp.
-- **Saved, NOT a cut:** `slice-patches/wip/box-options-shuffle/`. On a clean main `4d3a1e29f` it rebuilds the scratch tree exactly.
+- **Saved then, NOT a cut** (now replaced by the cut above): `slice-patches/wip/box-options-shuffle/` at `10e4836`. On a clean main `4d3a1e29f` it rebuilds the scratch tree exactly.
 - **Running, no result yet:** the full platform suite in four shards. **Then:** the emulator suites.
 - **The two counts of "first":** 551 here and 577 on the answer-checker lane agree. 577 also counts 25 Honors boxes keyed by the label "Yes", which the grader refuses, and one box that is never shown.
 
