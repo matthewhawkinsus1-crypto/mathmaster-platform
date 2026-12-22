@@ -52,6 +52,9 @@ sha256 `92b40f892f9e`; tree `08320133d799` on main `32a5b9bb41f4`, matches. It a
 - **Off is still main, byte for byte:** 783 files, my two builds.
 - **Ran:** 314 tests in the files it reaches, the browser run 148 of 148, ledger, lint, writing check.
 
+- **Leaving `firebase.json` out is right.** The switch cannot fold it, so a line there would be live at the next deploy with the pages still off. The new test makes the two go out together.
+- **`switchLedger.test.mjs` passing while the ledger script fails is not a gap worth a patch.** The test checks the list of switches, the form of the records and the script itself, on samples. Only the script compares a branch with main, and it runs as its own job on every pull request and every push to main (`full-platform-suite.yml:584`), so stale records stop there. A lane must run `npm run ledger:switches` itself, as `AGENTS.md` says; the test is no stand-in for it.
+
 **Before the switch goes on, for the owner:** read all 75 sentences, fill the 15 blanks, and approve each page. "What MathMaster keeps about a student" still reads as a full list and is not one.
 
 ## PUBLIC-PAGES, first cut (`39c5e8666`), replaced: was TAKE WITH CHANGES
