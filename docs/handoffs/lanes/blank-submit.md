@@ -24,7 +24,11 @@ they apply, is in "Delivery" below.
    - One rule in every tool's grading declaration (`blank`, read by
      `functions/shared/serverGrading/blankWork.mjs`) says what the screen fills by itself.
      `declareTool` refuses a tool without it, and a generated test opens every tool in every mode.
-   - The screen: the button stays reachable by keyboard, reads "Submit — enter an answer first", does
+   - **Known gap:** a tool that already greyed its own Submit (for example Response Formats, Radical
+     Workshop, Matrix Lab, Open Sort Board) still uses the browser's `disabled`, as it does today. Tab skips
+     that button and the spoken line is never heard. The words show, and no try can be spent. The question
+     frame lane found it. Not fixed: each tool's own button would have to use the shared closing instead.
+   - The screen: on every other tool the button stays reachable by keyboard. It reads "Submit — enter an answer first", does
      nothing, and answers a press aloud. The words are 5.4 : 1 on the button in light, 5.6 : 1 in dark.
      The Work View rail and Enter follow the same rule. It holds in today's student view, in the new
      one (`?studentView=new`) and in the teacher's "View as student".

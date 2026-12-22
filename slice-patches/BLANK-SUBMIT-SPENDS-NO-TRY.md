@@ -43,7 +43,8 @@ It replaces `0002` in `docs/handoffs/lanes/blank-submit/`. The two patches behin
   tool's own file is new against main, so its record covers the whole file.
 - Emulator callables (assignment, Path, Live Challenge, Recovery, graph rush, line graph): 62 of 62, run
   before the save-line commits, which change page code only.
-- Browser: the Geometry tool's driver, with its switch on, at both sizes.
+- Browser: `tests/browser/blankSubmit.mjs` passes, and so does the Geometry tool's driver, with its switch
+  on, at both sizes.
 - Five planted faults turned the tests red: Path, assignment and Recovery refusals, the Geometry rule, the
   save line.
 - The two patches behind it: their own tests 25 of 25, the count tool on the emulator 2 of 2, lint 0,
@@ -55,7 +56,12 @@ Main has moved to `870b3d781`. A trial merge conflicts only in two ledger record
 (`functions/mathPathFunctions.js.json`, `functions/testCycleFunctions.js.json`). Keep both sides' lines, then
 run `node scripts/switch-ledger.mjs --base origin/main --head HEAD --write-pending`.
 
+## Known gap
+
+A tool that already greyed its own Submit (for example Response Formats, Radical Workshop, Matrix Lab, Open
+Sort Board) keeps the browser's `disabled`, as it does today: Tab skips that button and the spoken line is
+not heard. The words show and no try can be spent. The question frame lane found it; it is not fixed here.
+
 ## Not checked
 
-- `tests/browser/blankSubmit.mjs` was not run again on this cut.
 - The false sentence on a page opened before the release cannot be fixed from here (see above).
