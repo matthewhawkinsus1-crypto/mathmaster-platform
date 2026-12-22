@@ -2,6 +2,25 @@
 
 Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Documents and pictures only so far.
 
+## 22 December 2026: the check that opens every teacher screen, built in scratch
+
+**A draft, not ready to apply:** it is red on purpose until slice 1's fixes, which wait for the integrator's go-ahead.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/DEMO-EVERY-SCREEN.draft.patch`, one new file: `tests/browser/teacherWorkflow/demoEveryScreen.mjs` |
+| sha256 | `6df114f274580193c7e911ee754e1146e9be92fefc0c010bbab707495044c343` |
+| Base | branch `claude/preview-new-student-view`, commit `11e828a6e3157bde736a50d74a64a9c0b0d91ffd`, tree `1f3eaee6d736ab770251da4c64d729172208d741` |
+| Tree after | `8a2381d493e769700abfedfd27e8433aeb84c108` |
+| Server functions, first load | None changed; nothing under `src/` or `functions/` |
+| Switch record | Not made yet; it comes with the finished slice |
+
+**What it does.** Opens 62 screens in both teacher views at 1366 by 768, on a school Wednesday, in about a minute. The list of screens is the app's own, so a new screen with no entry fails. *Untrue* always fails. *Empty* fails unless the screen is on a list that says what it waits for, and a listed screen that fills up fails until its line is removed. It refuses to start if any of its facts would pass on a blank page.
+
+**Run on today's preview: red**, on Tests (both views), Failure notices, Goals and the "(synthetic)" support plan. 18 more are empty and listed as waiting: 6 for decision 69 (B), 12 for slices 2 to 5. No other screen failed. Lint: clean.
+
+**Not done.** Attendance during the break is not checked (the owner's question 2). Beyond the blank page, no single fact has been broken on purpose yet.
+
 ## 22 December 2026: the design page is ready; no seed data written
 
 **Design:** `docs/plans/2026-12-22-demo-sample-work-design.md`, with 26 pictures beside it.
@@ -26,11 +45,19 @@ Branch `claude/lane-demo-sample-work`, from `main` `3c11bfcef`. Newest first. Do
 
 **Waiting for**
 1. The integrator's word, by file, on the list in the design's section 4. `scripts/demo-school.mjs` and `scripts/lib/demoSchoolPreviewPage.mjs` are the ones in his area.
-2. The lanes lead's word on the base: the demo's files are not on `main`, so the patch would be cut on the preview branch.
-3. The owner's answers.
+2. The owner's answers.
+
+(The base is settled: the preview branch. See the rulings.)
 
 ## Verdicts and rulings received
 
+- **22 December 2026, 21:56 UTC, the lanes lead, on the design:**
+  - Base: "yes, cut on the preview branch at a stated commit (name the branch and the full commit in every patch; the integrator applies them there, you never push to it)".
+  - "Until its go-ahead: write nothing under scripts/ and change none of the existing tests/browser/teacherWorkflow files; you MAY build the wholly new files in scratch (tests/browser/teacherWorkflow/demoWork/, demoEveryScreen.mjs, tests/platform/demoSchoolWork.test.mjs) and run them there."
+  - "Order: slice 1 first (the five untrue screens and the check that opens every teacher screen in both views and fails on an empty or untrue one), leaving its Attendance part for the owner."
+  - Decision 69 (B) goes to the owner as one question, with the reports of three other lanes.
+  - Four states to add "if they can be made truthfully": a student inside a running secure session; a Test Cycle with students; an Action Center with many rows (18); TEAMS Sync and Differences. Answered in the design, section 2.
+  - "Never a real name; "Example, Avery" and the like are exactly what to replace with plainly invented people."
 - **22 December 2026, 21:46 UTC, the lanes lead (the owner's standing instruction to every lane):** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." One table shape; newest rows at the top; push the page with each new row; keep the heading even when empty; fix a row only if it is in this lane's own files; a security weakness goes to the lanes lead by message only, never in anything pushed.
 
 ## Questions for the owner
@@ -42,6 +69,7 @@ In the design, section 6. In short, each with the recommendation:
 4. Keep one named student with a support plan? Yes, with no condition named.
 5. Conduct: empty, or two tardies? Two tardies.
 6. Remove the empty Algebra II Lab class from the preview? Yes.
+7. TEAMS: show one class with its section entered and nothing read back? Yes.
 
 ## Polish notes
 

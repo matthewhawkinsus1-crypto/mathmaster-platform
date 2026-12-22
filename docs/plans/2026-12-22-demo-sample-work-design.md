@@ -102,6 +102,15 @@ I checked by giving the product's own profile rule the same made-up work with th
 | Points, rewards, a Late Pass, contacts, two questions to the teacher | The callable where there is one; otherwise the page's own record builder | A few of each |
 | Scratchpads (three) | Drawn with a mouse on the real student page, once, and kept as files | One neat, one crossed out, one half finished |
 
+### Four states other lanes asked for
+
+| State | Can it be made truthfully? |
+| --- | --- |
+| A student inside a running secure test, so the proctor's buttons can be used | **Yes**, by starting a practice test as the student. Slice 4 |
+| A Test Cycle with students to tick | **Yes**, through the Test Cycle's own callables. Slice 4 |
+| An Action Center with many rows (18) | **As many as the work earns**: grade exports, follow-ups, retests. It will not be padded to a number |
+| TEAMS Sync and Differences | **In part.** A teacher entering a section number is real, and Sync can show it. Differences compares with what TEAMS says, and there is no TEAMS to ask, so it stays empty (question 7) |
+
 ### What the trial proved
 
 In scratch, the server's files ran **unmodified** in Node over the preview's in-memory database, with a clock that can be set to the day of each event:
@@ -163,7 +172,7 @@ Two test stand-ins were needed: the server's own "as if this switch were on" hel
 | `package.json` | One line to run the browser check |
 | `docs/preview/README.md`, `docs/plans/2026-12-12-demo-school.md` | What is in the school |
 
-**Base.** None of these files is on `main` except the general harness, so a patch cannot be cut on a `main` commit. Proposed: cut on the preview branch at a stated commit. The lanes lead is asked to confirm.
+**Base.** None of these files is on `main` except the general harness, so a patch cannot be cut on a `main` commit. They are cut on the preview branch at a stated commit (the lanes lead's ruling, 22 December).
 
 ### A test for each screen
 
@@ -191,7 +200,7 @@ Slice 1 is worth having alone.
 
 ## 5. What will not be faked
 
-- **Anything from TEAMS or Google Classroom.** No linked class, no "read" average, no sent email. Failure notices will say the class is not linked.
+- **Anything from TEAMS or Google Classroom.** No "read" average, no gradebook copy, no sent email. At most, a section number a teacher typed (question 7). Failure notices will list no averages.
 - **Levels on Students, Readiness, the Learning Profile and Demand & Complexity.** No record will be shaped to get round decision 69 (B). They stay as the product makes them.
 - **A goal's result, a mastery level, a weekly grade or a test score.** If the plan's work does not reach a goal, the goal is not reached.
 - **Real SAT, ACT, TSIA or STAAR results, or any claim that MathMaster raised a score.** The page will not say the work shows anything about real students.
@@ -206,6 +215,7 @@ Slice 1 is worth having alone.
 4. **Should the demo show a student with a support plan by name, as it does now (Oakley Garza)?** **Recommended: yes**, with the supports named and no condition.
 5. **Conduct: empty, or two or three tardies?** **Recommended: two tardies and nothing else.** A list of violations is a poor first impression.
 6. **The Algebra II Lab class** has four students, no lessons, and meets at the same hour as the main class, so Home shows one teacher in three rooms at once. **Recommended: remove it from the preview school only.** Periods 1 and 3 would still meet together there, on purpose: a visitor can then try a student from each.
+7. **TEAMS: may one class show a section number that the teacher has typed, with nothing read back from TEAMS?** **Recommended: yes**, so Sync shows its next step. Differences stays empty, because its numbers would have to be invented.
 
 ## What was not done
 
