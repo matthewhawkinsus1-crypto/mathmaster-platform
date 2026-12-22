@@ -11,6 +11,34 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 12:57 UTC: S1-GOAL-NEEDS-EVIDENCE (`slice-patches/S1-GOAL-NEEDS-EVIDENCE.patch`), a fix to S1's rule, to land right after S1c
+
+**The fault** (the audit's finding; on `main` since #890, switched off, seen by nobody). "A skill I keep missing" could be a skill at Not
+Enough Evidence. One level up from there is Needs Attention, so a student who went on answering wrong could be told they reached
+their goal, and the teacher's report would have counted it.
+**The fix:** such a skill is not offered, `setMyGoal` refuses it, and the verdict never calls such a goal reached or moved up. One product
+file, `functions/shared/studentGoals.mjs`. No new function, no rules, no index.
+
+| | |
+| --- | --- |
+| Base | S1c on `main` `dd63511f` (S1 and S1b merged; the tree the lanes lead's base and S1b give): commit `5d066f37bf0afbdfb39c4a9b849d92e6e9cc57e5`, tree `1fb6268768d277e16d63d7d7aa2ba56172a9791b` |
+| Head | `e50fcb67db2389700dd125dde396625c068425ed` |
+| Tree (reproduced on a clean `main` + S1c) | `e78c529ecc00a4d7fe6d7e2be8e089de8d7bfe82` |
+| sha256 | `0c185f66638813715536c5f1799d0e68acda7ee1f55d85f492d166fde8c2652e` |
+
+**Ledger,** `--base 5d066f37…`: **EXIT 0**; 7 hunks, all (b), none unexplained. **Checks:** lint 0; the goal, ledger, gate, coverage, stamping and data-map
+platform files 88 of 88; the goals emulator tests 9 of 9, among them this case through the real functions and the real scoring; 8 mutants red,
+two of them on the emulator as well. The whole platform suite has not been run on this tree alone; it runs on E1, E2 and E3 stacked on it.
+
+**One step further than the finding, as asked** (tables in `docs/plans/switch-ledger/notes/goal-setting-build.md`, in the patch):
+- Every start, aim and end is listed with its verdict. From every level a goal can start at, reached and moved up now mean a higher level.
+- Every sequence of up to five answers was put through the real scorer. A wrong answer never raises Needs Attention or Developing.
+- **It can raise Secure to Mastered, and that is the platform's mastery rule, not the goals'.** The rule wants a fourth question and a DOK-3
+  question on record, right or wrong. Three right Test answers and one wrong DOK-3 answer in a Live Challenge give an estimate of 86 and
+  Mastered. The estimate must still be 85 or more. **Reported, not changed:** that rule is on every mastery screen.
+
+**What it changes above it:** E1's code does not change (it uses the same verdict). E2's card words its aim by the same rule, in its re-cut.
+
 ## 2026-12-22 12:18 UTC: E2 delivered (`slice-patches/evidence/E2.patch`), ready for the audit
 
 The student's "My goal" panel, on My Math Path's My Progress. **No server function is new or changed**; it calls S1's `getMyGoal`,

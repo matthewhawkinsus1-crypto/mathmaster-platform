@@ -1,0 +1,307 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
+index 1adae0431d377771ac7749945ee2947e465d73fd..aa98941025fc60b203021e8a35dccbecf408c080 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
+@@ -1,5 +1,12 @@
+ [
+ {"key":"0e979f2fbfab9282","at":"+27,5","box":"c","what":"a comment: why GOAL_WRITES_UNLOCKED is now on (merges and resets handle the goal collections)"},
+ {"key":"1a5b8922b7ac0ee1","at":"+200","box":"c","what":"a comment: a goal's end is from 21 days up to 28 (the S1 audit's note)"},
+-{"key":"8732eb27bfc897f3","at":"+33","box":"b","what":"GOAL_WRITES_UNLOCKED on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read; studentGoalsMergeReset.test.mjs holds it equal to whether merges and resets handle goals)"}
++{"key":"251a2f6b753eb7b7","at":"+279,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the verdict"},
++{"key":"8063c25f51f1eef2","at":"+120,2","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the suggestions"},
++{"key":"86e65a3703e335f9","at":"+175,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the choice"},
++{"key":"8732eb27bfc897f3","at":"+33","box":"b","what":"GOAL_WRITES_UNLOCKED on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read; studentGoalsMergeReset.test.mjs holds it equal to whether merges and resets handle goals)"},
++{"key":"9c99584ce1fb50ec","at":"+141,2","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: a skill at Not Enough Evidence is not offered as one the student keeps missing (read only by the student goal functions, behind studentGoals, off for every district)"},
++{"key":"aafa3b86b68e9e58","at":"+290,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: a goal with no level at its start is never reached or moved up, but for Mastered aimed for and got; every other verdict as before (read only by the student goal functions, behind studentGoals, off for every district)"},
++{"key":"ce2179c3d9fa6965","at":"+85,8","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: hasLevel, whether a skill has a level a goal can start from; and a comment put right (read only by the student goal functions, behind studentGoals, off for every district)"},
++{"key":"fdd0fda561ec67a0","at":"+184","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: such a skill is refused when chosen (read only by the student goal functions, behind studentGoals, off for every district)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 7d4e7c20157fedc93453161fc1aebd9b93df79b2..590f7ea4868d3406161c2b827cefbbf7a53f9d01 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -114,3 +114,52 @@ past goals by the new index, and reads only what a call needs.
+   the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
+   stored in every merge record, is unchanged.
+ - No other product change. The emulator test of the reset is a test file only.
++
++### S1-GOAL-NEEDS-EVIDENCE (the audit's finding on S1's rule, 2026-12-22)
++
++**The fault.** "A skill I keep missing" could be a skill at Not Enough Evidence. One level up from there is Needs Attention, so a
++student who went on answering wrong could be told they reached their goal, and the teacher's report would have counted it. Nobody
++could see it: no district has goals on.
++
++**The fix,** all in `functions/shared/studentGoals.mjs` (b): such a skill is not offered; `setMyGoal` refuses it ("Answer a few
++more questions on that skill first, or choose another."); and the verdict no longer calls such a goal reached or moved up.
++
++**One way it happens:** two misses on MODIFIED questions. Modified work carries no weight, so the skill has recent misses and
++no level. The emulator test does exactly that, through the real scoring and the real functions.
++
++**Can a goal set that way exist?** No: S1's functions have refused everyone, as the switch is off for every district. If one
++did, its verdict is Not yet, unless it aimed for Mastered and got there. E1 works its results out with the same verdict, so it
++would count it as "not yet", and needs no change of its own.
++
++**Every start, aim and end** (N not yet, U moved up, R reached; ends in order: Not Enough Evidence, Needs Attention, Developing,
++Secure, Mastered). The first and last rows cannot be set.
++
++| Started at | One level up | Mastered |
++| --- | --- | --- |
++| Not Enough Evidence (before the fix) | N N N N N (N R R R R) | N N N N R (N U U U R) |
++| Needs Attention | N N R R R | N N U U R |
++| Developing | N N N R R | N N N U R |
++| Secure | N N N N R | N N N N R |
++| Mastered | N N N N N | N N N N R |
++
++**Can a level be reached by doing worse?** Every sequence of up to five answers was put through the real scorer (weights 0.7, 1 and
++1.4; DOK 2 and 3; right and wrong: 271,452 answers). A wrong answer never raised Needs Attention or Developing. It raised:
++
++- **Not Enough Evidence to Needs Attention, and to Developing** (one right, then one wrong): why no goal may start there.
++- **Secure to Mastered.** This is the platform's mastery rule, not the goals': the rule asks for a fourth question and a DOK-3
++  question *on record*, right or wrong. Three right answers on Test questions and then one wrong DOK-3 answer in a Live Challenge gives an
++  estimate of 86 and Mastered. The estimate must still be 85 or more. **Reported, not changed:** that rule is on every mastery screen.
++
++`studentGoalsNeedEvidence.test.mjs` holds the table and a search of up to four answers, so a change to either rule turns it red.
++
++| Mutant | Tests it turned red |
++| --- | --- |
++| Offered as "a skill I keep missing" | a skill missed twice on modified questions has no level |
++| Accepted when chosen | a skill missed twice on modified questions has no level |
++| Needs Attention refused too | suggestions; a choice may become a goal only for a recent, not-Mastered skill of th; and 2 more |
++| "Not Enough Evidence" taken as a level | a skill missed twice on modified questions has no level; every start, aim and end |
++| Verdict: one level up from no level reached | every start, aim and end |
++| Verdict: moved up from no level | every start, aim and end |
++| Verdict: Mastered from no level not reached | every start, aim and end |
++| Verdict: the same level counted as reached | the verdict, built with the real history builder; every start, aim and end |
++| The first two, on the emulator | a skill with misses and no level is neither offered nor accepted |
+diff --git a/functions/shared/studentGoals.mjs b/functions/shared/studentGoals.mjs
+index ce5a53f23662631b45a70c6f9be0b411847e7938..4d3cc51c719dc8296e5665be87bf6bc2021c69e0 100644
+--- a/functions/shared/studentGoals.mjs
++++ b/functions/shared/studentGoals.mjs
+@@ -82,7 +82,14 @@ const CLOSE_STATUSES = new Set([MASTERY_STATUS.DEVELOPING, MASTERY_STATUS.SECURE
+ /** A skill's status by the one rule, as the history records it (masteryHistory.mjs masteryHistorySnapshot). */
+ export const skillStatus = (entry) => (entry ? classifyMasteryStatus(masteryFactsFromProfile(entry)) : MASTERY_STATUS.NOT_ENOUGH_EVIDENCE);
+ 
+-/** Whether Mastered can be reached on a skill: the rule needs a DOK-3 success, so the student must have met one. */
++/**
++ * Whether a skill has a level a goal can start from. "Not Enough Evidence" is not a level: a second answer, even a wrong
++ * one, can give the skill its first (Needs Attention, or Developing), so "one level up" from there could be reached by
++ * doing worse. No goal starts there; a wrong answer never raises Needs Attention or Developing.
++ */
++export const hasLevel = (status) => masteryStatusRank(status) >= masteryStatusRank(MASTERY_STATUS.NEEDS_ATTENTION);
++
++/** Whether Mastered can be reached on a skill: the rule needs a DOK-3 question on record, so the student must have met one. */
+ export const masteredReachable = (entry) => (entry?.dimensions?.dokRepresented || [])
+   .map(Number).some((dok) => dok >= MASTERY_RULE.masteredDok);
+ 
+@@ -110,7 +117,8 @@ const tally = (facts, keep) => {
+ /**
+  * The suggestions: up to three skills the student is close on (Developing or Secure, with recent tries),
+  * the most-tried first, and "a skill I keep missing": the skill of the most recent misses on assignments,
+- * when it is not Mastered and not already one of the three. Each says only facts from the student's work.
++ * when it has a level (hasLevel), is not Mastered and is not already one of the three. Each says only facts from the
++ * student's work.
+  */
+ export const suggestGoals = ({ profiles = {}, facts = [] } = {}) => {
+   const tries = tally(facts, () => true);
+@@ -130,7 +138,8 @@ export const suggestGoals = ({ profiles = {}, facts = [] } = {}) => {
+   const chosen = new Set(skills.map((entry) => entry.standard));
+   const misses = tally(facts, (fact) => fact.source === 'assignment' && !fact.correct);
+   const [missed] = [...misses.entries()]
+-    .filter(([code, count]) => count >= GOAL_RULES.minimumRecentMisses && !chosen.has(code) && skillStatus(profiles[code]) !== MASTERY_STATUS.MASTERED)
++    .filter(([code, count]) => count >= GOAL_RULES.minimumRecentMisses && !chosen.has(code)
++      && hasLevel(skillStatus(profiles[code])) && skillStatus(profiles[code]) !== MASTERY_STATUS.MASTERED)
+     .sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
+   return { skills, keepMissing: missed ? { ...offered(missed[0]), misses: missed[1] } : null };
+ };
+@@ -163,14 +172,16 @@ export const validateGoalInput = (data = {}, { ownWordsAllowed = false } = {}) =
+ 
+ /**
+  * Whether a choice may become a goal for this student, from their own record: the skill must have recent
+- * tries and not be Mastered (any such skill, not only the exact ones suggested, so an answer that lands
+- * between the suggestion and the choice never refuses a fair pick), and "Mastered" only where reachable.
++ * tries, have a level (hasLevel) and not be Mastered (any such skill, not only the exact ones suggested, so an
++ * answer that lands between the suggestion and the choice never refuses a fair pick), and "Mastered" only where
++ * reachable.
+  * null when it may.
+  */
+ export const goalChoiceProblem = ({ choice, profiles = {}, facts = [] }) => {
+   const tried = facts.some((fact) => fact.codes.includes(choice.standard));
+   const status = skillStatus(profiles[choice.standard]);
+   if (!tried || !profiles[choice.standard]) return 'Choose a skill you have worked on recently.';
++  if (!hasLevel(status)) return 'Answer a few more questions on that skill first, or choose another.';
+   if (status === MASTERY_STATUS.MASTERED) return 'You have already mastered that skill: choose another.';
+   if (choice.target === GOAL_TARGET.MASTERED && !masteredReachable(profiles[choice.standard])) {
+     return 'Mastered needs a harder question you have not met yet on this skill: aim for one level up.';
+@@ -265,6 +276,9 @@ export const historyWeekThrough = (history, weekKey) => {
+  * week before its end starts; the audit's defect B): work after the end, in the week the end starts or later, never
+  * moves it, whatever day it is read. REACHED at or past the target (one level above where it started, or Mastered),
+  * MOVED_UP above where it started, NOT_YET otherwise, including with no week of work at all.
++ *
++ * A goal with no level at its start (none can be set: goalChoiceProblem) has nothing to have moved from: only Mastered,
++ * when that was its aim, is REACHED, and anything else is NOT_YET.
+  */
+ export const goalVerdict = ({ goal, history }) => {
+   const week = historyWeekThrough(history, goalLastWeek(goal));
+@@ -273,7 +287,9 @@ export const goalVerdict = ({ goal, history }) => {
+   const start = Math.max(0, masteryStatusRank(goal.start?.status));
+   const end = Math.max(0, masteryStatusRank(endStatus));
+   const target = goal.target === GOAL_TARGET.MASTERED ? masteryStatusRank(MASTERY_STATUS.MASTERED) : start + 1;
+-  const status = end >= target ? GOAL_STATUS.REACHED : end > start ? GOAL_STATUS.MOVED_UP : GOAL_STATUS.NOT_YET;
++  const judged = hasLevel(goal.start?.status);
++  const reached = end >= target && (judged || goal.target === GOAL_TARGET.MASTERED);
++  const status = reached ? GOAL_STATUS.REACHED : judged && end > start ? GOAL_STATUS.MOVED_UP : GOAL_STATUS.NOT_YET;
+   return { status, endStatus, verdictWeek: week };
+ };
+ 
+diff --git a/tests/integration/studentGoalsNeedEvidence.test.mjs b/tests/integration/studentGoalsNeedEvidence.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..962a51d66d6578d5ede03dec921da3ec5ffba738
+--- /dev/null
++++ b/tests/integration/studentGoalsNeedEvidence.test.mjs
+@@ -0,0 +1,66 @@
++// A GOAL NEEDS A LEVEL TO START FROM, through the deployed callables on a real Firestore (S1-GOAL-NEEDS-EVIDENCE).
++// Run through `npm run test:challenge-finish`. The rule, for every pair of levels: tests/platform/studentGoalsNeedEvidence.test.mjs.
++//
++// A student misses two MODIFIED questions on a skill. Modified work carries no weight, so the skill has no level yet, though
++// it has recent misses. The answers are scored by the real mastery trigger.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const functionsRequire = createRequire(path.join(repo, 'functions/index.js'));
++// The backend starts the admin app itself, on the emulator's project.
++const backend = functionsRequire('./platformEntry.js');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++const db = getFirestore();
++const tenancy = await import('../../functions/shared/districtTenancy.mjs');
++const { standInDistrictFeaturesForTest } = await import('../../functions/shared/districtFeatureGate.mjs');
++const { currentDistrictFeatures } = await import('../../functions/shared/districtFeatures.mjs');
++const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++
++const DISTRICT = resolveDistrictProfile().id;
++const STUDENT = 'gne-student';
++const DAY = 86_400_000;
++const auth = { uid: `student:${STUDENT}`, token: { role: 'student', studentId: STUDENT, [tenancy.DISTRICT_FIELD]: DISTRICT } };
++const call = async (name, data = {}) => {
++  const restoreFeatures = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), studentGoals: true });
++  const restoreTenancy = tenancy.standInDistrictTenancyForTest({ ...tenancy.DISTRICT_TENANCY, stampNewWrites: true });
++  try { return await backend[name].run({ auth, data }); } finally { restoreTenancy(); restoreFeatures(); }
++};
++const put = (at, data) => db.doc(at).set({ [tenancy.DISTRICT_FIELD]: DISTRICT, ...data });
++let answers = 0;
++const missQuestion = async ({ modified }) => {
++  answers += 1;
++  const ref = db.doc(`grades/${STUDENT}/evidenceEvents/gne-${answers}`);
++  await ref.set({
++    eventKey: ref.id, studentId: STUDENT, occurredAt: Date.now() - DAY + answers, alignmentKeys: ['texas:8.5I'], performance: { score: 0, isCorrect: false, attemptNumber: 1 },
++    source: { kind: 'assignment', activityRole: 'practice' }, supportUsage: modified ? { modified: true } : {}, [tenancy.DISTRICT_FIELD]: DISTRICT,
++  });
++  await backend.updateMyMathPathMasteryFromEvidence.run({ params: { studentId: STUDENT, eventId: ref.id }, data: await ref.get() });
++};
++const GOAL = { standard: '8.5I', kind: 'keepMissing', target: 'oneLevel', plan: { when: 'getOneWrong', will: 'askMyTeacher' } };
++const goalsOnRecord = async () => (await db.collection('studentGoals').where('studentId', '==', STUDENT).get()).docs.map((doc) => doc.data());
++
++test('a skill with misses and no level is neither offered nor accepted, and nothing is written; at Needs Attention it is both', async () => {
++  await put('classes/gne-class', { classId: 'gne-class', teacherOfRecord: 'gne.teacher@example.test', status: 'active' });
++  await put(`grades/${STUDENT}`, { classId: 'gne-class', status: 'active', displayName: 'Made Up' });
++  await missQuestion({ modified: true });
++  await missQuestion({ modified: true });
++
++  const none = await call('suggestMyGoals');
++  assert.deepEqual([none.skills, none.keepMissing], [[], null]);
++  await assert.rejects(call('setMyGoal', GOAL), (error) => error.code === 'invalid-argument' && error.message === 'Answer a few more questions on that skill first, or choose another.');
++  assert.deepEqual(await goalsOnRecord(), []);
++
++  // Two ordinary misses give the skill a level: the student can now choose it, and one level up is Developing.
++  await missQuestion({ modified: false });
++  await missQuestion({ modified: false });
++  const some = await call('suggestMyGoals');
++  assert.deepEqual([some.keepMissing.standard, some.keepMissing.status], ['8.5I', 'Needs Attention']);
++  const { goal } = await call('setMyGoal', GOAL);
++  assert.equal(goal.start.status, 'Needs Attention');
++  assert.equal((await goalsOnRecord()).length, 1);
++});
+diff --git a/tests/platform/studentGoalsNeedEvidence.test.mjs b/tests/platform/studentGoalsNeedEvidence.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..272a164eefb6a082ff3eb433b2ac9f124fc07e8f
+--- /dev/null
++++ b/tests/platform/studentGoalsNeedEvidence.test.mjs
+@@ -0,0 +1,74 @@
++// NO GOAL STARTS FROM "NOT ENOUGH EVIDENCE" (S1-GOAL-NEEDS-EVIDENCE; the audit's finding on the student's goals).
++//
++// "A skill I keep missing" could be a skill with too little evidence for a level. One level up from there is Needs
++// Attention, so a student who went on answering wrong could "reach" the goal. Such a skill is not offered and is refused
++// when chosen (studentGoalsNeedEvidence in tests/integration: through the real callables). This file also asks the wider
++// question for every pair of levels, and of the real scorer: can a goal be reached by doing worse?
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { MASTERY_STATUS, masteryStatusRank } from '../../functions/shared/masteryRule.mjs';
++import { applyMasteryEvent } from '../../functions/shared/masteryScoring.mjs';
++import { MASTERY_STATUS_CODE } from '../../functions/shared/masteryHistory.mjs';
++import { goalChoiceProblem, goalEndsAt, goalLastWeek, goalVerdict, hasLevel, skillStatus, suggestGoals } from '../../functions/shared/studentGoals.mjs';
++
++const { NOT_ENOUGH_EVIDENCE: NONE, NEEDS_ATTENTION: NEEDS, DEVELOPING, SECURE, MASTERED } = MASTERY_STATUS;
++const LEVELS = [NONE, NEEDS, DEVELOPING, SECURE, MASTERED];
++const NOW = Date.parse('2027-01-12T15:00:00Z');
++
++/** One answer to a new question, as the mastery trigger scores it. */
++const answer = (entry, { right, weight = 1, dok = 2 }, index) => applyMasteryEvent(entry, {
++  codes: ['8.5I'], questionId: `q${index}`, attemptNumber: 1, occurredAt: index, weight, creditedScore: right ? 1 : 0, modified: weight === 0, independent: true, isCorrect: right, dok,
++}, '8.5I', { now: NOW }).entry;
++const profileOf = (answers) => answers.reduce((entry, one, index) => answer(entry, one, index + 1), {});
++const missed = (code, count) => Array.from({ length: count }, (_, index) => ({ codes: [code], correct: false, onOwn: false, source: 'assignment', occurredAt: NOW - index }));
++
++test('a skill missed twice on modified questions has no level: it is not offered as "a skill I keep missing", and is refused when chosen', () => {
++  const profiles = { '8.5I': profileOf([{ right: false, weight: 0 }, { right: false, weight: 0 }]) };
++  assert.equal(skillStatus(profiles['8.5I']), NONE);
++  const facts = missed('8.5I', 2);
++  assert.deepEqual(suggestGoals({ profiles, facts }), { skills: [], keepMissing: null });
++  for (const target of ['oneLevel', 'mastered']) {
++    assert.equal(goalChoiceProblem({ choice: { standard: '8.5I', target }, profiles, facts }), 'Answer a few more questions on that skill first, or choose another.');
++  }
++  // The next most missed skill that has a level is offered in its place.
++  const both = { ...profiles, '8.4C': profileOf([{ right: false }, { right: false }]) };
++  const { keepMissing } = suggestGoals({ profiles: both, facts: [...missed('8.5I', 5), ...missed('8.4C', 2)] });
++  assert.deepEqual([keepMissing.standard, keepMissing.status], ['8.4C', NEEDS]);
++  assert.equal(goalChoiceProblem({ choice: { standard: '8.4C', target: 'oneLevel' }, profiles: both, facts: missed('8.4C', 2) }), null, 'a skill at Needs Attention can be chosen');
++});
++
++const startsAt = NOW;
++const verdict = (start, target, end) => {
++  const goal = { standard: '8.5I', start: { status: start }, target, startsAt, endsAt: goalEndsAt(startsAt) };
++  return goalVerdict({ goal, history: { weeks: { [goalLastWeek(goal)]: { skills: { '8.5I': [50, MASTERY_STATUS_CODE[end]] } } } } }).status;
++};
++
++test('every start, aim and end: reached or moved up only at a higher level than one the goal started from', () => {
++  // Rows: where it started. Columns: where it ended, lowest first. N not yet, U moved up, R reached.
++  const table = (target) => Object.fromEntries(LEVELS.map((start) => [start, LEVELS.map((end) => ({ notYet: 'N', movedUp: 'U', reached: 'R' }[verdict(start, target, end)])).join('')]));
++  assert.deepEqual(table('oneLevel'), { [NONE]: 'NNNNN', [NEEDS]: 'NNRRR', [DEVELOPING]: 'NNNRR', [SECURE]: 'NNNNR', [MASTERED]: 'NNNNN' });
++  assert.deepEqual(table('mastered'), { [NONE]: 'NNNNR', [NEEDS]: 'NNUUR', [DEVELOPING]: 'NNNUR', [SECURE]: 'NNNNR', [MASTERED]: 'NNNNR' });
++  assert.equal(verdict(undefined, 'oneLevel', NEEDS), 'notYet', 'a goal with no start on record is judged as one with no level');
++  assert.deepEqual(LEVELS.map(hasLevel), [false, true, true, true, true]);
++});
++
++test('the real scorer: from a level a goal can start at, a wrong answer never brings the next one, but for Mastered; from no level it can', () => {
++  const kinds = [0.7, 1, 1.4].flatMap((weight) => [2, 3].flatMap((dok) => [true, false].map((right) => ({ weight, dok, right }))));
++  const raisedByWrong = new Set();
++  const search = (entry, depth) => {
++    if (depth > 4) return;
++    for (const kind of kinds) {
++      const next = answer(entry, kind, depth);
++      const [from, to] = [entry.mastery ? skillStatus(entry) : NONE, skillStatus(next)];
++      if (!kind.right && masteryStatusRank(to) > masteryStatusRank(from)) raisedByWrong.add(`${from} to ${to}`);
++      search(next, depth + 1);
++    }
++  };
++  search({}, 1);
++  assert.deepEqual([...raisedByWrong].sort(), [
++    `${NONE} to ${DEVELOPING}`, `${NONE} to ${NEEDS}`,
++    // The platform's mastery rule, not the goals': its fourth question, or its DOK-3 one, counts right or wrong, with an
++    // estimate of 85 or more still needed. If that rule changes, this line goes.
++    `${SECURE} to ${MASTERED}`,
++  ].sort());
++});

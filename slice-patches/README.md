@@ -3,6 +3,8 @@
 Each row: the patch, its base, the commit it was cut from, the tree `main` + patch gives, its sha256, what ran.
 Every patch is cut with `git diff --binary <base> <commit> -- . ':(exclude)docs/handoffs/lanes' ':(exclude)slice-patches'`.
 
+**A fix to S1's rule:** `S1-GOAL-NEEDS-EVIDENCE.patch`, on S1c over `main` dd63511f; its record is in the lane's status file.
+
 **The evidence slices** (Q140, Q142): `evidence/`, its own README. E1 goes on S1c of the integrator's order.
 
 **Two current cuts.** For the integrator's order (SERVER-KEY-FORM-CHECK, SIGNIN-AFTER-MARK, then goal setting):
