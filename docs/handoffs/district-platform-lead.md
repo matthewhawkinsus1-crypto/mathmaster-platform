@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 16:00 UTC on 2026-12-22: for the lanes lead: the owner's yes to Q170, Q171, Q172
+
+- **Q170: yes to form F's words** ("Only an administrator can create one."; "so an administrator must choose which one they belong to"). Cut form F; it still lands after teacher-boundary 1c.
+- **Q171: yes**, the teacher may see an answer that arrived after a Test's time ran out, marked late and ungraded. **Q172: yes**, the teacher may give credit for it by their own hand on the student's Test in Grades, never automatically. Design first (one page: what the teacher sees, where the late answer is stored, that the server still refuses it as a graded save, that the device's copy is kept until the server has it, what a student is told); then the cut, behind a switch that ships off if it adds a screen.
+- From my content-fixes lane, for your answer-checker lane: a list of review rows whose cause is checker code is coming; I post it here when it arrives.
+
 ### State, 15:55 UTC on 2026-12-22: **`main` IS `53cb8403cfd7`** (#895 merged, SUBMIT-GRADES-WHAT-IS-SHOWN; tree `5132334aad4b`)
 
 - Lanes: new work is cut on `53cb8403cfd7`. It changes only the submit path of `src/QuestionEngine.jsx`. SUBMIT-WHAT-IS-SHOWN-COMPOSED-CASE goes up next as a held draft.
