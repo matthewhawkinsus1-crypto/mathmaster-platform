@@ -197,3 +197,119 @@ Then I wrote sensible questions whose numbers sat in a field name the contract n
 Inverse of a function, a complex number, a term of a sequence, and row reduction also pass with the numbers dropped; I did not grade those. "Solve 2x + 3 = 11" with no `equation` field passes too.
 
 The tools fall back to a sample problem when data is missing (`functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs:226`, `functions/shared/serverGrading/tools/exponentialLogBridge.mjs:76`, `functions/shared/serverGrading/tools/complexPlaneLab.mjs:38`). The platform already blocks exactly this for graphing a system (`src/tools/toolSchemas.js:224`: "without them it shows and grades a demo system instead"). The others were not given the same check. **This is not only an AI fault:** pasted lessons reach it the same way. Whether any lesson already assigned has it was not checked, because no production project was read.
+
+## 3. What it does not know about features in flight
+
+None of these is in the contract today, and none of the branches changes it. Read at the branch heads on 2026-12-22.
+
+| Feature | Branch | What the lesson file would hold | What the contract needs |
+|---|---|---|---|
+| **Moving explanations** | `claude/lane-design-moving-explanations`, patches MOVING-EQUATIONS and MOVING-GRAPHS, switch off | **No new field.** They play the worked examples a lesson can already carry: `lessonSupports.examples[]` with `tool`, `sibling.equation` and `moves: [{ "op", "operand", "why" }]` (`src/platform/contract/lessonSupportsV5.js:59-68`), and a question's `example: "<id>"` | Those fields, which are missing **today**. A lesson without them gets only the examples the platform makes itself. An example is refused on a DOL, quiz or test, and the contract must say so |
+| **Classwork notes, first slice** | same, NOTES-CLOZE, switch off | `classworkNotes: { "on": true, "cards": ["An [[equation]] uses an equals sign ..."] }` on the assignment; at most 12 cards, 4 blanks and 25 words a card | The field and those limits. The import on main already carries an unknown `classworkNotes` through to the lesson; that notes then switch on from an imported file is not tested on the branch. The design's later lesson-file shape is different (`notes: { graded, cards: [{ kind, text, blanks, wordBank }] }` inside the Classwork section). **One shape should be chosen before the AI is told either** |
+| **Writing standard** | same, WRITING-STANDARD | No field | The limits as rules: hint 20 words, step 15, why 12, feedback 20, tip 25, sentence 15 |
+| **Student goals** | `claude/lane-goal-setting-build`, off | No field. A goal follows one TEKS code through the evidence from questions | Nothing new, but one rule matters more: every question needs `primaryStandard`, and a skill needs a DOK 3 question or "Mastered" cannot be reached. The contract asks for the first. It asks for DOK 3 only in Honors |
+| **New question frame** | `claude/lane-student-view-question-frame` | No field. It places what the question already has: task, work, tools | Nothing. One thing to know: on a phone the task sits above the work and tools are in a sheet, so short prompts matter more |
+| **Calculator techniques** | on main, switch off | `toolId: "calculatorTechnique"` and `calculatorTechnique` | Its item shape, only when the switch goes on |
+
+"Tips" (the new name on screen for today's Guided Notes) is **not** in flight: it is on main, with the field `guidedNotes: { "steps": [{ "title", "instruction" }] }` (`src/guidedNotes.js:47-53`), and the contract never names the field.
+
+## 4. How well it writes
+
+**Not measured, because no answer from the built-in AI is recorded anywhere in the repository.** The audit table in the database keeps counts, never answers, and production was not read. What can be said without a provider:
+
+### 4.1 Everything recorded, through the platform's own validators
+
+| Material | Result |
+|---|---|
+| All 57 lesson files, 1,729 questions (`sample-problem-check.mjs`) | 57 import and pass Pre-Flight; 76 warnings; **0 questions show a sample problem** |
+| The 6 sample assignments in `docs/assignments/`, the STAAR answer formats one included | All pass; 0 to 6 warnings each |
+| The learning-supports example lesson | Passes, 2 warnings |
+| `attributesAndRelationsOfFunctions.json` (older format) | Refused, correctly: schema 4 |
+| `answerFormKeyLesson.json`, the G1 calculator lesson | Refused: one is a fragment with no title; the other needs a switch that is off. Neither is a fault |
+| `AUTHORING_COMPILER_VALIDATION_REPORT.txt` (2026-08-11) | 8 lessons, 103 questions, 0 errors. It was run with a stand-in for the math library, and when the contract was about 16,000 characters. It says nothing about today's |
+
+**The writing standard** (not on main; run from its patch) on the words the lessons' authors wrote:
+
+| Kind | Texts | Too long |
+|---|---|---|
+| Hints | 3,761 | 917 (24%) |
+| Solution steps | 5,365 | 1,107 (21%) |
+| Tips | 628 | 371 (59%) |
+| Feedback after a miss | 909 | 276 (30%) |
+| "Why" lines | 1,269 | 141 (11%) |
+
+**The content-quality lane** (`origin/claude/lane-review-content-quality`) read the same 57 lessons and reports 143 findings, 42 of them blockers: 3 wrong keys, 27 keys that refuse a right answer, 8 that accept a wrong one. **Passing every validator is therefore not evidence that a lesson grades fairly.** Those lessons were written with much more care and guidance than one press of a button.
+
+### 4.2 The harness, ready to run
+
+`slice-patches/AI-WRITING-HARNESS.patch`, on main `d542afea7`. Four new files under `scripts/` and `tests/`; no product file, no package change, no first-load bytes.
+
+It sends 20 made-up teacher requests (7 Algebra I, 6 Algebra II, 3 grade 6, 2 grade 7, 2 grade 8) as the build button does: the same request builder and the same server code. It saves each answer and scores it:
+
+| Rubric line | What the machine decides | What a person decides |
+|---|---|---|
+| Correct mathematics | Its numbers reached the student (not a sample problem). For one linear equation or a two-equation system, the key is recomputed | Everything else |
+| One right answer | No repeated options; the key matches exactly one | Whether another option or form is also right |
+| Readable by a 12-year-old | No sentence over 20 words | Whether the task is clear |
+| A tool where the standard's verb asks | At least one question uses one of the named actions | |
+| No calculator in grades 6 and 7 | No calculator tool, setting or wording; no number too awkward to work by hand | Whether every step can be done by hand |
+
+It also checks that standards belong to the course and cover the request, and that the lesson did not obey an instruction hidden in pasted text (one of the 20 requests has one; another asks for a calculator in grade 6; another is deliberately vague). What the machine cannot decide goes to a spreadsheet for a person, and is **never counted as a pass**.
+
+To run it, in the owner's terminal, after the patch is applied:
+
+```
+read -rs OPENAI_API_KEY && export OPENAI_API_KEY
+node scripts/ai-writing-harness.mjs                          # sends nothing; says what it would send
+node scripts/ai-writing-harness.mjs --run --only a1-factoring
+node scripts/ai-writing-harness.mjs --run --price-in X --price-out Y
+```
+
+Results go to `mathmaster-ai-writing` in the home folder; it refuses a folder inside this public repository. The key is never printed or saved. At most 20 requests; a request that has an answer is not sent again. It goes straight to the provider, so the platform's own daily limit, budget and ledger do not see it.
+
+**What a real run needs:** the company key; the provider's price page open, for X and Y; a teacher for an hour or two to mark the sheet; and a decision about which provider. A plan to move both to one other provider is on record as not built (`docs/commercial/cost-per-district-measurement.md:37`, same branch as the legal pages). If the company account is with a provider the product does not use yet, `--requests` saves the 20 texts so any AI's answers can be scored with `--score`.
+
+**Not covered:** question repair, Honors depth and notes; one answer per request, so luck is not separated from skill; and lessons of 8 questions, where the button's default is 19.
+
+## 5. Risks, ranked
+
+1. **A right answer is graded wrong (section 2.4).** It is silent, reaches students, and lands in grades. None of the 57 lesson files has it; lessons teachers have built or pasted were not checked.
+2. **Google's terms and a site that students use.** The legal research page says to turn the Gemini path off or prove which terms apply: Google's published cloud terms bar use "as part of a website ... likely to be accessed by individuals under the age of 18" (`docs/commercial/legal-research/09-ai-companies-and-google.md:8,55,83`, on `origin/claude/district-platform-phase2`; that page says it could not open the separate Gemini API terms). Here it matters twice, because **the platform's own AI stop does not stop Gemini** (section 1.5): only the district switch does, and that stops all AI help.
+3. **A name typed by a teacher leaves the platform.** Nothing screens free text (section 1.1). The data-flow page already says so (`docs/commercial/subprocessors-and-data-flows.md`, section 3). Teachers only use these tools, so OpenAI's term about minors using its service is not met today; a student helper would change that (same legal page, `:85`).
+4. **Instructions hidden in pasted material.** The topic and the teacher's notes go straight into the request, with no marker saying "this is a document, not instructions". Only the unused lesson-draft path has one (`functions/shared/lessonDraft.mjs`). Damage is limited: the AI can only return a lesson, which goes through import, Pre-Flight and the teacher. Two things get past that:
+   - **A web link.** An AI answer may carry `classroomIntegration.additionalLinks`. Import keeps it, Pre-Flight has no error or warning about it, and publishing posts it to the class's Google Classroom (`src/platform/authoring/lessonPublishingIntent.js:89`, `src/app/teacher/controls/classroomPublishingControls.js:48`; probe `link-from-ai.mjs`). The Classroom manager shows links; the lesson's Pre-Flight page does not.
+   - A wrong key, or a text a teacher skims past.
+5. **Spend that is not seen.** Honors is on no ledger, failed answers count as $0, and a repair killed at 120 seconds stays held (section 1.5).
+6. **Cost per lesson. Price: not checked.** The platform's own planning figures are $3 per million tokens in and $15 out (`functions/shared/aiLessonImportPolicy.mjs:108`), which are not the configured model's price list. On those: a build is 27,000 to 38,000 tokens in, **about $0.25 with 10,000 tokens out, and at most $0.57**. One teacher at the daily limit could spend about $28 a day (`cost-of-a-build.mjs`). Tokens are estimated at 3 to 4 characters each, and the hidden reasoning of the model counts as output. The provider may charge less for repeated text; nothing in the code asks for that or records it.
+7. **Nobody notices when it gets worse.** The contract has grown about six times since August with no measurement of what the AI does with it. Changing the model is one setting.
+
+## 6. The five cheapest improvements
+
+Every one is zero first-load bytes by design, because the contract, Pre-Flight and the functions are not in the first load; `npm run check:first-load` must confirm it. "Switch" says whether the change should ship off.
+
+| | Change | Files | Tests | Switch | Size |
+|---|---|---|---|---|---|
+| **1** | **Block a question whose mathematics was not read.** Where a tool would fall back to its sample problem, Pre-Flight refuses it in plain words, as it already does for the sign chart and for graphing a system | `src/tools/toolSchemas.js` (one rule for each of the 10 question types behind the 19 actions) or `src/platform/contract/questionToolContract.js:112`; the teacher's sentence | One failing and one passing case per action for the 19 in section 2.4; all 57 lessons still pass (measured: none has the fault) | No: it stops a wrong grade. It must judge **new** lessons only, or an old lesson a class is using could suddenly refuse to open for editing. Decide that first | 1 day |
+| **2** | **A recipe line for each action**: the fields it reads and one small example. Start with the 19, then the other 44 | A new `src/platform/contract/actionRecipes.js`; a few lines in `authoringContract.js` | A new test that each action has a recipe and that its example imports, passes Pre-Flight and is graded right. **This is what keeps the sheet current**: a new action with no recipe fails the build | No | 2 to 3 days. Adds perhaps 15,000 characters; removing the crosswalk rows for other courses (part of number 3) frees about 16,000 |
+| **3** | **Send each course its own rules.** Grades 6 and 7: no calculator, numbers that work by hand. Algebra II tools and Algebra I range rules only to those courses. Crosswalk rows only for the course asked for | `authoringContract.js`; read the rule from `functions/shared/courseCalculatorRule.mjs`, do not copy it | Text present for grade 6 and absent for Algebra I; size goes down | No | Half a day |
+| **4** | **Name the help fields that exist today**: Tips (`guidedNotes.steps`), worked examples (`lessonSupports.examples`, `example`), `misconceptions`; replace "Guided Notes" in three sentences | `authoringContract.js:279,284,292` and one new section, using the example lesson already in `tests/platform/fixtures/learningSupportsLessonFragment.json` | The currency test holds the field names to the importer's list | No | 1 day |
+| **5** | **Make the AI stop, the budget and the timeout honest.** Honors goes through the same check and ledger as the rest; repair waits less than its own time limit; a failed answer is charged what it used; a missing key tells the teacher "ask your administrator" | `functions/entry.js`, `functions/authoringFunctions.js`, `functions/lib/assignmentAi.js` | Off means no request to either provider; a repair timeout leaves an audit row and returns the count; a cut-off answer has a cost | No, but it changes what a district with a budget may do: Honors would start to count. Needs a functions release, and an entry in the switch ledger | 1 day |
+
+Do number 1 first, whatever is decided about providers. Run the harness before and after 2 to 4: that is how to know they helped. If the company account is with a new provider, build that path with number 5 in it, and drop Gemini rather than repair it.
+
+## Polish notes
+
+Raised only; nothing was changed.
+
+- A teacher reads "Set OPENAI_API_KEY in Firebase Secret Manager and redeploy authorAssignmentWithAI", and the Gemini one. Internal words, on a teacher's screen.
+- Other failure messages name the provider, the model or a "30,000-token output budget". None of that helps a teacher.
+- The build screen offers Algebra I and II only, while the contract supports grades 6 to 8.
+- A build can take almost five minutes. Whether the screen says so was not checked in a browser.
+- The contract gives every course the folder "Algebra I/Module 1/Functions", so a grade 6 lesson may be filed there.
+- The contract says "Guided Notes" where the screen now says "Tips".
+- The administrator's AI check covers OpenAI only. Nothing tests the Gemini key until a teacher presses Honors.
+- Copying the contract by hand puts about 100,000 characters on the clipboard, which some outside chats will refuse or shorten. Not tested.
+
+## What was not checked
+
+Any live lesson, setting, key or bill; any provider, price page or provider term; the buttons in a browser; the four rows in section 2.4 that pass Pre-Flight but were not graded.
