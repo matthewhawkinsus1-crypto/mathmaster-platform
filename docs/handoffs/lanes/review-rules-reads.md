@@ -125,8 +125,8 @@ administrator's backfill or a class move has stamped one. New districts start wi
 **Who.** Every ordinary teacher, every student.
 
 **Smallest fix (proposal).** Add `|| teachesPresenceStudent(studentId)` to the `evidenceEvents` read rule.
-**This one needs a decision, not only a yes:** `tests/rules/caseReviewRules.test.mjs:130` pins that an assignment
-event without a list is *not* readable by a teacher, and the case review goes through a callable instead. The
+**This one needs a decision, not only a yes:** two tests (`tests/rules/caseReviewRules.test.mjs:130`,
+`tests/rules/securityRules.test.mjs:329`) pin that an event without a list is *not* readable by a teacher, and the case review goes through a callable instead. The
 alternative that leaves the rule alone is a callable for these three screens. Filtering the query by the
 teacher's address is not enough: it would drop every assignment event (finding 2).
 
@@ -199,7 +199,23 @@ A fix inside `saveAssignmentTeacherReviewContext` alone would miss both. The ref
 
 I ran a scratch copy of main's rules with the changes proposed in 1, 3, 4, 7 and 8. Every refused read in those
 findings became ALLOWED for the teacher of record. A teacher from another class stayed DENIED on every read of the
-student's records. This was not run on top of PR #880, whose lines also carry the district check, and not against the full rules suite.
+student's records. This was not run on top of PR #880, whose lines also carry the district check.
+
+The full rules suite against that scratch copy: 418 of 420 pass. The two that fail pin the present behavior on purpose, so
+the owner's yes must cover them:
+- `tests/rules/caseReviewRules.test.mjs`, "unchanged: an assignment evidence event without an access list is not teacher-readable" (finding 4's change);
+- `tests/rules/securityRules.test.mjs`, "a record with no access list is readable by no teacher at all" (also an evidence event, so also finding 4's change).
+
+No existing test stands against the changes for findings 1, 3, 7 and 8.
+
+## Tests-only patch
+
+`slice-patches/TEACHER-OWN-STUDENT-READS.patch` adds one file, `tests/rules/teacherOwnStudentReads.test.mjs`, for findings 1, 3 and 4.
+- sha256 `481d4ed388a7e26964a962d47217f32cb8df9a6df2e277465499bd708c5946c6`; tree `9c6e3ed9766e20badeb693e4e242b30d5e689f6c` on main `73f7c5aeb75b`.
+- Three tests named KNOWN GAP pin the refusals; three more hold the grade record read, the other teacher's refusal and the student's own reads.
+- On main: 6 of 6 pass, and the full rules suite with it 426 of 426. With the proposed rules, exactly the three KNOWN GAP tests fail, and
+  the other teacher is still refused. The rules slice then turns those three around.
+- Lint and the switch ledger are clean. `npm run test:platform` was not run: the patch touches no file outside `tests/rules`.
 
 ## Checked and found sound
 
@@ -217,7 +233,7 @@ student (new, no class, archived class, deleted class, class with no teacher), o
 - **Missing game room, as a student:** refused, but a student opens only the room their invite names, which the rule allows.
 - **PR #880, switch on:** a student's class assignment list is refused unless the query names the district. This is
   already known: row 8 of `tests/rules/helpers/districtListQueries.mjs`.
-- **The 43 list queries on top-level collections** are covered by `tests/rules/districtListQueries.test.mjs`. I relied on it and did not re-run it.
+- **The 43 list queries on top-level collections** are covered by `tests/rules/districtListQueries.test.mjs`, which passed in the full rules run.
 - **Co-teachers:** a class has one teacher of record and no co-teacher field, so a second teacher is refused everywhere. That is the design, not a rule fault.
 - **`storage.rules`:** denies everything, and nothing in `src/` uses Firebase Storage. No missing-object pattern.
 
