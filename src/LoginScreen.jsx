@@ -421,7 +421,7 @@ export default function LoginScreen({ launchAssignment }) {
           <h1 className="mm-login__headline">Sign in and pick up exactly where you left off.</h1>
           <p className="mm-login__subhead">
             {/* The page's one spelling of "(DOL)" (studentWords.js, D9). */}
-            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever
+            Algebra practice, tips, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever
             device is in front of you.
           </p>
         </div>
