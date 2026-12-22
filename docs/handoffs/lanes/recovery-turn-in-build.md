@@ -2,6 +2,38 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Base: `origin/main` `4d3a1e29f`.
 
+## 2026-12-22, 19:35 UTC: files cleared; all four cuts built, checks still running; nothing delivered
+
+**The integrator's written go-ahead, by file** (relayed by the lanes lead, 19:06 UTC). Cut 1: `functions/gradingFunctions.js`, `functions/shared/sectionRecoveryActions.mjs`, `functions/shared/sectionRecoveryRecord.mjs`, new `sectionRecoveryTurnIn.mjs`, new `recoveryAnswerDraft.mjs`, and the design's screen files. Cuts 2 to 4: `gradebookTabView.jsx`, new `gradebookQuestionRows.js`, `livePresence.js`, `liveCoaching.js`, `LiveClassMonitor.jsx`, `GradebookAssignmentBar.jsx`, new `gradebookClosedWords.js`, `TeacherHome.jsx` and new `lastSessionNote.js` (the last two are not needed and not touched). The new teacher view belongs to the integrator's lane.
+
+**The owner's answers, Q205** (relayed the same way): (a) a held Recovery given a replacement question turns in the answers to the questions the student now has, the replacement included; (b) Recoveries already open on release day close the old way; (c) the wording table waits for pictures: as the page opens, both widths, and large text.
+
+**The design changed in three places.** Its page still shows the first version; the ledger note in the cut 1 patch is the current one.
+- Question 1 is settled by (a), so `resolveHeldSectionRecovery` changes too.
+- Question 2 is settled by (b), **against my recommendation**. Only Start and a teacher's replacement question enrol a Recovery. The page promises a turn-in only for an enrolled one; any other reads "Submit before then. Saved answers are not turned in for you."
+- A final date moved earlier is now acted on at the new date. The design had listed that as a limit. It adds `expediteCheckpointsOnSectionClose` to the functions that change, in a file already cleared.
+
+| Check | Cut 1 | Cut 2 | Cut 3 | Cut 4 (on cut 2) |
+|---|---|---|---|---|
+| Ledger, `--base 4d3a1e29f` | exit 0 | exit 0 | exit 0 | exit 0 |
+| Its own platform test | 11 pass | 7 pass | in two existing files | 6 pass |
+| Its own emulator test (real callables, job, triggers) | 9 pass | none | none | none |
+| Mutations | 13 of 13 red | in the 14 below | in the 14 below | in the 14 below |
+
+First load, measured with the answer-checker lane's `compare.mjs`, same commit and build time, names held still:
+
+| | Cut 1, raw / gzip | Cut 3, raw / gzip |
+|---|---|---|
+| signIn | -39 / -7 | 0 / 0 |
+| studentHome | -78 / -311 | -1 / -8 |
+| teacherHome | -109 / -308 | -61 / -2 |
+
+Cuts 2 and 4: no first-load file changes, by my own measure below; to be repeated with `compare.mjs`.
+
+**The full platform suite has no result yet.** Its first run was stopped by my 30-minute limit after 16,767 passes and 1 failure. That failure was a temporary emulator config I had left in the repository root; without it the test passes. The one re-run is going, on cuts 2 to 4 together. Cut 1 has not had its full run.
+
+**Still to do before delivery:** the rest of the suite, the emulator suites that touch grading, the rules suite, a check that a student cannot change the turn-in row (so far only read from the rules), and the pictures for the owner.
+
 ## 2026-12-22, 18:35 UTC: design ready, cuts 2 to 4 drafted, nothing delivered
 
 **Delivered: nothing.** No file is under `slice-patches/`. The integrator has not cleared the files, and the owner has not seen the words.

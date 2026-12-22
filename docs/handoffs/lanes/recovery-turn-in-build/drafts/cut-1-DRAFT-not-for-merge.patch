@@ -1,3 +1,179 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+new file mode 100644
+index 000000000..bd7b27b64
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -0,0 +1,15 @@
++[
++{"key":"0271170d5af7a975","at":"+1782,3","box":"a","what":"Q205: a held Recovery given a replacement question is marked, so its saved answers are turned in (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
++{"key":"070f5a623c1c7f47","at":"+1572,4","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: Start writes the row the minute job finds it by (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"0ecdac16e94ca871","at":"+1642","box":"c","what":"loads the turn-in module beside the others; reads and writes nothing itself"},
++{"key":"29f018c0cbcab24e","at":"+1788,3","box":"a","what":"Q205: the replacement question puts the row back to waiting (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
++{"key":"2ebe8b57c27808d6","at":"+419,174","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the turn-in itself, and the evidence write moved into a function both callers use (tests/integration/sectionRecoveryTurnIn.test.mjs; tests/integration/misconceptionEvidenceRecovery.test.mjs pins the evidence)"},
++{"key":"30a030fb4ba03046","at":"+1580","box":"c","what":"the misconception evidence write, moved into writeRecoveryMisconceptionEvidence unchanged (tests/integration/misconceptionEvidenceRecovery.test.mjs)"},
++{"key":"4f5c4fdd88d7beca","at":"+723,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a final date moved earlier is looked at then (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
++{"key":"e27952fd8c0bde49","at":"+1646","box":"c","what":"loads the turn-in module"},
++{"key":"e617179ade6a691f","at":"+693,24","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a final date moved earlier brings its rows forward; only when to look moves (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"f815abd4ad9451b2","at":"+607,3","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the minute job turns in the Recoveries whose time has ended, before the checkpoints and unable to stop them (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"fbc7f6f9564fc0ef","at":"+1455","box":"c","what":"loads the turn-in module beside the service"},
++{"key":"fd09a51ad9ae915e","at":"+1440,7","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: writes the row, stamped with the district like every other record (tests/integration/sectionRecoveryTurnIn.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/recoveryAnswerDraft.mjs.json b/docs/plans/switch-ledger/functions/shared/recoveryAnswerDraft.mjs.json
+new file mode 100644
+index 000000000..58d6cbf51
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/recoveryAnswerDraft.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"48ae17abb7aa0fcd","at":"+1,238 (added)","box":"c","what":"moved from src/platform/recovery/recoveryAnswerDrafts.js unchanged, so the server reads saved answers as the page does (tests/platform/recoveryAnswerDrafts.test.mjs); savedRecoveryResponses is new and only the turn-in calls it (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+new file mode 100644
+index 000000000..0bd7fa591
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryActions.mjs.json
+@@ -0,0 +1,7 @@
++[
++{"key":"691f8455b65b6957","at":"+478,0","box":"c","what":"the end of the Submit code moved into submitRecoveryAnswers (tests/platform/sectionRecovery.test.mjs)"},
++{"key":"8460e486db9d076f","at":"+473,4","box":"c","what":"Submit calls the same code from its new place (tests/platform/sectionRecovery.test.mjs, tests/integration/sectionRecoveryPlatformFailure.test.mjs)"},
++{"key":"baee6f9ec54cd3c8","at":"+237,82","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the Submit code, moved, so the turn-in is graded by it; with nothing finished saved it changes nothing (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"c956ab3bd4be3ac7","at":"+460,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: a Recovery started from now on carries savedAnswersTurnIn; none stored before does (tests/integration/sectionRecoveryTurnIn.test.mjs, the byte-for-byte test)"},
++{"key":"caa851c82fd1ea35","at":"+42","box":"c","what":"imports the mark"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryRecord.mjs.json
+new file mode 100644
+index 000000000..50ac73b91
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryRecord.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"611c3a0e9faeedf0","at":"+519","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the history says the answers were turned in as time ended"},
++{"key":"629eea348e13d299","at":"+561","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the history says so (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"9e0e297c062bfc40","at":"+489,5","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: turnedInAtClose is kept on the record; a Submit writes nothing new (tests/platform/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"a614a3cb4b221f44","at":"+525","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: kept on a Recovery held at the close"},
++{"key":"ab640b4acf2501d5","at":"+567","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: kept on a Recovery completed at the close (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"d8b6d70340558112","at":"+473,3","box":"c","what":"a new argument, null for every existing caller"},
++{"key":"e5bdbb79a09ad8c0","at":"+563","box":"c","what":"the closing bracket of the line above"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/sectionRecoveryTurnIn.mjs.json b/docs/plans/switch-ledger/functions/shared/sectionRecoveryTurnIn.mjs.json
+new file mode 100644
+index 000000000..6c8226635
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/sectionRecoveryTurnIn.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b7dbb7faeb771d17","at":"+1,84 (added)","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the rule: who it applies to, when, and what it leaves alone (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/recovery-turn-in.md b/docs/plans/switch-ledger/notes/recovery-turn-in.md
+new file mode 100644
+index 000000000..cc17eeef8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/recovery-turn-in.md
+@@ -0,0 +1,57 @@
++# Recovery turn-in: a Recovery turns its saved answers in when its time ends
++
++A grading rule. This note stands alone for an audit that reads grading. Design: `docs/plans/2026-12-22-recovery-turn-in-design.md` on branch `claude/lane-recovery-turn-in-build`.
++
++## The owner's decisions
++
++- **Q196:** "A Recovery turns saved answers in when its time ends, as an exit ticket does, and the screen shows the closing time. Forward only; no stored Recovery is regraded."
++- **Q205, as relayed by the lanes lead:** (a) a held Recovery given a replacement question turns in the answers to the questions the student now has, the replacement included; (b) Recoveries already open on release day close the old way; (c) the wording is approved from pictures, **which is still to come**.
++
++## The rule
++
++At the student's own final submission date (extensions and extra time included), the server submits the answers saved by then, through the code the Submit button uses (`submitRecoveryAnswers`). The cap and "keep the higher score" are unchanged, so no score can go down.
++
++| Case | What happens |
++|---|---|
++| A question with no saved answer | Counts as 0, as on Submit |
++| No finished answer saved, or only tries used up | Nothing is written; the original stands |
++| The original is missing | The saved answers count |
++| Saved or changed after the close | Not counted: what was saved at the close is graded |
++| The date moved later | Looked at again at the new date |
++| The date moved earlier | Looked at then |
++| MathMaster cannot grade enough of it | Held for the teacher, as on Submit |
++
++## Which stored states it leaves alone
++
++`practicing`, `unlocked`, `completed`, `held` with nothing for the student to answer, and **every Recovery whose record does not carry `savedAnswersTurnIn: true`**. Nothing stored before this carries it. It is written in two places only: when a student presses Start, and when a teacher issues a replacement question. So:
++
++- a Recovery started before the release and still open closes the old way, and its page says "Submit before then. Saved answers are not turned in for you.";
++- a held Recovery whose replacement question was issued before the release also closes the old way. One issued after it is turned in, even if the Recovery began before: the teacher's act is new.
++
++No migration, no backfill. Original answers are never written.
++
++## How it knows an answer was saved in time
++
++The saved answers are a document the student's browser writes, with times from that device. Neither is proof. The server reads the document as Firestore held it at the closing moment (a read-only transaction with `readTime`; Firestore allows an hour, the code uses 50 minutes). If the job runs later than that, the document counts only if the server's own `updatedAt` is not after the close. Otherwise nothing is turned in, and a warning is logged. A read that fails is tried again the next minute.
++
++## The row
++
++`studentResponseCheckpoints/{student}__{assignment}__recovery-turn-in-{section}`, status `recovery-open`. It says only when to look. It is never `active`: `readPersistencePending` counts `active` rows as unfinished work and holds the student's Classroom grade. No new function, collection, rule or index: the index on `status` and `candidateFinalizeAt` exists, with its district twin. The row is stamped with its district like any record.
++
++A student may read the row but cannot change it: the rules require a `revision` the row does not have. If a student creates a document under that name first, Start writes over it.
++
++## Functions that change
++
++`advanceSectionRecovery`, `resolveHeldSectionRecovery` (callables), `finalizeStudentResponseCheckpoints` (every minute), `expediteCheckpointsOnSectionClose` (on an assignment change). **Release `finalizeStudentResponseCheckpoints` first**, and all four before Hosting.
++
++## Limits
++
++- The grade changes up to about a minute after the date.
++- A question the student's device could not show, which the server can rebuild, counts as not answered at the close. On Submit the same question goes to the teacher, because the page says so then.
++- Two sections' Recoveries on one lesson share a saved-answers document. That matters only when the job is more than 50 minutes late: a save to one after its close would then stop the turn-in of the other.
++
++## Tests
++
++- `tests/platform/sectionRecoveryTurnIn.test.mjs`: the rule, the saved answers, the words, the wiring.
++- `tests/integration/sectionRecoveryTurnIn.test.mjs`: the real callables, job and triggers on the Firestore emulator, including the Classroom grade sent once and two records left byte for byte.
++- 13 mutations, each red.
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+new file mode 100644
+index 000000000..20104d3b0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryRunner.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"3d3c4cf389dcf92f","at":"+592,17","box":"a","what":"Q196: the page knows when time ends; the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"a067e880826622d4","at":"+640","box":"a","what":"Q196: the page knows when time ends"},
++{"key":"a3b7cd0887693820","at":"+54,5","box":"c","what":"imports the words"},
++{"key":"ad3c14fb33231508","at":"+811,17","box":"a","what":"Q196: time up replaces the questions, only for a Recovery the server turns in (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"f2fec6ff00eee0f6","at":"+867,5","box":"a","what":"Q196: the screen shows the closing time (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDrafts.js.json b/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDrafts.js.json
+new file mode 100644
+index 000000000..bdee4136a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/recoveryAnswerDrafts.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"164ba27e7aaf9bb4","at":"+39,32","box":"c","what":"the moved reading half, imported and exported again under the same names (tests/platform/recoveryAnswerDrafts.test.mjs)"},
++{"key":"6320e347a92a65b1","at":"+37","box":"c","what":"the import of the moved half"},
++{"key":"fe6fc43d1ef0a32a","at":"+98,0","box":"c","what":"moved to functions/shared/recoveryAnswerDraft.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+new file mode 100644
+index 000000000..f66b29f68
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"7222ff1250ac0763","at":"+339","box":"a","what":"Q196: the result says saved answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"ca3c0913d57fefda","at":"+194,17","box":"a","what":"Q196: the closing line and the time-up words (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"d1ffae7aff040ccd","at":"+368,2","box":"a","what":"Q196: whether this Recovery will be turned in, read from its record (tests/platform/sectionRecoveryTurnIn.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
+new file mode 100644
+index 000000000..a163dc98e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/teacherRecoveryAudit.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"75819f6209f19806","at":"+309,3","box":"a","what":"Q196: the teacher reads that the answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"7c1398f90433af7e","at":"+300,3","box":"a","what":"Q196: not \"original stands\" in the minutes before the turn-in has run (tests/platform/sectionRecoveryTurnIn.test.mjs); the words are shown to the owner in the lane's status page and still need the yes"},
++{"key":"a0eaed825344d512","at":"+190,5","box":"a","what":"Q196: those minutes: five"}
++]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
 index c4740eea7..f231c784f 100644
 --- a/functions/gradingFunctions.js
