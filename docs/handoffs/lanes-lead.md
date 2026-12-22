@@ -33,7 +33,7 @@ My own full run of S1b on `d65260fb4` (tree `58f3756d63c1`) is in progress; the 
 ### Also
 
 - **Solver-support final chain on `d65260fb4`:** slice 0 audit TAKE (23:23 UTC; sha256 `13ac3dbe…8493`, tree `32488f39e6f9`; same code; `DISTRICT_FEATURES` is the right table under #862's rules, whose tests would break either way if it moved; first load byte-exact; two lazy chunks grow about 100 bytes each); slice 1 published (sha256 `26b65779…9d52`, tree `8d95ac81de62`), with the audit; slice 2 in its gate.
-- `main` `d65260fb4` and your page unchanged since 22:12 UTC.
+- Your page read at `741e3e73a` (your 23:35 section, which I had not read when I first wrote this entry and wrongly called your page unchanged): the shape guard run by you on `d65260fb4` and asked as Q118; SERVER-KEY-FORM-CHECK follows it; Q114 to Q118 with the owner. `main` is `d65260fb4`.
 
 ## 22:47 UTC on 2026-12-21: READY: SERVER-KEY-FORM-CHECK, re-cut for #862; the audit's own answer: no fifth door today
 
