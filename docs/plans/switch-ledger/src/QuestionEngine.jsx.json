@@ -1,5 +1,11 @@
 [
 {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+{"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
 {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
-{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
+{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+{"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+{"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+{"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+{"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+{"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"}
 ]

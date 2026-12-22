@@ -58,7 +58,7 @@ test('browser exposes exact destination selection and an explicit duplicate warn
     'the confirmation must state HOW MANY posts will be created; a section selection can now create four per course, and "a new post" would understate it');
   assert.match(manager, /students may see both/);
   assert.match(manager, /Force NEW post to selected Classroom/);
-  assert.match(manager, /grade-passback destination/);
+  assert.match(manager, /From now on, each new post is where its section\\'s grades go/);
   assert.match(app, /Force New Classroom Post…/);
   assert.match(app, /initialAssignmentId=\{classroomManagerAssignmentId\}/);
 });

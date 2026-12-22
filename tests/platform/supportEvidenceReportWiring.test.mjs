@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 
 import { region, executableSource } from './helpers/sourceContract.mjs';
 import { importsComponent } from './helpers/componentImport.mjs';
+import { parseCss } from './helpers/cssRules.mjs';
+import { compareSpecificity, specificity } from './helpers/cssCascade.mjs';
 import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -66,7 +68,17 @@ test('printing expands every section and prints only the report', () => {
   // With the report open, the rest of the page is hidden in print; without it,
   // every page prints (printingOtherPages.test.mjs).
   assert.match(print, /body:has\(\.se-report\) \* \{ visibility: hidden !important; \}/);
-  assert.match(print, /\.se-report, \.se-report \* \{ visibility: visible !important; \}/);
+  // Both say !important, so the report shows only where its rule weighs more
+  // than the one that hides the page: weighing less, it printed seven white
+  // pages. On paper: tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs.
+  const visibility = (value) => parseCss(printCss).filter((rule) => rule.declarations.visibility?.value === value);
+  const [hides] = visibility('hidden');
+  const shows = visibility('visible');
+  assert.ok(shows.length === 1 && shows[0].declarations.visibility.important, 'one rule shows the report again');
+  shows[0].selectors.forEach((selector) => {
+    assert.match(selector, /\.se-report \*/, 'the report and all that is in it');
+    assert.ok(compareSpecificity(specificity(selector), specificity(hides.selectors[0])) > 0, `"${selector}" outweighs the rule that hides the page`);
+  });
   assert.match(print, /\.se-report__controls, \.se-report \[data-screen-only\] \{ display: none !important; \}/);
   assert.match(view, /<details className="se-report__card" open=\{expanded \|\| undefined\}/);
 });

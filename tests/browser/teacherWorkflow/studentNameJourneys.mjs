@@ -35,6 +35,9 @@
 //       refused), then every surface shows the new name after the roster
 //       refresh — and grades/910091 (attempt history included) is otherwise
 //       byte-identical, as is every other student's record (Test E)
+//   N5  an account with no student record: the page that says so, laptop and
+//       phone. Its title's lines do not run into each other, nor anything
+//       after it
 //
 // Every screen is swept for a bare roster id used as text or as an accessible
 // name: a text node or aria-label/title equal to a roster id, starting with
@@ -657,6 +660,40 @@ for (const viewport of VIEWPORTS) {
     findings.slice(before).forEach((finding) => { finding.viewport = `${viewport.width}x${viewport.height}`; });
     if (findings.length === before) passed.push(label);
     console.log(`${findings.length === before ? 'ok  ' : 'FAIL'} ${label}`);
+    await context.close();
+  }
+}
+
+// N5 — signed in, but on no roster (a set-up mistake on the first day).
+if (!ONLY || ONLY.includes('N5')) {
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    const context = await newSchoolContext(browser, { viewport });
+    const page = await context.newPage();
+    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=999999`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    const title = page.getByRole('heading', { name: 'MathMaster could not load your account' });
+    await title.waitFor({ timeout: 60000 });
+    await settle(page, 500);
+    const seen = await title.evaluate((heading) => {
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const lines = [...range.getClientRects()].length;
+      const size = Number.parseFloat(getComputedStyle(heading).fontSize);
+      const words = heading.nextElementSibling;
+      const button = heading.parentElement.querySelector('button').getBoundingClientRect();
+      return {
+        lines, size, line: Number.parseFloat(getComputedStyle(heading).lineHeight),
+        gaps: [words.getBoundingClientRect().top - heading.getBoundingClientRect().bottom, button.top - words.getBoundingClientRect().bottom],
+        button: button.height,
+      };
+    });
+    const label = `N5 ${viewport.width}x${viewport.height}`;
+    const good = [
+      expect(label, seen.line >= seen.size * 1.1, `the title's lines have room (${seen.lines} lines of ${seen.size}px type, ${seen.line}px apart)`),
+      expect(label, seen.gaps.every((gap) => gap >= 8), `the words and the button stand clear (${seen.gaps.map(Math.round).join('px, ')}px)`),
+      expect(label, seen.button >= 44, `Return to sign in is a full target (${Math.round(seen.button)}px)`),
+    ].every(Boolean);
+    if (good) passed.push(label);
+    console.log(`${good ? 'ok  ' : 'FAIL'} ${label}`);
     await context.close();
   }
 }

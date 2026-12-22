@@ -106,7 +106,7 @@ export function renderAssignmentsTab(scope) {
                 half-written plan survives opening and closing it.
               */}
               <details className="tw-disclosure" open={assignments.length === 0} style={{ marginBottom: 8 }}>
-                <summary><span style={{ fontSize: 'calc(18 * var(--mm-px))' }}>Create and Assign</span> <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>build a new lesson with MathMaster, or paste/upload one</span></summary>
+                <summary><span style={{ fontSize: 'calc(18 * var(--mm-px))' }}>Create and Assign</span> <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>build a new lesson, or bring one you already have</span></summary>
                 <div className="tw-disclosure__body">
                   <AssignmentIntake
                     onJsonReady={handleAssignmentJsonReady}

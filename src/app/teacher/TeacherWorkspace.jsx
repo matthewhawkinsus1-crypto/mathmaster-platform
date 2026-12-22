@@ -50,6 +50,7 @@ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/
 import { buildReturnCheckInEvent } from '../../platform/attendance/returnCheckIn.js';
 import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { classGradeProgress } from '../../platform/teacher/assignmentProgress.js';
+import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
 // The gradebook's R, Held and LC marks, without the Recovery audit they come from.
 import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
 // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
@@ -910,11 +911,12 @@ export default function TeacherWorkspace({
         supportEvents={profileDrawerStudent ? profileDrawerSupportEvents : []}
         sessionSummaries={profileDrawerStudent ? profileDrawerSessionSummaries : []}
         onClose={() => setProfileDrawerStudentId(null)}
-        onOpenFullRecord={(studentId) => {
+        onOpenFullRecord={() => {
           setProfileDrawerStudentId(null);
+          setAssignmentHubTarget(null);
           setTeacherTab('students');
           setPathLaunchTeks(null);
-          setGradebookFilter((current) => ({ ...current, student: studentId }));
+          recordToOpenStore.ask(profileDrawerStudent);
         }}
         onOpenGradebook={(studentId) => {
           const student = allStudents.find((entry) => entry.id === studentId) || null;
@@ -1314,6 +1316,8 @@ export default function TeacherWorkspace({
               onOpenAssignment={openAssignmentHub}
               onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
               gradingPeriodSettings={gradingPeriodSettings}
+              recordToOpenStore={recordToOpenStore}
+              onSelectClass={setActiveClass}
             />
           )}
 

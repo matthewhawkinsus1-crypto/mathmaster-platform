@@ -108,6 +108,8 @@ const UNCHANGED_CONFIRM_Z_INDEX = 2147483450;
 // The Notes pop-up's words (the work bar's Notes button, SupportSheet).
 const NOTES_BUTTON_LABEL = 'Notes';
 const NOTES_BUTTON_TITLE = 'Open the notes for this lesson';
+// The same button in a secure Test, where it never holds a lesson's notes.
+const TOOL_DIRECTIONS_LABEL = 'How to use this tool';
 const NOTES_NUDGE_TEXT = 'New skill: open these and write them down first';
 const NOTES_SHEET_TITLE = 'Notes for this lesson';
 const NOTES_WRITE_DOWN_TEXT = 'Write these in your own notes, then keep them next to you while you work.';
@@ -475,6 +477,9 @@ function QuestionEngineBody({
   // (QuestionModuleBoundary); the failure goes to the wrapper's boundary, in
   // the host's words above. A secure Test sets it.
   moduleFailuresToHost = false,
+  // true: a secure Test. Its Notes button holds only how the tool is worked,
+  // and says that (owner decision 2026-12-22, Q194).
+  secureTest = false,
   // "Ask my teacher": (requested: boolean) → the host raises or clears the
   // help signal the teacher's live monitor reads (App.jsx → presence).
   // Null where there is no live teacher (previews, Path, post-due practice).
@@ -3097,6 +3102,8 @@ function QuestionEngineBody({
   // button for them.
   const [toolDirections, setToolDirections] = useState(null);
   const notesAvailable = lessonNotesAvailable || Boolean(toolDirections);
+  const directionsOnly = secureTest && !lessonNotesAvailable;
+  const notesLabel = directionsOnly ? TOOL_DIRECTIONS_LABEL : NOTES_BUTTON_LABEL;
   const [notesOpen, setNotesOpen] = useState(false);
   // The work bar's "More" menu, and a press anywhere else closes it.
   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
@@ -3319,12 +3326,12 @@ function QuestionEngineBody({
           data-notes-nudge={notesNudge ? '' : undefined}
           aria-haspopup="dialog"
           aria-expanded={notesOpen}
-          aria-label={notesNudge ? `${NOTES_BUTTON_LABEL}. ${NOTES_NUDGE_TEXT}` : NOTES_BUTTON_LABEL}
-          title={notesNudge ? NOTES_NUDGE_TEXT : NOTES_BUTTON_TITLE}
+          aria-label={notesNudge ? `${notesLabel}. ${NOTES_NUDGE_TEXT}` : notesLabel}
+          title={notesNudge ? NOTES_NUDGE_TEXT : directionsOnly ? undefined : NOTES_BUTTON_TITLE}
           onClick={openNotes}
           style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
         >
-          <span aria-hidden="true">📓</span><span className="mathmaster-action-label"> {NOTES_BUTTON_LABEL}</span>
+          <span aria-hidden="true">{directionsOnly ? '📖' : '📓'}</span><span className="mathmaster-action-label"> {notesLabel}</span>
           {notesNudge ? <span className="mm-notes-nudge-dot" aria-hidden="true" /> : null}
         </button>
       ) : null}
@@ -4352,7 +4359,7 @@ function QuestionEngineBody({
           page above the work. */}
       {notesOpen && notesAvailable ? (
         <SupportSheet
-          title={lessonNotesAvailable ? NOTES_SHEET_TITLE : DIRECTIONS_SHEET_TITLE}
+          title={lessonNotesAvailable ? NOTES_SHEET_TITLE : directionsOnly ? TOOL_DIRECTIONS_LABEL : DIRECTIONS_SHEET_TITLE}
           tone="notes"
           onClose={closeNotes}
           // Focus starts on the line at the top, whatever has loaded under it by then.
