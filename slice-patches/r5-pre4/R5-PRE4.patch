@@ -1,6 +1,6 @@
-From 44288774878efae3c864cad8b9365e0e3adeb115 Mon Sep 17 00:00:00 2001
+From 299c2c71fccde491715b182e4c9dc31fc6152a6f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 21 Dec 2026 22:00:00 +0000
+Date: Tue, 22 Dec 2026 00:30:00 +0000
 Subject: [PATCH] R5-PRE4: two operator tools start their writes for the
  district they name
 
@@ -30,8 +30,9 @@ https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
  scripts/set-district-messaging-switches.mjs   |   9 +-
  .../districtMessagingSwitches.test.mjs        |  71 +++++++++-
  .../integration/latePassBonusAndStep.test.mjs |  44 +++++++
+ .../districtMessagingSwitches.test.mjs        |  14 ++
  tests/platform/latePassBonus.test.mjs         | 123 +++++++++++++++++-
- 10 files changed, 385 insertions(+), 19 deletions(-)
+ 11 files changed, 399 insertions(+), 19 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/latePassBonus.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/r5-pre4-operator-tools-name-their-district.md
 
@@ -526,6 +527,28 @@ index 56a3804d..d61715ec 100644
 +  } finally {
 +    restore();
 +  }
++});
+diff --git a/tests/platform/districtMessagingSwitches.test.mjs b/tests/platform/districtMessagingSwitches.test.mjs
+index 90218067..a9e616b0 100644
+--- a/tests/platform/districtMessagingSwitches.test.mjs
++++ b/tests/platform/districtMessagingSwitches.test.mjs
+@@ -74,3 +74,17 @@ test('the command itself refuses and exits on guard 16 before it opens the datab
+   const decided = source.indexOf('const decision = decideBackend({ project, services: [\'firestore\'] });');
+   assert.ok(decided > 0 && decided < call, 'the backend is decided first, from the project typed');
+ });
++
++// R5-PRE4 (audit four's ask). The emulator suite builds its own copy of the district helper, so it cannot see
++// the command's own. Held here on the command's text: the helper handed to the run is withEachDistrict, loaded
++// from the backend, and the libraries the run is handed are the ones that carry it. Without it the real command
++// is refused once claimRequired is on, nothing is written and its receipt stays pending.
++test('R5-PRE4: the command hands the run the backend\'s own district helper, and nothing else starts the current district\'s writes', () => {
++  const source = fs.readFileSync(new URL('../../scripts/set-district-messaging-switches.mjs', import.meta.url), 'utf8');
++  assert.match(source, /\n    const \{ withEachDistrict \} = load\('\.\.\/functions\/lib\/districtRequest\.js'\);\n/);
++  assert.match(source, /\n      runInDistrict: \(district, work\) => withEachDistrict\('set-district-messaging-switches', async \(\) => \[district\], \(\) => work\(\)\)\(\),\n    \};\n/);
++  assert.equal(source.match(/runInDistrict/g).length, 2, 'named once in its comment and once where it is made');
++  assert.equal(source.match(/withEachDistrict/g).length, 2, 'loaded once, used once');
++  assert.match(source, /const result = await runMessagingSwitches\(\{\n      db, project, request, switches, currentDistrict: resolveDistrictProfile\(\)\.id, libraries, operatorEmail,/);
++  assert.equal(source.match(/runMessagingSwitches\(/g).length, 1, 'the run is started in one place, with those libraries');
 +});
 diff --git a/tests/platform/latePassBonus.test.mjs b/tests/platform/latePassBonus.test.mjs
 index ed322faa..7f903361 100644

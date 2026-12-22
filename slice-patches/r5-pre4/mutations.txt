@@ -52,3 +52,10 @@ not ok 15 - R5-PRE4: with claimRequired on, the current district's run is starte
 == P4-M10: a run handed no district helper is not refused first
 test:district-messaging-switches:emulator exit=1 tests=17 pass=16 fail=1 secs=7
 not ok 17 - R5-PRE4: the current district's run handed no district helper is refused before the receipt's folder is made or anything is written; another district's run needs none
+
+== P4-M11: the command's runInDistrict calls work() directly, without withEachDistrict (audit four's mutation)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 6 - R5-PRE4: the command hands the run the backend's own district helper, and nothing else starts the current district's writes
+# pass 5
+# fail 1
+restored: # pass 6 / # fail 0
