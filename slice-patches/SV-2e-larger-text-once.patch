@@ -27,6 +27,15 @@ index ae7a9ba1b796d13e6574bf42a235392d30976b45..ae0f640a76277107f88977be7c94d9fa
 +{"key":"d47bcac32d2a5ba0","at":"+235,3","box":"b","what":"Slice 1c: the new view's stylesheet, imported by its later files only. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
  {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
  ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
+index 91cdc9cb1c1206ed23baca68e44c43e20d532d8b..2b07e95b872f81a33d452a03592641b5943446b5 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b8ebca070dd9ffae","at":"+1,186 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"1be3b013ba36dacc","at":"+1,181 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
 diff --git a/src/components/student/next/studentGradesNext.css b/src/components/student/next/studentGradesNext.css
 index 423a911fa1237afcb228859acc5945aec45491be..8967c67f8f1cc69f3639bad861d5d706f0d08266 100644
 --- a/src/components/student/next/studentGradesNext.css
@@ -68,6 +77,26 @@ index 38713eeae76ed15d26b71c2b5fa7330c97276bc1..0d79dd3cc90af747ea0ce7d2734aae85
  .mathmaster-support-high-contrast .sv-place,
  .mathmaster-support-high-contrast .sv-sheet__words > span,
  .mathmaster-support-high-contrast .sv-build,
+diff --git a/src/components/student/next/studentNextScreens.css b/src/components/student/next/studentNextScreens.css
+index bd943d146d537684270e1b1cca8d01c58650ee40..054104ef96a53c2e50260d301cdaea1fe412b66b 100644
+--- a/src/components/student/next/studentNextScreens.css
++++ b/src/components/student/next/studentNextScreens.css
+@@ -171,13 +171,8 @@ html[data-student-layout='phone'] .svn-page .svn-headrow { align-items: center;
+ html[data-student-layout='phone'] .svn-page .svn-big { font-size: calc(30 * var(--mm-px)); }
+ html[data-student-layout='phone'] .svn-page .svn-big--words { font-size: calc(18 * var(--mm-px)); }
+ 
+-/* ------------------------------------------------------------ Accommodations: today's two classes, on the page itself */
+-.svn-page.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
+-.mathmaster-support-large-text .svn-button, .mathmaster-support-large-text .svn-input, .mathmaster-support-large-text .svn-tab, .mathmaster-support-large-text .svn-prow { font-size: calc(17 * var(--mm-px)); }
+-html[data-student-layout] .mathmaster-support-large-text .svn-chip, .mathmaster-support-large-text .svn-chip,
+-html[data-student-layout] .mathmaster-support-large-text .svn-eyebrow, .mathmaster-support-large-text .svn-table thead th { font-size: calc(15 * var(--mm-px)); }
+-.mathmaster-support-large-text .svn-h1 { font-size: calc(24 * var(--mm-px)); }
+-.mathmaster-support-large-text .svn-h2, .mathmaster-support-large-text .svn-prow .svn-title { font-size: calc(19 * var(--mm-px)); }
++/* ------------------------------------------------------------ Accommodations: high contrast, on the page itself. Larger text
++   is the page's root (platform/layout/largerText.js), which every size here follows. */
+ .mathmaster-support-high-contrast .svn-card, .mathmaster-support-high-contrast .svn-chip { border-color: var(--mm-text-strong); }
+ /* App.css gives that class's buttons a black edge, which a dark page hides: the theme's own strong colour instead. */
+ .mathmaster-support-high-contrast .svn-button, .mathmaster-support-high-contrast .svn-tab, .mathmaster-support-high-contrast .svn-input { border-color: var(--mm-text-strong) !important; }
 diff --git a/tests/browser/newStudentGradesQaMain.jsx b/tests/browser/newStudentGradesQaMain.jsx
 index 110cb011107a52359189a59b1f4f508879d711c2..95742ec23701e0764c9636c2584d1c1fb41768f8 100644
 --- a/tests/browser/newStudentGradesQaMain.jsx
@@ -104,8 +133,55 @@ index 536af2fcbff5e1f1d94c2cd71bdfca588345a5f9..8dd5c366cfc5e40000fd9141d471697e
   *
   *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
   *
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index 2a892c47a3b5d677ec8d5de51fd5035cc5550b01..991f98f8ca0fe4b829695918327eada109fb199a 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -16,6 +16,7 @@
+  *             is under 44px; nothing scrolls sideways
+  *   text      at 200% browser text no part of the top bar is off the screen, laptop and phone, and what sticks still
+  *             clears it
++ *   larger    the larger-text accommodation makes the frame's words and Home's 1.2 times their size, once
+  *   exam      a secure exam in progress: no frame, and today's identity bar
+  *
+  *   node tests/browser/newStudentViewFrame.mjs [--only=phone,full] [--shots=<dir>]
+@@ -346,6 +347,34 @@ const row = page.locator('[data-next-row]').first();
+     check(edges.count > 7 && edges.other.length === 0 && edges.want !== 'rgb(0, 0, 0)', 'dark: with high contrast every edge in the frame is the strong text colour', edges);
+     await context.close();
+   },
++  // Against a student without it, on the same page: taking the setting off one page would leave the classes that a second growth hangs on.
++  larger: async () => {
++    const FRAME = ['.sv-place__label', '.sv-up', '.sv-account__me', '.sv-saved'];
++    const HOME = ['.svn-page', '.svn-h1', '.svn-h2', '.svn-button', '.svn-chip', '.svn-eyebrow', '.svn-prow'];
++    const sizes = (page, parts) => page.evaluate((all) => Object.fromEntries(all.map((part) => { const node = [...document.querySelectorAll(part)].find((one) => one.getClientRects().length); return [part, node ? parseFloat(getComputedStyle(node).fontSize) : null]; })), parts);
++    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) {
++      const seen = [];
++      for (const studentId of [PLAIN, SUPPORTED]) {
++        const { context, page } = await openStudent({ studentId, params: WARM_UP_OPEN, ...size });
++        const home = await sizes(page, [...FRAME, ...HOME]);
++        // Below a place the way up is a button, with a size of its own. On a phone a grade opens in the list, with no level below.
++        if (name === 'laptop') {
++          await page.locator('.sv-place[data-place="grades"]').click();
++          await page.locator('[data-open-grade]').first().click();
++          await page.waitForSelector('button[data-student-up]', { timeout: 30000 });
++        }
++        seen.push({ ...home, ...(await sizes(page, ['button[data-student-up]'])) });
++        await context.close();
++      }
++      const [usual, larger] = seen;
++      const both = [...FRAME, 'button[data-student-up]', ...HOME].filter((part) => usual[part] && larger[part]);
++      const grown = both.map((part) => `${part} ${usual[part]} to ${larger[part]}, ${(larger[part] / usual[part]).toFixed(2)} times`);
++      // On a phone the account's name is in More and the save status is drawn only when there is a problem.
++      check((name === 'phone' ? FRAME.slice(0, 2) : [...FRAME, 'button[data-student-up]']).every((part) => both.includes(part)) && HOME.filter((part) => both.includes(part)).length >= 3, `larger ${name}: the frame's words and Home's are there to measure`, both);
++      check(both.every((part) => Math.abs(larger[part] / usual[part] - 1.2) < 0.01), `larger ${name}: every one is 1.2 times its size`, grown);
++      console.log(`  ${grown.join('; ')}`);
++    }
++  },
+   // A Live Challenge round, the full-screen surface of a game (.mm-rush-shell, .mm-line-shell), under the top bar. Its own
+   // rule for where it sits is read from the game's file; the rest of the round is not needed here.
+   round: async () => {
 diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
-index 0c2804afd4bf3f2bd8bd4a189563420d097e5ae2..43f4b65f7440084b5a1ac63827edbb3cc51239e0 100644
+index 0c2804afd4bf3f2bd8bd4a189563420d097e5ae2..d5e792a8330be09aa3bf6669ff2553d6755f2a73 100644
 --- a/tests/platform/newStudentViewFrameStyles.test.mjs
 +++ b/tests/platform/newStudentViewFrameStyles.test.mjs
 @@ -7,7 +7,7 @@
@@ -126,7 +202,7 @@ index 0c2804afd4bf3f2bd8bd4a189563420d097e5ae2..43f4b65f7440084b5a1ac63827edbb3c
 -  const large = under(STUDENT_FRAME_SUPPORT_CLASS.largeText);
 -  for (const part of ['.sv-place', '.sv-up', '.sv-crumbs ol']) {
 -    assert.ok(large.some((rule) => rule.selectors.some((selector) => selector.endsWith(part)) && rule.declarations['font-size']), part);
-+test('larger text makes every word of the frame and of Grades a fifth larger, once', () => {
++test('larger text makes every word of the frame, Home, Assignments and Grades a fifth larger, once', () => {
 +  const read = (path) => readFileSync(new URL(`../../src/${path}`, import.meta.url), 'utf8');
 +  // The setting is on the page's root, 1.2 times its size at either width, and --mm-px is in rem.
 +  const index = read('index.css');
@@ -138,7 +214,7 @@ index 0c2804afd4bf3f2bd8bd4a189563420d097e5ae2..43f4b65f7440084b5a1ac63827edbb3c
 +  const usual = rootSizes(':root');
 +  assert.equal(usual.length, 2, 'a laptop and a narrow window');
 +  assert.deepEqual(rootSizes(":root[data-mm-larger-text='true']").map((size, place) => size / usual[place]), [1.2, 1.2]);
-+  for (const path of ['components/student/next/studentNext.css', 'components/student/next/studentGradesNext.css']) {
++  for (const path of ['components/student/next/studentNext.css', 'components/student/next/studentGradesNext.css', 'components/student/next/studentNextScreens.css']) {
 +    const sized = parseCss(read(path)).filter((rule) => rule.declarations['font-size']);
 +    assert.ok(sized.length > 10, path);
 +    for (const rule of sized) {
@@ -155,3 +231,28 @@ index 0c2804afd4bf3f2bd8bd4a189563420d097e5ae2..43f4b65f7440084b5a1ac63827edbb3c
    const contrast = under(STUDENT_FRAME_SUPPORT_CLASS.highContrast);
    for (const part of ['.sv-rail', '.sv-top', '.sv-bar']) {
      assert.ok(contrast.some((rule) => rule.selectors.includes(`${part}.${STUDENT_FRAME_SUPPORT_CLASS.highContrast}`) && rule.declarations['border-color']), part);
+diff --git a/tests/platform/studentNextScreensStyles.test.mjs b/tests/platform/studentNextScreensStyles.test.mjs
+index d1ac61f10f7f315e9e09760e73367e633a250562..34f7feac4a72f150dd0e7cbdbe17f415f5670cfa 100644
+--- a/tests/platform/studentNextScreensStyles.test.mjs
++++ b/tests/platform/studentNextScreensStyles.test.mjs
+@@ -2,7 +2,7 @@
+ // src/components/student/next/studentNextScreens.css), held by the same rules
+ // as the frame's (newStudentViewFrameStyles.test.mjs): it cannot reach today's
+ // screens, it draws no width of its own, nothing sits over the bottom bar, its
+-// colours are the theme's, and today's two support classes reach its sizes.
++// colours are the theme's, and today's high contrast reaches its edges.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -42,9 +42,8 @@ test('the phone\'s docked button sits on the bar\'s measured height, and the pag
+   assert.equal(of("html[data-student-layout='phone'] .svn-page .svn-button")[0].declarations['min-height'].value, '44px');
+ });
+ 
+-test('large text reaches every size the page sets for reading, and high contrast still shows the chosen tab', () => {
+-  const large = rules.filter((rule) => rule.selectors.some((selector) => selector.includes('mathmaster-support-large-text')) && rule.declarations['font-size']).flatMap((rule) => rule.selectors);
+-  for (const part of ['.svn-page.mathmaster-support-large-text', '.svn-button', '.svn-tab', '.svn-chip', '.svn-prow', '.svn-h1', '.svn-h2']) assert.ok(large.some((selector) => selector.endsWith(part)), part);
++// Larger text, once, for every size of this sheet: newStudentViewFrameStyles.test.mjs.
++test('high contrast still shows the chosen tab', () => {
+   const chosen = rules.find((rule) => rule.selectors.some((selector) => selector === ".mathmaster-support-high-contrast .svn-tab[aria-selected='true']"));
+   assert.ok(chosen.declarations.background && chosen.declarations.color, 'that class gives every button one dark edge, so an underline alone would not tell the chosen tab');
+ });

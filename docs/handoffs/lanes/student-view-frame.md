@@ -96,13 +96,19 @@ lock on full screen in a secure exam). Each now fails a test; the two files pass
 opening the assignment but not its question; a Late Pass offered on a past marking period's work; one student's open Late Pass shown to the next to sign in. Each now fails a
 test; the two files pass, 33 of 33; lint 0. It also goes last on the landing list, on main `3c11bfcef` (tree `e07ea9ba`).
 
-**`SV-2e-larger-text-once.patch`: written, lands after 2f AND the accessibility lane's A11Y-M** (which waits for the owner's yes).
-sha256 `9e2d52afccb65f6935b2c98d185f52fd4c96ad808c69a2f6adeaa6a0990d1f66`. M makes larger text 120% of the page's root; the frame and Grades had sizes of their own for it, so
-the words would grow twice. This takes those rules out. Must be in before NEW_STUDENT_VIEW goes on, if M is. Checked on 2d with the
-accessibility lane's 0, A to L, S and M (scratch tree `173fad87a3e7` to `fafa8851ac3f`; the browser checks ran on its cut before 2f): every one of 279 pieces of text in the frame and
-Grades is 1.2 times its size, on a laptop and a phone; bottom bar passes at every size; frame 100 of 100; Grades' text and Late Pass parts 38 of 38; lint 0; ledger 0;
-switch-off build identical (784 files); three planted faults caught. Not run: the full suite on it. On that stack M clashes with 1c in one
-line of `newStudentViewBarText.mjs`: keep M's root size and 1c's `!== 5` count.
+**`SV-2e-larger-text-once.patch`: WORKING, to be cut again when accessibility group 3 is on main** (the integrator's ruling, 22 December: larger text grows once
+everywhere, the bar included). It goes in as a pair with the question lane's 05-G, and audit eleven reads the pair.
+sha256 `a80313947dae2349ab4b820d322d63f5c9090107e366877f9fbc31c3ab3884cc`, cut for now on 2f with A11Y-0, A to L, S and M under it (tree `173fad87` to `3bab5bd4`).
+
+- A11Y-M makes larger text 120% of the page's root. The frame, Home and Assignments, and Grades had sizes of their own for it, so their words grew twice. It takes out
+  every one: `studentNext.css`, `studentNextScreens.css`, `studentGradesNext.css`. 05-G takes out `studentQuestion.css`'s.
+- New browser check, `newStudentViewFrame.mjs --only=larger`: the same page for a student with the setting and one without. At 1366x768 a place's label goes 11.5 to 13.8,
+  Up 16 to 19.2, the account 14 to 16.8, "Saved" 13 to 15.6, and Home's words 1.2 times too; the same at 360 wide. With the frame's rules back it fails with audit eleven's
+  numbers (16.8, 22.8, 20.4, 18.6); with the screens' rules back it fails on Home's words.
+- Lint 0, ledger 0, node tests pass but the Hide guard, whose join is not on that stack. Not run on this cut: the full suite, the other browser checks, the exact builds.
+- An earlier line here said 279 pieces of text were 1.2 times. That measurement switched the setting off on one page, which leaves the classes the second growth hangs on, so
+  it could not have seen words growing twice. The new check can.
+- M clashes with 1c in one line of `newStudentViewBarText.mjs`: keep M's root size and 1c's `!== 5` count.
 
 **The patches under 1c do not apply as their lanes cut them** (they meet in the ledger and the CI lists). Joined copies that apply
 plainly are in `slice-patches/base-under-1c/`, with the rule used.
