@@ -33,7 +33,7 @@
 
 | Check, on the seven together | Result |
 | --- | --- |
-| Full platform suite | 22,109 run: 22,106 pass, 1 fail, 2 skipped. **The run was one line before the final tree** (see below) |
+| Full platform suite, on the final tree `414a60f53a6c` | 22,109 run: **22,107 pass, 0 fail, 2 skipped**, exit 0. No browser ran beside it; a few single test files did |
 | Switch ledger, for each patch and for the seven | Exit 0 |
 | Lint; build; first-load budget | Clean; built; within the baseline |
 | `assignmentChromeJourneys.mjs`, all but `lobbyInvite` | Pass. `lobbyInvite` needs a second server and was not run |
@@ -41,7 +41,7 @@
 | `workViewOpenerCover.mjs` | Pass at 1366 by 768. At phone sizes only its first six readings finished, and they pass |
 | `toolOpenAudit.mjs`: laptop, phone, phone sideways | The same findings as main: Matrix Lab on a laptop, Radical Workshop on a phone |
 
-**The one failure, and what was run after it.** `workViewOpenerCover.test.mjs` reads the lab's heading row for the words "No TEKS alignment", and `MODELING-LAB-NO-TEKS-LINE` had moved them out of that row. The words are back in the row and the test is untouched. The full suite was not run again. On the final tree these were: the 32 test files that name the lab, that test or the ledger (388 pass), both Modeling Lab browser cases, lint, build, the ledger and first load.
+**An earlier run had one failure, now fixed.** `workViewOpenerCover.test.mjs` reads the lab's heading row for the words "No TEKS alignment", and `MODELING-LAB-NO-TEKS-LINE` had moved them out of that row. The words are back in the row and the test is untouched. The count above is from the full run after that fix.
 
 Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, which CI already runs. It opens the real app on a made-up school, signed in as a made-up student, with one question in Classwork, at 1366 by 768 and at an inner height of 633.
 

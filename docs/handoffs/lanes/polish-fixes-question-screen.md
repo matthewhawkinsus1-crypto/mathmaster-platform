@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-22, 23:25 UTC):** claims 1 to 6 are delivered as seven patches in `slice-patches/` and are with audit three. The full platform suite is running again on their final tree, alone, as the lead asked. Next, in order: the lead's two graph-match findings (claim only); row 13, which may be cut; the rest of row 33's checks.
+- **State (2026-12-23, 00:20 UTC):** the seven patches are with audit three, and the full suite on their final tree is clean. The two graph-match findings are claimed below. Row 13 is built and its full suite is running. Next: the rest of row 33's checks.
 - **Main walked:** `3c11bfcef`.
 
 ## The main result
@@ -37,7 +37,8 @@ All nine change what students see today, so each needs the owner's yes. First-lo
 
 | When | What | Where | State |
 | --- | --- | --- | --- |
-| 2026-12-22, 23:08 UTC | Seven patches and COMBINED-SEVEN, on main `870b3d781` | `slice-patches/README.md` | With audit three; each needs the owner's yes |
+| 2026-12-22, 23:08 UTC | Seven patches and COMBINED-SEVEN, on main `870b3d781` | `slice-patches/README.md` | With audit three; each needs the owner's yes. Full suite on the final tree: 22,107 pass, 0 fail, 2 skipped |
+| 2026-12-23 | Row 13, `ANSWER-BOX-EMPTY-UNDER-EXAMPLE` | Built, not in `slice-patches/` yet | Its own full suite is running. Waits for the owner's yes: reverses an earlier choice |
 
 ## The parts walked second
 
@@ -50,6 +51,50 @@ At 1366 by 768, on main `870b3d781`. Nothing here is claimed unless the lead say
 | The real 3×3 Planes lesson | Classwork 1 to 3, Practice 1 to 6 | On a planes question the choices are below the model: when a student reads "What does the model confirm?" the model has gone up behind the task card. Submit is at about 1,235. The exit ticket was closed, so not seen |
 | STAAR mode | 5 questions, at the top and at the foot | Submit can be reached on all 5. The task card is pinned about 45 pixels too low, and work shows through the gap above it |
 | Live Challenge | The lobby and a multiple-choice round | At 768 the whole round fits. At 633 "Lock In Answer" is below the window. Other question types were refused by my made-up room, so no tool round was seen |
+
+## Claims for the two graph-match findings
+
+Raised by together-tester two, passed on by the lead. Reproduced on main `870b3d781`, at 1366 by 768 and 633, as a made-up student: Classwork question 1, Transformations Lab, match y = |x| to a = 1, h = 2, k = −1. **Nothing is cut.**
+
+**Neither one stacks on or changes the `GraphDisplay` patch.** This graph is drawn by `CoordinatePlane.jsx`, inside `TransformationsLab.jsx`.
+
+### A. After Submit the page jumps, and the graph leaves the screen
+
+[Before and after Submit](polish-fixes-question-screen/shots/15-graph-match-after-submit.jpg)
+
+| | At 768 | At 633 |
+| --- | --- | --- |
+| Graph before Submit | 497 to 877, 206 px of it above the tool bar | 497 to 877, 71 px of it |
+| Graph after Submit | **−248 to 132, nothing seen** | −383 to −3, nothing seen |
+
+- **Why it jumps:** `src/platform/student/attemptResultsReveal.js` scrolls until the platform's verdict ("Correct! This question is complete.") is in view. That verdict is under the whole tool.
+- **The "Transformation bridge" panel is not the cause here.** After Submit the graph's own column is the longer of the two.
+- **What fits:** the tool shows its own "Correct" just under the graph. If the page stopped there, about 310 of the graph's 380 pixels would still be in view at 768. This is worked out from the measurements, not tried.
+
+| | |
+| --- | --- |
+| File | `src/platform/student/attemptResultsReveal.js`, and possibly a mark in the tool. No other lane is in that file |
+| Who it changes | Every tool that shows its own verdict, so it needs a check on each |
+| To decide first | Phones: this scroll was written because the verdict was off the screen on a phone |
+
+### B. The graph is squashed
+
+[Today, and with equal units](polish-fixes-question-screen/shots/16-graph-match-equal-units.jpg)
+
+| At 768 | Across, for one unit | Up, for one unit | Up as a share of across |
+| --- | --- | --- | --- |
+| Today | 30.8 px | 20.0 px | **65%** (the tester had 62%) |
+| Tried, with equal units on | 29.1 px | 29.5 px | 101% |
+
+- **Why:** the shared plane draws every window in one fixed shape, 560 by 380. It has a setting, `equalUnits`, that this lab does not turn on.
+- **The cost:** at 768 the graph grows from 380 to 528 pixels tall, more than the 496 there is between the bars, so its last few pixels are always cut. At 633 it is 393 tall. So this needs a limit from the measured bars, as in the `GraphDisplay` patch.
+
+| | |
+| --- | --- |
+| File | `src/tools/transformations/TransformationsLab.jsx`, in two places |
+| Who else is in it | The Grab the Graph lane, with a patch waiting |
+
+**Recommendation:** B goes to the Grab the Graph lane, since it is one setting in the file they are already changing. A comes to this lane after the new student view's version is settled, because both move the same scroll.
 
 ## Claims for rows 13 and 33 (student half)
 
