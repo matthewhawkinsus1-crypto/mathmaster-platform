@@ -25,7 +25,9 @@ What ran, in scratch only, nothing committed:
 
 **2026-12-22, from the lanes lead, a standing instruction from the owner for every lane:** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." The table below uses the shape the lead gave.
 
-No verdict on the page yet.
+**2026-12-22, from the lanes lead, on the page:** received; CC-1 to CC-6 go on the lead's board for numbering, with CC-2 flagged as the one change from LC-8. State the owner's sound decision in the page, or ask it as CC-7 if it is not decided. "Then hold: no build before the owner's yes and the integrator's go-ahead for LiveChallengeTeacher.jsx and the part 3 files."
+
+**State: on hold.** No audit verdict on the page yet.
 
 ## Questions for the owner
 
@@ -33,7 +35,7 @@ CC-1 to CC-6, at the end of the page, each with a recommendation.
 
 ## For the lanes lead
 
-1. **Sound.** The brief says sound is off by default by the owner's decision. On main a student's sound starts **on**, unless the computer asks for less motion (`src/platform/liveChallenge/liveChallengePlayerSound.js`, `createPlayerSound`). The "off by default" I can find is Q211, about the lesson tools. The page changes nothing about sound. Which is right?
+1. **Sound: settled, no CC-7 needed.** Q159, answered by the owner on 2026-12-22: "students start with sound on". Main does the same, except that it starts off when a computer asks for less motion. Q211's "off by default" is about lesson tools.
 2. **Paths in the brief.** The think tank's page is `docs/plans/2026-12-22-tools-reimagined.md`, not `docs/handoffs/lanes/tools-think-tank.md`. `liveChallengeDraw.mjs` is not on main; it is new in LIVE-CHALLENGE-LEVEL-NOT-ASKED.
 3. **The careful clock and guessing repair** are on `claude/lane-live-challenge-game-design` (LC-19 steps 1 and 2). This work would build after both.
 4. **Before any build,** the integrator's go-ahead by file is needed for the class list in `LiveChallengeTeacher.jsx`. The full list of files is in part 3 of the page.

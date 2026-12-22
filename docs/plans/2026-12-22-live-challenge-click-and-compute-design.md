@@ -79,7 +79,7 @@ Texas wrote no calculus standards of its own. Its rule (19 TAC §111.54) points 
 
 **Second Chance is not offered.** Today it works only when the whole class shares one question. Two tries takes its place.
 
-**Sound is as it is today:** music and announcer on the teacher's computer, right and wrong on the student's own. No new sounds.
+**Sound: this design changes nothing.** You decided (Q157 to Q160, and Q182 to merge it): music and the announcer play on the teacher's computer, effects play only on students' own computers, students start with sound **on**, and there is no switch to mute the whole class for now. The "Sound: on" in the pictures is only a label: today the student's sound button is covered during full-screen rounds.
 
 ## Move It (Geometry)
 
