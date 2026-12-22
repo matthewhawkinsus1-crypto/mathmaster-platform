@@ -43,6 +43,9 @@ Under `slice-patches/`, on rows 1 to 14 of the combined copy below (tree `5a3f5d
 | 6 | `SV-6-1-places.patch` | `410d70e3942e257de006135e25a78b5aa09029569424ef586b748e630cfdb2a4` | `de0deb1565719edfddf8935f8f5c7c537c826638` |
 | 6 | `SV-6-2-mount.patch` | `81c8dc056df8e85be6ec72011a456952583e8d328b252af3a222a2e0acd61a51` | `19411b9726b8ef29cd20d7148d754b7633e8ff2e` |
 
+`SV-6-3-first-load-check.patch` (`3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d`) goes on top of the whole copy, tree `332510f7a`. With the switch on, the first-load check
+counts the frame and the new Home, which it did not see. With the switch off its output is the same. Five planted faults red.
+
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
 in a file that already exists, with its ledger records. Pictures: `slice-patches/pictures/SV-6/`.
 
@@ -50,7 +53,7 @@ in a file that already exists, with its ledger records. Pictures: `slice-patches
 
 This branch's files, apart from `slice-patches/` and this page, are `main` `4d3a1e29f` with every student-view lane's current patch
 on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
-again whenever a lane pushes. Tree without `slice-patches/` and this page: `9c3c9b573c895ebad1fd04e6bfc2afa9804404ff`.
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `332510f7a23e9e32e827425d834e11e851ddfd00`.
 
 | # | Patch | From | sha256 | Goes on | Conflicts |
 | --- | --- | --- | --- | --- | --- |
@@ -71,6 +74,7 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `9c3c
 | 15 | `SV-6-1-places.patch` | this lane | `410d70e3942e257de006135e25a78b5aa09029569424ef586b748e630cfdb2a4` | 2d | none |
 | 16 | `SV-6-2-mount.patch` | this lane | `81c8dc056df8e85be6ec72011a456952583e8d328b252af3a222a2e0acd61a51` | the row above | none |
 | 17 | `base-SV-4-3-on-SV-6.patch` | screens `bb9a58eb3`, cut again here | `a9377bcbe44d46565dd127b9f736e7860fbbd875b6ac376c20bf1ac672269a65` | SV-6 | Their own `SV-4-3` (`3049886f`) was cut on this lane's older Rewards line and now clashes at `src/app/lazyScreens.js` 173 and its ledger file. This is it with the old Rewards line gone, nothing else changed |
+| 18 | `SV-6-3-first-load-check.patch` | this lane | `3cc25c2114f156486e7ac6fc1ab3efd6840de93fd8c19aa6f5ff2335f341373d` | SV-4 | none |
 
 **Checked on 22 December, on the whole copy:** 1,552 student-view and related node tests pass, 0 fail; lint; the switch ledger exits 0;
 every part of this lane's browser driver. The full platform suite is running.
@@ -159,17 +163,18 @@ One thing differs during a secure Test and is the frame's, not this slice's: the
 
 ## First load: what a student downloads before Home draws
 
-Measured on 22 December on this combined copy. Bytes as downloaded. The first line is what `scripts/check-first-load-budget.mjs`
-counts; it does not see the frame and the new Home, which are fetched after it.
+Measured on 22 December on this combined copy. Bytes as downloaded. The check used to count only the first line. With `SV-6-3` it
+counts all of it when the switch is on, and then fails, as it should: 33.9 KB over the baseline, allowance 8.0 KB. In a browser, the
+frame and the new Home, with what they import, are all that is fetched beyond the first line before Home draws.
 
 | Before Home draws | Today's view | New view |
 | --- | --- | --- |
-| The first load the check counts | 707,529 | 697,445 |
+| The first load the check always counted | 707,529 | 697,445 |
 | The frame (frame lane) | none | 11,093 |
 | The new Home (screens lane) | none | 27,607 |
 | **All of it** | **707,529** | **736,145: 28,616 more** |
 
-The check's limit is 709,627 (baseline 701,435 and 8,192). The part it counts is 12,182 under. All of it is 26,518 over.
+The check's limit is 709,627 (baseline 701,435 and 8,192). The first line alone is 12,182 under. All of it is 26,518 over.
 Today's Home left the new view's first load with the screens lane's `SV-4-3`. Slice 6 itself adds 67.
 
 **What Home does not need before it draws.** Sizes of the built files; the frame's is an estimate from its sources. None is built.
@@ -185,16 +190,32 @@ Today's Home left the new view's first load with the screens lane's `SV-4-3`. Sl
 With all of it, about 12,000 less: some 724,000, still about 14,500 over the limit and 16,500 more than today. The rest is the new
 Home and the frame themselves. The baseline is the owner's to decide; nothing here raises it.
 
-**Time until Home is drawn.** Production build of the test harness, 1366 x 768, nothing cached, processor slowed four times as
-the student performance suite does. Median of three runs, two rounds. "Drawn" is the Open Recovery button on screen, and in the new view the rail too.
+**The integrator's ruling:** the screens lane defers Late Pass, the celebration and the build stamp; the frame and question frame
+lanes theirs; each a small patch after its slices land. The rest, and a baseline for the new view, go to the owner at switch-on.
 
-| | Today's view | New view |
-| --- | --- | --- |
-| Slow processor | 2,571 and 2,694 ms | 2,608 and 2,607 ms |
-| Slow processor, 5 Mbps and 60 ms added (this lane's own setting) | 6,085 and 5,908 ms | 5,995 and 5,967 ms |
+**Time until Home is drawn: the new view is later.** Production builds of the test harness from this copy, nothing cached, processor
+slowed four times: the student performance suite's own Chromebook and phone settings. Medians.
 
-No difference larger than the change from one round to the next. Not measured: a phone, a real Chromebook, the real server.
-Taken on the copy before slice 6's last fix, which moved the first load by 14 bytes.
+| | Today's view | New view | Later by |
+| --- | --- | --- | --- |
+| Chromebook, the student's first assignment on screen (9 runs) | 2,288 ms | 2,884 ms | 596 ms |
+| Chromebook, Home complete (9 runs) | 2,874 ms | 3,052 ms | 178 ms |
+| Phone, 390 wide, first assignment (3 runs) | 2,163 ms | 2,898 ms | 735 ms |
+| Phone, 390 wide, Home complete (3 runs) | 2,806 ms | 3,205 ms | 399 ms |
+
+- "Complete" is when "Second chances" is on screen. Today's Home draws in two steps, the first useful one early. The new Home draws
+  its frame and nearly all of itself in one step.
+- Two builds of the same code differed by up to about 350 ms between medians of five runs, so the 178 ms is within the noise. The
+  first-assignment difference is not: eight of nine new runs were later than today's median by more than 450 ms.
+- With 5 Mbps and 60 ms added (this lane's setting), five Chromebook runs: first assignment 5,802 against 6,189 ms; complete 6,429
+  and 6,429. Three phone runs: 5,718 against 6,361; 6,272 against 6,641.
+- **Fetching the frame and Home at the very start does not help.** Tried, as a build only: 2,939 ms against 2,884. So the time is not
+  the download but the work before Home's first drawing.
+- **Correction.** This page said there was no difference. That timed the Open Recovery button, which today's Home draws last.
+- Not measured: a real Chromebook, the real server.
+
+**For the screens and frame lanes:** the target, no later than today, is met on neither size for the first useful thing. The new Home
+could draw what it has while the rest is worked out, as today's does.
 
 ## Departures from the approved design
 

@@ -1,0 +1,138 @@
+diff --git a/scripts/check-first-load-budget.mjs b/scripts/check-first-load-budget.mjs
+index 5047d72ce..1b1c15ae8 100644
+--- a/scripts/check-first-load-budget.mjs
++++ b/scripts/check-first-load-budget.mjs
+@@ -16,6 +16,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
+ import { gzipSync } from 'node:zlib';
+ import { baselineFrom, compareToBaseline, criticalPaths, measurePaths } from './lib/firstLoadBudget.mjs';
++import { NEW_STUDENT_VIEW } from '../src/platform/student/newStudentViewSwitch.js';
+ 
+ const root = process.cwd();
+ const distIndex = process.argv.indexOf('--dist');
+@@ -44,7 +45,7 @@ const sizeOf = (file) => {
+ };
+ let paths;
+ try {
+-  paths = criticalPaths(manifest);
++  paths = criticalPaths(manifest, { newStudentView: NEW_STUDENT_VIEW });
+ } catch (error) {
+   console.error(error.message);
+   process.exit(1);
+diff --git a/scripts/lib/firstLoadBudget.mjs b/scripts/lib/firstLoadBudget.mjs
+index a05126c71..2669a9c99 100644
+--- a/scripts/lib/firstLoadBudget.mjs
++++ b/scripts/lib/firstLoadBudget.mjs
+@@ -9,7 +9,9 @@
+  *
+  *   signIn        index.html's entry: what the sign-in screen needs.
+  *   studentHome   signIn plus the app a signed-in student loads to see Home.
+- *   teacherHome   studentHome plus what a signed-in teacher's Home asks for
++ *                 With NEW_STUDENT_VIEW on, also what the new view fetches after
++ *                 App and before its Home draws (NEW_STUDENT_HOME_KEYS).
++ *   teacherHome   the student's app plus what a signed-in teacher's Home asks for
+  *                 before it draws (TEACHER_HOME_KEYS, each with its static
+  *                 imports): the teacher kit and the workspace, which App
+  *                 fetches at a teacher's sign-in (app/teacher/teacherKitLoader
+@@ -46,6 +48,14 @@ export const TEACHER_HOME_KEYS = Object.freeze([
+   'src/components/teacher/ClassContextBar.jsx',
+ ]);
+ 
++// With NEW_STUDENT_VIEW on, the chunks a student in the new view asks for before Home draws, beyond App: the frame
++// (StudentFrameSlot's lazy) and the new Home (lazyScreens.js). They are dynamic imports, but Home waits for both: a
++// production build in a browser requests exactly these and what they import. With the switch off the build has neither.
++export const NEW_STUDENT_HOME_KEYS = Object.freeze([
++  'src/app/student/next/StudentFrameChrome.js',
++  'src/components/student/next/StudentNextHome.jsx',
++]);
++
+ const entryKeyOf = (manifest) => {
+   const entries = Object.entries(manifest).filter(([, chunk]) => chunk.isEntry);
+   const html = entries.find(([key]) => key === 'index.html');
+@@ -74,8 +84,10 @@ export const staticClosure = (manifest, startKeys = []) => {
+  * (src/app/shell/AppShell.jsx lazy-loads src/App.jsx), and `teacherHomeKeys`
+  * those a teacher's Home asks for beyond it. A build without one of them
+  * throws: that Home cannot be measured, so the budget cannot pass.
++ * `newStudentView`: the build's switch. A build holding any of the new view's
++ * keys is measured as on whatever it says (--dist may be another build's).
+  */
+-export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS } = {}) => {
++export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacherHomeKeys = TEACHER_HOME_KEYS, newStudentView = false, newStudentHomeKeys = NEW_STUDENT_HOME_KEYS } = {}) => {
+   const entry = entryKeyOf(manifest);
+   const signIn = staticClosure(manifest, [entry]);
+   // The student's app must be a chunk of its own. If its key disappears (a
+@@ -90,14 +102,20 @@ export const criticalPaths = (manifest, { studentAppKey = 'src/App.jsx', teacher
+   if (missing.length) {
+     throw new Error(`The build has no chunk for ${missing.join(', ')}: update TEACHER_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules a signed-in teacher's Home asks for.`);
+   }
++  const newView = newStudentView || newStudentHomeKeys.some((key) => manifest[key]);
++  const missingNew = newView ? newStudentHomeKeys.filter((key) => !manifest[key]) : [];
++  if (missingNew.length) {
++    throw new Error(`The build has no chunk for ${missingNew.join(', ')}: update NEW_STUDENT_HOME_KEYS in scripts/lib/firstLoadBudget.mjs to the modules the new student view asks for before Home draws.`);
++  }
+   const app = !manifest[studentAppKey].isEntry
+     ? staticClosure(manifest, [studentAppKey])
+     : new Set();
+-  const studentHome = new Set([...signIn, ...app]);
++  const studentApp = new Set([...signIn, ...app]);
++  const studentHome = new Set([...studentApp, ...(newView ? staticClosure(manifest, newStudentHomeKeys) : [])]);
+   return {
+     signIn: [...signIn].sort(),
+     studentHome: [...studentHome].sort(),
+-    teacherHome: [...new Set([...studentHome, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
++    teacherHome: [...new Set([...studentApp, ...staticClosure(manifest, teacherHomeKeys)])].sort(),
+   };
+ };
+ 
+diff --git a/tests/platform/firstLoadBudget.test.mjs b/tests/platform/firstLoadBudget.test.mjs
+index fd1babfc2..9c812218d 100644
+--- a/tests/platform/firstLoadBudget.test.mjs
++++ b/tests/platform/firstLoadBudget.test.mjs
+@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import {
+   DEFAULT_ALLOWANCE_BYTES,
++  NEW_STUDENT_HOME_KEYS,
+   TEACHER_HOME_KEYS,
+   baselineFrom,
+   compareToBaseline,
+@@ -111,6 +112,39 @@ test("the teacher's Home keys are the screens the workspace draws on Home, and n
+   assert.match(workspace, /\{!newView\.on && CLASS_SCOPED_TABS\[teacherTab\] && \([\s\S]{0,120}<ClassContextBar\b/);
+ });
+ 
++test('with the new student view on, Home counts the frame and the new Home, which are fetched after App and before Home draws', () => {
++  const newStudentHomeKeys = ['src/Frame.js', 'src/NextHome.jsx'];
++  const at = (build, newStudentView) => criticalPaths(build, { teacherHomeKeys, newStudentHomeKeys, newStudentView });
++  const off = at(manifest, false);
++  const on = {
++    ...manifest,
++    'src/Frame.js': { file: 'assets/Frame.js', isDynamicEntry: true, imports: ['_react.js', '_layout.js'], css: ['assets/frame.css'] },
++    '_layout.js': { file: 'assets/layout.js' },
++    'src/NextHome.jsx': { file: 'assets/NextHome.js', isDynamicEntry: true, imports: ['_mathjs.js', '_layout.js'], dynamicImports: ['src/Dialog.jsx'] },
++    'src/Dialog.jsx': { file: 'assets/Dialog.js', isDynamicEntry: true },
++  };
++  // Whatever the switch in this checkout says: --dist may name another build.
++  for (const flag of [true, false]) {
++    const paths = at(on, flag);
++    assert.deepEqual(paths.studentHome.filter((file) => !off.studentHome.includes(file)), ['assets/Frame.js', 'assets/NextHome.js', 'assets/frame.css', 'assets/layout.js']);
++    assert.deepEqual([paths.signIn, paths.teacherHome], [off.signIn, off.teacherHome], 'sign-in and a teacher do not fetch them');
++  }
++  // One of them renamed, or both with the switch on: the budget fails, never measures a Home without them.
++  const { 'src/NextHome.jsx': gone, ...without } = on;
++  assert.ok(gone);
++  assert.throws(() => at(without, false), /no chunk for src\/NextHome\.jsx: update NEW_STUDENT_HOME_KEYS/);
++  assert.throws(() => at(manifest, true), /no chunk for src\/Frame\.js, src\/NextHome\.jsx/);
++});
++
++test('NEW_STUDENT_HOME_KEYS are the frame and the Home the app fetches, and the check hands it the build\'s switch', () => {
++  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++  const [frame, home] = NEW_STUDENT_HOME_KEYS;
++  assert.equal(NEW_STUDENT_HOME_KEYS.length, 2);
++  assert.match(read('src/app/student/next/studentFrameSlot.js'), new RegExp(`lazy\\(\\(\\) => import\\('\\./${frame.split('/').pop()}'\\)\\)`));
++  assert.match(region(read('src/app/lazyScreens.js'), 'StudentAssignmentsCenter.home = withNextHome(', ');\n', 'the new view\'s Home'), new RegExp(`import\\('${home.replace('src/', '\\.\\./')}'\\)`));
++  assert.match(read('scripts/check-first-load-budget.mjs'), /criticalPaths\(manifest, \{ newStudentView: NEW_STUDENT_VIEW \}\)/);
++});
++
+ test('the ratchet fails growth past the allowance and a path with no baseline, and passes a reduction', () => {
+   const measured = measurePaths({ signIn: ['a', 'b'], studentHome: ['a', 'b', 'c'] }, (file) => ({ a: 1000, b: 2000, c: 50_000 })[file]);
+   assert.deepEqual(measured, { signIn: { bytes: 3000, files: 2 }, studentHome: { bytes: 53_000, files: 3 } });
