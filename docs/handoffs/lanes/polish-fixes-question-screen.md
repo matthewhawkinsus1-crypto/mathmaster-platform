@@ -1,6 +1,6 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-- **State (2026-12-22, 23:00 UTC):** claims 1 to 6 are built as seven patches in `slice-patches/`, on main `870b3d781`, and not ready for audit until the full platform suite ends. Claims 7 and 9 are held. Claim 8 is withdrawn. Rows 13 and 33 (student half) are being looked into.
+- **State (2026-12-22, 23:20 UTC):** claims 1 to 6 are delivered as seven patches in `slice-patches/`, on main `870b3d781`, for the lead's audit. Claims 7 and 9 are held. Claim 8 is withdrawn. Next: claims for rows 13 and 33 (student half), then the parts not walked.
 - **Main walked:** `3c11bfcef`.
 
 ## The main result

@@ -1,8 +1,6 @@
-# Question screen polish: seven patches, NOT READY FOR AUDIT YET
+# Question screen polish: seven patches ready for audit
 
-**The full platform suite is still running on the seven together, and the neighbouring browser checks have not been run.** Do not audit until this line is gone.
-
-**Every patch here changes what people see today, so each needs the owner's own yes** (box (a) in the switch ledger). Each stands alone on main `3c11bfcef`, and each also applies alone on today's main, `870b3d781`. Apply with `git am`, or `git am -3` where another patch here is already in.
+**Every patch here changes what people see today, so each needs the owner's own yes** (box (a) in the switch ledger). Each is cut on main `870b3d78159bfaa05668ed6b359b1c62bd8dcd85` (tree `64b45191617c`) and stands alone there. Apply with `git am`, or `git am -3` where another patch here is already in.
 
 | Patch | What a person sees change | Who sees it |
 | --- | --- | --- |
@@ -14,18 +12,18 @@
 | `MODELING-LAB-SUBMIT-IN-WORK-VIEW` | Work View's side list has the Modeling Lab's Submit. | Students, every width |
 | `MODELING-LAB-NO-TEKS-LINE` | A student's Modeling Lab no longer says "No TEKS alignment". A teacher's preview still does. | Students, every width |
 
-| Patch | sha256 | Tree it gives on `3c11bfcef` |
+| Patch | sha256 | Tree it gives on `870b3d781` |
 | --- | --- | --- |
-| `QUESTION-GRAPH-SEEN-WHOLE` | `89f8e989b91bb6720b77f2b76e5aaa39df8806a9301fe65d9d5c83934d1acdf9` | `f28d15a1e5fa72d8fbb484abeda82642ad822eb1` |
-| `NO-EMPTY-FORMULA-BOX` | `e43dc50d4a12511c8ee27369674d8a44fa09e09234c04367f65883c9d51288c3` | `32efc61e6307493e56da0b4545d121ccf868d6f0` |
-| `COMPLEX-PLANE-NOTATION` | `6d951792e65ed427492f20977a9ba23aca8221099d040f8d3d397341185ee5ab` | `9279d69ce1565801e04971ed69da79f56c0260e9` |
-| `FUNCTION-OPERATIONS-BOXES` | `79d764ce3ccfc3bb129e5ae53af20232320dc32f7257af8aef8a1195dccbfa3f` | `7d102159713bc5bfa6a93b76cf7a758b3c626d42` |
-| `SEQUENCE-COMPARISON-IN-VIEW` | `36007181b312e73f64dc6b02f5d974e8775c257abd5a49859bf6ec2a295af7e4` | `5fe44e1af131f0a9de64ad7d532e51d28072b7a4` |
-| `MODELING-LAB-SUBMIT-IN-WORK-VIEW` | `5f7be9e38cbdaec99f730ac60413327b471f4d16998cd8c0674937b2f6d31ef9` | `8d762e951ab5c3957a4d5edf645e5b2c6b2a7108` |
-| `MODELING-LAB-NO-TEKS-LINE` | `c3a122f1cc398797e1d8a5986bd3d9ff86cf504ac990cdea6ec201fe77dbcdc4` | `916e520430fe87d532898151a51506ee75a79ff6` |
-| `COMBINED-SEVEN` | `eff4a648200fe58f55a35d8d40086dae84f3e1c37bb3f218baa9c88510433410` | `bd347c6e530d6d525d97e52f90e64285d7111692` |
+| `QUESTION-GRAPH-SEEN-WHOLE` | `513a362ce19e84194d8727ee178da6539477912b9c16e6ddfdb0a5bc756dbc47` | `0e7ceb541b17ac53713bb3d1ea6ba75cb2348797` |
+| `NO-EMPTY-FORMULA-BOX` | `75d9b64776e815689d51ec6ee00b912887e5ee20d26b8464ed8c94f67b0b7b5d` | `3d08f6bafdfd17c8a6493d5edd1c5592706c67eb` |
+| `COMPLEX-PLANE-NOTATION` | `016993dfe0917d1cb21fc3ae0ea252b0043c4c9804f8bf5bcd73f0a90982b4d4` | `5ba0aeede0c76e9034009299cbeca7641091245d` |
+| `FUNCTION-OPERATIONS-BOXES` | `7276988ab5af49953189e3030ceb18f8e6baa578af058cbc9f68d06c202427ad` | `6d2ba153fb7d09c1d825cc01070097c60832c1f3` |
+| `SEQUENCE-COMPARISON-IN-VIEW` | `94915780c15e70bed0d92ed0d3d9c91af7a68b91bb0f10b53af5321cb3de4221` | `1d23d09932046416f9360d1b6f487b09abd4bc2f` |
+| `MODELING-LAB-SUBMIT-IN-WORK-VIEW` | `4542473dfec0835587181011a61c8c5ef2ab2346af5d0ab207ed2a1e9c801c7d` | `49aa023f736253da825fd7034848a1b51d13bc76` |
+| `MODELING-LAB-NO-TEKS-LINE` | `1489c5f26dbb0ef75f910a08f5f3154859fb762a86dd34f903ffde40f2139019` | `367707e7838a36694b0293be401f4abf55908e1c` |
+| `COMBINED-SEVEN` | `77bd7081931bb051f584b3feb3d6fc419cd74e9e454d875c07677b6f915e695f` | `414a60f53a6cb2812a3267ee3fe9d191de834852` |
 
-`COMBINED-SEVEN` is all seven on `3c11bfcef`. The two Modeling Lab patches add to the same ledger record, so together they conflict there; the combined patch keeps both entries. On `870b3d781` it applies cleanly.
+`COMBINED-SEVEN` is all seven. The two Modeling Lab patches add to the same ledger record, so together they conflict there; the combined patch keeps both entries.
 
 **First load: 0 bytes for each of the seven**, by content with file names held still, for sign-in, student home and teacher home. No file's content changed.
 
@@ -35,9 +33,15 @@
 
 | Check, on the seven together | Result |
 | --- | --- |
-| Lint; switch ledger | Clean; exit 0 |
-| Full platform suite | Running |
-| Neighbouring browser checks | Not run yet |
+| Full platform suite | 22,109 run: 22,106 pass, 1 fail, 2 skipped. **The run was one line before the final tree** (see below) |
+| Switch ledger, for each patch and for the seven | Exit 0 |
+| Lint; build; first-load budget | Clean; built; within the baseline |
+| `assignmentChromeJourneys.mjs`, all but `lobbyInvite` | Pass. `lobbyInvite` needs a second server and was not run |
+| `staarModeJourneys.mjs` | Pass |
+| `workViewOpenerCover.mjs` | Pass at 1366 by 768. At phone sizes only its first six readings finished, and they pass |
+| `toolOpenAudit.mjs`: laptop, phone, phone sideways | The same findings as main: Matrix Lab on a laptop, Radical Workshop on a phone |
+
+**The one failure, and what was run after it.** `workViewOpenerCover.test.mjs` reads the lab's heading row for the words "No TEKS alignment", and `MODELING-LAB-NO-TEKS-LINE` had moved them out of that row. The words are back in the row and the test is untouched. The full suite was not run again. On the final tree these were: the 32 test files that name the lab, that test or the ledger (388 pass), both Modeling Lab browser cases, lint, build, the ledger and first load.
 
 Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, which CI already runs. It opens the real app on a made-up school, signed in as a made-up student, with one question in Classwork, at 1366 by 768 and at an inner height of 633.
 
@@ -67,7 +71,9 @@ Each browser check is a case in `tests/browser/teacherWorkflow/assignmentChromeJ
 | Phone upright, phone sideways, tablet | Same |
 | My Math Path question and recap | Same |
 | Secure Test question | Same |
-| STAAR mode, the teacher's inspector, Live Challenge | Not measured yet |
+| STAAR mode | At 633, 454px to 373px: 74% of it could be seen, now 79%. Not whole, because STAAR mode pins more. At 768 the same |
+| A question with no lesson around it, as Live Challenge draws one | At 633, 454px to 392px; whole before and after. At 768 the same |
+| The teacher's inspector, a real Live Challenge round | Not opened |
 
 ### The Modeling Lab's Submit
 

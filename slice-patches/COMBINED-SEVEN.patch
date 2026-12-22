@@ -915,17 +915,17 @@ index 000000000..563d5ee84
 2.43.0
 
 
-From b96a71a2f1d119cf38498222de8338cdbfc01d91 Mon Sep 17 00:00:00 2001
+From a50a1f68deada9b1fd01335e01701093acece9e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:12:09 +0000
+Date: Tue, 22 Dec 2026 23:08:27 +0000
 Subject: [PATCH 13/14] Modeling Lab: a student is not told "No TEKS alignment"
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../notes/modeling-lab-no-teks-line.md           |  9 +++++++++
- .../labs/InteractiveModelingLabPlayer.jsx        |  6 +++++-
+ .../labs/InteractiveModelingLabPlayer.jsx        |  2 +-
  .../teacherWorkflow/assignmentChromeJourneys.mjs | 16 ++++++++++++++++
- 3 files changed, 30 insertions(+), 1 deletion(-)
+ 3 files changed, 26 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/modeling-lab-no-teks-line.md
 
 diff --git a/docs/plans/switch-ledger/notes/modeling-lab-no-teks-line.md b/docs/plans/switch-ledger/notes/modeling-lab-no-teks-line.md
@@ -944,26 +944,15 @@ index 000000000..03374e673
 +
 +Held by `labTeksLine` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
 diff --git a/src/components/labs/InteractiveModelingLabPlayer.jsx b/src/components/labs/InteractiveModelingLabPlayer.jsx
-index f7914f8ee..f55cab991 100644
+index f7914f8ee..9a6c861a0 100644
 --- a/src/components/labs/InteractiveModelingLabPlayer.jsx
 +++ b/src/components/labs/InteractiveModelingLabPlayer.jsx
-@@ -36,6 +36,10 @@ export const InteractiveModelingLabPlayer = ({
-   revealEvaluation = true,
- }) => {
-   const lab = useMemo(() => normalizeLabDefinition(rawLabSpec || {}), [rawLabSpec]);
-+  // That a lab names no standard is for its teacher's preview; a student is told nothing.
-+  const teksLine = lab.teksAlignments.length
-+    ? `TEKS ${lab.teksAlignments.join(', ')}`
-+    : /^teacher/.test(executionScope) ? 'No TEKS alignment' : '';
-   const defaultParams = useMemo(() => Object.fromEntries(lab.parameters.map((parameter) => [parameter.id, parameter.defaultValue])), [lab]);
-   // The student's work — the hypothesis, the parameters, every recorded trial
-   // and the justification — is draft-backed, so another question, a reload or
-@@ -107,7 +111,7 @@ export const InteractiveModelingLabPlayer = ({
+@@ -107,7 +107,7 @@ export const InteractiveModelingLabPlayer = ({
    return (
      <section className="mathmaster-interactive-lab" style={{ width: '100%', maxWidth: 1100, margin: '0 auto', padding: 'clamp(14px, 3vw, 24px)', boxSizing: 'border-box', textAlign: 'left', background: 'var(--mm-surface)', borderRadius: 12, border: '1px solid var(--mm-border)', touchAction: 'pan-y' }}>
        <header style={{ borderBottom: '2px solid #1a73e8', paddingBottom: 14, marginBottom: 18 }}>
 -        <div className="mathmaster-interactive-lab-heading" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><span style={{ background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>DOK {lab.dokLevel} · MODELING LAB</span><span style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{lab.teksAlignments.length ? `TEKS ${lab.teksAlignments.join(', ')}` : 'No TEKS alignment'}</span></div>
-+        <div className="mathmaster-interactive-lab-heading" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><span style={{ background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>DOK {lab.dokLevel} · MODELING LAB</span>{teksLine ? <span style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{teksLine}</span> : null}</div>
++        <div className="mathmaster-interactive-lab-heading" style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><span style={{ background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', padding: '4px 9px', borderRadius: 999, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>DOK {lab.dokLevel} · MODELING LAB</span>{/* That a lab names no standard is for its teacher's preview; a student is told nothing. */}{lab.teksAlignments.length || /^teacher/.test(executionScope) ? <span style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{lab.teksAlignments.length ? `TEKS ${lab.teksAlignments.join(', ')}` : 'No TEKS alignment'}</span> : null}</div>
          <h2 style={{ margin: '9px 0 5px' }}>{lab.title}</h2>
          <p style={{ margin: 0, color: 'var(--mm-text)', lineHeight: 1.5 }}>{lab.scenarioDescription}</p>
        </header>
@@ -998,30 +987,27 @@ index 1fb60075d..da3f20c24 100644
 2.43.0
 
 
-From 38f94238b30e7d1515f766bd0c9829351dd80340 Mon Sep 17 00:00:00 2001
+From 6e473f15a178a502bca186b7850438ce943575c4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 22:12:09 +0000
+Date: Tue, 22 Dec 2026 23:08:28 +0000
 Subject: [PATCH 14/14] Ledger: Modeling Lab: a student is not told "No TEKS
  alignment", box a
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../src/components/labs/InteractiveModelingLabPlayer.jsx.json | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
+ .../src/components/labs/InteractiveModelingLabPlayer.jsx.json    | 1 +
+ 1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json b/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
-index 563d5ee84..46fd51f57 100644
+index 563d5ee84..b73428075 100644
 --- a/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/labs/InteractiveModelingLabPlayer.jsx.json
-@@ -1,5 +1,7 @@
+@@ -1,4 +1,5 @@
  [
-+{"key":"0da031e169a058de","at":"+38,4","box":"a","what":"A student's modeling lab says nothing of a standard it has none of (waits for the owner's yes) (notes/modeling-lab-no-teks-line.md)"},
++{"key":"97856a197dcefc64","at":"+99","box":"a","what":"A student's modeling lab says nothing of a standard it has none of (waits for the owner's yes) (notes/modeling-lab-no-teks-line.md)"},
  {"key":"bc49039a2dbdd8a5","at":"+7","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"},
  {"key":"cd1aa47af8919043","at":"+94,10","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"},
--{"key":"e62ee000487ca3ce","at":"+1","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"}
-+{"key":"e62ee000487ca3ce","at":"+1","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"},
-+{"key":"fb42faf795ff972d","at":"+103","box":"a","what":"A student's modeling lab says nothing of a standard it has none of (waits for the owner's yes) (notes/modeling-lab-no-teks-line.md)"}
- ]
+ {"key":"e62ee000487ca3ce","at":"+1","box":"a","what":"Work View's side list carries the modeling lab's Submit (waits for the owner's yes) (notes/modeling-lab-submit-in-work-view.md)"}
 -- 
 2.43.0
 
