@@ -409,13 +409,14 @@ Each is its own file, not applied. Both change what today's teachers see. Exit c
 
 ### `slice-patches/new-view-no-class-says-why.patch` (finding 51), form B
 
+- **The lead's audit: sound, TAKE once the owner says yes (Q224).** It confirms the 79 bytes. It recommends the cheaper class-bar form, which it built itself: 34 compressed bytes, the count still goes from 12 to 13, and it looks better at both widths. One small cost: a teacher who opens straight into the new view fetches the bar's file once, and the first screen is empty for that moment. That form is being cut as a second file beside this one, which stays as it is.
 - sha256 `3446514f3847e10db0a8087ad153b25dddb69ea0644a90b2ea71e1613be99216`. The integrator chose this form: its own patch, right after #901, which merges as it is. **The owner's yes is asked in Q224, with the bytes. Not given yet.** 2 hunks, box a.
 - **First load, by content: 79 compressed bytes (184 raw) more for the teacher, 0 for sign-in and the student. With form F as well: 61 compressed (170 raw).** The same on main `32a5b9bb4` and on `3c11bfcef`, both with #901.
 - A cheaper way to say the same sentence in the same place, by the class bar the usual view already draws: **34 compressed (102 raw)**. Built and measured in scratch only.
 - Base: main `3c11bfcefb1f` with #901 (`b73bf72a2`), tree `49efed841320504615a58f0d7f270e9d7c359bdd`. With the patch: tree `b4abe6a47cd013985af050e9def9d8908a7e8bc3`. Ledger 0.
 - One test file is edited: `newTeacherView.test.mjs:509` counts 13 uses of the switch, not 12, and names the new one.
-- C9 now checks the three screens. It is red on #901 alone. Four mutations turn it red: the page empty, the reason missing, the reason shown to a teacher who has a class, a colleague's class shown (run on main `32a5b9bb4` with #901; being run again on the new main).
-- Full gates on the new main are running.
+- C9 now checks the three screens. It is red on #901 alone. Four mutations turn it red: the page empty, the reason missing, the reason shown to a teacher who has a class, a colleague's class shown (run on both mains with #901).
+- On the new main: 1c's own journeys 0 and all journeys 0. Lint, the builds and the platform suite are running there; on the old main lint, both builds, budget and the first of four suite shards had exited 0.
 
 ### The other patches on main `3c11bfcefb1f`
 
