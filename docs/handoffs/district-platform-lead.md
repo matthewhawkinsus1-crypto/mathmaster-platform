@@ -205,6 +205,13 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 09:20 UTC on 2026-12-22: THE LEGAL RESEARCH LANE IS BLOCKED ON THE OWNER; both midnight patches taken; a wording fix in the family draft
+
+- **Legal research lane** (`session_01CM3eFnYv5KQ1adLuRG5CY2`): stopped since 06:18 UTC. Every legal host is refused by the container's network, for the shell and the fetch tool alike, so it asked to add 18 official hosts to the Default environment; that approval is the owner's, in that session. Told to him at 08:25. Nothing written yet.
+- **Q150 now covers two patches, one pull request:** MIDNIGHT-WAIT-STEP-LIMIT (`a7a6fb76f4dc…`, tree `42af9d7b5533`) then MIDNIGHT-WAIT-COMMENT (`c205742f9975…`, one comment line, final tree `7afced414b78` on `d9b7ad8b57e4`); audit four TAKE on both (rows `9f05ddee2`, `84f306bce`).
+- **Family draft corrected by me** (`docs/commercial/privacy-at-a-glance-draft.md`, the "What we do not keep" paragraph): the teacher's live view was called "images"; it is the work as data (`src/platform/liveSpotlight.js`: frames of at most 48 KB of text and numbers, answer keys stripped), erased when the view stops, with a sweep every 5 minutes as the backstop (`functions/platformFunctions.js`, `deleteExpiredStudentSpotlightFrames`). The page is still a draft, not published; the legal research record reviews its wording as a whole (the same paragraph says "no photos" while Scratchpad pictures of a student's writing are kept: left for that review).
+- **District round:** asked the readiness lane at 09:12 where its gate is; no push since 04:03.
+
 ### State, 08:25 UTC on 2026-12-22: the midnight-wait fix cut, audited, checked by me; Q150 asked
 
 - **MIDNIGHT-WAIT-STEP-LIMIT** (`claude/lane-line-graph-launch-timeout` `f7c3292`, sha256 `a7a6fb76f4dc…`, tree `42af9d7b5533` on `d9b7ad8b57e4`): one file, the finish step 10 to 45 minutes, its job 20 to 60. Audit four TAKE (row `9f05ddee2`). Mine: checksum and tree match, diff read, ledger 0, the 273 workflow-reading tests pass. **The true window is about 05:45 to 06:25 UTC** (worst wait 34 minutes, not 25). Asked of the owner as Q150.

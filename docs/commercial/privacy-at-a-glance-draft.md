@@ -19,7 +19,7 @@ Written 2026-12-10. Every sentence below describes what the platform does today.
 - If your child's teacher uses these features: attendance the teacher has posted in the school's gradebook, classroom conduct notes, and a record that a message was sent to you.
 - If your child signs in with a school Google account: that account's email address. If your child signs in with an ID and PIN: the PIN is stored in a scrambled form that we cannot read back.
 
-**What we do not keep.** No home address, no photos, no location, no payment details. We do not record your child's voice or camera. During a live class activity a teacher may briefly view a student's work screen inside MathMaster; those images are deleted automatically.
+**What we do not keep.** No home address, no photos, no location, no payment details. We do not record your child's voice or camera. During a live class activity a teacher may briefly view a student's work on a question inside MathMaster. That view is a copy of the work as text and numbers, not a picture or a recording of the screen, and it is deleted automatically when the view ends.
 
 **What we never do**
 
