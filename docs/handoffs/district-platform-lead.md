@@ -205,6 +205,12 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 14:05 UTC on 2026-12-22: #893 open as a HELD DRAFT (FIRST-REVIEW-READ, browser option; audit four: take)
+
+- Head `a99629cd9399`, tree `1eb4c6961e35` on `main` `c874fbe1d87f`; ledger clean; Q162 for its merge.
+- The rules hunk (`on-880-promoted-rules.patch`, sha256 `427ce1914155…`) goes into #880 at its next re-merge; audit four's condition: the rules suite is run once with audit six's two rules patches in as well before any release.
+- NOTES-CLOZE: the slice alone measures 53 / 61 bytes as downloaded, above the "about 50" the owner accepted; held until he says so again.
+
 ### State, 14:00 UTC on 2026-12-22: RULINGS FOR THE LANES LEAD (board read at `a434d60e2`): Live Challenge level (a) (b) (c); secure test (d); the mastery claim
 
 - **Live Challenge level, (a):** the release condition "no Live Challenge round or dry run open at the deploy" is enough for this fix; write it into the patch's release note as a step the operator checks, with the query that shows it. Storing the drawn version in the room is the right repair and is ordered as its OWN later slice in `liveChallengeFunctions.js`, mine to schedule; not in this patch.
