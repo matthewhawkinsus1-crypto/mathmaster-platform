@@ -19,7 +19,6 @@ Raised only; none of these holds a patch unless its row says so.
 | Release feedback, same lesson (today) | "Every assigned student has finished." | Untrue: the colleague's class was never checked | The same teachers; 1c corrects it |
 | Assignments, a marking period set for a selection (after 1a) | "Bulk update failed" with the database's own error text | Does not say which lesson stopped it; nothing in the selection is changed | A teacher who ticks one lesson of a class they do not teach |
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
-| Worked example that moves, phone (switch off today) | Next drops to a second row, alone at the right | The three buttons do not fit one row until MOVING-GRAPHS | Students on phones |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
 ## Teacher-boundary re-cuts 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `91b29156a734`): 1b, 1c and 2 TAKE WITH CHANGES, 1a nothing owed; rules, functions and browser runs not finished
@@ -41,7 +40,23 @@ Every sha256 and tree matches. All four apply in that order on main `d542afea7b2
 - **1c answers all I asked:** the class order is kept, the "not on any class roster" warning is back, a refused save says why and the review window stays open, and Release feedback names the class.
 - **2 no longer asks for students by class.** It reads the roster rows on the teacher's own posts, before the newest 500 are taken. `singleClassGuard` passes.
 - **Ran, all four together on main `d542afea7b2f`:** ledger, lint (no errors), build, first load (within its baseline), 20 tests in the changed platform files, callable boundaries 101 of 101, callable isolation 5 of 5, Test Cycle certification with 1b's own file 53 of 53. All pass.
-  **Running:** the full rules suite, the whole functions emulator suite, 22 teacher browser journeys. **Not run yet:** the platform suite; I will run it on the next cut.
+  The full rules suite 467 of 467. **Running:** the whole functions emulator suite and the teacher browser journeys (so far colleagueClassJourneys C1 to C12, journeys and studentNameJourneys pass). **Not run yet:** the platform suite; I will run it on the next cut.
+
+## MOVING-GRAPHS and MOVING-BACK (`claude/lane-design-moving-explanations` at `83295af1f596`): nothing owed for a merge with the switch off; TAKE after MOVING-EQUATIONS, once a full suite passes
+
+| Patch | sha256 | Tree on `73f7c5aeb75b`, after the ones before it | Tree on main `d542afea7b2f` |
+| --- | --- | --- | --- |
+| MOVING-GRAPHS | `83cb4724af7f` | `77dd8cb65000` | `9269c1e8a63e` |
+| MOVING-BACK | `34a1cd5a1949` | `bcbc2bc2257e` | `73418d6c5db6` |
+
+Both sha256 and trees match the lane's. WRITING-STANDARD, MOVING-EQUATIONS, MOVING-GRAPHS and MOVING-BACK apply in that order on main; the ledger is clean and its record test passes.
+- **With the switch off, does anything change? Nothing a student sees.** Built with and without: MOVING-GRAPHS adds 216 bytes to the example player, a hook the drawing does not use while off. MOVING-BACK adds nothing. None of the moving code is in either build.
+- **Added to the first load? Nothing:** student home 691.0 KB before and after.
+- **With the switch on:** the rise, the run, the point, the line and the shading come in one at a time. On the 66 plane examples the tool plays from the repository's lesson files, all 88 new lines grow from a point that lies on them.
+- **MOVING-BACK closes both things I asked for** before the switch goes on: Back stops Play, and a workflow runs both moving drivers. Next no longer drops to a second row on a phone. The workflow step itself has not run on GitHub.
+- **Planted faults:** red in the unit tests: everything counted as new. Red in the plane driver: a new line shown at once. The lane shows Back red without its fix. Green, both cosmetic and optional: "Why" shown twice, and shading listed before the line.
+- **Ran:** both builds, first load, lint, planeReplayMoving 41 checks, stepAlgebraReplayMoving 29 checks. **Queued:** the full platform suite on the four together. The lane's own is not finished either.
+- **NOTES-CLOZE (`b90504de79c1`) no longer applies on main** since TIPS-RENAME merged: `LessonPreflightModal.jsx` and its ledger record. It needs a re-cut. Not audited yet.
 
 ## MOVING-EQUATIONS (`claude/lane-design-moving-explanations` at `f65fa38da10f`): nothing owed for a merge with the switch off; TAKE after WRITING-STANDARD, once a full suite passes
 
