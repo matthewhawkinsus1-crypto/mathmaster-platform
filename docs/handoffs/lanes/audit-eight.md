@@ -21,7 +21,7 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
 | Grades 6 to 8, patch 1, recut (`593aac4082ef`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
 | Grades 6 to 8, patch 2, recut (`ad03d5d3c489`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
-| Grades 6 to 8, patch 3, recut (`51e781b0494b`; place a point, off) | TAKE, once a full run is clean | Nothing. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 3, third cut (`93b2cbad996e`; place a point, off) | TAKE, once a full run is clean | Nothing. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
 | Shapes on the plane (`5f031622f093`, off) | ON HOLD, was TAKE WITH CHANGES | The lane is recutting it: it found that Pre-Flight refuses these questions, so none could be assigned. My audit missed that. Also owed: Mixed numbers are misread and marked wrong; a stray press moves a finished vertex; "not for assessments" is not enforced. |
 
 ### Three polish fixes (no switch)
@@ -62,6 +62,8 @@ Every changed hunk in the screens, tools, drafts and tests read; ledger 0 and li
 - **Patch 1, the hint:** fixed. On all 7 story graphs, at 1366 light and 390 dark, I opened every hint, note and direction I could reach before an answer: none states the equation, the slope, or a rise and run. I read the last of the three hints in the code, not on the screen. All 7 answered right by keyboard alone at both sizes, no sideways scroll. The drafts differ from the first cut only by the new field on those 7.
 - **Patch 2, the drawing:** fixed. The new test reads each mark against the printed axis. The histogram check is in.
 - **Faults:** 6 planted (median at the lower quartile, a short whisker, half-height bars, the histogram check removed, a hint naming the slope, the new field not sent to the student): all red. The lane's tests for all three, 79 of 79.
+
+- **Patch 3, third cut:** only `placePoint.mjs` (audit ten's part), its ledger row and its tests differ from the second. Ledger 0, lint 0, the switched-off build is still patch 1's, 783 of 783, and its tests pass, 18 of 18.
 
 Not run: my own full suite, held until the lane sends its results. The sections below are about the first cut.
 
