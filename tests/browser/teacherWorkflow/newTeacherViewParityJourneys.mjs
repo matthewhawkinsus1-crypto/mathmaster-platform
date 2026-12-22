@@ -223,6 +223,32 @@ const JOURNEYS = [
     await hide.click();
     await list.waitFor({ state: 'detached', timeout: WAIT });
   }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=cut&p3Over=1')],
+  ['tidy', 'Grading: gradebook rows are short, and Tests and Mastery read from the left with controls drawn', async (page, done) => {
+    await chooseClass(page, 'c-alg1-p1');
+    await page.locator('.tn-rail__item[data-place="grading"]:visible').click();
+    const open = (label) => page.locator('.tn-tab', { hasText: label }).first().click();
+    const wide = page.viewportSize().width > 760;
+    await open('Gradebook');
+    const rows = page.getByRole('region', { name: 'Gradebook scores by student' }).locator('tbody tr');
+    await rows.first().waitFor({ timeout: WAIT });
+    // The ordinary row: a student part-way through also has the grade explained in words, and that row is taller.
+    const heights = (await rows.evaluateAll((list) => list.map((row) => row.getBoundingClientRect().height))).sort((x, y) => x - y);
+    const usual = heights[Math.floor(heights.length / 2)];
+    if (wide && usual > 60) throw new Error(`the usual gradebook row is ${Math.round(usual)} px high`);
+    await done('tidy-gradebook');
+    for (const [label, screen] of [['Tests', 'tests'], ['Mastery', 'mastery']]) {
+      await open(label);
+      const root = page.locator(`[data-screen="${screen}"]`);
+      await root.waitFor({ timeout: WAIT });
+      const bad = await root.evaluate((node) => [
+        getComputedStyle(node).textAlign !== 'left' && 'centred',
+        ...[...node.querySelectorAll('button, select')].filter((item) => /inset|outset/.test(getComputedStyle(item).borderTopStyle)).map((item) => `bare: ${item.textContent.slice(0, 20)}`),
+        document.documentElement.scrollWidth > window.innerWidth && 'scrolls sideways',
+      ].filter(Boolean));
+      if (bad.length) throw new Error(`${label}: ${bad.join('; ')}`);
+      await done(`tidy-${screen}`);
+    }
+  }, AT_SCALE],
   ['held', 'To review lists a Recovery held for the teacher, and one press opens that work', async (page, done) => {
     await place(page, 'grading');
     await tab(page, 'To review');

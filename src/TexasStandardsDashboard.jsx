@@ -334,7 +334,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
   ];
 
   return (
-    <div style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+    <div data-screen="mastery" style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
           <h2 style={{ margin: 0 }}>Texas Math TEKS & Mastery</h2>

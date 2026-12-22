@@ -101,3 +101,12 @@ and the students on no roster, who have their own line, are not counted twice.
 The classic list loses an unused option and two needless steps, to pay for its
 export; it draws the same. Tests: `newTeacherView.test.mjs` and the journey
 `attention`.
+
+## Patch 10: Gradebook rows, Tests and Mastery, tidied
+
+Styles only, in `teacherNext.css`, for the new view. The usual gradebook row at
+1366 wide is about half its height (a student part-way through still has the
+grade explained in words, and that row is taller). Tests and Mastery read from
+the left, and their bare controls look like the view's own. `data-screen` on
+those two screens is what the styles find; nothing else reads it, and the
+classic view draws the same. Journey: `tidy`.
