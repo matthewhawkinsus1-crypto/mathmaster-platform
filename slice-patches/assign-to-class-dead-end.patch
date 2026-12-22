@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class.md b/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class.md
 new file mode 100644
-index 0000000..89a246c
+index 000000000..89a246c43
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teacher-first-hour-assign-to-class.md
 @@ -0,0 +1,11 @@
@@ -17,62 +17,46 @@ index 0000000..89a246c
 +**Test.** Journey L in `tests/browser/teacherWorkflow/journeys.mjs`, which CI already runs. Red on main. Two mutations turn it red: the lesson not given to the list, and any Library lesson shown instead of the one being assigned. The journey stops at the boxes: the harness's own Library lesson cannot be rebuilt for the review, with or without this change.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 new file mode 100644
-index 0000000..68aaa36
+index 000000000..d48e898a7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,5 @@
 +[
-+{"key":"1d52887822f3a122","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
-+{"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
-+{"key":"be8abdb88005c6ce","at":"+364","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
-+{"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"}
++{"key":"82da4f73895c9c6d","at":"+98","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"7c889b324345b066","at":"+100,6","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
++{"key":"99915881dd2bbff6","at":"+165","box":"a","what":"NEEDS THE OWNER'S YES with the rest of this change. The Select all box follows the class's own lessons, so it is not offered as \"Select all 0\" when only the lesson being assigned is listed. No test covers this line: journey L uses a class that has lessons, where nothing changes"}
 +]
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index f2d2260..5e24072 100644
+index f2d2260d6..fea391e4c 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
-@@ -97,6 +97,12 @@ export function renderAssignmentsTab(scope) {
+@@ -95,8 +95,14 @@ export function renderAssignmentsTab(scope) {
+     toastSuccess,
+     toggleAssignmentSelected,
      visibleAssignmentIds,
-     visibleAssignments,
+-    visibleAssignments,
++    visibleAssignments: classAssignments,
    } = scope;
 +  // The Library lesson being assigned belongs to no class yet, so the list of a
 +  // selected class leaves it out; but its class and date boxes are drawn in its
 +  // card. It stays on screen until its editor closes.
 +  const lessonBeingAssigned = assignments.find((assignment) => assignment.id === editingAssignmentId
 +    && isLibraryAssignment(assignment) && !visibleAssignmentIds.includes(assignment.id));
-+  const shownAssignments = lessonBeingAssigned ? [...visibleAssignments, lessonBeingAssigned] : visibleAssignments;
++  const visibleAssignments = lessonBeingAssigned ? [...classAssignments, lessonBeingAssigned] : classAssignments;
    return (
              <div>
                {/*
-@@ -121,7 +127,7 @@ export function renderAssignmentsTab(scope) {
-                 <h2 style={{ margin: 0 }}>
-                   Assignments
-                   <span style={{ marginLeft: '10px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 600, color: 'var(--mm-ink-muted)' }}>
--                    {visibleAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
-+                    {shownAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
-                   </span>
-                 </h2>
-                 <SearchField
-@@ -178,7 +184,7 @@ export function renderAssignmentsTab(scope) {
-                   <button type="button" onClick={() => setLibraryNavigation(null)} style={{ padding: '6px 10px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer' }}>Clear filter</button>
+@@ -156,7 +162,7 @@ export function renderAssignmentsTab(scope) {
                  </div>
                )}
--              {visibleAssignments.length === 0 && (
-+              {shownAssignments.length === 0 && (
-                 <EmptyState
-                   icon={assignmentSearch ? '🔍' : '📄'}
-                   title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : 'No assignments here yet'}
-@@ -355,7 +361,7 @@ export function renderAssignmentsTab(scope) {
-                 current-first list so a match is never folded away.
-               */
-               const listGroups = groupAssignmentList({
--                assignments: visibleAssignments,
-+                assignments: shownAssignments,
-                 nowValue: now,
-                 gradingPeriodSettings,
-                 flat: assignmentListIsFiltered,
+ 
+-              {visibleAssignments.length > 0 && (
++              {visibleAssignmentIds.length > 0 && (
+                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '12px', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-ink-muted)', cursor: 'pointer' }}>
+                   <input
+                     type="checkbox"
 diff --git a/tests/browser/teacherWorkflow/journeys.mjs b/tests/browser/teacherWorkflow/journeys.mjs
-index c70aed9..d64d513 100644
+index c70aed9b5..d64d5131b 100644
 --- a/tests/browser/teacherWorkflow/journeys.mjs
 +++ b/tests/browser/teacherWorkflow/journeys.mjs
 @@ -361,6 +361,36 @@ const journeys = {

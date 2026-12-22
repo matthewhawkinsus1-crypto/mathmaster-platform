@@ -127,7 +127,7 @@ Once, after many quick page loads at phone width, "Loading your MathMaster works
 
 Cut on main `0bf98df`, each its own file, not applied. **Both change what today's teachers see and need the owner's yes.**
 
-- `slice-patches/assign-to-class-dead-end.patch` (finding 2).
+- `slice-patches/assign-to-class-dead-end.patch` (finding 2). **Second version, 22 December, 13:55 UTC.** The first version (commit `629bbb7`) must not be used: it made `tests/platform/teacherAssignmentListGroups.test.mjs` fail, which the full suite showed and my earlier choice of related files had missed. The fix is the same; the list kept its name, and the test was not touched.
 - `slice-patches/open-administration-for-a-teacher.patch` (finding 3).
 
 Each carries its ledger boxes and notes, and a new journey in `tests/browser/teacherWorkflow/journeys.mjs`.
