@@ -3,5 +3,6 @@
 {"key":"364f75c77f14d69f","at":"+154","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
 {"key":"9b7cb06c3484578b","at":"+32","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
 {"key":"ba74aa36a7fa610e","at":"+89,2","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
-{"key":"d1ca66e05caa0dd2","at":"+139,4","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"}
+{"key":"d1ca66e05caa0dd2","at":"+139,4","box":"c","what":"the gate reads a server-only switch (aiLessonImport) as on only when a profile says true; every switch in the browser's table is read exactly as before (districtFeatureGate.test.mjs, tx-desoto is off for it)"},
+{"key":"f9a22be2a36983df","at":"+80,2","box":"b","what":"the three goal callables listed under studentGoals (off): each is refused before any read while it is off (districtFeatureGate.test, studentGoalsCallables.test)"}
 ]
