@@ -4,7 +4,28 @@ Independent audit lane for the integrator, beside audit four. Newest first. Ever
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
 Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, not delivered yet;
-3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, not delivered yet; 5. the moving-explanations and guided-notes slices, not delivered yet.
+3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being read; 5. the moving-explanations and guided-notes slices: the first is below.
+
+## WRITING-STANDARD (`claude/lane-design-moving-explanations` at `dadd94cb6`): TAKE WITH CHANGES
+
+sha256 `862f4c410b3e`, tree `fadd36cdeae6` on `73f7c5aeb75b`: both match. Applies on main `30508f5c2ae3` as it is (tree `792a1caa9e7a`).
+
+**Switch off, first load:** no file under `src/` or `functions/` changes, so nothing a teacher or student sees changes and nothing is added to the first load. My build and first-load check on the lane's base pass.
+It is a check on lesson files in the repository, and it stops only a developer's pull request, never a teacher.
+
+**Owed before it goes in** (the first list is pinned by its sha256, so 1 and 2 are much cheaper to change now than later):
+1. **A small wording change to a problem fails with a sentence its author did not write.** Some platform hints quote the problem ("Reread the situation: “A school bus can carry…”").
+   I changed "school bus" to "city bus" in one lesson's prompt: the platform's own 38-word hint counts as new and too long. The lesson author cannot shorten it, and the list may not grow.
+   A new lesson that gets such a hint meets the same thing. Leave the quoted problem out of the count and of the key.
+2. **Two dollar amounts in one text are read as one formula**, so the words between them are not counted. 66 texts are affected; by my estimate about 16 of them should be on the list and are not.
+   Example (`dol5-review-q17`): "each student ticket brings in $5 and each adult ticket brings in $9…". The words between are also left out of the key, so rewriting them is not seen.
+3. The page says the platform's own texts are measured. Its feedback after a miss is not (the test skips it), and neither is any Spanish text. Say so on the page.
+4. The page and the code point to the design document, which the patch does not carry. Bring it in with this one, as the lane's README says.
+
+**By design, for the integrator to know:** 3,273 texts are on the list. Correcting even one word of a listed text means shortening it to the limit in the same pull request; I tried this and it fails.
+
+**What I ran:** its 8 tests on the lane's base and on main, all pass; ledger on both; lint on main; build and first load on the lane's base. Faults of my own, all red: a raised hint limit, a loosened feedback sentence limit, a listed hint reworded.
+**Not finished:** the full platform suite with this patch on main is queued. **Not run:** `tests/tools` with this patch, and any browser driver (no file they load changes).
 
 ## Operations fix wave (`claude/lane-review-operations` at `4d3bab2ed`)
 
