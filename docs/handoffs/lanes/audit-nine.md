@@ -26,10 +26,10 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools (after P18) | Two titles, "Math Tools Lab" and "Math Tools Preview Bench", a tall blue banner, then the list | The tools start halfway down the page | A visitor who asks to see the tools |
 | Browser extension (X1), once the new view is the default | "Grade Export (new view: TEAMS → Sync)" | The standard view will be the one in brackets | Every teacher who uses the sync |
 
-## P12 to P21 and the new default flip (`d5218902e`): the whole stack can go in, once a full suite passes; the flip stays held
+## P12 to P23 and the new default flip (`3177f333b`): the whole stack can go in, once a full suite passes; the flip stays held
 
-**My full platform suite on P21 has not finished.** "TAKE" means nothing is owed and nothing I ran found a fault in the patch; merge only after a full suite passes on P21.
-Take P1 to P21 together, in order, then X1. Stopping part way leaves known faults: P7 needs P13, P18 and P20 need P21.
+**My full platform suite on P23 has not finished.** "TAKE" means nothing is owed and nothing I ran found a fault in the patch; merge only after a full suite passes on P23.
+Take P1 to P23 together, in order, then X1. Stopping part way leaves known faults: P7 needs P13, P18 and P20 need P21, and **P16 to P22 fail a platform test without P23**.
 
 | Patch | sha256 | Tree on main `4d3a1e29f` | Verdict |
 | --- | --- | --- | --- |
@@ -38,19 +38,24 @@ Take P1 to P21 together, in order, then X1. Stopping part way leaves known fault
 | P13 both sections | `d1827f060f8c` | `74a1ad71dd53` | **TAKE** |
 | P14 Home fetch | `90d838730b34` | `c244441980a8` | **TAKE** |
 | P15 CI journeys | `b192eaf693ee` | `d7dbb0002058` | **TAKE** |
-| P16 first hour | `704bcdd94847` | `cb72f8b68531` | **TAKE** |
+| P16 first hour | `704bcdd94847` | `cb72f8b68531` | **TAKE, only with P23** |
 | P17 no classes | `65291dc2b851` | `2b9dd5e4778d` | **TAKE** |
 | P18 Math Tools | `07973e339358` | `eb9dba0d8001` | **TAKE, only with P21** |
 | P19 owed items | `dd2da31ecff6` | `e755641aec5e` | **TAKE** |
 | P20 titles | `8ab53b9bc67a` | `0e8dae499f9a` | **TAKE, only with P21** |
 | P21 switch | `82a0b7767fd8` | `e13d28d3662d` | **TAKE** |
+| P22 TEKS in the lesson review | `5ea6c3d5f575` | not alone, see below | **TAKE** |
+| P23 less motion | `96758682e8f0` | `106005001ccb` | **TAKE** |
 | T1 upright iPad | `a47601c9bcbe` | `689f47591a89`, alone | **TAKE.** After P1, leave out its `teacherNext.css.json` and cut that ledger file again |
 | X1 extension words | `4cc822a9ca43` | `cfd86ce8367c`, alone | **TAKE** |
-| Default flip | `f06065f7bf7f` | `fd613200dd89`, after P21 | **HELD** for the owner's yes |
+| Default flip | `0433ac897f1d` | `111e5c539d25`, after P23 | **HELD** for the owner's yes |
 
-Every sha256 matches the lane's list. On the lane's own base the P21 and flip trees match its note.
+Every sha256 matches the lane's list. On the lane's own base the P21, P22, P23 and flip trees match its notes.
 P16 to P20 change what a teacher in the new view sees; the lane marks those for the owner's yes.
 
+- **Correction: I first wrote "take P1 to P21".** That stack fails one platform test: "Opening…" (P16) is an animation with no rule for people who ask for less motion. The lane's full suite found it; I had missed it when reading P16. P21 fails the test, main passes it, and P23 passes it.
+- **P22 and main touch the same ledger file**, `LessonPreflightModal.jsx.json`. The code applies by itself. I kept both sides' records, four and four, and the ledger check passes; the P23 tree above is with that.
+- **P22** lists the TEKS stored on each question in the lesson review, in the new view only. The journey passed at 1366, 834 and 390, light and dark, and checks that Classic shows neither. At 768 the journey itself fails: the review goes to one step at a time at 820 px, the journey expects 600. With that number changed it passes. Not owed: CI does not run that size.
 - **Found and fixed in P21.** After switching views with a screen open, Classic kept the new titles, and its Math Tools opened no tool. On P21 I switched on the same screens again: Conduct and Tests are right both ways, and Classic's Math Tools opens a tool.
 - **A teacher who has not opted in.** P21 against main at 834 light, P20 at 1366 light and 390 dark, 24 classic screens each. Same words and layout on all. Grade Export and Mastery differ by a few faint pixels at the edge of letters (111 and 11 at 1366). Two invisible labels from P10 differ in the page's code. Read counts differed once on one screen; main against itself does that too.
 - **First load:** sign-in 133.7 KB and student home 691.0 KB, unchanged; teacher home 802.0 KB, 802.1 before.
@@ -65,14 +70,15 @@ P16 to P20 change what a teacher in the new view sees; the lane marks those for 
 
 ### What ran on this round
 
-- Ledger, lint, build, first load: exit 0 on P12 to P21 and both cuts of the flip.
+- Ledger, lint, build, first load: exit 0 on P12 to P23 and all three cuts of the flip.
 - Parity journeys on P21, four sizes, light and dark: 160 passed, 8 findings, all the two upright-iPad ones above. With T1 at 834 and 768: 78 passed, 6 findings, the same two.
 - A district without TEAMS on P21: 72 screens, 0 findings. Tablet widths with T1: 13 widths, 0 findings.
 - Keyboard only on P21 with T1: 1366 light, 834 light, 390 dark: exit 0.
 - The 29 existing teacher journey files, at P11: all exit 0. Not repeated on P21.
 - Planted faults: the five attendance ones that passed before are red. P21: four view-switch faults red in its journey, the exported-lesson one red in its unit test.
-- **Full platform suite:** not finished on P21. My P7 run was stopped by a time limit after 21,907 passes and no failure, and my P20 run was stopped by me, for P21, after 3,965. Audit seven reports a complete run of P1 to P7 with X1 and the student patches: 18 failures, none from the teacher patches.
-- **Not run:** a comparison of writes for the return check-in, Keep, Shorten, routes and Library (read only: the same functions as Classic); the accessibility sweep, which the lane reports clean on P20 and not run on P21.
+- P23: the new view, review and reduced-motion tests, 442 of 442; the journeys for P16, P21 and P22 again at four sizes, 22 passed and the two 768 ones above. Five faults planted in P22 and P23, all red.
+- **Full platform suite:** running on P23. The P21 run was stopped by me, for P23, after 7,551 passes; it had not reached the failing test. My P7 run was stopped by a time limit after 21,907 passes and no failure, and my P20 run was stopped by me, for P21, after 3,965. Audit seven reports a complete run of P1 to P7 with X1 and the student patches: 18 failures, none from the teacher patches.
+- **Not run:** a comparison of writes for the return check-in, Keep, Shorten, routes and Library (read only: the same functions as Classic); the accessibility sweep, which the lane reports clean on P20 and is running on P23.
 
 ## The new teacher view (`claude/lane-teacher-view-standard` at `f0c07e00f`): first round, kept as the record
 
