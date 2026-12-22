@@ -8,6 +8,7 @@ Read-only on product code. Emulators only, invented people, nothing from product
 1. **A new teacher in a district that already has classes is shown other teachers' classes as their own, and the controls work** (finding 1). This is the one that can touch real students in today's district.
 2. **"Assign to class" in the Library can open a screen with nothing on it** (finding 2). A teacher with one class cannot get out of it except by reloading.
 3. **A teacher in a district with no classes is told to go somewhere they cannot go** (finding 3).
+4. **After a Recovery, "Grant Full Credit" is shown to the teacher as 67%** (finding 27). The recorded grade is right; the screen is not.
 
 Severity: BLOCKER = the teacher cannot go on, or acts on someone else's class. SERIOUS = wrong or misleading, and they will probably need help. MINOR = slows or confuses.
 SHOWN = driven and seen. READ = from code only.
@@ -139,6 +140,43 @@ Added 2026-12-22 15:30 UTC. Main `d542afea7`, the repository's teacher harness (
 - Each was checked by script for sideways scrolling, buttons cut off at the right edge, and text below the 4.5:1 contrast level (3:1 for large text). **None was found.** The contrast check was first shown to catch a bad sample. It cannot judge text over an image or a gradient, and it does not see blank space: finding 26 came from looking at the pictures, and I looked at 29 of them, not all.
 - Each place was only opened. Its inner tabs, dialogs and forms were not.
 
+## Fourth pass: a missed exit ticket, Recovery, late work, a full Live Challenge, My Math Path
+
+Added 2026-12-22 16:03 UTC. Main `d542afea7`, emulators, real functions and rules, `firebaseProduction` mode, classic teacher view. The whole repository lesson "Rewriting Square Roots (M4 T1 L4)", 19 questions, assigned to one class of three.
+
+- **Ada** got all three exit ticket questions wrong, unlocked Recovery with 8 of 8 practice questions right, and got 2 of 3 on it.
+- **Ben** never opened the exit ticket, did 3 Practice questions after the due date, unlocked and started Recovery, saved one answer, and was still on it when the late window closed.
+- **Cy** did nothing.
+
+**The recorded grades were right at every step:** exit ticket 0%, then Recovery 67%, final 67%, the same for student and teacher. After "Grant Full Credit" on all three original questions the original became 100% and was kept. The faults are in what the screens say.
+
+| # | Severity | Evidence | What appeared | Why it matters | Smallest fix proposed |
+|---|---|---|---|---|---|
+| 27 | SERIOUS | SHOWN. S21 | After Ada's Recovery, Gradebook, Details shows "67% credit" on each of the three original exit ticket questions. All three were wrong; "Inspect Response" on the same question says "Automatic result: Incorrect / 0%". Then "Grant Full Credit" on Question 17: the row says "Teacher assigned · 67%". It reads "Teacher assigned · Correct" only once all three are granted. Cause (READ): the rows are drawn from the tracker after `projectSectionRecoveryForAssignment` (`sectionRecoveryGrades.js:25`) has put the section's Recovery score on every question. | A teacher gives full credit and is told 67%. They will press again, or report the regrade as broken. | Draw the question rows from the original answers, and say once above them "Recovery 67% replaced this section's 0%". |
+| 28 | SERIOUS | SHOWN. S22 | Home says of Ada, who had finished the exit ticket and its Recovery: "Not started", "Has not started", "No activity recorded for this assignment. Check the device and the sign-in before assuming this is about the mathematics." The gradebook says "3/19 ANSWERED" for the same student. With the lesson open again, Home said "3 of 19 answered · 0% correct" when the gradebook said 100%. Cause (READ): with nothing open on the student's screen the state is "not started", without looking at saved work (`livePresence.js:147`, `:243`). | The teacher goes to check the device of a student who has finished. | Use the saved answers: "Nothing open now. 3 of 19 answered." Say "Has not started" only at 0 answered. |
+| 29 | SERIOUS | SHOWN. S23 | Ben's Recovery screen shows no closing time. At 4:01 PM the window closed; 45 seconds later the page had not changed and still offered "Submit Exit ticket Recovery (1/3 saved)" and "you can change it until you submit". Ben's saved answer was right and was not counted: "The final submission date passed before this Recovery was submitted, so your original score stands." Home then said nothing about it. The exit ticket itself does the opposite: "When time ends, your latest completed answers are turned in." | A student can lose a second chance they earned, with saved right answers in it. | Show "Closes today at 4:01 PM" on the screen and warn near the end. Whether saved answers should be turned in at the deadline is a grading rule, for the owner. |
+| 30 | SERIOUS | SHOWN | After the final deadline the gradebook still says "IN PROGRESS", "Nobody has finished yet", and of Ben "The 16 unanswered questions are missing evidence, not wrong evidence". But Ben's overall grade is 11%, so the unanswered work counts as zero. The student's page says "GRADED" and "the grade above can no longer change", and Grade Export says "8 finalized grades". | The teacher is told the blanks are not held against the student, when they are, in the grade about to be exported. | After the final deadline: "Closed. Unanswered questions count as 0." |
+| 31 | SERIOUS for a new district | SHOWN | My Math Path gave Ada four weekly sessions that count toward a grade: "0 / 100", "This goes to your teacher when the week closes on Sunday night." Before the administrator had pressed "Recompute from bank", none of the four would start: "does not have enough published course practice to start a full session." Afterwards session 2 opened, but session 1 still did not: its skill had 4 of the 5 questions needed, and the same page marked it "COMING SOON". Cause (READ): the plan checks readiness only for exam practice, not for course skills (`recommendationV2.js:486`). All four also said "Review, after how your recent work on this went." Ada had done no Path work; that is the fallback reason (`:173`). | A graded task the student cannot do, and a reason that is not true, in the first week. | Leave skills that are not ready out of the week's plan, and do not count a session that cannot start. For a new skill: "A good place to begin." |
+| 32 | MINOR | SHOWN | Late Practice counted in full (3 of 6 right gave 36% of the section by weight). No screen walked says whether late work loses credit. In the gradebook the only sign is "Late 51s" in the Activity column. | A new teacher will ask, and cannot tell late work at a glance. | "Late work counts in full" beside the final late date, and a "Late" mark on the row. |
+| 33 | MINOR | SHOWN | The student's result page prints unfilled question code for unanswered questions: "Evaluate the square root of s2 and t squared", "Which perfect square is the largest factor of N?", then "The worked solution for your version of this question is not available." | It looks broken, and there is nothing to study from. | Show a sample version with real numbers, or only "Not answered". |
+| 34 | MINOR | SHOWN | Recovery wording. "You have a Recovery open" and "Exit ticket Recovery available" while it is "LOCKED". "Get 7 of your last 8 practice questions right" stayed locked at 7 right out of 7, showing 88%, until an eighth was answered. "Submit, your only try" sits under "you can change it until you submit". | The student thinks it is open, then that it is stuck, then fears saving an answer. | "You can earn a second try", "Answer 8, get 7 right", and "Save answer". |
+| 35 | MINOR | SHOWN | Live Challenge, after a wrong answer: "You placed 1st of 1", "+0 points this round", and the worked solution. It does not say the answer was wrong until the end of the game ("Not correct"). The teacher's report prints "texas:A.10D — 0% correct". | Praise for a wrong answer, and a code in the report. | "Not correct" at the top of the round's result; "A.10D". |
+| 36 | MINOR | SHOWN | On opening the lesson for the first time Ben read "GRADE SO FAR 0%", while Grades said "No grade yet". | A zero before the first question. | "No grade yet" in both. |
+
+**What worked**
+
+- **The way back from a missed exit ticket is good.** Home, the lesson and Grades each offered it, for the student who failed and for the one who never opened it. Each practice question was new and marked at once, the Recovery had new questions, and the result page shows original, Recovery and final.
+- **The teacher's Recovery record** says how it was unlocked, when, and which score was kept.
+- **Late work** is clearly marked for the student: "Late, still open. You have 19m before this assignment closes".
+- **Closing and opening the exit ticket** each ask first and say what will happen.
+- **A Live Challenge of 10 rounds** ran from lobby to final standings, with a report. One student played.
+
+**Limits**
+
+- The browsers ran on UTC, but the server reads bell times in Central time. So the server still counted the Warm-Up as open, and Warm-Up Recovery was not offered. That is my setup, not a finding, and Warm-Up Recovery was not tested.
+- My Math Path used the 245-question seed bank, not the certified release: the function that publishes it is in a second codebase that I did not run. How the first case in finding 31 looks in production depends on what was published there. One weekly session was opened and two of its five questions answered; it was not finished.
+- An excused absence, "+1 attempt" and a held Recovery were not tried.
+
 ## Polish notes
 
 Raised only; nothing here is being fixed. "Finding" means a row in the tables above has the detail.
@@ -162,6 +200,9 @@ Raised only; nothing here is being fixed. "Finding" means a row in the tables ab
 | P15 | New view, Families | "records stay connected by canonical student ID."; the "Date and time" box sticks out past its card | Developer wording, and a box out of line | Every teacher who records a contact |
 | P16 | New view, any place with tabs, on a tablet or phone | The last tab is cut mid-word ("Liv", "Pa", "Outl") with no arrow or fade; "Ctrl K" wraps onto two lines on the tablet | Reads as a mistake, and hides that there are more tabs | Teachers on a tablet or phone |
 | P17 | New view, moving between places | Some titles are centred ("Gradebook and Evidence", "Class & Bell Schedule Settings"), others are on the left ("Classes", "Students", "Sync") | The screens look made at different times | Every teacher in the new view |
+| P18 | Student's result page after a regrade | "Your teacher updated your grade … (Questions 17, 18 and 19)" | Everywhere else the student knows these as "Exit ticket Q1" to "Q3" | Any student who was regraded |
+| P19 | Gradebook, a section score after a Recovery | "67%R" | The R is not explained, not even on hover | Every teacher once a Recovery is done |
+| P20 | Home, below the student tiles | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory." | A note between programmers | Every teacher, every day |
 
 ## Patches asked for by the lead
 
@@ -223,7 +264,7 @@ Checked for form F: journey M 0 at both sizes, with its one wording check change
 - **Sign in with Google.** Email and password was used, so the Google button and its errors were not seen.
 - **Google Classroom and TEAMS.** Not connected; only the unconnected screens were seen.
 - **"Build Assignment in MathMaster".** It calls an outside AI service, so it was not pressed. Making a lesson from nothing is therefore untested.
-- **Late work, and Recovery after a missed exit ticket.** Seen offered, not done.
-- **Full Live Challenge and My Math Path sessions.** One round was started and nobody answered. The student's Path page opened, but no session was done.
+- **Warm-Up Recovery, an excused absence, "+1 attempt" and a held Recovery** (fourth pass, limits).
+- **A finished My Math Path session,** and a Live Challenge with several students.
 - **Inside the new teacher view's screens.** Each place was opened, but not its inner tabs, dialogs and forms (third pass). Dark mode was not tried on a phone or tablet.
 - **What today's district has set up.** Whether other teachers' classes and bell times exist there was not looked at; findings 1, 5 and 6 rest on the code and the emulators.
