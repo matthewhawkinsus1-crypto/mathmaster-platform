@@ -12,17 +12,6 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q242 | Tool-sample lane | Three tools show a real-looking sample inside an empty answer box (Interval Number Line, Polynomial Workshop division, Linear board). May each sample move to a "For example …" line above the box, leaving the box empty? | Yes. | One polish patch; students see it. |
-| Q243 | Tool-sample lane | For the four Algebra II tools that now take fractions and roots, may the student read "Write a decimal, a fraction or a square root." by the box? | Yes. | The exact-form patch's one new line. |
-| LC-21 | Live Challenge design lane | Should a Live Challenge round stop at five minutes at most? At five, no bank question is cut short at the 45 or 60 second setting and one is cut by 10 seconds at 90; at three minutes 2, 34 and 64 would be. | Yes, five minutes. | LC-19 step 1's switch. |
-| LC-22 | Live Challenge design lane | Should the teacher's setting say pace in words, not seconds, with step 1's switch held until that is built? | Yes. | LC-19 step 3. |
-| LC-23 | Live Challenge design lane | Should the teacher see "About 10 minutes of questions, 19 at most" before starting? | Yes. | LC-19 step 3. |
-| Q240 | Polish fixes lane | In Grades, Details, the first box a teacher is offered is "Academic integrity consequence, Apply 0%". May it move below the student's work, same rule and same button? | Yes: the work first, the consequence after. | One polish patch; every teacher sees it. |
-| Q241 | Polish fixes lane | The third batch of polish fixes (seven) adds to the first load, as downloaded: student 121 bytes, teacher 402 bytes. Yes to those bytes? | Yes. | Opening the third batch as a pull request. |
-| Q239 | Frame lane (new student view) | When a school's device refuses full screen, the new view's top-bar button disappears on the press, and a keyboard student loses their place. May the button stay, keep focus, and say "Full screen is not available here"? | Yes: the button stays and says so. | A small patch after the landing set; to be in before the new student view is switched on. |
-| Q236 | Legal research lane (Q231) | The research on Texas Education Code §26.006(e) says to plan as if it covers the platform (medium confidence), and that the printed family report does not meet it. Should a view-only parent login be designed now, alongside district separation, or wait? | Design now, alongside; design only, building waits for your approval of the design. | The parent access design's order; what the district agreement and the sales answer say. |
-| Q237 | Audit eleven (Plane Space) | A Warm-Up question can come back in Section Recovery, where each question takes one answer. Does Section Recovery count as a one-try section for the rule that keeps Plane Space out (Q226)? | Yes, it counts, until the screen-reader words stop naming the answer. | The server rule and Pre-Flight's refusal for Plane Space. |
-| Q238 | Tool-sample lane | When an author names no model on a data-analysis or prediction question, the marking uses the closest fit, almost always a curve, even when the question says "line of best fit". Should no name mean a line, or should Pre-Flight ask the author to name the model before publishing? | Pre-Flight asks the author; nothing already stored is regraded. | The tool-sample lane's last marking patch. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
