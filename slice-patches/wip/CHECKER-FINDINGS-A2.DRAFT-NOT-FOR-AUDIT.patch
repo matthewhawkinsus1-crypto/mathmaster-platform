@@ -1,0 +1,427 @@
+From 43b3aa6471e0500f12bd1cb92561f62d694a2e80 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:54:38 +0000
+Subject: [PATCH] Read a thousands comma inside an equation, and a polynomial
+ in one pair of brackets
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
+---
+ .../functions/shared/algebraicForm.mjs.json   |   4 +
+ .../shared/answerEquivalence.mjs.json         |   9 ++
+ .../shared/equivalentExpression.mjs.json      |   4 +
+ .../shared/simplifiedPolynomialForm.mjs.json  |   5 +
+ .../notes/checker-findings-a2.md              |   9 ++
+ functions/shared/algebraicForm.mjs            |  16 ++-
+ functions/shared/answerEquivalence.mjs        |  46 ++----
+ functions/shared/equivalentExpression.mjs     |  19 +--
+ functions/shared/simplifiedPolynomialForm.mjs |  12 +-
+ .../groupedNumberAndWholeBracket.test.mjs     | 135 ++++++++++++++++++
+ 10 files changed, 208 insertions(+), 51 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/checker-findings-a2.md
+ create mode 100644 tests/platform/groupedNumberAndWholeBracket.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+new file mode 100644
+index 0000000..09c5f38
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/algebraicForm.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1dabd45500eee3e7","at":"+335,15","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): the one bracket helper the three readers share, moved from answerEquivalence.mjs unchanged; and a second removal of \\left and \\right that expandLatexShorthand has already done is dropped. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"a27e881202e4ca0c","at":"+191,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): the one bracket helper the three readers share, moved from answerEquivalence.mjs unchanged; and a second removal of \\left and \\right that expandLatexShorthand has already done is dropped. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+new file mode 100644
+index 0000000..faa30ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"04db7c9e3e2b2415","at":"+2088","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside an equation or an expression, outside brackets, is read as grouping; and the bracket helper is taken from algebraicForm.mjs in place of a second copy, so nothing is added to the first load. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"13c81730f30a20a9","at":"+223,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside an equation or an expression, outside brackets, is read as grouping; and the bracket helper is taken from algebraicForm.mjs in place of a second copy, so nothing is added to the first load. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"3baf0ed19f3eac6d","at":"+179","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside an equation or an expression, outside brackets, is read as grouping; and the bracket helper is taken from algebraicForm.mjs in place of a second copy, so nothing is added to the first load. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"73fa78b836e54d8e","at":"+74,4","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside an equation or an expression, outside brackets, is read as grouping; and the bracket helper is taken from algebraicForm.mjs in place of a second copy, so nothing is added to the first load. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"be97de779299df48","at":"+65,8","box":"c","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): a comment: row 11: a correctly grouped thousands comma inside an equation or an expression, outside brackets, is read as grouping; and the bracket helper is taken from algebraicForm.mjs in place of a second copy, so nothing is added to the first load."},
++{"key":"cc2b2132de156ae1","at":"+2083,0","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside an equation or an expression, outside brackets, is read as grouping; and the bracket helper is taken from algebraicForm.mjs in place of a second copy, so nothing is added to the first load. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"d11402734becc130","at":"+16","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 11: a correctly grouped thousands comma inside an equation or an expression, outside brackets, is read as grouping; and the bracket helper is taken from algebraicForm.mjs in place of a second copy, so nothing is added to the first load. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
+new file mode 100644
+index 0000000..a327116
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/equivalentExpression.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"28d26d5f8f4d1121","at":"+5","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): its own copy of the bracket helper replaced by the shared one; no verdict changes. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"55afc3b7b9d8eeae","at":"+9,2","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): its own copy of the bracket helper replaced by the shared one; no verdict changes. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+new file mode 100644
+index 0000000..f4f3caf
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"91b6568020d135db","at":"+36","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 29: one pair of brackets round a whole simplified sum changes nothing. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"93948b2fbefa51dd","at":"+482,6","box":"d","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): row 29: one pair of brackets round a whole simplified sum changes nothing. Tests: tests/platform/groupedNumberAndWholeBracket.test.mjs."},
++{"key":"d55219e5b512b5e4","at":"+15,2","box":"c","what":"CHECKER-FINDINGS-A2 (docs/plans/switch-ledger/notes/checker-findings-a2.md): a comment: row 29: one pair of brackets round a whole simplified sum changes nothing."}
++]
+diff --git a/docs/plans/switch-ledger/notes/checker-findings-a2.md b/docs/plans/switch-ledger/notes/checker-findings-a2.md
+new file mode 100644
+index 0000000..849be3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/checker-findings-a2.md
+@@ -0,0 +1,9 @@
++# CHECKER-FINDINGS-A2: why each box
++
++Rows 11 and 29 of `docs/plans/2026-12-22-checker-findings-triage.md`. On top of CHECKER-FINDINGS-A1.
++
++Box d (a fix to live grading; the hunks that are only comments are box c). No switch is possible: the lesson screen, the server, My Math Path and the secure tests share these functions.
++
++- **Row 11, `answerEquivalence.mjs`.** `7x+5y=2,768` is right for `7x+5y=2768`; the page prints $2,768. Only a correctly grouped number, only in an entry with a letter or `=`, and only outside brackets. Lists, points, intervals and sets keep their commas.
++- **Row 29, `simplifiedPolynomialForm.mjs`.** `(3x+5)` is right for `3x+5`. A second pair, a sign in front and a lone `(x)` are refused as before.
++- **`algebraicForm.mjs` and `equivalentExpression.mjs`: no verdict changes.** The two fixes alone would add 117 bytes to the student and teacher homes. The same bracket code existed three times. One copy is kept, and a check and a replacement that did nothing are gone: 5 bytes fewer in all.
+diff --git a/functions/shared/algebraicForm.mjs b/functions/shared/algebraicForm.mjs
+index 0b3fa01..4f7732f 100644
+--- a/functions/shared/algebraicForm.mjs
++++ b/functions/shared/algebraicForm.mjs
+@@ -189,7 +189,6 @@ export const expandLatexShorthand = (value, { keepNegativeExponentGroups = false
+ export const normalizeAlgebraicText = (value) => {
+   let text = expandLatexShorthand(value)
+     .replace(UNICODE_MINUS, '-')
+-    .replace(/\\left|\\right/g, '')
+     .replace(/\\(?:cdot|times)/g, '*')
+     .replace(/\\(?:,|;|!|quad|qquad| )/g, '')
+     .replace(/\\(?:text|mathrm|operatorname)\{([^{}]*)\}/g, '$1')
+@@ -333,6 +332,21 @@ export const parsePolynomial = (value) => {
+   return parseTokens(tokens);
+ };
+ 
++/** What is inside one pair of brackets that encloses the whole of `part`, or null. */
++export const wholeBracketBody = (part) => {
++  const text = part.trim();
++  if (!text.startsWith('(') || !text.endsWith(')')) return null;
++  let depth = 0;
++  for (let index = 0; index < text.length; index += 1) {
++    if (text[index] === '(') depth += 1;
++    else if (text[index] === ')') {
++      depth -= 1;
++      if (depth < 0 || (depth === 0 && index < text.length - 1)) return null;
++    }
++  }
++  return depth === 0 ? text.slice(1, -1) : null;
++};
++
+ /** `left = right`, split at the single top-level equals sign. */
+ export const splitEquationSides = (value) => {
+   const text = String(value ?? '');
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index ea7c993..141a311 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -13,6 +13,7 @@ import {
+   sameLinearEquation,
+   samePolynomial,
+   splitEquationSides,
++  wholeBracketBody,
+ } from './algebraicForm.mjs';
+ import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
+ import { exactConstantValue } from './exactConstantValue.mjs';
+@@ -61,7 +62,19 @@ const unwrapWordGroups = (value) => {
+  * expression, not every expression of the same value.
+  */
+ const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
++/*
++ * A THOUSANDS COMMA INSIDE AN EQUATION OR AN EXPRESSION: `7x+5y=2,768` for
++ * `7x+5y=2768`, where the page itself prints $2,768. Only a correctly grouped
++ * number (`2{,}768`, as the editor may write it, too), only in an entry with a
++ * letter or an `=` in it, and only outside every bracket. A number alone, a
++ * list, a point, an interval and a set keep their commas and their own rules
++ * (withoutThousandsSeparators), and `2, 768` with a space is two numbers.
++ */
+ const asEditorSpelling = (value) => String(value ?? '')
++  .replace(/(?<![\d.,])[1-9]\d{0,2}(?:(?:,|\{,\})\d{3})+(?![\d,])/g, (number, at, text) => (
++    /[A-Za-z=]/.test(text.replace(/\\[a-z]+/gi, ''))
++      && text.slice(0, at).split(/[([{]|lbrace/).length === text.slice(0, at).split(/[)\]}]|rbrace/).length
++      ? number.replace(/[{},]/g, '') : number))
+   .replace(/⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (power) => `^{${[...power].map((character) => (character === '⁻' ? '-' : SUPERSCRIPT_DIGITS.indexOf(character))).join('')}}`)
+   .replace(/[·⋅]/g, '\\cdot ')
+   .replace(/×/g, '\\times ');
+@@ -163,8 +176,7 @@ const lookAlikesFolded = (value) => (FOLD_LOOK_ALIKE_CHARACTERS ? foldLookAlikeC
+  * key, and never a choice's option (there an option of the same value is a
+  * wrong option, GR06; sameValue's `typed` comes from fieldValueOptions).
+  */
+-const TYPED_EDITOR_CHARACTERS = /[⁰¹²³⁴⁵⁶⁷⁸⁹·⋅×]/;
+-export const typedAsEditorSpelling = (value) => (typeof value === 'string' && TYPED_EDITOR_CHARACTERS.test(value) ? asEditorSpelling(value) : value);
++export const typedAsEditorSpelling = (value) => (typeof value === 'string' ? asEditorSpelling(value) : value);
+ 
+ /*
+  * WHAT THE EDITOR WRITES THAT THE SAME CHARACTERS TYPED DO NOT (TS05).
+@@ -209,21 +221,6 @@ const braceGroupEnd = (text, open) => {
+   return -1;
+ };
+ 
+-/** What is inside one pair of brackets that encloses the whole of `part`, or null. */
+-const wholeBracketBody = (part) => {
+-  const text = part.trim();
+-  if (!text.startsWith('(') || !text.endsWith(')')) return null;
+-  let depth = 0;
+-  for (let index = 0; index < text.length; index += 1) {
+-    if (text[index] === '(') depth += 1;
+-    else if (text[index] === ')') {
+-      depth -= 1;
+-      if (depth < 0 || (depth === 0 && index < text.length - 1)) return null;
+-    }
+-  }
+-  return depth === 0 ? text.slice(1, -1) : null;
+-};
+-
+ /*
+  * Brackets round a WHOLE fraction part or radicand are the editor's, not the
+  * student's: the bar or the root already groups it. expandLatexShorthand
+@@ -2084,24 +2081,11 @@ export const fieldIsOrderedPairBox = (field = {}) => ORDERED_PAIR_FIELD_KINDS.ha
+  */
+ const NUMERALS = /\d+(?:\.\d*)?|\.\d+/g;
+ const SCIENTIFIC_NOTATION = /^(?:(?:\d+(?:\.\d+)?|\.\d+)\*)?10\^\(?-?\d+\)?$/;
+-// Brackets around the whole text as one pair: `(-5)`, never `(2)(29)`.
+-const wrappedInOnePair = (text) => {
+-  if (!text.startsWith('(') || !text.endsWith(')')) return false;
+-  let depth = 0;
+-  for (let index = 0; index < text.length; index += 1) {
+-    if (text[index] === '(') depth += 1;
+-    else if (text[index] === ')') {
+-      depth -= 1;
+-      if (depth === 0 && index < text.length - 1) return false;
+-    }
+-  }
+-  return depth === 0;
+-};
+ const writtenAsOneNumber = (normalized) => {
+   let text = normalized;
+   // Signs and whole-text brackets around one number: +5, -(5), (-5).
+   for (let guard = 0; guard < 8; guard += 1) {
+-    const next = /^[+-]/.test(text) ? text.slice(1) : (wrappedInOnePair(text) ? text.slice(1, -1) : text);
++    const next = /^[+-]/.test(text) ? text.slice(1) : (wholeBracketBody(text) ?? text);
+     if (next === text) break;
+     text = next;
+   }
+diff --git a/functions/shared/equivalentExpression.mjs b/functions/shared/equivalentExpression.mjs
+index 87f6c92..b0d96f4 100644
+--- a/functions/shared/equivalentExpression.mjs
++++ b/functions/shared/equivalentExpression.mjs
+@@ -2,25 +2,12 @@ import {
+   normalizeAlgebraicText,
+   parsePolynomial,
+   samePolynomial,
++  wholeBracketBody,
+ } from './algebraicForm.mjs';
+ 
+ const stripBalancedOuterParens = (value) => {
+-  let text = String(value ?? '').trim();
+-
+-  const enclosesWholeExpression = (candidate) => {
+-    if (!candidate.startsWith('(') || !candidate.endsWith(')')) return false;
+-    let depth = 0;
+-    for (let index = 0; index < candidate.length; index += 1) {
+-      if (candidate[index] === '(') depth += 1;
+-      else if (candidate[index] === ')') depth -= 1;
+-      if (depth === 0 && index < candidate.length - 1) return false;
+-      if (depth < 0) return false;
+-    }
+-    return depth === 0;
+-  };
+-
+-  while (enclosesWholeExpression(text)) text = text.slice(1, -1).trim();
+-  return text;
++  const body = wholeBracketBody(value);
++  return body === null ? value : stripBalancedOuterParens(body);
+ };
+ 
+ const splitTopLevelQuotient = (value) => {
+diff --git a/functions/shared/simplifiedPolynomialForm.mjs b/functions/shared/simplifiedPolynomialForm.mjs
+index 3220587..379aab8 100644
+--- a/functions/shared/simplifiedPolynomialForm.mjs
++++ b/functions/shared/simplifiedPolynomialForm.mjs
+@@ -12,7 +12,8 @@
+ // that), AND be written so that nothing is left to do:
+ //
+ //   grouping     no brackets around letters:  (2a^2b)(4a^3b),  -(x - 4),
+-//                (x)(y),  2(x)
++//                (x)(y),  2(x). One pair round a whole sum changes nothing:
++//                (3x + 5) is 3x + 5
+ //   product      each term is ONE number times each letter at most once:
+ //                2·3x, x·x^2, aa, 2^3x, (2+3)x are all work left to do; and
+ //                ONE sign, never under the bar: \frac{3x}{-2}, -\frac{-3x}{2}
+@@ -32,7 +33,7 @@
+ // this module is server-safe and dependency-free so the browser and the
+ // server mark the same answer the same way.
+ 
+-import { normalizeAlgebraicText } from './algebraicForm.mjs';
++import { expandLatexShorthand, normalizeAlgebraicText, wholeBracketBody } from './algebraicForm.mjs';
+ 
+ export const SIMPLIFIED_POLYNOMIAL_FORM = 'simplifiedPolynomial';
+ 
+@@ -478,7 +479,12 @@ export const readTypedPolynomial = (value, { allowZeroTerms = false } = {}) => {
+  * Why a typed polynomial is not in simplest form, or null when it is.
+  * Unreadable text is a problem too: it cannot be shown to be simplified.
+  */
+-export const simplifiedPolynomialProblem = (value) => readTypedPolynomial(value).problem;
++export const simplifiedPolynomialProblem = (value) => {
++  // One pair of brackets round the whole of a sum, and nothing else: a lone
++  // (x), a second pair and a sign in front, -(x - 4), are still grouping.
++  const body = wholeBracketBody(expandLatexShorthand(value));
++  return readTypedPolynomial(/.[+-]/.test(body) ? body : value).problem;
++};
+ 
+ /** The terms of a polynomial written in simplest form, in written order; null otherwise. */
+ export const simplifiedPolynomialTerms = (value) => {
+diff --git a/tests/platform/groupedNumberAndWholeBracket.test.mjs b/tests/platform/groupedNumberAndWholeBracket.test.mjs
+new file mode 100644
+index 0000000..e4fa180
+--- /dev/null
++++ b/tests/platform/groupedNumberAndWholeBracket.test.mjs
+@@ -0,0 +1,135 @@
++/*
++ * TWO RIGHT ANSWERS THE CHECKER REFUSED FOR HOW THEY ARE WRITTEN
++ * (docs/plans/2026-12-22-checker-findings-triage.md, rows 11 and 29): a
++ * thousands comma inside an equation, and brackets round a whole polynomial.
++ *
++ * Each lesson answer goes through the screen's grader and the server's, on the
++ * bytes the screen sends, and the two must agree. The key is the control.
++ */
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import test from 'node:test';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++import { looksLikeArithmetic, typedAsEditorSpelling } from '../../functions/shared/answerEquivalence.mjs';
++import { sameEquivalentExpression } from '../../functions/shared/equivalentExpression.mjs';
++import { wholeBracketBody } from '../../functions/shared/algebraicForm.mjs';
++import { simplifiedPolynomialProblem } from '../../functions/shared/simplifiedPolynomialForm.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import '../../functions/shared/formSpecificFieldGrading.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const plain = (value) => JSON.parse(JSON.stringify(value));
++
++const lessonQuestions = readdirSync(path.join(ROOT, 'teacher-import-jsons'), { recursive: true })
++  .map(String).filter((name) => name.endsWith('.json')).sort()
++  .flatMap((name) => parseAssignmentBlueprintText(readFileSync(path.join(ROOT, 'teacher-import-jsons', name), 'utf8')).questions)
++  .map((authored) => plain(authored.questionFamily ? resolveFamilyPreviewInstance(authored, { index: 0 }).question : authored));
++const question = (id) => lessonQuestions.find((entry) => entry.questionId === id);
++/** One box answered, the others holding their keys: 'held', 'right' or 'wrong', the same on both graders. */
++const verdict = (asked, boxId, value) => {
++  const field = asked.answerFields.find((entry) => entry.id === boxId);
++  if (formatProblemForResponse(field, value)) return 'held';
++  const answers = { ...Object.fromEntries(asked.answerFields.map((entry) => [entry.id, String(entry.answer)])), [boxId]: value };
++  const screen = gradeMultiAnswerResponse(asked, answers);
++  const response = plain(normalizeOrdinaryResponse({ question: asked, answerState: { parts: screen.parts } }));
++  const server = gradeServerResponse({ question: deliveredQuestionForGrading(asked), response });
++  const [seen, kept] = [screen, server].map((result) => result.parts.find((part) => part.id === boxId).isCorrect === true);
++  assert.equal(seen, kept, `${asked.questionId} ${boxId} ${value}: the screen and the server differ`);
++  return seen ? 'right' : 'wrong';
++};
++const onPath = async (field, value) => {
++  const plan = await mathPath.buildIssuePlan({ prompt: 'Write it.', responseFields: [{ id: 'answer', label: 'Answer', ...field }] });
++  return (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { answer: value } })).isCorrect;
++};
++
++test('a thousands comma inside an equation or an expression is read, in a lesson and on My Math Path (row 11)', async () => {
++  const fair = question('m3t2l2-cw-12');
++  assert.match(fair.prompt, /\$2,768/, 'the page prints the comma');
++  for (const value of ['7x + 5y = 2768', '7x+5y=2,768', '7x+5y=2{,}768', '2,768=7x+5y', '5y=2,768-7x']) {
++    assert.equal(verdict(fair, 'fees', value), 'right', value);
++  }
++  const band = question('m3t2l2-cw-15');
++  for (const value of ['2,800x+1,200y=236,000', '2,800x+1200y=236000']) assert.equal(verdict(band, 'sales', value), 'right', value);
++  assert.equal(verdict(question('a2r2-cw-8'), 'radicand', '1,000a^3'), 'right');
++  assert.equal(await onPath({ inputProfile: 'equation', expected: '10^r=10000' }, '10^r=10,000'), true);
++  assert.equal(await onPath({ inputProfile: 'inequality', expected: 'x>=1250' }, 'x>=1,250'), true);
++  assert.equal(await onPath({ inputProfile: 'equation', expected: 'y=1234567.5x' }, 'y=1,234,567.5x'), true);
++});
++
++test('…and another number, a wrong grouping or a space is still wrong', () => {
++  const fair = question('m3t2l2-cw-12');
++  for (const value of ['7x+5y=2,769', '7x+5y=27,68', '7x+5y=2,7680', '7x+5y=2, 768', '7x+5y=0,768', '7x+5y=2,768,']) {
++    assert.equal(verdict(fair, 'fees', value), 'wrong', value);
++  }
++});
++
++test('…and a list, a point, an interval and a set keep their commas', () => {
++  for (const kept of [
++    '1,250', '(1,250)', '\\left(1,250\\right)', '(x,1,250)', 'P=(1,250)', '[1,250)', '{1,250}', '\\{x,1,250\\}',
++    '\\left\\lbrace-209,223\\right\\rbrace', 'x\\in\\left\\lbrace209,223\\right\\rbrace', 'f(1,250)', 'x=1, 250',
++    '1,250\\cdot2', 'x=0,500', 'x=1,2345', 'x=1,250,3', 'x=12,34',
++  ]) assert.equal(typedAsEditorSpelling(kept), kept, kept);
++  // After a bracket that has closed, the number is outside it.
++  assert.equal(typedAsEditorSpelling('\\frac{x}{2}+1,250'), '\\frac{x}{2}+1250');
++  assert.equal(matchesFieldAnswer('1,250', { answer: '1250', inputProfile: 'list' }), false);
++  assert.equal(matchesFieldAnswer('(1,250)', { answer: '(1250)', inputProfile: 'orderedPair', answerFormat: 'orderedPair' }), false);
++  assert.equal(matchesFieldAnswer('(420,1600)', { answer: '(420,1600)', inputProfile: 'orderedPair', answerFormat: 'orderedPair' }), true);
++});
++
++test('no key in a lesson has a comma this would take out, so no key changes its meaning', () => {
++  const keys = lessonQuestions.flatMap((asked) => (asked.answerFields || []).flatMap((field) => [field.answer, ...(field.acceptedAnswers || [])]
++    .filter((key) => typeof key === 'string' && !(field.options || field.choices)?.length).map((key) => [asked.questionId, field.id, key])));
++  assert.ok(keys.length > 1500, `${keys.length} keys read`);
++  assert.deepEqual(keys.filter(([, , key]) => /\d,\d{3}/.test(key) && typedAsEditorSpelling(key) !== key), []);
++});
++
++test('every simplified-polynomial box keyed by a sum takes the sum in one pair of brackets (row 29)', () => {
++  let boxes = 0;
++  const seen = new Set();
++  for (const asked of lessonQuestions) {
++    for (const field of asked.answerFields || []) {
++      const key = String(field.answer ?? '');
++      if (field.answerForm !== 'simplifiedPolynomial' || !/.[+-]/.test(key.replace(/\s/g, ''))) continue;
++      boxes += 1;
++      seen.add(asked.questionId);
++      for (const value of [key, `(${key})`, `\\left(${key}\\right)`]) assert.equal(verdict(asked, field.id, value), 'right', `${asked.questionId} ${field.id} ${value}`);
++      assert.equal(verdict(asked, field.id, `(${key}+1)`), 'wrong', `${asked.questionId} ${field.id}: another value in brackets`);
++    }
++  }
++  assert.ok(boxes >= 39 && seen.size >= 25, `${boxes} boxes in ${seen.size} questions`);
++});
++
++test('…and brackets that leave work to do are still refused', () => {
++  const box = question('dp-pr-8');
++  for (const value of ['((3x+5))', '-(-3x-5)', '(3x+4+1)', '(x+2x+5)', '1(3x+5)', '(3x)+5', '(3x+5']) {
++    assert.equal(verdict(box, 'other', value), 'wrong', value);
++  }
++  for (const value of ['(x)', '(x)(y)', '(2a^2b)(4a^3b)', '(x+1)(x+2)', '2(x+1)', '-(x-4)']) {
++    assert.notEqual(simplifiedPolynomialProblem(value), null, value);
++  }
++});
++
++test('the one bracket helper the three readers share', () => {
++  for (const [text, body] of [['(x+1)', 'x+1'], ['((x))', '(x)'], [' (a)(b) ', null], ['(a)+(b)', null], ['x', null], ['(x', null], ['((x)', null], ['())(', null], ['', null]]) {
++    assert.equal(wholeBracketBody(text), body, JSON.stringify(text));
++  }
++  assert.equal(looksLikeArithmetic('(3/4)'), false, 'one number in brackets is not a calculation');
++  assert.equal(looksLikeArithmetic('(3)/(4)+(1)'), true);
++  // Its other two users read as before: every pair round the whole, however many.
++  for (const [value, key, expected] of [['((2x+4))/(((2)))', 'x+2', true], ['(((x+1)/(x-1)))', '\\frac{x+1}{x-1}', true], ['(x+1)/(x+2)', '(x+1)/(x-1)', false]]) {
++    assert.equal(sameEquivalentExpression(value, key), expected, value);
++  }
++  for (const [value, expected] of [['((-5))', true], ['-((5))', true], ['(-(10/2))', true], ['(2)(-2.5)', false]]) {
++    assert.equal(matchesFieldAnswer(value, { answer: '-5', inputProfile: 'number' }), expected, value);
++  }
++});
+
+base-commit: 9867c92874eedd6663dba069b32d5b7a80dd1db9
+-- 
+2.43.0
+

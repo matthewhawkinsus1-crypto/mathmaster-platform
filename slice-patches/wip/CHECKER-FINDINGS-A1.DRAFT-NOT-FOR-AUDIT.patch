@@ -1,0 +1,338 @@
+From 9867c92874eedd6663dba069b32d5b7a80dd1db9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:46:05 +0000
+Subject: [PATCH] Take a common factor over a denominator, read a fraction in
+ brackets, and hold a point in a number box
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRVFmhhBtFvnZG3dra
+---
+ .../simplestRadicalFormEquivalence.mjs.json   |   9 ++
+ .../notes/checker-findings-a1.md              |  16 +++
+ .../interaction/answerShapeGuard.js.json      |   3 +
+ .../shared/simplestRadicalFormEquivalence.mjs |  37 ++++-
+ src/platform/interaction/answerShapeGuard.js  |   8 ++
+ ...factorOverDenominatorAndPointHold.test.mjs | 128 ++++++++++++++++++
+ .../simplestRadicalFormEquivalence.test.mjs   |  10 +-
+ 7 files changed, 203 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/checker-findings-a1.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+ create mode 100644 tests/platform/factorOverDenominatorAndPointHold.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
+new file mode 100644
+index 0000000..8a11410
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/simplestRadicalFormEquivalence.mjs.json
+@@ -0,0 +1,9 @@
++[
++{"key":"23cecbfac9e100a7","at":"+53,6","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before."},
++{"key":"351044722c90369e","at":"+685,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"4bd55020fc1c9fc0","at":"+714,3","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before."},
++{"key":"6a0da0d32fc2919d","at":"+760,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"7e3df2b4de2cf0ee","at":"+746,3","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."},
++{"key":"952703a6913bca25","at":"+670,2","box":"c","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): a comment: rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before."},
++{"key":"c63019c2ecd54c4e","at":"+732,2","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): rows 9 and 33: a whole common factor taken out over a denominator, and a fraction in brackets in front of a root, are read as the simplified answers they are; every other verdict is as before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/checker-findings-a1.md b/docs/plans/switch-ledger/notes/checker-findings-a1.md
+new file mode 100644
+index 0000000..2d279dd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/checker-findings-a1.md
+@@ -0,0 +1,16 @@
++# CHECKER-FINDINGS-A1: why each box
++
++Rows 9, 33 and 13 of `docs/plans/2026-12-22-checker-findings-triage.md`.
++
++## Rows 9 and 33: two ways to write a simplified radical answer
++
++Box d (a fix to live grading; the hunks that are only comments are box c). `functions/shared/simplestRadicalFormEquivalence.mjs`.
++
++- **Row 9.** `5(5+√11)/14` is right for `(25+5√11)/14`. The whole common factor must be out, the fraction in lowest terms and the denominator worked out. With nothing under it, `2(1+√3)` stays wrong. The owner decided both for the secure test (Q152, Q161); this gives lessons the same rule.
++- **Row 33.** `(y⁴/x⁴)√x` is right for `(y⁴√x)/x⁴`. The comment already said so; the code did not look inside the brackets.
++- **One expectation moved.** `simplestRadicalFormEquivalence.test.mjs` pinned `7(3-√7)/2` and `7/2(3-√7)` as wrong on 19 November. The reason is written beside it.
++- No switch is possible: the lesson screen, the server, My Math Path and the secure tests share this one function.
++
++## Row 13: a point in a number box
++
++Box d. `src/platform/interaction/answerShapeGuard.js`. `(0,4)` where the key is 4 was sent and marked wrong. It is now held, as `y=4` already is, with "Write only the number, not a point in brackets." No try is spent. The guard is shared by lessons and My Math Path. Secure tests and Live Challenge do not use it, so nothing changes there. No verdict changes on the server.
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+new file mode 100644
+index 0000000..38a93a6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/answerShapeGuard.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c821a1ace43dff1d","at":"+62,8","box":"d","what":"CHECKER-FINDINGS-A1 (docs/plans/switch-ledger/notes/checker-findings-a1.md): row 13: a point typed in a number box is held with a sentence and no try is spent; it was sent and marked wrong before. Tests: tests/platform/factorOverDenominatorAndPointHold.test.mjs, tests/platform/simplestRadicalFormEquivalence.test.mjs."}
++]
+diff --git a/functions/shared/simplestRadicalFormEquivalence.mjs b/functions/shared/simplestRadicalFormEquivalence.mjs
+index c9bf24f..404a99a 100644
+--- a/functions/shared/simplestRadicalFormEquivalence.mjs
++++ b/functions/shared/simplestRadicalFormEquivalence.mjs
+@@ -50,6 +50,12 @@
+ //     denominator: ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are
+ //     −½(1 − √3) and −(1 − √3)/2. A whole number in front of a bracket is a
+ //     product still to multiply out: −4(2 + √3) is the question retyped;
++//   - except over a denominator, where taking the common factor out leaves
++//     nothing to do: 5(5 + √11)/14 is (25 + 5√11)/14 (the owner's Q152 and
++//     Q161 for the secure test, 2026-12-22; here for every box that uses this
++//     reader). The whole common factor must be out, the fraction in lowest
++//     terms and the denominator worked out: 2(10 + 2√3)/7, 10(5 + √11)/28 and
++//     5(5 + √11)/(25 − 11) still have a step left;
+ //   - brackets that change nothing, ∛((V)²), are not there.
+ // A decimal stays refused wherever it is (w^0.5 for w^(1/2)): a box that
+ // compares form takes the exact notation.
+@@ -661,7 +667,8 @@ const product = (factors) => (factors.length === 1 ? factors[0] : { t: 'prod', n
+ /**
+  * The whole expression as numerator over denominator: (√3 − 1)/2,
+  * y⁴√x/x⁴, (y⁴/x⁴)·√x and 9a⁶/b⁸ all have one. A fraction standing as a
+- * factor gives its parts to the whole, so (y⁴/x⁴)√x reads as y⁴√x over x⁴.
++ * factor gives its parts to the whole, in brackets or not, stacked or typed
++ * with a slash, so (y⁴/x⁴)√x reads as y⁴√x over x⁴.
+  */
+ const quotientOf = (tree) => {
+   let sign = 1;
+@@ -675,7 +682,14 @@ const quotientOf = (tree) => {
+   const top = [];
+   const bottom = [...node.den];
+   node.num.forEach((factor) => {
+-    if (factor.t === 'frac') { top.push(factor.num); bottom.push(factor.den); } else top.push(factor);
++    const inner = unwrap(factor);
++    if (inner.t === 'frac') {
++      top.push(inner.num);
++      bottom.push(inner.den);
++    } else if (inner.t === 'prod' && inner.den.length) {
++      top.push(...inner.num);
++      bottom.push(...inner.den);
++    } else top.push(factor);
+   });
+   if (!bottom.length) return { numerator: tree, denominator: null };
+   return { numerator: signed(product(top)), denominator: product(bottom) };
+@@ -697,7 +711,9 @@ const signedSum = (node) => {
+  * ½(√3 − 1) is (√3 − 1)/2 (Radicals L2 CW 11), and so are −½(1 − √3),
+  * (√3 − 1)·½ and −(1 − √3)/2. The numerator as { sign, sum, over }, the sum
+  * taken over `over` (1 when the fraction bar is the bracket's own), or null.
+- * A whole number in front stays a product to multiply out (readTerm).
++ * A whole number in front comes back as `times`: a common factor taken out
++ * when the whole has a denominator, and otherwise a product still to multiply
++ * out (simplestFormProblem).
+  */
+ const bracketOverNumber = (numerator) => {
+   const whole = signedSum(numerator);
+@@ -713,8 +729,8 @@ const bracketOverNumber = (numerator) => {
+   if (bracketAt < 0) return null;
+   const bracket = signedSum(node.num[bracketAt]);
+   const coefficient = exponentFraction(node.num[1 - bracketAt]);
+-  if (!coefficient || Math.abs(coefficient.p) !== 1) return null;
+-  return { sign: sign * bracket.sign * coefficient.p, sum: bracket.sum, over: coefficient.q };
++  if (!coefficient || !coefficient.p || (Math.abs(coefficient.p) !== 1 && coefficient.q !== 1)) return null;
++  return { sign: sign * bracket.sign * Math.sign(coefficient.p), sum: bracket.sum, over: coefficient.q, times: Math.abs(coefficient.p) };
+ };
+ 
+ /** Why this expression is not in simplest form, LEFT or UNREAD, or null when it is. */
+@@ -727,6 +743,9 @@ const simplestFormProblem = (tree) => {
+   const bracket = bracketOverNumber(numerator);
+   const overNumber = bracket && bracket.over > 1;
+   if (overNumber && denominator) return LEFT; // ½(√3 − 1)/2: a fraction of a fraction
++  // 5(5 + √11)/14 has its common factor out. With no denominator, 2(1 + √3)
++  // is read as one term, whose bracket is still to be multiplied out.
++  const times = bracket?.times || 1;
+   const aboveNodes = bracket && (overNumber || denominator)
+     ? termsOf(bracket.sum).map((term) => (bracket.sign < 0 ? { t: 'neg', arg: term } : term))
+     : termsOf(numerator);
+@@ -738,6 +757,14 @@ const simplestFormProblem = (tree) => {
+   // Like terms combined.
+   if (new Set(terms.map((term) => term.signature)).size !== terms.length) return LEFT;
+   if (!below) return null;
++  if (times > 1) {
++    // All of the common factor is out, and the denominator is worked out
++    // (not 25 − 11). The factor then counts toward lowest terms, below.
++    const inside = terms.map((term) => term.coefficient);
++    if (!inside.every(Number.isInteger) || inside.reduce((divisor, value) => gcd(divisor, value), 0) !== 1) return LEFT;
++    if (new Set(below.map((term) => term.info.signature)).size !== below.length) return LEFT;
++    terms.forEach((term) => { term.coefficient *= times; });
++  }
+   // Not a complex fraction: nothing above or below has a fraction of its own.
+   const denominatorTerms = below.map((term) => term.info);
+   if ([...terms, ...denominatorTerms].some((term) => term.denominator !== 1)) return LEFT;
+diff --git a/src/platform/interaction/answerShapeGuard.js b/src/platform/interaction/answerShapeGuard.js
+index de9be6d..e217a33 100644
+--- a/src/platform/interaction/answerShapeGuard.js
++++ b/src/platform/interaction/answerShapeGuard.js
+@@ -59,6 +59,14 @@ export const equalsSignProblemForResponse = (field = {}, value = '', { keys = []
+   if (!noKeys && format === 'number' && equals(value) && !keys.some(hasEqualsSign)) {
+     return 'Write only the number, without an equals sign. Leave out the part before "=".';
+   }
++  // A point in a number box: `(0,4)` where the y-intercept is asked and the
++  // key is 4. The student has the idea in the wrong shape, so the box says so,
++  // as it does for `y=4`, and no try is spent. It says it for a wrong point
++  // too, so it gives nothing away, and no number key is ever written as a
++  // point, so a Path box (noKeys) says it as well.
++  if (format === 'number' && /^\(.*,.*\)$/.test(normalizeAnswer(value)) && !keys.some((key) => key.includes(','))) {
++    return 'Write only the number, not a point in brackets.';
++  }
+   if (format === 'equation' && !hasEqualsSign(value) && keys.length && keys.every(hasEqualsSign)) {
+     return 'Write the full equation, including the equals sign.';
+   }
+diff --git a/tests/platform/factorOverDenominatorAndPointHold.test.mjs b/tests/platform/factorOverDenominatorAndPointHold.test.mjs
+new file mode 100644
+index 0000000..f9ad3ae
+--- /dev/null
++++ b/tests/platform/factorOverDenominatorAndPointHold.test.mjs
+@@ -0,0 +1,128 @@
++/*
++ * THREE RIGHT ANSWERS THE CHECKER REFUSED (docs/plans/2026-12-22-checker-findings-triage.md,
++ * rows 9, 33 and 13), on the lessons' own questions.
++ *
++ * Each lesson answer goes through the screen's grader and the server's, on the
++ * bytes the screen sends, and the two must agree. The key is the control.
++ */
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import test from 'node:test';
++
++import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
++import { formatProblemForResponse } from '../../src/platform/interaction/answerShapeGuard.js';
++import { pathEntryProblem } from '../../src/platform/path/pathResponseEntry.js';
++import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
++import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { isSimplestRadicalForm, radicalFormMiss, sameSimplestRadicalForm as same } from '../../functions/shared/simplestRadicalFormEquivalence.mjs';
++import '../../functions/shared/formSpecificFieldGrading.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const plain = (value) => JSON.parse(JSON.stringify(value));
++
++const lessonFiles = readdirSync(path.join(ROOT, 'teacher-import-jsons'), { recursive: true })
++  .map(String).filter((name) => name.endsWith('.json'))
++  .map((name) => readFileSync(path.join(ROOT, 'teacher-import-jsons', name), 'utf8'));
++/** The lesson question as the first student gets it. */
++const question = (id) => {
++  const text = lessonFiles.find((file) => file.includes(`"${id}"`));
++  const authored = parseAssignmentBlueprintText(text).questions.find((entry) => entry.questionId === id);
++  return plain(authored.questionFamily ? resolveFamilyPreviewInstance(authored, { index: 0 }).question : authored);
++};
++/** One box answered, the others holding their keys: 'held', 'right' or 'wrong', the same on both graders. */
++const verdict = (asked, boxId, value) => {
++  const field = asked.answerFields.find((entry) => entry.id === boxId);
++  if (formatProblemForResponse(field, value)) return 'held';
++  const answers = { ...Object.fromEntries(asked.answerFields.map((entry) => [entry.id, String(entry.answer)])), [boxId]: value };
++  const screen = gradeMultiAnswerResponse(asked, answers);
++  const response = plain(normalizeOrdinaryResponse({ question: asked, answerState: { parts: screen.parts } }));
++  const server = gradeServerResponse({ question: deliveredQuestionForGrading(asked), response });
++  const [seen, kept] = [screen, server].map((result) => result.parts.find((part) => part.id === boxId).isCorrect === true);
++  assert.equal(seen, kept, `${asked.questionId} ${boxId} ${value}: the screen and the server differ`);
++  return seen ? 'right' : 'wrong';
++};
++const keyIsRight = (asked, boxId) => assert.equal(verdict(asked, boxId, String(asked.answerFields.find((entry) => entry.id === boxId).answer)), 'right', `${asked.questionId} ${boxId}: its own key`);
++
++test('a common factor taken out over a denominator is right in a lesson, however it is built (row 9)', () => {
++  const dol = question('a2r2-dol-3');
++  assert.equal(dol.answerFields.find((entry) => entry.id === 'simplified').answer, '(25+5√11)/14');
++  keyIsRight(dol, 'simplified');
++  for (const value of [
++    '5(5+√11)/14', '(5+√11)5/14', '5(√11+5)/14', '\\frac{5\\left(5+\\sqrt{11}\\right)}{14}',
++    '\\frac{5}{14}\\left(5+\\sqrt{11}\\right)', '\\left(5+\\sqrt{11}\\right)\\cdot\\frac{5}{14}',
++  ]) assert.equal(verdict(dol, 'simplified', value), 'right', value);
++  const rx = question('rx-p-10');
++  keyIsRight(rx, 'second');
++  for (const value of ['5(5√3-6)/39', '-5(6-5√3)/39']) assert.equal(verdict(rx, 'second', value), 'right', value);
++});
++
++test('…and an answer with a step left, or another value, is still wrong', () => {
++  const dol = question('a2r2-dol-3');
++  for (const value of [
++    '10(5+√11)/28', // not in lowest terms
++    '5(5+√11)/(25-11)', // the denominator not worked out
++    '5(5+√11)/7', '5(5-√11)/14', '14(5+√11)/5', // other values
++    '\\frac{5}{5-\\sqrt{11}}', // the question typed back
++  ]) assert.equal(verdict(dol, 'simplified', value), 'wrong', value);
++  // All of the common factor has to be out.
++  assert.equal(same('4(5+√3)/7', '(20+4√3)/7'), true);
++  assert.equal(same('2(10+2√3)/7', '(20+4√3)/7'), false);
++  // With nothing under it, a whole number in front is a product still to multiply out (Q161).
++  for (const [value, key] of [['2(1+√3)', '2+2√3'], ['-4(2+√3)', '-8-4√3'], ['4(1+√3)/2', '2+2√3'], ['0(1+√3)/2', '0']]) {
++    assert.equal(isSimplestRadicalForm(value), false, value);
++    assert.equal(same(value, key), false, value);
++  }
++  // …and the student is still told that is the reason.
++  assert.equal(radicalFormMiss('2(1+√3)', '2+2√3'), 'notSimplest');
++  assert.equal(radicalFormMiss('10(5+√11)/28', '(25+5√11)/14'), 'notSimplest');
++});
++
++test('a fraction in brackets in front of a root is read as a fraction (row 33)', () => {
++  const cw4 = question('a2r2-cw-4');
++  keyIsRight(cw4, 'simplified');
++  for (const value of ['(y^4/x^4)√x', '√x(y^4/x^4)', '\\left(\\frac{y^4}{x^4}\\right)\\sqrt{x}', '((y^4/x^4))√x']) {
++    assert.equal(verdict(cw4, 'simplified', value), 'right', value);
++  }
++  for (const value of ['(y^8/x^8)√x', '(y^4/x^3)√x/x', '(x^4/y^4)√x', '(y^4/x^4)√(x^3)']) {
++    assert.equal(verdict(cw4, 'simplified', value), 'wrong', value);
++  }
++  assert.equal(same('(4/6)√3', '2√3/3'), false, 'not in lowest terms');
++});
++
++test('a point in a number box is held with a sentence, and no try is spent (row 13)', () => {
++  const HOLD = 'Write only the number, not a point in brackets.';
++  const dol = question('m3t2l1-dol-2');
++  const box = dol.answerFields.find((entry) => entry.id === 'b1');
++  assert.equal(box.label, 'y-intercept of y = 2x + 4');
++  keyIsRight(dol, 'b1');
++  // The same sentence for the right point and a wrong one: nothing is given away.
++  for (const value of ['(0,4)', '(0, 4)', '\\left(0,4\\right)', '(4,0)', '(0,-9)']) {
++    assert.equal(formatProblemForResponse(box, value), HOLD, value);
++    assert.equal(pathEntryProblem({ inputProfile: 'number' }, value), HOLD, `${value} on My Math Path`);
++  }
++  // A number, in brackets or not, and a wrong number are graded as before.
++  for (const [value, expected] of [['4', 'right'], ['(4)', 'right'], ['+4', 'right'], ['5', 'wrong'], ['(-4)', 'wrong']]) {
++    assert.equal(verdict(dol, 'b1', value), expected, value);
++  }
++});
++
++test('…and only there: a pair box, an expression box and a number box keyed with a comma are not held', () => {
++  assert.equal(formatProblemForResponse({ answerFormat: 'orderedPair', answer: '(0,4)' }, '(0,4)'), '');
++  assert.equal(formatProblemForResponse({ inputProfile: 'interval', answer: '(0,4)' }, '(0,4)'), '');
++  assert.equal(formatProblemForResponse({ inputProfile: 'number', answer: '(0,4)' }, '(0,4)'), '');
++  assert.equal(formatProblemForResponse({ inputProfile: 'number', answer: '1250' }, '1,250'), '');
++  assert.equal(pathEntryProblem({ inputProfile: 'orderedPair' }, '(0,4)'), '');
++});
++
++test('the server marks a point in a number box as it did: held on the screen is never right behind it', async () => {
++  const grading = { fields: [{ id: 'b', expected: 4, accepted: [], numericTolerance: 1e-6, inputProfile: 'number' }] };
++  const right = async (value) => (await mathPath.gradeResponse(grading, { responses: { b: value } })).isCorrect;
++  assert.equal(await right('4'), true);
++  assert.equal(await right('(0,4)'), false);
++});
+diff --git a/tests/platform/simplestRadicalFormEquivalence.test.mjs b/tests/platform/simplestRadicalFormEquivalence.test.mjs
+index d8bb829..b750c66 100644
+--- a/tests/platform/simplestRadicalFormEquivalence.test.mjs
++++ b/tests/platform/simplestRadicalFormEquivalence.test.mjs
+@@ -219,11 +219,15 @@ test('a unit fraction in front of a bracket is the bracket over its denominator:
+   assert.equal(isSimplestRadicalForm('\\frac{1}{2}\\left(\\sqrt{3}-1\\right)'), true);
+ });
+ 
+-test('…but a whole number in front of a bracket is a product still to multiply out, and lowest terms still count', () => {
++test('…but a whole number in front of a bracket with nothing under it is a product still to multiply out, and lowest terms still count', () => {
+   assert.equal(same('-4(2+\\sqrt{3})', '-8-4\\sqrt{3}'), false, 'the question retyped (Radical Expressions Honors CW 6)');
+   assert.equal(same('2(\\sqrt{3}-1)', '2\\sqrt{3}-2'), false);
+-  assert.equal(same('\\frac{7}{2}(3-\\sqrt{7})', '(21-7√7)/2'), false);
+-  assert.equal(same('7(3-\\sqrt{7})/2', '(21-7√7)/2'), false);
++  // These two were pinned as wrong on 2026-11-19, when the whole number in
++  // front could be the question retyped. The owner has since taken a common
++  // factor out over a denominator (Q152, and Q161, which keeps 2(1 + √3)
++  // wrong): nothing is left to do in 7(3 − √7)/2, so both are right now.
++  assert.equal(same('\\frac{7}{2}(3-\\sqrt{7})', '(21-7√7)/2'), true);
++  assert.equal(same('7(3-\\sqrt{7})/2', '(21-7√7)/2'), true);
+   assert.equal(same('-(1-\\sqrt{3})', '\\sqrt{3}-1'), false, 'a bracket with no fraction to stand for');
+   assert.equal(same('\\frac{1}{2}(2\\sqrt{3}-2)', '\\sqrt{3}-1'), false, 'not in lowest terms');
+   assert.equal(same('\\frac{1}{4}(2\\sqrt{3}-2)', '(√3-1)/2'), false, 'not in lowest terms');
+
+base-commit: 3c11bfcefb1f3108f362378d71496c258b475c64
+-- 
+2.43.0
+

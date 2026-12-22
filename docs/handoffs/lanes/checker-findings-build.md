@@ -3,22 +3,25 @@
 - **Branch:** `claude/lane-checker-findings-build`, from main `3c11bfcef`.
 - **Task:** the 25 rows in `docs/plans/content-fixes-checker-findings.md` (branch `claude/lane-content-fixes`). Rows 7, 26 and 43 belong to others.
 - **Reports to:** the lanes lead.
-- **Cut so far:** nothing. Group A is ready as two stacked patches in a scratch folder, not pushed, waiting for the go-ahead.
+- **Cut so far:** nothing. Group A is ready as two stacked patches saved as drafts in `slice-patches/wip/`, waiting for the go-ahead and the owner's yes. Nothing may apply them.
 
 ## Polish notes
 
-Raised only; nothing here is fixed by this lane.
+Newest first. Raised only, unless the row is in this lane's own files.
 
-| Where | What a person sees | Why it reads unfinished | Who meets it |
-|---|---|---|---|
-| My Math Path, grade 8 8.11B (`table-deviation`, `context-mad`, `mad-symmetric`), grade 7 7.3A `mixed-operation`, grade 6 6.2C `greatest-rational`. Read from the bank, not on a screen | The stored key is a fraction not worked out, such as `30/3` | If a screen shows the key, it shows `30/3` where 10 is meant | Students, if the key is shown |
-| Lesson `m3t2l5-cw-15` and its Honors twin. Read from the lesson file, not on a screen | "Rewrite each system with y alone", and some of the printed inequalities already have y alone | There is nothing to rewrite | Students |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| Lesson question `m3t2l5-cw-15` and its Honors twin, "Get to Know the Region". Read from the lesson file, not seen on a screen | "Rewrite each system with y alone", though some of the printed inequalities, such as 10 − 3x > y, already have y alone | no | student, teacher | `teacher-import-jsons`, T2 L5 Systems of Linear Inequalities | none |
+| My Math Path, grade 8 mean absolute deviation (`mm_gen_8_8_11B_table-deviation`, `context-mad`, `mad-symmetric`), grade 7 `mm_gen_7_7_3A_mixed-operation`, grade 6 `mm_gen_6_6_2C_greatest-rational`. Read from the bank, not seen on a screen | Where the screen shows the stored answer, it is a fraction not worked out, such as 30/3 for 10 | yes, if the answer is shown | student, teacher | `functions/seeds/pathQuestionBank`, the grade 6, 7 and 8 files | none |
 
 ## Rulings received
 
 - **2026-12-22, the lanes lead's brief.** Triage first; design only until the integrator's written go-ahead for each file by name; then wait before cutting. `functions/lib/mathPath.js` is closed for now. So are `fieldUnits.mjs`, `fieldUnitReading.mjs`, `formSpecificFieldGrading.mjs`, `teacherPathRuntime.js`, the Live Challenge draw files, the Path bank seeds and the regression tolerance files.
 
 - **2026-12-22, 21:43 UTC, the lanes lead.** "Cut nothing until I bring the go-ahead and the owner's yes. While you wait, in scratch only: (1) prepare group A as TWO stacked patches so the integrator can take the smaller first: A1 = rows 9, 33, 13 (files 1 and 6, 0 bytes); A2 = rows 11, 29 with the helper move (files 2 to 5); each with its own sweep table, tests and mutations; (2) for group B, write the owner's page [...] and the proof that Solver Race's unsolved steps are untouched; (3) keep group C as a list only." The lead has put the six files, the collision with the new-courses lane and the owner's questions on its board.
+
+- **2026-12-22, 21:45 UTC, the owner's standing instruction, relayed.** Note anything that lacks commercial polish, in looks or function, under `## Polish notes`, one row each, in the shape above. Do not stop to fix it. Made-up data only. A security weakness goes to the lead by message, never in a row.
+- **2026-12-22, 22:13 UTC, the lanes lead.** Push both draft patches under `slice-patches/wip/`, marked as drafts; they are not offered until the go-ahead by file and the owner's yes are both given. While waiting: the heavy runs on A1, one at a time, and the server functions it reaches; find where group B's 69 bytes come from and whether a form at 0 exists; polish rows.
 
 No audit verdict yet.
 
