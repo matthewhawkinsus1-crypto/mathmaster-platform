@@ -13,7 +13,55 @@ Things seen in passing that fall short of a commercial product. Raised only; not
 | --- | --- | --- | --- |
 | Live Challenge, a student's round, on a question the round cannot draw | A red box: "This question cannot be answered safely in Live Challenge. Replace this round before students play." | It is written for the teacher but shown to the student, who cannot replace a round | Students. Main's own draws never reach it from the bank; a safeguard is part of the Live Challenge patch |
 
+## For the options-shuffle lane
+
+**The finding.** A question can carry one shared list of options, or give each of its boxes its own list. The server shuffles the shared list. It never shuffles a box's own list. Nothing here is changed.
+
+**The line.** `functions/shared/pathQuestionGeneration.mjs`, main `53cb8403c`, lines 781 to 783, in `generatePathInstance`: `filled.choices` is shuffled with the draw's own random numbers. `filled.responseFields[n].choices` is not.
+
+**How I issued the boxes.** For every active question in `functions/seeds/pathQuestionBank` and `functions/seeds/secureAssessments`, and every version (`effectivePathVariants`), I made 6 draws with `mathPath.instantiateQuestion`, then `buildIssuePlan` and `buildSanitizedQuestion`, and read the order of the options sent. A key is matched by the option's id **or its label**: 96 secure boxes are keyed `Yes` or `No` with ids `yes` and `no`.
+
+**The counts: 984 boxes, all in the authored order in every draw.**
+
+| Options in the box | Right one 1st | 2nd | 3rd | 4th |
+| --- | --- | --- | --- | --- |
+| 2 | 466 | 274 | | |
+| 3 | 110 | 3 | 2 | |
+| 4 | 1 | 128 | 0 | 0 |
+| **All** | **577** | **405** | **2** | **0** |
+
+Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test 576, the Algebra II Honors unit test 96. My first figure for "first", 551, was too low: it missed boxes keyed by label.
+
+**The clearest case is three options: the right one is first in 110 of 115.**
+
+**Orders that matter, as far as I saw.** I looked for them with word patterns over every option list, and read the lists those found. I did not read all 984 boxes one by one.
+
+| Order | Boxes | Why |
+| --- | --- | --- |
+| Yes, No | 250 | The usual order; two options only |
+| `<`, `≤`, `>`, `≥` | 128 | `mm_district_dol2_q07`, `leftComparison` and `rightComparison`: a keypad's order |
+| `x`, `y` | 128 | `mm_district_dol2_q07` and `q11`, `variable` |
+| 0, 1, 2 (one box: 1, 2, 0) | 4 | A count, such as `real-zeros` and `extraneous-count` |
+| Increasing, Decreasing, Constant | 1 | `mm_A_2A_v2_context-domain-range`, 4th version, `behavior` |
+| Candidate A only, Candidate B only, Both candidates | 1 | `mm_A2_3D_v2_table-invalid-candidate`, 2nd version, `decision` |
+| "All real x" last | 4 | `mm_A2_2D_v2_right-` and `left-quadratic-root-composition`, `f-domain` and `g-domain` |
+
+- **No list says "all of the above" or "none of the above",** and no option points at another by its place or letter.
+- **202 versions have two or more boxes with the same list**, such as the axis labels "Time t" and "Water amount V". Shuffled apart, the same two options would swap places from one box to the next. One order for the whole question would read better.
+
+**Three things to know before cutting.**
+
+1. **The id sent to the student is made from the option's place** (`choiceRuntimeId`, `functions/lib/mathPath.js`: the authored id and the index). So the order must be fixed before `buildIssuePlan` and `buildSanitizedQuestion` both read it. In `generatePathInstance` it is.
+2. **The random numbers.** The shared shuffle draws from the same stream as the question's numbers, after them. A new shuffle placed after it leaves every number and the shared order as they are.
+3. **Live Challenge draws again when it grades.** A round open during the deploy would hold options with other ids. The release step in LIVE-CHALLENGE-LEVEL-NOT-ASKED's note, "no round or dry run open", covers it. Items already issued in My Math Path and tests keep their order.
+
+**A shuffle will not repair this one.** In the district DOL 2 test the answer to these boxes is the same in all 64 versions: `q01` association Yes and causation No; `q07` both comparisons `≤`, and `y`; `q11` `x`; `q12` A and C a function, B not. Two students with different versions have the same answers there. That is content, for a ruling.
+
 ## Latest, newest first (UTC from the clock)
+
+- **2026-12-22 18:11 UTC: the unit patch does not overlap the new-courses lane's two grader patches.** I read both, code and notes, and ran all three together. Its note says what each covers.
+  - The unit patch and Live Challenge have each passed 3 of 4 shards.
+  - The section "For the options-shuffle lane" is below. It corrects one count: the right option is first in 577 boxes, not 551.
 
 - **2026-12-22 17:42 UTC: LIVE-CHALLENGE-LEVEL-NOT-ASKED does not collide with the game design.** Its note now says how the two meet. One thing the clock repair must know: the clock has to be read from the version drawn, not from the family, because in 57 families the two can now differ in DOK.
   - The unit patch and Live Challenge have each passed 2 of 4 shards.
@@ -25,7 +73,7 @@ Things seen in passing that fall short of a commercial product. Raised only; not
   - `PATH-BANK-KEYS-RELEASE-NOTE-SENTENCE.patch` adds the one sentence the audit asked for. Documents only; ledger exit 0 against its parent and against main. Everything else stacks on it, with no file changed.
 
 - **2026-12-22 16:56 UTC: the stack is recut in the lead's order**, on main `53cb8403c`: keys, PATH-BANK-DOMAIN-RANGE-LABELS-NAME-THE-LETTER (new, two labels), LIVE-CHALLENGE-LEVEL-NOT-ASKED; and keys, labels, SIMILAR-PROBLEM, regression. Ledger exit 0 on each. Their full suites are running or waiting; the unit patch's too.
-  - **New finding, nothing changed:** when a question gives each box its own options, the server never shuffles them. In all 984 such boxes the right one is always in the same place, and in 551 it is first.
+  - **New finding, nothing changed:** when a question gives each box its own options, the server never shuffles them. In all 984 such boxes the right one is always in the same place, and in 577 it is first (corrected; I first wrote 551).
 
 - **2026-12-22 16:50 UTC: PATH-BANK-KEYS-WRONG-EVERY-VERSION is ready for audit.** Every gate passes; full suite 22,085 tests, 0 fail, 2 skipped.
   - **LIVE-CHALLENGE-LEVEL-NOT-ASKED is on hold.** Two existing tests fail with it. One found a real gap that is already on main: two boxes in one question need the letters t and V, which the phone keypad they check does not offer. The other read the wrong list of options. See the patch's section in `slice-patches/README.md`.

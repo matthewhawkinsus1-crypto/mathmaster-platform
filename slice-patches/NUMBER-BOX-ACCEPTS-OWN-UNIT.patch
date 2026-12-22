@@ -18,10 +18,10 @@ index 000000000..083f7fc3d
 +]
 diff --git a/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
 new file mode 100644
-index 000000000..55648d5f8
+index 000000000..3512291c7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/number-box-accepts-own-unit.md
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,47 @@
 +# Number boxes: the boxes of NUMBER-BOX-ACCEPTS-OWN-UNIT
 +
 +The owner's answer Q154 (22 December 2026): **a number box accepts the number followed by that question's own unit, that unit only.** One product file changes, `functions/shared/fieldUnits.mjs`, box **(a)**. It is grading code; the integrator gave the go-ahead in writing.
@@ -51,12 +51,19 @@ index 000000000..55648d5f8
 +
 +Another unit; a unit with no number; two units; the unit written twice; a wrong number with the right unit; a unit in a box whose label asks for none ("How many solutions …?").
 +
-+## Where the other lane's patch meets this one
++## How this meets the new-courses lane's two grader patches
 +
-+The new-courses lane plans GRADER-FUNCTION-NAME-FORMS: a key typed `sin(x)` against the box's `\sin x`. It was not published when this was cut, so I have read its description, not its code. Both faults come from the editor writing a maths name as a command.
++Read in full, code and notes, at the tip `4d3032c90` of `claude/lane-new-courses-geometry-precalc-calculus`. All three come from one habit of the answer box: it writes a maths name as a command, `\sin`, `\ln`, `\sec`.
 +
-+- **Theirs** is about functions in an expression, where `\sin x` means a sine.
-+- **This one** reads letters back only after the last digit of the answer, only in a box that shows a unit and whose key is a plain number, and only to compare them with that unit. It changes no answer that any other rule reads, so the two do not overlap.
++| Patch | What it covers | Where |
++| --- | --- | --- |
++| GRADER-FUNCTION-NAME-FORMS (sha256 `42347b47…`) | A function name written another way: `\sin x` for `sin(x)`. Read only when the key and the answer both hold a function with its argument | `functionNameForms.mjs` (new), `answerEquivalence.mjs` |
++| GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146…`), on top of it | `2sin(x)` is not `sin(2x)`: the polynomial reader takes a function and its argument as one thing | `algebraicForm.mjs`, `factoredPolynomialExpressionEquivalence.mjs` |
++| This one | A unit word after a number: `1.57\sec onds` is 1.57 seconds. Read only when the key is a plain number and the box shows that unit | `fieldUnits.mjs` |
++
++**The rewriting is not repaired twice.** A key is either a plain number or holds a function, never both, so no answer reaches both repairs. No file is changed by two of them.
++
++**Checked together.** All three apply with no conflict on main `53cb8403c`, and their tests pass together (46 of 46, with `fairAnswerForms`). I marked 2,592 answers typed in number boxes (right units, wrong units, `\sec x`, `\log s`, `cost`): the two function patches change none. I marked 20 answers to function keys, in boxes with and without a unit: this patch changes none.
 +
 +## Release
 +
