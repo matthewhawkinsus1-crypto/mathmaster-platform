@@ -6,6 +6,16 @@ Product code and tests are never changed here; what is owed is listed for the la
 Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, not delivered yet;
 3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being read; 5. the moving-explanations and guided-notes slices: the first is below.
 
+## WRITING-STANDARD, third cut (`claude/lane-design-moving-explanations` at `4db23babe`): nothing owed, TAKE once the full suite is green
+
+sha256 `b60e56d56832`; tree `82471e2e2907` on `73f7c5aeb75b` (as its page says) and `1eb54c20bf4c` on main `dd63511ff`. This replaces both rows for it below.
+- **The integrator's ruling is met.** I changed 60 listed texts of the real lesson files, one at a time: one word replaced passes in all 60 with nothing else to do; one word added fails in all 60.
+- **How it works now:** the list has one line for each place a long text is shown, with its length. A corrected text is let be only in the same question and kind, and only up to its listed length. The list cannot grow, and a shortened text is held to its new length.
+- **Planted faults, all red:** growth allowed; a shortened text not recorded; a line added to the list.
+- Still only documents, scripts, the list, its test and one `package.json` script. Nothing under `src/` or `functions/`, so no teacher or student sees a change and the first load is the same.
+- **Known limits, stated on its page:** renaming a lesson file or question after a correction brings the limit back for that text; a new number in a question can ask for the list to be brought up to date (one command).
+- **What I ran:** its 12 tests on main, ledger and lint, all pass. **Still running:** the full platform suite and `tests/tools` with it on main `dd63511ff`. The lane's own gate had not finished when it wrote.
+
 ## LIVE-CHALLENGE-SOUND (`claude/lane-live-challenge-sound` at `84018c3a4`): IN PROGRESS, nothing against it so far
 
 sha256 `2c4d0b4245a7`, tree `861d0fa00c97` on main `dd63511ff`: both match.
@@ -20,7 +30,7 @@ My runs so far: 1,426 tests in the 141 related files pass, and the ledger and li
   One stayed green: a sound on every leaderboard change in `LiveChallengeStudent.jsx`. The test looks for a few words on the same line as `playSound(`. Holding the exact list of `playSound` calls would close it. Small, and the code is right today.
 - **For the owner,** as the lane says: a wrong answer makes a sound neighbours can hear, and sound starts on unless the device asks for reduced motion.
 
-## WRITING-STANDARD, re-cut (`claude/lane-design-moving-explanations` at `77fa19eb6`): TAKE WITH CHANGES, one more re-cut owed
+## WRITING-STANDARD, re-cut (`claude/lane-design-moving-explanations` at `77fa19eb6`): replaced by the third cut above
 
 sha256 `34c0f4bcf5ef`; tree `1f927b46065b` on `73f7c5aeb75b` and `feb7df04c6af` on main `dd63511ff`: all match. This replaces the row for `862f4c410b3e` below.
 - All four points owed are done. My "city bus" change to a prompt now passes, and money is no longer read as a formula. The list is 3,280 texts by the lane's count.
