@@ -21,6 +21,11 @@ export const OWNER_BLANK = '[TO BE DECIDED BY THE OWNER]';
 /** Shown at the top of every page while its words are a draft. */
 export const DRAFT_NOTICE = 'Draft. These words have not been approved for publication.';
 
+/*
+ * A page's status is 'draft' or 'approved', and only the owner makes it
+ * 'approved'. tests/platform/publicPagesReady.test.mjs fails when the switch
+ * is on while any page is still a draft or still holds a blank.
+ */
 const privacy = {
   title: 'Privacy',
   status: 'draft',
@@ -67,9 +72,10 @@ const privacy = {
         { id: 'P-17', list: true, text: 'The student\'s math teacher or teachers.' },
         { id: 'P-18', list: true, text: 'The school district\'s MathMaster administrator.' },
         { id: 'P-19', list: true, text: `The people who run MathMaster: ${OWNER_BLANK}` },
-        { id: 'P-20', text: 'Teachers see the work, grades, supports and history only of students in classes they teach.' },
+        { id: 'P-20', text: 'A student\'s work, grades, supports and history are shared with the student\'s teacher or teachers of record.' },
         { id: 'P-21', text: 'Class lists, assignments and answer keys are shared among the platform\'s teachers.' },
-        { id: 'P-22', text: 'Other students cannot see a student\'s grades or work.' },
+        { id: 'P-22', text: 'Other students cannot see a student\'s grades or work, except in the two classroom activities described next.' },
+        { id: 'P-49', text: 'In Student Spotlight a teacher can ask to show a student\'s current work to the class; nothing is shown unless the student chooses Present Now, and then the work appears on the teacher\'s screen with the student\'s name.' },
         { id: 'P-23', text: 'In class games students appear under made-up game names unless the teacher chooses to show names.' },
         { id: 'P-24', text: 'If names are shown, classmates in the game and anyone who can see the classroom screen can read them, next to the score.' },
       ],
@@ -88,7 +94,7 @@ const privacy = {
       items: [
         { id: 'P-29', text: 'AI assistance is a district-level switch.' },
         { id: 'P-30', text: 'When it is on, AI helps teachers write questions.' },
-        { id: 'P-31', text: 'MathMaster sends the AI service lesson content and adds no student names, work or grades; teachers are told not to type student information into AI directions.' },
+        { id: 'P-31', text: 'MathMaster sends the AI service lesson content and adds no student names, work or grades.' },
         { id: 'P-32', text: 'Students do not chat with AI in MathMaster.' },
         { id: 'P-33', text: 'AI never grades students; it can help a teacher draft a question and its key, and the teacher reviews it.' },
         { id: 'P-34', text: `The AI companies MathMaster uses: ${OWNER_BLANK}` },
@@ -150,7 +156,7 @@ const terms = {
     {
       heading: 'Accounts',
       items: [
-        { id: 'T-03', text: 'Teachers sign in with Google, and a teacher must be on the authorized list.' },
+        { id: 'T-03', text: 'Teachers sign in with Google, or with an email and password; with Google, a teacher must be on the authorized list.' },
         { id: 'T-04', text: 'Students sign in with a student ID and PIN, or with a Google account linked to their rostered ID.' },
         { id: 'T-05', text: 'A student who forgets a PIN asks the teacher to reset it.' },
       ],

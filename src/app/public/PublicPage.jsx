@@ -3,7 +3,8 @@
  *
  * Fetched on demand (publicPageSlot.js), never in a first load, and drawn in
  * place of the app, so it opens without signing in and asks nothing of the
- * account. It reads no student data and calls no server.
+ * account. It reads no student data. Signed out it calls no server; signed in, the
+ * app's ordinary sign-in check still runs around it.
  *
  * Plain on purpose: one column of text, headings in order, real links, a skip
  * link, the page named in the title. Its colours are the theme's tokens, so
@@ -48,7 +49,7 @@ export default function PublicPage({ page }) {
       </header>
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mm-public__main">
         <h1>{words.title}</h1>
-        {words.status === 'draft' && <p className="mm-public__draft" role="note">{DRAFT_NOTICE}</p>}
+        {words.status !== 'approved' && <p className="mm-public__draft" role="note">{DRAFT_NOTICE}</p>}
         {words.sections.map((section) => (
           <section key={section.heading}>
             <h2>{section.heading}</h2>

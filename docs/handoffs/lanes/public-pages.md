@@ -29,6 +29,18 @@ There are 15. Each is drawn on its page as `[TO BE DECIDED BY THE OWNER]`. The l
 
 C-03, the contact method, is blank on the integrator's instruction: no email address of any person, the company name only.
 
+## Changed after audit six
+
+Audit six's verdict on the first cut was TAKE WITH CHANGES, with five things owed. All five are in this cut.
+
+1. A new test, `publicPagesReady.test.mjs`, fails when the switch is on while a page is a draft or a sentence is a blank. The words test now lets a filled, approved page stand.
+2. T-03 says teachers can also sign in with an email and password.
+3. P-22 names its two exceptions, and a new sentence, P-49, describes Student Spotlight.
+4. P-31 no longer says teachers are told not to type student information. No screen tells them. It is a polish note now.
+5. P-20 is worded to today's `main`. The stronger sentence is listed as a row to change when three patches land.
+
+There are 75 sentences now, and still 15 blanks.
+
 ## Why
 
 The product has no Privacy, Terms or Contact page, so nothing can link to one. A visiting instructional coordinator or IT director looks for them first, before any account. The polish walk asked for the links and found no page to point at.
@@ -40,7 +52,7 @@ One switch, `PUBLIC_PAGES`, **off**. It is in `src/platform/publicPages/publicPa
 With the switch on:
 
 - `/privacy`, `/terms` and `/contact` each open a plain page. They open signed out and signed in.
-- The page is fetched when someone opens it. It reads no account and calls no server.
+- The page is fetched when someone opens it. It reads no student data. Signed out it calls no server. Signed in, the app's ordinary sign-in check still runs around it, which for a teacher asks the server for their role.
 - The sign-in page shows three links under the form: Privacy, Terms, Contact.
 - The foot of a student's Home, Grades and Assignments shows the same three links above the build stamp. Each opens in a new tab, so the student's work stays open, and the link says so to a screen reader.
 - Every page shows "Draft. These words have not been approved for publication." at the top until the owner approves its words.
@@ -50,7 +62,9 @@ With the switch off, which is how it ships:
 - No address, no link and no page exists. `/privacy` does what it does today: sign-in for a signed-out visitor, and Home with "That page is not in MathMaster" for someone signed in.
 - The built app is byte for byte `main`'s (see "Checks").
 
-The switch is turned on by changing `false` to `true` in that one file, in a release. Before that, the owner reads the table, fills the blanks, and the draft notice comes off (`status: 'draft'` in `src/app/public/publicPageWords.js`).
+The switch is turned on by changing `false` to `true` in that one file, in a release. Before that, the owner reads the table, fills the blanks, and approves each page: its `status` in `src/app/public/publicPageWords.js` becomes `'approved'` and each of its rows here reads "owner approved". The draft notice is drawn for any page that is not approved.
+
+**A test stops the switch going on early.** `tests/platform/publicPagesReady.test.mjs` fails when the switch is on while any page is a draft or any sentence is a blank. It names each one.
 
 ## Every sentence, for the owner
 
@@ -86,9 +100,10 @@ Where the legal research says a sentence of the older draft should not be used a
 | P-17 | The student's math teacher or teachers. | `docs/commercial/privacy-at-a-glance-draft.md:34` | owner must read |
 | P-18 | The school district's MathMaster administrator. | `docs/commercial/privacy-at-a-glance-draft.md:35` | owner must read |
 | P-19 | The people who run MathMaster: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/privacy-at-a-glance-draft.md:36` asks the owner to say who | owner must read and decide |
-| P-20 | Teachers see the work, grades, supports and history only of students in classes they teach. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
+| P-20 | A student's work, grades, supports and history are shared with the student's teacher or teachers of record. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` ("Student records are scoped to the teacher of record") | owner must read. It does not say "only": see "A row to change when later patches land" |
 | P-21 | Class lists, assignments and answer keys are shared among the platform's teachers. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
-| P-22 | Other students cannot see a student's grades or work. | `docs/commercial/privacy-at-a-glance-draft.md:38` | owner must read |
+| P-22 | Other students cannot see a student's grades or work, except in the two classroom activities described next. | `docs/commercial/privacy-at-a-glance-draft.md:38`; the two activities are P-49 and P-23 with P-24 | owner must read |
+| P-49 | In Student Spotlight a teacher can ask to show a student's current work to the class; nothing is shown unless the student chooses Present Now, and then the work appears on the teacher's screen with the student's name. | `src/app/student/studentShellViews.jsx:351-353`; `src/components/teacher/StudentSpotlightView.jsx:39-40`; `src/components/teacher/LiveClassMonitor.jsx:733` | owner must read |
 | P-23 | In class games students appear under made-up game names unless the teacher chooses to show names. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
 | P-24 | If names are shown, classmates in the game and anyone who can see the classroom screen can read them, next to the score. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
 | P-25 | Student records are stored with Google. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:88` (B); `docs/commercial/legal-research/wording-changes.md:12` (B) | owner must read |
@@ -97,7 +112,7 @@ Where the legal research says a sentence of the older draft should not be used a
 | P-28 | Messages to families go through the district's messaging system or the teacher's school email. | `docs/commercial/privacy-at-a-glance-draft.md:45` | owner must read |
 | P-29 | AI assistance is a district-level switch. | `docs/commercial/2026-12-11-site-claims-ledger.md:97` | owner must read |
 | P-30 | When it is on, AI helps teachers write questions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
-| P-31 | MathMaster sends the AI service lesson content and adds no student names, work or grades; teachers are told not to type student information into AI directions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
+| P-31 | MathMaster sends the AI service lesson content and adds no student names, work or grades. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
 | P-32 | Students do not chat with AI in MathMaster. | `docs/commercial/2026-12-11-site-claims-ledger.md:100` | owner must read |
 | P-33 | AI never grades students; it can help a teacher draft a question and its key, and the teacher reviews it. | `docs/commercial/2026-12-11-site-claims-ledger.md:99` | owner must read |
 | P-34 | The AI companies MathMaster uses: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/2026-12-11-site-claims-ledger.md:98`: name the provider only after the planned change lands | owner must read and decide |
@@ -122,7 +137,7 @@ Where the legal research says a sentence of the older draft should not be used a
 | --- | --- | --- | --- |
 | T-01 | MathMaster is provided by MathMaster Learning LLC. | `docs/commercial/owner-decisions.md:199` (B) | owner must read |
 | T-02 | The agreement between a school district and the company: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
-| T-03 | Teachers sign in with Google, and a teacher must be on the authorized list. | `docs/commercial/2026-12-11-site-claims-ledger.md:82` | owner must read |
+| T-03 | Teachers sign in with Google, or with an email and password; with Google, a teacher must be on the authorized list. | `src/LoginScreen.jsx:282-293`; `docs/commercial/2026-12-11-site-claims-ledger.md:82` | owner must read |
 | T-04 | Students sign in with a student ID and PIN, or with a Google account linked to their rostered ID. | `docs/commercial/2026-12-11-site-claims-ledger.md:82`; `docs/commercial/2026-12-11-site-claims-ledger.md:83` | owner must read |
 | T-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
 | T-06 | Rules for acceptable use: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
@@ -152,6 +167,14 @@ Where the legal research says a sentence of the older draft should not be used a
 | C-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
 | C-06 | If something looks wrong (you can see a student who is not yours, or a student reports seeing someone else's work), stop and tell your district's MathMaster administrator the same day. | `docs/commercial/privacy-at-a-glance-draft.md:81` | owner must read |
 
+### A row to change when later patches land
+
+| Row | Today's sentence | The later sentence | When |
+| --- | --- | --- | --- |
+| Row P-20 | A student's work, grades, supports and history are shared with the student's teacher or teachers of record. | Teachers see the work, grades, supports and history only of students in classes they teach. | Only after the teacher-boundary patches 1c (TEACHER-SEES-OWN-CLASSES), 1a (ASSIGNMENT-CLASSES-OWNER) and TEACHER-READS-OWN-STUDENT are on `main` and released. Until then the later sentence is not true and must not be published. |
+
+The later sentence is the claims ledger's own (`:95`). Audit six found it rests on fixes that are not on `main`. Today's sentence says who a record is shared with and does not say nobody else can see it.
+
 ### Left out on purpose
 
 | What | Why |
@@ -162,6 +185,7 @@ Where the legal research says a sentence of the older draft should not be used a
 | The 30-day and 60-day deletion promise | `privacy-at-a-glance-draft.md:52`: not to be published before the agreement is signed. It is a blank (P-38). |
 | Names of AI companies | The claims ledger (`:98`): name the provider only after the planned change lands. It is a blank (P-34). |
 | "Our practice is written by us and does not contain actual test questions" | `16-claims-test-names-and-address.md:82` (B) says to confirm it is true before publishing. Nobody has. |
+| "Teachers are told not to type student information into AI directions" | The claims ledger (`:98`) proposes it, and no screen tells a teacher so. The only such line is in the request written for the AI. It was in the first cut of P-31 and audit six found it untrue. See "Polish notes". |
 | "AI is off unless the district asks for it" | The claims ledger (`:97`) marks "AI is off for a new district" as not true today. Only "a district-level switch" is used (P-29). |
 | Any law by name, any date, any number of days | None was given to the lane. `publicPagesWords.test.mjs` fails if one appears. |
 | The name of any district, school or person | The brief. The company's name is used (T-01, C-01), from `owner-decisions.md:199` (B). |
@@ -169,7 +193,10 @@ Where the legal research says a sentence of the older draft should not be used a
 ### Sentences the owner may want to weigh first
 
 - **P-21** says class lists, assignments and answer keys are shared among all teachers on the platform. It is true today (claims ledger `:95`) and a visitor from another district will read it.
-- **P-22** ("Other students cannot see a student's grades or work") comes from the older draft. The claims ledger (`:95`) adds that any signed-in account can list every class's name, period, course and teacher email, with no student names. The sentence does not say that.
+- **P-20** was reworded after audit six. It no longer says "only". The stronger sentence waits for three patches (see the row above).
+- **P-22** comes from the older draft, and now names its two exceptions: Student Spotlight (P-49) and class games (P-23, P-24). The claims ledger (`:95`) adds that any signed-in account can list every class's name, period, course and teacher email, with no student names. The sentence does not say that.
+- **"What MathMaster keeps about a student" reads as a full list and is not one.** Audit six found it leaves out questions a student sends the teacher, learning goals and class points. The lane found no document that states these for families, so it added no sentence. The owner may want the list completed, or its heading to say "includes".
+- **T-03** now says teachers can also use an email and password. The lane did not check whether the authorized list also governs that way in, so the sentence claims it for Google only.
 - **P-36** says some browser read-aloud voices are online. It is in the claims ledger (`:118`), and not in the older family draft.
 - **P-40** says some records stay after a student is deleted unless the district asks. The legal research lists six kinds; the page names two.
 - **T-09 and T-10** (test names) are the legal research's proposed line. It did not check who owns each name.
@@ -192,7 +219,7 @@ The patch, its sha256, its base, the tree it gives and the full suite's exact co
 
 The page itself is two files fetched only when a page is opened: 10,161 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
 
-**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7) and `publicPagesLinks.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
+**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7), `publicPagesLinks.test.mjs` (3) and `publicPagesReady.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
 
 | Broken on purpose | What failed |
 | --- | --- |
@@ -204,6 +231,12 @@ The page itself is two files fetched only when a page is opened: 10,161 bytes of
 | The sign-in links leaving `null` behind when off | the links test |
 | A footer link without its new tab | the links test |
 | A source line that is past the end of its file | the words test |
+| The switch set to `true` **and** the fold test's own line changed to agree (audit six's way in) | the ready test, naming 3 draft pages and 15 blanks |
+| The same, with every blank filled but the pages left as drafts | the ready test, naming 3 draft pages |
+| The same, with the pages marked approved but one blank left | the ready test and the words test |
+| A page's status set to a word other than draft or approved | the words test |
+
+And one thing that must pass: with every blank filled, every page approved, every row reading "owner approved" and the switch on, the ready test and the words test pass, a contact email among the owner's words included. Only the switch list's own row and the fold test's "off as shipped" line are then left to change, on purpose.
 
 **In a browser.** `node tests/browser/publicPagesJourneys.mjs`: 148 checks, 148 passed. Chromium, the real app with in-memory fakes and the switch forced on for the test only. At 390 and at 1366 wide, signed out: each page opens with no sign-in form; every sentence is drawn; nothing runs past the right edge; the skip link is the first Tab and lands on the page; Tab reaches every link and each shows a focus ring; axe's WCAG 2.0 and 2.1 A and AA rules find nothing; every run of text is at least 4.5 to 1 in the light and the dark theme (lowest 7.85 and 9.7); in forced colours the blank and the draft notice keep their borders; in print the navigation is gone and the words are black on white. The sign-in page shows the three links for a student and for a teacher, inside the card, and a link opens its page. Signed in as a student, the foot of Home shows the three links above the build stamp, and one opens its page in a new tab.
 
@@ -239,6 +272,8 @@ Things seen on the way that lack commercial polish. Raised, not fixed.
 - The sign-in page's headline panel says "Algebra practice". The platform now holds Grade 6 to Algebra II.
 - The harness signs a synthetic teacher in at a plain `/`, so "Back to MathMaster" could not be checked to land on sign-in there. In production a signed-out visitor gets sign-in.
 - The build stamp at the foot of student screens is a raw commit id. Beside "Privacy, Terms, Contact" it reads as a fault to a visitor. It may want a label, or to move.
+- No screen tells a teacher not to type student information into the AI direction boxes. The Privacy page asks it of them (P-46), and the boxes themselves say nothing. A short notice beside each box would make the page's request something the product also says.
+- The footer links open a new tab. A student who did not tick "Keep me signed in" is signed out in that tab, and audit six found this clears what the student's TEAMS card remembers on the device. Any new tab does this today; the links invite it.
 - A blank that wraps on a phone draws its dashed box across two lines. It is clear, and it is not pretty. It goes away when the blanks are filled.
 - The teacher's screens have no footer at all, so a teacher has nowhere to find these pages after signing in until the account menu carries them.
 - The public page's header says only "MathMaster". There is no logo mark there, as there is on sign-in.
