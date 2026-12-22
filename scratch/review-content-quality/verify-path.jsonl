@@ -1,0 +1,65 @@
+{"bank":"grade6","id":"mm_gen_6_6_7D_identity-inverse","draws":1}
+{"bank":"grade6","id":"mm_gen_6_6_13B_deterministic-vs-data","draws":1}
+{"bank":"grade7","id":"mm_gen_7_7_2_subset-statement","draws":4}
+{"bank":"grade7","id":"mm_gen_7_7_3A_subtracting-a-negative","draw":29,"field":"answer","try":["No — the answer is $0$","No — subtracting a negative adds, so the answer is $ 0 $"]}
+{"bank":"grade6","id":"mm_gen_6_6_7D_factor-gcf","field":"answer","try":["8(x+3)","8(1x+3)"]}
+{"bank":"grade6","id":"mm_gen_6_6_7C_reverse-factor","field":"answer","try":["3(x+12)","(x+12)*3","(x+12)3"]}
+{"bank":"grade7","id":"mm_gen_7_7_6G_part-to-part","field":"answer","try":["8/12","8:12","2:3","8 to 12"]}
+{"bank":"grade6","id":"mm_gen_6_6_4C_ratio-from-total","field":"answer","try":["11/26","11:26"]}
+{"bank":"grade7","id":"mm_gen_7_7_6D_spinner-favorable","field":"answer","try":["1/8","12.5%"]}
+{"bank":"grade7","id":"mm_gen_7_7_10A_two-step-equation","field":"answer","try":["7x+40=166","7x=166-40"]}
+{"bank":"grade6","id":"mm_gen_6_6_8C_rectangle-equation","field":"answer","try":["11x=99","x=99/11"]}
+{"bank":"grade6","id":"mm_gen_6_6_10A_solve-inequality","field":"answer","try":["x>18","x+2>20"]}
+{"bank":"grade7","id":"mm_gen_7_7_11A_solve-at-least","field":"answer","try":["9x-9>=117"]}
+{"bank":"grade6","id":"mm_gen_6_6_2E_fraction-to-quotient","field":"answer","try":["15","30/2"]}
+{"bank":"grade6","id":"mm_gen_6_6_4G_fraction-to-decimal","field":"answer","try":["0.49","49/100"]}
+{"bank":"grade6","id":"mm_gen_6_6_4B_unit-rate","field":"answer","try":["10","80/8"]}
+{"bank":"grade8","id":"mm_gen_8_8_10C_reverse-rule","draws":1}
+{"bank":"grade8","id":"mm_gen_8_8_10C_reverse-rule","field":"answer","try":["-9","multiply by -1","-1"]}
+{"bank":"grade8","id":"mm_gen_8_8_5I_from-words","field":"answer","try":["y=13x+141","y=13t+141","V=13t+141"]}
+{"bank":"grade8","id":"mm_gen_8_8_5H_reverse-nonprop","field":"answer","try":["y=3x+13","f(x)=3x+13"]}
+{"bank":"grade8","id":"mm_gen_8_8_7A_sphere-volume","field":"answer","try":["11488.21","11488.2","11488.213","11488"]}
+{"bank":"grade8","id":"mm_gen_8_8_11B_context-mad","field":"answer","try":["10/3","3.33"]}
+{"bank":"grade8","id":"mm_gen_8_8_4A_ramp-context","field":"answer","try":["10/37","0.27"]}
+{"bank":"grade8","id":"mm_gen_8_8_10A_reverse-translation","draw":2,"field":"answer","try":["-4","4","4 left"]}
+{"bank":"grade8","id":"mm_gen_8_8_2C_to-standard","field":"answer","try":["7000","7*10^3"]}
+{"bank":"digitalSAT","id":"mm_sat_A_5C_4_substitution_v21","draw":12,"field":"answer","try":["-7","-1","0"]}
+{"bank":"digitalSAT","id":"mm_sat_native_prob_ch1_union-overlap_v21","draw":23,"field":"answer","try":["1/2","50%","50"]}
+{"bank":"algebra2","id":"mm_A2_5C_v2_role-error-repair-both-directions","draw":3,"field":"diagnosis","try":["The student's rewrite is already equivalent."]}
+{"bank":"algebra2","id":"mm_A2_4F_v2_exact-quadratic-formula","field":"minus-root","try":["(4-sqrt(8))/2","2-sqrt(2)"]}
+{"bank":"algebra2","id":"mm_A2_5D_v2_nonpower-exponential-log-solve","field":"exact","try":["ln(7)/ln(2)","log_2(7)","log(7)/log(2)","\\frac{\\ln7}{\\ln2}"]}
+{"bank":"algebra2","id":"mm_A2_4C_v2_reverse-build-from-effects","field":"equation","try":["y=-0.5\\sqrt{-4(x+2)}+2","y=-\\frac{1}{2}\\sqrt{-4(x+2)}+2"]}
+{"bank":"algebra2","id":"mm_A2_4D_v2_positive-complete-square","field":"vertex-form","try":["f(x)=3(x+5)^2-5","y=3(x+5)^2-5","3(x+5)^2-5"]}
+{"bank":"algebra2","id":"mm_A2_4D_v2_positive-complete-square","variant":1,"field":"vertex-form","try":["f(x)=4(x-0.5)^2-7","f(x)=4(x-1/2)^2-7"]}
+{"bank":"algebra2","id":"mm_A2_5B_v2_growth-explicit-and-recursive","field":"explicit","try":["P=360(1.25)^t","P(t)=360(1.25)^t"]}
+{"bank":"algebra2","id":"mm_A2_5B_v2_growth-explicit-and-recursive","field":"recursive","try":["P_n=1.25P_{n-1}","P_{n+1}=1.25P_n"]}
+{"bank":"algebra2","id":"mm_A2_3A_v2_graph-linear-quadratic-system","field":"quadratic","try":["y=(x-2)^2-1","y=x^2-4x+3","y=(x-1)(x-3)"]}
+{"bank":"algebra2","id":"mm_A2_3C_v2_tangent-repeated-root","field":"factor","try":["(x+2)^2=0","(x+2)(x+2)=0"]}
+{"bank":"algebra2","id":"mm_A2_4F_v2_factoring-complete-quadratic","draw":3,"field":"factored","try":["2(x+6)(x-2)=0","(x+6)(x-2)=0"]}
+{"bank":"algebra2","id":"mm_A2_2B_v2_square-root-to-quadratic","field":"inverse-equation","try":["f^{-1}(x)=(x+2)^2-3","f^{-1}(x)=(x+2)^2-3, x\\ge-2"]}
+{"bank":"algebra2","id":"mm_A2_2A_v2_symmetry-family-graph","variant":1,"field":"symmetry","try":["(0,0)","the origin","origin"]}
+{"bank":"algebra2","id":"mm_A2_5C_v2_numeric-log-to-exp","field":"rewrite","try":["7^2=49","49=49"]}
+{"bank":"algebra2","id":"mm_A2_7G_v2_absolute-value-error-full-repair","variant":1,"draws":1}
+{"bank":"algebra2","id":"mm_A2_6H_v2_average-speed-equation","field":"equation","try":["90/55+70/45=(90+70)/v","90/55+70/45=160/v"]}
+{"bank":"algebra2","id":"mm_A2_6H_v2_dilution-equation","field":"equation","try":["11/(25+x)=0.2","11/(x+25)=0.2","11/(25+x)=1/5"]}
+{"bank":"algebra2","id":"mm_A2_6H_v2_combined-work-equation","field":"equation","try":["1/7+1/5=1/t","t/7+t/5=1"]}
+{"bank":"algebra2","id":"mm_A2_7H_v2_no-real-two-thirds-negative","draws":1}
+{"bank":"algebra2","id":"mm_A2_7F_v2_sum-rational-degree-variants","draws":1}
+{"bank":"algebra2","id":"mm_A2_6J_v2_rounded-residual-tolerance","draws":1}
+{"bank":"algebra2","id":"mm_A2_7E_v2_sum-cubes-linear-quadratic","draws":4}
+{"bank":"algebra2","id":"mm_A2_6F_v2_context-linear-tolerance","draws":1}
+{"bank":"algebra2","id":"mm_A2_6F_v2_strict-or-two-rays","draws":1}
+{"bank":"algebra2","id":"mm_A2_6B_v2_scaled-linear-radicand","draws":1}
+{"bank":"algebra2","id":"mm_A2_6K_v2_translated-reciprocal-three-notations","draws":1}
+{"bank":"algebra2","id":"mm_A2_6C_v2_combined-effects","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_8_4B_which_set_of_pairs_is_proportional","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_8_5A_which_pairs_share_one_constant","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_A_5C_what_to_multiply_to_eliminate","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_A_3F_between_which_rows_the_lines_cross","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_A2_6E_other_solution_of_an_absolute_value_equation","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_6_8C_trapezoid_formula_without_the_halving","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_A_5A_sound_first_step_on_two_brackets","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_A_2C_standard_form_with_a_discount","draws":1}
+{"bank":"asvab","id":"mm_asvab_mk_A_2I_system_with_a_refund","draws":1}
+{"bank":"grade8","id":"mm_gen_8_8_8A_reverse-solution","draws":1}
+{"bank":"digitalSAT","id":"mm_sat_A_2I_4_table_to_system_v21","draws":1}

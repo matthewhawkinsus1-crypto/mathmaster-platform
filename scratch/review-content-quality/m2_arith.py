@@ -12,7 +12,7 @@ def texts(q):
             for k,x in v.items():
                 if k in('match','familyId','id','ariaLabel'): continue
                 yield from walk(x,path+[k])
-    for k in('prompt','answerFields','hints','solutionReview','guidedNotes','scaffold','misconceptions','attemptFeedback','directionSteps','supportHints','context','workflow'):
+    for k in('prompt','responseFields','choices','answerFields','hints','solutionReview','guidedNotes','scaffold','misconceptions','attemptFeedback','directionSteps','supportHints','context','workflow'):
         if k in q: yield from walk(q[k],[k])
 tot=0;bad=collections.OrderedDict();unread=0;close=collections.OrderedDict()
 def lat(t):

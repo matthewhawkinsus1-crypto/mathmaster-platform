@@ -1,0 +1,21 @@
+{"bank":"algebra1","id":"mm_A_5B_v2_distribute-inequality","field":"answer","try":["x<=8","6(x-6)<=12"]}
+{"bank":"algebra1","id":"mm_A_4C_v2_linear-regression-error-two-points","work":{"m":3,"b":18,"predictionX":6,"predictionY":36,"extrapolation":true}}
+{"bank":"algebra1","id":"mm_A_10A_v2_add-quadratics","field":"answer","try":["9x^2+7x-14","4x^2+4x-10+5x^2+3x-4"]}
+{"bank":"algebra1","id":"mm_A_10A_v2_subtract-quadratics","field":"answer","try":["2x^2-2x+6","3x^2-3x+9-x^2+x-3"]}
+{"bank":"algebra1","id":"mm_A_11B_v2_add-rational-exponents","field":"answer","try":["x^3","x^(12/4)"]}
+{"bank":"algebra1","id":"mm_A_12D_v2_nonconsecutive-terms-to-formula","variant":1,"draws":1}
+{"bank":"algebra1","id":"mm_A_12D_v2_geometric-table-to-formula","field":"answer","try":["8*(2)^(n-1)","4*2^n"]}
+{"bank":"algebra1","id":"mm_A_12E_v2_solve-linear-literal","field":"answer","try":["P/7-w","l=P/7-w","l=(P-7w)/7"]}
+{"bank":"algebra1","id":"mm_A_9C_v2_context-growth-model","field":"answer","try":["y=32(1.25)^t","y=32(1+0.25)^t"]}
+{"bank":"algebra1","id":"mm_A_6C_v2_monic-from-zeros","field":"answer","try":["y=x(x-4)","x(x-4)=0","f(x)=x(x-4)"]}
+{"bank":"algebra1","id":"mm_A_2C_v2_table-to-equation","field":"answer","try":["y=5x+7","f(x)=5x+7"]}
+{"bank":"algebra1","id":"mm_A_2G_v2_vertical-equation-slope","draws":1}
+{"bank":"algebra1","id":"mm_A_2G_v2_vertical-equation-slope","field":"answer","try":["undefined","undefined slope"]}
+{"bank":"algebra1","id":"mm_A_3E_v2_recover-shift","draw":1,"field":"answer","try":["-8","8"]}
+{"bank":"algebra1","id":"mm_A_10E_v2_factor-perfect-square","field":"answer","try":["(x+7)^2","(x+7)(x+7)"]}
+{"bank":"algebra1","id":"mm_A_10F_v2_reverse-conjugates-to-factor","variant":3,"draw":4,"field":"answer","try":["(3x-6)(3x+6)","9(x-2)(x+2)"]}
+{"bank":"algebra1","id":"mm_A_5B_v2_context-capacity","draws":1}
+{"bank":"algebra1","id":"mm_A_2D_v2_context-model-and-solve","variant":1,"draws":1}
+{"bank":"algebra1","id":"mm_A_7A_v2_zeros-intercepts-full-attributes","draws":1}
+{"bank":"algebra1","id":"mm_A_9B_v2_growth-rate","draws":1}
+{"bank":"grade7","id":"mm_gen_7_7_10B_greater-ray","draws":1}

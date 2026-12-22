@@ -1,0 +1,19 @@
+{"bank":"algebra1","id":"mm_A_2G_v2_vertical-equation-slope","field":"slope","try":["undefined","undefined slope"]}
+{"bank":"algebra1","id":"mm_A_12D_v2_geometric-table-to-formula","field":"formula","try":["8*(2)^(n-1)","4*2^n"]}
+{"bank":"algebra1","id":"mm_A_12D_v2_nonconsecutive-terms-to-formula","variant":1,"field":"formula","try":["9+4(n-1)","4n+5"]}
+{"bank":"algebra1","id":"mm_A_5B_v2_context-capacity","field":"solution","try":["h<=6","0<=h<=6","10+10h<=70"]}
+{"bank":"algebra1","id":"mm_A_2D_v2_context-model-and-solve","variant":1,"field":"equation","try":["y=3x","p=3m"]}
+{"bank":"algebra2","id":"mm_A2_2B_v2_square-root-to-quadratic","draws":1}
+{"bank":"algebra2","id":"mm_A2_6J_v2_rounded-residual-tolerance","field":"residual","try":["0.000107","0","0.002"]}
+{"bank":"algebra2","id":"mm_A2_7H_v2_no-real-two-thirds-negative","field":"solution-set","try":["∅","no real solution","no solution"]}
+{"bank":"algebra2","id":"mm_A2_7F_v2_sum-rational-degree-variants","field":"restrictions","try":["{x|x≠5 and x≠4}","x≠5 and x≠4","x≠5, x≠4"]}
+{"bank":"algebra2","id":"mm_A2_7E_v2_sum-cubes-linear-quadratic","draw":3,"field":"linear-factor","try":["4x+2","2x+1"]}
+{"bank":"algebra2","id":"mm_A2_6F_v2_context-linear-tolerance","field":"model","try":["|3t-27|<=3","|3t-6-21|<=3"]}
+{"bank":"algebra2","id":"mm_A2_6F_v2_strict-or-two-rays","field":"isolated","try":["|5x-5|>5","|5-5x|>5"]}
+{"bank":"algebra2","id":"mm_A2_6B_v2_scaled-linear-radicand","field":"isolated","try":["cbrt(5x-32)=2","(5x-32)^(1/3)=2"]}
+{"bank":"algebra2","id":"mm_A2_6K_v2_translated-reciprocal-three-notations","field":"domain-inequality","try":["x≠0","x<0 or x>0"]}
+{"bank":"algebra2","id":"mm_A2_6C_v2_combined-effects","field":"range","try":["y<=-2","g(x)<=-2"]}
+{"bank":"algebra2","id":"mm_A2_7G_v2_absolute-value-error-full-repair","variant":1,"field":"answer","try":["2|x|","2|x|y^2"]}
+{"bank":"asvab","id":"mm_asvab_mk_8_4B_which_set_of_pairs_is_proportional","field":"answer","try":["$(9, 3) \\text{ and } (18, 6)$"]}
+{"bank":"asvab","id":"mm_asvab_mk_8_8C_solve_across_a_bracket","field":"answer","try":["$18$"]}
+{"bank":"algebra2","id":"mm_A2_6I_v2_two-denominator-quadratic","draws":1}

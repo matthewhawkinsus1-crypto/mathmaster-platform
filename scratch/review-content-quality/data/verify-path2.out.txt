@@ -1,0 +1,53 @@
+mm_A_5B_v2_distribute-inequality v0 d0 [answer] key="x<=8"
+    "x<=8" right
+    "6(x-6)<=12" right
+mm_A_4C_v2_linear-regression-error-two-points {"isCorrect":false,"score":0.5,"parts":{"fit":true,"correlationInterpretation":false,"association":false,"correlation":false,"modelChoice":false,"prediction":false},"rejected":false,"reason":null}
+mm_A_10A_v2_add-quadratics v0 d0 [answer] key="9x^2+ 7x- 14"
+    "9x^2+7x-14" right
+    "4x^2+4x-10+5x^2+3x-4" right
+mm_A_10A_v2_subtract-quadratics v0 d0 [answer] key="2x^2- 2x+ 6"
+    "2x^2-2x+6" right
+    "3x^2-3x+9-x^2+x-3" right
+mm_A_11B_v2_add-rational-exponents v0 d0 [answer] key="x^3"
+    "x^3" right
+    "x^(12/4)" right
+{"variant":0,"draw":0,"prompt":"An arithmetic sequence has $f(4)=27$ and $f(9)=47$. Determine an explicit formula for $f(n)$. Enter the right-hand side only.","fields":[["formula","$f(n)=$","15 + 4(n-1)",null]],"answer":"$f(n)=15 + 4(n-1)$"}
+{"variant":1,"draw":0,"prompt":"The arithmetic sequence has first term 9 and common difference 4. A student writes $f(n)=9+4n$. Diagnose why the rule misses the first term, write the correct explicit formula, and verify both f(1) and f(4).","fields":[["diagnosis","Why is n-1 needed?","zero-steps",["At n=1, zero common-difference steps have occurred, so the multiplier must be n-1.","At n=1, one full common-difference step has already occurred."]],["formula","Correct right-hand side of f(n)","9+(4)*(n-1)",null],["check1","f(1)",9,null],["check4","f(4)",21,null]],"answer":"$f(n)=9+4(n-1)$"}
+{"variant":2,"draw":0,"prompt":"An arithmetic sequence has $f(4)=27$ and $f(9)=47$. A student claims the explicit rule is $f(n)=27+4(n-1)$ because 27 is the first value shown. Reconstruct the sequence from the nonconsecutive terms, diagnose the mistake, write the correct explicit formula, and verify $f(9)$.","fields":[["difference","Common difference",4,null],["first-term","Recovered first term $f(1)$",15,null],["diagnosis","What is wrong with the student's rule?","t4-not-first",["f(4) is the fourth term, not the first term; the rule must be reconstructed back to f(1).","The common difference must be zero because the terms are nonconsecutive.","The ninth term should always be used as the first term in an explicit rule."]],["formula","Correct explicit formula: $f(n)=$","15 + 4(n-1)",null],["verify-nine","Value produced by the corrected formula at n=9",47,null]],"answer":"$f(n)=15 + 4(n-1)$"}
+mm_A_12D_v2_geometric-table-to-formula v0 d0 [answer] key=undefined
+    "8*(2)^(n-1)" wrong
+    "4*2^n" wrong
+mm_A_12E_v2_solve-linear-literal v0 d0 [answer] key="P/7-w"
+    "P/7-w" right
+    "l=P/7-w" wrong
+    "l=(P-7w)/7" wrong
+mm_A_9C_v2_context-growth-model v0 d0 [answer] key="y=32(1.25)^t"
+    "y=32(1.25)^t" right
+    "y=32(1+0.25)^t" wrong
+mm_A_6C_v2_monic-from-zeros v0 d0 [answer] key="y=(x+ 0)(x- 4)"
+    "y=x(x-4)" right
+    "x(x-4)=0" wrong
+    "f(x)=x(x-4)" wrong
+mm_A_2C_v2_table-to-equation v0 d0 [answer] key="y=5x+ 7"
+    "y=5x+7" right
+    "f(x)=5x+7" wrong
+{"variant":0,"draw":0,"prompt":"The points $(-4,-2)$ and $(-4,4)$ lie on the same line. Write the line's equation and classify its slope.","fields":[["equation","Equation","x=-4",null],["slope","Slope classification","undefined",null]]}
+{"variant":1,"draw":0,"prompt":"The points $(-3,-2)$ and $(-3,3)$ lie on one vertical line. Write the line equation and classify its slope.","fields":[["equation","Line equation","x=-3",null],["slope","Slope classification","undefined",["Undefined","0"]]]}
+mm_A_2G_v2_vertical-equation-slope v0 d0 [answer] key=undefined
+    "undefined" wrong
+    "undefined slope" wrong
+mm_A_3E_v2_recover-shift v0 d1 [answer] key=-8
+    "-8" right
+    "8" wrong
+mm_A_10E_v2_factor-perfect-square v0 d0 [answer] key="(x+ 7)^2"
+    "(x+7)^2" right
+    "(x+7)(x+7)" wrong
+mm_A_10F_v2_reverse-conjugates-to-factor v3 d4 [answer] key="(3x-6)(3x+6)"
+    "(3x-6)(3x+6)" right
+    "9(x-2)(x+2)" wrong
+{"variant":0,"draw":0,"prompt":"A service charges a fixed fee of 10 dollars plus 10 dollars per hour. A customer can spend at most 70 dollars. Let $h$ be the number of hours. Write and solve the inequality that describes the possible hours.","fields":[["model","Budget inequality","10+10h<=70",null],["solution","Solved inequality","h<=6",null]],"answer":"$10+10h\\le70$, so $h\\le6$."}
+{"variant":0,"draw":0,"prompt":"A machine produces 6 parts per minute at a constant rate, starting from zero parts. Let $p$ be parts and $m$ be minutes. Write the direct-variation equation and use it to find the number of parts after 9 minutes.","fields":[["equation","Model equation","p=6m",null],["value","Parts after 9 minutes",54,null]],"answer":"$p=6m$ and 54 parts."}
+{"variant":1,"draw":0,"prompt":"A machine is claimed to follow a direct variation. It produces 9 parts in 3 minutes and 27 parts in 9 minutes. Determine whether both observations support the same constant of variation, write the model, and use it to predict the output after 5 minutes.","fields":[["k1","Constant k from the first observation",3,null],["k2","Constant k from the second observation",3,null],["consistency","Do both observations support one direct variation?","yes",["Yes; both y/x ratios equal the same constant k.","No; the two y/x ratios are different."]],["equation","Direct-variation equation","y=3x",null],["prediction","Predicted y when x=5",15,null]],"answer":"Both observations support y=3x; prediction 15."}
+{"variant":0,"draw":0,"prompt":"Construct the graph of $y=1(x-(-2))^2- 9$. After the sketch is complete, identify BOTH zeros, the $y$-intercept, the vertex, and the axis of symmetry.","answer":"Zeros -5, 1; y-intercept -5; vertex $(-2,-9)$; axis $x=-2$."}
+{"variant":0,"draw":0,"prompt":"A population model is $P=280(1+10/100)^t$. What is the percent growth rate?","fields":[["answer","Answer",10,null]],"answer":"The growth rate is $10$%."}
+{"variant":0,"draw":0,"prompt":"Solve $8x-6>-54$ and graph the solution on the number line.","answer":"Review the completed representation."}
