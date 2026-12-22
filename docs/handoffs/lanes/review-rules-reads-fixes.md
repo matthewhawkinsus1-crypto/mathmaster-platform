@@ -69,7 +69,7 @@ counts. The number of students is not known here, because finding it means readi
 - **Rules suite, full:** each rules patch alone: 426, 425 (main), 433, 432 (PR #880), no failures. All ten main patches together: 433, no failures.
 - **Callable suite, full, all ten together:** 675, no failures. Two of its test files were changed afterwards and pass on their own (5 of 5 each).
 - **Lint and switch ledger:** clean on every patch alone.
-- **`test:platform`:** a clean full run of all ten together is still going; the result will be added here. An earlier run found faults in two patches, since fixed.
+- **`test:platform`:** all ten together: 22,041 tests, 22,038 pass, 2 skipped, 1 fails. The one that fails, in `testsAffected.test.mjs`, fails the same way on untouched main in this shallow clone (it reads old pull requests' history), so it is not from these patches; it is worth one run in a full clone. An earlier run found faults in two patches, since fixed.
 - **Each patch alone:** the platform tests that name a file it changes pass, except the one below. The full platform suite was not run for each patch alone.
 - **Not from these patches:** `testsAffected.test.mjs` ("over past pull requests") also fails on untouched main in this shallow clone.
 - **Broken on purpose:** each patch's tests fail when its fix is undone. For the rules, the clause was swapped for any teacher, anyone signed in, always and never.
