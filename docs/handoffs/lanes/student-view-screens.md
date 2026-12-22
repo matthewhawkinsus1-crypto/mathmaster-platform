@@ -6,6 +6,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | --- | --- | --- |
 | 3 | Assignments list, assignment page | Gated; with audit seven. Notes: `slice-patches/SV-3-delivery.md` |
 | 4 | Home | Gated; with audit seven. Notes: `slice-patches/SV-4-delivery.md` |
+| 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | Patch cut on the frame lane's 2b; full suite running. Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
 
 ## Settled by the integrator (22 December)
 
@@ -21,10 +22,6 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 2. Rewards and Recommended skills are not on the new Home; the design puts them in Rewards and My Path.
 3. A "Can reopen" row with no pass in hand still shows, and says the student does not have one right now.
 
-
-## Owed after the frame lane's slice 2b
-
-Read the hidden-grade choice from its `useGradesHidden(studentId)`, one line in each of the three screens, in place of `next.gradesHidden`. Not done now: that file is not on main or under these patches. Also hand Home the toggle, for its "Hide" button.
 
 ## Polish notes
 
@@ -43,3 +40,7 @@ Raised only, not fixed. "New view" means with `NEW_STUDENT_VIEW` on.
 | Home and Assignments | "DOL Recovery Check" in a title beside "Exit ticket Recovery" in the text (harness data) | Two words for one thing, if teachers' titles say DOL | Students |
 | Home, foot of the page | "Build dev" (a build number when deployed) | Developer text on a student's page | Every student |
 | Home, due lines | "Due: Dec 21, 2026, 11:59 PM" in one place, "Fri, Dec 18, 11:59 PM" in another | Two date styles on one screen | Every student |
+| New view with slice 1c, top bar, high contrast in dark mode | The "Warm-Up open" chip and the round account button have black edges on a dark bar | The edge meant to help is the one that vanishes | Students with that accommodation |
+| New view with slice 1c, phone Home, while a Warm-Up is open | The same open Warm-Up is said three times: the chip in the top bar, the pop-up, and the bar above the bottom bar | One thing, three controls | Phone students |
+
+With slice 1c, the pop-up no longer slides under a name bar and there is one header, so the two rows marked "known, slice 1c" go when it lands.
