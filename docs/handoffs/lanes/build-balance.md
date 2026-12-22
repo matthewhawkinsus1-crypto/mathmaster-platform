@@ -2,39 +2,39 @@
 
 Branch `claude/lane-build-balance`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64`. Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
-## Where it stands (22 December 2026)
+## Where it stands (22 December 2026, end of day)
 
-The whole tool is built and working **in scratch only**, on main `3c11bfcef`. On this branch there is a draft patch of the new files that need no go-ahead (`slice-patches/README.md`). The two grading files and the lines in existing files wait for the integrator's word.
+The whole build is on this branch as four patch files, **held until the integrator's go-ahead by file**: `slice-patches/wip/held-for-the-integrator/`. They are cut on main `870b3d78159b` and applied nowhere. The tool ships with no timer.
 
-**It ships with no timer.** The timer is a later patch of its own. Its place is kept: the grader and View Student Work already read a break whose reason is time.
+| Check | Which tree | Result |
+| --- | --- | --- |
+| Full platform suite | the build on main `3c11bfcef` (`010a214d1`) | 22,123 tests: 22,121 pass, 0 fail, 2 skipped |
+| Tools suite (`tests/tools`) | the build on main `3c11bfcef`, before the last fixes | 2,051 pass, 0 fail |
+| The tool's own tests, and the CI map, ledger, drawing, Undo and font-size tests | all four patches | 164 pass, 0 fail |
+| Mutations: one behaviour broken at a time | all four patches | 33 broken, all 33 turned a test red |
+| The real `ingestStudentSubmissions` on the Firestore emulator | all four patches | 6 pass |
+| Browser check, Chromium, 1366 by 768, the question engine inside a copy of the lesson's bars | all four patches | 9 of 9: keyboard alone, mouse alone, breaking, words, motion and sound, and fit in light, dark, high contrast and forced colours |
+| Off build against main's | all four patches | no difference, 783 files |
+| First load, off, by content with names held still | all four patches | 0 bytes on all three paths |
+| First load, on (never shipped) | all four patches | sign-in +14, student +235, teacher +246 bytes; the budget check passes both ways |
+| Switch ledger | each patch against the one before | exit 0, four times |
+| Lint, writing standard | all four patches | pass |
 
-What ran in scratch:
+Between the two bases main changed the rules file, the secure Test screen, the screenshot store and their tests. None is a file this build touches.
 
-| Check | Result |
-| --- | --- |
-| The tool's own tests | 39 pass, 0 fail |
-| Mutations: one behaviour broken at a time | 33 broken, each turned a test red. One earlier mutation survived and showed code that did nothing; that code was removed |
-| The real `ingestStudentSubmissions` on the Firestore emulator | 6 pass: right by two routes, wrong, forged verdict and equation ignored, illegal move refused, held while off, nothing stored or sent back says what x is |
-| Browser check, Chromium, 1366 by 768, the question engine inside a copy of the lesson's bars | 9 of 9: keyboard alone, mouse alone, breaking, words, motion and sound, and fit in light, dark, high contrast and forced colours |
-| Off build against main's | no difference under `diff -r`, 783 files |
-| First load, off, names held still | 0 bytes on all three paths |
-| First load, with the switch on (never shipped) | sign-in +14, student +235, teacher +246 bytes |
-| Switch ledger | 45 hunks, all box b |
-| Lint, writing standard, theme colours | pass |
+**What the first full platform run found.** Four failures, three of them this tool's, all fixed in the product: it drew its own Undo (the work bar's Undo now goes back one press at a time), one font size was in px, and it had no draft scene. The fourth, `testsAffected.test.mjs`, also failed on plain main here because this clone was shallow, and passes with more history. No test was loosened.
 
-The tools suite: 2,051 pass, 0 fail. The first full platform run had 4 failures, and three were this tool's:
-
-- **It drew its own Undo.** The product allows only the work bar's. The tool's button is gone, and the work bar's Undo now goes back one press at a time.
-- **One font size was in px.** It is now a size inside the drawing.
-- **It had no draft scene.** That takes one line each in `tests/platform/helpers/toolDraftRender.mjs` and `tests/platform/fixtures/toolDraftScenes.mjs`, two existing test files added to the list below.
-
-The fourth, `testsAffected.test.mjs`, also failed on plain main here because this clone was shallow. With more history it passes. No test was loosened. The browser check passed again after the fixes. The platform suite, the emulator suite and the off-build comparison are running again on the fixed tree (`010a214d1`).
-
-**One correction to the plan.** "No moves spends no try" is true on the screen, which stops a blank Submit. An empty list sent straight to the server is marked wrong and uses a try, as for Plane Space, until the blank-submit lane's patch lands. The declaration already carries the rule that patch reads.
+**One correction to the plan.** "No moves spends no try" is true on the screen, which stops a blank Submit. An empty list sent straight to the server is marked wrong and uses a try until the blank-submit lane's patch lands. The declaration already carries the rule that patch reads.
 
 **A choice worth knowing.** The tip shows only that one pan was changed. It never shows how heavy x is, because that would hint at the answer.
 
-**Not checked:** a real Chromebook, a real screen reader, the signed-in app, a phone or touch screen, the teacher's screens in a browser, and the rules suite.
+**Not checked**
+
+- The full platform and tools suites on the newer base, or after each patch alone.
+- The new CI step on GitHub. The check itself passes started as that step starts it.
+- A real Chromebook, a real screen reader, a phone or a touch screen.
+- The signed-in app, and the teacher's screens in a browser. Pre-Flight and View Student Work were tested as the data those screens draw.
+- The rules suite. No rules file is changed.
 
 ## Step 1: the plan (22 December 2026, before any product file)
 
@@ -108,6 +108,8 @@ The three conditions of A, and what holds each:
 - **No key sent.** `balanceScaleRegistration.test.mjs` searches the whole compiled lesson for the solution. The emulator suite searches the stored questions, the receipt and the grade record.
 - **Only the server's mark is recorded.** The emulator suite forges a verdict and it is ignored.
 - **Not in Exit Tickets, Quizzes or Tests.** Pre-Flight refuses it in every section that gives one try, and on a secure test.
+
+**Lanes lead, 22 December 2026, 23:28 UTC, in full:** "so your scratch build is not lost if the container is reclaimed: push the WHOLE Balance build now as patch files (not applied to the branch's tree) under slice-patches/wip/held-for-the-integrator/ on your own branch, cut on main 870b3d78159b in landing order, grading files in their own patch, CI files as a separate last patch, README with each sha256, tree, base and "HELD: not for audit or taking until the integrator's go-ahead by file". A patch file on your own branch touches none of the integrator's files. Send me the commit and your current results (suite counts, first load by content off and on, what is not checked)." Done.
 
 ## Questions for the owner
 
