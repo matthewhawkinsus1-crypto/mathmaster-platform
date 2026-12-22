@@ -297,6 +297,9 @@ test('14. a district record that turns a student\'s own words on a goal on is NO
     const line = readinessLines(facts).find((entry) => entry.number === 14);
     assert.equal(line.status, 'not ready');
     assert.match(line.why, /own words on a goal are on, but the time-to-live policy on studentGoalWords\.expireAt is not known \(the Firestore emulator has no time-to-live policies\)/);
+    // Line 15 from the same record: goals on, and this checkout's stamping off (as shipped), so not ready.
+    const goalsLine = readinessLines(facts).find((entry) => entry.number === 15);
+    assert.deepEqual([goalsLine.topic, goalsLine.status], ['student goals: stamping', 'not ready']);
     // The same record with the words off: noted, not judged.
     await db.doc(settingsPath).set(settings.data());
     const off = readinessLines(await gatherReadiness({ db, auth, district: CURRENT, project: PROJECT })).find((entry) => entry.number === 14);
