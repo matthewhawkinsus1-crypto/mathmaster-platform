@@ -11,6 +11,19 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 04:31 UTC: the slice plan corrected after the audit (sound; four changes, all made). Still NO CODE
+
+Ruled by the lanes lead (04:31 UTC), and in `docs/plans/2026-12-22-goal-evidence-slice-plan.md`:
+- **The lock is kept.** The student is told on the first step and on the last, with the right date: a goal set January 12 to
+  17, 2027 ends Monday, February 8, 12:00 AM Central (checked here with `goalEndsAt`). One running goal per class.
+- **The build constant: yes, derived** from the district profile in `vite.config.js`, with a test that the three copies are
+  equal. The audit measured 0 bytes, off and on. Turning on is one edit and two deploys, functions first.
+- **The assignments read** is stated at its real size (about 17 MB at 200) and tested at it; `releaseAt` before "created".
+- An empty or unverified email never matches; opening the student's panel can write (S1 settles an ended goal); the tests
+  and mutations the audit asked for are listed.
+
+The freeze question is still with the integrator. No code until the lanes lead writes.
+
 ## 2026-12-22 04:27 UTC: IDLE. No code until the integrator settles the freeze wording
 
 Ruled by the lanes lead (04:29 UTC): NO CODE for the evidence slices until the integrator settles, on its own page, whether
