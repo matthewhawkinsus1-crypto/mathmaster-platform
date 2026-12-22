@@ -16,7 +16,7 @@ const question = { questionId: 'grab-the-graph', type: 'transformationsLab', ...
 window.__GRADES__ = [];
 const onGrade = async (...args) => {
   window.__GRADES__.push(JSON.parse(JSON.stringify(args)));
-  const isCorrect = args[0]?.isCorrect === true;
+  const isCorrect = args[0] === true;
   return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: window.__GRADES__.length, remainingAttempts: 3 - window.__GRADES__.length };
 };
 

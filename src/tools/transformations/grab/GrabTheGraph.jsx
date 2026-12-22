@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import CoordinatePlane from '../../shared/CoordinatePlane';
 import { planeDotGrowth, planeFontSize } from '../../shared/planeTextScale.js';
+import { HintPanel } from '../../shared/ToolShell';
 import { SubmitText } from '../../shared/ToolRuntimeContext';
 import { evaluateTransformedFunction, normalizeTransformationSpec } from '../transformationsMath';
 import {
@@ -54,7 +55,7 @@ const legendLine = (stroke, dash) => (
   </svg>
 );
 
-export default function GrabTheGraph({ values, setters, target, bounds, onCheck, buttonStyle }) {
+export default function GrabTheGraph({ values, setters, target, bounds, onCheck, buttonStyle, feedback, hints, onHintUsed }) {
   const uid = useId();
   const layerRef = useRef(null);
   // The hold: which handle, and the numbers while it is held. A ref beside the
@@ -286,6 +287,9 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
         <span>{legendLine(TARGET, '8 5')}<strong>Target</strong> — red dashes</span>
         <button type="button" onClick={onCheck} style={{ ...buttonStyle, marginInlineStart: 'auto' }}><SubmitText>Check transformation</SubmitText></button>
       </div>
+      {/* The lab's own, as under each of its modes: what it says after Submit, and its hints. */}
+      {feedback}
+      <HintPanel hints={hints} onHintUsed={onHintUsed} />
     </div>
   );
 }

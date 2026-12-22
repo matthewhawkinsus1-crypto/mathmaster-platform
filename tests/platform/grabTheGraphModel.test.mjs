@@ -172,6 +172,7 @@ test('handles are offered only where they can reach the target', () => {
   assert.equal(canGrab(question({ a: 0.5, h: 3, k: -2 })), true);
   assert.equal(canGrab({ ...question({ a: 0.5, h: 3, k: -2 }), mode: undefined }), true, 'no mode is match, as in the lab');
   assert.equal(canGrab(question({ a: 0.5, h: 0.3, k: 0 })), false, 'a vertex between the grid lines');
+  assert.equal(canGrab(question({ a: 0.5, h: 0, k: 0.25 })), false, 'a vertex between the grid lines, whose arms do cross grid points');
   assert.equal(canGrab(question({ a: 0.37, h: 0, k: 0 })), false, 'a slope no grid point is on');
   assert.equal(canGrab(question({ a: 0, h: 0, k: 0 })), false);
   assert.equal(canGrab(question({ a: 1, h: 9, k: 0 })), false, 'a vertex off the grid drawn');

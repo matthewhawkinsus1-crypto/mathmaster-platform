@@ -343,6 +343,9 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
           bounds={graphBounds}
           onCheck={check}
           buttonStyle={buttonStyle}
+          feedback={feedbackBlock}
+          hints={HINTS[mode] || HINTS.match}
+          onHintUsed={() => onAction?.('HINT_USED')}
         />
       </Panel> : <Panel title={familyLabel + ' transformation'}>
         {mode === 'match' ? <>
