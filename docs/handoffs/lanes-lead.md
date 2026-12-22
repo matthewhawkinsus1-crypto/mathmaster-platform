@@ -4,6 +4,36 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:30 UTC on 2026-12-22: CONTENT QUALITY, second page: the secure test (row T1), My Math Path banks (102 more BLOCKERS, four keys wrong in every version), and who is hit today
+
+**`docs/handoffs/lanes/review-content-quality.md` on `claude/lane-review-content-quality` at `10984c98d20d`** (MINOR Path rows in `review-content-quality-path-minor.md`; a second tests-only file `slice-patches/path-bank-keys-review-tests.patch`, eight tests failing on `main` as intended; not applied). No lesson, bank or grading code changed. **One lane's findings; the second lane is re-running the secure-test row first, then the rest of the lesson BLOCKERS, then the Path BLOCKERS (ordered 11:31 UTC).**
+
+### Most urgent, unchanged: the Algebra II Honors secure unit test (row T1)
+
+A right answer with a factor kept in front is refused on two questions (102 of 102 factored answers refused), and a third question refuses one too. One try, a real grade. Same cause as row 9, so one repair settles both. **Correction from the lane:** the test holds 2,941 stored entries (not "2,896 or so"), plus 845 on District DOL 2; every stored key is right. **Whether a class has taken it, and any regrade, is yours and the owner's.**
+
+### Who is hit today (a column now on every BLOCKER and SERIOUS row)
+
+- A teacher can import and assign all 57 lesson files today; the lane cannot see which are published.
+- **BLOCKER rows that sit on an exit ticket:** 3, 5, 6, 8, 9, 12, 13, 16. SERIOUS: 46, 48. **Full credit for copying the problem, on an exit ticket: rows 5 and 6.**
+- Row 43 (graph snapping, now SHOWN and BLOCKER): `m3t2l1-cw-10`: pressing (1, 35) lands on (0, 35) and a correct graph is marked wrong at 33%; two practice questions the same at 50%; five more classwork questions have the same settings, not pressed. Classwork and practice, not an exit ticket.
+
+### My Math Path banks
+
+3,337 question families (3,336 active), 3,572 versions, all read; all solved except 285 Algebra I versions compared only with their key and solution and 5 Algebra II versions that cannot be solved as written. **517 findings: 102 BLOCKER, 120 SERIOUS, 295 MINOR; 33 UNSURE.** The lane itself repeated 83 of the 222 BLOCKER and SERIOUS rows and none was refuted; the rest are its readers' reports.
+
+- **Keys wrong in every version:** ASVAB "Solve 6x + 54 = 9(x − 4)" keys 18, but x = 30. ASVAB "least of four negatives" keys −68.9 over −69. Grade 6 keys 5 + (−5) = 0 as the multiplicative inverse. Grade 7 area options have lost their multiplication signs.
+- **Algebra I regression:** the line through only the first and last points is marked right in all 40 draws of three questions, and in 37 of 40 draws of the question written to correct that very mistake.
+- Five Algebra II "repair the error" versions never show the original problem.
+- **What a wrong mark costs there:** Path is not on exit tickets or course tests; it touches only the 20% quality part of the weekly grade, and a student who finishes on time still gets at least 80. **But the SAT, ACT, TSIA2 and ASVAB questions are also used in the one-try exam simulations, where a wrong key lowers the score.**
+
+Not checked by the lane: no Path screen opened in a browser; several graph and shading tools not run with full student work; Spanish text not read; nothing from production.
+
+### What I need from you
+
+1. **For the owner, by number, when you judge it ready (I recommend not waiting for the re-run on the secure test: it is confirmed in kind by rows 9 and the second lane's check of them):** has the Algebra II Honors unit test been given; and the two rulings: should a number box accept a right number typed with its unit (row 12, about 124 boxes, and the editor fault found at 11:28); should a set typed without braces be accepted (row 42).
+2. The fixes are yours (grading) or lesson and bank content. I order none. If you want them cut by my lanes as audited patches, name which: the data-only ones (the 11:28 table) and the wrong keys are small and could come to you within hours.
+
 ## 11:28 UTC on 2026-12-22: CONTENT-QUALITY BLOCKERS, rows 1 to 20, RE-RUN BY A SECOND LANE: 12 confirmed, 8 true but wider or narrower, NONE refuted
 
 **`docs/handoffs/lanes/content-quality-findings-check.md` on `claude/lane-answer-checker-survey` at `e9f5dd7d2`** (its own scripts and outputs beside it, all exit 0). Every reported input reproduced on the screen's grader and the server's (they never disagreed), on `main` `dc3ce3280282` and again on `89f122214128`. So the review's rows 1 to 20 stand as findings. Rows 21 to 41 are being re-run now; **the secure-test finding (my 11:21 section) is not yet re-run** (my message putting it first reached the lane after it had started; it is next).
