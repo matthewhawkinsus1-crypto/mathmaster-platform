@@ -1,25 +1,20 @@
-From cc8644ce0a4ee4eb6f42879dac9d44ce9c1019c4 Mon Sep 17 00:00:00 2001
+From 2476a7f33264df3145f55cac3e87a0ac0785a5e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 00:38:09 +0000
+Date: Tue, 22 Dec 2026 03:55:35 +0000
 Subject: [PATCH] The demo district's record waits 0 days, and only it (Q121)
 
-The record writer writes retention.purgeAfterEndDays 0 at creation only
-for a profile that says demo: true, whose id is mathmaster-demo and is
-not in the program's own list of districts. demo: true on any other id,
-mathmaster-demo without demo: true, the demo id in the program's list,
-and 0 days asked for any other district are each refused. No deletion
-tool changes.
-
-The way-back rehearsal now ends, exports and purges the demo district
-the same day, and holds a district shaped like a real one to 30 days.
+The record writer gives retention.purgeAfterEndDays 0 to a profile marked demo: true whose id is
+mathmaster-demo and is not in the program's list, and refuses anything else asking for it. The
+people writer's header and receipt name the way back that works on it.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnzBbgpLyDMHRyvoYh
 ---
  scripts/lib/demoPeopleWriter.mjs              | 11 +--
  scripts/lib/districtRecordWriter.mjs          | 28 +++++-
+ scripts/write-demo-people.mjs                 |  5 +-
  .../demoPeopleWayBack.test.mjs                | 90 ++++++++++++-------
- tests/platform/demoPeopleWriter.test.mjs      | 56 ++++++++++--
- 4 files changed, 140 insertions(+), 45 deletions(-)
+ tests/platform/demoPeopleWriter.test.mjs      | 70 +++++++++++++--
+ 5 files changed, 157 insertions(+), 47 deletions(-)
 
 diff --git a/scripts/lib/demoPeopleWriter.mjs b/scripts/lib/demoPeopleWriter.mjs
 index 0160e01c5..85bc457c0 100644
@@ -109,6 +104,22 @@ index 9dcb65f2c..9d990eb06 100644
    // A demo district of made-up people (a profile file's `demo: true`): marked on the record, and only when true,
    // so every other district's record is byte for byte what it was. Written once and never changed: a record that
    // is already there and differs is refused below.
+diff --git a/scripts/write-demo-people.mjs b/scripts/write-demo-people.mjs
+index 35ee95dc9..63046c938 100644
+--- a/scripts/write-demo-people.mjs
++++ b/scripts/write-demo-people.mjs
+@@ -24,8 +24,9 @@
+  * the deployed functions run, with nothing uncommitted (the purge tool's check: guard 7 judges this checkout's switches).
+  * The input file and --out must be private and outside the repository.
+  *
+- * Its way back is the existing tools': purge-students --district mathmaster-demo for the students; the end
+- * mark, export and purge-district-data for classes and staff records. It has no undo of its own.
++ * Its way back is the existing tools': the end mark, export and purge-district-data for the students, classes and
++ * staff records, then purge-district-accounts for the sign-in accounts (not purge-students, which refuses a district
++ * outside the program's list). The demo record waits 0 days. The writer has no undo of its own.
+  */
+ import './lib/operatorLoadGuard.mjs';
+ import fs from 'node:fs';
 diff --git a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs b/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
 index 5afc2dcb1..8fb090e40 100644
 --- a/tests/integration/demoPeopleWriter/demoPeopleWayBack.test.mjs
@@ -264,7 +275,7 @@ index 5afc2dcb1..8fb090e40 100644
  
  test('3. export the demo district, then check the export', async () => {
 diff --git a/tests/platform/demoPeopleWriter.test.mjs b/tests/platform/demoPeopleWriter.test.mjs
-index 3d72f9a22..05b48b324 100644
+index 3d72f9a22..0d805f48e 100644
 --- a/tests/platform/demoPeopleWriter.test.mjs
 +++ b/tests/platform/demoPeopleWriter.test.mjs
 @@ -13,10 +13,10 @@ import {
@@ -292,12 +303,33 @@ index 3d72f9a22..05b48b324 100644
 -  return { id: DEMO_DISTRICT_ID, record: record.data, settings: settings.data };
 +  // The writer refuses to make this id without demo: true, so a record without the mark (one edited by hand) is
 +  // made by taking it off.
-+  const { demo: mark, ...unmarked } = record.data;
++  const { demo: _mark, ...unmarked } = record.data;
 +  return { id: DEMO_DISTRICT_ID, record: demo ? record.data : unmarked, settings: settings.data };
  };
  
  const READY_SWITCHES = Object.freeze({
-@@ -242,8 +245,51 @@ test('a profile file marks a demo district only with demo: true, and every other
+@@ -235,6 +238,20 @@ test('the receipt names nobody: no email, no id, no name (guard 14)', () => {
+   for (const name of [...DEMO_FIRST_NAMES, ...DEMO_LAST_NAMES]) assert.equal(receipt.includes(`"${name}`), false, name);
+ });
+ 
++test('an id that only looks like the demo district\'s is not it: refused when marked, and it waits 30 days', () => {
++  for (const id of ['mathmaster-demo2', 'mathmaster-demo-isd', 'my-mathmaster-demo', 'mathmasterdemo']) {
++    const { profile } = readDistrictProfileFile(JSON.stringify({ id, name: 'Z', shortName: 'Z', state: 'Texas' }));
++    assert.throws(() => districtRecordWrites(profile, { demo: true }), refused(/may be marked demo: true/), id);
++    assert.equal(districtRecordWrites(profile)[0].data.retention.purgeAfterEndDays, 30, id);
++  }
++});
++
++test('with no list passed, as every real caller does, the program\'s own list is consulted, and it does not hold the demo', () => {
++  // The default cannot be seen from outside while the shipped list holds no demo, so it is pinned where it is written.
++  assert.match(districtRecordWrites.toString(), /programIds = programDistrictIds\(\)/);
++  assert.equal(programDistrictIds().includes('mathmaster-demo'), false);
++});
++
+ test('a profile file marks a demo district only with demo: true, and every other record is unchanged by the mark', () => {
+   const file = { id: 'district-z', name: 'Z', shortName: 'Z', state: 'Texas' };
+   assert.match(readDistrictProfileFile(JSON.stringify({ ...file, demo: false })).problems.join(' '), /demo, when given, must be true/);
+@@ -242,8 +259,51 @@ test('a profile file marks a demo district only with demo: true, and every other
    assert.equal(plain.demo, false);
    const [record] = districtRecordWrites(plain.profile, {});
    assert.equal(Object.hasOwn(record.data, 'demo'), false, 'a record that is not a demo has no demo field at all');
@@ -312,7 +344,7 @@ index 3d72f9a22..05b48b324 100644
 +/* ---- the demo district's 0-day wait (Q121) ---- */
 +
 +const profileNamed = (id, extra = {}) => readDistrictProfileFile(JSON.stringify({ id, name: 'Made Up', shortName: 'Made Up', state: 'Texas', ...extra }));
-+const refused = (message) => (error) => error.name === 'DistrictRecordRefused' && message.test(error.message) && /Nothing was written\.$/.test(error.message);
++const refused = (message) => (error) => error.name === 'DistrictRecordRefused' && message.test(error.message) && error.message.endsWith('Nothing was written.');
 +
 +test('the demo district, marked demo: true, is written with a 0-day wait; every other record keeps 30', () => {
 +  const demo = profileNamed(DEMO_DISTRICT_ID, { demo: true });
