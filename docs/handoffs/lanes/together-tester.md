@@ -17,7 +17,7 @@ Drivers: `tests/browser/togetherTester/` on this branch. They import the rig by 
 
 In walk 3 the first run found no skill to offer: the page was opened before the scoring trigger had read the five answers. The driver now waits for that; second run as above.
 
-## Third pass, on `main` `32a5b9bb41f4` (tree `11bdb4bc84fe`): 37 cuts in one tree, `f20df9aad03e` (suites running)
+## Third pass, on `main` `32a5b9bb41f4` (tree `11bdb4bc84fe`): 37 cuts in one tree, `f20df9aad03e` (done)
 
 The lanes lead sent the new base and newer cuts. This tree holds everything still offered: the calculator cut is on `main`, and the retired forms are replaced. 34 apply as they are; three do not, resolved here by keeping both sides.
 
@@ -26,6 +26,33 @@ The lanes lead sent the new base and newer cuts. This tree holds everything stil
 **Whole tree against `main`, by content:** sign-in 0 files; student Home `answerUtils` −52 and `App` +3 (10 raw bytes fewer); teacher Home's own `TeacherWorkspace` +3, `needsAttention` −23.
 
 Exit 0: lint, build, first-load budget, build:firebase, writing standard, Path release check. Functions manifest exit 1: only `getGoalEvidenceReport` added. Ledger exit 1: the same three stack files as the first pass, none new.
+
+**Runs on this tree, each command's own exit code:**
+
+| Command | Exit | Counts |
+|---|---|---|
+| platform shard 1 | 0 | 5,524 of 5,526, 2 skipped |
+| platform shard 2 | 0 | 5,585 of 5,585 |
+| platform shard 3 | 0 | 5,442 of 5,442, 0 skipped |
+| platform shard 4 | **1** | 5,802 of 5,804, **2 failed**: T2 and T7 |
+| `test:rules`; `test:challenge-finish` | 0; 0 | 439; 693 |
+| callable isolation; boundaries | 0; 0 | 5; 101 |
+| secure navigation; auto-finalize; test-cycle | 0; 0; 0 | 26; 11; 41 |
+| Path journey; Live Challenge launch; Warm-Up reopen | 0; 0; 0 | 12; 11; 1 |
+| record district; readiness; records; guard | 0; 0; 0; 0 | 13; 9; 6; 11 |
+| teacher journeys | 0 | 30 of 30, journey N (FOCUS) among them |
+| the other 12 browser tests of the cuts, and the number-box check | 0 each | STAAR complete 22,960 pairs, 0 failing |
+
+**Platform: 22,353 of 22,357 passed, 2 failed, 2 skipped.** No suite was re-run.
+
+**Walked on this tree, on the rig:**
+- Assign to class, start to finish; the student sees the lesson on Home, opens Classwork 2 (five parts), answers it and submits: "Correct! This question is complete.", and the server holds it as correct on the first try: exit 0. (On the first-pass tree the student opened the lesson and did not submit.) The keyboard is now in "Regular due" when the form opens.
+- STAAR calculator reopened in the colour choices: exit 0. Path answer kept: 7 of 7, exit 0. Secure Test, Next in a 600 ms stall: 6 of 6 kept.
+- **BOX-OPTIONS-SHUFFLED with PATH-KEEPS (`walkPathOptions.mjs`), exit 0:** three students, a question with two boxes of options. The order shown and both picks are the same after a refresh; picks made before a refresh are graded right after it; the next question opens with nothing picked; the right option stood in four different places in six questions. The question was written for this test. In the seeds, 157 Algebra I and II questions have boxes with options of their own.
+
+First runs of two of my drivers failed for faults in the drivers, not the product, and were corrected and run again: a tick mark read as part of an option, a second try expected where a choice question has one, a variable not defined, and a click under the worked example that opens by itself.
+
+**One small measure asked for, each patch alone on `32a5b9bb41f4`, by content:** PATH-KEEPS-TYPED-ANSWER `a916fb11…`: no first-load file differs. NUMBER-BOX-ACCEPTS-OWN-UNIT, newest cut `cc0cc4d5…` (not in this tree, which holds `6bca9446…`): `answerUtils` −11 bytes gzip, no growth.
 
 | Cut | sha256 | Tree after | Applies |
 |---|---|---|---|
@@ -118,6 +145,7 @@ Not re-based; tried in a throwaway tree, apply only, no suite.
 | T2 | SERIOUS, for the merge order only | In a run | **A test cut 0 changes goes red once E1 is there.** `districtLaterScreens.test.mjs`, "solverSupport guards no function, and student goals keep their three callables beside it": it pins three names and E1 makes four. Behaviour intact; the pin needs `getGoalEvidenceReport` |
 | T3 | SERIOUS | On a screen, both switches on (it does not depend on them) | **Home tells an ordinary teacher with no classes two opposite things.** The first line of the page: "No classes yet. Create a class in Administration so rosters, pacing and grades have somewhere to live." Further down, form F's line: "Only an administrator can create one." That teacher has no Administration. The first is `ClassContextBar.jsx:108`, on `main` before any cut; form F made the second line right and left the first. The board lists line 108 among "words that still say in Administration" but the re-cut of form F is asked only for line 226. Take both. Reached: rig, teacher signed in by email, the classes deleted, page reloaded; nothing scrolled |
 | T4 | MINOR | By reading, and the run | **A STAAR cut's test works round the fault the calculator cut fixes, and says it is still there.** `staarColourChoicesComplete.mjs`, near line 343: "Opened a second time, the calculator keeps the equation but does not draw its line until the row is edited". Untrue with both in. It types a digit and takes it back, so it would not notice the fault coming back; `assignmentGraphingCalculator.mjs` would. The test passes: 22,960 pairs, 0 failing, 31 listed |
+| T7 | SERIOUS, for the merge only | In a run | **REGRESSION-TOLERANCE (stacked) turns SIMILAR-PROBLEM's own test red.** `similarProblemAvoidsAnswerFraction.test.mjs` pins `withheld: 40`; with the tolerances in, 20. Red in the lane's own order too (keys, labels, similar, regression) on `32a5b9bb41f4`; green up to and including SIMILAR-PROBLEM. **Behaviour intact:** the check before it passes, so no worked example matches the answer's fraction, and 20 more questions get an example. The regression cut should carry the new number |
 | T6 | SERIOUS, closed | In a build | The old NUMBER-BOX-ACCEPTS-OWN-UNIT `6b4ce12f…` added 493 bytes gzip to the student's first load (`answerUtils` pulled `fieldUnits.mjs` in). The re-cut `6bca9446…` does not |
 | T5 | MINOR | On a screen | In a STAAR colour choice the calculator says "Tap a gray point on line 1 to see its coordinates." The points are yellow in Yellow on Blue. Not checked on `main` |
 
@@ -131,6 +159,7 @@ Not re-based; tried in a throwaway tree, apply only, no suite.
 | Assign to class, the date and class boxes, 1366 by 768 | The notice "Choose the class and dates" lies over the bottom right of the form until it is closed | A notice about the form covers part of it | A teacher's first lesson |
 | My Math Path, My Progress, a student with no scored work, press "Set a goal" (goals on) | "There is no skill to suggest yet…" with the "Set a goal" button still under it | Pressing it again changes nothing | A new student, when goals are on |
 | My Progress | "SKILLS PRACTISED" | British spelling; the rest of the product says "practice" | Every student |
+| My Math Path, a two-box choice question, one box wrong, first try | "That is the last attempt for this question." and the general method; not which box was wrong, nor that it was wrong | The student is told it is over, not what happened. Seen on a made-up question | Every student on Path |
 | Goals page, class bar on "All classes" (goals on) | The bar says "Showing mastery across all classes"; the page is one class, Algebra I, Period 1 | The two name different things (the goal lane found the same in the new view) | A teacher, when goals are on |
 | New teacher view, Home, no classes | "Needs you (1): 1 student to check on" and no word that a class is missing | Known, first-hour lane row 37; still so with form F in | A teacher with no classes |
 

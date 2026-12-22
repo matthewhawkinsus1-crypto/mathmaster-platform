@@ -1,0 +1,20 @@
+// TOGETHER TESTER, WALK 5. Where PATH-BOX-OPTIONS-SHUFFLED meets PATH-KEEPS-TYPED-ANSWER: a question with two boxes that have options of their
+// own. The order shown, the option picked, and the grade, across a refresh, leaving and coming back, a wrong answer and a right one. Real functions.
+import { device, tab, enter, nav, log, browser, db, shot } from '../../../docs/handoffs/lanes/review-student-chromebook-day/rig/work.mjs';
+import { seed } from '../../../docs/handoffs/lanes/review-student-chromebook-day/rig/seed.mjs'; import { seedPath } from '../../../docs/handoffs/lanes/review-student-chromebook-day/rig/extras.mjs'; import { checker } from './people.mjs';
+const { check, bad } = checker(); await seed('questions=real'); await seedPath();
+const A = [['right', 'Subtract first'], ['w1', 'Add first'], ['w2', 'Multiply first'], ['w3', 'Square first']].map(([id, label]) => ({ id, label })); const B = [['right', 'Divide next'], ['w1', 'Cube next'], ['w2', 'Round next'], ['w3', 'Stop there']].map(([id, label]) => ({ id, label }));
+const w = db.bulkWriter(); (await db.collection('pathQuestionBank').get()).docs.forEach((d) => w.update(d.ref, { prompt: 'To solve 3x + 4 = 19, what do you do?', responseFields: [{ id: 'one', label: 'First', inputProfile: 'choice', expected: 'right', choices: A }, { id: 'two', label: 'Then', inputProfile: 'choice', expected: 'right', choices: B }] })); await w.close();
+const run = async (id) => {
+  const p = await tab(await device(), id); const see = () => p.evaluate(() => [...document.querySelectorAll('[role=radiogroup]')].map((g) => ({ shown: [...g.querySelectorAll('[role=radio]')].map((r) => r.innerText.replace(/\s+/g, ' ').replace(/^(?:[A-D] )?(?:✓ )?/, '').trim()), picked: g.querySelector('[role=radio][aria-checked=true]')?.innerText.replace(/\s+/g, ' ').replace(/^(?:[A-D] )?(?:✓ )?/, '').trim() ?? null })));
+  const ready = async () => { await p.locator('[role=radiogroup]').nth(1).waitFor({ timeout: 25000 }); await p.waitForTimeout(900); }; const open = async () => { await p.getByRole('button', { name: /(Start|Resume|Continue|Pick up).*session|^Resume|^Continue/i }).first().click(); await ready(); };
+  const pick = (n, words) => p.locator('[role=radiogroup]').nth(n).getByRole('radio', { name: new RegExp(words) }).click();
+  await enter(p, id); await nav(p, 'My Math Path'); await p.waitForTimeout(3000); await open(); const first = await see(); log(id, 'shown', JSON.stringify(first.map((g) => g.shown))); await pick(0, 'Subtract first'); await pick(1, 'Round next'); await p.waitForTimeout(150); if (id === '910013') await shot(p, 'w5-picked');
+  await p.reload(); await ready(); let now = await see(); check(JSON.stringify(now.map((g) => g.shown)) === JSON.stringify(first.map((g) => g.shown)), 'the same order after a refresh'); check(now[0].picked === 'Subtract first' && now[1].picked === 'Round next', 'the same options picked after a refresh', now.map((g) => g.picked));
+  await p.getByRole('button', { name: 'Check my answer' }).click(); await p.getByText('That is the last attempt for this question.').waitFor({ timeout: 15000 }); check(true, 'one box wrong: not right, and a choice question has one try');
+  await p.reload(); await ready(); now = await see(); check(now.every((g) => g.picked === null), 'after a refresh, the next question, with nothing picked');
+  await pick(0, 'Subtract first'); await pick(1, 'Divide next'); await p.waitForTimeout(150); await p.reload(); await ready(); await p.getByRole('button', { name: 'Check my answer' }).click(); const right = await p.getByText('Correct.', { exact: true }).waitFor({ timeout: 15000 }).then(() => true, () => false); check(right, 'both right, picked before a refresh and checked after it: marked correct');
+  return [first, now].map((q) => q[0].shown.indexOf('Subtract first'));
+};
+const places = (await Promise.all(['910013', '910014', '910015'].map(run))).flat(); log('place of the right option', places.join(' ')); check(new Set(places).size > 1, 'the right option does not always stand in one place');
+await browser.close(); console.log(bad() ? `${bad()} FAILED` : 'ALL OK'); process.exit(bad() ? 1 : 0);
