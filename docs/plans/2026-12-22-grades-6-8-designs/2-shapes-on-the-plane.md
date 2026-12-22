@@ -32,7 +32,8 @@ A shape and a move appear, such as "reflect over the y-axis." The student places
 
 ## What it takes
 
-1. **A My Math Path entry that keeps the answer on the server.** This is missing. Today the question sends its moves to the browser, and the image can be worked out from them. The new courses lane will build this next. The questions wait for it.
+1. **A My Math Path entry that keeps the answer on the server.** Built by the new courses lane (`GEOMETRY-A2-ISSUED-AND-STANDARDS` on its branch). It is being audited and is not on main. The browser gets the figure and the moves in words, never the answer's corners. I have read its note, not run it.
+   It sits behind the `NEW_COURSES` switch, which is off. That one switch also turns on Geometry and Precalculus. So grade 8 questions can be written now, but students cannot get them until that switch is on, or grade 8 gets a switch of its own.
 2. A check with a screen reader. Nobody has done one yet. That lane says the rest works: every step by keyboard, corners by name, turns about the origin, fraction dilations, and the written rule.
 3. Ten questions for 8.10C, then dilations for 8.3B and 8.3C.
 
@@ -40,5 +41,6 @@ A shape and a move appear, such as "reflect over the y-axis." The student places
 
 ## Questions for the owner
 
-1. Write the 8.10C questions as soon as the My Math Path entry is built and audited? *I recommend yes: 8.10C is readiness.*
+1. Write the 8.10C questions now, as drafts, while the My Math Path entry is audited? *I recommend yes: 8.10C is readiness.*
 2. Should turns in grade 8 be about the origin only? *I recommend yes; that is what the standard says.*
+3. Should grade 8 wait for the new courses to be turned on, or have a switch of its own? *I recommend its own switch, so 8.10C does not wait for Geometry.*
