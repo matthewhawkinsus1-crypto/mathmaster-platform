@@ -1,6 +1,6 @@
 # Built-in AI: the patches
 
-From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
+From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. All five also apply, in the order below, on `main` `53cb8403c`, and give the tree `e1ca0c98b0ec`. No provider was called and no production project was read. Where a file here says "the owner said", the integrator passed it on.
 
 | Patch | Applies on | Switch | Does anyone see a change when it merges and is released? |
 | --- | --- | --- | --- |
@@ -8,6 +8,7 @@ From `claude/lane-built-in-ai-design`, cut on `main` `d542afea7b2f`. No provider
 | PROVIDER-MOVE | the patch above | `platformSettings/aiProvider` and `ANTHROPIC_KEY_BOUND`, both off | No |
 | LESSON-LINKS | HONORS-BUILDER-OFF, with or without PROVIDER-MOVE | `LESSON_LINK_CHECK`, off | No |
 | INSTRUCTION-ALARMS | `main`, alone or after the others | none: tests only | No. But see "For other lanes" |
+| TEST-NETWORK-GUARD | `main`, alone or after the others (cut on `53cb8403c`) | none: the test runner only | No. A test that reaches for the internet is refused |
 
 Each has a note saying what it does and what its test covers: `docs/plans/switch-ledger/notes/` `honors-builder-off.md`, `provider-move.md`, `lesson-links.md`. The owner's steps for the key: `docs/handoffs/lanes/anthropic-key-steps.md`, inside PROVIDER-MOVE.
 
@@ -15,14 +16,16 @@ Each has a note saying what it does and what its test covers: `docs/plans/switch
 
 1. **Merge HONORS-BUILDER-OFF?** Then, **release it?** It stops the one builder that sends a lesson to Google's AI.
 2. **Put the Anthropic key in Secret Manager,** by the steps on the key page. Until then PROVIDER-MOVE cannot be turned on.
-3. **Which model?** The one Anthropic says to start with keeps what is sent for 30 days. The one before it costs the same and, by default, keeps nothing. Only teachers' lesson requests are sent.
+3. **Which model?** The two options, in Anthropic's own words, are in `docs/plans/2026-12-22-built-in-ai-design.md`, "Which Anthropic model". An earlier version of this page said the older model keeps nothing by default. The pages do not settle that.
 4. **Turn Anthropic on?** Only after the key test, which also shows the real cost of a lesson and whether it is fast enough.
 5. **Remove the other two companies?** Only after 4 has run for a while.
 6. **Turn on the web-link check?** A teacher then has to keep or remove each web address before creating a lesson that holds one. That includes a teacher's own pasted lesson.
 
 ## For other lanes
 
-INSTRUCTION-ALARMS fails the build when the product gains something the AI's instructions do not mention: an action, a question field the compiler carries, a tool, a section role, a course with no calculator. It also fails when the instructions use a name the product has dropped. The failure says what to do: say it in `authoringContract.js`, or add it to `tests/platform/fixtures/authoringSheetGaps.mjs` with a reason. A lane that closes a gap must take it off that list.
+One paragraph to send to every build lane:
+
+> **If you add something an AI-written lesson could use, a test will now ask you to tell the AI about it.** `tests/platform/authoringSheetAlarms.test.mjs` fails when you add a student action, a question field that the compiler carries through, a tool, a section role, or a course with no calculator, and the AI's instructions do not mention it. It also fails when you rename or remove something the instructions still name. To pass, do one of two things. Either name it in `src/platform/contract/authoringContract.js`, with its fields and an example. Or, if the AI should not use it, add it to `tests/platform/fixtures/authoringSheetGaps.mjs` with a reason a person can read. If you close a gap already on that list, take it off the list: the test fails on a stale entry too. Do not change the test.
 
 Today's list: 62 actions named with no field or example; 8 actions the AI is not told of; 10 question fields; the old name "Guided Notes"; 2 section roles; and grades 6 and 7 not told that there is no calculator. Slices A3 and A4 close them.
 
@@ -30,7 +33,7 @@ Today's list: 62 actions named with no field or example; 8 actions the AI is not
 
 | | HONORS-BUILDER-OFF | PROVIDER-MOVE | LESSON-LINKS | INSTRUCTION-ALARMS |
 | --- | --- | --- | --- | --- |
-| Tree after applying | `e2ea58bd20e1` | `e6d7cfd85b45` | `7d2c0d54e11c`; after PROVIDER-MOVE `2fdf493fec8a` | `ebfc310082c6`; after all three `f80d5de6d6fe` |
+| Tree after applying | `e2ea58bd20e1` | `36785ce273c6` | `7d2c0d54e11c`; after PROVIDER-MOVE `794d563893b3` | `ebfc310082c6`; after all three `c843aae2faff` |
 | Switch ledger | 0 | 0 | 0 | 0 |
 | Lint | 0 | 0 | 0 | 0 |
 | Build | 0 | 0 | 0 | no product file changed |
@@ -38,13 +41,16 @@ Today's list: 62 actions named with no field or example; 8 actions the AI is not
 | Its own faults, planted one at a time | 8 of 8 fail a test | 16 of 16 | 10 of 10 | 11 of 11 |
 | `npm run test:platform` | not finished | not finished | not finished | not finished |
 
+**TEST-NETWORK-GUARD,** on `53cb8403c`: tree `1a28bc333bbf`; its own tests 11 of 11; ledger 0; lint 0; no product file changed; 7 of 7 planted faults fail a test. Its full run is the one with all five patches together on `53cb8403c`: not finished.
+
 sha256:
 
 ```
 45ff731ac6a28f3640b5445fced6418c0b3c2f74c91ab09d967ea8ead59683e0  HONORS-BUILDER-OFF.patch
 3cb53d5aba292b1348d477a0a8e825dc7fe7048d3f3db8b47256e9c54ef1fd8b  INSTRUCTION-ALARMS.patch
 8164a218e8219921dc6417c28d1b7644d160a5611b745eaf7ee8837164a4ece4  LESSON-LINKS.patch
-5e55dfa449be3c1a8b13688c801f1b8d145a65789df16889d6c647ebf0378f5b  PROVIDER-MOVE.patch
+559b4b92ab507eefbbfabc5c81784383f7982ebca68d1a8e12e66749baff742b  PROVIDER-MOVE.patch
+70f96d8e281f197122f63ac8855c76acc7dab43fdc87212c11ab4d96f48ad645  TEST-NETWORK-GUARD.patch
 ```
 
 **The build, compared by file size (783 files).**
@@ -60,5 +66,5 @@ sha256:
 - **No Anthropic request has been made.** The tests use the real library and a stand-in for the network. The first real request is the owner's key test.
 - What a lesson costs is an estimate until that test counts the tokens.
 - Whether a whole lesson is written within the 280 seconds MathMaster waits.
-- **One slip in a test, put right.** A first version of the lesson-draft test did not stand in for today's provider, so it tried to open a connection to it, with a made-up key and a made-up lesson. This machine cannot look that address up, so nothing left it. The test now stands in for both.
+- **One slip in a test, put right.** A first version of the lesson-draft test did not stand in for today's provider, so it tried to open a connection to it, with a made-up key and a made-up lesson. This machine cannot look that address up, so nothing left it. The test now stands in for both, and TEST-NETWORK-GUARD refuses any such connection from now on: every process of the full suite, and any test that uses the Cloud Functions harness. A single test file run by hand without that harness is not covered.
 - The database and browser suites that need an emulator were not run here.

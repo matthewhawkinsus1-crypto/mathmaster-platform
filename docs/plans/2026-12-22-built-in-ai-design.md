@@ -29,6 +29,33 @@ A yes to the design is not a yes to merge, to turn a switch on, or to release. E
 
 This page adds to `docs/plans/2026-12-17-platform-ai-proposal.md` on the district branch (`claude/district-platform-phase2`). Below it is called "the 17 December design". The owner approved its first slices on 19 December. This page does not reopen that approval. It fills the gaps that design left. What exists today is mapped in `docs/handoffs/lanes/built-in-ai-audit.md` (branch `claude/lane-built-in-ai-audit`), called "the audit" below.
 
+## Which Anthropic model: the owner's choice, in Anthropic's own words
+
+Read on 22 December 2026. The switch is off, so nothing is waiting on this. **Either way, only a teacher's lesson request is sent. No student's name or work is sent.**
+
+| | Option 1: Claude Opus 5.6 (set now) | Option 2: Claude Opus 5.5 |
+| --- | --- | --- |
+| **Price** for a million tokens (a token is about a word-piece) | "Input $4 / MTok Output $20 / MTok" [1] | The same: "Input $4 / MTok Output $20 / MTok", listed under "Legacy models" [1] |
+| **Which one Anthropic suggests** | "Start with Claude Opus 5.6 for most workloads." [2] | Not the suggested start |
+| **How long requests are kept** | "Prompts and model completions are retained for at least 30 days and then automatically deleted, unless they are subject to a safety investigation or we are legally required to maintain them." [3] | "All other Claude models continue to operate under your existing agreement and configured retention settings." [3] **For our account that is not settled: see below** |
+| **Extra terms** | "Customer agrees that Anthropic may retain and perform safety reviews on Inputs, Outputs, and other data regarding Customer's use of the Covered Models." [4] | That clause does not apply |
+| **If a district later asks that nothing be kept** | Only for "eligible enterprises", once Anthropic confirms it [3] | "keep any ZDR they have on Claude Opus 5.5 and earlier" [3]. ZDR means zero data retention, an agreement made with Anthropic |
+
+**The same for both:** "Anthropic may not train models on Customer Content from Services." [5] And if Anthropic's safety system flags a request, it "may retain inputs and outputs for up to 2 years", even under a zero-retention agreement. [6]
+
+**Not settled: what an ordinary account keeps with option 2.** Page [6] says two things. "Conversation content (your prompts and Claude's outputs) is not retained by default." It also names the ordinary setting "**Standard data retention** (30-day retention)". The page that should settle it is on privacy.claude.com, which this lane's network does not allow. **So do not choose option 2 believing that nothing is kept.** This lane first told the lead that; it was more than the pages show.
+
+**Our recommendation:** keep option 1. It is the one Anthropic suggests, at the same price, and no student information is sent. Choose option 2 if you expect a district to ask for a zero-retention agreement. Changing later is one line of code and a release.
+
+Sources, all Anthropic's own pages:
+
+1. www.anthropic.com/pricing. No date on the page.
+2. platform.claude.com/docs/en/about-claude/pricing. No date on the page.
+3. support.claude.com/en/articles/15425695-covered-models. "Updated today" when read. It lists Claude Opus 5.6 as designated "December 21, 2026".
+4. www.anthropic.com/legal/service-specific-terms, section F. "Effective Aug 31, 2026".
+5. www.anthropic.com/legal/commercial-terms, section B. "Effective Jun 17, 2025".
+6. platform.claude.com/docs/en/manage-claude/api-and-data-retention. No date on the page.
+
 ## Look at this first: a right answer can be marked wrong
 
 The audit found this. We ran its test again and saw the same.

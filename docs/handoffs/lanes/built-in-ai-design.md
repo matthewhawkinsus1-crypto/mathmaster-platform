@@ -42,7 +42,7 @@ The repository's document tests (171 files that name `docs/handoffs` or `docs/pl
 
 ## Build order
 
-1. HONORS-BUILDER-OFF (AI-12). 2. PROVIDER-MOVE (AI-13), off. 3. LESSON-LINKS, off: a web link in an AI's answer waits for the teacher. 4. A2 to A6. 5. C1 and C2.
+1. HONORS-BUILDER-OFF (AI-12). 2. PROVIDER-MOVE (AI-13), off. 3. LESSON-LINKS, off: a web link in an AI's answer waits for the teacher. 4. A2 (INSTRUCTION-ALARMS) and TEST-NETWORK-GUARD: tests only. 5. A3 to A6; the parts of A3 and A5 that touch the tool-sample lane's files wait for its next gated cut. 6. C1 and C2.
 
 **Who edits what,** agreed with `claude/lane-tool-sample-never-graded`. Theirs: `toolSchemas.js`, `authoringIntentV5.js`, `authoringIntentV5Core.js`, `questionToolContract.js`, `functions/shared/toolQuestionData*.mjs`, the grading refusals, `QuestionEngine.jsx`. This lane's: `authoringContract.js`, the cards and their tests, the whole-lesson answer-key check. Holes are sent, not edited.
 
