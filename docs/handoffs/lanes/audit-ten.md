@@ -19,6 +19,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** |
 | GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`; full run clean. One thing owed before its switch goes on, see GEOMETRY-A2 |
 | GEOMETRY-A2-ISSUED-AND-STANDARDS `ec2dcc41375c…` | **TAKE**, switch off. The same thing owed before the switch goes on |
+| SYSTEMS-3X3-LESSON `968f4b89dca5…`, keys only | **TAKE**. The words are with audit eight |
 | TOOL-SAMPLE-NEVER-GRADED, final cut `7bee369ae`, patch `327d47645668…` | **TAKE WITH CHANGES**: a number written but unreadable (`"1/2"`) must be a gap |
 | TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE `2e0be22b9f93…` | **TAKE**; owner's yes, students see it. Full run queued |
 | BLANK-SUBMIT-SPENDS-NO-TRY `4ba689755f22…` | **TAKE WITH CHANGES**: one test it breaks, two tests it lacks. The code is right. Owner's yes, students see it |
@@ -223,6 +224,17 @@ In order: TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, BLANK-SUBMIT-SPENDS-NO-TRY, BLANK-ATT
 - **GEOMETRY-A-SHAPES-ON-THE-PLANE:** its tool has no `blank` rule, so with `NEW_COURSES` on it cannot load at all; two of its test files fail. Whichever lands second must add `blank: ANY_ENTRY` to `declarations/planeFigures.mjs`. With that line its three test files pass and all five of its screens open as blank. The lane's own "every tool" test does not notice the missing rule, because it judges any tool behind a switch by the calculator tool's rule. Suggested: use each tool's own.
 
 **Not run yet:** a full platform run of the four. It is queued, with the ten patches, on tree `4b2a4566b5bb`. The lane reports one test over its time limit in its own full run, passing alone.
+
+## SYSTEMS-3X3-LESSON (sha256 `968f4b89dca5…`, on main `32a5b9bb4`, tree `1b973d894`), keys: TAKE
+
+- **The new key is right.** `3x3-d1-dol-2` asks where (5, −3, 1) is. By my own arithmetic it makes the first two equations true and misses the third by 9, so "On planes 1 and 2 only, so it is not a solution" is the one true choice.
+- **The other three keys did not change.** In `cw-1`, `cw-3` and `pr-4` the same four choices move, and the right one is now in place 3, 2 and 4. Through the real import and the server grader, on main and with the patch, every choice of all four questions is marked: one right and three wrong each time. An empty answer, a list position in place of the words and 200,000 characters are never right.
+- **Nothing else that is graded changed.** I compared all 13 questions. Outside those four, only prompts, hints and examples differ; every system of equations is the same.
+- **Hints and worked examples:** I worked every line of both examples and checked each hint against its own equations. All are true, and none gives an answer.
+- **Work in progress:** the app does not bundle this file, so merging it reaches nobody. A published assignment keeps its own copy. None of the old choices of `dol-2` would be right on the new question, so an old answer must not be carried onto it; nothing in the patch does that.
+- **Gates here:** ledger 0, lint 0, 42 of 42 in its four test files, and no clash with the ten patches (the same 42 pass there).
+- **Planted faults:** 6. 4 red, the wrong key for `cw-3` among them (caught by an older test). 2 green: a wrong back-substitution line in the worked example, and a hint naming a term that is not in the equation. Raised, not owed.
+- **Not run by me:** the full suite (the lane reports 22,105 passed, 0 failed, 2 skipped), the build, the screens.
 
 ## GEOMETRY-A2-ISSUED-AND-STANDARDS (sha256 `ec2dcc41375c…`, on GEOMETRY-A, tree `711c12670231`): TAKE; one thing owed before the switch goes on
 
