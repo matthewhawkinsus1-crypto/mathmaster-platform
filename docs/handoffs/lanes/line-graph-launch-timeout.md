@@ -744,6 +744,62 @@ byte as audited (sha256 `433e997c…5057`). The case is added in a second patch,
 - `npm run lint`: exit 0.
 - `ledger:switches`: clean.
 
+## The Live Challenge launch certification uses the same close (test-only; the lead's ruling of 02:47)
+
+Audit four took both follow-ups. Its note, not owed: `liveChallengeLaunchCertification.test.mjs` kept its own
+older `closeScenario`, so a failed close there could still replace a scenario's real failure. Cut as a third
+patch, `slice-patches/LIVE-CHALLENGE-LAUNCH-CLOSE.patch`:
+
+- sha256 `6c164820c2296d8a616a189d3a52eef2f5fc527046e3ce8eda279dd5fa58a2aa`;
+- 2 files, +50/−20, test only;
+- it needs `LAUNCH-SCENARIO-CLOSE.patch` first, for the shared module and its test file;
+- it does not need the test 9 patch.
+
+**The order, on main `82bd3dd7f7ff`** (the guard is in it, as #881):
+
+1. `GUARD-DISPOSE-IN-FLIGHT.patch`, then `LAUNCH-SCENARIO-CLOSE.patch`, gives tree
+   `fd1c1f5b7f8ae3f24b24ce86ee477c779d8bc0af`.
+2. Then this patch gives tree `48b0f257b02b65171364e47c26c32d64ae289f7b`.
+   - The test 9 patch may also come after the close patch: the result is the same tree.
+   - Without the test 9 patch, the close patch then this one gives tree
+     `3deec03d24dac5b9a9b834dc066f30b4213fa01a`.
+
+**What it changes.**
+
+- The suite imports the shared close and drops its local copy.
+- Each of its five scenarios declares `failure` before its `try`, records and rethrows its own failure, and
+  hands it to the close. The sizes scenario is one per class size. Endurance keeps its inner
+  `try`/`finally` that cancels the active room.
+- `tests/platform/launchScenarioClose.test.mjs` gains test 9, which pins that wiring at all five sites.
+- `liveChallengeLaunchTeardown.test.mjs` still holds the console's declaration and its close.
+
+**A planted close failure does not replace the real one.** In the real suite, two plants were made, then both
+reverted:
+
+- quiet-host threw its own error at the end of its body;
+- every device's room listener was left open at shutdown.
+
+What the suite reported:
+
+- **Quiet-host** reported `PLANTED: the quiet-host scenario failed on its own`, followed by `(and while closing
+  the scenario: a quiet host: every listener a device opened was closed. Still open: room
+  liveChallengeRooms/… (device lc-quiethost-s05, …); …`.
+- **Lost-final, Rush and endurance**, which passed their bodies, failed on the listener check. It named each
+  device's room listener.
+- **The six class sizes** each reported their own mid-game listener census, the first thing the leak broke.
+  That failure was kept, not replaced by the close.
+
+**Gate on the tree with all three follow-ups** (`48b0f25`, worktree on `68a1347` + guard; same tree as on
+`82bd3dd`). No retries.
+
+- `npm run test:live-challenge-launch:emulator`: 11 of 11.
+- The 46 platform tests that reach the changed files, including the certification mirror and teardown tests:
+  656 of 656.
+- `npm run lint`: exit 0.
+- `ledger:switches`: clean.
+- The full platform suite was not rerun for this patch. The tree differs from `fd1c1f5`, gated in full above,
+  only in these two test files.
+
 ## What I did not establish
 
 - **What happened on 21 Dec at 16:09 (#867), for certain.** Its log has no SDK line. The local
