@@ -185,7 +185,7 @@ const fitsWidth = async (page) => {
   assert.deepEqual([slid[0], slid[2]], [start[0], start[2]]);
 
   // One drag is one Undo.
-  await page.locator('[data-plane-space-undo]').click();
+  await page.locator('.mathmaster-universal-undo.mathmaster-work-bar-tool').click();
   assert.deepEqual(await planes(page), start);
 
   // Dragging a plane's knob tilts it to whole numbers the controls can reach.

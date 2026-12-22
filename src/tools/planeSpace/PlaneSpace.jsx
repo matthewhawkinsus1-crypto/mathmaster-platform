@@ -123,7 +123,8 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
     if (!soundRef.current) soundRef.current = createPlaneSpaceSound();
     soundRef.current[which]();
   };
-  const undo = useFieldUndoHistory({
+  // Undo is the work bar's (one Undo for one history); the tool keeps only Start over.
+  useFieldUndoHistory({
     questionData,
     fields: { planes: [planes, setPlanes], moves: [moves, setMoves] },
     onRestore: () => { clearFeedback(); setDial(0); setNote(''); setSaid('A change was taken back.'); },
@@ -267,7 +268,6 @@ export default function PlaneSpace({ questionData = {}, onAction }) {
           {turning ? <MoveLog moves={moves} /> : null}
           <div className="ps-row">
             <button type="button" className="ps-submit" data-mm-enter-action="submit" data-plane-space-submit="" disabled={locked} onClick={check}><SubmitText>Submit</SubmitText></button>
-            <button type="button" data-plane-space-undo="" disabled={locked || !undo.canUndo} onClick={() => undo.undo()}>Undo</button>
             <button type="button" data-plane-space-reset="" disabled={locked || untouched} onClick={startOver}>Start over</button>
             <button type="button" data-plane-space-sound="" aria-pressed={soundOn} style={{ marginLeft: 'auto' }} onClick={() => setSoundOn((on) => !on)}>Sound: {soundOn ? 'on' : 'off'}</button>
           </div>

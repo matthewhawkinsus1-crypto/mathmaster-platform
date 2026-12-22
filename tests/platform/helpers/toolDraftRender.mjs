@@ -37,6 +37,7 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
 // Each build switch a switched scene may name, and what the build defines from it (vite.config.js).
 const SWITCH_DEFINES = Object.freeze({
   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
+  PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
 });
 const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
 

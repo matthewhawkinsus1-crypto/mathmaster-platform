@@ -203,10 +203,10 @@ const keyPress = async (page, selector, times = 1, key = 'Enter') => {
   await sameSolution(page);
 
   // Undo takes back one move at a time.
-  await click('[data-plane-space-undo]');
+  await click('.mathmaster-universal-undo.mathmaster-work-bar-tool');
   assert.equal(await moveCount(page), 2);
   assert.equal(await equation(page, 'C'), '2y \u2212 4z = \u22128');
-  await click('[data-plane-space-undo]');
+  await click('.mathmaster-universal-undo.mathmaster-work-bar-tool');
   assert.equal(await moveCount(page), 1);
 
   // An unfinished answer is marked letter by letter, by the grader's replay of the one move.
