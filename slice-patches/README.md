@@ -19,6 +19,7 @@ alone on main. Checksums: `SHA256SUMS`.
 | `P10-tidy` | Shorter gradebook rows; Tests and Mastery read from the left with their controls drawn | P9 | `e4197aeae14b` |
 | `P11-full-load` | Nothing: the test harness at 8 classes, 170 students, 110 lessons | P10 | `3d861d2f8bf4` |
 | `HELD-default-flip` | **HELD. Needs the owner's yes; visible to every teacher.** The new view is the default; Classic is a saved choice | P11 | `1db2efd24f0e` |
+| `T1-tablet` | **Goes first.** An upright iPad: every screen starts at the top (it began 558px down), and the tabs are all in sight | main | `dbe91dc17490` |
 | `X1-extension-names` | The browser extension names each screen as both views do | main | `d62f34e7ea2d` |
 
 Every hunk that changes what a teacher already in the new view sees is boxed
@@ -28,3 +29,7 @@ changes a screen in Classic.
 P3, P4, P5 and the held flip were cut again on 2026-12-22 (a Find word, and two
 lines a test reads); checksums from before that are void. The held flip was cut once more to sit on P11
 (`4967fa9c…`, `69f918d4…` and `cb0bf96e…` are void).
+
+`T1-tablet` also applies on main `53cb8403c`. Its code applies under the stack
+as it is; the ledger file for `teacherNext.css` is made by both T1 and P1, so
+whichever lands second is cut again.

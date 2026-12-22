@@ -10,4 +10,5 @@ d486c94a7c277c7c24f30f27165ed3069f18d10fdc3dbbe7a42396f2a8761c02  P11-full-load/
 18b28be85371eee1aad076e63b29edeaffc689cccbdb16710112204d17459cbb  P7-files/P7-files.patch
 cf16d3cd6a75823937a7c9fee6270bdf678b4fb9d1fe0cb2c8b6209f536badfa  P8-held-recoveries/P8-held-recoveries.patch
 9ebf810a838ac0a4321e95edc4b7cb10a5a5bfa3fecfdd1640cab831ab6bd6a0  P9-who-and-why/P9-who-and-why.patch
+a47601c9bcbed5de9dea59a8120fc6a369ebb07eda1b9348e697a5f659bcf3d3  T1-tablet/T1-tablet.patch
 4cc822a9ca435eb28a5135e44650976912bffba1042fb97709ddc314e95fcc9c  X1-extension-names/X1-extension-names.patch
