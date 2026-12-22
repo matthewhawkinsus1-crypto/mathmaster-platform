@@ -112,6 +112,7 @@ It reads each stored Mastered skill's evidence and prints counts, never a studen
 2. none can be shown, split into: (a) answered and not right, with every counted question found; (b) answered and not right, but the record counts more answers than were found; (c) no DOK-3 answer found.
 
 Only 2a is a wrong label for certain. A record from before each question was scored once counts every try, so it can land in 2b with nothing missing. The tool also says how many of group 2 the student's screens show as Mastered anyway (Q167). It has been run on made-up students only.
+
 ## Polish notes (raised, not fixed)
 
 - One right assignment answer shows a skill as Mastered (Q167). To a teacher this looks like a mistake.
