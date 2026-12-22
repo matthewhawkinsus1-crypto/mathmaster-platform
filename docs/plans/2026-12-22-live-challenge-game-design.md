@@ -481,6 +481,57 @@ Everything ships switched off. "Server" means the marking code changes and needs
 
 ---
 
+## After the clock repair was checked: three more questions
+
+Audit eleven checked step 1 and passed it with the switch off. It left three things for you. None is switched on.
+
+### LC-21. The longest a round may run: five minutes
+
+With the clock taken from the question, there was no upper limit. A badly made question that records 500 steps opened a round of 2 hours 43 minutes. The patch now stops every round at a limit, and the import check refuses a question that needs more than that at the usual setting.
+
+How many of our 3,200 playable questions each limit would cut short:
+
+| Limit | At 45, the usual clock | At 60 | At 90 |
+|---|---|---|---|
+| 2 minutes | 64 | 195 | 295 |
+| 3 minutes | 2 | 34 | 64 |
+| 4 minutes | 0 | 2 | 8 |
+| **5 minutes** | **0** | **0** | **1, by 10 seconds** |
+
+**Question:** Is five minutes the limit? **I recommend yes.** It stops a mistake and cuts nothing real. A shorter limit takes time away from the hardest Algebra II questions, which is the fault the repair was for. *Waits on it: turning the clock repair on.*
+
+### LC-22. Words that no longer promise seconds
+
+With the repair on, no round runs "45 seconds", but three places still say so. The words below fit the pace you accepted in LC-2. They belong in step 3.
+
+| Where | Says today | Would say |
+|---|---|---|
+| Setup | Time per round: 45 / 60 / 90 seconds | **Pace: Regular / More time.** *Each question gets the time it needs.* |
+| The class's last game | 10 × 45 s | **10 questions · Regular** |
+| The suggestion after a hard game | try 60 s rounds | **try More time** |
+
+Quick and No clock join the list with step 3. A game saved at 45 or less would read as Regular, and one saved at 60 or 90 as More time. No saved game is rewritten.
+
+**Question:** Are these the words, and should the repair wait for them before it is switched on? **I recommend yes to both.** Until then a teacher would pick "45 seconds" and see a round of 85. *Waits on it: step 3, and turning the clock repair on.*
+
+### LC-23. Tell the teacher how long the game is
+
+Ten questions used to take about 4 minutes of clock. With the repair the average is:
+
+| Ten questions | At the usual clock |
+|---|---|
+| Grades 6 to 8 | 8 to 9 minutes |
+| Algebra I | 10 minutes |
+| Algebra II | 19 minutes |
+
+A round ends early once everyone has answered, so most games finish sooner. Time between rounds is extra, because the teacher moves the game on.
+
+Setup would show one line under the number of questions: *"About 10 minutes of questions, 19 at most."* The larger number adds up the average clock for the course and topic chosen. The smaller one is half of it, which is the careful time. It changes as the teacher changes the pace or the number of questions.
+
+**Question:** Show that line? **I recommend yes**, in step 3. "How long? On what?" (LC-10) later turns it round: the teacher picks the minutes. *Waits on it: step 3.*
+
+---
+
 ## All the questions, on one page
 
 | # | Question | I recommend |
@@ -505,6 +556,9 @@ Everything ships switched off. "Server" means the marking code changes and needs
 | LC-18 | AI ideas for new games | Not now |
 | LC-19 | Steps 1 and 2 go to a build lane now | Yes |
 | LC-20 | The three for a demo | Yes |
+| LC-21 | No round longer than five minutes | Yes |
+| LC-22 | Say pace, not seconds, before the clock repair is switched on | Yes |
+| LC-23 | Show about how long the game is | Yes |
 
 ## How sure I am
 
