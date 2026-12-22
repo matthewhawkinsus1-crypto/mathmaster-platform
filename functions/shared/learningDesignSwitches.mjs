@@ -40,6 +40,17 @@ export const CALCULATOR_TECHNIQUES = false;
  */
 export const MOVING_EXPLANATIONS = false;
 
+/*
+ * CLASSWORK_NOTES: a teacher may open Classwork with fill-in-the-word note
+ * cards (docs/plans/2026-12-22-guided-notes-design.md). OFF as shipped. Only
+ * the browser reads it: vite.config.js defines globalThis.__CLASSWORK_NOTES__
+ * from it. Off, Pre-Flight does not offer them, nothing about them is saved,
+ * and a student sees none, whatever an assignment says. Turning it on turns
+ * no notes on: that is each teacher's choice, assignment by assignment.
+ * tests/platform/classworkNotes.test.mjs holds both states.
+ */
+export const CLASSWORK_NOTES = false;
+
 /** For server code and tests (never folded by a build): is the feature on? */
 export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
 

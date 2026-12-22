@@ -8,6 +8,7 @@ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculator
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -59,6 +60,8 @@ export default defineConfig(() => {
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
       // Worked examples whose steps move (the same module), OFF as shipped: folded out.
       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+      // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+      'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

@@ -285,7 +285,22 @@ test('App mounts a memoised QuestionEngine, still its own chunk', () => {
   assert.match(screens, /export const QuestionEngine = memo\(lazy\(\(\) => import\('\.\.\/QuestionEngineGate\.jsx'\)\)\);/);
   assert.match(screens, /import \{[^}]*\bmemo\b[^}]*\} from 'react';/);
   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
-  assert.match(gate, /export default function QuestionEngineGate\(props\) \{\s*if \(props\.executionScope !== 'postDuePractice' \|\| !props\.assignmentId\) return <QuestionEngine \{\.\.\.props\} \/>;/);
+  // Since 2026-12-22 one more kind waits, with CLASSWORK_NOTES on only: the
+  // first Classwork question, behind its note cards. It is spelled out whole
+  // here, and is not in the build with the switch off; the engine inside it
+  // still gets the same props, and nothing else may come before the old line.
+  const notesFirst = `  if (globalThis.__CLASSWORK_NOTES__ && props.classworkNotes?.opening && props.executionScope !== 'postDuePractice') {
+    return (
+      <Suspense fallback={null}>
+        <LazyClassworkNotesOpening notes={props.classworkNotes} studentProfile={props.studentProfile} skip={Boolean(props.assignmentLocked) || (Number(props.questionRecord?.totalAttempts) || 0) > 0}>
+          <QuestionEngine {...props} />
+        </LazyClassworkNotesOpening>
+      </Suspense>
+    );
+  }
+`;
+  assert.equal(gate.split(notesFirst).length, 2, 'the one exception, once, as written');
+  assert.match(gate.replace(notesFirst, ''), /export default function QuestionEngineGate\(props\) \{\s*if \(props\.executionScope !== 'postDuePractice' \|\| !props\.assignmentId\) return <QuestionEngine \{\.\.\.props\} \/>;/);
   assert.doesNotMatch(gate, /\buse[A-Z][A-Za-z]*\(/, 'the gate holds no state: it never renders the engine on its own');
 });
 
