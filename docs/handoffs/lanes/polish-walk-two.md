@@ -1,10 +1,10 @@
 # Polish walk two: games, tests, tools, print, phone and dark
 
-- **Found:** 72 things to polish, picked so as not to repeat the first walk's page, and **four real faults**, listed first. 5 more may be deliberate and are questions for the owner.
-- **Embarrassing in a demo:** 23. Noticeable: 40. Minor: 9.
-- **Not walked yet:** the review before assigning for a quiz, a Test and a Recovery (only a full lesson was walked); a real post to Google Classroom (the test school's stand-in was used); Inequality Graphing Rush; the demo school; sound by ear.
+- **Found:** 79 things to polish, picked so as not to repeat the first walk's page, and **four real faults**, listed first. 5 more may be deliberate and are questions for the owner.
+- **Embarrassing in a demo:** 25. Noticeable: 45. Minor: 9.
+- **Not walked:** a Recovery and a Test with its own Test section in the review before assigning (a lesson, a quiz, a practice and a Test Cycle file were walked); a real post to Google Classroom (the test school has a stand-in); sound by ear.
 
-**How this was done.** The real screens of main (d542afea7b2f) were driven in a browser on made-up schools, with up to eight students in one Live Challenge. Sizes: 1366 x 768 and 390 wide. Each teacher page and each student page was also opened in dark mode. Prints were saved as PDF. Nothing live was read or changed, and nothing here has been fixed. Every name in a picture is made up. Same row format and ranking as [the first walk](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-polish-walk/docs/handoffs/lanes/polish-walk.md): how many people meet it, times how bad it looks.
+**How this was done.** The real screens of main (d542afea7b2f) were driven in a browser on made-up schools, with up to eight students in one Live Challenge. Sizes: 1366 x 768 and 390 wide. Each teacher page and each student page was also opened in dark mode. Prints were saved as PDF. The demo school, which exists only on `claude/district-platform-phase2`, was opened on 17 pages and showed the same faults of appearance. Inequality Graphing Rush was opened through a page made for this walk, not in a full game. Nothing live was read or changed, and nothing here has been fixed. Every name in a picture is made up. Same row format and ranking as [the first walk](https://github.com/matthewhawkinsus1-crypto/mathmaster-platform/blob/claude/lane-polish-walk/docs/handoffs/lanes/polish-walk.md): how many people meet it, times how bad it looks.
 
 ## Faults (already sent to the lead)
 
@@ -15,7 +15,7 @@
 | F3 | **The Student Support Evidence Report prints as seven blank pages.** | Students, open a student, Support evidence report, Generate, Print. | teachers before a support meeting | `src/components/teacher/supportEvidencePrint.css:16`: the rule that hides the page outranks the rule that shows the report | [picture](polish-walk-two/shots/01-support-report-prints-blank.jpg) |
 | F4 | **In the STAAR screen's question menu, "Strikethrough" and "Notepad" open behind the task card and cannot be clicked on a laptop.** They work on a phone. | STAAR practice at 1366 x 768, press the ≡▾ button by the question number. | every student in STAAR practice who opens the menu | `src/components/staar/StaarShell.css`, the menu's layer against the sticky task card | [picture](polish-walk-two/shots/03-staar-menu-behind-card.jpg) |
 
-## The top 20
+## The top 21
 
 | Rank | What a person sees | Why it matters | Who meets it | Picture | No. |
 |---|---|---|---|---|---|
@@ -38,7 +38,8 @@
 | 17 | **Create a practice test.** "Secure session created for…: exam_mock_8f9e1ce7-feb9…" | A long code where a teacher wants "ready". | some teachers, weekly | [picture](polish-walk-two/shots/17-raw-boxes-secure-exams.jpg) | 32 |
 | 18 | **TEKS & Mastery, Item Analysis.** "gradeLevel · B3", "guidedPractice", "freeResponse" down the page. | The program's own names, in the report a principal asks for. | some teachers, weekly | [picture](polish-walk-two/shots/20-teks-code-words.jpg) | 48 |
 | 19 | **Projector, round chips.** "6.2A" and a bare "3". | Nobody in the room knows what 3 means. | every class that plays | [picture](polish-walk-two/shots/26-projector-round-chips.jpg) | 9 |
-| 20 | **Student, "Account" tab.** One sentence that sends the teacher somewhere else, with no link. | A tab with nothing in it. | some teachers, weekly | [picture](polish-walk-two/shots/21-student-account-tab.jpg) | 52 |
+| 20 | **Review before assigning.** "Different versions" is chosen; just below, "Every student would receive identical questions", and maths printed as `$54x^{4} - 16x$`. | The last look before assigning contradicts itself. (Would sit about 5th; placed here so the ranks already sent do not move.) | every teacher, weekly | [picture](polish-walk-two/shots/40-review-raw-math.jpg) | 78, 79 |
+| 21 | **Student, "Account" tab.** One sentence that sends the teacher somewhere else, with no link. | A tab with nothing in it. | some teachers, weekly | [picture](polish-walk-two/shots/21-student-account-tab.jpg) | 52 |
 
 ## Everything, by screen
 
@@ -64,7 +65,7 @@
 | 6 | Final podium, a champion whose name has a g, y or p | The bottom of "Logic Ranger" is sliced off. | The winner's name, on the big screen. | every class that plays | embarrassing in a demo |  | [picture](polish-walk-two/shots/06-champion-name-cut.jpg) |
 | 7 | Round results in Grand Prix scoring | "Round results · championship points" wraps, and its two lines overlap. | Broken lettering. | every Grand Prix game | embarrassing in a demo |  | [picture](polish-walk-two/shots/16-heading-overlaps.jpg) |
 | 8 | Tie for a place (student's results) | "T-1st" breaks over two lines and spills out of its gold medal. | The prize looks broken. | tied students, often | embarrassing in a demo |  | [picture](polish-walk-two/shots/15-t-1st-medal.jpg) |
-| 9 | Any round | Small tags "6.2A" and "3". | A standards code, and a number with no name. In a mixed Algebra I game the codes jump between courses. | every class that plays | noticeable | `src/platform/liveChallenge/liveChallengeProjectorModel.js:47` | [picture](polish-walk-two/shots/26-projector-round-chips.jpg) |
+| 9 | Any round | Small tags "6.2A" and "3". | A standards code, and a number with no name. | every class that plays | noticeable | `src/platform/liveChallenge/liveChallengeProjectorModel.js:47` | [picture](polish-walk-two/shots/26-projector-round-chips.jpg) |
 | 10 | Two or more students tied for first | Tied champions stand at different heights, and others tied for first are listed below as "T-1" with no medal. | The podium says one won; the list says they all did. | many classes, often | noticeable |  |  |
 | 11 | Round results beside standings | "T-1st" on one board, "T-1" on the other; names centred on one and left on the other; tied students in a different order. | Two halves that do not match. | every class that plays | noticeable |  |  |
 | 12 | Grand Prix, every student on the same score | "1,200 pts" for all five, then +15, +12, +10, +9, +8. | Looks unfair; speed breaks the tie, and nothing says so. | many classes, often | noticeable |  | [picture](polish-walk-two/shots/16-heading-overlaps.jpg) |
@@ -196,6 +197,18 @@ The first walk has these five tabs (its 167 to 172). One thing to add:
 |---|---|---|---|---|---|---|---|
 | 72 | Path content coverage | "Keyboard operable 11 of 11" beside "Support gaps 48" and rows of red "Needs work" for read aloud and large text. | A buyer reads this as a list of accessibility failures. | administrators, rarely | embarrassing in a demo |  |  |
 
+### Added in the second list
+
+| No. | Screen, and how to reach it | What a person sees | Why it reads as unfinished | Who meets it | How bad | Where, if known | Picture |
+|---|---|---|---|---|---|---|---|
+| 78 | Review before assigning, Delivery, Adaptive preview (a real unit test file) | "Factor completely: $54x^{4} - 16x$." The maths is printed as code, in the preview's list of questions. | The teacher's last look before assigning shows broken maths. | every teacher whose questions hold exponents, weekly | embarrassing in a demo | `src/platform/assignments/adaptivePreview.js:135` passes the raw words | [picture](polish-walk-two/shots/40-review-raw-math.jpg) |
+| 79 | Same place, any section set to "Different versions, same difficulty" | Just under that choice: "Every student would receive identical questions. Nothing in this assignment adapts", and SAME FOR ALL on each question. | The two lines contradict each other. The preview compares only difficulty and depth, so it calls the questions identical even when the numbers change. | every teacher, weekly | embarrassing in a demo | `src/platform/assignments/adaptivePreview.js:146` and `:164` | [picture](polish-walk-two/shots/41-review-identical-questions.jpg) |
+| 80 | Review before assigning, Check (quiz and unit test) | "3 questions — 1, 2, 3 have no solutionReview.commonError", "add them to the question as translations.es", "1 attempt · teacherRelease", and "review" in small letters as a heading. | Names from inside the program, in advice meant for a teacher. | every teacher, weekly | noticeable |  |  |
+| 81 | Review before assigning, a quiz | "This assignment has no Warm-Up section, so no class-start Warm-Up window will be created", the same for the DOL, and a "Separate Practice due date" box for a quiz with no practice. | Settings for things that are not there make the page long. | every teacher, weekly | noticeable |  |  |
+| 82 | Inequality Graphing Rush and Systems of Equations Rush, every question | Three or four lines of instructions above every question. In the inequality game, "Tap the number line, or use the arrow keys and Enter" is said twice on one screen. | In a race nobody reads four lines, and phone players are told about arrow keys. | every player | noticeable |  | [picture](polish-walk-two/shots/42-inequality-rush.jpg) |
+| 83 | Print a student's Grades or Assignments, or Analytics, TEKS, Weekly Path, Discipline and Parent Contacts | The "Skip to main content" button from no. 58 is on these too, over the student's own grade. The main "Continue" button prints as pale words with no button. Assignments and Parent Contacts end with an empty page. | A parent may be handed this page. | some families and teachers, now and then | noticeable | see no. 58 | [picture](polish-walk-two/shots/44-student-grades-print.jpg) |
+| 84 | Live Challenge, Create a challenge | Fifteen boxes before the Start button, among them "Round closing threshold", "Race clock" and "Speed influence". One has eight lines of small print in a narrow column. | A teacher between classes wants class, topic, go. | every teacher who plays | noticeable |  | [picture](polish-walk-two/shots/43-live-challenge-setup.jpg) |
+
 ## Looks wrong, may be deliberate (please say)
 
 | No. | What | Why ask |
@@ -215,9 +228,9 @@ The first walk has these five tabs (its 167 to 172). One thing to add:
 
 ## What the test runs showed
 
-Passed: projector privacy (144 checks), teaching (68), results after a test, rewards, line graph game, tools inside a Test, the Test Cycle from start to finish (81), STAAR mode. The graph feature game is still running. Four runs did not finish clean, and none of the failures is counted above as a product fault:
+Passed: projector privacy (144 checks), teaching (68), results after a test, rewards, line graph game, tools inside a Test, the Test Cycle from start to finish (81), STAAR mode. These did not finish clean, and none of it is counted above as a product fault:
 
-- **Secure Test navigation** stopped at both sizes on a browser window-size error.
-- **Live Challenge teaching** failed once in a sealed network and passed on the normal one.
-- **Live Challenge shell** gave 8 findings in the sealed network, among them "still Offline after reconnecting". That network makes the browser think it is offline, so it is being run again on the normal one.
-- **Test Cycle teacher workflow** passed 66 checks, then stopped on the same browser window-size error, so its later screens were not reached.
+- **Secure Test navigation** and **Test Cycle teacher workflow** (66 checks passed first) each stopped on a browser window-size error, so the later screens of both were not reached.
+- **Live Challenge shell** gave 8 findings in a sealed network, where the browser believes it is offline. Run again on the normal network, the classic, scoring, rush and reconnecting parts pass; the rest was still running when this was written.
+- **Graph Feature Rush** gave one finding: on a 360-wide phone, no inequality with a two-line prompt came up, so that check had nothing to measure.
+- **Answer formats** was cut off by my own time limit; the pictures it took first were used.
