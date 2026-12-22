@@ -1,0 +1,338 @@
+From 6c9653c95374d13f41ff3d414cb061fbe657625d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:06:16 +0000
+Subject: [PATCH] The usual teacher view's heading names the page
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/polish-row-7-page-heading.md        |  6 ++++
+ .../switch-ledger/src/TeacherSidebar.jsx.json |  4 +++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  5 ++++
+ .../platform/teacher/teacherTabLabels.js.json |  3 ++
+ src/TeacherSidebar.jsx                        | 30 ++-----------------
+ src/app/teacher/TeacherWorkspace.jsx          |  6 ++--
+ src/platform/teacher/teacherTabLabels.js      | 30 +++++++++++++++++++
+ .../browser/accessibilityTeacherLandmarks.mjs |  6 ++--
+ .../teacherWorkflow/caseReviewJourneys.mjs    |  4 +--
+ .../supportEvidenceJourneys.mjs               |  2 +-
+ ...ccessibilityCertificationContract.test.mjs |  4 +--
+ tests/platform/phase7Integration.test.mjs     |  7 +++--
+ tests/platform/teacherNavigation.test.mjs     | 16 +++++++++-
+ 13 files changed, 82 insertions(+), 41 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-row-7-page-heading.md
+ create mode 100644 docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/teacherTabLabels.js.json
+ create mode 100644 src/platform/teacher/teacherTabLabels.js
+
+diff --git a/docs/plans/switch-ledger/notes/polish-row-7-page-heading.md b/docs/plans/switch-ledger/notes/polish-row-7-page-heading.md
+new file mode 100644
+index 000000000..451f777e1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-row-7-page-heading.md
+@@ -0,0 +1,6 @@
++# Polish walk row 7: the heading names the page
++
++Every screen of the usual teacher view was headed "Instructor Dashboard" over a
++list of features. The heading is now "MathMaster" and the screen's own name, in
++one small line, because most screens draw their title below it. The names move
++out of the side menu into the workspace, which hands them to it.
+diff --git a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+new file mode 100644
+index 000000000..bddd65f13
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"7fce32e29c661ffc","at":"+92,2","box":"c","what":"The same names, handed in by the workspace"},
++{"key":"c7c42e756ea94fd9","at":"+18,0","box":"c","what":"The same names, handed in by the workspace"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..5a368eb8f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"02936727acf0f613","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view's heading names the page instead of Instructor Dashboard and a list of features"},
++{"key":"6a4ced51079e8c87","at":"+1043,2","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view's heading names the page instead of Instructor Dashboard and a list of features"},
++{"key":"e536db30f62cdde8","at":"+988","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view's heading names the page instead of Instructor Dashboard and a list of features"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherTabLabels.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherTabLabels.js.json
+new file mode 100644
+index 000000000..fbbafc5ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/teacherTabLabels.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"babfa593984e254d","at":"+1,30 (added)","box":"c","what":"The menu's own names, moved here unchanged"}
++]
+diff --git a/src/TeacherSidebar.jsx b/src/TeacherSidebar.jsx
+index 017e7ed55..a2fbf9455 100644
+--- a/src/TeacherSidebar.jsx
++++ b/src/TeacherSidebar.jsx
+@@ -16,32 +16,6 @@ import { formatBuildStamp } from './platform/runtime/buildInfo.js';
+  * which mattered most in collapsed mode, where the badge is all you get.
+  */
+ 
+-const TAB_LABELS = {
+-  home: 'Home',
+-  demo: 'Demo Experience',
+-  liveChallenge: 'Live Challenge',
+-  assignments: 'Assignments',
+-  library: 'Library',
+-  mathTools: 'Math Tools Lab',
+-  simulator: 'Path Simulator',
+-  students: 'Students',
+-  classesWorkspace: 'Classes',
+-  attendanceHistory: 'Attendance History',
+-  parentContacts: 'Parent Contacts',
+-  discipline: 'Discipline Tracker',
+-  actionCenter: 'Action Center',
+-  classes: 'Class & Bell Schedule',
+-  pacing: 'Curriculum Pacing',
+-  weeklyPath: 'Weekly Path',
+-  grades: 'Grades',
+-  gradeTransfer: 'Grade Export',
+-  standards: 'TEKS & Mastery',
+-  analytics: 'Analytics',
+-  exams: 'Secure Exams',
+-  classroom: 'Google Classroom',
+-  access: 'Student Access',
+-};
+-
+ const TAB_ICONS = {
+   home: '🏠',
+   demo: '▶️',
+@@ -115,8 +89,8 @@ const DISTRICT_TAB_GROUPS = TAB_GROUPS
+ // responsible for any side effects (like resetting the gradebook filter)
+ // that should run when the active tab changes; this component only reports
+ // which tab was clicked.
+-export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onToggleCollapsed, isRootAdmin = false, actionCount = 0 }) {
+-  const labelFor = (tab) => (tab === 'access' && isRootAdmin ? 'Administration' : TAB_LABELS[tab]);
++export default function TeacherSidebar({ labels, activeTab, onSelectTab, collapsed, onToggleCollapsed, isRootAdmin = false, actionCount = 0 }) {
++  const labelFor = (tab) => (tab === 'access' && isRootAdmin ? 'Administration' : labels[tab]);
+   const buildStamp = formatBuildStamp();
+ 
+   return (
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..62ce4d00d 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -40,6 +40,7 @@ import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawe
+ import { useOnDemandCode } from './onDemandCode.js';
+ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+ import { teacherTabOn } from '../../platform/district/districtProfile.js';
++import { TAB_LABELS } from '../../platform/teacher/teacherTabLabels.js';
+ import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
+ import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+@@ -984,6 +985,7 @@ export default function TeacherWorkspace({
+           <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+         ) : (
+         <TeacherSidebar
++          labels={TAB_LABELS}
+           activeTab={teacherTab}
+           actionCount={teacherActionOpenCount}
+           onSelectTab={(tab) => {
+@@ -1038,8 +1040,8 @@ export default function TeacherWorkspace({
+         {!newView.on && (
+         <header style={{ padding: 'clamp(18px, 4vw, 28px) clamp(16px, 4vw, 30px)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--mm-border-soft)', gap: '14px 20px' }}>
+           <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+-            <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(25 * var(--mm-px))' }}>Instructor Dashboard</h1>
+-            <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports</p>
++            {/* Small: most screens draw their own title below it. */}
++            <h1 style={{ margin: 0, textAlign: 'left', color: 'var(--mm-text-strong)', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 700, letterSpacing: 0 }}><span style={{ color: 'var(--mm-text-muted)' }}>MathMaster · </span>{TAB_LABELS[teacherTab]}</h1>
+           </div>
+           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+             {/*
+diff --git a/src/platform/teacher/teacherTabLabels.js b/src/platform/teacher/teacherTabLabels.js
+new file mode 100644
+index 000000000..6c4808d53
+--- /dev/null
++++ b/src/platform/teacher/teacherTabLabels.js
+@@ -0,0 +1,30 @@
++/*
++ * What each of the teacher's screens is called: in the side menu and as the
++ * page's heading. Read by TeacherWorkspace.jsx, which hands it to the menu: a
++ * second importer would make it a file of its own, in every student's list.
++ */
++export const TAB_LABELS = {
++  home: 'Home',
++  demo: 'Demo Experience',
++  liveChallenge: 'Live Challenge',
++  assignments: 'Assignments',
++  library: 'Library',
++  mathTools: 'Math Tools Lab',
++  simulator: 'Path Simulator',
++  students: 'Students',
++  classesWorkspace: 'Classes',
++  attendanceHistory: 'Attendance History',
++  parentContacts: 'Parent Contacts',
++  discipline: 'Discipline Tracker',
++  actionCenter: 'Action Center',
++  classes: 'Class & Bell Schedule',
++  pacing: 'Curriculum Pacing',
++  weeklyPath: 'Weekly Path',
++  grades: 'Grades',
++  gradeTransfer: 'Grade Export',
++  standards: 'TEKS & Mastery',
++  analytics: 'Analytics',
++  exams: 'Secure Exams',
++  classroom: 'Google Classroom',
++  access: 'Student Access',
++};
+diff --git a/tests/browser/accessibilityTeacherLandmarks.mjs b/tests/browser/accessibilityTeacherLandmarks.mjs
+index 8ba38041a..396318d9c 100644
+--- a/tests/browser/accessibilityTeacherLandmarks.mjs
++++ b/tests/browser/accessibilityTeacherLandmarks.mjs
+@@ -85,7 +85,7 @@ const closeDialogs = async (page) => {
+ // The workspace has drawn (its h1 is there: a screen's code may load after a click, and the whole
+ // page waits for it), and what it loaded has had a moment to settle.
+ const drawn = async (page) => {
+-  await page.getByRole('heading', { name: 'Instructor Dashboard', level: 1 }).waitFor({ timeout: 90_000 });
++  await page.getByRole('heading', { name: /^MathMaster · ./, level: 1 }).first().waitFor({ timeout: 90_000 });
+   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+   await page.waitForTimeout(500);
+ };
+@@ -106,7 +106,7 @@ const landmarks = (page) => page.evaluate((navSelector) => {
+     mainHoldsHeader: banners.some((header) => mains[0]?.contains(header)),
+     banners: banners.length,
+     navs: [...document.querySelectorAll('nav')].filter(drawn).map((element) => element.getAttribute('aria-label')),
+-    h1: [...document.querySelectorAll('h1')].filter(drawn).map((element) => element.textContent.trim().slice(0, 30)),
++    h1: [...document.querySelectorAll('h1')].filter(drawn).map((element) => element.textContent.trim().slice(0, 60)),
+   };
+ }, NAV);
+ 
+@@ -228,7 +228,7 @@ try {
+         await drawn(page);
+         const seen = await landmarks(page);
+         check(tag, seen.mainCount === 1 && seen.isWorkspaceMain && !seen.mainHoldsNav && !seen.mainHoldsHeader, `L1 ${title}: one main landmark, the workspace's (${seen.mains.join(', ') || 'none'})`);
+-        check(tag, seen.banners === 1 && seen.navs.includes('Teacher dashboard navigation') && seen.h1.includes('Instructor Dashboard'), `L4 ${title}: one banner, the teacher navigation, and the dashboard's h1 (banners ${seen.banners}, h1 ${JSON.stringify(seen.h1)})`);
++        check(tag, seen.banners === 1 && seen.navs.includes('Teacher dashboard navigation') && seen.h1.includes(`MathMaster · ${title}`), `L4 ${title}: one banner, the teacher navigation, and an h1 that names the screen (banners ${seen.banners}, h1 ${JSON.stringify(seen.h1)})`);
+       }
+ 
+       // ----------------------------------------------- L2, dialogs on top
+diff --git a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+index b04aa5a5c..286ee17af 100644
+--- a/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++++ b/tests/browser/teacherWorkflow/caseReviewJourneys.mjs
+@@ -596,7 +596,7 @@ const journeys = {
+     // The next action (opening the student) waits for its own target.
+     const signedIn = async (url) => {
+       await page.goto(url, { timeout: 180000 });
+-      await page.getByText('Instructor Dashboard').first().waitFor({ timeout: 120000 });
++      await page.getByRole('navigation', { name: 'Teacher dashboard navigation' }).first().waitFor({ timeout: 120000 });
+     };
+     const printCopy = page.locator('body > .cr-print-root');
+ 
+@@ -687,7 +687,7 @@ for (const viewport of VIEWPORTS) {
+       // A journey's first action waits for its own target.
+       if (name !== 'C6') {
+         await page.goto(PAGE, { timeout: 180000 });
+-        await page.getByText('Instructor Dashboard').first().waitFor({ timeout: 120000 });
++        await page.getByRole('navigation', { name: 'Teacher dashboard navigation' }).first().waitFor({ timeout: 120000 });
+       }
+       const before = findings.length;
+       await run(page);
+diff --git a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+index 30424bc30..587e7a9cd 100644
+--- a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+@@ -601,7 +601,7 @@ for (const viewport of VIEWPORTS) {
+       // A journey's first action waits for its own target.
+       if (!name.startsWith('S')) {
+         await page.goto(name === 'T7' ? `${PAGE}&reduced=1` : name === 'T8' ? `${PAGE}&eb=1` : PAGE, { timeout: 180000 });
+-        await page.getByText('Instructor Dashboard').first().waitFor({ timeout: 120000 });
++        await page.getByRole('navigation', { name: 'Teacher dashboard navigation' }).first().waitFor({ timeout: 120000 });
+       }
+       const before = findings.length;
+       await run(page, context);
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index d2b410346..e9f268d61 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -2,6 +2,7 @@
+ // must keep auditing every student screen it was built for, at both viewports.
+ // The screens list is imported, not read as text: removing a screen, or
+ // leaving one without a driver, fails here.
++import { TAB_LABELS } from '../../src/platform/teacher/teacherTabLabels.js';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -240,8 +241,7 @@ test('a run that names no screen audits every certified screen but those with a
+ // Every destination of the teacher's navigation has a scene (TT27, third slice). The list is read from the navigation itself, so a
+ // destination added to it without a scene fails here and is audited from the day it lands, not found by hand later.
+ test('each of the teacher navigation\'s destinations is opened by a scene', () => {
+-  const sidebar = read('src/TeacherSidebar.jsx');
+-  const labels = [...region(sidebar, 'const TAB_LABELS = {', '};', 'the navigation\'s labels').matchAll(/^\s*\w+: '([^']+)',$/gm)].map((match) => match[1]);
++  const labels = Object.values(TAB_LABELS);
+   // 23 since the Discipline Tracker joined Student Support.
+   assert.equal(labels.length, 23, 'the navigation has 23 destinations');
+   const scenes = executableSource(readFileSync(new URL('../browser/accessibilityTeacherScreens.mjs', import.meta.url), 'utf8'));
+diff --git a/tests/platform/phase7Integration.test.mjs b/tests/platform/phase7Integration.test.mjs
+index b64a39323..742d59b1c 100644
+--- a/tests/platform/phase7Integration.test.mjs
++++ b/tests/platform/phase7Integration.test.mjs
+@@ -2,6 +2,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+ import { readFileSync } from 'node:fs';
++import { TAB_LABELS } from '../../src/platform/teacher/teacherTabLabels.js';
+ import {
+   defaultCourseProfiles,
+   deriveDomainReadiness,
+@@ -196,8 +197,10 @@ test('mixed Standard/Honors publication creates destination variants and keeps p
+ });
+ 
+ test('teacher navigation exposes Demo/Student Access and Library exposes remembered collapse state', () => {
+-  assert.match(sidebarSource, /Demo Experience/);
+-  assert.match(sidebarSource, /Student Access/);
++  for (const [tab, name] of [['demo', 'Demo Experience'], ['access', 'Student Access']]) {
++    assert.equal(TAB_LABELS[tab], name);
++    assert.match(sidebarSource, new RegExp(`tabs: \\[[^\\]]*'${tab}'`), `${name} is in the menu`);
++  }
+   assert.match(teacherWorkspaceSource, /<DemoExperience \/>/);
+   assert.match(librarySource, /folder-pane-collapsed/);
+   assert.match(librarySource, /expanded-folders/);
+diff --git a/tests/platform/teacherNavigation.test.mjs b/tests/platform/teacherNavigation.test.mjs
+index 51720a440..02382f959 100644
+--- a/tests/platform/teacherNavigation.test.mjs
++++ b/tests/platform/teacherNavigation.test.mjs
+@@ -12,6 +12,9 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
++import { TAB_LABELS } from '../../src/platform/teacher/teacherTabLabels.js';
++import { TEACHER_TABS } from '../../src/app/routes/appUrl.js';
++import { NEW_VIEW_ONLY_TEACHER_TABS } from '../../src/app/teacher/useNewTeacherView.js';
+ 
+ const source = readFileSync('src/TeacherSidebar.jsx', 'utf8');
+ 
+@@ -29,7 +32,8 @@ const groups = (() => {
+ const groupOf = (tab) => groups.find((group) => group.tabs.includes(tab))?.id || null;
+ 
+ test('every tab still exists somewhere — nothing was dropped to shorten the list', () => {
+-  const labels = [...source.matchAll(/^\s{2}(\w+):\s*'/gm)].map(([, key]) => key);
++  const labels = Object.keys(TAB_LABELS);
++  assert.ok(labels.length >= 23);
+   const placed = new Set(groups.flatMap((group) => group.tabs));
+   labels.forEach((tab) => {
+     assert.ok(placed.has(tab), `${tab} has a label but no home in the rail`);
+@@ -79,3 +83,13 @@ test('no group is long enough to stop being scannable', () => {
+     assert.ok(group.tabs.length <= 5, `${group.label} has ${group.tabs.length} entries`);
+   });
+ });
++
++// The heading over every screen was "Instructor Dashboard" and a list of features, whichever screen was open.
++test('every screen a teacher can be on has a name, and the page\'s heading is that name', () => {
++  const only = [...NEW_VIEW_ONLY_TEACHER_TABS];
++  for (const tab of TEACHER_TABS.filter((entry) => !only.includes(entry))) assert.ok(TAB_LABELS[tab], `${tab} would leave the heading without a name`);
++  const workspace = readFileSync('src/app/teacher/TeacherWorkspace.jsx', 'utf8');
++  const heading = workspace.match(/<h1[^>]*>[\s\S]*?<\/h1>/)[0];
++  assert.match(heading, /\{TAB_LABELS\[teacherTab\]\}<\/h1>$/);
++  assert.match(workspace, /<TeacherSidebar\s+labels=\{TAB_LABELS\}/, 'the menu says the same names');
++});
+-- 
+2.43.0
+

@@ -160,6 +160,8 @@ None of these is something Classic has and the new view lacks.
 
 Numbers are the "No." column of `polish-walk.md` on `claude/lane-polish-walk`. Reproduced on main `3c11bfcef` in the made-up school. Each is one small patch, **visible to every teacher in the usual view**, so each needs the owner's yes by number.
 
+**Cut:** one patch for each row and one with all six, in [slice-patches/polish](../../../slice-patches/polish/README.md). On all six together: 22,122 tests, 22,120 pass, 0 fail, 2 skipped. The teacher browser journeys and the accessibility sweep are running; the patches go to audit when they finish.
+
 | Row | What | State | New view today | Plan |
 |---|---|---|---|---|
 | 7 | Every page headed "Instructor Dashboard…" | **Held here** | Already right | The heading names the page |

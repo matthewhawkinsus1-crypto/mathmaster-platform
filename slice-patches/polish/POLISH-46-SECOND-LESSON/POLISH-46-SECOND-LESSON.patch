@@ -1,0 +1,300 @@
+From b3afa763344f02f188cb61909b97342ac2ecb9ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:23:52 +0000
+Subject: [PATCH] A second lesson on the same day is one line
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/polish-row-46-second-lesson.md      |  7 ++
+ docs/plans/switch-ledger/src/App.css.json     |  4 +
+ .../teacher/ClassLessonControls.jsx.json      |  8 ++
+ src/App.css                                   | 42 -----------
+ .../teacher/ClassLessonControls.jsx           | 74 ++++++++-----------
+ tests/browser/teacherWorkflow/fixture.js      |  2 +
+ .../classLessonControlsRender.test.mjs        | 46 ++++++++++++
+ 7 files changed, 97 insertions(+), 86 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-row-46-second-lesson.md
+ create mode 100644 docs/plans/switch-ledger/src/App.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/ClassLessonControls.jsx.json
+ create mode 100644 tests/platform/classLessonControlsRender.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-row-46-second-lesson.md b/docs/plans/switch-ledger/notes/polish-row-46-second-lesson.md
+new file mode 100644
+index 000000000..59e4b2b1b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-row-46-second-lesson.md
+@@ -0,0 +1,7 @@
++# Polish walk row 46: a second lesson today is one line
++
++When a class has two lessons on one day, the first keeps its controls open and
++each further one is a line with its name and its Warm-Up and DOL times. Pressing
++the line opens the same controls. It applies wherever these controls are drawn:
++Home and the class page, in both teacher views. Styles of an old compact menu
++that no screen draws are removed, so every first load is smaller.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+new file mode 100644
+index 000000000..2718a21f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3068db8a6c412ab1","at":"+1046,0","box":"c","what":"Styles of an old compact menu's parts, which no screen draws, are removed"},
++{"key":"a13b5f86d2f948b3","at":"+1107,0","box":"c","what":"Styles of an old compact menu's parts, which no screen draws, are removed"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassLessonControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassLessonControls.jsx.json
+new file mode 100644
+index 000000000..a8fc2d20d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassLessonControls.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0ed2af2e8b835672","at":"+193,7","box":"a","what":"NEEDS THE OWNER'S YES: a second lesson on the same day is one line the teacher opens, in both teacher views. The other hunks here draw the same controls from shared pieces"},
++{"key":"2de8e43e3d00792f","at":"+118,9","box":"a","what":"NEEDS THE OWNER'S YES: a second lesson on the same day is one line the teacher opens, in both teacher views. The other hunks here draw the same controls from shared pieces"},
++{"key":"602077941452b713","at":"+140","box":"a","what":"NEEDS THE OWNER'S YES: a second lesson on the same day is one line the teacher opens, in both teacher views. The other hunks here draw the same controls from shared pieces"},
++{"key":"734a7d9bcf061d82","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES: a second lesson on the same day is one line the teacher opens, in both teacher views. The other hunks here draw the same controls from shared pieces"},
++{"key":"8c5265be8fd5f376","at":"+181,2","box":"a","what":"NEEDS THE OWNER'S YES: a second lesson on the same day is one line the teacher opens, in both teacher views. The other hunks here draw the same controls from shared pieces"},
++{"key":"df04f1d24edb75e3","at":"+155,10","box":"a","what":"NEEDS THE OWNER'S YES: a second lesson on the same day is one line the teacher opens, in both teacher views. The other hunks here draw the same controls from shared pieces"}
++]
+diff --git a/src/App.css b/src/App.css
+index 0b21a4a6d..5d354df18 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -1044,40 +1044,6 @@
+   padding: 6px 8px;
+ }
+ 
+-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current {
+-  display: flex;
+-  flex-direction: column;
+-  min-width: 0;
+-  text-align: left;
+-  line-height: 1.25;
+-}
+-
+-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current strong {
+-  overflow: hidden;
+-  color: var(--mm-text-strong);
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
+-}
+-
+-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current > span {
+-  margin-top: 2px;
+-  color: var(--mm-text-muted);
+-  font-size: calc(11 * var(--mm-px));
+-  font-weight: 750;
+-}
+-
+-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-alert {
+-  color: var(--mm-accent-text) !important;
+-  font-weight: 900 !important;
+-}
+-
+-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-back {
+-  min-width: 42px;
+-  padding-inline: 10px;
+-  font-size: calc(22 * var(--mm-px));
+-  line-height: 1;
+-}
+-
+ @media (max-width: 768px) and (orientation: portrait) {
+   /* One phone viewport = one question. The old large assignment header and
+      activity overview remain available on wider screens, while the compact
+@@ -1139,14 +1105,6 @@
+     display: none;
+   }
+ 
+-  .mathmaster-assignment-screen .mathmaster-compact-nav-current strong {
+-    font-size: calc(12 * var(--mm-px));
+-  }
+-
+-  .mathmaster-assignment-screen .mathmaster-compact-nav-current > span {
+-    font-size: calc(9 * var(--mm-px));
+-  }
+-
+   .mathmaster-assignment-screen .mathmaster-question-stage {
+     min-height: 0 !important;
+     height: auto !important;
+diff --git a/src/components/teacher/ClassLessonControls.jsx b/src/components/teacher/ClassLessonControls.jsx
+index 592d1931d..719720700 100644
+--- a/src/components/teacher/ClassLessonControls.jsx
++++ b/src/components/teacher/ClassLessonControls.jsx
+@@ -115,9 +115,15 @@ function ControlRow({ row, lesson, classContext, classKey, handlers, busy, sched
+   );
+ }
+ 
+-function LessonCard({ lesson, classContext, classKey, handlers, busy, schedule, nowValue, onOpenAssignment, classLabel }) {
+-  const { assignment, lifecycle } = lesson;
+-  const { rows } = lesson;
++const LessonRows = ({ lesson, common }) => (
++  <div className="tw-stack" style={{ gap: 6 }}>
++    {lesson.rows.map((row) => <ControlRow key={row.kind} row={row} lesson={lesson} {...common} />)}
++  </div>
++);
++
++function LessonCard({ lesson, onOpenAssignment, common }) {
++  const { assignment, lifecycle, rows } = lesson;
++  const { classContext } = common;
+   return (
+     <article className="tw-card" style={{ padding: '12px 14px' }} data-lesson-group={lesson.group}>
+       <div className="tw-row" style={{ justifyContent: 'space-between', marginBottom: rows.length ? 8 : 0 }}>
+@@ -131,22 +137,7 @@ function LessonCard({ lesson, classContext, classKey, handlers, busy, schedule,
+         </div>
+         {onOpenAssignment && <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" onClick={() => onOpenAssignment(assignment.id, classContext.classId)}>Details</button>}
+       </div>
+-      <div className="tw-stack" style={{ gap: 6 }}>
+-        {rows.map((row) => (
+-          <ControlRow
+-            key={row.kind}
+-            row={row}
+-            lesson={lesson}
+-            classContext={classContext}
+-            classKey={classKey}
+-            handlers={handlers}
+-            busy={busy}
+-            schedule={schedule}
+-            nowValue={nowValue}
+-            classLabel={classLabel}
+-          />
+-        ))}
+-      </div>
++      <LessonRows lesson={lesson} common={common} />
+     </article>
+   );
+ }
+@@ -158,15 +149,19 @@ export function AssignmentLessonRows({ lesson, classContext, classLabel = '', sc
+   if (!lesson.rows.length) {
+     return <div className="tw-card tw-card--muted tw-small">This assignment has no timed Warm-Up, DOL, or lockable Classwork/Practice for {classLabel || 'this class'} right now.</div>;
+   }
+-  return (
+-    <div className="tw-stack" style={{ gap: 6 }}>
+-      {lesson.rows.map((row) => (
+-        <ControlRow key={row.kind} row={row} lesson={lesson} classContext={classContext} classKey={classKey} handlers={handlers} busy={busy} schedule={schedule} nowValue={nowValue} classLabel={classLabel} />
+-      ))}
+-    </div>
+-  );
++  return <LessonRows lesson={lesson} common={{ classContext, classLabel, classKey, handlers, busy, schedule, nowValue }} />;
+ }
+ 
++// Lessons behind one line the teacher opens.
++const Fold = ({ summary, children }) => (
++  <details className="tw-disclosure">
++    <summary>{summary}</summary>
++    <div className="tw-disclosure__body tw-stack" style={{ gap: 8 }}>
++      {children}
++    </div>
++  </details>
++);
++
+ export default function ClassLessonControls({
+   lessons,
+   classContext,
+@@ -183,7 +178,8 @@ export default function ClassLessonControls({
+ }) {
+   if (!lessons || !classContext) return null;
+   const classKey = classContext.classId || classContext.classPeriod;
+-  const common = { classContext, classKey, handlers, busy, schedule, nowValue, onOpenAssignment, classLabel };
++  const common = { classContext, classKey, handlers, busy, schedule, nowValue, classLabel };
++  const card = (lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} onOpenAssignment={onOpenAssignment} common={common} />;
+   const openCount = showOpen ? lessons.open.length : 0;
+   const earlierCount = showEarlier ? lessons.earlier.length : 0;
+   return (
+@@ -194,23 +190,13 @@ export default function ClassLessonControls({
+           {emptyText || `No Warm-Up or DOL is scheduled today for ${classLabel || 'this class'}.`}
+           {(openCount + earlierCount) > 0 && ' Open one from the lessons below if your plans changed.'}
+         </div>
+-      ) : lessons.today.map((lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} {...common} />)}
+-      {openCount > 0 && (
+-        <details className="tw-disclosure">
+-          <summary>Still open this week <span className="tw-pill">{openCount}</span></summary>
+-          <div className="tw-disclosure__body tw-stack" style={{ gap: 8 }}>
+-            {lessons.open.map((lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} {...common} />)}
+-          </div>
+-        </details>
+-      )}
+-      {earlierCount > 0 && (
+-        <details className="tw-disclosure">
+-          <summary>Earlier lessons <span className="tw-pill">{earlierCount}</span><span className="tw-small tw-muted" style={{ fontWeight: 600 }}>open a Warm-Up or DOL again for today</span></summary>
+-          <div className="tw-disclosure__body tw-stack" style={{ gap: 8 }}>
+-            {lessons.earlier.map((lesson) => <LessonCard key={lesson.assignment.id} lesson={lesson} {...common} />)}
+-          </div>
+-        </details>
+-      )}
++      ) : lessons.today.map((lesson, index) => (index === 0
++        ? card(lesson)
++        // A second lesson today is one line that still says what is open and when: with every lesson's
++        // controls drawn, the students of the live class began two screens down.
++        : <Fold key={lesson.assignment.id} summary={<>{lesson.assignment.title}<span className="tw-small tw-muted">{lesson.rows.filter((row) => ['warmup', 'dol'].includes(row.kind)).map((row) => `${row.label}: ${row.headline}`).join(' · ')}</span></>}>{card(lesson)}</Fold>))}
++      {openCount > 0 && <Fold summary={<>Still open this week <span className="tw-pill">{openCount}</span></>}>{lessons.open.map(card)}</Fold>}
++      {earlierCount > 0 && <Fold summary={<>Earlier lessons <span className="tw-pill">{earlierCount}</span><span className="tw-small tw-muted" style={{ fontWeight: 600 }}>open a Warm-Up or DOL again for today</span></>}>{lessons.earlier.map(card)}</Fold>}
+     </section>
+   );
+ }
+diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
+index d57b26c50..620dea789 100644
+--- a/tests/browser/teacherWorkflow/fixture.js
++++ b/tests/browser/teacherWorkflow/fixture.js
+@@ -366,6 +366,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
+     lesson({ id: 'a-p5', title: 'Linear Equations — Lesson 5', classIds: ['c-alg1-p5'], releaseMs: now, dueMs: now + 2 * DAY, lateMs: now + 6 * DAY, instructionMs: now, folder: 'Algebra I' }),
+     { ...lesson({ id: 'a-library', title: 'Quadratics — Lesson 1', classIds: [], releaseMs: null, dueMs: now + 10 * DAY, lateMs: now + 12 * DAY, instructionMs: null, folder: 'Algebra II' }), dueAt: null, lateDueAt: null },
+   ];
++  // `&twoToday=1`: Algebra II Period 3 has a second lesson on the same day.
++  if (params?.get?.('twoToday') === '1') assignments.push({ ...assignments.find((entry) => entry.id === 'a-today'), id: 'a-today-2', title: '3×3 Systems: Planes & Elimination' });
+   // `&fullClass=1` (sessionReadsProbe.mjs): Algebra II Period 3 at its real size.
+   const fullClass = params?.get?.('fullClass') === '1';
+   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));
+diff --git a/tests/platform/classLessonControlsRender.test.mjs b/tests/platform/classLessonControlsRender.test.mjs
+new file mode 100644
+index 000000000..60217d4b3
+--- /dev/null
++++ b/tests/platform/classLessonControlsRender.test.mjs
+@@ -0,0 +1,46 @@
++// The lesson controls of a class as they are drawn (polish walk row 46): the first lesson of the day
++// is open, and each further one is a line that says what is open and when.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++after(async () => { await vite?.close(); });
++
++const row = (kind, label, headline) => ({ kind, label, headline, status: 'active', relation: 'today', tone: 'success', schedule: '', overrides: [], countdownEndsAt: null, actions: [{ id: 'toggle', label: `Close ${label}` }], state: {} });
++const lesson = (id, group = 'today') => ({
++  assignment: { id, title: `Lesson ${id}`, dueAt: '2026-09-04T23:59' }, lifecycle: { isOpen: true }, group,
++  rows: [row('warmup', 'Warm-Up', `Open now · closes 11:1${id} AM`), row('classwork', 'Classwork', 'Open for new work'), row('dol', 'DOL', 'Opens automatically at 11:35 AM')],
++});
++const draw = async (lessons) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  const { default: ClassLessonControls } = await vite.ssrLoadModule('/src/components/teacher/ClassLessonControls.jsx');
++  const markup = renderToStaticMarkup(React.createElement(ClassLessonControls, { lessons: { today: [], open: [], earlier: [], ...lessons }, classContext: { classId: 'c1', classPeriod: 'Period 1' }, classLabel: 'Algebra' }));
++  const folds = [...markup.matchAll(/<details class="tw-disclosure"([^>]*)><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
++    .map(([, attributes, summary, body]) => ({ open: /\bopen\b/.test(attributes), summary: summary.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), body }));
++  return { markup, folds, outside: markup.replace(/<details class="tw-disclosure"[\s\S]*?<\/details>/g, '') };
++};
++const cards = (markup) => (markup.match(/<article/g) || []).length;
++
++test('two lessons today: the first is drawn whole, the second is one closed line saying its times', async () => {
++  const { folds, outside } = await draw({ today: [lesson('1'), lesson('2')] });
++  assert.equal(cards(outside), 1);
++  assert.match(outside, /Lesson 1/);
++  assert.equal(folds.length, 1);
++  assert.equal(folds[0].open, false);
++  assert.equal(folds[0].summary, 'Lesson 2 Warm-Up: Open now · closes 11:12 AM · DOL: Opens automatically at 11:35 AM');
++  for (const label of ['Close Warm-Up', 'Close Classwork', 'Close DOL']) assert.ok(folds[0].body.includes(label), `${label} is one press away`);
++});
++
++test('one lesson today is drawn whole, with nothing folded', async () => {
++  const { folds, outside } = await draw({ today: [lesson('1')] });
++  assert.equal(folds.length, 0);
++  assert.equal(cards(outside), 1);
++});
++
++test('still open and earlier lessons are folded, each with its count and every lesson inside', async () => {
++  const { folds } = await draw({ today: [lesson('1')], open: [lesson('2', 'open'), lesson('3', 'open')], earlier: [lesson('4', 'earlier')] });
++  assert.deepEqual(folds.map((fold) => [fold.summary.replace(/ open a .*/, ''), cards(fold.body)]), [['Still open this week 2', 2], ['Earlier lessons 1', 1]]);
++});
+-- 
+2.43.0
+

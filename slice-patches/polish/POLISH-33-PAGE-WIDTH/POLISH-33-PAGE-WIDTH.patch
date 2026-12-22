@@ -1,0 +1,373 @@
+From 2bd803e409e79fc7fb248f9aebd7617801121b24 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:17:37 +0000
+Subject: [PATCH] The usual teacher view and sign-in fill the window
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/polish-row-33-page-width.md         |   8 +
+ docs/plans/switch-ledger/src/App.css.json     |   4 +
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   3 +
+ docs/plans/switch-ledger/src/index.css.json   |   5 +
+ src/App.css                                   | 188 +-----------------
+ src/app/teacher/TeacherWorkspace.jsx          |   2 +-
+ src/index.css                                 |  20 +-
+ .../browser/accessibilityTeacherLandmarks.mjs |   4 +
+ tests/platform/pageFillsWindow.test.mjs       |  21 ++
+ 9 files changed, 56 insertions(+), 199 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-row-33-page-width.md
+ create mode 100644 docs/plans/switch-ledger/src/App.css.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/index.css.json
+ create mode 100644 tests/platform/pageFillsWindow.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-row-33-page-width.md b/docs/plans/switch-ledger/notes/polish-row-33-page-width.md
+new file mode 100644
+index 000000000..ae922ed69
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-row-33-page-width.md
+@@ -0,0 +1,8 @@
++# Polish walk row 33: the page fills the window
++
++The usual teacher view and sign-in sat in a 1126px column with blank strips
++either side. They now fill the window; above 1800px the teacher's page stops at
++1680px, a limit the sheet already had and an inline width was hiding. Student
++pages keep the column, which the exam calculator's place is worked out from.
++The styles of the starter page this app was made from, used by nothing, are
++removed: every first load is smaller.
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+new file mode 100644
+index 000000000..65760c4a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"13f2ae7a1e1033ef","at":"+0,0","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"},
++{"key":"c1dcf950521a5116","at":"+2524,2","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..046cdf1ab
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"465781623d73e39d","at":"+982","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view is as wide as the window, up to 1680px on a very wide one"}
++]
+diff --git a/docs/plans/switch-ledger/src/index.css.json b/docs/plans/switch-ledger/src/index.css.json
+new file mode 100644
+index 000000000..e18c82a8d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/index.css.json
+@@ -0,0 +1,5 @@
++[
++{"key":"6aafad3c0408da9e","at":"+45,0","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"},
++{"key":"bac2e65d552b8586","at":"+81,8","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"},
++{"key":"eb7c4dd302ea3237","at":"+13,0","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view and sign-in fill the window. The colours removed here were read only by the unused starter styles"}
++]
+diff --git a/src/App.css b/src/App.css
+index 0b21a4a6d..c314551d9 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -1,188 +1,3 @@
+-.counter {
+-  font-size: calc(16 * var(--mm-px));
+-  padding: 5px 10px;
+-  border-radius: 5px;
+-  color: var(--accent);
+-  background: var(--accent-bg);
+-  border: 2px solid transparent;
+-  transition: border-color 0.3s;
+-  margin-bottom: 24px;
+-
+-  &:hover {
+-    border-color: var(--accent-border);
+-  }
+-  &:focus-visible {
+-    outline: 2px solid var(--accent);
+-    outline-offset: 2px;
+-  }
+-}
+-
+-.hero {
+-  position: relative;
+-
+-  .base,
+-  .framework,
+-  .vite {
+-    inset-inline: 0;
+-    margin: 0 auto;
+-  }
+-
+-  .base {
+-    width: 170px;
+-    position: relative;
+-    z-index: 0;
+-  }
+-
+-  .framework,
+-  .vite {
+-    position: absolute;
+-  }
+-
+-  .framework {
+-    z-index: 1;
+-    top: 34px;
+-    height: 28px;
+-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+-      scale(1.4);
+-  }
+-
+-  .vite {
+-    z-index: 0;
+-    top: 107px;
+-    height: 26px;
+-    width: auto;
+-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+-      scale(0.8);
+-  }
+-}
+-
+-#center {
+-  display: flex;
+-  flex-direction: column;
+-  gap: 25px;
+-  place-content: center;
+-  place-items: center;
+-  flex-grow: 1;
+-
+-  @media (max-width: 1024px) {
+-    padding: 32px 20px 24px;
+-    gap: 18px;
+-  }
+-}
+-
+-#next-steps {
+-  display: flex;
+-  border-top: 1px solid var(--border);
+-  text-align: left;
+-
+-  & > div {
+-    flex: 1 1 0;
+-    padding: 32px;
+-    @media (max-width: 1024px) {
+-      padding: 24px 20px;
+-    }
+-  }
+-
+-  .icon {
+-    margin-bottom: 16px;
+-    width: 22px;
+-    height: 22px;
+-  }
+-
+-  @media (max-width: 1024px) {
+-    flex-direction: column;
+-    text-align: center;
+-  }
+-}
+-
+-#docs {
+-  border-right: 1px solid var(--border);
+-
+-  @media (max-width: 1024px) {
+-    border-right: none;
+-    border-bottom: 1px solid var(--border);
+-  }
+-}
+-
+-#next-steps ul {
+-  list-style: none;
+-  padding: 0;
+-  display: flex;
+-  gap: 8px;
+-  margin: 32px 0 0;
+-
+-  .logo {
+-    height: 18px;
+-  }
+-
+-  a {
+-    color: var(--text-h);
+-    font-size: calc(16 * var(--mm-px));
+-    border-radius: 6px;
+-    background: var(--social-bg);
+-    display: flex;
+-    padding: 6px 12px;
+-    align-items: center;
+-    gap: 8px;
+-    text-decoration: none;
+-    transition: box-shadow 0.3s;
+-
+-    &:hover {
+-      box-shadow: var(--shadow);
+-    }
+-    .button-icon {
+-      height: 18px;
+-      width: 18px;
+-    }
+-  }
+-
+-  @media (max-width: 1024px) {
+-    margin-top: 20px;
+-    flex-wrap: wrap;
+-    justify-content: center;
+-
+-    li {
+-      flex: 1 1 calc(50% - 8px);
+-    }
+-
+-    a {
+-      width: 100%;
+-      justify-content: center;
+-      box-sizing: border-box;
+-    }
+-  }
+-}
+-
+-#spacer {
+-  height: 88px;
+-  border-top: 1px solid var(--border);
+-  @media (max-width: 1024px) {
+-    height: 48px;
+-  }
+-}
+-
+-.ticks {
+-  position: relative;
+-  width: 100%;
+-
+-  &::before,
+-  &::after {
+-    content: '';
+-    position: absolute;
+-    top: -4.5px;
+-    border: 5px solid transparent;
+-  }
+-
+-  &::before {
+-    left: 0;
+-    border-left-color: var(--border);
+-  }
+-  &::after {
+-    right: 0;
+-    border-right-color: var(--border);
+-  }
+-}
+-
+ @keyframes algebraShake {
+   0%, 100% { transform: translateX(0); }
+   20% { transform: translateX(-9px); }
+@@ -2706,7 +2521,8 @@
+ @media (min-width: 1400px) {
+   /* The whole app is a 1126px column (#root, index.css) — the actual reason
+      a zoomed-out Chromebook showed a third of the screen empty. Lifted only
+-     while a wide-profile tool is on screen; teacher views are untouched. */
++     while a wide-profile tool is on screen; the teacher's screen and sign-in are never in
++     that column. */
+   #root:has(.mathmaster-tool-shell[data-width-profile="wide"]) {
+     width: min(100%, 1560px);
+   }
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..1c22624ab 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -979,7 +979,7 @@ export default function TeacherWorkspace({
+         );
+       })()}
+ 
+-      <div className="mm-dashboard-shell" style={{ maxWidth: '1360px', margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
++      <div className="mm-dashboard-shell" style={{ margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
+         {newView.on ? (
+           <TeacherRail activeTab={teacherTab} activeView={newView.viewOf(teacherTab)} onSelectTab={selectTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
+         ) : (
+diff --git a/src/index.css b/src/index.css
+index 50fc460a4..a74f3c7ad 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -11,12 +11,6 @@
+   --bg: var(--mm-page-bg);
+   --border: var(--mm-border);
+   --code-bg: #f4f3ec;
+-  --accent: #aa3bff;
+-  --accent-bg: rgba(170, 59, 255, 0.1);
+-  --accent-border: rgba(170, 59, 255, 0.5);
+-  --social-bg: rgba(244, 243, 236, 0.5);
+-  --shadow:
+-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+ 
+   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+@@ -49,12 +43,6 @@
+ 
+ :root[data-theme='dark'] {
+   --code-bg: #1f2028;
+-  --accent: #c084fc;
+-  --accent-bg: rgba(192, 132, 252, 0.15);
+-  --accent-border: rgba(192, 132, 252, 0.5);
+-  --social-bg: rgba(47, 48, 58, 0.5);
+-  --shadow:
+-    rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+ }
+ 
+ 
+@@ -90,6 +78,14 @@ body {
+   overflow-x: clip;
+ }
+ 
++/* The teacher's screen and sign-in fill the window; what limits their reading
++   width is their own. A student's pages keep the column: the exam calculator
++   (platform/assessment/examToolLayout.js) sits beside it. */
++#root:has(.mm-dashboard-shell, .mm-login) {
++  width: auto;
++  border-inline: 0;
++}
++
+ h1,
+ h2 {
+   font-family: var(--heading);
+diff --git a/tests/browser/accessibilityTeacherLandmarks.mjs b/tests/browser/accessibilityTeacherLandmarks.mjs
+index 8ba38041a..197eb11e6 100644
+--- a/tests/browser/accessibilityTeacherLandmarks.mjs
++++ b/tests/browser/accessibilityTeacherLandmarks.mjs
+@@ -181,6 +181,10 @@ try {
+       await home.open(page, origins);
+       await home.scenes[0].run(page, origins);
+ 
++      // ----------------------------------------------- L6, the page fills the window and does not scroll sideways
++      const width = await page.evaluate(() => ({ page: document.querySelector('#root').getBoundingClientRect().width, view: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
++      check(tag, Math.abs(width.page - width.view) < 1 && width.content <= width.view, `L6 the page is as wide as the window (${JSON.stringify(width)})`);
++
+       // What the link saves: the Tab stops from the top of a fresh screen to its first control, without it.
+       let before = 0;
+       for (let stop = 0; stop < 60; stop += 1) {
+diff --git a/tests/platform/pageFillsWindow.test.mjs b/tests/platform/pageFillsWindow.test.mjs
+new file mode 100644
+index 000000000..b02995507
+--- /dev/null
++++ b/tests/platform/pageFillsWindow.test.mjs
+@@ -0,0 +1,21 @@
++// Polish walk row 33: the teacher's screen and sign-in fill the window; a student's pages keep the
++// 1126px column that the exam calculator's place is worked out from (examToolLayout.js). The width
++// on a real page: tests/browser/accessibilityTeacherLandmarks.mjs (L6).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { parseCss } from './helpers/cssRules.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++test('exactly the teacher\'s screen and sign-in are let out of the column', () => {
++  const rules = parseCss(read('src/index.css')).filter((rule) => rule.selectors.some((selector) => selector.startsWith('#root:has(')));
++  assert.equal(rules.length, 1);
++  const named = rules[0].selectors.join(',').match(/\.[\w-]+/g).sort();
++  assert.deepEqual(named, ['.mm-dashboard-shell', '.mm-login']);
++  // Each name is one a single screen draws, so no student's page can match.
++  const teacher = read('src/app/teacher/TeacherWorkspace.jsx');
++  assert.match(teacher, /className="mm-dashboard-shell"/);
++  assert.match(read('src/LoginScreen.jsx'), /className="mm-login"/);
++  assert.doesNotMatch(teacher.match(/className="mm-dashboard-shell" style=\{\{[^}]*/)[0], /maxWidth/, 'the sheet limits it on a very wide screen (App.css), not the element');
++});
+-- 
+2.43.0
+

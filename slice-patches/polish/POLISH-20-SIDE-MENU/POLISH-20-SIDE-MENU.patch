@@ -1,0 +1,135 @@
+From 79ad8707a462d78e7c0b886f04f1034d0d2b8e88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:07:40 +0000
+Subject: [PATCH] The usual teacher view's menu shows whole names, on the left
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
+---
+ .../notes/polish-row-20-side-menu.md          |  5 +++
+ .../switch-ledger/src/TeacherSidebar.jsx.json |  6 +++
+ src/TeacherSidebar.jsx                        | 10 +++--
+ tests/platform/teacherSidebarRender.test.mjs  | 45 +++++++++++++++++++
+ 4 files changed, 63 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/polish-row-20-side-menu.md
+ create mode 100644 docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+ create mode 100644 tests/platform/teacherSidebarRender.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/polish-row-20-side-menu.md b/docs/plans/switch-ledger/notes/polish-row-20-side-menu.md
+new file mode 100644
+index 000000000..9d22aef49
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/polish-row-20-side-menu.md
+@@ -0,0 +1,5 @@
++# Polish walk row 20: the side menu
++
++In the open menu the group names start on the left, every screen's name is shown
++whole, and the picture beside each name is gone: it took the room "Class & Bell
++Schedule" needed. The narrow menu, which has no names, keeps its pictures.
+diff --git a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+new file mode 100644
+index 000000000..92b12c5f3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"44e4020f4d863db9","at":"+17,2","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view's open menu has left-hand group names, whole names and no picture beside them"},
++{"key":"6ffd5d050c9bdd9f","at":"+233,2","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view's open menu has left-hand group names, whole names and no picture beside them"},
++{"key":"e74c6c88791b22a9","at":"+216,2","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view's open menu has left-hand group names, whole names and no picture beside them"},
++{"key":"f65c49ce8b891d8a","at":"+172","box":"a","what":"NEEDS THE OWNER'S YES: the usual teacher view's open menu has left-hand group names, whole names and no picture beside them"}
++]
+diff --git a/src/TeacherSidebar.jsx b/src/TeacherSidebar.jsx
+index 017e7ed55..fc06f5060 100644
+--- a/src/TeacherSidebar.jsx
++++ b/src/TeacherSidebar.jsx
+@@ -14,6 +14,8 @@ import { formatBuildStamp } from './platform/runtime/buildInfo.js';
+  * thirteen entries several now collide (Classes/Class Schedule,
+  * Assignments/Analytics) and a letter badge stopped disambiguating anything —
+  * which mattered most in collapsed mode, where the badge is all you get.
++ * That is now the only place they are drawn: beside its name an icon added
++ * nothing, and took the room the longest names needed.
+  */
+ 
+ const TAB_LABELS = {
+@@ -167,6 +169,7 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
+             <div
+               style={{
+                 padding: '4px 12px',
++                textAlign: 'left',
+                 fontSize: 'calc(10 * var(--mm-px))',
+                 fontWeight: 900,
+                 letterSpacing: '0.09em',
+@@ -210,7 +213,8 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
+                   textAlign: 'left',
+                 }}
+               >
+-                <span
++                {/* The icon stands for the name only where the name is not shown. */}
++                {collapsed && <span
+                   aria-hidden="true"
+                   style={{
+                     display: 'inline-flex',
+@@ -226,8 +230,8 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
+                   }}
+                 >
+                   {TAB_ICONS[tab] || '•'}
+-                </span>
+-                {!collapsed && <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}{tab === 'actionCenter' && actionCount > 0 ? ` (${actionCount})` : ''}</span>}
++                </span>}
++                {!collapsed && <span style={{ minWidth: 0 }}>{label}{tab === 'actionCenter' && actionCount > 0 ? ` (${actionCount})` : ''}</span>}
+               </button>
+             );
+           })}
+diff --git a/tests/platform/teacherSidebarRender.test.mjs b/tests/platform/teacherSidebarRender.test.mjs
+new file mode 100644
+index 000000000..5df50b8c1
+--- /dev/null
++++ b/tests/platform/teacherSidebarRender.test.mjs
+@@ -0,0 +1,45 @@
++// The side menu as it is drawn (polish walk row 20): whole names, group names on the left, and an
++// icon only where there is no name to read.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++let vite = null;
++const draw = async (props) => {
++  vite ||= await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  const { default: TeacherSidebar } = await vite.ssrLoadModule('/src/TeacherSidebar.jsx');
++  // `labels`: the names, for a menu that is handed them. One that has its own ignores it.
++  const labels = new Proxy({}, { get: (_, tab) => `Name of ${String(tab)}` });
++  return renderToStaticMarkup(React.createElement(TeacherSidebar, { labels, activeTab: 'home', onSelectTab() {}, onToggleCollapsed() {}, ...props }));
++};
++after(async () => { await vite?.close(); });
++
++const plain = (markup) => markup.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
++const items = (markup) => [...markup.matchAll(/<button[^>]*?title="([^"]*)"[^>]*>([\s\S]*?)<\/button>/g)]
++  .map(([, title, inside]) => ({ title: title.replace(/&amp;/g, '&'), inside, text: plain(inside) }))
++  .filter(({ title }) => !/sidebar$/i.test(title));
++
++test('the open menu shows each name whole and nothing else beside it', async () => {
++  const drawn = items(await draw({ collapsed: false, actionCount: 3 }));
++  assert.ok(drawn.length >= 20, `${drawn.length} items`);
++  for (const { title, inside, text } of drawn) {
++    assert.ok(text === title || text === `${title} (3)`, `"${title}" is drawn as "${text}"`);
++    assert.doesNotMatch(inside, /ellipsis|nowrap/, `"${title}" would be cut`);
++  }
++  assert.equal(drawn.filter(({ text }) => text.endsWith(' (3)')).length, 1, 'the Action Center keeps its count');
++});
++
++test('the open menu\'s group names start where the names under them start', async () => {
++  const markup = await draw({ collapsed: false });
++  const group = markup.match(/<div style="([^"]*)">Student Support<\/div>/);
++  assert.ok(group, 'the group name is drawn');
++  assert.match(group[1], /text-align:left/);
++});
++
++test('the narrow menu keeps an icon for each screen, and the screen\'s name for a reader', async () => {
++  const drawn = items(await draw({ collapsed: true }));
++  assert.ok(drawn.length >= 20);
++  for (const { title, text } of drawn) assert.ok(title && text && text !== title, `"${title}" has an icon`);
++});
+-- 
+2.43.0
+
