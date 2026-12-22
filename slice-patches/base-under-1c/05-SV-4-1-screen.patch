@@ -1,0 +1,916 @@
+From 6a45ce5e585035300b04707c00a28050104cdc83 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] base layer: SV-4-1-screen
+
+---
+ .../notes/student-view-screens.md             |  18 ++
+ .../student/next/StudentNextHome.jsx.json     |   3 +
+ .../student/next/studentNextScreens.css.json  |   2 +-
+ .../next/useStudentNextLatePass.js.json       |   2 +-
+ .../student/nextView/studentNextHome.js.json  |   3 +
+ .../student/next/StudentNextHome.jsx          | 293 ++++++++++++++++++
+ .../student/next/studentNextScreens.css       |  31 ++
+ .../student/next/useStudentNextLatePass.js    |  25 +-
+ .../student/nextView/studentNextHome.js       | 160 ++++++++++
+ tests/platform/studentNextHome.test.mjs       | 267 ++++++++++++++++
+ 10 files changed, 798 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json
+ create mode 100644 src/components/student/next/StudentNextHome.jsx
+ create mode 100644 src/platform/student/nextView/studentNextHome.js
+ create mode 100644 tests/platform/studentNextHome.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-view-screens.md b/docs/plans/switch-ledger/notes/student-view-screens.md
+index f2351bba291f755416305e33f3fd76c34a518cbb..0b2ec86368f6cdc3436c5edebb733ebbe969e9e5 100644
+--- a/docs/plans/switch-ledger/notes/student-view-screens.md
++++ b/docs/plans/switch-ledger/notes/student-view-screens.md
+@@ -29,3 +29,21 @@ exact builds, `main` and the slice, then `diff -r`: no difference in any file.
+ and the Late Pass policy through the two loaders My Rewards uses today
+ (`studentLatePass` in `src/App.jsx`), once when Assignments opens and once on a
+ closed assignment's page. Both are reads the rules already allow a student.
++
++## Slice 4, Home: every hunk is (b)
++
++- **`src/App.jsx`** (1 hunk): one folded spread on `<StudentDashboardView>`,
++  handing Home what App already works out for Grades and Assignments.
++- **`src/components/student/StudentDashboardView.jsx`** (1 hunk): one folded
++  `if`, just before today's `return`. It imports nothing: an import there, off,
++  makes a file shared by two others and moves every hash (tried, do not).
++- **`src/app/lazyScreens.js`** (1 hunk): two lines inside slice 3's folded `if`.
++- **New files**: `src/components/student/next/StudentNextHome.jsx`,
++  `src/platform/student/nextView/studentNextHome.js`; and Home's rules in
++  `studentNextScreens.css`.
++
++**With the switch on**, Home reads the student's own Late Pass uses, once a
++visit, after it has painted and the browser is idle, so that an open Late Pass
++is on Home as the design draws it (the integrator's ruling, 22 December). It
++does not read the policy: Home offers no pass. The TEAMS answer is the one
++`useReopenedWork.js` already asks for.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..38368c0018d5093d329237a4dd13e605600a8a77
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"48b4e27d96451e88","at":"+1,293 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
+index e03da71505d6b6acfb5ff493aecd46ba45c9b542..91cdc9cb1c1206ed23baca68e44c43e20d532d8b 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"b8ebca070dd9ffae","at":"+1,186 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
+index c452644f9a504ebf630df3b9ce26609e149f776b..9028e78e6383abce96d99a4760de972ddad24421 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
++++ b/docs/plans/switch-ledger/src/components/student/next/useStudentNextLatePass.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"f1e3a73058509b5f","at":"+1,65 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..92b37e14102705ce19a8fcb1a236d56e80c24220
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextHome.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0cbf8acfa57c5c2b","at":"+1,160 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++]
+diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa5ad8f3b4f8ecc4b2d2763d5b0a2afba2ff3900
+--- /dev/null
++++ b/src/components/student/next/StudentNextHome.jsx
+@@ -0,0 +1,293 @@
++import { Suspense, lazy, useEffect, useRef, useState } from 'react';
++import useMyTeamsGrades from '../../../platform/student/useMyTeamsGrades.js';
++import { firstOpenLiveQuestionIndex } from '../../../platform/student/liveSectionEntry.js';
++import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
++import { whatChangedUpdatesLabel } from '../../../platform/student/whatChangedModel.js';
++import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
++import { NEXT_TAB, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
++import { HOME_ROWS, HOME_WAY, nextHomeAction, nextHomeGrade, nextHomePath, nextHomeRows, nextHomeWays, otherLiveWork } from '../../../platform/student/nextView/studentNextHome.js';
++import BuildStamp from '../BuildStamp.jsx';
++import ClassPointsCelebrations from '../ClassPointsCelebrations.jsx';
++import DOLCountdown from '../DOLCountdown.jsx';
++import HiddenGradeMask from '../HiddenGradeMask.jsx';
++import useStudentNextLatePass from './useStudentNextLatePass.js';
++import { NextChip, NextGrade, nextSupportClass } from './StudentNextParts.jsx';
++
++/*
++ * HOME, IN THE NEW STUDENT VIEW (design screens 01 and p01; the build's
++ * slice 4): "what now, and how am I doing?"
++ *
++ * Drawn only inside the new view's frame, from the same props today's Home
++ * takes, plus `next`: App's Grade Center, ways to raise, Late Pass, weekly
++ * Path and student. Everything it says is decided in studentNextHome.js.
++ *
++ * The laptop has two columns; a tablet has one, the side cards after the
++ * list. A phone is a glance: the grade, what is due next, one row each for
++ * raising the grade and My Math Path, and the open Warm-Up or exit ticket in
++ * a bar above the bottom bar, on Home only.
++ */
++
++// The restroom pass starts from this file, so Home draws it once, as today's does (WorkAtAGlance.jsx).
++const WorkAtAGlance = lazy(() => import('../WorkAtAGlance.jsx').catch(() => ({ default: () => null })));
++
++const Arrow = () => <span aria-hidden="true">→</span>;
++const Chevron = () => <span className="svn-chev" aria-hidden="true">›</span>;
++const Left = ({ endsAt }) => (endsAt ? <strong className="svn-nowrap"><DOLCountdown endsAt={endsAt} /> left</strong> : null);
++
++export default function StudentNextHome({
++  dashboard, student = null, supportPresentation = {}, nextAction = null,
++  onStartAssignment = null, onOpenResult = null, onOpenMathPath = null, onNavigate = null,
++  liveChallengeInvite = null, onOpenLiveChallenge = null, classPoints = null,
++  whatChangedPanel = null, whatChangedUnseenCount = 0,
++  recoveryOpportunities = [], onOpenRecovery = null, reopenedByAssignment = {}, onOpenAttention = null, onOpenRewards = null, next = null,
++}) {
++  const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
++  const hideCountdowns = supportPresentation.hideCountdowns === true;
++  const hidden = next?.gradesHidden === true;
++  const nowValue = dashboard?.nowValue;
++  const latePass = useStudentNextLatePass(next, nowValue, { home: true });
++  const teams = useMyTeamsGrades({ studentId: next?.student?.id || student?.id || null });
++  const [updatesOpen, setUpdatesOpen] = useState(false);
++  const updatesRef = useRef(null);
++  useEffect(() => { if (updatesOpen) updatesRef.current?.querySelector('#mm-what-changed-heading')?.focus(); }, [updatesOpen]);
++
++  const action = nextHomeAction(nextAction, { dashboard, hideCountdowns, reopenedLine: reopenedByAssignment?.[nextAction?.assignment?.id]?.[0]?.line || null });
++  const others = otherLiveWork(dashboard, nextAction);
++  const toDo = buildNextAssignments({
++    dashboard, gradeCenter: next?.gradeCenter || null, gradingPeriodSettings: next?.gradingPeriodSettings || null,
++    recoveryByAssignment: next?.recoveryByAssignment || {}, reopenedByAssignment, nowValue, windows: latePass.windows, hideCountdowns,
++  }).tabs.find((tab) => tab.id === NEXT_TAB.TO_DO).entries;
++  const week = nextHomeRows(toDo, { nowValue, most: phone ? HOME_ROWS.phone : HOME_ROWS.wide });
++  const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams: teams.grades, classId: next?.student?.classId || null });
++  const ways = nextHomeWays({ ways: next?.ways || [], windows: latePass.windows, hideCountdowns, nowValue });
++  const path = nextHomePath(next?.weeklyPath || null, { hideCountdowns });
++  const updates = whatChangedPanel ? whatChangedUpdatesLabel(whatChangedUnseenCount) : null;
++
++  const go = (destination) => () => onNavigate?.(destination);
++  const act = () => {
++    if (nextAction.assignment && nextAction.opensResult) return onOpenResult?.(nextAction.assignment.id);
++    if (nextAction.assignment) return onStartAssignment?.(nextAction.assignment.id, nextAction.questionIndex ?? 0);
++    return onOpenMathPath?.();
++  };
++  const startLive = ({ assignment, state, questionIndices, records = [], kind }) => onStartAssignment?.(
++    assignment.id,
++    firstOpenLiveQuestionIndex({ indices: questionIndices || state?.questionIndices || [state?.questionIndex], records, section: kind }) ?? 0,
++  );
++  const openRecovery = (assignmentId) => {
++    const opportunity = (recoveryOpportunities || []).find((entry) => entry.assignmentId === assignmentId);
++    return opportunity && onOpenRecovery ? onOpenRecovery(opportunity) : onOpenResult?.(assignmentId);
++  };
++  const pressRow = (row) => {
++    if (row.action.kind === 'continue') return onStartAssignment?.(row.assignmentId, row.continueQuestionIndex ?? undefined);
++    return row.action.kind === 'recovery' ? openRecovery(row.assignmentId) : onOpenResult?.(row.assignmentId);
++  };
++  const pressWay = (way) => {
++    if (way.kind === HOME_WAY.PRACTICE_PASS) return onOpenRewards?.();
++    if (way.kind === HOME_WAY.TEST) return onStartAssignment?.(way.assignmentId, 0);
++    if (way.kind === HOME_WAY.RECOVERY) return way.assignmentId ? openRecovery(way.assignmentId) : onNavigate?.(STUDENT_DESTINATION.GRADES);
++    return way.assignmentId ? onOpenResult?.(way.assignmentId) : onOpenAttention?.('lateOrMissing');
++  };
++
++  const invite = liveChallengeInvite && ['invited', 'joined', 'running'].includes(liveChallengeInvite.status) && (
++    <section className="svn-card svn-next svn-card--live" aria-labelledby="svn-challenge">
++      <div className="svn-next__main">
++        <h2 className="svn-h2" id="svn-challenge"><span aria-hidden="true">⚡ </span>{liveChallengeInvite.title || 'Live Challenge'}</h2>
++        <p>{liveChallengeInvite.status === 'running' ? 'It is running now.' : 'Your teacher opened the lobby.'}{liveChallengeInvite.alias ? ` You will play as ${liveChallengeInvite.alias}.` : ''}</p>
++      </div>
++      <button type="button" className="svn-button svn-button--primary svn-button--big" onClick={() => onOpenLiveChallenge?.()}>{liveChallengeInvite.status === 'running' ? 'Join the challenge' : 'Enter the lobby'}</button>
++    </section>
++  );
++  const alsoOpen = others.map((live) => (
++    <section key={`${live.kind}-${live.assignment.id}`} className="svn-card svn-next svn-card--live" data-next-live={live.kind} aria-label={`${live.label}: ${live.assignment.title}`}>
++      <p className="svn-next__main"><strong>{live.label}</strong><span>{live.assignment.title}</span>{!hideCountdowns && <Left endsAt={live.state?.endsAt} />}</p>
++      <button type="button" className="svn-button svn-button--big" aria-label={`${live.actionLabel}: ${live.assignment.title}`} onClick={() => startLive(live)}>{live.actionLabel}</button>
++    </section>
++  ));
++  const updatesButton = updates && (
++    <button type="button" className="svn-button" data-next-updates={whatChangedUnseenCount} aria-expanded={updatesOpen} aria-controls="svn-updates" onClick={() => setUpdatesOpen(!updatesOpen)}>{updates}</button>
++  );
++  // Kept once opened, so marking it seen does not take it from under the reader.
++  const updatesPanel = whatChangedPanel && <div id="svn-updates" ref={updatesRef} hidden={!updatesOpen}>{updatesOpen ? whatChangedPanel : null}</div>;
++  const glance = onOpenAttention && (
++    <Suspense fallback={null}>
++      <WorkAtAGlance dashboard={dashboard} recoveryOpportunities={recoveryOpportunities} reopenedByAssignment={reopenedByAssignment} onOpen={onOpenAttention} />
++    </Suspense>
++  );
++  const hideButton = next?.onToggleGradesHidden && (
++    <button type="button" className="svn-button" aria-pressed={hidden} onClick={() => next.onToggleGradesHidden()}>Hide grade</button>
++  );
++  const number = grade && (grade.score === null ? null : hidden ? <HiddenGradeMask dots="•••" /> : grade.score);
++  const projected = grade?.projected && (
++    <span className="svn-number"><span className="svn-big svn-muted">{hidden ? <HiddenGradeMask /> : grade.projected.text}</span><span className="svn-muted">Projected · TEAMS</span></span>
++  );
++  const numbers = grade && (
++    <span className="svn-numbers">
++      <span className="svn-number"><span className={grade.score === null ? 'svn-big svn-big--words' : 'svn-big'} data-next-home-grade="">{number || 'No graded work yet'}</span><span className="svn-muted">MathMaster</span></span>
++      {projected}
++    </span>
++  );
++  const meter = path && <span className="svn-meter" aria-hidden="true"><span className="svn-meter__fill" style={{ width: `${Math.round((path.done / path.of) * 100)}%` }} /></span>;
++  const empty = <p className="svn-empty">{toDo.length ? 'Nothing is due this week.' : 'Nothing to do right now.'}</p>;
++  // A goal, when goals are on: the one place kept for it. Draws nothing until App hands it a card.
++  const goal = next?.goalCard || null;
++
++  if (phone) {
++    return (
++      <div className={nextSupportClass(supportPresentation)} data-student-next="home" data-docked={action?.live ? '' : undefined}>
++        <h1 className="svn-sr">Home</h1>
++        {invite}
++        {alsoOpen}
++        {grade && (
++          <section className="svn-card svn-card--flush svn-glance" aria-label="My grade">
++            <button type="button" className="svn-prow" onClick={go(STUDENT_DESTINATION.GRADES)}>
++              <span className="svn-prow__main"><span className="svn-muted">My grade{grade.about ? ` · ${grade.about}` : ''}</span>{numbers}{grade.missing && <span className="svn-warn">{grade.missing}</span>}</span>
++              <Chevron />
++            </button>
++            {hideButton}
++          </section>
++        )}
++        {glance}
++        <section aria-labelledby="svn-due">
++          <div className="svn-headrow">
++            <h2 className="svn-h2" id="svn-due">Due next</h2>
++            <button type="button" className="svn-button" onClick={go(STUDENT_DESTINATION.ASSIGNMENTS)}>{week.all ? `All ${week.all}` : 'All assignments'} <Arrow /></button>
++          </div>
++          <div className="svn-card svn-card--flush">
++            {week.rows.length ? (
++              <ul className="svn-list">
++                {week.rows.map((row) => (
++                  <li key={row.assignmentId}>
++                    <button type="button" className="svn-prow" data-next-row={row.assignmentId} onClick={() => onOpenResult?.(row.assignmentId)}>
++                      <span className="svn-prow__main"><span className="svn-title">{row.title}</span><NextChip chip={row.phoneChip} /></span>
++                      {row.grade.kind !== 'none' && <NextGrade grade={row.grade} hidden={hidden} />}
++                      <Chevron />
++                    </button>
++                  </li>
++                ))}
++              </ul>
++            ) : empty}
++          </div>
++        </section>
++        <div className="svn-card svn-card--flush">
++          <ul className="svn-list">
++            {(ways.count > 0 || ways.rows.length > 0) && (
++              <li>
++                <button type="button" className="svn-prow" data-next-home="raise" onClick={go(STUDENT_DESTINATION.GRADES)}>
++                  <span className="svn-prow__main"><span className="svn-title">Raise my grade{ways.count ? ` · ${ways.count} ${ways.count === 1 ? 'way' : 'ways'}` : ''}</span><span className="svn-muted">{ways.rows.map((way) => way.title).slice(0, 2).join(' · ')}</span></span>
++                  <Chevron />
++                </button>
++              </li>
++            )}
++            <li>
++              <button type="button" className="svn-prow" data-next-home="path" onClick={() => onOpenMathPath?.()}>
++                <span className="svn-prow__main"><span className="svn-title">My Math Path this week</span>{meter}<span className="svn-muted">{path ? [path.words, path.detail].filter(Boolean).join(' · ') : 'Open My Math Path'}</span></span>
++                <Chevron />
++              </button>
++            </li>
++            {goal && <li data-next-goal="">{goal}</li>}
++          </ul>
++        </div>
++        {updatesButton}
++        {updatesPanel}
++        {classPoints && <ClassPointsCelebrations announcements={classPoints.announcements} />}
++        <BuildStamp />
++        {action?.live && (
++          <section className="svn-dock svn-live" data-next-live-bar="" aria-label={action.live.label}>
++            <p className="svn-next__main"><strong className="svn-live__title">{action.live.label}{action.live.endsAt && <> · <Left endsAt={action.live.endsAt} /></>}</strong><span className="svn-muted">{action.live.title}</span></p>
++            <button type="button" className="svn-button svn-button--primary" aria-label={action.actionLabel} onClick={act}>Start</button>
++          </section>
++        )}
++      </div>
++    );
++  }
++
++  return (
++    <div className={nextSupportClass(supportPresentation)} data-student-next="home">
++      <h1 className="svn-sr">Home</h1>
++      <div className="svn-split svn-split--home">
++        <div className="svn-column">
++          {invite}
++          {action && (
++            <section className={`svn-card svn-next${action.live ? ' svn-card--live' : ''}`} data-next-action={action.kind} aria-labelledby="svn-do-next">
++              <div className="svn-next__main">
++                <p className="svn-eyebrow">Do this next</p>
++                <h2 className="svn-h2" id="svn-do-next">{action.headline}</h2>
++                <p>{action.detail}</p>
++                {(action.facts.length > 0 || action.live?.endsAt) && <p className="svn-muted">{action.live?.endsAt && <><Left endsAt={action.live.endsAt} />{action.facts.length ? ' · ' : ''}</>}{action.facts.join(' · ')}</p>}
++              </div>
++              <div className="svn-buttons">
++                {updatesButton}
++                <button type="button" className="svn-button svn-button--primary svn-button--big" onClick={act}>{action.actionLabel}</button>
++              </div>
++            </section>
++          )}
++          {!action && updatesButton}
++          {updatesPanel}
++          {alsoOpen}
++          <section className="svn-card svn-card--flush" aria-labelledby="svn-week">
++            <div className="svn-headrow svn-headrow--card">
++              <h2 className="svn-h2" id="svn-week">{week.title}</h2>
++              {week.count > 0 && <span className="svn-muted">{week.rows.length < week.count ? `${week.rows.length} of ${week.count} assignments` : `${week.count} ${week.count === 1 ? 'assignment' : 'assignments'}`}</span>}
++              <button type="button" className="svn-button svn-push" onClick={go(STUDENT_DESTINATION.ASSIGNMENTS)}>All assignments <Arrow /></button>
++            </div>
++            {week.rows.length ? (
++              <table className="svn-table" aria-labelledby="svn-week">
++                <thead><tr><th scope="col">Assignment</th><th scope="col">Status</th><th scope="col">Done</th><th scope="col" className="svn-num">Grade so far</th><th scope="col"><span className="svn-sr">Open</span></th></tr></thead>
++                <tbody>
++                  {week.rows.map((row) => (
++                    <tr key={row.assignmentId} className="svn-row" data-next-row={row.assignmentId}>
++                      <th scope="row" className="svn-title">{row.title}</th>
++                      <td><NextChip chip={row.phoneChip} /></td>
++                      <td className="svn-muted svn-nowrap">{row.doneText}</td>
++                      <td className="svn-num"><NextGrade grade={row.grade} hidden={hidden} /></td>
++                      <td className="svn-actions">
++                        {row.action && <button type="button" className="svn-button svn-button--above" aria-label={`${row.action.label}: ${row.title}`} onClick={() => pressRow(row)}>{row.action.label}</button>}
++                        <button type="button" className="svn-button svn-button--open" aria-label={`Open ${row.title}`} onClick={() => onOpenResult?.(row.assignmentId)}><span aria-hidden="true">›</span></button>
++                      </td>
++                    </tr>
++                  ))}
++                </tbody>
++              </table>
++            ) : empty}
++          </section>
++        </div>
++        <div className="svn-column">
++          {glance}
++          {grade && (
++            <section className="svn-card" aria-labelledby="svn-grade">
++              <div className="svn-headrow"><h2 className="svn-h2" id="svn-grade">My grade</h2><span className="svn-muted">{grade.about}</span></div>
++              {numbers}
++              {grade.missing && <p className="svn-warn">{grade.missing}</p>}
++              {grade.projected?.disclaimer && !hidden && <p className="svn-muted">{grade.projected.disclaimer}</p>}
++              <div className="svn-buttons"><button type="button" className="svn-button" onClick={go(STUDENT_DESTINATION.GRADES)}>See all grades <Arrow /></button>{hideButton}</div>
++            </section>
++          )}
++          {ways.rows.length > 0 && (
++            <section className="svn-card" aria-labelledby="svn-raise">
++              <h2 className="svn-h2" id="svn-raise">Ways to raise my grade</h2>
++              <ul className="svn-list svn-ways">
++                {ways.rows.map((way) => (
++                  <li key={way.id}>
++                    <button type="button" className="svn-way" data-next-way={way.kind} onClick={() => pressWay(way)}>
++                      <NextChip chip={way.chip} /><span className="svn-prow__main"><span className="svn-title">{way.title}</span>{way.detail && <span className="svn-muted">{way.detail}</span>}</span><Chevron />
++                    </button>
++                  </li>
++                ))}
++              </ul>
++              <div className="svn-buttons"><button type="button" className="svn-button" onClick={go(STUDENT_DESTINATION.GRADES)}>Open in Grades <Arrow /></button></div>
++            </section>
++          )}
++          <section className="svn-card" aria-labelledby="svn-path">
++            <div className="svn-headrow"><h2 className="svn-h2" id="svn-path">My Math Path this week</h2>{path?.detail && <span className="svn-muted svn-push">{path.detail}</span>}</div>
++            {meter}
++            {path && <p>{path.words}</p>}
++            <div className="svn-buttons"><button type="button" className="svn-button" onClick={() => onOpenMathPath?.()}>Open My Math Path <Arrow /></button></div>
++          </section>
++          {goal && <div data-next-goal="">{goal}</div>}
++        </div>
++      </div>
++      {classPoints && <ClassPointsCelebrations announcements={classPoints.announcements} />}
++      <BuildStamp />
++    </div>
++  );
++}
+diff --git a/src/components/student/next/studentNextScreens.css b/src/components/student/next/studentNextScreens.css
+index 2d23f0262474d9e485b6dae35f45b901ca542985..bd943d146d537684270e1b1cca8d01c58650ee40 100644
+--- a/src/components/student/next/studentNextScreens.css
++++ b/src/components/student/next/studentNextScreens.css
+@@ -120,6 +120,33 @@ html[data-student-layout='wide'] .svn-split { grid-template-columns: minmax(0, 1
+ .svn-page .svn-big--words { font-size: calc(20 * var(--mm-px)); }
+ .svn-tools { display: flex; flex-wrap: wrap; align-items: center; }
+ 
++/* ------------------------------------------------------------ Home (slice 4) */
++html[data-student-layout='wide'] .svn-split--home { grid-template-columns: minmax(0, 1fr) calc(340 * var(--mm-px)); }
++.svn-headrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
++.svn-headrow--card { align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--mm-border); }
++.svn-push { margin-left: auto; }
++.svn-card--live { border-color: var(--mm-warning-border); background: var(--mm-warning-bg); }
++.svn-card--live .svn-h2, .svn-card--live .svn-muted, .svn-card--live .svn-eyebrow { color: var(--mm-warning-text); }
++.svn-numbers { display: flex; flex-wrap: wrap; gap: 6px 28px; }
++.svn-number { display: grid; }
++.svn-numbers .svn-big { font-weight: 800; font-variant-numeric: tabular-nums; }
++.svn-page .svn-big.svn-muted { color: var(--mm-text-muted); }
++.svn-warn { color: var(--mm-error-text); font-weight: 700; }
++.svn-way { box-sizing: border-box; width: 100%; min-height: 44px; padding: 7px 0; border: 0; background: transparent; color: var(--mm-text); font: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 10px; }
++.svn-way:hover .svn-title { text-decoration: underline; }
++.svn-way:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 8px; }
++.svn-way .svn-chip { flex: 0 0 auto; }
++.svn-way .svn-prow__main { gap: 1px; }
++.svn-meter { display: block; width: 100%; height: 8px; border-radius: 4px; background: var(--mm-surface-control-strong); overflow: hidden; }
++.svn-meter > .svn-meter__fill { display: block; height: 100%; background: var(--mm-primary); }
++.svn-glance { display: flex; align-items: center; }
++.svn-glance > .svn-prow { flex: 1 1 auto; width: auto; }
++.svn-glance > .svn-button { flex: 0 0 auto; margin-right: 12px; }
++.svn-dock.svn-live { display: flex; align-items: center; gap: 12px; border-top-color: var(--mm-warning-border); background: var(--mm-warning-bg); color: var(--mm-warning-text); }
++.svn-live .svn-muted { color: var(--mm-warning-text); }
++.svn-live .svn-live__title { font-size: calc(16 * var(--mm-px)); }
++@media (forced-colors: active) { .svn-meter { border: 1px solid CanvasText; } .svn-meter > .svn-meter__fill { background: Highlight; forced-color-adjust: none; } }
++
+ /* ------------------------------------------------------------ Phone */
+ html[data-student-layout='phone'] .svn-page { padding: 12px 12px 24px; display: grid; gap: 12px; }
+ html[data-student-layout='phone'] .svn-page[data-docked] { padding-bottom: 84px; }
+@@ -139,6 +166,10 @@ html[data-student-layout='phone'] .svn-tabs--four .svn-tab[aria-selected='true']
+ html[data-student-layout='phone'] .svn-tabs--four .svn-tab__n { display: block; }
+ .svn-dock { position: fixed; left: 0; right: 0; bottom: var(--sv-bar-height, calc(64px + env(safe-area-inset-bottom))); z-index: 20; box-sizing: border-box; padding: 8px 12px; border-top: 1px solid var(--mm-border-soft); background: var(--mm-surface); }
+ .svn-dock .svn-button { width: 100%; min-height: 52px; }
++.svn-live .svn-button { flex: 0 0 auto; width: auto; min-width: 96px; }
++html[data-student-layout='phone'] .svn-page .svn-headrow { align-items: center; justify-content: space-between; margin: 0 4px 6px; }
++html[data-student-layout='phone'] .svn-page .svn-big { font-size: calc(30 * var(--mm-px)); }
++html[data-student-layout='phone'] .svn-page .svn-big--words { font-size: calc(18 * var(--mm-px)); }
+ 
+ /* ------------------------------------------------------------ Accommodations: today's two classes, on the page itself */
+ .svn-page.mathmaster-support-large-text { font-size: calc(17 * var(--mm-px)); }
+diff --git a/src/components/student/next/useStudentNextLatePass.js b/src/components/student/next/useStudentNextLatePass.js
+index 4eb33055202d81420c099db7c6685941ae754bff..c7561026cd90db0d9458c7446b06155c834128cd 100644
+--- a/src/components/student/next/useStudentNextLatePass.js
++++ b/src/components/student/next/useStudentNextLatePass.js
+@@ -16,7 +16,20 @@ import { rosterMembershipOf } from '../../../platform/student/rosterMembership.j
+  */
+ const NONE = Object.freeze([]);
+ 
+-export default function useStudentNextLatePass(next, nowValue) {
++/** `run` once the browser has painted and is idle. Returns how to call it off. */
++const afterPaint = (run) => {
++  if (typeof window.requestAnimationFrame !== 'function' || typeof window.requestIdleCallback !== 'function') {
++    const timer = setTimeout(run, 200);
++    return () => clearTimeout(timer);
++  }
++  let idle = null;
++  // The frame first: an idle callback asked for before it could run before Home is on the screen.
++  const frame = window.requestAnimationFrame(() => { idle = window.requestIdleCallback(run, { timeout: 2000 }); });
++  return () => { window.cancelAnimationFrame(frame); if (idle !== null) window.cancelIdleCallback(idle); };
++};
++
++// `home`: Home shows an open window and offers no pass, so it reads the uses alone, and only after it has painted.
++export default function useStudentNextLatePass(next, nowValue, { home = false } = {}) {
+   const latePass = next?.latePass || null;
+   const student = next?.student || null;
+   const [read, setRead] = useState({ owner: null, uses: NONE, policy: null });
+@@ -31,9 +44,13 @@ export default function useStudentNextLatePass(next, nowValue) {
+     if (!owner) return;
+     const keep = (change) => { if (live.current === owner) setRead((held) => ({ ...(held.owner === owner ? held : { uses: NONE, policy: null }), owner, ...change })); };
+     latest.current?.loadUses?.().then((uses) => keep({ uses: Array.isArray(uses) ? uses : NONE }), () => {});
+-    latest.current?.loadPolicy?.().then((policy) => keep({ policy: policy || null }), () => {});
+-  }, [owner]);
+-  useEffect(() => { live.current = owner; refresh(); return () => { live.current = null; }; }, [owner, refresh]);
++    if (!home) latest.current?.loadPolicy?.().then((policy) => keep({ policy: policy || null }), () => {});
++  }, [owner, home]);
++  useEffect(() => {
++    live.current = owner;
++    const callOff = home ? afterPaint(refresh) : (refresh(), null);
++    return () => { live.current = null; callOff?.(); };
++  }, [owner, home, refresh]);
+ 
+   // The next student on a shared Chromebook never sees the last one's.
+   const mine = read.owner === owner ? read : null;
+diff --git a/src/platform/student/nextView/studentNextHome.js b/src/platform/student/nextView/studentNextHome.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..add578ce3d4d16dda9e5dcd469874f4b6caed899
+--- /dev/null
++++ b/src/platform/student/nextView/studentNextHome.js
+@@ -0,0 +1,160 @@
++/*
++ * WHAT THE NEW STUDENT VIEW'S HOME SAYS (docs/plans/2026-12-14-student-view-design.md,
++ * screens 01 and p01; the build's slice 4).
++ *
++ * IT DECIDES NOTHING OF ITS OWN. The next action is resolveNextAction's, the
++ * rows are the Assignments list's To do rows (studentNextWork.js), the ways
++ * are buildWaysToRaise's, the MathMaster number is the Grade Center's current
++ * period and the projected one is the server's, shown only when the server
++ * says so. This picks what fits on a glance and puts it in words.
++ *
++ * Pure: no React, no Firestore, no clock of its own.
++ */
++import { describeClosesAt } from '../../../studentDashboardModel.js';
++import { EXTRA_TIME_WORDS, saysExtraTime } from '../../assessment/extraTimeWords.js';
++import { missingGradeWarning } from '../studentGradeCenterModel.js';
++import { STANDING } from '../assignmentStanding.js';
++import { WAY_KIND } from '../waysToRaiseModel.js';
++import { EXIT_TICKET } from '../studentWords.js';
++import { formatWhenDateTime, toWhenDate } from '../studentWhen.js';
++import { questionAddressLabel } from '../../../app/routes/questionAddress.js';
++import { latePassLeftText } from './studentNextWork.js';
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const DAY_MS = 86_400_000;
++const LIVE_KINDS = Object.freeze(['dol', 'warmup']);
++export const HOME_ROWS = Object.freeze({ wide: 7, phone: 4 });
++
++/* ------------------------------------------------------------------ Do this next */
++
++const liveOf = (dashboard, kind, assignmentId) => list(kind === 'dol' ? dashboard?.activeDols : dashboard?.activeWarmups)
++  .find(({ assignment }) => assignment?.id === assignmentId) || null;
++
++/**
++ * The one next thing, or null. `live` is set for an open Warm-Up or exit
++ * ticket: { label, title, endsAt, shortAction }, the phone's bar. A student
++ * who sees no countdowns gets no `endsAt`.
++ */
++export const nextHomeAction = (action, { dashboard = null, hideCountdowns = false, reopenedLine = null } = {}) => {
++  if (!action) return null;
++  const window = LIVE_KINDS.includes(action.kind) ? liveOf(dashboard, action.kind, action.assignment?.id) : null;
++  const facts = [];
++  if (window) {
++    const closes = describeClosesAt(action.closesAt);
++    if (closes) facts.push(saysExtraTime(action.extraTimeFrom) ? `${closes} — ${EXTRA_TIME_WORDS}` : closes);
++    const count = list(window.questionIndices || window.state?.questionIndices).length;
++    if (count) facts.push(`${count} ${count === 1 ? 'question' : 'questions'}`);
++  } else if (action.kind === 'resume') {
++    const at = questionAddressLabel(dashboard?.resumeQuestionAddress);
++    if (at) facts.push(`Continue at ${at}`);
++  }
++  if (!window && reopenedLine) facts.push(reopenedLine);
++  else if (!window && action.lateLine) facts.push(action.lateLine);
++  else if (!window && action.assignment && action.dueAt) {
++    facts.push(`${action.individualizedDue ? 'Your due date' : 'Due'}: ${formatWhenDateTime(toWhenDate(action.dueAt), { now: toWhenDate(dashboard?.nowValue) || new Date() })}`);
++  }
++  return {
++    kind: action.kind,
++    headline: action.headline,
++    detail: action.detail,
++    actionLabel: action.actionLabel,
++    facts,
++    live: window ? {
++      label: action.kind === 'dol' ? `${EXIT_TICKET} open` : 'Warm-Up open',
++      title: action.assignment?.title || 'Your lesson',
++      endsAt: hideCountdowns ? null : window.state?.endsAt ?? null,
++    } : null,
++  };
++};
++
++/** Every other Warm-Up or exit ticket open now: each action appears once. */
++export const otherLiveWork = (dashboard, action) => [
++  ...list(dashboard?.activeWarmups).map((live) => ({ ...live, kind: 'warmup', label: 'Warm-Up open', actionLabel: 'Start Warm-Up' })),
++  ...list(dashboard?.activeDols).map((live) => ({ ...live, kind: 'dol', label: `${EXIT_TICKET} open`, actionLabel: 'Start the exit ticket' })),
++].filter(({ assignment, kind }) => !(action?.kind === kind && action.assignment?.id === assignment?.id));
++
++/* ------------------------------------------------------------------ To do */
++
++/**
++ * The To do rows Home shows: what is late, has a second chance or is due in
++ * the next seven days. When there is none, the next work due, under a title
++ * that does not say "this week".
++ */
++export const nextHomeRows = (toDo, { nowValue = Date.now(), most = HOME_ROWS.wide } = {}) => {
++  const rows = list(toDo).filter((row) => !row.weeklyPath);
++  const thisWeek = rows.filter((row) => {
++    const due = toWhenDate(row.dueAt)?.getTime() ?? null;
++    return due === null || due < nowValue + 7 * DAY_MS || Boolean(row.window) || row.standing?.standing === STANDING.LATE_OR_MISSING || list(row.recovery).length > 0 || list(row.reopened).length > 0;
++  });
++  const chosen = thisWeek.length ? thisWeek : rows;
++  return { title: thisWeek.length || !rows.length ? 'To do this week' : 'Due later', rows: chosen.slice(0, most), count: chosen.length, all: rows.length };
++};
++
++/* ------------------------------------------------------------------ My grade */
++
++/**
++ * The two numbers, never mixed: MathMaster's, with today's caveat about
++ * missing work, and TEAMS's projected one, which the server alone may show.
++ */
++export const nextHomeGrade = ({ gradeCenter = null, teams = null, classId = null } = {}) => {
++  if (!gradeCenter) return null;
++  const score = gradeCenter.currentSummary?.score ?? null;
++  const own = list(teams?.classes).find((entry) => entry.classId === classId) || null;
++  return {
++    about: [gradeCenter.courseLabel, gradeCenter.currentPeriod?.label].filter(Boolean).join(' · '),
++    score: score === null ? null : `${score}%`,
++    missing: missingGradeWarning(gradeCenter.currentSummary)?.text || null,
++    projected: own?.projected?.shown === true ? { text: String(own.projected.value), disclaimer: own.projected.disclaimer } : null,
++  };
++};
++
++/* ------------------------------------------------------------------ Ways to raise my grade */
++
++const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
++export const HOME_WAY = Object.freeze({ LATE_PASS: 'latePass', RECOVERY: 'recovery', TEST: 'test', MISSING: 'missing', LATE: 'late', PRACTICE_PASS: 'practicePass' });
++
++/**
++ * One line for each kind of way. `count` is how many ways there are, by the
++ * rule Grades lists them with, so Home and Grades say the same number.
++ */
++export const nextHomeWays = ({ ways = [], windows = [], hideCountdowns = false, nowValue = Date.now() } = {}) => {
++  const of = (kind) => list(ways).filter((way) => way.kind === kind);
++  const rows = [];
++  list(windows).forEach((window) => rows.push({
++    id: `pass:${window.assignmentId}`, kind: HOME_WAY.LATE_PASS, assignmentId: window.assignmentId,
++    chip: { kind: 'pass', icon: '⏰', text: 'Late Pass' }, title: `${window.title} is open`,
++    detail: hideCountdowns ? `Finish by ${window.endsWords}` : `${latePassLeftText(window, { nowValue })} · finish by ${window.endsWords}`,
++  }));
++  const recoveries = of(WAY_KIND.RECOVERY);
++  const ready = recoveries.filter((way) => way.recoveryState !== 'locked');
++  if (recoveries.length) rows.push({
++    id: 'recovery', kind: HOME_WAY.RECOVERY, assignmentId: recoveries.length === 1 ? recoveries[0].assignmentId : null,
++    chip: { kind: 'recovery', icon: '↻', text: 'Recovery' },
++    title: ready.length ? `${plural(ready.length, 'Recovery', 'Recoveries')} open` : `Practice to unlock ${plural(recoveries.length, 'Recovery', 'Recoveries')}`,
++    detail: ready.length && ready.length < recoveries.length ? `Practice to unlock ${recoveries.length - ready.length} more` : 'A second try at closed work',
++  });
++  of(WAY_KIND.TEST_CYCLE).forEach((way) => rows.push({
++    id: way.id, kind: HOME_WAY.TEST, assignmentId: way.assignmentId, chip: { kind: 'progress', icon: '◆', text: 'Test' }, title: way.text, detail: null,
++  }));
++  const missing = of(WAY_KIND.MISSING).length;
++  if (missing) rows.push({ id: 'missing', kind: HOME_WAY.MISSING, assignmentId: null, chip: { kind: 'late', icon: '✕', text: 'Missing' }, title: plural(missing, 'missing assignment', 'missing assignments'), detail: 'Late work is still open' });
++  const late = of(WAY_KIND.LATE_WINDOW).length;
++  if (late) rows.push({ id: 'late', kind: HOME_WAY.LATE, assignmentId: null, chip: { kind: 'late', icon: '!', text: 'Late' }, title: `${plural(late, 'late assignment', 'late assignments')} to finish`, detail: 'You can still earn credit' });
++  const passes = of(WAY_KIND.PRACTICE_PASS).length;
++  if (passes) rows.push({ id: 'practicePass', kind: HOME_WAY.PRACTICE_PASS, assignmentId: null, chip: { kind: 'done', icon: '★', text: 'Practice Pass' }, title: 'You can use a Practice Pass', detail: null });
++  return { count: list(ways).length, rows };
++};
++
++/* ------------------------------------------------------------------ My Math Path this week */
++
++/** { words, detail, done, of } or null: the week is not known, or asks nothing. */
++export const nextHomePath = (progress, { hideCountdowns = false } = {}) => {
++  const required = Number(progress?.required) || 0;
++  if (!required) return null;
++  const done = Math.min(required, Number(progress.completed) || 0);
++  const days = Number(progress.daysLeft);
++  const detail = progress.complete === true ? 'Done for this week'
++    : progress.overdue === true ? 'Past due'
++      : !hideCountdowns && progress.daysLeft != null && days > 0 ? `${plural(days, 'day', 'days')} left` : null;
++  return { words: `${done} of ${required} sessions`, detail, done, of: required };
++};
+diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c40e55b77d4766e217063073dc42ffb5de230a3
+--- /dev/null
++++ b/tests/platform/studentNextHome.test.mjs
+@@ -0,0 +1,267 @@
++// THE NEW STUDENT VIEW'S HOME (the student view build, slice 4): what it says
++// (src/platform/student/nextView/studentNextHome.js) and what it draws
++// (src/components/student/next/StudentNextHome.jsx).
++//
++// One student's week from the REAL models (fixtures/studentTodayScreens.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { ASSIGNMENTS, CLASS_ID, NOW, STUDENT_ID, buildScreens, inHours } from './fixtures/studentTodayScreens.mjs';
++import { resolveNextAction } from '../../src/studentDashboardModel.js';
++import { buildWaysToRaise, countWaysToRaise } from '../../src/platform/student/waysToRaiseModel.js';
++import { openLatePassWindows } from '../../src/platform/rewards/latePassCandidates.js';
++import { evaluateWeeklyGoalProgress } from '../../src/platform/path/weeklyPathGoal.js';
++import { buildNextAssignments } from '../../src/platform/student/nextView/studentNextWork.js';
++import { nextHomeAction, nextHomeGrade, nextHomePath, nextHomeRows, nextHomeWays, otherLiveWork } from '../../src/platform/student/nextView/studentNextHome.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const week = buildScreens();
++const todayByAssignment = Object.fromEntries(week.dashboard.allEntries.map((entry) => [entry.assignment.id, entry]));
++const ways = buildWaysToRaise({
++  gradeCenter: week.gradeCenter, todayByAssignment, nowValue: NOW,
++  recoverySummariesByAssignment: { recovery: [{ section: 'dol', state: 'unlocked', label: 'Exit ticket Recovery', endsAtMs: null }] },
++});
++const toDo = buildNextAssignments({ dashboard: week.dashboard, gradeCenter: week.gradeCenter, nowValue: NOW }).tabs[0].entries;
++
++// The live windows in the shape buildStudentDashboardModel gives Home.
++const assignmentOf = (id) => ASSIGNMENTS.find((entry) => entry.id === id);
++const live = (id, minutes = 8) => ({ assignment: assignmentOf(id), state: { status: 'active', endsAt: new Date(NOW + minutes * 60e3), questionIndices: [0, 1, 2] }, questionIndices: [0, 1, 2], records: [{ status: 'correct' }, {}, {}] });
++const liveWeek = { ...week.dashboard, nowValue: NOW, activeWarmups: [live('due-today'), live('past-due')], activeDols: [] };
++
++test('Do this next is resolveNextAction\'s, and an open Warm-Up carries its window', () => {
++  const action = resolveNextAction({ dashboard: liveWeek });
++  const said = nextHomeAction(action, { dashboard: liveWeek });
++  assert.deepEqual([said.kind, said.headline, said.actionLabel], [action.kind, action.headline, action.actionLabel]);
++  assert.equal(said.kind, 'warmup');
++  assert.deepEqual(said.live, { label: 'Warm-Up open', title: 'Order of Operations', endsAt: liveWeek.activeWarmups[0].state.endsAt });
++  assert.ok(said.facts.includes('3 questions'));
++  assert.equal(nextHomeAction(action, { dashboard: liveWeek, hideCountdowns: true }).live.endsAt, null, 'a student who sees no countdowns is given no end to count to');
++  // The other one is still there, once.
++  assert.deepEqual(otherLiveWork(liveWeek, action).map((entry) => entry.assignment.id), ['past-due']);
++  // Without a live window there is no bar, and the line says where Continue lands.
++  const resume = resolveNextAction({ dashboard: week.dashboard });
++  assert.equal(resume.kind, 'resume');
++  const resumed = nextHomeAction(resume, { dashboard: week.dashboard });
++  assert.equal(resumed.live, null);
++  assert.equal(resumed.facts[0], 'Continue at Classwork Question 2');
++  assert.equal(nextHomeAction(null), null);
++});
++
++test('To do this week: late, due today and due within seven days; what is due later says so', () => {
++  const later = { ...toDo.find((row) => row.assignmentId === 'upcoming-later'), assignmentId: 'far', dueAt: inHours(24 * 12) };
++  const all = nextHomeRows([...toDo, later], { nowValue: NOW });
++  assert.equal(all.title, 'To do this week');
++  assert.deepEqual(all.rows.map((row) => row.assignmentId), toDo.map((row) => row.assignmentId), 'the order the Assignments list has');
++  assert.deepEqual([all.count, all.all], [toDo.length, toDo.length + 1]);
++  assert.equal(nextHomeRows(toDo, { nowValue: NOW, most: 2 }).rows.length, 2);
++  const onlyLater = nextHomeRows([later], { nowValue: NOW });
++  assert.deepEqual([onlyLater.title, onlyLater.rows.length], ['Due later', 1]);
++  assert.deepEqual(nextHomeRows([{ weeklyPath: true, assignmentId: 'weekly-math-path' }], { nowValue: NOW }).rows, [], 'the week\'s Path has its own card');
++});
++
++test('the two grades stay apart: MathMaster\'s own number, and TEAMS\'s only when the server says to show it', () => {
++  const teams = (projected, classId = CLASS_ID) => ({ classes: [{ classId: 'another', projected: { value: 99, shown: true } }, { classId, projected }] });
++  const grade = nextHomeGrade({ gradeCenter: week.gradeCenter, classId: CLASS_ID, teams: teams({ value: 76, shown: true, disclaimer: 'An estimate.' }) });
++  assert.equal(typeof week.gradeCenter.currentSummary.score, 'number');
++  assert.equal(grade.score, `${week.gradeCenter.currentSummary.score}%`);
++  assert.deepEqual(grade.projected, { text: '76', disclaimer: 'An estimate.' });
++  assert.equal(nextHomeGrade({ gradeCenter: week.gradeCenter, classId: CLASS_ID, teams: teams({ value: 76, shown: false }) }).projected, null);
++  assert.equal(nextHomeGrade({ gradeCenter: week.gradeCenter, classId: CLASS_ID, teams: teams({ value: 76, shown: true }, 'other') }).projected, null, 'never another class\'s');
++  assert.equal(nextHomeGrade({ gradeCenter: { currentSummary: { score: null } } }).score, null, 'nothing graded is no number, never 0%');
++});
++
++test('ways to raise my grade: Grades\' own count, one line a kind, and an open Late Pass first', () => {
++  const windows = openLatePassWindows({ uses: [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(17.5) }], assignments: ASSIGNMENTS, nowValue: NOW });
++  const said = nextHomeWays({ ways, windows, nowValue: NOW });
++  assert.equal(said.count, countWaysToRaise(ways));
++  assert.deepEqual(said.rows.map((row) => row.kind), ['latePass', 'recovery', 'missing']);
++  assert.equal(said.rows[0].title, 'Linear Functions is open');
++  assert.match(said.rows[0].detail, /^18 h left · finish by /);
++  assert.match(nextHomeWays({ ways, windows, nowValue: NOW, hideCountdowns: true }).rows[0].detail, /^Finish by /);
++  assert.deepEqual([said.rows[1].title, said.rows[1].assignmentId], ['1 Recovery open', 'recovery']);
++  assert.equal(said.rows[2].title, '1 missing assignment');
++  const locked = nextHomeWays({ ways: ways.map((way) => (way.kind === 'recovery' ? { ...way, recoveryState: 'locked' } : way)) });
++  assert.equal(locked.rows[0].title, 'Practice to unlock 1 Recovery', 'one that is not open is not called open');
++});
++
++test('My Math Path this week, from the week\'s own progress', () => {
++  const progress = evaluateWeeklyGoalProgress({ goal: { goalSessions: 4, dueAt: NOW + 30 * 3600e3, weekKey: 'w' }, completions: [], now: NOW });
++  const said = nextHomePath(progress);
++  assert.deepEqual([said.words, said.detail, said.done, said.of], ['0 of 4 sessions', '2 days left', 0, 4]);
++  assert.equal(nextHomePath(progress, { hideCountdowns: true }).detail, null);
++  assert.equal(nextHomePath({ ...progress, completed: 4, complete: true }).detail, 'Done for this week');
++  assert.equal(nextHomePath(null), null, 'a week not known yet is not "0 done"');
++});
++
++/* ------------------------------------------------------------------ Drawn */
++
++const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
++const find = (node, name, value) => elements(node).filter((element) => element.hasAttribute?.(name) && (value === undefined || element.getAttribute(name) === value));
++const buttonNamed = (node, words) => elements(node).find((element) => element.localName === 'button' && (element.getAttribute('aria-label') || element.textContent) === words);
++let server; let restoreDom; let React; let createRoot; let Home; let phoneNow = false;
++test.before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  restoreDom = installMinimalDom({});
++  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++  React = (await import('react')).default;
++  ({ createRoot } = await import('react-dom/client'));
++  window.matchMedia = (query) => ({ matches: !phoneNow && query.includes('min-width'), addEventListener() {}, removeEventListener() {} });
++  Home = (await server.ssrLoadModule('/src/components/student/next/StudentNextHome.jsx')).default;
++  await server.ssrLoadModule('/src/components/student/WorkAtAGlance.jsx');
++});
++test.after(async () => { restoreDom?.(); await server?.close(); });
++
++const drawn = async (overrides, run, { phone = false } = {}) => {
++  phoneNow = phone;
++  const calls = [];
++  const said = (name) => (...args) => { calls.push([name, ...args]); };
++  const dashboard = overrides.dashboard || { ...week.dashboard, nowValue: NOW };
++  const props = {
++    dashboard, nextAction: resolveNextAction({ dashboard }),
++    onStartAssignment: said('start'), onOpenResult: said('open'), onOpenMathPath: said('path'), onNavigate: said('go'), onOpenAttention: said('attention'), onOpenRecovery: said('recovery'),
++    ...overrides,
++    // No student id: nothing asks a server for TEAMS grades here.
++    next: { gradeCenter: week.gradeCenter, ways, ...overrides.next },
++  };
++  const container = document.createElement('div');
++  document.body.appendChild(container);
++  const reactRoot = createRoot(container);
++  const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
++  try {
++    await React.act(async () => { reactRoot.render(React.createElement(Home, props)); });
++    await React.act(async () => { await new Promise((resolve) => { setTimeout(resolve, 20); }); });
++    await run({ container, calls, press: (node) => { assert.ok(node, 'there is such a button'); return React.act(async () => { propsOf(node).onClick({}); }); } });
++  } finally {
++    await React.act(async () => { reactRoot.unmount(); });
++    document.body.removeChild(container);
++  }
++};
++
++test('Home draws WorkAtAGlance once, on a laptop and on a phone: the restroom pass starts from it', async () => {
++  for (const phone of [false, true]) {
++    await drawn({}, async ({ container, calls, press }) => {
++      assert.equal(find(container, 'data-work-at-a-glance').length, 1);
++      await press(find(container, 'data-glance', 'lateOrMissing')[0]);
++      assert.deepEqual(calls, [['attention', 'lateOrMissing']]);
++    }, { phone });
++  }
++});
++
++test('the live bar is on the phone\'s Home only, and only while something is live', async () => {
++  await drawn({ dashboard: liveWeek }, async ({ container, calls, press }) => {
++    assert.equal(find(container, 'data-next-live-bar').length, 1);
++    assert.equal(find(container, 'data-next-action').length, 0, 'a phone has no separate Do this next card');
++    await press(buttonNamed(container, 'Start Warm-Up'));
++    assert.deepEqual(calls, [['start', 'due-today', 1]], 'on the first question still to do');
++  }, { phone: true });
++  await drawn({}, async ({ container }) => assert.equal(find(container, 'data-next-live-bar').length, 0), { phone: true });
++  await drawn({ dashboard: liveWeek }, async ({ container, calls, press }) => {
++    assert.equal(find(container, 'data-next-live-bar').length, 0);
++    assert.equal(find(container, 'data-next-action', 'warmup').length, 1);
++    assert.match(container.textContent, /\d:\d\d left/);
++    const other = find(container, 'data-next-live', 'warmup');
++    assert.equal(other.length, 1);
++    await press(buttonNamed(other[0], 'Start Warm-Up: Linear Functions'));
++    assert.deepEqual(calls, [['start', 'past-due', 1]]);
++  });
++});
++
++test('Home reads the student\'s own Late Pass uses once, after it has painted, never the class\'s policy; TEAMS\'s answer is the one already asked for', async () => {
++  const store = await server.ssrLoadModule('/src/platform/student/useMyTeamsGrades.js');
++  let calls = 0;
++  const answer = { classes: [{ classId: CLASS_ID, projected: { value: 76, shown: true, disclaimer: 'An estimate.' }, items: [] }] };
++  await store.requestMyTeamsGrades(STUDENT_ID, { service: async () => ({ loadMyTeamsGrades: async () => { calls += 1; return answer; } }) });
++  const asked = [];
++  const latePass = { assignments: ASSIGNMENTS, loadUses: async () => { asked.push('uses'); return [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(5) }]; }, loadPolicy: async () => { asked.push('policy'); return null; } };
++  const next = { latePass, student: { id: STUDENT_ID, classId: CLASS_ID } };
++  const held = { frame: window.requestAnimationFrame, cancelFrame: window.cancelAnimationFrame, idle: window.requestIdleCallback, cancelIdle: window.cancelIdleCallback };
++  let frames = []; let idles = [];
++  window.requestAnimationFrame = (run) => frames.push(run);
++  window.cancelAnimationFrame = (id) => { frames[id - 1] = null; };
++  window.requestIdleCallback = (run) => idles.push(run);
++  window.cancelIdleCallback = (id) => { idles[id - 1] = null; };
++  try {
++    await drawn({ next }, async ({ container, calls: pressed, press }) => {
++      assert.match(container.textContent, /76Projected · TEAMS/);
++      assert.ok(find(container, 'data-next-row').length > 0, 'Home is drawn');
++      assert.deepEqual([asked, idles], [[], []], 'and has neither read nor asked for an idle moment before its first frame');
++      const step = (list) => React.act(async () => { list.splice(0).forEach((run) => run?.()); await Promise.resolve(); });
++      await step(frames);
++      assert.deepEqual(asked, [], 'the frame alone does not read');
++      await step(idles);
++      assert.deepEqual(asked, ['uses']);
++      await press(find(container, 'data-next-way', 'latePass')[0]);
++      assert.deepEqual(pressed, [['open', 'past-due']]);
++      assert.equal(calls, 1, 'Home made no second call for TEAMS');
++    });
++    frames = []; idles = []; asked.length = 0;
++    await drawn({ next }, async () => {});
++    frames.forEach((run) => run?.());
++    idles.forEach((run) => run?.());
++    assert.deepEqual(asked, [], 'left before its idle moment, Home reads nothing');
++  } finally {
++    Object.assign(window, { requestAnimationFrame: held.frame, cancelAnimationFrame: held.cancelFrame, requestIdleCallback: held.idle, cancelIdleCallback: held.cancelIdle });
++    store.resetMyTeamsGrades();
++  }
++});
++
++test('a student who sees no countdowns sees none on Home', async () => {
++  for (const phone of [false, true]) {
++    await drawn({ dashboard: liveWeek, supportPresentation: { hideCountdowns: true } }, async ({ container }) => {
++      assert.match(container.textContent, /Warm-Up (is )?open/);
++      assert.doesNotMatch(container.textContent, /\d:\d\d left/);
++    }, { phone });
++  }
++});
++
++test('each button is today\'s own handler', async () => {
++  await drawn({ recoveryOpportunities: [{ assignmentId: 'recovery', section: 'dol' }] }, async ({ container, calls, press }) => {
++    await press(buttonNamed(container, 'Continue'));
++    await press(buttonNamed(container, 'Open Order of Operations'));
++    await press(buttonNamed(container, 'Open Recovery: Graphing Lines'));
++    await press(find(container, 'data-next-way', 'missing')[0]);
++    await press(buttonNamed(container, 'All assignments →'));
++    await press(buttonNamed(container, 'See all grades →'));
++    await press(buttonNamed(container, 'Open My Math Path →'));
++    assert.deepEqual(calls, [
++      ['start', 'actionable', 1], ['open', 'due-today'], ['recovery', { assignmentId: 'recovery', section: 'dol' }],
++      ['attention', 'lateOrMissing'], ['go', 'assignments'], ['go', 'grades'], ['path'],
++    ]);
++  });
++});
++
++test('hidden grades are hidden on Home, held ones are words, and the goal has a place that is empty until it is filled', async () => {
++  const entries = week.gradeCenter.entries.map((entry) => (entry.assignmentId === 'actionable' ? { ...entry, feedbackHeld: true } : entry));
++  const held = { ...week.gradeCenter, entries, entriesByAssignmentId: Object.fromEntries(entries.map((entry) => [entry.assignmentId, entry])) };
++  const score = `${week.gradeCenter.currentSummary.score}%`;
++  for (const phone of [false, true]) {
++    await drawn({}, async ({ container }) => {
++      assert.ok(container.textContent.includes(score));
++      assert.equal(find(container, 'data-next-goal').length, 0);
++    }, { phone });
++    await drawn({ next: { gradesHidden: true, goalCard: React.createElement('p', null, 'My goal') } }, async ({ container }) => {
++      assert.doesNotMatch(container.textContent, /\d%/);
++      assert.equal(find(container, 'data-next-goal').length, 1);
++    }, { phone });
++    await drawn({ next: { gradeCenter: held } }, async ({ container }) => {
++      const [row] = find(container, 'data-next-row', 'actionable');
++      const [grade] = find(row, 'data-next-grade');
++      assert.equal(grade.textContent, 'Held by your teacher');
++      assert.doesNotMatch(row.textContent, /\d%/);
++    }, { phone });
++  }
++});
++
++test('the updates open where they are pressed, and stay while they are read', async () => {
++  await drawn({ whatChangedUnseenCount: 2, whatChangedPanel: React.createElement('h2', { id: 'mm-what-changed-heading', tabIndex: -1 }, 'What changed') }, async ({ container, press }) => {
++    const [button] = find(container, 'data-next-updates');
++    assert.equal(button.textContent, '2 updates');
++    assert.doesNotMatch(container.textContent, /What changed/);
++    await press(button);
++    assert.equal(button.getAttribute('aria-expanded'), 'true');
++    assert.match(container.textContent, /What changed/);
++  });
++});
+-- 
+2.43.0
+

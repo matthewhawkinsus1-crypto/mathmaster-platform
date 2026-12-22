@@ -51,6 +51,9 @@ size filter in the frame's browser check. Browser checks on 1c: frame 100 of 100
 it (only Grades has changed since): frame 100, secure test 193, bar text, screens, and the question check's answers 26, tools 61,
 elements 40 and a11y 6, none failed. Done on every slice: lint 0, switch ledger exit 0, exact builds, node tests, planted faults.
 
+**The patches under 1c do not apply as their lanes cut them** (they meet in the ledger and the CI lists). Joined copies that apply
+plainly are in `slice-patches/base-under-1c/`, with the rule used.
+
 **1c has one known gap until the question lane's 05-D:** when the top bar loads after the question, both it and the question's strip
 show a way out (2 of the 60 checks in the question check's frame part). Both work. 05-D removes the second; land it with 1c.
 
