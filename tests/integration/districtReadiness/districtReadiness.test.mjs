@@ -94,6 +94,9 @@ test.before(async () => {
     [`teacherDirectory/${PEOPLE.teacher.email}`]: { email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name, active: true, district: CURRENT },
     [`grades/${PEOPLE.student.studentId}`]: { firstName: 'Studently', lastName: 'Person', district: CURRENT },
     'grades/readiness-student-in-a-class': { classId: 'readiness-class-1', district: CURRENT },
+    // The connection check's own document (functions/shared/connectionProbe.js): in the roster collection, in no class, no
+    // student. Stamped, as the backfill stamps it; line 12 must not count it.
+    'grades/test_connection': { ok: true, at: 1765400000000, district: CURRENT },
   }, { project: PROJECT });
   await auth.createUser({ uid: PEOPLE.teacher.uid, email: PEOPLE.teacher.email, displayName: PEOPLE.teacher.name });
   await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
@@ -128,7 +131,8 @@ test('1. the current district before it is ready: exit 1, and each line says exa
   for (const [name, value] of Object.entries(DISTRICT_TENANCY)) assert.ok(lines['switches (this checkout)'].why.includes(`${name} ${value ? 'on' : 'off'}`), name);
   assert.deepEqual([lines['rules flag'].status, lines['rules flag'].why], ['noted', 'platformFlags/districtTenancy does not exist (the rules do not enforce districts)']);
   assert.equal(lines['known to the server'].status, 'ready');
-  // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on.
+  // 12: of the two student records, the one in no class; noted while requestDistrictFromAccount is not to go on. The
+  // connection check is in no class too, and is not counted: it is no student.
   assert.deepEqual([lines['grades in no class'].status, lines['grades in no class'].why], ['noted', '1 student record is in no class: it will be refused by the grade triggers (syncGradeToClassroom, syncSectionGradeToClassroom) while requestDistrictFromAccount is on, since a grade\'s district is decided by its class']);
   assert.equal(byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'requestDistrictFromAccount=true']).report)['grades in no class'].status, 'not ready');
   assert.match(text.stdout, /^NOT READY 3\. backfill classes: 1 record without a district \(counted now\)$/m);
