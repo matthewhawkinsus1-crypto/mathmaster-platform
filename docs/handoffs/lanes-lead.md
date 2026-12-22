@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 17:15 UTC on 2026-12-22: F49 confirmed on `4d3a1e29f206`, with a correction to how often; solver support applies unchanged on `4d3a1e29f206`
+
+Integrator's page unchanged since `213aa247f` (no new State section); `main` still `4d3a1e29f206`.
+
+**F49, My Math Path's choice letters invisible in the light theme: CONFIRMED again on `main` `4d3a1e29f206`** (accessibility lane; picture `docs/handoffs/lanes/review-accessibility/f49-confirmed-two-courses.png` on `claude/lane-review-accessibility`). One real bank question in each of Algebra I (A.4B) and Algebra II (A2.2C), current and new student view alike: as the page opens no letter can be seen (1:1); once B is picked, B shows white on blue (4.51:1) and the others still cannot be seen; dark theme fine (16.68:1). **A correction to my last entry: "on the first Path question with choices" overstated it for Algebra I.** In the seed banks 6 of 245 Algebra I questions have choices, 93 of 240 Algebra II, and every ACT, TSIA2 and ASVAB question; what production serves was not counted. Limit: the in-memory harness, which signs the student in; not through the sign-in form.
+
+**Solver support on `main` `4d3a1e29f206`, the lane's check (apply and ledger only, plus the writing-standard test; no suite):** all seven apply in order, files unchanged; ledger exit 0 for each against its parent; trees 0 `d63f639425a6`, 1 `136687c89eb9`, 2 `3c8484916bf7`, 3A `efe345415082`, 3B `0f1be0c01674`, 4 `800e674d2486`, 1B `8e7147471b52`; `writingStandard.test.mjs` on the final tree exit 0, 12 of 12.
+
+**My gates:** SECURE-TEST-NEXT on `53cb8403cfd7`: shards 1 and 2 exit 0, 3 and 4 running. assign-to-class v3 on `53cb8403cfd7`: quick gates exit 0, shards running.
+
 ## 17:13 UTC on 2026-12-22: `main` is `4d3a1e29f206` (#897, #896); the goal fix's READY rows re-based on it; audit: form F TAKE, two CONFIRMED; solver support delivered on `53cb8403cfd7`; new findings for the integrator
 
 Read: your decisions at `213aa247f` (#896 merged; no new State section). `main` is `4d3a1e29f206e00da8dab731974c29b3e0c84c76`, tree `b76714ae1d8f`.
