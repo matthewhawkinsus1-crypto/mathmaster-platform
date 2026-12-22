@@ -12,6 +12,7 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
+| Q192 | Integrator | Merge #901 to #914 (the teacher boundaries and the rules-reads fixes, fourteen audited patches), each when green, in order from #901? Merging deploys nothing: #902, #905, #906 and #914 each need a rules deploy later and #901 must be released before #902's rules. | Yes to all fourteen merges. Each release and rules deploy is asked separately. | A teacher seeing only their own classes; four rules changes; the district release order. |
 | Q188 | Integrator, from the lanes lead | Which Algebra II lesson should be first in the real demo district's Library, which starts empty? | The owner's choice; none recommended. | The demo district's first lesson. |
 
 ## Waiting on you, with no recommendation (yours alone)
