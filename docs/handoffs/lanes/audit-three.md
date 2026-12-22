@@ -2,6 +2,63 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## The two exam patches: TAKE WITH CHANGES, both, once the lane's full run is green
+
+**Covers:** `claude/lane-content-fixes` at `bcb2a5263`. These are the SAT, ACT, TSIA2 and ASVAB practice questions. The two secure course Tests are not touched.
+
+| Patch | sha256 | Tree on the lane's base | Tree on main `870b3d78159b` | Questions changed |
+|---|---|---|---|---:|
+| CONTENT-FIXES-2-EXAM | `55da3012f078` | `4f769cc8ec2d`, the lane's | `ec439c95f2ba` | 86 |
+| CONTENT-FIXES-3-TO-5-EXAM | `3fdced84e4c9` | `51f801c67199`, the lane's | `c7a97f3cb7b1` | 585 |
+
+On main they stand on 1-LESSON-MARKING, 1-PATH-MARKING, 1B, 2-COURSE, 3, 4 and 5, in that order. The lane marks both "not yet gated".
+
+**No stored key is wrong.** What is owed is about other options that are also right, and words. I tried the first seven in scratch: each cures its fault, and every key still passes.
+
+### Owed in 2-EXAM
+
+| Question | Fault | How often | Change (`scripts/author-asvab-mk.mjs`, then rebuild) |
+|---|---|---|---|
+| `8_6B_thirding_the_radius` | "The height should be divided by three instead" is marked wrong. It gives the right volume. | every version | line 9232: "The height should be divided by nine instead of the radius." |
+| `7_3A_balance_after_weekly_falls` | "Where is it now, in cm from the mark?" The key is −28.7, and 28.7 is offered too. Nothing says below is negative. | 46% | line 3911: say so, for example "Where is it now, in cm, counting below the mark as negative?" |
+| `7_9D_what_the_net_of_a_box_holds` | A 9 by 9 by 9 box: "six rectangles all the same size" is right too. | 1.1% | the question at line 5633: add the limit `abs(l-w)+abs(w-h)>0` |
+| `8_6A_circumference_used_as_the_base` | Radius 2 reads "4π, not the 4π around the outside". | 9% | the question at line 9072: smallest radius 3 |
+
+The second patch cures none of these.
+
+### Owed in 3-TO-5-EXAM
+
+| Question | Fault | How often | Change |
+|---|---|---|---|
+| SAT `A_10A_challenge_2_equivalent-sum-parameter` | A bracket is lost: "(−3x+8)−8x+8)=kx+16" | every version | `drafts/digitalSAT.v2.1.json:957`: `({{p\|coef}}x{{r\|term}})+({{q\|coef}}x{{s\|term}})` |
+| ASVAB `8_8D_angles_on_a_transversal` | At 90° two options are the same words; one is marked wrong. | 1% | `author-asvab-mk.mjs:10419`: leave out 90 |
+| ASVAB `8_8D_corresponding_called_supplementary` | At 90° the key says "two of 90° total 180°, not 180°". | 0.7% | `author-asvab-mk.mjs:10491`: leave out 90 |
+| ASVAB `A_12A_a_relation_described_in_words` | The hint now reads "Which distance around is the relation being read?" A find-and-replace turned "Which way round" into nonsense. | every version | `author-asvab-mk.mjs:14570`: "Which way is the relation being read?" |
+| SAT `A_7C_challenge-compare-values` | The common error talks of "the square on t". The new question has no t. | every version | `digitalSAT.v2.1.json:13896`: write one for the new question |
+| SAT `A2_7E_challenge_quartic` | The common error talks of "the cubes". The new question has none. | every version | `digitalSAT.v2.1.json:35550`: the same |
+
+The lane should also search all its patches for "distance around". I found one bad one in the exam banks.
+
+### What I ran
+- **Read:** all 671 changed questions. I worked the mathematics from the number rules, so for every version. For 88 of the 585, a script showed that only spelling or a sign's form had changed; those I did not read one by one.
+- **Drawn:** 40,260 copies. No blank left unfilled, no two options with the same words in those draws, and every key is an option's id. I found the 90° cases by drawing those two questions 3,000 times.
+- **The server's own marker:** 3,613 copies issued and answered. The key is right every time. All 10,122 other options are marked wrong.
+- **The probability question** that now allows a decimal to four places takes one, 300 of 300.
+- **The author scripts give back the committed banks exactly,** ASVAB on both patches; the SAT, ACT and TSIA2 release check passes on both.
+- **A question already issued keeps its key.** The server marks from the key saved with the question when it was given, not from the bank (`functions/testCycleFunctions.js:664`, `functions/mathPathFunctions.js:3025`). Read in the code, not run.
+- **Tests:** the 145 test files on exams, banks and writing: 1,199 tests, all pass, on each patch. Ledger, lint, writing check and family-version check pass on both.
+- **Planted faults, five.** Red: a right answer offered twice, a wrong SAT key, and a wrong ASVAB key or formula put in the bank alone. **Not covered:** the patch's own tests stay green on both ASVAB faults. Another test catches them only because the bank no longer matches its script, so the same mistake made in the script and rebuilt would pass.
+- **Not run by me:** the full platform suite (the lane's), a build, first load, and any browser.
+
+### For the owner
+**A practice exam already open can get a new question part-way.** The lane says one-try exam practice takes the new questions with an ordinary functions deploy, with no publish step. Questions already on a student's screen do not change; the next ones come from the new bank. In plain words: "When the server is next deployed, SAT, ACT, TSIA2 and ASVAB practice changes at once. Is that all right in the middle of a school week?" TAKE only once the owner says yes.
+
+### Raise only
+- `6_7A_prime_factorization`: in 16% of versions a wrong option such as "2 × 2 × 3 × 1 × 7" does equal the number.
+- `A_2I_system_with_a_refund`: in 76% of versions no whole number of sandwiches fits. `A_2C_standard_form_with_a_discount`: 36%.
+- `7_8C_what_the_string_supports`: for a 4 cm can, 13 ÷ 4 is 3.25, and the solution calls it "about 3.14".
+- `ar_6_4G_decimal_price_to_total` offers $0 in 6% of versions.
+
 ## Two design pages about answer keys: facts checked, NOT YET for the owner until four are corrected
 
 **Covers:** `claude/lane-answer-keys-design` at `e3ec2d2f4`, both pages, read against main `3c11bfcefb1f`. Documents only: no patch, no tree. Counts redone with my own scripts; the browser test is the lane's own, run again by me at 1366 by 768. Made-up people, nothing in production.
@@ -86,7 +143,7 @@ The lane sent it to audit eight. Neither audit eight's page nor the integrator's
 
 ## The eleven patches, and 2-COURSE: all pushed at 22:43 UTC on 22 December, being read
 
-`claude/lane-content-fixes` at `bcb2a5263`. Every sha256 matches the lane's list, and I rebuilt all eighteen trees in order on the lane's base `4d3a1e29f206`: each matches the lane's. They also apply on main `870b3d78159b` over the three separate marking patches. No verdict yet; the lane marks all eleven "not yet gated".
+`claude/lane-content-fixes` at `bcb2a5263`. Every sha256 matches the lane's list, and I rebuilt all eighteen trees in order on the lane's base `4d3a1e29f206`: each matches the lane's. They also apply on main `870b3d78159b` over the three separate marking patches. The two exam patches have their verdict above. The rest are being read; the lane marks all eleven "not yet gated".
 
 **One fault already: 2-COURSE does not apply over CONTENT-FIXES-1-MARKING-COMBINED.** Two ledger records clash (the Algebra I bank's and the release manifest's). If the combined patch goes to main, 2-COURSE and everything above it must be cut again.
 
