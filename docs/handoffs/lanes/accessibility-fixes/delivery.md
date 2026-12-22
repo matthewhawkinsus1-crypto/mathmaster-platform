@@ -38,8 +38,8 @@ Twenty-two patches and one of tests, on `main` `4d3a1e29f206`. The letters on My
 | The stack | gives exactly the final tree; the ledger against main exits 0 |
 | First load, as written | sign-in +1,394 bytes, a student's Home +3,719, a teacher's Home +4,460 |
 | First load, as downloaded | sign-in +367 bytes, a student's Home +1,370, a teacher's Home +1,656. **Not the zero aimed for**; within the budget, whose baseline is not touched |
-| Full `npm run -s test:platform` | **Still running on this tree.** The run on the cut before it ended with four failures, every one a contract that reads the source word for word: the points chip (Q), the launch record's call (N, Q), the tool's title (P), the step's heading (H). A fifth of the kind (the points chip's size, Q) was found by a second run. All five are fixed in the patches, and those tests pass; no test was changed |
-| Existing browser drivers | 18 of 18 exit 0 on tree `ded33c02`, before the last small changes to H, N, P and Q and before T and U; the ones those touch are to be run again |
+| Full `npm run -s test:platform` | **22,096 tests: 22,094 pass, 0 fail, 2 skipped, exit 0**, on this tree. An earlier cut failed five contracts that read the source word for word (H, N, P, Q); the patches were changed, not the tests |
+| Existing browser drivers | 16 of 16 exit 0 on this tree. The seventeenth, `studentShellLargeText` (three shards), exits 0 on the cut before the last small changes to H, N, P and Q and before T and U; it is being run again |
 | The support record under the database rules | 22 of 22 rules tests pass in the emulator, on the cut before this one; the rules and the record's fields have not changed since |
 | Mathematics to a screen reader | the same words before and after: `radio "3x plus 12"`; the math box "Slope", described "1 over 2" |
 
@@ -160,7 +160,7 @@ For audit six too, as a records patch. **Goes on after Q, and in the same releas
 ![The same on a phone.](pictures/m-larger-text-phone.png)
 *The same on a phone.*
 
-Goes on after L. The page's root grows, once, so the STAAR view's own zoom and the browser's text size still multiply it. The new student view has large-text rules of its own, which would double this and must come out before its switch goes on. Its three lanes have agreed: the frame lane in one small patch on top of this, the question frame in 05-G, the screens after this patch is on main.
+Goes on after L. The page's root grows, once, so the STAAR view's own zoom and the browser's text size still multiply it. The new student view has large-text rules of its own, which would double this and must come out before its switch goes on. Its three lanes have agreed: the frame lane in `SV-2e-larger-text-once` (after its 2d and this patch; it reads 279 of 279 pieces of text at exactly 1.2 times on its Grades test page), the question frame in 05-G, the screens after this patch is on main. Beside the frame lane's 1c, one line of `newStudentViewBarText.mjs` clashes: keep this patch's root-size line and its `m.places.length !== 5` line; the ledger rows of B, G and M meet its rows, and both sides' stay.
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |
@@ -289,7 +289,7 @@ Someone who used the arrow keys to jump at once now presses Enter as well; a sma
 
 **Where:** an open assignment on a phone held either way, and in a window up to 500 px high such as a laptop at 200% zoom; heard, not seen.
 
-Goes on after R. The new question frame draws a main heading of its own on a phone; its lane has been told to hide one of the two when both are in.
+Goes on after R. The new question frame draws a main heading of its own on a phone; its 05-F hides one of the two. Its lane measured one main heading in all seven windows it tried, with T's app files on its own stack (`381fd2508`), not with the rest of these patches; T's ledger rows need cutting again there.
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |
@@ -319,7 +319,7 @@ Found by the student-view screens lane, in the new view; true in today's too. Wh
 ![A phone, 200% browser text.](pictures/v-notice.png)
 *A phone, 200% browser text.*
 
-Applies alone, in any order. Measured on the final tree of the others too (`4bcc7758db08a6db1c10ce822c72ec2989acea36` with this on top): G4 and G5 pass, the ledger exits 0, and the 130 tests of the seven platform files that read notices or their style sheet pass. **The full suite's tree does not have this patch.** In the new view a notice's close button is under the blue bar on a phone, at usual text too: that is a finding with its frame lane, not fixed here.
+Applies alone, in any order. Measured on the final tree of the others too (`4bcc7758db08a6db1c10ce822c72ec2989acea36` with this on top): G4 and G5 pass, the ledger exits 0, and the 130 tests of the seven platform files that read notices or their style sheet pass. **The full suite's tree does not have this patch.** In the new view a notice's close button is under the blue bar on a phone, at usual text too: the frame lane's SV-1c ends that (it measured the button clear in 8 of 8 cases, without V).
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |
