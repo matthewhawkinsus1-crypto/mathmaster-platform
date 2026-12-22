@@ -4247,12 +4247,12 @@ index 000000000..0853068fb
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
-index 000000000..c49d98986
+index 000000000..b6652786b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"947ad578f7c8657e","at":"+1,319 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"ee20f28f7e492d35","at":"+1,319 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json b/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
 new file mode 100644
@@ -4292,12 +4292,12 @@ index 000000000..8c7c989d5
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
 new file mode 100644
-index 000000000..9a3d45a59
+index 000000000..416ed838e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ff91e9d628ee6ad4","at":"+1,57 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"860313fa1b24f1c0","at":"+1,75 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
 new file mode 100644
@@ -4392,7 +4392,7 @@ index a8365ef1b..d72c96cab 100644
                // Each one function for App's life, calling this render's
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
 new file mode 100644
-index 000000000..8c450a0f7
+index 000000000..e80668599
 --- /dev/null
 +++ b/src/app/student/next/StudentQuestionFrame.jsx
 @@ -0,0 +1,319 @@
@@ -4581,7 +4581,7 @@ index 000000000..8c450a0f7
 +  return Boolean(first && strip) && first.getBoundingClientRect().top >= Math.max(...[strip, task].filter(Boolean).map((part) => part.getBoundingClientRect().bottom)) - 1;
 +};
 +
-+export default function StudentQuestionFrame({ host }) {
++export default function StudentQuestionFrame({ host, touched }) {
 +  const columns = useMedia(COLUMNS_QUERY);
 +  const phone = useMedia(PHONE_QUERY);
 +  const layout = questionLayout({ columns, phone });
@@ -4599,9 +4599,9 @@ index 000000000..8c450a0f7
 +  // The page opens at its question, and aims again for 1.5 seconds only (useQuestionReveal.js). When this file comes
 +  // after that, on a slow connection, the layout changes under it and the first row is left behind the strip: aim once
 +  // more, unless the student had read on.
-+  const [wasInView] = useState(opensInView);
++  const [aimAgain] = useState(() => !touched.current || opensInView());
 +  useLayoutEffect(() => {
-+    if (!wasInView || document.documentElement.dataset.questionLayout === QUESTION_LAYOUT.PHONE) return undefined;
++    if (!aimAgain || document.documentElement.dataset.questionLayout === QUESTION_LAYOUT.PHONE) return undefined;
 +    const aim = () => {
 +      const { live, stage, strip } = pageParts();
 +      const target = live || stage;
@@ -4610,7 +4610,7 @@ index 000000000..8c450a0f7
 +    aim();
 +    const frame = requestAnimationFrame(aim);
 +    return () => cancelAnimationFrame(frame);
-+  }, [wasInView]);
++  }, [aimAgain]);
 +  useLayoutEffect(() => {
 +    if (!full.on) return undefined;
 +    const { dataset } = document.documentElement;
@@ -4863,10 +4863,10 @@ index ab64c41cf..79803aca9 100644
      this.state = { failed: false };
 diff --git a/src/app/student/next/studentQuestionSlot.js b/src/app/student/next/studentQuestionSlot.js
 new file mode 100644
-index 000000000..cc5cbfcfd
+index 000000000..7a5cb9da7
 --- /dev/null
 +++ b/src/app/student/next/studentQuestionSlot.js
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,75 @@
 +/*
 + * WHERE THE NEW STUDENT VIEW MEETS TODAY'S QUESTION (the build's slice 5;
 + * docs/plans/2026-12-19-student-view-build-design-check.md, section 8): the
@@ -4899,22 +4899,40 @@ index 000000000..cc5cbfcfd
 + *
 + * Plain JS (createElement, no JSX), so a node test can draw it.
 + */
-+import { Fragment, Suspense, createElement, lazy } from 'react';
++import { Fragment, Suspense, createElement, lazy, useEffect, useRef } from 'react';
 +import { StudentFrameBoundary } from './studentFrameSlot.js';
 +import { calculatorPlace } from './questionCalculatorPlace.js';
 +import { useQuestionFrame } from './questionFrameStore.js';
 +
 +const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
 +
++/**
++ * Has the student scrolled, typed or pressed since this question opened? The
++ * signs are useQuestionReveal.js's. The frame's file may come late, and it
++ * moves the page only for a student who has not.
++ */
++function useStudentTouched(question) {
++  const touched = useRef(false);
++  useEffect(() => {
++    touched.current = false;
++    const touch = () => { touched.current = true; };
++    const signs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
++    signs.forEach((type) => window.addEventListener(type, touch, { passive: true }));
++    return () => signs.forEach((type) => window.removeEventListener(type, touch, { passive: true }));
++  }, [question]);
++  return touched;
++}
++
 +/** The question frame, and after it what it is given, as it is. `host` is what the workspace knows (StudentQuestionFrame.jsx). */
 +export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
 +  // Before the question after this draws its bar; the same component every time.
 +  globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
 +  globalThis.mathmasterCalculatorPlace = calculatorPlace;
++  const touched = useStudentTouched(`${host.sectionLabel} ${host.number}`);
 +  return createElement(
 +    Fragment,
 +    null,
-+    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, frame ? createElement(frame, { host }) : null)),
++    createElement(StudentFrameBoundary, null, createElement(Suspense, { fallback: null }, frame ? createElement(frame, { host, touched }) : null)),
 +    children,
 +  );
 +}
@@ -5188,7 +5206,7 @@ index 000000000..da76b8885
 +}
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
 new file mode 100644
-index 000000000..e1296977c
+index 000000000..799b611e4
 --- /dev/null
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -0,0 +1,674 @@
@@ -5613,7 +5631,7 @@ index 000000000..e1296977c
 +    await Promise.all([false, true].map(async (scrolled) => {
 +      const { page, close } = await openQuestion('classwork/8', { whileLate: async (target) => {
 +        await target.waitForTimeout(2200);
-+        if (scrolled) await target.evaluate(() => window.scrollTo(0, document.querySelector('.math-tool-workspace').getBoundingClientRect().top + window.scrollY + 60));
++        if (scrolled) { await target.mouse.move(700, 500); await target.mouse.wheel(0, 400); }
 +        await target.waitForTimeout(300);
 +      } });
 +      const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);

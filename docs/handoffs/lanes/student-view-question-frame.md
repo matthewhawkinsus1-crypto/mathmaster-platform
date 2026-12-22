@@ -118,6 +118,8 @@ question; Notes stays among the tools when a question has notes. Both lanes add 
 
 ## Polish notes
 
+- With the switch on, the slot (under 1 KB as downloaded, by the places lane's measure) is in the first load, though only an open
+  question needs it. Off, nothing is there. To settle before the switch is turned on.
 Raised only, not fixed. Seen in the made-up demo school on `main` `c874fbe1d` with this frame. "Today" is the view
 students have now.
 
