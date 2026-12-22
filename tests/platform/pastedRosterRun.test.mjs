@@ -103,6 +103,7 @@ test('nothing is sent from the paste, the preview or the confirm step; Back retu
   click(view, 'review');
   assert.equal(phase(view), 'confirm');
   assert.match(textOf(all(view.output, (node) => 'data-pasted-roster-confirm' in (node.props || {}))[0]), /Create 3 student accounts in Algebra I · Period 2 · t@example\.org\? They are created one at a time\./);
+  assert.doesNotMatch(textOf(view.output), /name of a student already/, 'no namesake, no warning');
   click(view, 'back');
   assert.equal(phase(view), 'preview');
   await settle();
@@ -168,7 +169,7 @@ test('mixed: a refusal and an unknown outcome in the middle; later rows are stil
   );
   const csv = model.rowsNotCreatedCsv(leftover);
   assert.equal(csv.split('\r\n').length, 3, 'a header and the two failures');
-  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.\r\n1500003,Sam,Park,Outcome unknown,/);
+  assert.match(csv, /^District\/SIS student ID,First name,Last name,Result,Reason,As pasted\r\n1500002,Avery,Lee,Refused,That student ID already exists in MathMaster\.,1500002\tAvery\tLee\r\n1500003,Sam,Park,Outcome unknown,.*,1500003\tSam\tPark$/);
   assert.doesNotMatch(csv, /PIN|passcode|password|token|signInSetupRequired|teacher/i, 'no secret and no field the screen does not show');
   assert.ok(action(view, 'copy') && action(view, 'download'), 'copy and download are offered');
 });
@@ -214,6 +215,37 @@ test('duplicates: rows blocked in the preview never reach the server; the confir
   await run;
   assert.deepEqual(auth.createCalls().map((call) => call.payload.studentId), ['1500002']);
   assert.match(counts(view), /1 account created, 0 refused, 0 with an unknown outcome, 3 rows not sent/);
+});
+
+test('a header in another order: the screen says so, shows no row and offers no way to create', () => {
+  const view = open('Student ID\tLast name\tFirst name\n1500001\tWilliams\tJordan');
+  assert.match(textOf(view.output), /The header row reads "Student ID · Last name · First name"\. The columns must be/);
+  assert.deepEqual(rowStates(view), {});
+  assert.equal(action(view, 'review')?.props.disabled, true);
+});
+
+test('a header row that is left out is shown on the screen with its line number', () => {
+  const view = open('Student ID\tFirst name\tLast name\n1500001\tJordan\tWilliams');
+  assert.match(textOf(view.output), /Header row \(line 1\), not sent: Student ID · First name · Last name/);
+});
+
+test('with no header row, the preview heads its columns with what each is read as', () => {
+  const view = open('1500001\tWilliams\tJordan');
+  const headings = all(view.output, (node) => node.type === 'th').map(textOf);
+  assert.deepEqual(headings, ['Line', 'District/SIS student ID', 'First name', 'Last name', 'Result']);
+});
+
+test('a namesake on the roster is shown on the row and counted before Confirm, and the row is still sent', async () => {
+  const view = open('1500900\tJordan\tWilliams', { students: [{ studentId: '1500100', sisStudentId: '1500100', firstName: 'Jordan', lastName: 'Williams' }] });
+  assert.match(rowText(view, 'line-1'), /Ready — A student with this name is already in MathMaster \(ID 1500100\)/);
+  click(view, 'review');
+  assert.match(textOf(all(view.output, (node) => 'data-pasted-roster-confirm' in (node.props || {}))[0]), /1 ready row has the name of a student already in MathMaster/);
+  click(view, 'back');
+  const run = startRun(view);
+  await answer(0, created(auth.createCalls()[0].payload));
+  await run;
+  assert.equal(rowStates(view)['line-1'], 'created');
+  assert.doesNotMatch(rowText(view, 'line-1'), /already in MathMaster/);
 });
 
 test('a paste with no ready row cannot be confirmed', () => {

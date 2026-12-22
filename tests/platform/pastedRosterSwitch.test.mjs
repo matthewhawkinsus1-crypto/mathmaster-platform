@@ -1,11 +1,12 @@
-// "PASTE A LIST" IS OFF AS SHIPPED, OFFERED ONLY TO WHO MAY CREATE A STUDENT
-// TODAY, AND IN NO FIRST LOAD
+// "PASTE A LIST" IS ON AS SHIPPED (the owner's Q108, 2026-12-21), OFFERED ONLY
+// TO WHO MAY CREATE A STUDENT TODAY, AND IN NO FIRST LOAD
 // (docs/plans/2026-12-17-pasted-list-rostering-design.md).
 //
 // Sign-in Access is drawn through Vite with the rerendering hook shim and a
 // stubbed authService (helpers/pastedRosterLoader.mjs): once with the real
-// switch, once loaded `?pasteOn` with the switch on. The button must follow
-// the single form's own condition (canCreateStudents), never a copy of it.
+// switch, once loaded `?pasteOff` with the switch off (the way back). The
+// button must follow the single form's own condition (canCreateStudents),
+// never a copy of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -23,8 +24,8 @@ const NEW_MODULES = [
   'src/platform/admin/newStudentAccountInput.js',
 ];
 
-test('the switch is off as shipped', () => {
-  assert.equal(PASTED_LIST_ROSTERING, false);
+test('the switch is on as shipped', () => {
+  assert.equal(PASTED_LIST_ROSTERING, true);
 });
 
 let loader;
@@ -48,9 +49,9 @@ const settle = async () => { for (let index = 0; index < 5; index += 1) await ne
 const CLASS = { classId: 'alg1-p2', name: 'Algebra I', period: 'Period 2', teacherOfRecord: 't@example.org', status: 'active' };
 
 /** Sign-in Access as drawn once its account list has loaded. */
-const draw = async ({ switchOn, mode = 'admin', isRootAdmin = true }) => {
+const draw = async ({ switchOff = false, mode = 'admin', isRootAdmin = true } = {}) => {
   auth.setAccess({ students: [], classes: [CLASS], teachers: [], bootstrapTeachers: [], authority: { isRootAdmin } });
-  const { default: SignInAccess } = await loader.ssrLoadModule(`/src/SignInAccess.jsx${switchOn ? '?pasteOn' : ''}`);
+  const { default: SignInAccess } = await loader.ssrLoadModule(`/src/SignInAccess.jsx${switchOff ? '?pasteOff' : ''}`);
   const view = shim.mount(SignInAccess, { signedInEmail: 'admin@example.org', mode });
   await settle();
   return view;
@@ -59,14 +60,14 @@ const pasteButton = (view) => all(view.output, (node) => node.props?.['data-acti
 const createSection = (view) => all(view.output, (node) => node.type === 'section'
   && all(node, (inner) => inner.type === 'h3' && inner.props.children === 'Create student account').length)[0] || null;
 
-test('off: the root administrator sees the single form and no "Paste a list…" button', async () => {
-  const view = await draw({ switchOn: false });
+test('switched off: the root administrator sees the single form and no "Paste a list…" button', async () => {
+  const view = await draw({ switchOff: true });
   assert.ok(createSection(view), 'the single form is drawn (the check would be meaningless without it)');
   assert.equal(pasteButton(view), null);
 });
 
-test('on: the button is drawn inside the single form\'s own section, and opening it renders the lazily loaded dialog', async () => {
-  const view = await draw({ switchOn: true });
+test('as shipped: the root administrator\'s button is drawn inside the single form\'s own section, and opening it renders the lazily loaded dialog', async () => {
+  const view = await draw();
   const section = createSection(view);
   assert.ok(section);
   const button = all(section, (node) => node.props?.['data-action'] === 'paste-a-list')[0];
@@ -77,9 +78,9 @@ test('on: the button is drawn inside the single form\'s own section, and opening
   assert.deepEqual(dialog.props.classes.map((entry) => entry.classId), [CLASS.classId], 'the same active classes the single form offers');
 });
 
-test('on, for anyone the single form is not drawn for: no button (a teacher; an administrator without root authority)', async () => {
+test('as shipped, for anyone the single form is not drawn for: no button (a teacher; an administrator without root authority)', async () => {
   for (const who of [{ mode: 'teacher', isRootAdmin: true }, { mode: 'admin', isRootAdmin: false }, { mode: 'teacher', isRootAdmin: false }]) {
-    const view = await draw({ switchOn: true, ...who });
+    const view = await draw(who);
     assert.equal(createSection(view), null, `no single form for ${JSON.stringify(who)}`);
     assert.equal(pasteButton(view), null, `no button for ${JSON.stringify(who)}`);
   }
@@ -105,8 +106,8 @@ test('the button and the dialog follow the single form\'s condition itself, not 
 
 test('the dialog is loaded only on demand, from Sign-in Access alone', () => {
   const access = readFileSync(path.join(repo, 'src/SignInAccess.jsx'), 'utf8');
-  // Declared only while the switch is on: off, the build drops it, and Sign-in
-  // Access's chunk names no dialog at all.
+  // Loaded on demand, and declared only while the switch is on (switched off,
+  // the build drops it and Sign-in Access's chunk names no dialog at all).
   assert.match(access, /^const PastedRosterDialog = PASTED_LIST_ROSTERING \? lazy\(\(\) => import\('\.\/components\/admin\/PastedRosterDialog\.jsx'\)\) : null;$/m);
   const walk = (dir) => readdirSync(dir).flatMap((name) => {
     const full = path.join(dir, name);

@@ -1,0 +1,4 @@
+[
+{"key":"6db5d579e52aa618","at":"+4,5","box":"c","what":"comment only: the switch file's header now says it ships on and what off would do; no code in the hunk; pastedRosterSwitch.test.mjs"},
+{"key":"db7cd6d211a3ffad","at":"+11","box":"a","what":"PASTED_LIST_ROSTERING is true (the owner's yes to Q108, 2026-12-21): Sign-in Access draws \"Paste a list…\" for the root administrator only, the same people the single form is drawn for; pastedRosterSwitch.test.mjs"}
+]

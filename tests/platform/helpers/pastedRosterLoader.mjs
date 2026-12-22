@@ -2,8 +2,8 @@
 // pastedRosterSwitch.test.mjs): React is the rerendering hook shim
 // (rerenderingHookShim.mjs), src/auth/authService.js is
 // pastedRosterAuthStub.mjs, and Firebase is an empty module. A module loaded
-// with `?pasteOn` (and what it imports) gets the switch ON
-// (pastedRosterSwitchOn.mjs); every other load gets the real switch.
+// with `?pasteOff` (and what it imports) gets the switch OFF
+// (pastedRosterSwitchOff.mjs); every other load gets the real switch.
 import path from 'node:path';
 import { RERENDERING_SHIM } from './rerenderingComponent.mjs';
 import { repo } from './firstLoadGraph.mjs';
@@ -33,8 +33,8 @@ export const startPastedRosterLoader = async () => {
         if (!importer || !source.startsWith('.')) return null;
         const resolved = await this.resolve(source, importer, { skipSelf: true });
         const id = String(resolved?.id || '').split('?')[0];
-        if (id === path.join(repo, 'src/platform/admin/pastedRosterSwitch.js') && importer.includes('?pasteOn')) {
-          return path.join(helpersDir, 'pastedRosterSwitchOn.mjs');
+        if (id === path.join(repo, 'src/platform/admin/pastedRosterSwitch.js') && importer.includes('?pasteOff')) {
+          return path.join(helpersDir, 'pastedRosterSwitchOff.mjs');
         }
         return STUBS.get(id) || null;
       },
