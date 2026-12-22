@@ -1,0 +1,90 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index f95a5c941..7b6f9c4da 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"62df0ff3fe058798","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"3fb86815ab4dac97","at":"+1,288 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index 824aac192..57cc3b8fe 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"e78b2441f373d5d7","at":"+1,185 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"ac421a054e39f2b4","at":"+1,199 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index a707b79c4..a31161879 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -75,7 +75,7 @@ function FullScreenButton({ full, className = '', onPressed = null }) {
+   if (!full) return null;
+   return (
+     <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
+-      <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
++      <Icon name="full" /> <span>{full.on ? 'Exit full screen' : 'Full screen'}</span>
+     </button>
+   );
+ }
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index da76b8885..eeb476a3e 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -126,6 +126,20 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
+ html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
+ html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
+ 
++/* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
++/* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
++   strip's way out, as on an upright phone. The other side of COLUMNS_QUERY's height (questionFrameModel.js). */
++@media (max-height: 31.24em) {
++  html[data-question-layout='stack'] :is(.sv-rail, .sv-top, .sv-bar) { display: none !important; }
++  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
++  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; padding-bottom: 0; }
++}
++/* Beside a task the strip is one row of today's buttons with no room for this one's words: its picture stays, and its
++   name for a screen reader. Where the row is still too wide (250%), it takes a second line instead of leaving the screen. */
++html[data-question-layout='stack'] .sv-q-full--strip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++html[data-question-layout='stack'] .sv-q-full--strip { position: relative; flex: 0 0 auto; }
++@media (max-height: 20em) { html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; } }
++
+ /* ------------------------------------------------------------ Phone (p04): the strip, the task, the work, and one dock */
+ /* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */
+ html[data-question-layout='phone'] :is(.sv-top, .sv-bar) { display: none !important; }
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index f14b3c5cd..bbc7a7df9 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -499,6 +499,29 @@ const frame = () => [
+     check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
+     await close();
+   }],
++  // A 1366 by 768 laptop at 200% and at 250% zoom, and a phone on its side: the question has the window.
++  ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a phone on its side', 740, 360]].map(([name, width, height]) => [`frame: a short window, ${name}`, async () => {
++    const label = `frame: a short window, ${name}`;
++    const { page, errors, close } = await openQuestion('classwork/1', { device: { viewport: { width, height } } });
++    const seen = await page.evaluate(() => {
++      const shown = (element) => Boolean(element?.checkVisibility() && element.getBoundingClientRect().height);
++      const strip = document.querySelector('.mathmaster-assignment-unified-nav');
++      return {
++        bars: ['.sv-rail', '.sv-top', '.sv-bar'].filter((part) => [...document.querySelectorAll(part)].some(shown)),
++        cut: [...strip.querySelectorAll('button, select')].filter((element) => shown(element) && (element.getBoundingClientRect().right > innerWidth + 1 || element.getBoundingClientRect().left < 0)).map((element) => element.innerText || element.ariaLabel),
++        work: innerHeight - strip.getBoundingClientRect().bottom,
++      };
++    });
++    check(seen.bars.length === 0 && seen.work >= height * 0.5, `${label}, has no places and no top bar over the work`, JSON.stringify(seen));
++    check(seen.cut.length === 0, `${label}, no button of the strip is off the window`, seen.cut.join('; '));
++    check((await visibleWaysOut(page)).length === 1 && await sideways(page) <= 0, `${label}, has one way out and does not scroll sideways`);
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `short-${width}.png`) });
++    await page.locator('.mathmaster-unified-nav-back').focus(); await page.keyboard.press('Enter');
++    await page.waitForFunction(() => !document.documentElement.dataset.questionLayout);
++    check(await opened(page, '.sv-rail') || await opened(page, '.sv-bar'), `${label}, out of the question the places are back`);
++    check(errors.length === 0, `${label}, no page error`, errors.join('; '));
++    await close();
++  }]),
+   ['frame: a narrow laptop', async () => {
+     const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1024, height: 768 } } });
+     check(await page.locator('html[data-question-layout="stack"]').count() === 1 && await sideways(page) <= 0, 'frame: a narrow window keeps the task above the work, and does not scroll sideways');

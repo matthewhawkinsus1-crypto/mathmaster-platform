@@ -87,8 +87,10 @@ unless a row says otherwise. To see one, add what the last column says to the tr
    ![The graphing and the keypad calculator, open at 1366 by 768](student-view-question-frame-calculator.jpg)
 6. **A laptop at 200% or 250% zoom** (683 by 384, 546 by 307). It gets the sideways-phone layout, as today, and the new
    view's own bars are on top of that: at 250% the work shows for about 90 of 307 pixels. The mock-ups have no such
-   screen. *Recommendation:* while a question is open and the window is under 500 pixels high, hide the places and the
-   top bar, as an upright phone does; the strip's Back is the way out. A later patch, not in 05-A.
+   screen. **The lead's ruling, 2026-12-22:** while a question is open and the window is under 500 pixels
+   high, the places and the top bar are hidden, as on an upright phone, and the strip's Back is the way out. Built as 05-E.
+   A **departure for you to see**: at 200% on the left, at 250% on the right.
+   ![A question at 200% and at 250% zoom](student-view-question-frame-zoom.jpg)
 7. **Where the keyboard starts after the worked example closes**, on work that takes no typing (Graph a line, Step by
    step). It goes to Hint, by a written rule in `yourTurnFocus.js`, in both views. *Recommendation:* the heading of the
    work instead. That file is shared, and the change would be seen today, so it is not this lane's to make.

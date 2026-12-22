@@ -4636,7 +4636,7 @@ index e1566194c..9d4c6c2a3 100644
  // `&inspector=1`: today's lesson answered and graded, for the Response
  // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
 diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
-index d57b26c50..e884220b9 100644
+index d57b26c50..031c95470 100644
 --- a/tests/browser/teacherWorkflow/fixture.js
 +++ b/tests/browser/teacherWorkflow/fixture.js
 @@ -243,7 +243,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
@@ -4648,12 +4648,12 @@ index d57b26c50..e884220b9 100644
  export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, params = null, compiledSections = null } = {}) => {
    const questionSet = params?.get?.('questions');
    const sectionsFor = questionSet === 'real' ? realLessonSections
-@@ -251,7 +251,7 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
-     : questionSet === 'familyChoice' ? familyChoiceLessonSections
+@@ -252,6 +252,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
      : questionSet === 'lmr' ? lmrLessonSections
        : questionSet === 'systems' ? systemsLessonSections
--        : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
-+        : ['matrices', 'dividing', 'radicals', 'runtime', 'room', 'formats'].includes(questionSet) && compiledSections ? compiledSections
+         : ['matrices', 'dividing', 'radicals', 'runtime', 'room'].includes(questionSet) && compiledSections ? compiledSections
++          // `?questions=formats`: every answer format, for the new student view's question frame (questionFormatsLesson.js).
++          : questionSet === 'formats' && compiledSections ? compiledSections
            // `?questions=staar`: a review whose Practice is in STAAR mode (staarLesson.js).
            : questionSet === 'staar' && compiledSections ? compiledSections
            : lessonSections;
