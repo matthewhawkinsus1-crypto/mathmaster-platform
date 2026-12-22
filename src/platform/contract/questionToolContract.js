@@ -26,6 +26,7 @@ import {
 } from '../algebra/algebraWorkspaceRoute.js';
 import { repairQuestionForCurrentRuntime, RUNTIME_REPAIR_KEYS } from '../assignments/assignmentRuntimeRepair.js';
 import { flattenV5Sections } from './assignmentSchemaV5.js';
+import { unreadFieldsSentence, unreadSpecFields } from '../../../functions/shared/toolQuestionDataAuthoring.mjs';
 
 const clean = (value) => String(value ?? '').trim();
 const lower = (value) => clean(value).toLowerCase();
@@ -44,6 +45,7 @@ export const TOOL_CONTRACT_RULES = Object.freeze({
   LEGACY_INTERCEPT_SOLVER: 'tool.legacyInterceptSolver',
   CAPABILITY_MISSING: 'tool.capabilityMissing',
   DISPLAYED_GRAPH_MISSING: 'tool.displayedGraphMissing',
+  DATA_FIELD_NOT_READ: 'tool.dataFieldNotRead',
 });
 
 // What an authored intent needs from the engine it reaches.
@@ -184,6 +186,20 @@ export const auditQuestionToolContract = (stored = {}, index = 0) => {
       teacher: 'the prompt refers to a graph, but no graph is attached, so students would be asked about a graph they cannot see.',
       expected: 'graph, graphSpec, functionSpec or points',
       actual: 'none',
+    }));
+  }
+
+  // A name inside the tool's data that nothing reads (`function.vertexX` for
+  // h). Where the tool cannot do without the number, validateToolQuestion
+  // refuses the question; here the tool has an agreed value for it, so a
+  // student would get a question, and perhaps not the author's.
+  const unread = unreadSpecFields(runtime);
+  if (unread.length) {
+    findings.push(finding({
+      question: stored, index, rule: TOOL_CONTRACT_RULES.DATA_FIELD_NOT_READ, severity: 'warning',
+      teacher: `${unreadFieldsSentence(unread)} Check the spelling: the tool uses its usual value (such as h = 0) for a number it is not given.`,
+      expected: 'data fields the tool reads',
+      actual: unread.join(', '),
     }));
   }
 

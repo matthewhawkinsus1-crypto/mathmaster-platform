@@ -34,6 +34,7 @@ import { QUESTION_GRADERS, gradeQuestionResponse, questionGraderAccepts } from '
 import { TOOL_GRADERS } from './toolGraders.mjs';
 import { isToolResponse, readToolWork } from './toolResponseContract.mjs';
 import { gradeWorkWithGrader } from './toolWorkGrading.mjs';
+import { TOOL_DATA_MISSING_REASON, toolDataGaps } from '../toolQuestionData.mjs';
 // The factoredForm / simplestRadicalForm field comparators (answerUtils.mjs).
 import '../formSpecificFieldGrading.mjs';
 
@@ -61,8 +62,14 @@ const text = (value) => String(value ?? '');
  * browser records it, while the deadline finalizer refuses to auto-submit
  * anything that is not complete. Ordinary types keep their contract: an
  * incomplete ordinary response is `graded: false, reason: incomplete-response`.
+ *
+ * `refuseToolSamples` (settings/serverGrading, off unless the caller passes
+ * true): a registry tool whose question lacks its numbers has no verdict, so
+ * nobody is marked against the tool's built-in example. It is a refusal of the
+ * WORK, never `supported: false`: an unsupported question keeps the browser's
+ * verdict, which was reached against that same example.
  */
-export const gradeServerResponse = ({ question, response } = {}) => {
+export const gradeServerResponse = ({ question, response, refuseToolSamples = false } = {}) => {
   const support = serverResponseGradingSupport(question);
   const surfaceId = support.surfaceId;
   if (!support.supported) return { ...ungradedResult(support.reason), surfaceId, mode: support.mode || null };
@@ -83,6 +90,9 @@ export const gradeServerResponse = ({ question, response } = {}) => {
   if (claimedVersion > grader.contractVersion) {
     // A newer client than this server. The work is kept; the verdict waits.
     return { ...ungradedResult('response-contract-newer-than-server'), surfaceId, mode: support.mode };
+  }
+  if (refuseToolSamples === true && toolDataGaps(question).length) {
+    return { ...ungradedResult(TOOL_DATA_MISSING_REASON), surfaceId, mode: support.mode };
   }
   const work = readToolWork(response);
   if (!work.ok) return { ...ungradedResult(work.reason), surfaceId, mode: support.mode };
@@ -115,7 +125,7 @@ export const gradeToolWork = ({ toolId, question, work } = {}) => {
  * dispatch as every other question, named for the Recovery and Pre-Flight
  * callers that hold an instance rebuilt from a delivery pin.
  */
-export const gradeFamilyInstanceResponse = ({ question = null, response = null } = {}) => gradeServerResponse({ question, response });
+export const gradeFamilyInstanceResponse = ({ question = null, response = null, refuseToolSamples = false } = {}) => gradeServerResponse({ question, response, refuseToolSamples });
 
 /**
  * Is the shared grader for this question's surface consistent with its

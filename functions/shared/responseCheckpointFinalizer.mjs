@@ -227,6 +227,9 @@ export const decideCheckpointFinalization = ({
   privateOverride = undefined,
   now = Date.now(),
   timeZone = SCHOOL_TIME_ZONE,
+  // settings/serverGrading.refuseToolSamples: never auto-submit an answer
+  // marked against a tool's built-in example. The checkpoint closes ungraded.
+  refuseToolSamples = false,
 } = {}) => {
   if (!checkpoint || text(checkpoint.status) !== CHECKPOINT_STATUS.ACTIVE) {
     return { action: 'skip', status: text(checkpoint?.status) || 'not-active', reason: 'not-active' };
@@ -297,7 +300,7 @@ export const decideCheckpointFinalization = ({
     return { action: 'close', status: CHECKPOINT_STATUS.SKIPPED_NEWER_SUBMISSION, reason: 'question-already-terminal', cutoff: close.closesAtMs };
   }
 
-  const grading = gradeServerResponse({ question: authorization.gradingQuestion, response });
+  const grading = gradeServerResponse({ question: authorization.gradingQuestion, response, refuseToolSamples });
   if (!grading.graded) {
     return {
       action: 'close',

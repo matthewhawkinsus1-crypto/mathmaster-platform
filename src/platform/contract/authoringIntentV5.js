@@ -4,6 +4,8 @@ import {
 } from './authoringIntentV5Core.js';
 import { validateToolQuestion } from '../../tools/toolSchemas.js';
 import { allocateAssignmentQuestionValues } from '../../../functions/shared/questionValue.mjs';
+import { toolDataGaps } from '../../../functions/shared/toolQuestionData.mjs';
+import { noEffectFieldsSentence, toolDataGapMessage } from '../../../functions/shared/toolQuestionDataAuthoring.mjs';
 
 export * from './authoringIntentV5Core.js';
 
@@ -204,10 +206,87 @@ const allocateCompiledQuestionValues = (compiledResult) => {
   return compiledResult;
 };
 
+/*
+ * A FIELD THE COMPILER DROPS IS NAMED (TOOL-SAMPLE-NEVER-GRADED).
+ *
+ * The compiler builds the tool's question from the fields it knows and leaves
+ * the rest behind without a word, so `coeffs: [1, -3, -4]` compiled into a
+ * polynomial question with no polynomial, and `function: { vertexX: 3 }` into
+ * a graph with h = 0. A field is not read when compiling the question without
+ * it, and with another value in it, gives the very same question: there is no
+ * list of names to keep. Only a name that is nowhere in the compiled question
+ * is tried, so a question written in the tools' own names costs nothing.
+ *
+ * Here it is a warning. The question that lost its numbers this way is refused
+ * by validateToolQuestion, on every path a lesson is checked on.
+ */
+const compiledOrNull = (lesson, sectionIndex, question) => {
+  const section = lesson.sections[sectionIndex];
+  try {
+    const alone = { ...lesson, sections: [{ ...section, questions: [question] }] };
+    return JSON.stringify(applyFacadeContracts(alone, compileAuthoringIntentV5Core(prepareInputForCore(alone))).package.sections[0].questions[0]);
+  } catch {
+    return null;
+  }
+};
+
+const anotherValue = (value) => {
+  if (typeof value === 'number') return value + 17;
+  if (typeof value === 'boolean') return !value;
+  return typeof value === 'string' ? `${value}~` : undefined;
+};
+
+/** The question with one field, or one name inside a field's object, left out (`undefined`) or changed. */
+const withField = (question, [field, name], value) => {
+  const changed = { ...question };
+  if (name === undefined) changed[field] = value;
+  else changed[field] = { ...question[field], [name]: value };
+  const holder = name === undefined ? changed : changed[field];
+  if (value === undefined) delete holder[name ?? field];
+  return changed;
+};
+
+const unreadFields = (input, sectionIndex, question, compiled) => {
+  const text = JSON.stringify(compiled);
+  const nowhere = (name) => !text.includes(`${JSON.stringify(name)}:`);
+  const suspects = Object.entries(question).flatMap(([field, value]) => {
+    if (value === undefined) return [];
+    const inside = isObject(value) ? Object.keys(value).filter((name) => value[name] !== undefined && nowhere(name)).map((name) => [field, name]) : [];
+    return nowhere(field) ? [[field], ...inside] : inside;
+  });
+  if (!suspects.length) return [];
+  const whole = compiledOrNull(input, sectionIndex, question);
+  if (whole === null) return [];
+  const unread = suspects.filter(([field, name]) => {
+    const other = anotherValue(name === undefined ? question[field] : question[field][name]);
+    return compiledOrNull(input, sectionIndex, withField(question, [field, name], undefined)) === whole
+      && (other === undefined || compiledOrNull(input, sectionIndex, withField(question, [field, name], other)) === whole);
+  });
+  const wholeFields = new Set(unread.filter(([, name]) => name === undefined).map(([field]) => field));
+  // A field that is not read says it for everything inside it.
+  return unread.filter(([field, name]) => name === undefined || !wholeFields.has(field)).map((path) => path.join('.'));
+};
+
+const unreadFieldWarnings = (input, compiledResult) => {
+  let number = 0;
+  return asArray(input?.sections).flatMap((section, sectionIndex) => asArray(section?.questions).flatMap((question, questionIndex) => {
+    number += 1;
+    const compiled = compiledResult?.package?.sections?.[sectionIndex]?.questions?.[questionIndex];
+    if (!isObject(question) || !isObject(compiled) || !Array.isArray(question.studentActions)) return [];
+    const unread = unreadFields(input, sectionIndex, question, compiled);
+    if (!unread.length) return [];
+    // A family slot is a template: its numbers arrive when a version is built.
+    const gaps = compiled.questionFamily ? [] : toolDataGaps(compiled);
+    return [`Question ${number}: ${toolDataGapMessage(gaps, unread) || noEffectFieldsSentence(unread)}`];
+  }));
+};
+
 export const compileAuthoringIntentV5 = (input = {}) => {
   const prepared = prepareInputForCore(input);
   const compiled = compileAuthoringIntentV5Core(prepared);
-  return allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
+  const result = allocateCompiledQuestionValues(applyFacadeContracts(input, compiled));
+  const unread = unreadFieldWarnings(input, result);
+  return unread.length ? { ...result, warnings: [...asArray(result.warnings), ...unread] } : result;
 };
 
 export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([

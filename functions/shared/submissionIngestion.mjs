@@ -563,6 +563,11 @@ export const buildIngestedAttempt = ({
   // from clients built before step work existed have drained, the platform
   // retires the legacy step path below. Off unless the setting says so.
   requireStepWork = false,
+  // settings/serverGrading.refuseToolSamples: a tool question without its
+  // numbers is held for the teacher instead of being marked against the
+  // tool's built-in example (toolQuestionData.mjs). Off unless the setting
+  // says so.
+  refuseToolSamples = false,
   // The student's private override record (studentAssignmentOverrides.mjs),
   // read by the caller inside the same transaction: their own DOL attempt
   // grant. The envelope is never consulted for it.
@@ -679,7 +684,7 @@ export const buildIngestedAttempt = ({
    */
   let regradeGrading = null;
   if (!modelingLab && regrade.regrade) {
-    regradeGrading = gradeServerResponse({ question: gradingQuestion, response: envelope.response });
+    regradeGrading = gradeServerResponse({ question: gradingQuestion, response: envelope.response, refuseToolSamples });
     if (!regradeGrading.graded && DEVICE_GRADED_REASON.test(text(regradeGrading.reason))) {
       regrade = { regrade: false, reason: regradeGrading.reason };
     }

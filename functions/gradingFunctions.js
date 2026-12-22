@@ -260,6 +260,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
       isSecureAssignment: excludedAsSecureWork({ testCycle: secureAssignmentMode(assignment), question }),
       privateOverride,
       now,
+      refuseToolSamples: serverGradingSettings?.refuseToolSamples === true,
     });
 
     if (decision.action === "skip") return "skipped";
@@ -853,6 +854,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       dolIndices,
       modelingLabMarker,
       requireStepWork: serverGradingSettings.requireStepWork === true,
+      refuseToolSamples: serverGradingSettings.refuseToolSamples === true,
       privateOverride,
       // `now` is when the SERVER heard about this, which is the receipt's
       // business. The academic time is resolved from the capture, bounded by
@@ -1096,6 +1098,8 @@ exports.ingestStudentSubmissions = onCall(withCallerDistrict("ingestStudentSubmi
   // Platform switches for server grading (settings/serverGrading), read once
   // per call. `requireStepWork` retires the legacy Step Algebra step path once
   // queues from clients built before step work existed have drained.
+  // `refuseToolSamples` holds a tool question that lacks its numbers for the
+  // teacher instead of marking it against the tool's own example.
   const serverGradingSettings = (await getSharedSetting(db, "serverGrading")).data() || {};
   const receipts = [];
   const hints = {};
@@ -1293,6 +1297,8 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
   const misconceptionRecords = RECOVERY_ACTIONS_WITH_TARGETING.has(action)
     ? await readRecoveryMisconceptionRecords(gradeRef, assignmentId, service.MISCONCEPTION_EVIDENCE_COLLECTION)
     : null;
+  // Whether a tool question without its numbers is refused (settings/serverGrading).
+  const refuseToolSamples = (await getSharedSetting(db, "serverGrading")).data()?.refuseToolSamples === true;
   const stamp = await districtStampFor(request.auth);
 
   // Every attempt's answer (capture C1): what this action graded, written
@@ -1353,7 +1359,7 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
       });
       const actedAt = Date.now();
       const outcome = service.runSectionRecoveryAction({
-        context,
+        context: { ...context, refuseToolSamples },
         action,
         payload: request.data?.payload && typeof request.data.payload === "object" ? request.data.payload : {},
         at: actedAt,

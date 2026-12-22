@@ -201,7 +201,7 @@ const gradeRecoveryItem = ({ context, item, response, reported, onGraded = null 
   }
   let grading;
   try {
-    grading = gradeFamilyInstanceResponse({ question: reproduced.question, response });
+    grading = gradeFamilyInstanceResponse({ question: reproduced.question, response, refuseToolSamples: context.refuseToolSamples === true });
   } catch (error) {
     return review(RECOVERY_GRADING_FAILURE.GRADING_EXCEPTION, `grading-threw:${String(error?.name || 'Error').slice(0, 40)}`);
   }
@@ -275,7 +275,7 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
     // no free skip: moving on always costs the item.
     const grading = payload.forfeit === true
       ? { graded: true, isCorrect: false }
-      : gradeFamilyInstanceResponse({ question: reproduced.question, response: payload.response });
+      : gradeFamilyInstanceResponse({ question: reproduced.question, response: payload.response, refuseToolSamples: context.refuseToolSamples === true });
     if (!grading.graded) refuse('practice-response-ungradable', grading.reason || 'The answer could not be read.');
     // A forfeit is no answer: nothing to read a strategy from.
     const practiceEvidence = payload.forfeit === true ? null : itemMisconceptionEvidence({

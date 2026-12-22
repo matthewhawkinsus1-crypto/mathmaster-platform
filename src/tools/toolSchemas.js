@@ -21,6 +21,8 @@ import { LINE_READOUT_VALUES } from './graphing2/lineReadoutPolicy.js';
 import { radicalSolveKey } from './signSolutionAnalyzer/signSolutionMath.js';
 import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequenceNotation.js';
 import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+import { toolDataGaps } from '../../functions/shared/toolQuestionData.mjs';
+import { toolDataGapMessage, unreadSpecFields } from '../../functions/shared/toolQuestionDataAuthoring.mjs';
 import { calculatorTechniqueItemProblems } from '../../functions/shared/calculatorTechniques/catalog.mjs';
 const TOOL_IDS = new Set([
   'dataModelingLab','regressionCalculator','inverseCompositionLab','functionOperationsLab','systemsWorkspace','parabolaGeometryLab','polynomialWorkshop',
@@ -181,6 +183,10 @@ export const validateToolQuestion = (question = {}) => {
   if (question.dok != null && (!Number.isInteger(Number(question.dok)) || Number(question.dok) < 1 || Number(question.dok) > 4)) errors.push('dok must be an integer from 1 to 4.');
   const hasStandardsAlignment = Array.isArray(question.alignments) && question.alignments.some((entry) => entry && String(entry.framework || 'teks') === 'teks' && entry.code);
   if (!question.masteryEvidenceKeys?.length && !hasStandardsAlignment) warnings.push('No standards alignment supplied; this item should not produce standards mastery until aligned.');
+
+  // The tool's own example is never a student's question (toolQuestionData.mjs).
+  const dataGaps = toolDataGaps({ ...question, toolId });
+  if (dataGaps.length) errors.push(toolDataGapMessage(dataGaps, unreadSpecFields(question)));
 
   // A calculator technique item, checked against its technique. While the switch is off the id is not
   // in TOOL_IDS, so the item is refused above as an unknown tool, on every import path.

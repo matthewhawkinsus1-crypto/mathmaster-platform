@@ -105,7 +105,7 @@ const memoryStorage = () => {
 export const envelope = (value) => JSON.stringify({ version: 2, savedAt: Date.now(), touchedAt: Date.now(), value });
 
 /** `cacheName`: one per test file, so two files run side by side never share a cache. */
-export async function openToolUndoRenderer({ cacheName = 'tool-undo' } = {}) {
+export async function openToolUndoRenderer({ cacheName = 'tool-undo', plugins = [] } = {}) {
   const localStorage = memoryStorage();
   const restoreDom = installMinimalDom({ localStorage, sessionStorage: memoryStorage() });
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -119,7 +119,7 @@ export async function openToolUndoRenderer({ cacheName = 'tool-undo' } = {}) {
     logLevel: 'silent',
     // Outside the repository: lint scans the tree.
     cacheDir: join(tmpdir(), `mathmaster-vite-ssr-${cacheName}`),
-    plugins: [probes],
+    plugins: [probes, ...plugins],
   });
   const load = (path) => server.ssrLoadModule(path);
   const registry = await load('/src/tools/toolRegistry.js');

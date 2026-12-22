@@ -92,6 +92,8 @@ import { createAttemptOutcomeSlots } from './tools/shared/attemptOutcomeSlots.js
 import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
 import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js';
 import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
+import { toolDataGaps } from '../functions/shared/toolQuestionData.mjs';
+import { ToolDataNotReady, ToolExampleNotice, useToolSampleRefusal } from './components/question/ToolDataNotReady.jsx';
 import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
 import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
 import { buildModelingLabResponse, gradeModelingLabEvaluation } from '../functions/shared/serverGrading/modelingLabGrading.mjs';
@@ -1054,6 +1056,24 @@ function QuestionEngineBody({
   // (`viewAsStudent`): that preview is the student's screen, and no teacher
   // badge or sentence is drawn into it.
   const teacherPolicyView = (executionScope === 'teacherPreview' && viewAsStudent !== true) || executionScope === 'teacherRepairPreview';
+  // A registry tool whose question lacks its numbers would open on the tool's
+  // own example (toolQuestionData.mjs). A student reads "This question is not
+  // ready" instead, with settings/serverGrading.refuseToolSamples on; a
+  // teacher's preview shows the example, labelled. A server-graded host's item
+  // is sent without its key, so a field it lacks there is not a gap.
+  const toolGaps = useMemo(
+    () => (missingToolDefinition && !serverGraded ? toolDataGaps(processedQuestion) : []),
+    [missingToolDefinition, serverGraded, processedQuestion],
+  );
+  const toolSampleRefused = useToolSampleRefusal(toolGaps.length > 0 && !teacherPolicyView);
+  const toolDataNotReady = toolSampleRefused === true;
+  useEffect(() => {
+    // Told to a host that asked (Recovery), so an item nobody could answer is
+    // not counted as unanswered.
+    if (!toolDataNotReady || typeof onResolutionFailure !== 'function') return;
+    try { onResolutionFailure({ classification: 'tool-data-missing', recovery: 'needs-repair' }); } catch { /* the host's problem, never this question's */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toolDataNotReady]);
   const supplementResetKey = `${generationKey}|${record.variantIndex}|reset-${questionResetVersion}`;
   const sameIncorrectResponse =
     record.status === 'attempted' &&
@@ -2732,6 +2752,8 @@ function QuestionEngineBody({
     }
 
     if (missingToolDefinition) {
+      // Only a question with a gap waits, and only for the setting.
+      if (toolSampleRefused === null) return <p role="status" className="mathmaster-work-view-loading">Opening Work View…</p>;
       const Tool = missingToolDefinition.component;
       return (
         // Under server grading the tool must not render a verdict: it has no
@@ -2785,6 +2807,7 @@ function QuestionEngineBody({
                   (WorkViewShell.css). */}
               <Suspense fallback={<p role="status" className="mathmaster-work-view-loading">Opening Work View…</p>}>
                 <WorkViewReadySignal span={workViewSpan} />
+                {teacherPolicyView && toolGaps.length > 0 ? <ToolExampleNotice gaps={toolGaps} /> : null}
                 <Tool questionData={presentationQuestion} onAction={handleMissingToolAction} draftKey={draftKey} />
                 {/* After the tool, so its rungs are published first (hint-ladder timing). */}
                 <ToolRungsReadySignal question={processedQuestion} onReady={setToolRungsReadyFor} />
@@ -4092,7 +4115,7 @@ function QuestionEngineBody({
             </div>
           </div>
         ) : null}
-        {resolutionFailurePanel || (
+        {resolutionFailurePanel || (toolDataNotReady ? <ToolDataNotReady onNextQuestion={onNextQuestion} nextQuestionLabel={nextQuestionLabel} /> : null) || (
         // A module that could not render shows only its panel here, and that
         // panel's "Start this question fresh" must work on a closed question —
         // the case it was built for (RUN-13): the area is not disabled then.
