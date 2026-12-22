@@ -11,7 +11,7 @@
 | CONTENT-FIXES-1-LESSON-MARKING | lessons that marked a right answer wrong, or a wrong one right | delivered 22 December, with audit six |
 | CONTENT-FIXES-1-PATH-MARKING | the same in My Math Path, grades 6 to 8 and Algebra | delivered 22 December, with audit six |
 | CONTENT-FIXES-1B-GRAPH-ESTIMATES | audit six's one correction to it: 0.2 away is right on every graph | second version 22 December, with audit six; full run comes with 2-COURSE |
-| SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | delivered 22 December, to audits ten and eight |
+| SYSTEMS-3X3-LESSON | four fixes to the 3×3 Systems lesson (V13, V19, V32) | keys passed by audit ten; words with audit eight |
 | LESSON-FILES-NO-DISTRICT-NAME | a real district's name out of 2 lesson files, 3 lesson pages and 1 builder | delivered 22 December, to audit eight |
 | CONTENT-FIXES-2-COURSE | one right answer and one way to read the question: lessons and course banks | in its full run |
 | CONTENT-FIXES-3-WORDING | wording and number formats in the course banks | built; full run after that |
@@ -97,6 +97,7 @@ Raised only.
 - Row 42 asks for braces round a set. Whether to require them is the owner's rule.
 - M83: the right verdict is "keep" in every draw. Some exam families also have a right option that never changes (SAT 422, TSIA2 442, A2 8C 348).
 - SAT asymptote families are tagged A2.6G; A2.6K fits better (Path row 378).
+- The 3×3 Systems lesson test checks three of the lines in its worked example. A wrong number planted in another line, or in the pr-3 hint, is not caught (audit ten). The lesson text itself is right.
 - A complex answer can print as `1i`, and one A2 8C review prints `+ (0)(5)` when b is 0.
 - Many SAT and TSIA2 families have no hint at all.
 - ASVAB says "bracket" for a parenthesis in about 90 places.
