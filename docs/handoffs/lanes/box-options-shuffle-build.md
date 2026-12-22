@@ -19,17 +19,19 @@
 | Private grading beside the NEW unit tree: identical in all 7,314 versions | 0 |
 | Ten platform test files (this cut's, the unit patch's and those around `mathPath.js`), 88 of 88 | 0 |
 | `mutate.py`: 20 of 20 caught, the new one included; the control green | each mutant 1, the control 0 |
+| `release:path:verify`; `test:path-release` | 0, 0 |
+| `pathBoxOptionOrder.test.mjs` on the emulator, 3 of 3 | 0 |
 
-**Not run on the new tree:** the full platform suite, the emulator suites, `release:path:verify` and `test:path-release`. On the audited tree `9b6373a08`:
+**Not run on the new tree:** the full platform suite and the emulator suites below. On the audited tree `9b6373a08`:
 
 | Ran on tree `9b6373a08` | Exit |
 | --- | --- |
 | Lint, `release:path:verify`, `test:path-release` | 0, 0, 0 |
-| Full platform suite, shards 1 to 4 | 0, 0, 0, 0 |
+| Full platform suite, shards 1 to 4: 22,115 tests, 0 failed, 2 skipped | 0, 0, 0, 0 |
 | `test:my-path-journey:emulator` | 0 |
 | `test:challenge-finish`, which holds the new emulator test | 0 |
 | `test:live-challenge-launch:emulator` | 0 |
-| `test:callable-isolation:emulator`, `test:callable-boundaries:emulator`, `test:path-choice-report:emulator` | running or waiting |
+| `test:callable-isolation:emulator`, `test:callable-boundaries:emulator`, `test:path-choice-report:emulator` | 0, 0, 0 |
 
 The test that failed before for want of git history passes now that the history is here.
 
