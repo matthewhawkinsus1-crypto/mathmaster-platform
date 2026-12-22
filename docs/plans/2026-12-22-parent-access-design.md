@@ -72,7 +72,7 @@ The days are planning estimates for one builder, with tests and review. They are
 ### Two things in today's code that matter before any login
 
 - **"Signed in" already opens some doors.** Shared settings and class records can be read by **anyone** signed in (`firestore.rules:2495`, `:2552`). So can assignments, until the platform's read-scope flags are on (`:2123`). A parent account would get all of that on day one. The rules must change first.
-- **A parent could become "the student" by accident.** The "Connect your account" form takes a student ID and a class code (`linkGoogleAccount`, `functions/classroomFunctions.js:293`). If that student has no Google account on file, a parent's own Google account would be linked **as the student**. The form does not check the email's domain.
+- An account-linking check is missing; details with the lanes lead.
 
 ## 3. What may they see?
 

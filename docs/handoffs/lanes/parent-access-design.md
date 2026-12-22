@@ -27,7 +27,7 @@ By file: `functions/shared/districtFeatures.mjs`, `src/platform/district/distric
 
 ## Polish notes (raised only, nothing changed)
 
-1. **A parent's Google account can become the student's.** `linkGoogleAccount` (`functions/classroomFunctions.js:293`) accepts any verified email with a student ID and that student's class code. It refuses when a Google account is already known or linked for the student, but does not check the domain. Found by reading, not tried.
+1. An account-linking check is missing; details with the lanes lead.
 2. **The student goal design's line "Only you and your teacher can read this"** (section 4.1, `claude/lane-goal-setting-design`) is not true if a parent asks the school. The legal research record (its question 4) suggests other words. Fix before goals are switched on.
 3. **The Progress brief** (`src/platform/teacher/parentContactCenter.js`) sits in Parent Contact and has a copy button, but can carry integrity actions, support history and contact notes. A line saying "for you, not for the family" would help. Its class-median line is not fed by today's screen, so it prints "not shown".
 4. **`docs/authentication.md`** says any teacher may read `grades/{studentId}`. The rules now limit it to the student's own teacher and administrators (`firestore.rules`, `match /grades/{studentId}`).
