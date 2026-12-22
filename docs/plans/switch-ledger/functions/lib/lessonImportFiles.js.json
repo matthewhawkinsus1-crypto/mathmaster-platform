@@ -1,3 +1,0 @@
-[
-{"key":"a2700625bb2f9672","at":"+1,48 (added)","box":"b","what":"the Cloud Storage operations a lesson import needs (sign an upload URL, ask a size, read and delete one object); the storage SDK is loaded only when one runs, so no other function's load changes"}
-]

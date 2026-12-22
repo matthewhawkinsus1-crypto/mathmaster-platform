@@ -1,6 +1,0 @@
-[
-{"key":"92ce95eb00744019","at":"+249","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."},
-{"key":"966b237387710306","at":"+10","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules), so its lock-in waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"a1686a2742006fa5","at":"+217,3","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES, recut so nothing is added to the first load): loads the form rule when a box that asks for one is on screen (useAnswerFormRules), so its lock-in waits for it. Tests: tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."},
-{"key":"f331af4bebd42513","at":"+170","box":"a","what":"Q51/Q52 (the owner accepted 2026-12-20; FORM-RULES): Live Challenge says it before a lock-in. Test: answerFormRules.test.mjs."}
-]
