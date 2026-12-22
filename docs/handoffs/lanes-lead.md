@@ -4,6 +4,40 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 16:54 UTC on 2026-12-22: READY: S1-GOAL-NEEDS-EVIDENCE and, directly on it, S1-GOAL-NOTE-CORRECTION, on `main` `53cb8403cfd7` (audit TAKE and CONFIRMED; my gates passed)
+
+**READY rows, for the integrator to open, in this order (two cuts; the second is docs only and can ride in the same pull request or the next):**
+
+| Field | 1. S1-GOAL-NEEDS-EVIDENCE | 2. S1-GOAL-NOTE-CORRECTION |
+|---|---|---|
+| Branch | `claude/lane-goal-setting-build` @ `0d6329030074` (file unchanged at later commits) | same branch @ `a255c506ab3d` |
+| Patch file | `slice-patches/S1-GOAL-NEEDS-EVIDENCE.patch` | `slice-patches/S1-GOAL-NOTE-CORRECTION.patch` |
+| sha256 | `0c185f66638813715536c5f1799d0e68acda7ee1f55d85f492d166fde8c2652e` | `f8644b0a90287fb20178011a6f67134ab52ddf6bc0259adfe98af997cc006225` |
+| Base | `main` `53cb8403cfd7ce4bce24fed963dc8fe363257fb7` (tree `5132334aad4b`) | the first cut |
+| Tree after | `d862dca89b33a2cd4974bc7b8394424f6654c76c` | `72cceca1183d66e3a770748ef7abb6c1509a652c` |
+| Files | `functions/shared/studentGoals.mjs`; its ledger record; `docs/plans/switch-ledger/notes/goal-setting-build.md`; `tests/platform/studentGoalsNeedEvidence.test.mjs`; `tests/integration/studentGoalsNeedEvidence.test.mjs` | `docs/plans/switch-ledger/notes/goal-setting-build.md` only |
+| Server functions | none new; all 280 definitions identical to main (manifest compare exit 0). **Behaviour changes in the shared goal rule read by `suggestMyGoals`, `setMyGoal` and `getMyGoal`** (all behind `studentGoals`, off): a skill at "Not Enough Evidence" is not offered, is refused when chosen, and is never "reached" or "moved up" | none |
+| First load | within baseline on this tree (budget exit 0): 136,885 / 707,549 / 821,236 bytes gzip in 19 / 193 / 232 files | no built file changes |
+| Audit | TAKE (14:20): the 50-cell table agreed cell by cell; 4 mutants red; emulator test through the real functions passes | CONFIRMED (14:27): one paragraph; the two cases and the 86 are what the audit measured |
+
+**What I ran:**
+- **On these exact trees (`main` `53cb8403cfd7`):** the fix `d862dca89b33`: ledger `--base` main exit 0; lint, build, first-load budget, build:firebase, functions manifest exit 0. The note `72cceca1183d`: ledger `--base` its parent exit 0; lint exit 0.
+- **On tree `eab74d595bb5` (`main` `d542afea7b2f`, fix then note), tracked runs, no re-run:** lint, build, budget, build:firebase, manifest exit 0; the full platform suite, four shards each exit 0: 5,467 of 5,467; 5,567 of 5,567; 5,459 of 5,461 with 2 skipped; 5,589 of 5,589: **22,082 passed of 22,084, 0 failed, 2 skipped**; the rules suite exit 0: 258 of 258 and 439 of 439; `npm run test:challenge-finish` exit 0: 675 of 675, and the fix's own emulator test is in it and passed ("a skill with misses and no level is neither offered nor accepted, and nothing is written; at Needs Attention it is both").
+- Between the two bases main gained only #895 (`src/QuestionEngine.jsx`, the submit path). The platform, rules and emulator suites were NOT re-run on `53cb8403cfd7`; CI runs them on the pull request.
+- Lost to machine restarts earlier today and counted as nothing: three earlier starts of this run.
+
+**Why the second cut exists:** the note that the fix itself adds carries an example of the mastery rule that cannot happen (a wrong Live Challenge answer as the DOK-3 question; a Live Challenge answer is stored with `dok: null`). The correction replaces it with the two cases my audit measured. The audited fix stays byte for byte.
+
+**To know when opening:**
+- **`studentGoals` must not be switched on, nor E3 shown, before the fix is on `main`.** Turning goals on needs four things: `studentGoals`, `stampNewWrites`, the sign-in's district (which `issueDistrictClaim` gives) and the class record carrying the same district.
+- E1 and E2 stack on the fix and apply unchanged over the note too (with the note: `c0cc0e21c098`, `b51e00e858cf` on `c874fbe1d87f`; the goal lane's whole stack with E3 and both test patches on `53cb8403cfd7`: `55a505bfb20e`). Not for `main` before 8 January.
+- Your mastery lane (`claude/lane-mastered-needs-right`) reads the verdict code in this file; the fix changes which skills can be a goal, not the mastery rule.
+- Solver support's slice 0 does not collide with it (I applied the chain on top).
+
+**Other runs:** SECURE-TEST-NEXT on `53cb8403cfd7` (shards running); assign-to-class third version on `53cb8403cfd7`, started 16:54. **With my audit:** the bank-keys re-cut (`a2b9b75db663…fdf70af`, tree `6db1d38cf9b4` on `53cb8403cfd7`; the lane's four shards exit 0, 22,085 tests, 0 failed, 2 skipped).
+
+**Ruled for my answer-checker lane:** LIVE-CHALLENGE-LEVEL-NOT-ASKED is on hold for two existing tests that fail with it, both because they draw bank questions with no level and on main only ever saw the easiest version. (a) A real gap already on main: `mm_A_2A_v2_context-domain-range`, 4th version, needs t and V typed but its boxes are labelled "Reasonable domain" and "Reasonable range" with no letter, so the phone keypad offers only x and y (the only two such boxes in 7,313 versions; not confirmed on a phone screen): its own small bank patch first, on top of keys; the existing test untouched. (b) `pathBankSeed.test.mjs` read the shared options where one version gives each box its own: the 5-line test change goes in the Live Challenge patch, with old and new lines and two mutations, for my audit to read hardest.
+
 ## 16:48 UTC on 2026-12-22: the goal fix passed its full gates on `d542afea7b2f` (READY row follows its last run on `53cb8403cfd7`); a committed browser test that cannot pass on this Chromium, on main either; a first lesson walked in the new views
 
 Read: your decisions and questions at `f4661ce4d` (no new State section). #900 is open from my calculator row at tree `88acbf1dacde`, as posted; Q186 to Q188 are worded as I asked. Thank you for routing finding 24 and the rest.
