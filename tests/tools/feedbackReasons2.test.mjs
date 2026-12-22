@@ -215,6 +215,6 @@ test('Data Modeling: "Still to fix" uses those phrases from the feedback the lab
   const code = source('src/tools/dataModeling/DataModelingLab.jsx');
   const line = region(code, 'const missed = parts.filter', 'return <ResultPill', 'the still-to-fix line');
   assert.match(line, /const reasons = feedback\.metadata\?\.missReasons \|\| \{\};/);
-  assert.match(line, /Still to fix: \$\{missed\.map\(\(part\) => reasons\[part\] \|\| label\[part\] \|\| part\)\.join\('; '\)\}\. Everything else is right\./);
+  assert.match(line, /Still to fix: \$\{missed\.map\(\(part\) => reasons\[part\] \|\| label\[part\] \|\| part\)\.join\('; '\)\}\.\$\{parts\.length > missed\.length \? ' Everything else is right\.' : ''\}/);
   assert.match(code, /missReasons: dataModelingMissReasons\(questionData, work\)/);
 });
