@@ -81,10 +81,10 @@ index 000000000..cf602bbc6
 +It starts and stops its own server on port 5290, so stop yours first.
 diff --git a/docs/plans/switch-ledger/notes/student-view-question-frame.md b/docs/plans/switch-ledger/notes/student-view-question-frame.md
 new file mode 100644
-index 000000000..53baeb771
+index 000000000..0268736b6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-view-question-frame.md
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,28 @@
 +# The student view's question frame: why each hunk has its box
 +
 +Lane `claude/lane-student-view-question-frame`, slice 5 of the student view
@@ -102,6 +102,9 @@ index 000000000..53baeb771
 +  file after it, so the off build was not `main`'s; the slot leaves the
 +  component on `globalThis` instead. `studentQuestionFrame.test.mjs` holds
 +  that only the workspace imports the frame.
++- **`CalculatorPanel.jsx`, `GraphingCalculatorPanel.jsx`**: each asks the
++  frame where to open, on `globalThis`, inside the fold. Off, both are
++  `main`'s: the same place, the same memory, the same bytes.
 +- **`StudentFrameChrome.js`, `studentFrameSlot.js`** (the frame lane's): the
 +  Up place reads the open question's way out; the boundary is exported.
 +- **The new files** (`studentQuestionSlot.js`, `questionFrameStore.js`,
@@ -122,12 +125,21 @@ index 000000000..797c26074
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
-index 000000000..91edf9683
+index 000000000..7297df732
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"8d824dad59322452","at":"+1,250 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"5ef68bacfcae8758","at":"+1,281 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json b/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
+new file mode 100644
+index 000000000..d9188f54a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7947eb13bb1952e9","at":"+1,42 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json b/docs/plans/switch-ledger/src/app/student/next/questionFrameModel.js.json
 new file mode 100644
@@ -158,12 +170,33 @@ index 000000000..8c7c989d5
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
 new file mode 100644
-index 000000000..8e0c78e86
+index 000000000..6a72d46ae
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/student/next/studentQuestionSlot.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"abf8d7a9ae97e59c","at":"+1,51 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"fadc298e58ad9cdd","at":"+1,56 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+new file mode 100644
+index 000000000..b5f8ffa68
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"966069165b1a635a","at":"+264,2","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"bfbcd43e8f649057","at":"+70","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+new file mode 100644
+index 000000000..aae161ccb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"98c115a4bd466b0d","at":"+1208","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"f12e3c3e63712a38","at":"+993,6","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
 new file mode 100644
@@ -176,12 +209,12 @@ index 000000000..95a8309fc
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 new file mode 100644
-index 000000000..403118ce1
+index 000000000..824aac192
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"91d5a2b4e5350b04","at":"+1,171 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"e78b2441f373d5d7","at":"+1,185 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
 index 345e6a6b9..a72fe3e5f 100644
@@ -237,10 +270,10 @@ index a8365ef1b..a3a80a1cc 100644
            assignment, assignmentId: activeAssignmentId, section: currentNavigationSection, sectionLabel: currentSectionMeta.label,
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
 new file mode 100644
-index 000000000..662b49014
+index 000000000..64a1abe96
 --- /dev/null
 +++ b/src/app/student/next/StudentQuestionFrame.jsx
-@@ -0,0 +1,250 @@
+@@ -0,0 +1,281 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION FRAME (the build's slice 5; mock-ups 04 and
 + * 05, and p04, p04b and p05 for a phone).
@@ -261,6 +294,7 @@ index 000000000..662b49014
 +import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 +import { createPortal } from 'react-dom';
 +import { useModalDialog } from '../../../ui/Dialog.jsx';
++import { setCalculatorRoom } from './questionCalculatorPlace.js';
 +import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 +import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 +import '../../../components/student/next/studentQuestion.css';
@@ -414,6 +448,7 @@ index 000000000..662b49014
 +  const phone = useMedia(PHONE_QUERY);
 +  const layout = questionLayout({ columns, phone });
 +  const full = useFullScreen();
++  const { on, toggle } = full;
 +  const latest = useRef(host);
 +  useLayoutEffect(() => { latest.current = host; });
 +
@@ -430,10 +465,39 @@ index 000000000..662b49014
 +    return () => { delete dataset.questionFull; };
 +  }, [full.on]);
 +
++  // WHERE A CALCULATOR OPENS: beside the work, told to both calculators and to the stylesheet. Before the calculator is
++  // drawn, and again when the window or the strip above the question changes.
++  useLayoutEffect(() => {
++    if (layout !== QUESTION_LAYOUT.COLUMNS) return undefined;
++    const { style } = document.documentElement;
++    const names = ['x', 'width', 'top'];
++    // The keypad one follows the strip, which rises as the page scrolls: a short window needs all the room there is.
++    const follow = () => { style.setProperty('--sv-q-calculator-top', `${Math.round(document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom) + 8}px`); };
++    const tell = () => {
++      const question = document.querySelector('.mathmaster-desktop-question-content') || document.querySelector('.mathmaster-question-stage');
++      const { left, top, width } = question.getBoundingClientRect();
++      const box = setCalculatorRoom({ left, top: top + window.scrollY, width, windowHeight: window.innerHeight });
++      style.setProperty('--sv-q-calculator-x', `${box.x}px`);
++      style.setProperty('--sv-q-calculator-width', `${box.width}px`);
++      follow();
++    };
++    tell();
++    const observer = new ResizeObserver(tell);
++    document.querySelectorAll('.mathmaster-question-stage, .mathmaster-assignment-unified-nav').forEach((part) => observer.observe(part));
++    window.addEventListener('resize', tell);
++    window.addEventListener('scroll', follow, { passive: true });
++    return () => {
++      observer.disconnect();
++      window.removeEventListener('resize', tell);
++      window.removeEventListener('scroll', follow);
++      setCalculatorRoom(null);
++      names.forEach((name) => style.removeProperty(`--sv-q-calculator-${name}`));
++    };
++  }, [layout, on]);
++
 +  // The handlers stay the same functions while the question is open, so telling the parts elsewhere is one draw of
 +  // theirs per change of what they show, not one per draw of the workspace.
 +  const { backLabel, hasPrevious, hasNext, collapsed } = host;
-+  const { on, toggle } = full;
 +  useLayoutEffect(() => {
 +    setQuestionFrame({
 +      Dock: layout === QUESTION_LAYOUT.PHONE ? QuestionDock : null,
@@ -491,6 +555,54 @@ index 000000000..662b49014
 +    </>
 +  );
 +}
+diff --git a/src/app/student/next/questionCalculatorPlace.js b/src/app/student/next/questionCalculatorPlace.js
+new file mode 100644
+index 000000000..b19c65276
+--- /dev/null
++++ b/src/app/student/next/questionCalculatorPlace.js
+@@ -0,0 +1,42 @@
++/*
++ * WHERE THE CALCULATOR OPENS IN THE QUESTION FRAME, AND WHERE A STUDENT LEFT IT.
++ *
++ * Beside the work and never over it (the lead's ruling of 2026-12-22): on a
++ * laptop it takes the left column, the task goes above the work while it is
++ * open, and the tools stay where they are (studentQuestion.css). Both
++ * calculators ask here, on globalThis (studentQuestionSlot.js), so neither
++ * imports a file of the frame. A student who has moved it finds it there on
++ * the next question, until the page is loaded again. Everywhere but in the
++ * frame's columns every answer is "none", and the calculator is today's.
++ */
++const GAP = 8;
++const TOOLS = 218; // The tools column, 190, and the two gaps of 14 (studentQuestion.css).
++const WORK_LEAST = 640;
++const WIDTH_LEAST = 360;
++const HEIGHT_LEAST = 420;
++const MOST = 604;
++
++/** The box a docked calculator takes: `left` and `width` are the question's, `top` where it starts on the unscrolled page. */
++export const calculatorBox = ({ left, top, width, windowHeight }) => {
++  const height = Math.min(MOST, Math.max(HEIGHT_LEAST, windowHeight - top - GAP));
++  return {
++    x: Math.round(left),
++    y: Math.round(Math.max(GAP, Math.min(top, windowHeight - height - GAP))),
++    width: Math.round(Math.min(MOST, Math.max(WIDTH_LEAST, width - TOOLS - WORK_LEAST))),
++    height: Math.round(height),
++  };
++};
++
++let box = null;
++let moved = null;
++
++export const calculatorPlace = {
++  /** The graphing calculator's box, or null for today's place. In Work View, which fills the window, it is today's. */
++  dock: () => (box && !document.querySelector('.solver-workspace-active') ? box : null),
++  /** Where the student last left the keypad calculator. */
++  get position() { return box ? moved : null; },
++  set position(next) { if (box) moved = next; },
++};
++
++/** The frame says where the question is, or null when it has no columns. */
++export const setCalculatorRoom = (room) => { box = room ? calculatorBox(room) : null; return box; };
 diff --git a/src/app/student/next/questionFrameModel.js b/src/app/student/next/questionFrameModel.js
 new file mode 100644
 index 000000000..65d79a072
@@ -591,10 +703,10 @@ index ab64c41cf..79803aca9 100644
      this.state = { failed: false };
 diff --git a/src/app/student/next/studentQuestionSlot.js b/src/app/student/next/studentQuestionSlot.js
 new file mode 100644
-index 000000000..18d4f218d
+index 000000000..36de18b94
 --- /dev/null
 +++ b/src/app/student/next/studentQuestionSlot.js
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,56 @@
 +/*
 + * WHERE THE NEW STUDENT VIEW MEETS TODAY'S QUESTION (the build's slice 5;
 + * docs/plans/2026-12-19-student-view-build-design-check.md, section 8): the
@@ -611,6 +723,9 @@ index 000000000..18d4f218d
 + *   later files and the slot in App's, so an import either way moves a file
 + *   of the build, and with the switch off the build is not main's (`diff -r`).
 + *
++ * - both calculators ask calculatorPlace (questionCalculatorPlace.js), left on
++ *   globalThis the same way, where to open.
++ *
 + * What it guarantees:
 + * - The question itself is not touched. The stage is handed over as it is
 + *   and drawn in one place, outside the boundary and the Suspense: when the
@@ -625,6 +740,7 @@ index 000000000..18d4f218d
 + */
 +import { Fragment, Suspense, createElement, lazy } from 'react';
 +import { StudentFrameBoundary } from './studentFrameSlot.js';
++import { calculatorPlace } from './questionCalculatorPlace.js';
 +import { useQuestionFrame } from './questionFrameStore.js';
 +
 +const StudentQuestionFrame = globalThis.__NEW_STUDENT_VIEW__ ? lazy(() => import('./StudentQuestionFrame.jsx')) : null;
@@ -633,6 +749,7 @@ index 000000000..18d4f218d
 +export function StudentQuestionSlot({ children, host, frame = StudentQuestionFrame }) {
 +  // Before the stage below draws its bar; the same component every time.
 +  globalThis.mathmasterQuestionWorkBar = QuestionWorkBar;
++  globalThis.mathmasterCalculatorPlace = calculatorPlace;
 +  return createElement(
 +    Fragment,
 +    null,
@@ -646,6 +763,62 @@ index 000000000..18d4f218d
 +  const Dock = useQuestionFrame()?.Dock;
 +  return Dock ? createElement(Dock, null, children) : children;
 +}
+diff --git a/src/components/CalculatorPanel.jsx b/src/components/CalculatorPanel.jsx
+index b1832a23a..9ac49b188 100644
+--- a/src/components/CalculatorPanel.jsx
++++ b/src/components/CalculatorPanel.jsx
+@@ -67,7 +67,7 @@ export const CalculatorPanel = ({
+   const announceResult = useCallback((outcome) => {
+     setResultAnnouncement((current) => ({ text: calculatorResultAnnouncement(outcome), count: current.count + 1 }));
+   }, []);
+-  const [panelPosition, setPanelPosition] = useState(null);
++  const [panelPosition, setPanelPosition] = useState(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterCalculatorPlace?.position ?? null : null);
+   const mathFieldRef = useRef(null);
+   const panelRef = useRef(null);
+   const dragRef = useRef(null);
+@@ -261,6 +261,8 @@ export const CalculatorPanel = ({
+   // it stayed open.
+   useEffect(() => {
+     if (!isOpen || !panelPosition) return undefined;
++    // The new student view's question frame keeps where the student left it (next/questionCalculatorPlace.js).
++    if (globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterCalculatorPlace) globalThis.mathmasterCalculatorPlace.position = panelPosition;
+     const frame = window.requestAnimationFrame(() => {
+       const panel = panelRef.current;
+       if (!panel) return;
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 7b7c77e8f..34583b75c 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -990,13 +990,17 @@ export default function GraphingCalculatorPanel({
+   const sized = expanded
+     ? { width: Math.max(0, viewportSize.width - 2 * GRAPHING_PANEL_SIZE.margin), height: Math.max(0, viewportSize.height - 2 * GRAPHING_PANEL_SIZE.margin) }
+     : clampCalculatorSize({ ...(panelSize || GRAPHING_PANEL_SIZE), ...window_ });
+-  const panelWidth = sized.width;
+-  const panelHeight = sized.height;
++  // The new student view's question frame opens it beside the work, in a size that fits there, until the student moves
++  // or resizes it (next/questionCalculatorPlace.js). None on a phone, at full size, or with that view off.
++  const room = globalThis.__NEW_STUDENT_VIEW__ && floating && !narrow && !expanded ? globalThis.mathmasterCalculatorPlace?.dock() ?? null : null;
++  const docked = globalThis.__NEW_STUDENT_VIEW__ && room && !position;
++  const panelWidth = globalThis.__NEW_STUDENT_VIEW__ && room && !panelSize ? room.width : sized.width;
++  const panelHeight = globalThis.__NEW_STUDENT_VIEW__ && room && !panelSize ? room.height : sized.height;
+   const panelDimensions = () => ({ panelWidth, panelHeight, ...window_ });
+   // It opens at the lower-left on the STAAR screen, over the question, as the test's does; at the lower-right on an
+   // ordinary assignment (`openCorner`). Full size always fills the window from its top-left.
+   const firstCorner = CALCULATOR_CORNERS.includes(openCorner) ? openCorner : 'bottom-left';
+-  const placed = position && !expanded
++  const placed = globalThis.__NEW_STUDENT_VIEW__ && docked ? { x: room.x, y: room.y } : position && !expanded
+     ? clampCalculatorPosition({ ...position, ...panelDimensions() })
+     : calculatorCornerPosition(expanded ? 'bottom-left' : firstCorner, { ...panelDimensions(), margin: expanded ? GRAPHING_PANEL_SIZE.margin : 16 });
+   // A focused answer box (or anything else focused outside the panel) is never left behind it (WCAG 2.4.11): the
+@@ -1201,7 +1205,7 @@ export default function GraphingCalculatorPanel({
+           role="dialog"
+           aria-labelledby={`${baseId}-title`}
+           tabIndex={-1}
+-          data-graphing-calculator={floating ? (narrow ? 'fullscreen' : 'floating') : (narrow ? 'sheet' : 'drawer')}
++          data-graphing-calculator={floating ? (narrow ? 'fullscreen' : globalThis.__NEW_STUDENT_VIEW__ && docked ? 'docked' : 'floating') : (narrow ? 'sheet' : 'drawer')}
+           // A stop in the host's Tab round (the secure exam's), between the
+           // two stops around it.
+           data-exam-tool-panel={onTabOut ? TOOL : undefined}
 diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
 index 383a1719e..0c8d76926 100644
 --- a/src/components/student/MobileViewportContainer.jsx
@@ -663,10 +836,10 @@ index 383a1719e..0c8d76926 100644
        ref={rootRef}
 diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
 new file mode 100644
-index 000000000..d287794c3
+index 000000000..da76b8885
 --- /dev/null
 +++ b/src/components/student/next/studentQuestion.css
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,185 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION (the build's slice 5; mock-ups 04, 05, p04,
 + * p04b and p05). Loaded only with the question's frame
@@ -776,6 +949,20 @@ index 000000000..d287794c3
 +html[data-question-layout='columns'] .mathmaster-support-large-text .mathmaster-desktop-action-bar-tools > button { font-size: calc(17 * var(--mm-px)); }
 +html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary > button { width: 100%; max-width: 100%; white-space: normal; }
 +
++/* A calculator opens beside the work, over nothing (questionCalculatorPlace.js): it has the left column, and the task is
++   above the work while it is there. The keypad one is told from a moved one by its unmoved place, Work View's own names
++   (CalculatorPanel.jsx). */
++html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'] {
++  left: var(--sv-q-calculator-x) !important; right: auto !important; top: var(--sv-q-calculator-top) !important; bottom: auto !important;
++  max-height: calc(100dvh - var(--sv-q-calculator-top) - 8px) !important;
++}
++html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
++html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
++html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
++html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: var(--sv-q-calculator-width) minmax(0, 1fr) 190px; }
++html[data-question-layout='columns']:has(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right']) { --sv-q-calculator-width: 320px !important; }
++html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: static; max-height: none; margin-bottom: 12px; }
++
 +/* ------------------------------------------------------------ Full screen (mock-ups 05 and p05): the strip, the task, the work and the tools */
 +html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { display: none !important; }
 +html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
@@ -840,10 +1027,10 @@ index 000000000..d287794c3
 +}
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
 new file mode 100644
-index 000000000..abfd99090
+index 000000000..624ddd319
 --- /dev/null
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,638 @@
 +/*
 + * THE NEW STUDENT VIEW'S QUESTION FRAME, BY KEYBOARD ALONE (the build's slice 5;
 + * src/app/student/next/StudentQuestionFrame.jsx).
@@ -1204,6 +1391,39 @@ index 000000000..abfd99090
 +  .filter((element) => { const box = element.getBoundingClientRect(); return element.checkVisibility() && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((element) => element.className));
 +const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 +const frame = () => [
++  ...[['the graphing calculator', 1, '[data-graphing-calculator]', '[data-graphing-move]'], ['the keypad calculator', 8, '.mathmaster-calculator-panel', '[data-calculator-move]']].flatMap(([name, number, panel, mover]) => [768, 650].map((height) => [`frame: ${name} at 1366 by ${height}`, async () => {
++    const label = `frame: ${name} at 1366 by ${height}`;
++    const { page, errors, close } = await openQuestion(`classwork/${number}`, { device: { viewport: { width: 1366, height } } });
++    const boxes = () => page.evaluate((query) => [query, '.mathmaster-assignment-unified-nav', '.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar', '.sv-rail']
++      .map((part) => { const { left, top, right, bottom } = document.querySelector(part).getBoundingClientRect(); return { part, left, top, right, bottom }; }), panel);
++    const apart = ([one, ...others]) => others.filter((other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom).map((other) => other.part);
++    await press(page, /alculator$/);
++    await page.waitForTimeout(2500);
++    for (const where of ['as it opens', 'at the top of the page', 'further down']) {
++      if (where !== 'as it opens') { await page.evaluate((y) => window.scrollTo(0, y), where === 'further down' ? 400 : 0); await page.waitForTimeout(400); }
++      const all = await boxes();
++      check(apart(all).length === 0 && all[0].bottom <= height && all[0].left >= 0, `${label}, ${where}, covers nothing and is all in the window`, JSON.stringify([apart(all), all[0]]));
++    }
++    check(await sideways(page) <= 0, `${label}, the page does not scroll sideways`);
++    if (SHOTS) { await page.evaluate(() => window.scrollTo(0, 67)); await page.waitForTimeout(400); await page.screenshot({ path: path.join(SHOTS, `calculator-${number}-${height}.png`) }); }
++    // Moved with the mouse by its Move button's row, it follows the pointer and the task goes back beside the work.
++    const before = (await boxes())[0];
++    const grip = await page.locator(`${panel} ${name.includes('keypad') ? '[title="Drag calculator"]' : '[data-graphing-drag-handle]'}`).boundingBox();
++    const at = { x: grip.x + grip.width / 2, y: grip.y + 4 };
++    await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.move(at.x + 150, at.y - 30, { steps: 5 }); await page.mouse.up();
++    await page.waitForTimeout(500);
++    const after = await boxes();
++    check(Math.abs(after[0].left - before.left - 150) <= 2 && Math.abs(after[0].top - before.top + 30) <= 40 && after[2].right <= after[3].left, `${label}, dragged, follows the pointer`, JSON.stringify([before, after[0]]));
++    // Closed, and opened again on another question: where the student left it.
++    await page.locator(`${panel} ${mover}`).focus(); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
++    await page.locator('.mathmaster-question-number').nth(2).click(); await page.waitForTimeout(3000);
++    if (number === 1) { await page.locator('.mathmaster-question-number').nth(0).click(); await page.waitForTimeout(3000); }
++    await press(page, /alculator$/); await page.waitForTimeout(2500);
++    const next = await page.locator('.mathmaster-calculator-panel, [data-graphing-calculator]').first().boundingBox();
++    check(Math.abs(next.x - after[0].left) <= 2 && Math.abs(next.y - after[0].top) <= 2, `${label}, reopened after another question, is where it was left`, JSON.stringify([after[0], next]));
++    check(errors.length === 0, `${label}, no page error`, errors.join('; '));
++    await close();
++  }])),
 +  ['frame: the question opens in view', async () => {
 +    await Promise.all([3, 7, 8].map(async (number) => {
 +      const { page, close } = await openQuestion(`classwork/${number}`);
@@ -1370,6 +1590,24 @@ index 000000000..abfd99090
 +      await press(page, /Calculator/);
 +      await page.waitForTimeout(1500);
 +      check(/Basic calculator/i.test(await page.evaluate(() => document.body.innerText)) && !await opened(page, '[data-graphing-calculator]'), label);
++    }),
++    ...[['squareRoot', 'square root', /Square root calculator/i, '√', 'sin'], ['scientific', 'scientific', /Scientific calculator/i, 'sin', null]].map(([mode, name, title, key, never]) => row(`Pre-Flight, a ${name} calculator`, { where: 'classwork/1', settings: { question: { calculatorPolicy: mode } } }, async (page, label) => {
++      if (device === 'phone') await press(page, '[data-question-tools]');
++      await press(page, /alculator$/);
++      await page.waitForTimeout(1500);
++      const text = await shown(page, '.mathmaster-calculator-panel');
++      check(title.test(text) && text.includes(key) && !(never && text.includes(never)) && !await opened(page, '[data-graphing-calculator]'), label, text.slice(0, 300));
++    })),
++    // Asked for by its address, a closed section gives the next open one, as in today's view; from there its tab is shut.
++    row('a section the teacher closed for this class', { where: 'warmup/1', clock: 'p3StartMin=2', settings: { lesson: { sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: { 'c-alg2-p3': { state: 'closed' } } } } } } }, async (page, label) => {
++      if (device === 'phone') await press(page, /Show progress/);
++      const tab = page.locator('.mathmaster-section-tab', { hasText: 'Classwork' }).first();
++      const text = await tab.innerText();
++      await tab.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
++      const stage = await shown(page, '.mathmaster-question-stage');
++      const submits = await page.getByRole('button', { name: /^Submit/ }).filter({ visible: true }).evaluateAll((buttons) => buttons.filter((button) => !button.disabled).length);
++      const typed = await page.locator('.math-tool-workspace math-field').first().evaluate((field) => field.readOnly || Boolean(field.closest('fieldset:disabled, [inert]')));
++      check(/Closed by your teacher/.test(text) && /classwork\/1/.test(page.url()) && submits === 0 && typed, `${label}, can be read and not answered`, `${text}; ${page.url()}; ${submits} Submit; closed ${typed}; ${stage.slice(0, 300)}`);
 +    }),
 +    ...[[1, /1 of 3/, 'three on a typed answer'], [2, /only try/, 'one on a choice']].map(([number, words, name]) => row(`tries, ${name}`, { where: `classwork/${number}` }, async (page, label) => {
 +      const text = await shown(page, '.mathmaster-bar-submit');
@@ -1685,10 +1923,10 @@ index 4ac9bbb61..ea2426edd 100644
  test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {
 diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
 new file mode 100644
-index 000000000..83fc8962f
+index 000000000..340ceba40
 --- /dev/null
 +++ b/tests/platform/studentQuestionFrame.test.mjs
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,271 @@
 +// THE NEW STUDENT VIEW'S QUESTION FRAME (the student view build, slice 5;
 +// src/app/student/next/studentQuestionSlot.js says what it guarantees). By
 +// keyboard in a browser: tests/browser/newStudentViewQuestion.mjs. Here:
@@ -1763,7 +2001,7 @@ index 000000000..83fc8962f
 +});
 +
 +test('the slot and its store leave nothing behind with the switch off', () => {
-+  const imports = { 'studentQuestionSlot.js': ['./questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'] };
++  const imports = { 'studentQuestionSlot.js': ['./questionCalculatorPlace.js', './questionFrameStore.js', './studentFrameSlot.js', 'react'], 'questionFrameStore.js': ['react'], 'questionCalculatorPlace.js': [] };
 +  for (const [file, expected] of Object.entries(imports)) {
 +    const source = raw(NEXT + file);
 +    const ast = astOf(NEXT + file);
@@ -1773,7 +2011,9 @@ index 000000000..83fc8962f
 +      if ((node.type === 'ImportExpression' || (node.type === 'CallExpression' && node.callee?.name === 'lazy')) && !folded(parents, node)) unfolded.push(source.slice(node.start, node.end));
 +    });
 +    assert.deepEqual(unfolded, [], `${file}: every lazy() and import() is folded`);
-+    const quiet = (init) => !init || ['Literal', 'ArrowFunctionExpression'].includes(init.type) || (init.type === 'ArrayExpression' && init.elements.length === 0)
++    // An object of functions runs nothing either.
++    const functionsOnly = (init) => init.type === 'ObjectExpression' && init.properties.every((property) => /FunctionExpression$/.test(property.value?.type));
++    const quiet = (init) => !init || functionsOnly(init) || ['Literal', 'ArrowFunctionExpression'].includes(init.type) || (init.type === 'ArrayExpression' && init.elements.length === 0)
 +      || (init.type === 'ConditionalExpression' && isSwitch(init.test) && init.alternate.type === 'Literal');
 +    const running = ast.body.filter((node) => {
 +      const inner = node.type === 'ExportNamedDeclaration' ? node.declaration : node;
@@ -1880,14 +2120,58 @@ index 000000000..83fc8962f
 +  } finally { await server.close(); }
 +});
 +
++test('a calculator opens beside the work, and what the student moved is theirs', async () => {
++  const { calculatorBox, calculatorPlace, setCalculatorRoom } = await import('../../src/app/student/next/questionCalculatorPlace.js');
++  // The question's box on a 1366px laptop (1228 wide from 122), in a 768px window and in the 650 a browser's own bars leave.
++  const laptop = calculatorBox({ left: 122, top: 237, width: 1218, windowHeight: 768 });
++  assert.deepEqual(laptop, { x: 122, y: 237, width: 360, height: 523 });
++  assert.ok(1218 - laptop.width - 218 >= 640, 'the work keeps 640px');
++  const short = calculatorBox({ left: 122, top: 237, width: 1218, windowHeight: 650 });
++  assert.deepEqual([short.height, short.y + short.height], [420, 642], 'its least height, and inside the window');
++  assert.equal(calculatorBox({ left: 122, top: 237, width: 1772, windowHeight: 1080 }).width, 604, 'no wider than today\'s');
++
++  assert.equal(calculatorPlace.position, null);
++  calculatorPlace.position = { x: 1, y: 2 };
++  assert.equal(calculatorPlace.position, null, 'no columns: nothing is kept, and the calculator is today\'s');
++  const { document } = globalThis;
++  let workView = null;
++  globalThis.document = { querySelector: () => workView };
++  try {
++    assert.equal(calculatorPlace.dock(), null);
++    setCalculatorRoom({ left: 122, top: 237, width: 1218, windowHeight: 768 });
++    assert.deepEqual(calculatorPlace.dock(), laptop);
++    calculatorPlace.position = { x: 300, y: 200 };
++    assert.deepEqual(calculatorPlace.position, { x: 300, y: 200 });
++    workView = {};
++    assert.equal(calculatorPlace.dock(), null, 'in Work View, today\'s place');
++    setCalculatorRoom(null);
++    assert.equal(calculatorPlace.position, null, 'on a phone, today\'s place');
++  } finally { setCalculatorRoom(null); globalThis.document = document; }
++
++  // Both calculators ask only inside a fold, so off they are today's.
++  for (const file of ['src/components/CalculatorPanel.jsx', 'src/components/assessment/GraphingCalculatorPanel.jsx']) {
++    const asked = [];
++    walk(astOf(file), (node, parents) => { if (node.type === 'MemberExpression' && node.property?.name === 'mathmasterCalculatorPlace') asked.push({ node, parents }); });
++    assert.ok(asked.length > 0, file);
++    for (const { node, parents } of asked) {
++      const inIf = parents.some((parent) => parent.type === 'IfStatement' && guards(parent.test));
++      assert.ok(inIf || folded(parents, node), `${file} asks at ${node.start} outside the switch`);
++    }
++  }
++});
++
 +test('no file of the frame decides about a calculator, an answer or a grade', () => {
++  // Where a calculator that is offered opens is the frame's; whether one is offered is not. The file that places it knows
++  // of no question: it imports nothing and is given a box.
++  const PLACE = './questionCalculatorPlace.js';
++  assert.equal(astOf(NEXT + PLACE.slice(2)).body.some((node) => node.type === 'ImportDeclaration'), false);
 +  const files = ['StudentQuestionFrame.jsx', 'studentQuestionSlot.js', 'questionFrameStore.js', 'questionFrameModel.js'];
 +  for (const file of files) {
 +    const imported = astOf(NEXT + file).body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value);
-+    for (const source of imported) assert.doesNotMatch(source, /calculator|polic|grading|answer|submission|attempt|firebase|tools\//i, `${file} imports ${source}`);
++    for (const source of imported.filter((name) => name !== PLACE)) assert.doesNotMatch(source, /calculator|polic|grading|answer|submission|attempt|firebase|tools\//i, `${file} imports ${source}`);
 +    const strings = [];
-+    walk(astOf(NEXT + file), (node) => { if (node.type === 'Literal' || node.type === 'JSXText') strings.push(String(node.value)); });
-+    assert.deepEqual(strings.filter((text) => /calculator|submit/i.test(text)), [], `${file} draws no calculator and no Submit`);
++    walk(astOf(NEXT + file), (node) => { if (node.type === 'Literal' || node.type === 'JSXText') strings.push(String(node.value).replace(/^--sv-q-calculator-\w+$/, '')); });
++    assert.deepEqual(strings.filter((text) => text !== PLACE && /calculator|submit/i.test(text)), [], `${file} draws no calculator and no Submit`);
 +  }
 +});
 +

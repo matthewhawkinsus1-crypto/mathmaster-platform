@@ -1,14 +1,13 @@
 # Slice patches: slice 5, the question frame
 
-**State: WORKING, NOT GATED.** A and C together pass the browser check (154 of 154), the
+**State: WORKING, NOT GATED.** A and C together pass the browser check (188 of 188), the
 build comparison, first load, lint and the switch ledger. The full platform suite has not finished on them. This version
-replaces 28c95fdb3, 96b5f2e98 and dba6cc41b. Those two failed platform tests, and on a laptop a question opened with its
-first row under the strip.
+replaces every earlier one (the last was e3c67fb75, where a laptop's calculator opened over the tools and the work).
 
 | Patch | sha256 | Base | Resulting tree |
 | --- | --- | --- | --- |
-| `05-A-question-frame-and-tools-sheet.patch` | `c2488d1973686a9f2f1c7506d5d86be7113549c15f7a2a47bc5deea28f14ed8e` | commit `c874fbe1d87f` | `84ec2b3d8ebf98509e38823d217242a6c271d520` |
-| `05-C-frame-chrome-up-place.patch` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | A applied | `f2c1c449a0c5a471f4e15f91c82197dd413097f3` |
+| `05-A-question-frame-and-tools-sheet.patch` | `a0dd8e2f43ed6cdda08df81f16bb7a3c95f7063473447f71ad26f9ea0fed0ad7` | commit `c874fbe1d87f` | `a3588995a6abc771a125fb1766e56a1ddaed6f3c` |
+| `05-C-frame-chrome-up-place.patch` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | A applied | `15e37857b6d347be8f92db26dc67643ede29e001` |
 
 - **A** is the frame's shell and its tools sheet (the planned A and B): they share one file and one stylesheet, and both
   work. It has the demo lesson, `tests/browser/teacherWorkflow/questionFormatsLesson.js`.

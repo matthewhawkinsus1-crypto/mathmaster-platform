@@ -84,6 +84,7 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 5. On a laptop an opened calculator has the left column, and the task goes above the work while it is there. It covers
    neither the work nor the tools (the lead's ruling, 2026-12-22). The mock-ups do not show an opened calculator, and
    this is not today's place, so it is a **departure for you to see**. A phone keeps today's.
+   ![The graphing and the keypad calculator, open at 1366 by 768](student-view-question-frame-calculator.jpg)
 
 ## Kept true for the moving explanations lane
 
