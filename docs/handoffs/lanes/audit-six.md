@@ -3,12 +3,12 @@
 Independent audit lane for the integrator, beside audit four. Newest first. Every number below is this lane's own unless it says otherwise.
 Product code and tests are never changed here; what is owed is listed for the lane that made the patch.
 
-Queue: 1. teacher-boundary fixes: 1a, 1b and 2 below, 1c being re-cut by its lane; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
+Queue: 1. teacher-boundary fixes: 1a, 1b, 1c and 2 below; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
 3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being re-cut; 5. the moving-explanations and guided-notes slices: the first is below.
 
-## Teacher-boundary fixes 1a, 1b, 2 (`claude/lane-review-rules-reads` at `772e6b78e`): IN PROGRESS
+## Teacher-boundary fixes 1a, 1b, 1c, 2 (`claude/lane-review-rules-reads` at `b5d281dfbb21`): 1b and 1c TAKE WITH CHANGES, 1a and 2 wait for the full suite
 
-`TEACHER-SEES-OWN-CLASSES` (1c) is being re-cut by its lane, so it is not judged here. All four sha256 match (`69c08ace332d`, `-880` `cc4a5d0a3979`, `8c69a8a43061`, `4670c2de7fea`), and so do the trees on `dc3ce3280282` and `7f193d5c404e`.
+1a, 1b and 2 are unchanged since `772e6b78e`. All four of their sha256 match (`69c08ace332d`, `-880` `cc4a5d0a3979`, `8c69a8a43061`, `4670c2de7fea`), and so do the trees on `dc3ce3280282` and `7f193d5c404e`.
 Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f469947abaf`). The ledger is clean on each.
 
 **1a, ASSIGNMENT-CLASSES-OWNER (rules; owner's yes and a rules deploy): the rule holds; one thing owed before it is deployed.**
@@ -26,8 +26,17 @@ Each applies on main `c874fbe1d87f` (trees `cc0af75c9d42`, `c3623023b478`, `4f46
 
 **2, GRADE-MONITOR-OWN-CLASSES (functions): nothing found.** A disabled student of one's own stays listed. Cost: one read per student taught each time the monitor opens.
 
-**Ran, on main with 1a, 1b and 2 together:** the full rules suite with 1a, 448 of 448 on main and 454 of 454 on #880; the two new functions test files, 12 of 12; callable boundaries, 101 of 101; callable isolation, 5 of 5.
-**Still running:** planted faults in all three (five of 1a's so far, all red), the whole functions emulator suite, and the full platform suite with `tests/tools`.
+**1c, TEACHER-SEES-OWN-CLASSES (browser; owner's yes): TAKE WITH CHANGES.** sha256 `685018cf4944`; tree `4f5797f8eb24` on `dc3ce3280282` (matches) and `cbe106c9f653` on main `c874fbe1d87f`. Ledger and lint are clean.
+- **Owed: keep the order of a lesson's classes.** In the setup editor, any tick puts the other teacher's classes first: on a lesson of [mine, theirs], "Select all" gives [theirs, mine, my second]. With 1a in, that hands the class list to the colleague. A test must hold the order.
+- **Owed: keep a warning.** A teacher's student with no class record, in a period a colleague also teaches, was named on the class bar as "not on any class roster". With the short list they appear on the teacher's roster and the warning is gone, but the student still gets no lessons. That check needs every class of the school.
+- **For the owner before release:** a live class with no teacher of record disappears from every teacher's screens. Look for one in Administration first.
+- The lane's own question, the Library's controls with the short list: harmless, I agree. Pacing and weekly goals keep colleagues' entries.
+- **Merging:** this patch and TIPS-RENAME both add `docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`; the second to land keeps both sets of entries.
+- **Browser journeys that pass:** colleagueClassJourneys (C1 to C7), journeys (both widths), studentNameJourneys. The other teacher journeys will run on the re-cut.
+
+**Ran, on main with 1a, 1b and 2 together:** the full rules suite with 1a, 448 of 448 on main and 454 of 454 on #880; the whole functions emulator suite, 686 of 686; callable boundaries, 101 of 101; callable isolation, 5 of 5.
+**Planted faults in 1a:** eleven, all red (any teacher let in, the administrator left out, the class list open to any class's teacher, a change riding on a folder, folders closed, the limit moved or removed, the Library closed, the second or sixth class forgotten, an unverified address).
+**Still running:** planted faults in 1b and 2, all four rules patches together, and the full platform suite with `tests/tools` on one tree that carries everything (`c0b61f5ca97b`, ledger clean).
 
 ## TIPS-RENAME (`claude/lane-design-moving-explanations` at `edbb7ffc4`): TAKE, with the owner's own yes
 
@@ -57,7 +66,7 @@ I read every diff. Nothing is wrong in what they do so far. These are my runs, o
 - **What the two rules patches open, for the owner's yes:** the teacher named on a student's roster row can read that student's scratchpads, mastery, retention schedule and evidence history, including work done under an earlier teacher. Read only. An earlier teacher, a teacher of another class, another student and a visitor stay refused. They need a rules deploy.
 - **On #880 with both `-880` patches:** the full rules suite passes, 439 of 439, and the TEKS list works at 150 students with the district switch off and on.
 - **Browser drivers, all pass:** liveChallengeShellQa, liveChallengeTeachingQa (68 checks), liveChallengeProjectorPrivacyQa (144 checks).
-- **Still running:** the full platform suite and `tests/tools`, once, on one tree that carries these fixes, TIPS-RENAME, WRITING-STANDARD and teacher-boundary 1a, 1b and 2 on main `c874fbe1d87f` (tree `ecd949e7beb9`, ledger clean).
+- **Still running:** the full platform suite and `tests/tools`, once, on one tree that carries these fixes, TIPS-RENAME, WRITING-STANDARD and teacher-boundary 1a, 1b, 1c and 2 on main `c874fbe1d87f` (tree `c0b61f5ca97b`, ledger clean).
 
 ## WRITING-STANDARD, third cut (`claude/lane-design-moving-explanations` at `4db23babe`): nothing owed, TAKE once the full suite is green
 
