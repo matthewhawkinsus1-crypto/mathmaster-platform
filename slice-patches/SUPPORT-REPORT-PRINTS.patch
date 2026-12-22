@@ -1,0 +1,267 @@
+From c638badd916c0188a6960f148105981cd77ce333 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:53:05 +0000
+Subject: [PATCH 1/2] The support evidence report prints
+
+The rule that hides the rest of a printed page outweighed the one that
+shows the report, so it printed white pages. The report's rule now weighs
+more, and the screens beside it leave the layout, so a long class list no
+longer runs on as blank pages. The test reads the PDF.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  10 ++
+ .../notes/support-report-prints.md            |  11 ++
+ .../teacher/supportEvidencePrint.css          |   5 +-
+ .../supportReportPrintJourneys.mjs            | 113 ++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ .../supportEvidenceReportWiring.test.mjs      |  14 ++-
+ 6 files changed, 153 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/support-report-prints.md
+ create mode 100644 tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..5f6f36461 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -379,6 +379,16 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++      # The report printed seven white pages. This saves the PDF the print
++      # dialog would and reads it (with functions/'s pdfjs-dist).
++      - name: Install functions/ (its PDF reader)
++        if: ${{ !cancelled() }}
++        run: npm --prefix functions ci
++      - name: The support evidence report prints, whole and alone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
+       - name: Held Recovery — a question MathMaster could not grade
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/support-report-prints.md b/docs/plans/switch-ledger/notes/support-report-prints.md
+new file mode 100644
+index 000000000..865942d5b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/support-report-prints.md
+@@ -0,0 +1,11 @@
++# The support evidence report prints (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** "Print / Save PDF" gave white pages, in the usual teacher view and the new one. Two print rules, both `!important`: the one that hides the page weighed more than the one that shows the report, so the report was hidden too.
++
++**What changes:** the report's rule now weighs more, so the report prints. The screens beside it also leave the page's layout, so a long class list no longer adds white pages after the report.
++
++**What does not:** nothing on the screen, no other page's print, and no data.
++
++Held by `tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs`, which reads the PDF, and by the rule weights in `tests/platform/supportEvidenceReportWiring.test.mjs`.
+diff --git a/src/components/teacher/supportEvidencePrint.css b/src/components/teacher/supportEvidencePrint.css
+index ec08102a5..74ff09c21 100644
+--- a/src/components/teacher/supportEvidencePrint.css
++++ b/src/components/teacher/supportEvidencePrint.css
+@@ -14,7 +14,10 @@
+ @media print {
+   /* With the report open: the report and nothing else, on as many pages as it needs. */
+   body:has(.se-report) * { visibility: hidden !important; }
+-  .se-report, .se-report * { visibility: visible !important; }
++  /* Shown again under the same :has(), or the rule above wins and the report prints blank with the rest. */
++  body:has(.se-report) :is(.se-report, .se-report *) { visibility: visible !important; }
++  /* The screens beside it leave the layout too: hidden only, a long class list ran on as blank pages after the report. */
++  :has(> .se-report-overlay) > :not(.se-report-overlay) { display: none !important; }
+   .se-report-overlay { position: static !important; overflow: visible !important; padding: 0 !important; background: none !important; }
+   .se-report { position: absolute; left: 0; top: 0; width: 100% !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+   .se-report__controls, .se-report [data-screen-only] { display: none !important; }
+diff --git a/tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs b/tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
+new file mode 100644
+index 000000000..3665a4c2d
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
+@@ -0,0 +1,113 @@
++// THE SUPPORT EVIDENCE REPORT, ON PAPER.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the PDFs. Reads them with functions/'s pdfjs-dist.)
++//
++// "Print / Save PDF" printed seven white pages: the rule that hides the rest of
++// the page outweighed the one that shows the report. A computed style on the
++// controls said nothing of it, so this prints: the real button is pressed, the
++// page is saved as a PDF as the print dialog saves it, and the PDF is read.
++// In the usual teacher view and in the new one:
++//
++//   - every section of the report is in it, with the student and an assignment
++//     opened out, and no control;
++//   - nothing of the screens behind it is, and no page is blank, however long
++//     the class list behind the report;
++//   - with the report closed, the class list prints as it always did.
++//
++// Exit code 1 on any finding.
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const functionsRequire = createRequire(new URL('../../../functions/index.js', import.meta.url));
++const { getDocument } = await import(functionsRequire.resolve('pdfjs-dist/legacy/build/pdf.mjs'));
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++  return ok;
++};
++// A PDF places letters, not words: a reader may put a space inside one. Compared with none.
++const squash = (text) => text.replace(/\s+/g, '').toLowerCase();
++const has = (paper, words) => paper.includes(squash(words));
++
++// The page as the print dialog saves it: each sheet's text.
++const printed = async (page, name) => {
++  const bytes = await page.pdf({ format: 'Letter' });
++  if (SHOTS) writeFileSync(path.join(SHOTS, `${name}.pdf`), bytes);
++  const task = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
++  const document = await task.promise;
++  const sheets = [];
++  for (let number = 1; number <= document.numPages; number += 1) {
++    const { items } = await (await document.getPage(number)).getTextContent();
++    sheets.push(squash(items.map((item) => item.str).join('')));
++  }
++  await task.destroy();
++  return sheets;
++};
++
++const NAME = 'Garza, Oakley'; // 910002 (fixture.js), invented, with a support profile and evidence
++const SOMEONE_ELSE = 'Exampleton, Rowan'; // in the class list behind the report
++const SECTIONS = ['1. Student support profile', '2. Executive evidence summary', '3. Assignment evidence', '4. Support timeline',
++  '5. Service / support summary', '6. Evidence legend', '7. Report limitations'];
++const CONTROLS = ['Print / Save PDF', 'Regenerate', 'From (optional)'];
++
++const journey = async (view) => {
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++  if (view === 'new') await context.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  try {
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'networkidle' });
++    await page.locator('nav, aside').getByRole('button', { name: /Students(\s*\(\d+\))?$/ }).first().click();
++    await page.getByRole('button', { name: NAME, exact: true }).first().click();
++    await page.getByRole('button', { name: 'Support evidence report' }).last().click();
++    const report = page.locator('[data-support-report]');
++    await report.getByRole('button', { name: /Generate report/ }).click();
++    await report.locator('#report-summary').waitFor({ timeout: 30_000 });
++    // A school's list is far longer than the harness's: the names behind the report run on.
++    const listed = page.getByRole('button', { name: SOMEONE_ELSE, exact: true }).first();
++    await listed.evaluate((node) => { (node.closest('table') || node.parentElement.parentElement).style.marginBottom = '12000px'; });
++    // The button's own print call, held so the page can be saved while it asks.
++    await page.evaluate(() => { window.printAsked = 0; window.print = () => { window.printAsked += 1; }; });
++    await report.getByRole('button', { name: 'Print / Save PDF' }).click();
++    await page.waitForFunction(() => window.printAsked === 1);
++    const sheets = await printed(page, `${view}-report`);
++    const paper = sheets.join('');
++    const missing = ['Student Support Evidence Report', 'ID 910002', 'MathMaster grade contribution', ...SECTIONS]
++      .filter((words) => !has(paper, words));
++    check(!missing.length, `${view} view: the whole report is on paper`, `missing ${missing.join('; ')}`);
++    const blank = sheets.filter((text) => !text).length;
++    check(!blank, `${view} view: no page is blank`, `${blank} of ${sheets.length}`);
++    const extra = [SOMEONE_ELSE, 'All students', 'Skip to main content', ...CONTROLS].filter((words) => has(paper, words));
++    check(!extra.length, `${view} view: nothing else is on it`, extra.join('; '));
++
++    await report.getByRole('button', { name: 'Close' }).first().click();
++    await report.waitFor({ state: 'detached' });
++    const list = (await printed(page, `${view}-list`)).join('');
++    check(has(list, SOMEONE_ELSE) && has(list, NAME), `${view} view: with the report closed, the class list prints`);
++    check(!errors.length, `${view} view: no page errors`, errors.join(' | '));
++  } finally {
++    await context.close();
++  }
++};
++await Promise.all(['usual', 'new'].map(journey));
++
++await browser.close();
++console.log(failures.length ? `\n${failures.length} finding(s)` : '\nThe support evidence report prints, whole and alone, in both views.');
++process.exitCode = failures.length ? 1 : 0;
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..3a88684a7 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The support evidence report, read from the PDF it prints.
++  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/supportReportPrintJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+diff --git a/tests/platform/supportEvidenceReportWiring.test.mjs b/tests/platform/supportEvidenceReportWiring.test.mjs
+index 696270af0..932b9be8e 100644
+--- a/tests/platform/supportEvidenceReportWiring.test.mjs
++++ b/tests/platform/supportEvidenceReportWiring.test.mjs
+@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
+ 
+ import { region, executableSource } from './helpers/sourceContract.mjs';
+ import { importsComponent } from './helpers/componentImport.mjs';
++import { parseCss } from './helpers/cssRules.mjs';
++import { compareSpecificity, specificity } from './helpers/cssCascade.mjs';
+ import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
+ 
+ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+@@ -66,7 +68,17 @@ test('printing expands every section and prints only the report', () => {
+   // With the report open, the rest of the page is hidden in print; without it,
+   // every page prints (printingOtherPages.test.mjs).
+   assert.match(print, /body:has\(\.se-report\) \* \{ visibility: hidden !important; \}/);
+-  assert.match(print, /\.se-report, \.se-report \* \{ visibility: visible !important; \}/);
++  // Both say !important, so the report shows only where its rule weighs more
++  // than the one that hides the page: weighing less, it printed seven white
++  // pages. On paper: tests/browser/teacherWorkflow/supportReportPrintJourneys.mjs.
++  const visibility = (value) => parseCss(printCss).filter((rule) => rule.declarations.visibility?.value === value);
++  const [hides] = visibility('hidden');
++  const shows = visibility('visible');
++  assert.ok(shows.length === 1 && shows[0].declarations.visibility.important, 'one rule shows the report again');
++  shows[0].selectors.forEach((selector) => {
++    assert.match(selector, /\.se-report \*/, 'the report and all that is in it');
++    assert.ok(compareSpecificity(specificity(selector), specificity(hides.selectors[0])) > 0, `"${selector}" outweighs the rule that hides the page`);
++  });
+   assert.match(print, /\.se-report__controls, \.se-report \[data-screen-only\] \{ display: none !important; \}/);
+   assert.match(view, /<details className="se-report__card" open=\{expanded \|\| undefined\}/);
+ });
+-- 
+2.43.0
+
+
+From 34900098820b437ee8813ba5c329debff55b762e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:53:06 +0000
+Subject: [PATCH 2/2] Ledger: the support evidence report prints, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/supportEvidencePrint.css.json       | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/supportEvidencePrint.css.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/supportEvidencePrint.css.json b/docs/plans/switch-ledger/src/components/teacher/supportEvidencePrint.css.json
+new file mode 100644
+index 000000000..62d6705a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/supportEvidencePrint.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"252e1e9a4d160e48","at":"+17,4","box":"a","what":"The support evidence report prints, for the owner's yes (notes/support-report-prints.md)"}
++]
+-- 
+2.43.0
+

@@ -1,8 +1,54 @@
 # Polish fixes
 
-- **State:** three fixes made and tested, waiting for audit and for the owner's yes. Nothing is merged. This lane now waits for the lead before fixing anything else.
-- **Where:** `slice-patches/`, three patches on main `d542afea7b2f`. Their notes, pictures and numbers are in `slice-patches/README.md`.
-- **All three were reproduced first, and all three were as reported.**
+- **State (2026-12-22):** eighteen patches made. Batch one: two passed audit eight, one is re-cut. Batch two: thirteen patches on main `4d3a1e29f`, counting the re-cut, with audit eight. Three more are built and wait for their own full test run. Nothing is merged; every one needs the owner's own yes.
+- **Where:** `slice-patches/README.md` has each patch, its picture, its numbers and its checks.
+- **Next:** down the polish walk's ranking, then the second walk's.
+
+## Running table
+
+"Row" is the polish walk's ranking (P) or this lane's own order from the lead (L).
+
+| Row | Patch | State |
+| --- | --- | --- |
+| L | CALC-KEYS-IN-ORDER | Passed audit eight |
+| L | SAMPLE-NAME-IN-CREATE-ACCOUNT | Passed audit eight |
+| L | OPEN-FULL-STUDENT-RECORD | Re-cut for bytes; with audit eight again |
+| P 82 | SUPPORT-REPORT-PRINTS | With audit eight |
+| P | STAAR-QUESTION-MENU | With audit eight |
+| P 19 | TIMED-NOTICES-CLOSE | With audit eight |
+| P 16 | DIFFERENT-VERSIONS-SAID | With audit eight |
+| P | WARMUP-BAND-COVERS-NOTHING | With audit eight |
+| P | PINNED-BARS-CLEAN-EDGES | With audit eight |
+| L, Q179 | START-TEST-CALM | With audit eight |
+| L | ACCOUNT-ERROR-TITLE | With audit eight |
+| P 7, 32, 39, 40 | CREATE-AND-ASSIGN-PLAIN-WORDS | With audit eight |
+| L, Q194 | TEST-TOOL-DIRECTIONS-NAMED | With audit eight |
+| P 24 | CLASSROOM-STEPS-IN-ORDER | With audit eight |
+| P 5 | GRADE-EXPORT-WITHOUT-TEAMS | With audit eight |
+| P 35 | TEACHER-NOT-ADDED-YET | Built; full run owed |
+| P 38 | AI-NOT-SET-UP | Built; full run owed. Its words are the server's, so it needs a functions deploy |
+| P 21 | ASSIGNMENT-ROWS | Built; full run owed |
+
+## For the lead to decide or pass on
+
+### Pages that do not exist
+
+The walk's second row asks for links to privacy, terms and contact, at sign-in and in the account menu. No such page is published, so there is nothing to link to. No legal text has been written here.
+
+| Page | What there is today | What is missing |
+| --- | --- | --- |
+| Privacy | Drafts only, such as `docs/commercial/privacy-at-a-glance-draft.md` | An approved text, and an address for it |
+| Terms | Nothing found that is approved for use | The text |
+| Contact | Nothing | An address the owner chooses (owner-decisions Q16) |
+| Help | The teacher guides lane is writing the guides | Its address, when it lands |
+
+The teacher view lane will put the four links in the account menu, above Log out, and in Find, once each page has an address. A visitor also looks for them at sign-in, before any account, so privacy, terms and contact must open without signing in.
+
+### Notes in a secure Test (Q194, built)
+
+The button never held a lesson's notes there. Lesson cards and Guided Notes are refused in a Test already. It held only the steps for working the answer tool, keyboard steps included, so hiding it would have taken those from every student. The owner chose the new name instead.
+
+## What each fix found
 
 ## 1. The calculator's keys
 
@@ -17,6 +63,7 @@
 
 - **Which view, which pages:** both teacher views, and every page that opens a student's panel.
 - **Why:** the button set a filter in the Gradebook. The student list never reads that filter, so it did not know whose record to open.
+- **Re-cut 2026-12-22:** the first version added 86 bytes to every student's first load, because App held which record to open and students download App. The teacher's screens hold it now, and the student side is back to zero.
 - **Now:** the record opens on Overview, with the name in view. If another class is chosen, the student's own class is chosen. If an assignment's window is behind the panel, it closes.
 - **Is the record screen behind a switch?** No. It is the screen the row's own "Open" button shows today.
 
@@ -39,30 +86,16 @@ These are not example text in a box, so they are reported and not changed:
 
 Some test files hold real-looking names too. They were not part of this.
 
-## Sized, not built: the walk's top three
+## Polish notes
 
-"New student view" below means what is written on its own branches today. None of it is on main, and all of it is behind a switch that is off.
+Seen while fixing, and not fixed here. New ones go to the polish walk lane.
 
-### (a) The yellow Warm-Up band covers Previous, the question list and Next
-
-- **Files:** `src/app/student/studentShellViews.jsx:183-189` (the band), `src/App.css:1263-1270` (the navigator).
-- **Cause:** both stick to the top of the page at almost the same height (39 and 45 pixels down). The band is about 49 pixels tall and drawn in front, so it covers the navigator. The page's own reckoning of what is pinned does not count the band.
-- **Does the new student view remove it?** Partly. The question frame (slice 5) hides the band on screens at least 1200 pixels wide with normal text, and in its full view. Its middle size, such as a 1024 pixel tablet, keeps the band. Slice 5 is not gated yet.
-- **Smallest fix:** one style rule, so the band scrolls away with the page on the assignment screen instead of sticking. The navigator already shows the time left. On a phone the band is already hidden there. One file, plus a browser check that Next can be pressed after scrolling.
-
-### (b) "Warm-Up is active" appears inside the Warm-Up
-
-- **Files:** `src/app/student/useTimedSectionReminders.js:145-155`, `src/App.jsx` (to hand it the "close" function), `src/ui/Toast.jsx` (which already has one).
-- **Cause:** checked in the app. The pop-up is not raised inside the Warm-Up. Home raises it, it stays ten seconds, and a student who presses Start Warm-Up carries it in with them. Twelve seconds later it was gone.
-- **Does the new student view remove it?** No. Neither its Home nor its question frame touches this pop-up.
-- **Smallest fix:** remember the pop-up's number and close it when that Warm-Up is opened. Two source files and a browser check. It does not stop Home saying it twice; leaving the pop-up out on Home would, and that is a separate choice.
-- **Also there:** the pop-up tells students the time left even when their support plan hides countdowns (row 5 of the walk). The same few lines could respect it.
-
-### (c) The tool bar and the task card cut off the question
-
-- **Files:** `src/App.css:852-865` (task card), `src/App.css:2652-2671` (tool bar). They are drawn in `src/components/student/MobileViewportContainer.jsx:589` and `:653`.
-- **Cause:** both float over the question and are not as wide as what they cover. Measured at 1366 by 768: the work is 1044 pixels wide and the tool bar 900, so 72 pixels of the question show on each side of the bar. The task card's box is full width, but its background fades out, so words slide through it.
-- **Does the new student view remove it?** Yes on screens at least 1200 pixels wide: slice 5 puts the task and the tools in columns beside the work. Narrower laptops and tablets keep today's bars.
-- **Smallest fix:** styles only: let the bar be as wide as the work, and give both a solid background. That ends the half-cut words. It does not give space back: at 768 pixels tall the pinned parts still take about half the screen. Not pinning the task card on short screens would, and that is a design choice for the owner.
-
-**If only one is wanted now:** (a). It is the smallest, it happens at the start of every class, and it hides the way to the next question.
+| Where | What | Why it matters |
+| --- | --- | --- |
+| Review before assigning, a section's version menu, at 1366 wide | "Different versions, same difficult" is cut in the menu | A cut word on the main job's last screen |
+| Review before assigning, Delivery | "Run through the real adaptation engine…" | Written for a programmer |
+| STAAR practice, laptop, page scrolled | The task card is pinned too low, leaves a blank gap above it, and touches "Learning goal" | Hidden bars are counted as if they were there |
+| Assignment pages | "Create & Assign" on the button, "Create and Assign" on the screen | Two spellings of one thing |
+| Secure Test, question page | The large gap between the work and Previous / Next is still there (walk row 89) | The way on is out of sight |
+| Google Classroom, step 1 | "Not connected" is indented away from its heading | Looks like a slip |
+| Teacher screens, usual view | The menu's group names are centred over left-aligned items | Looks unplanned |

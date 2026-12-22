@@ -1,17 +1,150 @@
-# Three small fixes, ready for audit
+# Polish fixes, ready for audit
 
-Each patch stands alone on main `d542afea7b2f`, in any order. **Each one changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger).
+**Every patch here changes what people see today, so each needs the owner's own yes before it merges** (box (a) in the switch ledger). Each stands alone on its base. Apply with `git am`, or `git am -3` where another patch here is already in.
+
+## Batch two, on main `4d3a1e29f`
+
+| Patch | What a person sees change | Who sees it |
+| --- | --- | --- |
+| `OPEN-FULL-STUDENT-RECORD` | "Open full student record" opens that student's record; before, it dropped the teacher back in the list. | Teachers, both views, every width |
+| `SUPPORT-REPORT-PRINTS` | The Support Evidence Report prints; before, it came out as blank pages. | Teachers, both views, on paper only |
+| `STAAR-QUESTION-MENU` | In STAAR practice, the menu by the question number opens over the question, not behind it. | Students, laptop |
+| `TIMED-NOTICES-CLOSE` | "Warm-Up is active" and "Exit ticket is open" close when the student arrives; a student whose plan hides countdowns is not told the time left. | Students, laptop and phone |
+| `DIFFERENT-VERSIONS-SAID` | The review before assigning says when questions come in different versions; before, it said "identical". | Teachers, both views, every width |
+| `WARMUP-BAND-COVERS-NOTHING` | The yellow Warm-Up band no longer covers Previous, the question list and Next. | Students, laptop |
+| `PINNED-BARS-CLEAN-EDGES` | The task card and the tool bar no longer cut the work into pieces. | Students, laptop |
+| `START-TEST-CALM` | "Start Test" is the usual blue, and "Secure" is a grey label with a lock; both were red. | Students, laptop and phone |
+| `ACCOUNT-ERROR-TITLE` | The title of "MathMaster could not load your account" can be read; its lines were printed over each other. | A student not yet in a class, laptop and phone |
+| `CREATE-AND-ASSIGN-PLAIN-WORDS` | Create and Assign speaks to a teacher, not a programmer, and a first try that cannot work says what to do. | Teachers, both views, laptop and phone |
+| `TEST-TOOL-DIRECTIONS-NAMED` | In a secure Test, the button "Notes" reads "How to use this tool", which is what it holds. | Students in a secure Test, laptop and phone |
+| `CLASSROOM-STEPS-IN-ORDER` | The Google Classroom page counts its steps 1, 2, 3; before, it went from 1 to 8. | Teachers, both views, laptop and phone |
+| `GRADE-EXPORT-WITHOUT-TEAMS` | In a district with no TEAMS link, Grade export opens the grade files; before, it opened a nearly empty page called "Sync". | Teachers in the new view, in a district with no TEAMS link |
+
+| Patch | sha256 | Tree it gives on `4d3a1e29f` |
+| --- | --- | --- |
+| `OPEN-FULL-STUDENT-RECORD` | `649f843370f24c78466bb4f7e208c0e2cf1f5634f373a57ecaee287509ad63db` | `4a042904c1928c4cc6adc80a026dcfff8f1a242e` |
+| `SUPPORT-REPORT-PRINTS` | `d4486cd230b2c35ace5fc737283bc82c95ac22693176b40abb199f4f270d6334` | `bc9485f76c251e47ee8f9ad171cf8359f2985454` |
+| `STAAR-QUESTION-MENU` | `44728bc401b28f6ca970bb2ec129edf197287a34ceabb29294a1dc33df41d635` | `1aa06f1bf7663b746abacfcc4e4377b4a5467767` |
+| `TIMED-NOTICES-CLOSE` | `8aa705ab16f37367251cb22b30896eb7a65b28c2fd220a7705504142047a9835` | `d07ab1396747e331a880f88982dca6aa363e296f` |
+| `DIFFERENT-VERSIONS-SAID` | `c92d52d3bf86e5da42cf493a1feadc0b3e2ce5d2444b11752fffce77008e7425` | `95e3ec2176289c8fafbbb93b5b892991dd2d93c1` |
+| `WARMUP-BAND-COVERS-NOTHING` | `934aead72d7d343ddd3e502be108ec3cf587f3794e79216a8708190ddc8e7af9` | `661bfe23b8e9d8556a2e8a2905994efdacefb181` |
+| `PINNED-BARS-CLEAN-EDGES` | `26cca1babb41d1a4efdcb211e99a588a4eb92fe7b273113b6d14152510d4a8a6` | `4430bee1ea069ec3884d95b11d72efec607fe0a0` |
+| `START-TEST-CALM` | `a2151dfda1f32bbc5a533b1807c407d8db39406691b82787c5f40b3a74077877` | `398f055f2ef5c2035ec27aea42d9434bf6267352` |
+| `ACCOUNT-ERROR-TITLE` | `34be0e5cd299febb24a6477e657c005fd40721379c8d7c82540090b031d19e6b` | `dd86f9ccc08600ac8bcda4923ee42d2d44ecf1a9` |
+| `CREATE-AND-ASSIGN-PLAIN-WORDS` | `a7e5c411207d329f18db83edf5c5b7c14f00874b4c88b8c9204082098d66db59` | `6e578981cd0b57ad429cb82568a8c94c6a581569` |
+| `TEST-TOOL-DIRECTIONS-NAMED` | `ffff51ce74b3c9ffaa36fef6f31f5201209086f42d7503cc0072e5c0977857e6` | `384b6da61f2c20351398dbf7896a3a66e41ce285` |
+| `CLASSROOM-STEPS-IN-ORDER` | `85f34bfe8d4b6cccb66fa2b3b4fb5d9e6430a40643674d425143820f9aa783c2` | `1650c9c1e3871337e4f2fe96423c5a44e047ba4c` |
+| `GRADE-EXPORT-WITHOUT-TEAMS` | `fbcb7b50a0db5bbaa7a208e6fdfecda6e1dc66191f95bfb6313a1c77a21f08fa` | `718cddb8290e695fa67f656f0a2d95aa2bfe6e5c` |
+| `COMBINED-FIFTEEN` | `17890b38f21ec7037b764aae7520f0695f4ba9de4038778b5e9c0ffb04e3814e` | `793299b273bd4152e3b5432f35ca6e36f21964cf` |
+
+**OPEN-FULL-STUDENT-RECORD is a new cut.** It replaces the one audit eight passed (`44cb712c…`), so it needs a second look. The new cut adds nothing to what a student downloads: which record to open is held by the teacher's screens, no longer by App.
+
+**Patches that meet.** Several of these add tests side by side in the same files, and lines to the same ledger records. Alone, each applies cleanly. Together they conflict there, though never in what the product does. So `COMBINED-FIFTEEN.patch` holds all thirteen above and both of batch one with every conflict resolved: every test and every ledger line is kept. The checks below ran on its tree.
+
+## The checks
+
+Run on the tree of all fifteen together:
+
+| Check | Result |
+| --- | --- |
+| Platform tests | 22,103 run, 22,100 pass, 1 fail, 2 skipped |
+| The one failure | The lines of three ledger records were out of order in the combined series. Now in order, and `switchLedger.test.mjs` passes. No product file changed after the full run. Each patch alone passes that test too |
+| Lint, build, switch ledger | Clean; built; exit 0 |
+| First-load check | Within the baseline |
+| Browser checks | Each one in the table below passes. `workViewOpenerCover.mjs`, a neighbour, is being run again: the first run was disturbed and proves nothing |
+
+Every browser check named below failed on the old code.
+
+| Patch | Browser check | First load as written: student home | teacher home |
+| --- | --- | --- | --- |
+| `OPEN-FULL-STUDENT-RECORD` | `fullStudentRecordJourneys.mjs` | 0 | +139 |
+| `SUPPORT-REPORT-PRINTS` | `supportReportPrintJourneys.mjs` | +100 | +100 |
+| `STAAR-QUESTION-MENU` | `staarModeJourneys.mjs` | 0 | 0 |
+| `TIMED-NOTICES-CLOSE` | `assignmentChromeJourneys.mjs (carriedIn)` | +219 | +219 |
+| `DIFFERENT-VERSIONS-SAID` | `dol2ReviewHonorsJourneys.mjs` | 0 | 0 |
+| `WARMUP-BAND-COVERS-NOTHING` | `assignmentChromeJourneys.mjs (warmupBand)` | +244 | +244 |
+| `PINNED-BARS-CLEAN-EDGES` | `assignmentChromeJourneys.mjs (cleanEdges)` | -268 | -268 |
+| `START-TEST-CALM` | `testCycleDevice.mjs` | 0 | 0 |
+| `ACCOUNT-ERROR-TITLE` | `studentNameJourneys.mjs (N5)` | +106 | +106 |
+| `CREATE-AND-ASSIGN-PLAIN-WORDS` | `createAndAssignWordsJourneys.mjs` | 0 | 0 |
+| `TEST-TOOL-DIRECTIONS-NAMED` | `secureExamNavigation.mjs (toolTries)` | 0 | 0 |
+| `CLASSROOM-STEPS-IN-ORDER` | `classroomStepsJourneys.mjs` | 0 | 0 |
+| `GRADE-EXPORT-WITHOUT-TEAMS` | `gradeExportWithoutTeamsJourneys.mjs` | 0 | +53 |
+
+**First load of everything here together, before to after:**
+
+| Page | As written | Downloaded |
+| --- | --- | --- |
+| Sign in | 431,517 to 431,435 (-82) | 136,885 to 136,869 (-16) |
+| Student home | 2,173,760 to 2,174,152 (+392) | 707,549 to 707,692 (+143) |
+| Teacher home | 2,520,352 to 2,520,936 (+584) | 821,236 to 821,491 (+255) |
+
+The aim is zero, and this misses it by 143 downloaded bytes for a student. The growth is TIMED-NOTICES-CLOSE and WARMUP-BAND-COVERS-NOTHING (the code that closes the pop-ups and moves the band), and smaller parts of SUPPORT-REPORT-PRINTS and ACCOUNT-ERROR-TITLE. No baseline was raised.
+
+## The pictures, before and after
+
+**OPEN-FULL-STUDENT-RECORD**
+
+!["Open full student record" opens that student's record; before, it dropped the teacher back in the list](pictures/open-full-student-record.jpg)
+
+**SUPPORT-REPORT-PRINTS**
+
+![The Support Evidence Report prints; before, it came out as blank pages](pictures/support-report-prints.jpg)
+
+**STAAR-QUESTION-MENU**
+
+![In STAAR practice, the menu by the question number opens over the question, not behind it](pictures/staar-question-menu.jpg)
+
+**TIMED-NOTICES-CLOSE**
+
+!["Warm-Up is active" and "Exit ticket is open" close when the student arrives; a student whose plan hides countdowns is not told the time left](pictures/timed-notices-close.jpg)
+
+**DIFFERENT-VERSIONS-SAID**
+
+![The review before assigning says when questions come in different versions; before, it said "identical"](pictures/different-versions-said.jpg)
+
+**WARMUP-BAND-COVERS-NOTHING**
+
+![The yellow Warm-Up band no longer covers Previous, the question list and Next](pictures/warmup-band-below-nothing.jpg)
+
+**PINNED-BARS-CLEAN-EDGES**
+
+![The task card and the tool bar no longer cut the work into pieces](pictures/pinned-bars-clean-edges.jpg)
+
+**START-TEST-CALM**
+
+!["Start Test" is the usual blue, and "Secure" is a grey label with a lock; both were red](pictures/start-test-calm.jpg)
+
+**ACCOUNT-ERROR-TITLE**
+
+![The title of "MathMaster could not load your account" can be read; its lines were printed over each other](pictures/account-error-title.jpg)
+
+**CREATE-AND-ASSIGN-PLAIN-WORDS**
+
+![Create and Assign speaks to a teacher, not a programmer, and a first try that cannot work says what to do](pictures/create-and-assign-plain-words.jpg)
+
+**TEST-TOOL-DIRECTIONS-NAMED**
+
+![In a secure Test, the button "Notes" reads "How to use this tool", which is what it holds](pictures/test-tool-directions-named.jpg)
+
+**CLASSROOM-STEPS-IN-ORDER**
+
+![The Google Classroom page counts its steps 1, 2, 3; before, it went from 1 to 8](pictures/classroom-steps-in-order.jpg)
+
+**GRADE-EXPORT-WITHOUT-TEAMS**
+
+![In a district with no TEAMS link, Grade export opens the grade files; before, it opened a nearly empty page called "Sync"](pictures/grade-export-without-teams.jpg)
+
+## Batch one, on main `d542afea7b2f`
+
+Audit eight passed both of these as they are. They also apply on `4d3a1e29f`.
 
 | Patch | sha256 | Tree it gives on `d542afea7` |
 | --- | --- | --- |
 | `CALC-KEYS-IN-ORDER.patch` | `2706968ae162ccdd254bf8586298947da096c34837a28a59f3e6408ae387e0e8` | `159327b1378a0eff566989ebd0de5541dc178d04` |
-| `OPEN-FULL-STUDENT-RECORD.patch` | `44cb712cd22a746542471a892556e262df9178a469a73d1273f19356339271b5` | `65da9c7a2cd95f35bc8a393a08647cd411f7d8fa` |
 | `SAMPLE-NAME-IN-CREATE-ACCOUNT.patch` | `64285ae0e6814dbeb5d30abcb1dd6ee88aef217d42fd8980da42555211a21473` | `91c0df58d8e8dcff7f910d52c712c4ed64c16d82` |
-| all three | | `15b2407337cdda4c07d7c440ed6c48c755409f1f`, the same first to last and last to first |
 
-Apply with `git am`. The findings behind each fix are in `docs/handoffs/lanes/polish-fixes.md`.
-
-## CALC-KEYS-IN-ORDER
+### CALC-KEYS-IN-ORDER
 
 **For the owner: the number keys on the student calculator now sit in the usual order, 7 8 9 over 4 5 6 over 1 2 3. This changes what students see today, so it needs your own yes.**
 
@@ -22,17 +155,7 @@ Apply with `git am`. The findings behind each fix are in `docs/handoffs/lanes/po
 - **Test:** `tests/browser/teacherWorkflow/calculatorKeypadJourneys.mjs` reads where the keys are on the screen: the four calculators at 1366x768, 390x844, 320x640 and with text at 200%, then My Math Path, an assignment and STAAR practice.
 - **It fails when it should:** 16 findings on the old layout, and red on each of four planted faults (x to the y left out of the function rows, the root key first again, two numbers swapped, two signs swapped).
 
-## OPEN-FULL-STUDENT-RECORD
-
-**For the owner: "Open full student record" now opens that student's record; today it drops the teacher back in the list. This changes what teachers see today, so it needs your own yes.**
-
-![After pressing the button, before and after](pictures/open-full-student-record.jpg)
-
-- **Test:** `tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs` presses the button in both teacher views, from the student list, from Find, with another class chosen, and from inside an assignment's window.
-- **It fails when it should:** red on the old code, and on each of six planted faults (the window behind left open, the button handing over nothing, the other class not chosen, the request never cleared, the name not given the keyboard, the name not brought into view).
-- **Changed during testing:** `tests/platform/appShellSplit.test.mjs` failed on the first version, because the teacher workspace may not keep App's state. The state moved to `src/App.jsx`; that test is untouched. The browser test also let one planted fault through at first, and was made stricter.
-
-## SAMPLE-NAME-IN-CREATE-ACCOUNT
+### SAMPLE-NAME-IN-CREATE-ACCOUNT
 
 **For the owner: the example names shown in empty boxes, such as in Create student account, are now plainly made up. This changes what staff see today, so it needs your own yes.**
 
@@ -42,24 +165,4 @@ Apply with `git am`. The findings behind each fix are in `docs/handoffs/lanes/po
 - **To review the names:** the four source files are in the patch as binary changes, so the names being removed cannot be read in it. Apply it, then run `git diff d542afea7 -- src` on your own machine. Please do not paste that output anywhere public.
 - **Test:** `tests/platform/sampleNamesAreInvented.test.mjs`. Its three tests all fail on the old names. A failure gives the file and line, never the name.
 
-## The checks
-
-Run on all three together, tree `15b2407337cd`. Each patch's ledger check was also run alone.
-
-| Check | Result |
-| --- | --- |
-| Full platform suite, `npm run -s test:platform` | 22,085 tests: 22,083 pass, 0 fail, 2 skipped (both skip on their own in this setup, none by these patches). Exit 0 |
-| Switch ledger against `d542afea7` | exit 0, for each patch alone and for all three |
-| Lint, build | exit 0 |
-| First-load budget | within baseline; no baseline raised |
-| Student names and STAAR browser journeys | every check passed |
-
-**First load, exact bytes, before to after:**
-
-| Page | As written | Downloaded |
-| --- | --- | --- |
-| Sign in | 431,517 to 431,517 (0) | 136,889 to 136,885 (-4) |
-| Student home | 2,173,760 to 2,173,846 (+86) | 707,543 to 707,534 (-9) |
-| Teacher home | 2,520,352 to 2,520,513 (+161) | 821,240 to 821,258 (+18) |
-
-The growth is all from OPEN-FULL-STUDENT-RECORD: the other two patches add no bytes as written. It misses the aim of zero. App has to hold which record to open, and App is part of the student's first load too.
+Batch one was checked with the old OPEN-FULL-STUDENT-RECORD on `d542afea7`: 22,085 platform tests, 22,083 pass, 0 fail, 2 skipped.

@@ -1,23 +1,24 @@
-From 802a6205528ccc3deb8d2c05cb2a33b690e658b8 Mon Sep 17 00:00:00 2001
+From 81fc33dda18e4281dc8d00f75e0c102dd7c4966c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 15:51:14 +0000
+Date: Tue, 22 Dec 2026 17:51:17 +0000
 Subject: [PATCH 1/2] "Open full student record" opens that student's record
 
-The button closed the panel and left the teacher in the student list: it
-set the Gradebook's student filter, which the list never reads. Students is
-now told whose record to open (App holds it, beside the panel's own
-student), chooses that student's class when another is chosen, and puts the
-name in view with the keyboard on it.
+The button closed the student's panel, went to Students and stopped there.
+Students is told whose record to open. The teacher workspace holds the ask,
+not App, so what a student downloads is unchanged.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
  .../workflows/student-teacher-journeys.yml    |   8 +
- src/App.jsx                                   |   4 +
- src/app/teacher/TeacherWorkspace.jsx          |  10 +-
- src/components/teacher/StudentsRoster.jsx     |  29 +++-
+ .../notes/open-full-student-record.md         |  11 ++
+ src/app/teacher/TeacherWorkspace.jsx          |   8 +-
+ src/components/teacher/StudentsRoster.jsx     |  30 +++-
+ src/platform/teacher/recordToOpen.js          |  24 +++
  .../fullStudentRecordJourneys.mjs             | 152 ++++++++++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
- 6 files changed, 201 insertions(+), 4 deletions(-)
+ 7 files changed, 231 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/open-full-student-record.md
+ create mode 100644 src/platform/teacher/recordToOpen.js
  create mode 100644 tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
@@ -39,42 +40,36 @@ index 791125b16..187cf1f53 100644
        - name: A draft-save notice survives a reload
          if: ${{ !cancelled() }}
          env:
-diff --git a/src/App.jsx b/src/App.jsx
-index 990036f00..98ee586ab 100644
---- a/src/App.jsx
-+++ b/src/App.jsx
-@@ -621,6 +621,8 @@ function App() {
-   // Held here so the drawer opens OVER the teacher's current work rather than
-   // navigating them away from the class monitor or gradebook they were reading.
-   const [profileDrawerStudentId, setProfileDrawerStudentId] = useState(null);
-+  // The student whose full record Students opens next (the profile's "Open full student record"), until it has.
-+  const [recordToOpen, setRecordToOpen] = useState(null);
-   // The Student Support Evidence Report, opened for one student from the
-   // drawer, the gradebook or the roster. It stacks above the drawer.
-   const [supportReportStudentId, setSupportReportStudentId] = useState(null);
-@@ -4191,6 +4193,8 @@ function App() {
-         setPathLaunchTeks={setPathLaunchTeks}
-         setPresenceById={setPresenceById}
-         setProfileDrawerStudentId={setProfileDrawerStudentId}
-+        recordToOpen={recordToOpen}
-+        setRecordToOpen={setRecordToOpen}
-         setQuestionEditorAssignment={setQuestionEditorAssignment}
-         setQuickSearchOpen={setQuickSearchOpen}
-         setResponseInspectorTarget={setResponseInspectorTarget}
+diff --git a/docs/plans/switch-ledger/notes/open-full-student-record.md b/docs/plans/switch-ledger/notes/open-full-student-record.md
+new file mode 100644
+index 000000000..2ac8ffb66
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/open-full-student-record.md
+@@ -0,0 +1,11 @@
++# "Open full student record" opens the record (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the button on a student's panel closed the panel and went to Students, and stopped there. It wrote the student into the Gradebook's filter, which the student list does not read, so nobody told the list whose record to open. In the usual view and in the new one, from every page that opens the panel.
++
++**What changes:** the student list is told, and opens that student's record: the same screen as "Open" on the student's row, on Overview, with the name in view. If another class is chosen in the class bar, the student's own class is chosen. If the panel was opened from an assignment's window, that window closes too.
++
++**What does not:** nothing new is read or written, and the record screen itself is as it was. It is behind no switch. The Gradebook's filter is no longer touched by this button. Which record to open is held in a teacher-only file (`src/platform/teacher/recordToOpen.js`), so what a student downloads is unchanged.
++
++Held by `tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs`.
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 0b373d957..375b9cb23 100644
+index 0b373d957..bdf393e6a 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -241,6 +241,8 @@ export default function TeacherWorkspace({
-   setPathLaunchTeks,
-   setPresenceById,
-   setProfileDrawerStudentId,
-+  recordToOpen,
-+  setRecordToOpen,
-   setQuestionEditorAssignment,
-   setQuickSearchOpen,
-   setResponseInspectorTarget,
-@@ -910,11 +912,12 @@ export default function TeacherWorkspace({
+@@ -50,6 +50,7 @@ import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../platform/teacher/
+ import { buildReturnCheckInEvent } from '../../platform/attendance/returnCheckIn.js';
+ import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
+ import { classGradeProgress } from '../../platform/teacher/assignmentProgress.js';
++import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
+ // The gradebook's R, Held and LC marks, without the Recovery audit they come from.
+ import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
+ // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
+@@ -910,11 +911,12 @@ export default function TeacherWorkspace({
          supportEvents={profileDrawerStudent ? profileDrawerSupportEvents : []}
          sessionSummaries={profileDrawerStudent ? profileDrawerSessionSummaries : []}
          onClose={() => setProfileDrawerStudentId(null)}
@@ -85,47 +80,54 @@ index 0b373d957..375b9cb23 100644
            setTeacherTab('students');
            setPathLaunchTeks(null);
 -          setGradebookFilter((current) => ({ ...current, student: studentId }));
-+          setRecordToOpen(profileDrawerStudent);
++          recordToOpenStore.ask(profileDrawerStudent);
          }}
          onOpenGradebook={(studentId) => {
            const student = allStudents.find((entry) => entry.id === studentId) || null;
-@@ -1314,6 +1317,9 @@ export default function TeacherWorkspace({
+@@ -1314,6 +1316,8 @@ export default function TeacherWorkspace({
                onOpenAssignment={openAssignmentHub}
                onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
                gradingPeriodSettings={gradingPeriodSettings}
-+              recordToOpen={recordToOpen}
-+              onRecordOpened={setRecordToOpen}
++              recordToOpenStore={recordToOpenStore}
 +              onSelectClass={setActiveClass}
              />
            )}
  
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index e24758b24..48bdef28b 100644
+index e24758b24..9f4acda10 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
 @@ -1,4 +1,4 @@
 -import { useEffect, useMemo, useState } from 'react';
-+import { useEffect, useMemo, useRef, useState } from 'react';
++import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
  import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
  import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
  import { collectStudentEvidence } from '../../masteryEngine.js';
-@@ -128,6 +128,12 @@ export default function StudentsRoster({
+@@ -103,6 +103,8 @@ const supportStatusLabel = (profile) => {
+   return profile?.modifications?.length ? 'Active · MOD' : 'Active';
+ };
+ 
++const noSubscription = () => () => {};
++
+ export default function StudentsRoster({
+   students = [],
+   classes = [],
+@@ -128,6 +130,10 @@ export default function StudentsRoster({
    onOpenAssignment = null,
    onOpenStudentWork = null,
    gradingPeriodSettings = null,
-+  // The student whose record to open, asked for from outside this screen (the profile drawer);
-+  // `onRecordOpened(null)` once it is drawn, so coming back to Students later shows the list.
-+  // `onSelectClass` chooses the class bar's class.
-+  recordToOpen = null,
-+  onRecordOpened = null,
++  // The student whose record to open, asked for from outside this screen (platform/teacher/recordToOpen.js).
++  recordToOpenStore = null,
++  // Chooses the class bar's class.
 +  onSelectClass = null,
  }) {
    const [search, setSearch] = useState('');
    const [sort, setSort] = useState('name');
-@@ -181,6 +187,25 @@ export default function StudentsRoster({
+@@ -181,6 +187,26 @@ export default function StudentsRoster({
      });
    }, [students, search, sort]);
    const selected = students.find((student) => student.id === selectedId) || null;
++  const recordToOpen = useSyncExternalStore(recordToOpenStore?.subscribe || noSubscription, () => recordToOpenStore?.read() || null);
 +  const recordHeadingRef = useRef(null);
 +  useEffect(() => {
 +    if (!recordToOpen) return;
@@ -143,12 +145,12 @@ index e24758b24..48bdef28b 100644
 +    // The button that was pressed is gone, and the list may have been scrolled far down.
 +    recordHeadingRef.current?.focus({ preventScroll: true });
 +    recordHeadingRef.current?.scrollIntoView({ block: 'center' });
-+    onRecordOpened?.(null);
++    recordToOpenStore.ask(null);
 +  }, [askedRecordShown]); // eslint-disable-line react-hooks/exhaustive-deps
  
    // ONE PROFILE PER STUDENT, AND NO NEW FIRESTORE READS.
    //
-@@ -271,7 +296,7 @@ export default function StudentsRoster({
+@@ -271,7 +297,7 @@ export default function StudentsRoster({
        <div style={{ textAlign: 'left' }}>
          <button type="button" onClick={() => setSelectedId(null)} style={{ border: 0, background: 'transparent', color: 'var(--mm-primary)', fontWeight: 900, padding: 0, cursor: 'pointer' }}>← All students</button>
          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, flexWrap: 'wrap', margin: '10px 0 16px' }}>
@@ -157,6 +159,36 @@ index e24758b24..48bdef28b 100644
            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
              {isRootAdmin ? (
                <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Class <select value={selected.classId || ''} onChange={(event) => onChangeClassPeriod(selected.id, event.target.value || null)} style={{ marginLeft: 5, padding: '8px 9px', border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="">Unassigned</option>{classes.filter((entry) => entry?.status !== 'archived').map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}</select></label>
+diff --git a/src/platform/teacher/recordToOpen.js b/src/platform/teacher/recordToOpen.js
+new file mode 100644
+index 000000000..d254fca00
+--- /dev/null
++++ b/src/platform/teacher/recordToOpen.js
+@@ -0,0 +1,24 @@
++/*
++ * WHICH STUDENT'S FULL RECORD STUDENTS OPENS NEXT.
++ *
++ * Asked for from outside that screen (a student's panel, "Open full student
++ * record") and answered by StudentsRoster, which clears it once the record is
++ * drawn, so coming back to Students later shows the list. Kept here and not in
++ * App, whose code a student's Chromebook downloads too. TeacherWorkspace alone
++ * imports this and hands it to StudentsRoster: a second importer would make it
++ * a file of its own in the build, which every page's list of files names.
++ */
++let asked = null;
++const listeners = new Set();
++
++export const recordToOpenStore = {
++  read: () => asked,
++  ask: (student) => {
++    asked = student;
++    listeners.forEach((listener) => listener());
++  },
++  subscribe: (listener) => {
++    listeners.add(listener);
++    return () => listeners.delete(listener);
++  },
++};
 diff --git a/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs b/tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
 new file mode 100644
 index 000000000..435cdd0e6
@@ -332,74 +364,55 @@ index d7a4a871e..77ce1d421 100644
 2.43.0
 
 
-From 6e493de6110e4faf714f22aba54d452ff211b69c Mon Sep 17 00:00:00 2001
+From 475f7805838c4e36f3f0e64e286a4c230bb3b51a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 15:51:14 +0000
+Date: Tue, 22 Dec 2026 17:51:18 +0000
 Subject: [PATCH 2/2] Ledger: "Open full student record", box a
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
 ---
- .../switch-ledger/notes/open-full-student-record.md   | 11 +++++++++++
- docs/plans/switch-ledger/src/App.jsx.json             |  4 ++++
- .../src/app/teacher/TeacherWorkspace.jsx.json         |  7 +++++++
- .../src/components/teacher/StudentsRoster.jsx.json    |  6 ++++++
- 4 files changed, 28 insertions(+)
- create mode 100644 docs/plans/switch-ledger/notes/open-full-student-record.md
- create mode 100644 docs/plans/switch-ledger/src/App.jsx.json
+ .../src/app/teacher/TeacherWorkspace.jsx.json              | 7 +++++++
+ .../src/components/teacher/StudentsRoster.jsx.json         | 7 +++++++
+ .../src/platform/teacher/recordToOpen.js.json              | 3 +++
+ 3 files changed, 17 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/recordToOpen.js.json
 
-diff --git a/docs/plans/switch-ledger/notes/open-full-student-record.md b/docs/plans/switch-ledger/notes/open-full-student-record.md
-new file mode 100644
-index 000000000..2de9d8032
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/open-full-student-record.md
-@@ -0,0 +1,11 @@
-+# "Open full student record" opens the record (lane: polish fixes)
-+
-+Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
-+
-+**What was wrong:** the button on a student's panel closed the panel and went to Students, and stopped there. It wrote the student into the Gradebook's filter, which the student list does not read, so nobody told the list whose record to open. In the usual view and in the new one, from every page that opens the panel.
-+
-+**What changes:** the student list is told, and opens that student's record: the same screen as "Open" on the student's row, on Overview, with the name in view. If another class is chosen in the class bar, the student's own class is chosen. If the panel was opened from an assignment's window, that window closes too.
-+
-+**What does not:** nothing new is read or written, and the record screen itself is as it was. It is behind no switch. The Gradebook's filter is no longer touched by this button. App holds which record to open, beside the panel's own student (`src/App.jsx`); a student's screens never read it.
-+
-+Held by `tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs`.
-diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-new file mode 100644
-index 000000000..20f620036
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"65d8c5fdbb0c9ff6","at":"+624,2","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"d72238145b056fae","at":"+4196,2","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"}
-+]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 new file mode 100644
-index 000000000..c4dc3aa29
+index 000000000..33a9f8509
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"11b3ec488570a009","at":"+920","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"2ed67d336cdf15f5","at":"+244,2","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"520b9c387fd62ded","at":"+1320,3","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"7eab4a5093b7a01f","at":"+917","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"a71d49343542a32d","at":"+915","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"}
++{"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 new file mode 100644
-index 000000000..564ad74fc
+index 000000000..8fca64740
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +[
-+{"key":"0a6159880f7c6d43","at":"+1","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"5f44d1a5e9545e1e","at":"+299","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"bf1a2394fe0a5b4a","at":"+131,6","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"},
-+{"key":"ecd90167c32e86e4","at":"+190,19","box":"a","what":"\"Open full student record\" opens the record, for the owner's yes (notes/open-full-student-record.md)"}
++{"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/recordToOpen.js.json b/docs/plans/switch-ledger/src/platform/teacher/recordToOpen.js.json
+new file mode 100644
+index 000000000..f65332786
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/recordToOpen.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"316b73cc06bed251","at":"+1,24 (added)","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"}
 +]
 -- 
 2.43.0

@@ -1,0 +1,398 @@
+From f0648a63156babedb90e315fb8fc4dc76903647e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:14:30 +0000
+Subject: [PATCH 1/2] The Google Classroom page counts its steps in order
+
+Before connecting, it showed step 1 and step 8. The list of grades sent is
+always there and is not a step, so it has no number, and the page no longer
+says "passback", "Classroom V2" or "sync events".
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/classroom-steps-in-order.md         | 11 ++++
+ src/ClassroomManagerV2.jsx                    | 39 ++++++------
+ .../classroomStepsJourneys.mjs                | 62 +++++++++++++++++++
+ tests/platform/classroomForcedRepost.test.mjs |  2 +-
+ .../classroomManagerConnected.test.mjs        |  8 ++-
+ .../classroomManagerV2Wiring.test.mjs         |  4 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 8 files changed, 108 insertions(+), 25 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/classroom-steps-in-order.md
+ create mode 100644 tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..9b9270c39 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: The Google Classroom page counts its steps in order
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/classroom-steps-in-order.md b/docs/plans/switch-ledger/notes/classroom-steps-in-order.md
+new file mode 100644
+index 000000000..0a9424120
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/classroom-steps-in-order.md
+@@ -0,0 +1,11 @@
++# The Google Classroom page counts its steps in order (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a teacher who had not connected Google Classroom yet saw step 1 and then step 8. Steps 2 to 7 wait for the connection. The page also spoke of "grade passback", "Classroom V2" and "grade-sync events".
++
++**What changes:** the steps count 1, 2, 3. The list of grades sent, which is always there, is not a step and has no number. Those words are now plain ones, on the page and in its messages.
++
++**What does not:** every button and what it does, what is posted to Google Classroom, and when grades are sent.
++
++Held by `tests/browser/teacherWorkflow/classroomStepsJourneys.mjs`.
+diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
+index 989daab2d..016e9a2d6 100644
+--- a/src/ClassroomManagerV2.jsx
++++ b/src/ClassroomManagerV2.jsx
+@@ -238,7 +238,7 @@ export default function ClassroomManagerV2({
+       ['Connection status', connectionResult],
+       ['Saved course mappings', mappingResult],
+       ['Published assignments', linksResult],
+-      ['Grade passback monitor', gradeResult],
++      ['Grades sent to Google Classroom', gradeResult],
+     ].filter(([, result]) => result.status === 'rejected');
+ 
+     if (failures.length) {
+@@ -375,7 +375,7 @@ export default function ClassroomManagerV2({
+     });
+     const refreshed = await listClassroomRosterLinks({ courseId: rosterCourseId });
+     setRosterLinks(refreshed.links || []);
+-    setStatus(`Linked ${exact.length} exact school-email match${exact.length === 1 ? '' : 'es'} for grade passback.`);
++    setStatus(`Linked ${exact.length} student${exact.length === 1 ? '' : 's'} whose school email${exact.length === 1 ? ' matches' : 's match'}. Their grades can now be sent.`);
+   });
+ 
+   const handleLinkOne = (item) => run(async () => {
+@@ -405,8 +405,8 @@ export default function ClassroomManagerV2({
+     const googleLabel = item.classroomStudent.name || item.classroomStudent.email || 'this Classroom student';
+     setStatus(
+       result.replaced
+-        ? `Changed the Classroom link for ${googleLabel} to MathMaster ID ${selectedId}. The old grade-passback route was removed.`
+-        : `Linked ${googleLabel} to MathMaster ID ${selectedId}. Google name/email are now attached to that MathMaster student for identification and grade passback.`
++        ? `Changed the Classroom link for ${googleLabel} to MathMaster ID ${selectedId}. Grades no longer go to the old one.`
++        : `Linked ${googleLabel} to MathMaster ID ${selectedId}. Google name/email are now attached to that MathMaster student, and their grades are sent there.`
+     );
+   });
+ 
+@@ -539,7 +539,7 @@ export default function ClassroomManagerV2({
+       'FORCE NEW GOOGLE CLASSROOM POST' + (totalPosts === 1 ? '?' : 'S?') + '\n\n'
+       + `MathMaster will create ${totalPosts} brand-new graded post${totalPosts === 1 ? '' : 's'} using the preview shown below, even if older posts still exist.\n\n`
+       + 'Selected: ' + (selectedNames.join(', ') || selectedCourseIds.join(', ')) + '\n\n'
+-      + 'Student MathMaster progress will NOT be reset. Each new post becomes the grade-passback destination for the section it represents. '
++      + 'Student MathMaster progress will NOT be reset. From now on, each new post is where its section\'s grades go. '
+       + 'If Google is already showing an old post, students may see both.'
+     );
+     if (!confirmed) return;
+@@ -574,9 +574,9 @@ export default function ClassroomManagerV2({
+ 
+     setStatus(
+       'Forced ' + created + ' new Classroom graded post' + (created === 1 ? '' : 's')
+-      + ' and made each new post the grade-passback destination for its represented section. Queued '
++      + '. From now on, each new post is where its section\'s grades go. Checking '
+       + queuedGrades + ' student grade record' + (queuedGrades === 1 ? '' : 's')
+-      + ' for passback review.'
++      + ' to send.'
+       + (failed ? ' ' + failed + ' selected post' + (failed === 1 ? '' : 's') + ' failed.' : '')
+     );
+     setLinks((await listPublishedAssignments()).links || []);
+@@ -627,7 +627,7 @@ export default function ClassroomManagerV2({
+       <div>
+         <h2 style={{ margin: 0 }}>Google Classroom Manager</h2>
+         <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>
+-          Map classes once, link rosters once, publish organized Classroom posts, and monitor grade passback.
++          Match your classes and students once. Then post assignments, and see which grades reached Google Classroom.
+         </p>
+       </div>
+ 
+@@ -650,7 +650,7 @@ export default function ClassroomManagerV2({
+         </div>
+         {connection.missingScopes?.length > 0 && (
+           <p style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>
+-            Reconnect once to grant the new Topics / Materials permissions used by Classroom V2.
++            Reconnect once, so MathMaster may also add topics and materials to Google Classroom.
+           </p>
+         )}
+         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+@@ -715,7 +715,7 @@ export default function ClassroomManagerV2({
+ 
+       {courses.length > 0 && (
+         <section style={card}>
+-          <h3 style={sectionTitle}>3. Link the Google roster for grade passback</h3>
++          <h3 style={sectionTitle}>3. Link the Google roster, so grades can be sent</h3>
+           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'end', marginTop: 12 }}>
+             <div style={{ flex: '1 1 320px' }}>
+               <label style={label} htmlFor="classroom-roster-course">Google Classroom course</label>
+@@ -762,7 +762,7 @@ export default function ClassroomManagerV2({
+           {matchPlan.length > 0 && (
+             <>
+               <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>
+-                Confirming a link copies the Google Classroom name and school email onto that MathMaster ID. That identity is then used for teacher/student names and the Google user ID becomes the grade-passback route.
++                Confirming a link copies the Google Classroom name and school email onto that MathMaster ID. MathMaster then shows that name, and sends that student's grades to that Google account.
+               </p>
+               <datalist id="mathmaster-roster-id-options">
+                 {identityAugmentedStudents.map((student) => <option key={student.id} value={student.id}>{mathMasterStudentLabel(student)} · ID {student.id}</option>)}
+@@ -978,7 +978,7 @@ export default function ClassroomManagerV2({
+           <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, background: 'var(--mm-warning-soft)', border: '2px solid #f9ab00', color: 'var(--mm-warning-text)' }}>
+             <h4 style={boxTitle}>Post missing but MathMaster says it exists?</h4>
+             <div style={{ marginTop: 5, fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+-              Select the exact Google Classroom course(s) and grade target(s) above. The preview below is what Force NEW post will create. This intentionally bypasses duplicate protection. Your MathMaster assignment and student progress stay intact; each newly created post becomes the grade-passback destination for the section it represents.
++              Select the exact Google Classroom course(s) and grade target(s) above. The preview below is what Force NEW post will create. This intentionally bypasses duplicate protection. Your MathMaster assignment and student progress stay intact; from now on, each new post is where its section's grades go.
+             </div>
+             {selectedAssignment && (
+               <ClassroomForceRepublishPreview
+@@ -1046,7 +1046,7 @@ export default function ClassroomManagerV2({
+ 
+                       if (reposted > 0) {
+                         setStatus(
+-                          `Reposted ${reposted} missing Google Classroom assignment post${reposted === 1 ? '' : 's'} without changing the MathMaster assignment or student work. Queued ${queuedGrades} linked student grade record${queuedGrades === 1 ? '' : 's'} for passback review.`
++                          `Reposted ${reposted} missing Google Classroom assignment post${reposted === 1 ? '' : 's'} without changing the MathMaster assignment or student work. Checking ${queuedGrades} linked student grade record${queuedGrades === 1 ? '' : 's'} to send.`
+                         );
+                       } else if (healthy > 0 && failed === 0) {
+                         setStatus(
+@@ -1124,9 +1124,10 @@ export default function ClassroomManagerV2({
+       )}
+ 
+       <section style={card}>
+-        <h3 style={sectionTitle}>8. Grade passback monitor</h3>
++        {/* Always here, connected or not, and not a step: no number. */}
++        <h3 style={sectionTitle}>Grades sent to Google Classroom</h3>
+         <p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+-          MathMaster sends progress checkpoints while students work, a due-date checkpoint, and a final grade at completion or the final cutoff. Failures stay visible instead of disappearing silently.
++          MathMaster sends grades while students work, again at the due date, and a last time when the work is finished or closes for good. A grade that did not arrive is listed here.
+         </p>
+         {pushQueueWaiting > 0 && (
+           <div role="status" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 9, background: 'var(--mm-primary-subtle)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, lineHeight: 1.45 }}>
+@@ -1136,7 +1137,7 @@ export default function ClassroomManagerV2({
+         {retryableGradeSyncs.length > 0 && (
+           <div style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 9, background: 'var(--mm-error-bg)', border: '1px solid var(--mm-error-border-soft)' }}>
+             <h4 style={{ ...boxTitle, color: 'var(--mm-error-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900 }}>
+-              {retryableGradeSyncs.length} grade passback failure{retryableGradeSyncs.length === 1 ? '' : 's'} can be retried now.
++              {retryableGradeSyncs.length} grade{retryableGradeSyncs.length === 1 ? '' : 's'} did not reach Google Classroom and can be retried now.
+             </h4>
+             <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>
+               Rows marked Needs roster link are intentionally excluded until the student is linked to Google Classroom.
+@@ -1150,7 +1151,7 @@ export default function ClassroomManagerV2({
+                 // owns, and sends them a minute's worth at a time.
+                 const result = await retryAllClassroomGradeSyncs();
+                 applyGradeSyncResult(await listClassroomGradeSyncs());
+-                setStatus(`Queued ${result.queued} student grade${result.queued === 1 ? '' : 's'} (${result.failedRows} failed passback${result.failedRows === 1 ? '' : 's'}) to send to Google Classroom again. MathMaster sends them a minute's worth at a time to stay within Google's limit, so a large batch takes several minutes.`);
++                setStatus(`Queued ${result.queued} student grade${result.queued === 1 ? '' : 's'} (${result.failedRows} had not arrived) to send to Google Classroom again. MathMaster sends them a minute's worth at a time to stay within Google's limit, so a large batch takes several minutes.`);
+               })}
+             >
+               Retry all eligible failures
+@@ -1194,7 +1195,7 @@ export default function ClassroomManagerV2({
+           </div>
+         )}
+         {gradeSyncs.length === 0 ? (
+-          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No grade-sync events yet.</div>
++          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No grades have been sent yet.</div>
+         ) : (
+           <div role="region" aria-label="Recent grade syncs to Google Classroom" tabIndex={0} style={{ overflowX: 'auto' }}>
+             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}>
+@@ -1263,7 +1264,7 @@ export default function ClassroomManagerV2({
+       </section>
+ 
+       <p style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(11 * var(--mm-px))', margin: 0 }}>
+-        Signed-in teacher: {teacherEmail || 'teacher'}. Classroom V2 keeps each teacher's Google connection separate.
++        Signed in as {teacherEmail || 'teacher'}. Each teacher connects their own Google account.
+       </p>
+     </div>
+   );
+diff --git a/tests/browser/teacherWorkflow/classroomStepsJourneys.mjs b/tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+new file mode 100644
+index 000000000..fcd83c76f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+@@ -0,0 +1,62 @@
++// THE GOOGLE CLASSROOM PAGE COUNTS ITS STEPS IN ORDER, IN A TEACHER'S WORDS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// A teacher who had not connected yet saw step 1 and then step 8: steps 2 to 7
++// wait for the connection, and the list of grades sent, always there, was
++// numbered as the eighth. Before connecting and after, on a laptop and a phone:
++// the numbers run 1, 2, 3…; the grades sent are there, with no number; and the
++// page does not say "passback", "Classroom V2" or "sync events".
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  for (const connected of [false, true]) {
++    const where = `${device.name}, ${connected ? 'connected' : 'not connected'}`;
++    const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${where}: page error ${error.message}`));
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++    if (connected) await page.evaluate(() => { window.__mmHarness.classroomConnected = true; });
++    const open = page.locator('nav, aside').getByRole('button', { name: /Google Classroom$/ }).first();
++    if (!(await open.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++    await open.click();
++    await page.getByRole('heading', { name: 'Google Classroom Manager' }).waitFor({ timeout: 30000 });
++    if (connected) await page.getByRole('heading', { name: /^2\. / }).waitFor({ timeout: 30000 });
++    await page.waitForTimeout(800);
++    const manager = page.getByRole('heading', { name: 'Google Classroom Manager' }).locator('xpath=../..');
++    const headings = await manager.getByRole('heading', { level: 3 }).allInnerTexts();
++    const numbers = headings.map((heading) => Number(/^(\d+)\./.exec(heading)?.[1])).filter(Boolean);
++    check(numbers.length >= (connected ? 3 : 1) && numbers.every((number, index) => number === index + 1), `${where}: the steps count up from 1 with none missing`, headings.join(' | '));
++    check(headings.at(-1) === 'Grades sent to Google Classroom', `${where}: the grades sent are listed last, and are not a step`, headings.at(-1));
++    const jargon = (await manager.innerText()).match(/passback|Classroom V2|sync events?/gi) || [];
++    check(!jargon.length, `${where}: the page speaks to a teacher`, jargon.join(', '));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `classroom-${device.name}-${connected ? 'on' : 'off'}.png`) });
++    await context.close();
++  }
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe Google Classroom page counts its steps in order.');
+diff --git a/tests/platform/classroomForcedRepost.test.mjs b/tests/platform/classroomForcedRepost.test.mjs
+index ec6778049..012a8bffc 100644
+--- a/tests/platform/classroomForcedRepost.test.mjs
++++ b/tests/platform/classroomForcedRepost.test.mjs
+@@ -58,7 +58,7 @@ test('browser exposes exact destination selection and an explicit duplicate warn
+     'the confirmation must state HOW MANY posts will be created; a section selection can now create four per course, and "a new post" would understate it');
+   assert.match(manager, /students may see both/);
+   assert.match(manager, /Force NEW post to selected Classroom/);
+-  assert.match(manager, /grade-passback destination/);
++  assert.match(manager, /From now on, each new post is where its section\\'s grades go/);
+   assert.match(app, /Force New Classroom Post…/);
+   assert.match(app, /initialAssignmentId=\{classroomManagerAssignmentId\}/);
+ });
+diff --git a/tests/platform/classroomManagerConnected.test.mjs b/tests/platform/classroomManagerConnected.test.mjs
+index 899da03ad..55496b2bd 100644
+--- a/tests/platform/classroomManagerConnected.test.mjs
++++ b/tests/platform/classroomManagerConnected.test.mjs
+@@ -242,16 +242,18 @@ test('each section is headed by its title, one level under the screen\'s own, an
+   // The screen's own heading, the workspace's (h1) being above it, and no other at its level or above.
+   const headings = [...source.matchAll(/<h([1-6])\b[^>]*>([^<]*)<\/h\1>/g)].map(([tag, level, words]) => ({ tag, level: Number(level), words: words.trim() }));
+   assert.deepEqual(headings.filter(({ level }) => level <= 2).map(({ tag }) => tag), ['<h2 style={{ margin: 0 }}>Google Classroom Manager</h2>']);
+-  // Each section's first words are its title, a heading one level under the screen's: 1. to 8., in order.
++  // Each section's first words are its title, a heading one level under the screen's: steps
++  // 1. to 7., in order, then the grades sent, which are there before step 2 is and so have no number.
+   const sections = elements('section').map(({ at, tag }) => source.slice(at + tag.length, closing(at, 'section')));
+   assert.equal(sections.length, 8, 'the screen\'s eight sections');
+   sections.forEach((inner, index) => {
+     const first = /<(h[1-6]|strong|b|div|span|p|label)\b[^>]*>([^<{]*[^<{\s][^<{]*)</.exec(inner);
+     assert.ok(first, `section ${index + 1} has words`);
+-    assert.match(first[2].trim(), new RegExp(`^${index + 1}\\. `), `section ${index + 1} starts with its numbered title`);
++    if (index < 7) assert.match(first[2].trim(), new RegExp(`^${index + 1}\\. `), `section ${index + 1} starts with its numbered title`);
++    else assert.equal(first[2].trim(), 'Grades sent to Google Classroom', 'the last is not a step');
+     assert.equal(first[1], 'h3', `"${first[2].trim()}" is a heading under the screen's h2, not bold text`);
+   });
+-  assert.deepEqual(headings.filter(({ level }) => level === 3).map(({ words }) => words.replace(/ .*/, '')), ['1.', '2.', '3.', '4.', '5.', '6.', '7.', '8.'], 'the sections\' headings, and no other at their level');
++  assert.deepEqual(headings.filter(({ level }) => level === 3).map(({ words }) => words.replace(/ .*/, '')), ['1.', '2.', '3.', '4.', '5.', '6.', '7.', 'Grades'], 'the sections\' headings, and no other at their level');
+   // In the screen's heading order: under the workspace's h1 its h2, and no heading more than one level under the last.
+   headings.reduce((previous, heading) => {
+     assert.ok(heading.level <= previous.level + 1, `"${heading.words}" (h${heading.level}) after an h${previous.level}: no level skipped`);
+diff --git a/tests/platform/classroomManagerV2Wiring.test.mjs b/tests/platform/classroomManagerV2Wiring.test.mjs
+index ee5bde79e..e9f320ffa 100644
+--- a/tests/platform/classroomManagerV2Wiring.test.mjs
++++ b/tests/platform/classroomManagerV2Wiring.test.mjs
+@@ -21,7 +21,7 @@ test('Classroom V2 manager publishes topics and standalone material posts', () =
+ 
+ test('Classroom V2 manager exposes grade passback status and retry', () => {
+   const src = read('src/ClassroomManagerV2.jsx');
+-  assert.match(src, /Grade passback monitor/);
++  assert.match(src, /Grades sent to Google Classroom/);
+   assert.match(src, /retryClassroomGradeSync/);
+ });
+ 
+@@ -106,5 +106,5 @@ test('Classroom manager loads independent dashboard panels with allSettled', ()
+   const src = read('src/ClassroomManagerV2.jsx');
+   assert.match(src, /Promise\.allSettled/);
+   assert.match(src, /Saved course mappings/);
+-  assert.match(src, /Grade passback monitor/);
++  assert.match(src, /Grades sent to Google Classroom/);
+ });
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..f6e8388d1 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // The Google Classroom page counts its steps in order.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 1ae03cb9bea0c5a59c947220ab6e190c4433b2da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:14:31 +0000
+Subject: [PATCH 2/2] Ledger: The Google Classroom page counts its steps in
+ order, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/ClassroomManagerV2.jsx.json           | 20 +++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+new file mode 100644
+index 000000000..3083c347a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+@@ -0,0 +1,20 @@
++[
++{"key":"10656dbbf9c7014c","at":"+1198","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"14db6ad01333570c","at":"+981","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"202b6daf619de043","at":"+718","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"2a0785dfe2862780","at":"+1130","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"51553083ff70487c","at":"+1140","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"5224bfdad72c3e81","at":"+1127,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"5459f9d6a5bcca22","at":"+1049","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"5b1a1745c0684687","at":"+579","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"68fa7969ce80d589","at":"+653","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"73b9c3b96a84b066","at":"+1154","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"7582c69ae1b0b13d","at":"+542","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"87bd14ead62f2b7e","at":"+1267","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"96d91fce60ec933c","at":"+408,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"a4960341f28d16e9","at":"+378","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"b77184d094f39fbd","at":"+630","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"b78b00d25e13f052","at":"+577","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"cd361b2cab3e7460","at":"+241","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"e7767bdc498f1de5","at":"+765","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"}
++]
+-- 
+2.43.0
+

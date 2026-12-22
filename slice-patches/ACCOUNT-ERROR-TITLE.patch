@@ -1,0 +1,134 @@
+From 3a10259eef2babccc4d6ba65fff97b4cea4bd3f9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:46:21 +0000
+Subject: [PATCH 1/2] The account error page's title can be read
+
+Its two lines were printed over each other: the page's h1 is 56px type with
+a 26px line. It has its own size and line height now, and its button stands
+clear of the words.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/account-error-title.md              | 11 ++++++
+ src/app/shell/SessionGate.jsx                 |  5 ++-
+ .../teacherWorkflow/studentNameJourneys.mjs   | 37 +++++++++++++++++++
+ 3 files changed, 51 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/account-error-title.md
+
+diff --git a/docs/plans/switch-ledger/notes/account-error-title.md b/docs/plans/switch-ledger/notes/account-error-title.md
+new file mode 100644
+index 000000000..16a96079a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/account-error-title.md
+@@ -0,0 +1,11 @@
++# "MathMaster could not load your account" can be read (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** a student who signs in before a teacher adds them to a class sees this page. Its big red title was printed in two lines on top of each other, and its button touched the words above it.
++
++**What changes:** the title is an ordinary size with room between its lines, and "Return to sign in" stands clear and is easier to press.
++
++**What does not:** the words, when the page appears, and what the button does.
++
++Held by journey N5 in `tests/browser/teacherWorkflow/studentNameJourneys.mjs`.
+diff --git a/src/app/shell/SessionGate.jsx b/src/app/shell/SessionGate.jsx
+index 8ff85affe..0004038ff 100644
+--- a/src/app/shell/SessionGate.jsx
++++ b/src/app/shell/SessionGate.jsx
+@@ -23,9 +23,10 @@ export default function SessionGate({ authStatus, hydrationError, hydrating, lau
+     return (
+       <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: 'var(--mm-surface-sunken)' }}>
+         <section style={{ width: 'min(560px, 100%)', padding: '24px', borderRadius: '12px', border: '1px solid var(--mm-error-border-soft)', background: 'var(--mm-surface)', textAlign: 'center' }}>
+-          <h1 style={{ marginTop: 0, color: 'var(--mm-error-text)' }}>MathMaster could not load your account</h1>
++          {/* Its own size and line height: the page's are a banner's, one line high (index.css). */}
++          <h1 style={{ margin: '0 0 12px', fontSize: 'calc(24 * var(--mm-px))', lineHeight: 1.25, letterSpacing: 'normal', color: 'var(--mm-error-text)' }}>MathMaster could not load your account</h1>
+           <p style={{ color: 'var(--mm-text-muted)' }}>{studentErrorSentence(hydrationError, ACCOUNT_LOAD_FALLBACK)}</p>
+-          <button type="button" onClick={onSignOut} style={{ padding: '10px 16px', border: 0, borderRadius: '7px', background: '#174ea6', color: '#fff', fontWeight: 900 }}>Return to sign in</button>
++          <button type="button" onClick={onSignOut} style={{ minHeight: 44, marginTop: 16, padding: '10px 16px', border: 0, borderRadius: '7px', background: '#174ea6', color: '#fff', fontWeight: 900 }}>Return to sign in</button>
+         </section>
+       </main>
+     );
+diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+index eb774dd4c..f15565965 100644
+--- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
++++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+@@ -35,6 +35,9 @@
+ //       refused), then every surface shows the new name after the roster
+ //       refresh — and grades/910091 (attempt history included) is otherwise
+ //       byte-identical, as is every other student's record (Test E)
++//   N5  an account with no student record: the page that says so, laptop and
++//       phone. Its title's lines do not run into each other, nor anything
++//       after it
+ //
+ // Every screen is swept for a bare roster id used as text or as an accessible
+ // name: a text node or aria-label/title equal to a roster id, starting with
+@@ -660,6 +663,40 @@ for (const viewport of VIEWPORTS) {
+     await context.close();
+   }
+ }
++
++// N5 — signed in, but on no roster (a set-up mistake on the first day).
++if (!ONLY || ONLY.includes('N5')) {
++  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++    const context = await newSchoolContext(browser, { viewport });
++    const page = await context.newPage();
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=999999`, { waitUntil: 'domcontentloaded', timeout: 120000 });
++    const title = page.getByRole('heading', { name: 'MathMaster could not load your account' });
++    await title.waitFor({ timeout: 60000 });
++    await settle(page, 500);
++    const seen = await title.evaluate((heading) => {
++      const range = document.createRange();
++      range.selectNodeContents(heading);
++      const lines = [...range.getClientRects()].length;
++      const size = Number.parseFloat(getComputedStyle(heading).fontSize);
++      const words = heading.nextElementSibling;
++      const button = heading.parentElement.querySelector('button').getBoundingClientRect();
++      return {
++        lines, size, line: Number.parseFloat(getComputedStyle(heading).lineHeight),
++        gaps: [words.getBoundingClientRect().top - heading.getBoundingClientRect().bottom, button.top - words.getBoundingClientRect().bottom],
++        button: button.height,
++      };
++    });
++    const label = `N5 ${viewport.width}x${viewport.height}`;
++    const good = [
++      expect(label, seen.line >= seen.size * 1.1, `the title's lines have room (${seen.lines} lines of ${seen.size}px type, ${seen.line}px apart)`),
++      expect(label, seen.gaps.every((gap) => gap >= 8), `the words and the button stand clear (${seen.gaps.map(Math.round).join('px, ')}px)`),
++      expect(label, seen.button >= 44, `Return to sign in is a full target (${Math.round(seen.button)}px)`),
++    ].every(Boolean);
++    if (good) passed.push(label);
++    console.log(`${good ? 'ok  ' : 'FAIL'} ${label}`);
++    await context.close();
++  }
++}
+ await browser.close();
+ 
+ console.log(`\n${passed.length} journey run(s) passed: ${passed.join(', ') || 'none'}`);
+-- 
+2.43.0
+
+
+From c88c4d0834d99b66b3bf7e89599a27ba0db399ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:46:21 +0000
+Subject: [PATCH 2/2] Ledger: The account error page's title can be read, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+new file mode 100644
+index 000000000..e2af64165
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2f126a26c3246ddb","at":"+26,2","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"},
++{"key":"561ecf9fe7abc302","at":"+29","box":"a","what":"The account error page's title can be read, for the owner's yes (notes/account-error-title.md)"}
++]
+-- 
+2.43.0
+

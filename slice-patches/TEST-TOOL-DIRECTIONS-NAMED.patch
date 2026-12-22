@@ -1,0 +1,174 @@
+From a25388cbec4ffb712267a31e7251816070bbeb77 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:08:59 +0000
+Subject: [PATCH 1/2] In a secure Test, "Notes" is called "How to use this
+ tool"
+
+There the button holds only the answer tool's own steps, never a lesson's
+notes. Nothing is hidden, Scratchpad stays, and there is no new setting.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/test-tool-directions-named.md           | 11 +++++++++++
+ src/QuestionEngine.jsx                            | 15 +++++++++++----
+ src/components/question/RichQuestionRuntime.jsx   |  1 +
+ tests/browser/secureExamNavigation.mjs            | 13 +++++++++++++
+ 4 files changed, 36 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-tool-directions-named.md
+
+diff --git a/docs/plans/switch-ledger/notes/test-tool-directions-named.md b/docs/plans/switch-ledger/notes/test-tool-directions-named.md
+new file mode 100644
+index 000000000..08041d438
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-tool-directions-named.md
+@@ -0,0 +1,11 @@
++# In a secure Test, "Notes" is called "How to use this tool" (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner said yes to building it on 2026-12-22 (Q194); it waits for the owner's yes again to merge.
++
++**What was wrong:** inside a secure Test a button said "Notes". A teacher would think students could read their lesson notes. They could not: it held only the steps for working the answer tool, such as how to place a point with the keyboard.
++
++**What changes:** in a secure Test the button, and the window it opens, say "How to use this tool", with an open book in place of a notebook.
++
++**What does not:** nothing is hidden or added. Scratchpad stays, there is no new teacher setting, and outside a secure Test "Notes" is as it was.
++
++Held by the `toolTries` journey of `tests/browser/secureExamNavigation.mjs`, in the real test screen.
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 361b41612..b8e702297 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -108,6 +108,8 @@ const UNCHANGED_CONFIRM_Z_INDEX = 2147483450;
+ // The Notes pop-up's words (the work bar's Notes button, SupportSheet).
+ const NOTES_BUTTON_LABEL = 'Notes';
+ const NOTES_BUTTON_TITLE = 'Open the notes for this lesson';
++// The same button in a secure Test, where it never holds a lesson's notes.
++const TOOL_DIRECTIONS_LABEL = 'How to use this tool';
+ const NOTES_NUDGE_TEXT = 'New skill: open these and write them down first';
+ const NOTES_SHEET_TITLE = 'Notes for this lesson';
+ const NOTES_WRITE_DOWN_TEXT = 'Write these in your own notes, then keep them next to you while you work.';
+@@ -475,6 +477,9 @@ function QuestionEngineBody({
+   // (QuestionModuleBoundary); the failure goes to the wrapper's boundary, in
+   // the host's words above. A secure Test sets it.
+   moduleFailuresToHost = false,
++  // true: a secure Test. Its Notes button holds only how the tool is worked,
++  // and says that (owner decision 2026-12-22, Q194).
++  secureTest = false,
+   // "Ask my teacher": (requested: boolean) → the host raises or clears the
+   // help signal the teacher's live monitor reads (App.jsx → presence).
+   // Null where there is no live teacher (previews, Path, post-due practice).
+@@ -3097,6 +3102,8 @@ function QuestionEngineBody({
+   // button for them.
+   const [toolDirections, setToolDirections] = useState(null);
+   const notesAvailable = lessonNotesAvailable || Boolean(toolDirections);
++  const directionsOnly = secureTest && !lessonNotesAvailable;
++  const notesLabel = directionsOnly ? TOOL_DIRECTIONS_LABEL : NOTES_BUTTON_LABEL;
+   const [notesOpen, setNotesOpen] = useState(false);
+   // The work bar's "More" menu, and a press anywhere else closes it.
+   const [moreActionsOpen, setMoreActionsOpen] = useState(false);
+@@ -3319,12 +3326,12 @@ function QuestionEngineBody({
+           data-notes-nudge={notesNudge ? '' : undefined}
+           aria-haspopup="dialog"
+           aria-expanded={notesOpen}
+-          aria-label={notesNudge ? `${NOTES_BUTTON_LABEL}. ${NOTES_NUDGE_TEXT}` : NOTES_BUTTON_LABEL}
+-          title={notesNudge ? NOTES_NUDGE_TEXT : NOTES_BUTTON_TITLE}
++          aria-label={notesNudge ? `${notesLabel}. ${NOTES_NUDGE_TEXT}` : notesLabel}
++          title={notesNudge ? NOTES_NUDGE_TEXT : directionsOnly ? undefined : NOTES_BUTTON_TITLE}
+           onClick={openNotes}
+           style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
+         >
+-          <span aria-hidden="true">📓</span><span className="mathmaster-action-label"> {NOTES_BUTTON_LABEL}</span>
++          <span aria-hidden="true">{directionsOnly ? '📖' : '📓'}</span><span className="mathmaster-action-label"> {notesLabel}</span>
+           {notesNudge ? <span className="mm-notes-nudge-dot" aria-hidden="true" /> : null}
+         </button>
+       ) : null}
+@@ -4352,7 +4359,7 @@ function QuestionEngineBody({
+           page above the work. */}
+       {notesOpen && notesAvailable ? (
+         <SupportSheet
+-          title={lessonNotesAvailable ? NOTES_SHEET_TITLE : DIRECTIONS_SHEET_TITLE}
++          title={lessonNotesAvailable ? NOTES_SHEET_TITLE : directionsOnly ? TOOL_DIRECTIONS_LABEL : DIRECTIONS_SHEET_TITLE}
+           tone="notes"
+           onClose={closeNotes}
+           // Focus starts on the line at the top, whatever has loaded under it by then.
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 5c0d21f1c..c11b7961f 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -716,6 +716,7 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+           // boundary is unchanged. Corrections and the teacher's preview of a
+           // Test show every part.
+           partByPart={policy.secure && executionScope === 'student'}
++          secureTest={policy.secure}
+           // The host's words for an item that cannot be drawn (`itemFailure`,
+           // see the export below): a tool that throws inside the engine meets
+           // them too, and not the engine's own panel.
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index e468de3e4..31b3b8491 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -257,6 +257,19 @@ const toolTriesJourney = async (context, device) => {
+     let text = await runtime.innerText();
+     check(!TRIES_WORDS.test(text), label('the tool item counts no tries before Save answer'), (text.match(TRIES_WORDS) || [''])[0]);
+     check(await page.locator('.mathmaster-question-attempt-strip').count() === 0, label('no tries strip over the item'));
++    // The button says what it holds here: how the tool is worked, never a
++    // lesson's notes. Nothing is taken away, Scratchpad included.
++    const directions = runtime.locator('[data-notes-control]');
++    check(await directions.count() === 1 && await directions.getAttribute('aria-label') === 'How to use this tool' && !/\bNotes\b/.test(await runtime.innerText()), label('the button is "How to use this tool", not "Notes"'), await directions.getAttribute('aria-label').catch(() => 'no button'));
++    const spokenOrShown = await directions.locator('.mathmaster-action-label').evaluate((node) => node.getBoundingClientRect().width > 1);
++    if (device.id === 'chromebook') check(spokenOrShown && /How to use this tool/.test(await directions.innerText()), label('and it is written on it'));
++    check(await runtime.getByRole('button', { name: /Scratchpad/ }).count() === 1, label('Scratchpad stays'));
++    await directions.click();
++    const steps = page.locator('[data-notes-sheet] [data-notes-directions]');
++    check(/Place an endpoint/.test(await steps.innerText()) && await page.locator('[data-notes-sheet] [data-reference-card]').count() === 0, label('it opens the tool\'s own steps and nothing of a lesson'));
++    check(await page.locator('[data-notes-sheet]').getByRole('heading', { name: 'How to use this tool' }).count() === 1, label('under the same name as its button'));
++    await shot(page, device, `toolTries-${exam}-directions`);
++    await page.locator('[data-notes-done]').click();
+     const notation = page.locator('math-field').first();
+     await notation.click();
+     await page.keyboard.type('[-3,5)');
+-- 
+2.43.0
+
+
+From a8905205d9f9bda88cbcc7df1b7dbc33dd654425 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:09:00 +0000
+Subject: [PATCH 2/2] Ledger: In a secure Test, "Notes" is called "How to use
+ this tool", box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json      | 8 +++++++-
+ .../src/components/question/RichQuestionRuntime.jsx.json  | 3 +++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index abb21f7f4..3303e9205 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,5 +1,11 @@
+ [
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
++{"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+-{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"}
++{"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
++{"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+new file mode 100644
+index 000000000..5eecaf55a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"}
++]
+-- 
+2.43.0
+

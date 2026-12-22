@@ -1,0 +1,182 @@
+From 5c92b39d7148d758943e25e1cebd68abbf7232df Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:20:57 +0000
+Subject: [PATCH 1/2] Start Test wears the primary colour, and Secure is a
+ plain label
+
+Both were red, which reads as an error. The confirm step before a Test is
+turned in keeps its red button.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/notes/start-test-calm.md    | 11 +++++++++
+ src/components/student/TestCycleCard.jsx      | 17 ++++++++++----
+ tests/browser/testCycleDevice.mjs             | 23 +++++++++++++++++++
+ tests/browser/testCycleDeviceMain.jsx         |  2 ++
+ .../platform/forcedColorsStylesheet.test.mjs  |  1 +
+ 5 files changed, 50 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/start-test-calm.md
+
+diff --git a/docs/plans/switch-ledger/notes/start-test-calm.md b/docs/plans/switch-ledger/notes/start-test-calm.md
+new file mode 100644
+index 000000000..f60f25dea
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/start-test-calm.md
+@@ -0,0 +1,11 @@
++# Start Test is the normal blue button, and "Secure" is a plain label with a lock (lane: polish fixes)
++
++Box **a**, a visible change with no switch. The owner said yes to building it on 2026-12-22 (Q179); it waits for the owner's yes again to merge.
++
++**What was wrong:** on a Test's card, "Start Test" and "Secure · monitored" were red. Red reads as an error, or as a button that deletes something.
++
++**What changes:** "Start Test" and "Start Retest" use the same blue as every other next step. "Secure · monitored" is grey, with a small lock.
++
++**What does not:** the words, when a Test can be started, the start screen after it, and the red button that asks a student to confirm turning the Test in.
++
++Held by `tests/browser/testCycleDevice.mjs`.
+diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
+index d63d10eaa..0b92a4410 100644
+--- a/src/components/student/TestCycleCard.jsx
++++ b/src/components/student/TestCycleCard.jsx
+@@ -126,7 +126,7 @@ const PHASE_STATUS_COLOR = {
+   missed: 'var(--mm-warning-text)',
+ };
+ 
+-const actionButtonStyle = ({ enabled, secure }) => ({
++const actionButtonStyle = ({ enabled }) => ({
+   minHeight: 48,
+   padding: '10px 20px',
+   border: 0,
+@@ -135,7 +135,7 @@ const actionButtonStyle = ({ enabled, secure }) => ({
+   cursor: enabled ? 'pointer' : 'not-allowed',
+   // Disabled is a readable token pair in both themes. It used to be white text
+   // on #dadce0, which a student read as a blank grey bar.
+-  background: enabled ? (secure ? 'var(--mm-danger)' : 'var(--mm-primary)') : 'var(--mm-surface-control-strong)',
++  background: enabled ? 'var(--mm-primary)' : 'var(--mm-surface-control-strong)',
+   color: enabled ? 'var(--mm-on-primary)' : 'var(--mm-disabled-text)',
+ });
+ 
+@@ -497,7 +497,16 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+     <section style={shell} data-test-cycle-stage={card.stage} data-availability={availability?.reason || 'open'}>
+       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+         <span style={{ ...tone, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', padding: '5px 10px', borderRadius: 999 }}>{card.statusLabel}</span>
+-        {card.secure && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-error-text)' }}>Secure · monitored</span>}
++        {/* A fact about the Test, not a warning: red is for something wrong. */}
++        {card.secure && (
++          <span data-secure-label="" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' }}>
++            <svg width="1.1em" height="1.1em" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
++              <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.8" />
++              <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" />
++            </svg>
++            Secure · monitored
++          </span>
++        )}
+         {card.hintsAllowed && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-success-text)' }}>Help allowed</span>}
+       </div>
+       {/* The screen's top heading (NAV-15): the test's name. */}
+@@ -598,7 +607,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+           type="button"
+           disabled={!card.canEnter || (isReviewAction && !card.reviewExamSessionId)}
+           onClick={enter}
+-          style={actionButtonStyle({ enabled, secure: card.secure })}
++          style={actionButtonStyle({ enabled })}
+         >
+           {card.actionLabel}
+         </button>
+diff --git a/tests/browser/testCycleDevice.mjs b/tests/browser/testCycleDevice.mjs
+index 70459b41c..3730b13eb 100644
+--- a/tests/browser/testCycleDevice.mjs
++++ b/tests/browser/testCycleDevice.mjs
+@@ -82,6 +82,22 @@ const measure = async (page, stage) => page.evaluate((expected) => {
+     innerWidth: document.documentElement.clientWidth,
+     innerHeight: document.documentElement.clientHeight,
+     bodyText: (document.body.innerText || '').slice(0, 4000),
++    // Resolved by the browser, so a token and a literal compare alike.
++    colours: (() => {
++      const probe = document.createElement('span');
++      document.body.append(probe);
++      const resolved = (token) => { probe.style.color = `var(${token})`; return getComputedStyle(probe).color; };
++      const label = document.querySelector('[data-secure-label]')
++        || [...document.querySelectorAll('span')].find((span) => /^Secure · monitored$/.test(span.textContent.trim()));
++      const seen = {
++        primary: resolved('--mm-primary'), muted: resolved('--mm-text-muted'),
++        action: actionButton ? getComputedStyle(actionButton).backgroundColor : null,
++        label: label ? getComputedStyle(label).color : null,
++        lock: Boolean(label?.querySelector('svg')),
++      };
++      probe.remove();
++      return seen;
++    })(),
+     action: actionRect ? {
+       text: actionButton.textContent.trim(),
+       disabled: actionButton.disabled,
+@@ -143,6 +159,13 @@ for (const device of DEVICES) {
+         problems.push(`action disabled=${result.action.disabled}, expected ${Boolean(stage.disabledAction)}`);
+       }
+     }
++    // Start Test and Start Retest are the screen's ordinary next step, and
++    // "Secure" is a plain label with a lock: red reads as something wrong.
++    if (stage.id === 'test' || stage.id === 'retest') {
++      const { colours } = result;
++      if (colours.action !== colours.primary) problems.push(`the action button is ${colours.action}, not the primary colour ${colours.primary}`);
++      if (colours.label !== colours.muted || !colours.lock) problems.push(`the Secure label is ${colours.label} ${colours.lock ? 'with' : 'without'} a lock, expected ${colours.muted} with one`);
++    }
+     if (result.smallControls.length) {
+       problems.push(`${result.smallControls.length} control(s) under ${MIN_TAP}px: ${result.smallControls.map((entry) => entry.text).join(', ')}`);
+     }
+diff --git a/tests/browser/testCycleDeviceMain.jsx b/tests/browser/testCycleDeviceMain.jsx
+index af042fa22..fd5b6209b 100644
+--- a/tests/browser/testCycleDeviceMain.jsx
++++ b/tests/browser/testCycleDeviceMain.jsx
+@@ -12,6 +12,8 @@
+ // HOW TO RUN: see tests/browser/testCycleDevice.mjs.
+ import React from 'react';
+ import { createRoot } from 'react-dom/client';
++// The app's colours: the driver checks which one Start Test wears.
++import '../../src/theme/tokens.css';
+ import TestCycleCard from '../../src/components/student/TestCycleCard.jsx';
+ 
+ const params = new URLSearchParams(window.location.search);
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 4ac9bbb61..e71a2da6a 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -506,6 +506,7 @@ const NOT_A_DRAWING = [
+   ['src/tools/systemsWorkspace/InequalityControls.jsx', 'viewBox="0 0 24 24"', 'the show and hide icon, in currentColor'],
+   ['src/tools/radicalWorkshop/RadicalWorkshop.jsx', 'viewBox="0 0 20 100"', 'the radical sign\'s hook beside its slot, in currentColor'],
+   ['src/tools/representationBridge/BridgeStageSteps.jsx', 'viewBox="0 0 16 16"', 'a locked step\'s padlock on a phone, in currentColor'],
++  ['src/components/student/TestCycleCard.jsx', 'viewBox="0 0 16 16"', 'the lock beside "Secure", in currentColor'],
+   ['src/components/staar/staarIcons.jsx', 'data-staar-icon', 'the STAAR screen\'s toolbar glyphs, in currentColor, and its flag and ▲ marks, decoration beside their words'],
+   ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
+   ['src/components/calculator/graphing/calcIcons.jsx', 'data-gc-icon', 'the graphing calculator\'s button icons, in currentColor; each button has its name'],
+-- 
+2.43.0
+
+
+From 8acf43ab9c9228848943d4779fd905ddaacf0ffa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:20:57 +0000
+Subject: [PATCH 2/2] Ledger: Start Test wears the primary colour, and Secure
+ is a plain label, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/student/TestCycleCard.jsx.json           | 6 ++++++
+ 1 file changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+new file mode 100644
+index 000000000..d5c1b280a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1c9a15c417cbaac4","at":"+610","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
++{"key":"946b4887512bca22","at":"+138","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
++{"key":"c69bfabdb02235d7","at":"+500,10","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
++{"key":"d515743975589348","at":"+129","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"}
++]
+-- 
+2.43.0
+

@@ -1,0 +1,216 @@
+From ce0a153276188c879a659a5ad59b6d6c8215009a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:20:38 +0000
+Subject: [PATCH 1/2] Grade export opens the grade files where nothing syncs
+
+In the new teacher view it fell back to the Sync page, which a district with
+no TEAMS link does not have, so no grade file could be downloaded.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |  5 ++
+ .../notes/grade-export-without-teams.md       | 11 +++
+ src/app/teacher/TeacherWorkspace.jsx          |  5 +-
+ .../gradeExportWithoutTeamsJourneys.mjs       | 78 +++++++++++++++++++
+ tests/platform/newTeacherViewTeams.test.mjs   |  3 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 6 files changed, 101 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/grade-export-without-teams.md
+ create mode 100644 tests/browser/teacherWorkflow/gradeExportWithoutTeamsJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..39acc1753 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -808,6 +808,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1366x768,390x844"
+         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
++      - name: A district with no TEAMS link can download its grade files
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/gradeExportWithoutTeamsJourneys.mjs
+       # Finding the work: Home's counts (late or missing, due today, second
+       # chances) each open Assignments on exactly the rows counted; a row
+       # says what it can still earn and until when ("Reopened: earn up to 50
+diff --git a/docs/plans/switch-ledger/notes/grade-export-without-teams.md b/docs/plans/switch-ledger/notes/grade-export-without-teams.md
+new file mode 100644
+index 000000000..32e5021df
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grade-export-without-teams.md
+@@ -0,0 +1,11 @@
++# Grade export opens the grade files in a district with no TEAMS link (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** in the new teacher view, a district that does not link to TEAMS has one page for grades, "Grade export". It opened as a page called "Sync" with one folded line on it, and a teacher could not download any grade file.
++
++**What changes:** that page now opens the grade files, ready to select and download.
++
++**What does not:** a district linked to TEAMS sees what it always has, and TEAMS still opens on Sync. No grade, file or stored setting changes.
++
++Held by `tests/browser/teacherWorkflow/gradeExportWithoutTeamsJourneys.mjs`.
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0b373d957..3ca63d5ef 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -39,7 +39,7 @@ import { AssignmentAiHealth, AssignmentContentUpgradeModal, AssignmentGradeOverr
+ import { AssignmentHub, ClassroomSyncReview, NewViewScreens, StudentProfileDrawer, SupportEvidenceReportView, TeacherQuickSearch, TeacherRail, TeacherTopBar, administrationView, assignmentsView, gradebookView } from './teacherPanels.js';
+ import { useOnDemandCode } from './onDemandCode.js';
+ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
+-import { teacherTabOn } from '../../platform/district/districtProfile.js';
++import { districtScreenOn, teacherTabOn } from '../../platform/district/districtProfile.js';
+ import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
+ import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+@@ -1579,7 +1579,8 @@ export default function TeacherWorkspace({
+           {teacherTab === 'gradeTransfer' && (
+             <GradeTransferCenter
+               // The new view's six TEAMS tabs are views of this one screen; the classic view draws it whole.
+-              view={newView.on ? (newView.viewOf('gradeTransfer') || 'sync') : null}
++              // A district that does not sync has one: MathMaster's own grade files.
++              view={newView.on ? (newView.viewOf('gradeTransfer') || (districtScreenOn('teacher.gradeTransfer.sync') ? 'sync' : 'files')) : null}
+               // MOUNT POINT (family message creator, PR #760): a row of the class Outlook messages that family their
+               // plan with setParentContactSourceAction(messageFamilyAction({ studentId, classId, purpose: 'plan' })) and
+               // selectTeacherTab('parentContacts'). The Outlook's rows are TeamsClassOutlook's; it needs a callback first.
+diff --git a/tests/browser/teacherWorkflow/gradeExportWithoutTeamsJourneys.mjs b/tests/browser/teacherWorkflow/gradeExportWithoutTeamsJourneys.mjs
+new file mode 100644
+index 000000000..d85608fd8
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/gradeExportWithoutTeamsJourneys.mjs
+@@ -0,0 +1,78 @@
++// A DISTRICT THAT DOES NOT SYNC TO TEAMS CAN DOWNLOAD ITS GRADE FILES.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/gradeExportWithoutTeamsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// In the new teacher view, "Grade export" opened a page called Sync with one
++// folded line on it, and no grade file could be downloaded. The district's
++// switch is turned off in the page alone (the served districtProfile.js), so
++// nothing in the repository's own profile changes. On a laptop and a phone:
++//
++//   - no link: Grade export opens Files (CSV), with work to select, and
++//     nothing on it is called Sync;
++//   - the link on: TEAMS still opens on Sync.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const SWITCH_ON = 'gradebookSync: true';
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  for (const linked of [false, true]) {
++    const where = `${device.name}, ${linked ? 'TEAMS link on' : 'no TEAMS link'}`;
++    const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++    await context.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++    const page = await context.newPage();
++    page.on('pageerror', (error) => failures.push(`${where}: page error ${error.message}`));
++    let switched = 0;
++    if (!linked) {
++      await page.route('**/src/platform/district/districtProfile.js*', async (route) => {
++        const response = await route.fetch();
++        const source = await response.text();
++        switched += source.split(SWITCH_ON).length - 1;
++        await route.fulfill({ response, body: source.replace(SWITCH_ON, 'gradebookSync: false') });
++      });
++    }
++    await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    const place = page.getByRole('button', { name: linked ? /^TEAMS$/ : /^Grade export$/ });
++    await page.getByRole('navigation').first().waitFor({ timeout: 60000 });
++    await page.waitForTimeout(1500);
++    if (!(await place.first().isVisible().catch(() => false))) await page.getByRole('button', { name: /More|menu/i }).first().click();
++    await place.first().click();
++    const title = page.locator('#grade-transfer-heading');
++    await title.waitFor({ timeout: 30000 });
++    await page.waitForTimeout(1500);
++    const heading = await title.innerText();
++    if (linked) check(heading === 'Sync', `${where}: TEAMS opens on Sync, as before`, heading);
++    else {
++      check(switched === 1, `${where}: the switch was turned off in the page`, `${switched} found`);
++      check(heading === 'Files (CSV)', `${where}: Grade export opens the grade files`, heading);
++      check(await page.getByRole('button', { name: /^Select all \d+ exportable$/ }).count() > 0, `${where}: there is work to select and download`);
++      const main = await page.locator('main').first().innerText();
++      check(!/^Sync$/m.test(main), `${where}: nothing there is called Sync`);
++    }
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `export-${device.name}-${linked ? 'on' : 'off'}.png`) });
++    await context.close();
++  }
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nA district with no TEAMS link can download its grade files.');
+diff --git a/tests/platform/newTeacherViewTeams.test.mjs b/tests/platform/newTeacherViewTeams.test.mjs
+index 435d130b6..b94ccdaca 100644
+--- a/tests/platform/newTeacherViewTeams.test.mjs
++++ b/tests/platform/newTeacherViewTeams.test.mjs
+@@ -111,7 +111,8 @@ test('Grade Export draws whole unless given a view; the workspace gives one only
+   assert.match(center, /\{showsFiles && shownGroups\.map\(/, 'the lesson list is the Files tab\'s');
+   assert.match(center, /\{!view && <div>\s*<h2 id="grade-transfer-heading"/, 'the classic heading and its paragraph, in the classic view');
+   const call = region(workspace, '<GradeTransferCenter', '/>', 'Grade Export in the workspace');
+-  assert.match(call, /view=\{newView\.on \? \(newView\.viewOf\('gradeTransfer'\) \|\| 'sync'\) : null\}/);
++  // A tab with no view of its own is Sync; in a district that does not sync it is the grade files.
++  assert.match(call, /view=\{newView\.on \? \(newView\.viewOf\('gradeTransfer'\) \|\| \(districtScreenOn\('teacher\.gradeTransfer\.sync'\) \? 'sync' : 'files'\)\) : null\}/);
+   assert.match(workspace, /const selectClassInTopBar = \(classContext\) => \{\s*setActiveClass\(classContext\);\s*if \(teacherTab === 'gradeTransfer'\) setGradeExportScope\(\{ classIds: classContext\?\.classId \? \[classContext\.classId\] : \[\], assignmentId: null, nonce: Date\.now\(\) \}\);/);
+   assert.match(workspace, /onSelectClass=\{selectClassInTopBar\}/);
+ });
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..d6473055b 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // A district with no TEAMS link: Grade export opens the grade files.
++  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradeExportWithoutTeamsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From 8042f8a5ff62872e14bbd9eb8c5a29b1bed808a4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 18:20:39 +0000
+Subject: [PATCH 2/2] Ledger: Grade export opens the grade files in a district
+ with no TEAMS link, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json   | 4 ++++
+ 1 file changed, 4 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+new file mode 100644
+index 000000000..321959976
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"a079ec6675d494d4","at":"+1582,2","box":"a","what":"Grade export opens the grade files in a district with no TEAMS link, for the owner's yes (notes/grade-export-without-teams.md)"},
++{"key":"ad007e619c4e4fe8","at":"+42","box":"a","what":"Grade export opens the grade files in a district with no TEAMS link, for the owner's yes (notes/grade-export-without-teams.md)"}
++]
+-- 
+2.43.0
+

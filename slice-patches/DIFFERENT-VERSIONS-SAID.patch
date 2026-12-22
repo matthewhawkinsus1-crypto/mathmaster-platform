@@ -1,0 +1,265 @@
+From b47b0dccf40f9cec1de6fbd1eaffdef9e2c0c84b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:04:12 +0000
+Subject: [PATCH 1/2] The review says when questions come in different versions
+
+The preview compared only difficulty and depth, so a section set to
+"Different versions, same difficulty" was previewed as "identical
+questions". It now asks the rule the runtime generates by.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/different-versions-said.md          | 11 ++++++
+ src/components/teacher/AdaptivePreview.jsx    |  4 +-
+ src/platform/assignments/adaptivePreview.js   | 33 +++++++++++++---
+ .../dol2ReviewHonorsJourneys.mjs              | 15 +++++++
+ tests/platform/adaptivePreview.test.mjs       | 39 +++++++++++++++++++
+ 5 files changed, 95 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/different-versions-said.md
+
+diff --git a/docs/plans/switch-ledger/notes/different-versions-said.md b/docs/plans/switch-ledger/notes/different-versions-said.md
+new file mode 100644
+index 000000000..cba4189f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/different-versions-said.md
+@@ -0,0 +1,11 @@
++# The review before assigning says when questions come in different versions (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** with a section set to "Different versions, same difficulty", the preview under it read "Every student would receive identical questions." The setting works: each student does get their own version. The preview compared only difficulty and depth.
++
++**What changes:** the preview says how many questions come in different versions, and marks each of them. It says "identical" only when that is true.
++
++**What does not:** which questions any student receives, and their difficulty.
++
++Held by `tests/platform/adaptivePreview.test.mjs` (which compares the preview with what the student's screen generates) and `tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs`.
+diff --git a/src/components/teacher/AdaptivePreview.jsx b/src/components/teacher/AdaptivePreview.jsx
+index 5e6913dc0..2209920c5 100644
+--- a/src/components/teacher/AdaptivePreview.jsx
++++ b/src/components/teacher/AdaptivePreview.jsx
+@@ -77,7 +77,7 @@ export default function AdaptivePreview({
+           </thead>
+           <tbody>
+             {preview.rows.map((row) => {
+-              const tone = VARY_TONE[String(row.varies)];
++              const tone = VARY_TONE[String(row.varies || row.ownVersion)];
+               const expanded = openRow === row.questionId;
+               return (
+                 // A real Fragment, because a bare <> cannot carry the key React
+@@ -90,7 +90,7 @@ export default function AdaptivePreview({
+                       </div>
+                       <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.prompt || '—'}</div>
+                       <span style={{ display: 'inline-block', marginTop: 4, padding: '2px 7px', borderRadius: 999, background: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>
+-                        {row.varies ? 'VARIES' : 'SAME FOR ALL'}
++                        {row.varies ? 'VARIES' : row.ownVersion ? 'DIFFERENT VERSIONS' : 'SAME FOR ALL'}
+                       </span>
+                     </td>
+                     <td style={{ padding: '9px 11px', color: 'var(--mm-text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+diff --git a/src/platform/assignments/adaptivePreview.js b/src/platform/assignments/adaptivePreview.js
+index ddd644197..b90b97b4f 100644
+--- a/src/platform/assignments/adaptivePreview.js
++++ b/src/platform/assignments/adaptivePreview.js
+@@ -3,6 +3,7 @@ import {
+   describeAdaptation, resolveAdaptedTarget, resolveAdaptivePolicy,
+ } from './assignmentAdaptation.js';
+ import { getSectionVariantMode } from '../../assignmentLifecycle.js';
++import { canGenerateDistinctVariants } from '../../../functions/shared/questionVariability.mjs';
+ 
+ /*
+  * "THE PREVIEW MUST USE THE REAL ADAPTATION ENGINE. DO NOT HARD-CODE A
+@@ -88,6 +89,26 @@ export const previewProfiles = ({ courseId = 'algebra1' } = {}) => PREVIEW_STUDE
+   profile: buildStudentLearningProfile({ courseId, evidenceEvents: student.events }),
+ }));
+ 
++/**
++ * The preview in a sentence. Difficulty and version are two choices ("Different
++ * versions, same difficulty"), so "identical" is said only when neither changes.
++ */
++const previewHeadline = ({ questions, varying, versioned }) => {
++  if (questions === 0) return 'No questions to preview yet.';
++  const some = (count) => (count === questions ? (count === 1 ? 'This question' : `All ${count} questions`) : `${count} of ${questions} questions`);
++  if (varying > 0) {
++    const rest = versioned > 0
++      ? ` ${versioned} more ${versioned === 1 ? 'stays' : 'stay'} at one difficulty, with a different version for each student.`
++      : '';
++    return `${some(varying)} would change difficulty or depth between these three students. The assigned standard is preserved on all of them.${rest}`;
++  }
++  if (versioned > 0) {
++    const rest = versioned < questions ? ' Every student would receive the same version of the rest.' : '';
++    return `${some(versioned)} would come in different versions, at the same difficulty for every student.${rest} Nothing in this assignment adapts to the student.`;
++  }
++  return 'Every student would receive identical questions. Nothing in this assignment adapts.';
++};
++
+ /**
+  * What each simulated student would actually receive, question by question.
+  *
+@@ -144,11 +165,16 @@ export const buildAdaptivePreview = ({
+         // the policy is disabled on it, or because all three land in the same
+         // place. The teacher needs to know which.
+         varies: bands.size > 1 || doks.size > 1,
++        // Whether each student gets their own version of it (new numbers, or
++        // another of its written variants) at whatever difficulty they are
++        // given. The rule is the one the runtime generates by.
++        ownVersion: variationMode !== 'shared' && canGenerateDistinctVariants(question),
+         deliveries,
+       };
+     });
+ 
+   const varying = rows.filter((row) => row.varies).length;
++  const versioned = rows.filter((row) => row.ownVersion && !row.varies).length;
+ 
+   return {
+     students,
+@@ -156,13 +182,10 @@ export const buildAdaptivePreview = ({
+     summary: {
+       questions: rows.length,
+       varying,
++      versioned,
+       // Stated plainly rather than left for the teacher to infer from a table of
+       // identical numbers.
+-      headline: rows.length === 0
+-        ? 'No questions to preview yet.'
+-        : varying === 0
+-          ? 'Every student would receive identical questions. Nothing in this assignment adapts.'
+-          : `${varying} of ${rows.length} question${rows.length === 1 ? '' : 's'} would differ between these three students. The assigned standard is preserved on all of them.`,
++      headline: previewHeadline({ questions: rows.length, varying, versioned }),
+     },
+   };
+ };
+diff --git a/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs b/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
+index d2ad38a15..bd5937367 100644
+--- a/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/dol2ReviewHonorsJourneys.mjs
+@@ -19,6 +19,9 @@
+ //     Review is ready to create;
+ //   - the student preview shows the Standard and the Honors version, with no
+ //     Honors-only question in either;
++//   - the preview under "Different versions, same difficulty" says the
++//     versions differ, not that every student would receive identical
++//     questions;
+ //   - Create writes one Standard and one Honors assignment, each with every
+ //     question of the review and the same three audited items, the Honors
+ //     copy recording that its CCMR is ready.
+@@ -193,6 +196,18 @@ const journey = async (page, device, server, label) => {
+   await checkLayout(page, `${label} Honors panel`);
+   await page.screenshot({ path: path.join(ARTIFACTS, `${label}-1-honors-ready.png`), fullPage: false });
+ 
++  // WHAT "DIFFERENT VERSIONS, SAME DIFFICULTY" SAYS IT DID.
++  await goToStep(page, 'Delivery');
++  const versionsBySection = reviewDialog(page).locator('fieldset', { hasText: 'Question versions by section' });
++  const sectionModes = versionsBySection.locator('select');
++  const authoredModes = await sectionModes.evaluateAll((selects) => selects.map((select) => select.value));
++  const versionsSaid = await textOf(versionsBySection.getByRole('heading', { name: 'Adaptive preview' }).locator('xpath=following-sibling::p[1]'));
++  expect(label, authoredModes.includes('personalized') && !authoredModes.includes('adaptive'), `this review varies versions and nothing else (${authoredModes.join(', ')})`);
++  expect(label, /would come in different versions, at the same difficulty for every student/.test(versionsSaid) && !/identical/.test(versionsSaid), `"Different versions, same difficulty" is previewed as different versions (${versionsSaid})`);
++  expect(label, (await versionsBySection.getByText('DIFFERENT VERSIONS', { exact: true }).count()) > 0, 'and each question that varies is marked so');
++  await versionsBySection.getByRole('heading', { name: 'Adaptive preview' }).scrollIntoViewIfNeeded();
++  await page.screenshot({ path: path.join(ARTIFACTS, `${label}-versions.png`), fullPage: false });
++
+   // THE PREVIEW: both versions, neither with an Honors-only question.
+   await goToStep(page, 'Check');
+   const preview = reviewDialog(page).locator('#preflight-student-preview');
+diff --git a/tests/platform/adaptivePreview.test.mjs b/tests/platform/adaptivePreview.test.mjs
+index a9ec433f0..8e0edcfdd 100644
+--- a/tests/platform/adaptivePreview.test.mjs
++++ b/tests/platform/adaptivePreview.test.mjs
+@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
+ 
+ import { buildAdaptivePreview, previewProfiles, PREVIEW_STUDENTS } from '../../src/platform/assignments/adaptivePreview.js';
+ import { resolveAdaptedTarget } from '../../src/platform/assignments/assignmentAdaptation.js';
++import { generateQuestion } from '../../src/problemGenerator.js';
+ import { INSTRUCTIONAL_BAND } from '../../src/platform/profile/studentLearningProfile.js';
+ 
+ const question = (overrides = {}) => ({
+@@ -135,6 +136,44 @@ test('a question is marked as not varying even inside an adaptive section when i
+   assert.equal(preview.rows[0].varies, false);
+ });
+ 
++// --- different versions, same difficulty ----------------------------------------
++
++const inMode = (mode) => ({ id: 'asn-3', schemaVersion: 5, variantPolicy: { mode, sectionModes: { practice: mode } } });
++const fixedQuestion = question({ id: 'fixed', type: 'multipleChoice', prompt: 'Which is a function?', options: ['A', 'B'], answer: 'A' });
++
++test('"Different versions, same difficulty" is previewed as different versions, not as identical questions', () => {
++  // What the student's screen does with these questions: a version per student
++  // for the first, one for everyone for the second.
++  const versions = (item) => new Set(['s1', 's2', 's3', 's4', 's5'].map((student) => JSON.stringify(generateQuestion(item, `asn-3|${student}|0|variant:0`)))).size;
++  assert.ok(versions(question()) > 1);
++  assert.equal(versions(fixedQuestion), 1);
++
++  const all = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [question(), question({ id: 'q2' })] });
++  assert.equal(all.summary.varying, 0);
++  all.rows.forEach((row) => assert.equal(row.ownVersion, true));
++  assert.equal(all.summary.headline, 'All 2 questions would come in different versions, at the same difficulty for every student. Nothing in this assignment adapts to the student.');
++
++  const some = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [question(), fixedQuestion] });
++  assert.deepEqual(some.rows.map((row) => row.ownVersion), [true, false]);
++  assert.match(some.summary.headline, /^1 of 2 questions would come in different versions.*the same version of the rest/);
++
++  // Chosen, but nothing here can vary: identical is the truth.
++  const none = buildAdaptivePreview({ assignment: inMode('personalized'), questions: [fixedQuestion] });
++  assert.match(none.summary.headline, /^Every student would receive identical questions/);
++  // And "Same questions for all students" stays identical, whatever could vary.
++  const shared = buildAdaptivePreview({ assignment: inMode('shared'), questions: [question()] });
++  assert.equal(shared.rows[0].ownVersion, false);
++  assert.match(shared.summary.headline, /^Every student would receive identical questions/);
++});
++
++test('beside questions that adapt, the ones that only change version are counted too', () => {
++  const preview = buildAdaptivePreview({
++    assignment: { id: 'asn-4', schemaVersion: 5, variantPolicy: { mode: 'adaptive', sectionModes: { practice: 'adaptive', dol: 'personalized' } } },
++    questions: [question(), question({ id: 'dol1', activityRole: 'dol' })],
++  });
++  assert.equal(preview.summary.headline, '1 of 2 questions would change difficulty or depth between these three students. The assigned standard is preserved on all of them. 1 more stays at one difficulty, with a different version for each student.');
++});
++
+ // --- what the teacher is told ---------------------------------------------------
+ 
+ test('adaptive practice does vary between the three students', () => {
+-- 
+2.43.0
+
+
+From b6382f5ed6a98497e4c22b429e5ca49639d4f5ea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:04:13 +0000
+Subject: [PATCH 2/2] Ledger: The review says when questions come in different
+ versions, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../src/components/teacher/AdaptivePreview.jsx.json       | 4 ++++
+ .../src/platform/assignments/adaptivePreview.js.json      | 8 ++++++++
+ 2 files changed, 12 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+new file mode 100644
+index 000000000..49bbbb213
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/AdaptivePreview.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"24c767413460d38b","at":"+80","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"3d564606218c2d69","at":"+93","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json b/docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json
+new file mode 100644
+index 000000000..16a4934e7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/adaptivePreview.js.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0d3fa43f6c747e10","at":"+92,20","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"3424626dc3fd4006","at":"+177","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"3d14053c487624b9","at":"+6","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"b70b0aee10c7ff6c","at":"+185","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"e332dfa9a89ac856","at":"+168,4","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"},
++{"key":"ed3f2808dcdf8eaa","at":"+188","box":"a","what":"The review says when questions come in different versions, for the owner's yes (notes/different-versions-said.md)"}
++]
+-- 
+2.43.0
+

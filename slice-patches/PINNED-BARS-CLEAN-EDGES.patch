@@ -1,0 +1,236 @@
+From ed08a568084c7cefc1741ffb29d0022f753f61ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:32:16 +0000
+Subject: [PATCH 1/2] The pinned task card and work bar have clean edges
+
+Both were narrower than the work and partly see-through, so half-cut words
+showed beside and behind them. Each is now a solid strip as wide as the
+question, with its controls where they were.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../notes/pinned-bars-clean-edges.md          | 11 +++++
+ src/App.css                                   | 49 +++++++++----------
+ src/theme/tokens.css                          |  6 ---
+ .../assignmentChromeJourneys.mjs              | 30 ++++++++++++
+ 4 files changed, 63 insertions(+), 33 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pinned-bars-clean-edges.md
+
+diff --git a/docs/plans/switch-ledger/notes/pinned-bars-clean-edges.md b/docs/plans/switch-ledger/notes/pinned-bars-clean-edges.md
+new file mode 100644
+index 000000000..31d3bba73
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pinned-bars-clean-edges.md
+@@ -0,0 +1,11 @@
++# The pinned task card and work bar no longer cut the work into pieces (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** on a laptop the task card stays at the top of a question and the bar with Undo, Calculator and Submit stays at the bottom. Both were narrower than the work and partly see-through, so half-cut words and lines showed beside and behind them.
++
++**What changes:** each is now a plain strip as wide as the question. The work slides under one clean edge. The grey blocks beside the task card are gone.
++
++**What does not:** every button in both, where it sits and what it does; phones; Work View; what stays pinned.
++
++Held by `cleanEdges` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/App.css b/src/App.css
+index 0b21a4a6d..618f171d1 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -855,12 +855,21 @@
+     z-index: 72;
+     margin: 0 auto 10px;
+     padding: 2px 0 1px;
+-    background: linear-gradient(
+-      to bottom,
+-      var(--mm-sticky-fade-strong) 0%,
+-      var(--mm-sticky-fade) 82%,
+-      var(--mm-sticky-fade-clear) 100%
+-    );
++    /* The work passes under one clean edge, the width of the question: the
++       page's grey, faded out at the foot, let half-cut words show below and
++       beside the card. */
++    background: var(--mm-surface);
++  }
++
++  .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed) {
++    padding-bottom: 6px;
++    border-bottom: 1px solid var(--mm-border-soft);
++  }
++
++  /* The STAAR test screen pins the card lower, over the line after it: no taller there. */
++  .staar-shell .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor:not(.is-collapsed) {
++    padding-bottom: 1px;
++    border-bottom: 0;
+   }
+ 
+   .mathmaster-desktop-question-content
+@@ -869,13 +878,8 @@
+     box-shadow: 0 5px 14px rgba(32, 33, 36, 0.12);
+   }
+ 
+-  /* The anchor's background fades out over its last ~18% so the sticky stack
+-     does not end in a hard edge. "Current question" is the anchor's last
+-     child, so it sat in that fade with no surface of its own, and whatever
+-     scrolled beneath read straight through its text — the guided-notes card
+-     printed across "Write a function that models this situation" (live QA,
+-     Algebra I DOL #2, 1400×1000). It gets the task card's column and an
+-     opaque card of its own. */
++  /* "Current question" is the anchor's last child: the task card's column and
++     an opaque card of its own (live QA, Algebra I DOL #2, 1400×1000). */
+   .mathmaster-desktop-question-content
+     .mathmaster-desktop-question-anchor
+     .mathmaster-current-question {
+@@ -2658,16 +2662,14 @@
+   justify-content: space-between;
+   flex-wrap: wrap;
+   gap: 10px 16px;
+-  max-width: 900px;
+-  margin: 18px auto 0;
++  /* As wide as the question, so nothing shows beside it as it passes under;
++     its buttons keep a 900px column in the middle. */
++  margin: 18px 0 0;
+   /* An iPad in landscape reports a bottom safe area (the home indicator);
+      the bar's buttons stay above it. */
+-  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
++  padding: 10px max(14px, calc(50% - 436px)) max(10px, env(safe-area-inset-bottom));
+   border-top: 1px solid var(--mm-tint-border);
+-  border-radius: 14px 14px 0 0;
+-  background: var(--mm-surface-frosted);
+-  backdrop-filter: blur(6px);
+-  box-shadow: 0 -6px 18px rgba(32, 33, 36, 0.1);
++  background: var(--mm-surface);
+ }
+ 
+ .mathmaster-desktop-action-bar-tools {
+@@ -2690,13 +2692,6 @@
+   margin-top: 0 !important;
+ }
+ 
+-@media (prefers-reduced-motion: reduce) {
+-  .mathmaster-desktop-action-bar {
+-    backdrop-filter: none;
+-    background: var(--mm-surface);
+-  }
+-}
+-
+ /* THE WIDE WORK VIEW (student UX pass, R-13).
+    Opt-in per tool (ToolShell widthProfile="wide"), and only where the screen
+    has the room: a Chromebook at reduced zoom reports 1700-2000 CSS px, and
+diff --git a/src/theme/tokens.css b/src/theme/tokens.css
+index 9d17e04c0..8fe63116c 100644
+--- a/src/theme/tokens.css
++++ b/src/theme/tokens.css
+@@ -59,9 +59,6 @@
+   --mm-surface-frosted: rgba(255, 255, 255, 0.97);
+   --mm-surface-glass: rgba(255, 255, 255, 0.8);
+   /* The fade under the student's sticky task card (App.css). */
+-  --mm-sticky-fade-strong: rgba(240, 242, 245, 0.98);
+-  --mm-sticky-fade: rgba(240, 242, 245, 0.94);
+-  --mm-sticky-fade-clear: rgba(240, 242, 245, 0);
+   --mm-scrim: rgba(32, 33, 36, 0.45);
+ 
+   /* ----- Text ----- */
+@@ -151,9 +148,6 @@
+     --mm-surface-tint: #182030;
+     --mm-surface-frosted: rgba(27, 30, 37, 0.96);
+     --mm-surface-glass: rgba(17, 19, 24, 0.55);
+-    --mm-sticky-fade-strong: rgba(17, 19, 24, 0.98);
+-    --mm-sticky-fade: rgba(17, 19, 24, 0.94);
+-    --mm-sticky-fade-clear: rgba(17, 19, 24, 0);
+     --mm-scrim: rgba(0, 0, 0, 0.6);
+ 
+     --mm-text-strong: #f3f5f9;
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 1996c4fa9..7ede0d4c0 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -24,6 +24,9 @@
+ //   warmup      phone, Warm-Up open: no banner over the task card, the time is
+ //               in the section pill, no toast over Submit, Submit can be
+ //               tapped; from Classwork the status chip offers the Warm-Up (RUN-14).
++//   cleanEdges  Chromebook, a tool question scrolled halfway: nothing of the
++//               work shows beside or through the pinned task card and the work
++//               bar (both were narrower than the work, and see-through).
+ //   statusChip  phone: a late lesson and a closed one say so in the chip, and
+ //               the chip opens the full line (NAV-5).
+ //   sections    Classwork the teacher closed reads "Closed by your teacher"
+@@ -350,6 +353,33 @@ if (wanted('warmup')) {
+   await context.close();
+ }
+ 
++/* ---------------------------------------------------------- cleanEdges */
++if (wanted('cleanEdges')) {
++  const { context, page } = await openLesson(CHROMEBOOK, { params: { questions: 'systems' }, prepare: clearLesson });
++  for (const [name, selector] of [['the task card', '.mathmaster-desktop-question-anchor'], ['the work bar', '.mathmaster-desktop-action-bar']]) {
++    const seen = await page.evaluate(async (target) => {
++      const stage = document.querySelector('.mathmaster-question-stage');
++      const bar = stage.querySelector(target);
++      window.scrollTo(0, 260);
++      await new Promise((resolve) => { setTimeout(resolve, 400); });
++      const style = getComputedStyle(bar);
++      const box = bar.getBoundingClientRect();
++      const middle = box.top + box.height / 2;
++      // What is drawn across the whole question at the bar's own height.
++      const work = document.querySelector('.math-tool-workspace, .mathmaster-question-tool-workspace').getBoundingClientRect();
++      const beside = [];
++      for (let x = Math.ceil(work.left) + 1; x < work.right - 1; x += 6) {
++        const hit = document.elementFromPoint(x, middle);
++        if (hit && hit !== bar && !bar.contains(hit) && stage.contains(hit)) beside.push(Math.round(x));
++      }
++      return { pinned: window.scrollY, beside, image: style.backgroundImage, colour: style.backgroundColor };
++    }, selector);
++    check(seen.pinned > 100 && !seen.beside.length, `${CHROMEBOOK.name}: nothing of the work shows beside ${name}`, seen.beside.length ? `x = ${seen.beside[0]} … ${seen.beside.at(-1)}` : '');
++    check(seen.image === 'none' && /^rgb\(/.test(seen.colour), `${CHROMEBOOK.name}: nothing shows through ${name}`, `${seen.colour} ${seen.image}`);
++  }
++  await context.close();
++}
++
+ /* ------------------------------------------------------ warmupWarnings */
+ if (wanted('warmupWarnings')) {
+   // Class started eight minutes ago: the Warm-Up closes in under two minutes.
+-- 
+2.43.0
+
+
+From 7d7e0faec627c277e1c9126d2c3c19b9c9f5948a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:32:16 +0000
+Subject: [PATCH 2/2] Ledger: The pinned task card and work bar have clean
+ edges, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ docs/plans/switch-ledger/src/App.css.json          | 8 ++++++++
+ docs/plans/switch-ledger/src/theme/tokens.css.json | 4 ++++
+ 2 files changed, 12 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/App.css.json
+ create mode 100644 docs/plans/switch-ledger/src/theme/tokens.css.json
+
+diff --git a/docs/plans/switch-ledger/src/App.css.json b/docs/plans/switch-ledger/src/App.css.json
+new file mode 100644
+index 000000000..0a8dae43b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/App.css.json
+@@ -0,0 +1,8 @@
++[
++{"key":"8192f5058d043c3f","at":"+2670","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"f1420fa1b478cf47","at":"+2672","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"f8e586276815879a","at":"+2665,3","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"fa5e09544cb81f2a","at":"+858,15","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/theme/tokens.css.json b/docs/plans/switch-ledger/src/theme/tokens.css.json
+new file mode 100644
+index 000000000..21e163e21
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/theme/tokens.css.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c786b8f16cc28927","at":"+150,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
++{"key":"e80232db40bef38c","at":"+61,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"}
++]
+-- 
+2.43.0
+

@@ -1,0 +1,497 @@
+From 0ef79475c242b528e1a2c14a244b6b6b467730c5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:56:00 +0000
+Subject: [PATCH 1/2] Create and Assign speaks to a teacher
+
+Its sentences were for a programmer, two of its steps were numbered twice,
+and a first try with ordinary writing got a JSON error. Buttons keep their
+names; the AI request, the checks and what is saved are untouched.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/create-and-assign-plain-words.md    |  11 ++
+ src/AssignmentIntake.jsx                      |   6 +-
+ src/AssignmentIntakeBase.jsx                  |  58 +++++-----
+ src/app/teacher/assignmentsTabView.jsx        |   2 +-
+ .../teacher/assignmentCreatorPlan.js          |   2 +-
+ .../createAndAssignWordsJourneys.mjs          | 100 ++++++++++++++++++
+ tests/platform/assignmentCreatorPlan.test.mjs |   2 +-
+ .../assignmentCreatorUiWiring.test.mjs        |   8 +-
+ .../assignmentV5AuthoringBoundary.test.mjs    |   3 +-
+ .../platform/pass3BrowserDriversInCi.test.mjs |   2 +
+ 11 files changed, 162 insertions(+), 37 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/create-and-assign-plain-words.md
+ create mode 100644 tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 791125b16..d9a533507 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -379,6 +379,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/caseReviewJourneys.mjs
++      - name: Create and Assign speaks to a teacher
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+       - name: Held Recovery — a question MathMaster could not grade
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/create-and-assign-plain-words.md b/docs/plans/switch-ledger/notes/create-and-assign-plain-words.md
+new file mode 100644
+index 000000000..dc4b3d62c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/create-and-assign-plain-words.md
+@@ -0,0 +1,11 @@
++# Create and Assign speaks to a teacher (lane: polish fixes)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the screen where a lesson is made read as if written for a programmer: "NO CODE REQUIRED", "parseable assignments with blocking question issues", "drag a .json file here". Steps were numbered twice ("1 / 1. Lesson and purpose"). A lesson pasted as ordinary writing was answered with "Unexpected token 'S'… is not valid JSON".
++
++**What changes:** those sentences are in plain words, a step has one number, and a first try that cannot work says what to do instead: which box to fill in, or where to paste a lesson's own words.
++
++**What does not:** every button keeps its name (the teacher guides point to them), every step and choice is where it was, and the request sent to the AI, the checks, and what is saved are untouched. A damaged assignment is refused as before, with the same button to fix it.
++
++Held by `tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs`.
+diff --git a/src/AssignmentIntake.jsx b/src/AssignmentIntake.jsx
+index 5faf886d4..837f6ed2f 100644
+--- a/src/AssignmentIntake.jsx
++++ b/src/AssignmentIntake.jsx
+@@ -72,7 +72,7 @@ export default function AssignmentIntake(props) {
+       setRepairDraftId(saved.id);
+       toastInfo?.(
+         'Saved to Incomplete Assignments',
+-        `${saved.authoringReview?.blockingCount || result.errors?.length || 1} blocking question issue${(saved.authoringReview?.blockingCount || result.errors?.length || 1) === 1 ? '' : 's'} found. The assignment was preserved and its Repair Center is open below; only the questions that need attention block publication.`,
++        `${saved.authoringReview?.blockingCount || result.errors?.length || 1} thing${(saved.authoringReview?.blockingCount || result.errors?.length || 1) === 1 ? '' : 's'} to fix before you can assign it. Its Repair Center is open below.`,
+       );
+       // Salvage is a third outcome, and it needs to stay one. It is not a
+       // rejection: the draft is saved and its Repair Center is open below, so
+@@ -116,7 +116,7 @@ export default function AssignmentIntake(props) {
+       } else if (canSalvageV5IntakeResult(result)) {
+         toastInfo?.('This draft still needs repair', `${result.errors?.length || 1} blocking issue${result.errors?.length === 1 ? '' : 's'} remain. The saved draft is still safe in Incomplete Assignments.`);
+       } else {
+-        toastError?.('Draft could not be reopened', result?.errors?.[0] || 'The saved assignment is no longer a repairable Assignment V5 object.');
++        toastError?.('Draft could not be reopened', result?.errors?.[0] || 'This saved draft can no longer be opened.');
+       }
+     } catch (error) {
+       toastError?.('Could not open incomplete assignment', error?.message || 'MathMaster could not restore this draft.');
+@@ -186,7 +186,7 @@ export default function AssignmentIntake(props) {
+           <div>
+             <h3 style={{ margin: 0, color: 'var(--mm-warning-text)', fontSize: 'calc(18 * var(--mm-px))' }}>Incomplete Assignments</h3>
+             <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>
+-              Parseable assignments with blocking question issues are saved here automatically instead of being discarded. They stay out of the normal Library until repaired and reviewed.
++              An assignment with questions that still need fixing is kept here. No student can get it, and it stays out of the Library until you fix and review it.
+             </p>
+           </div>
+           {!loadingDrafts && draftSummary.count > 0 && (
+diff --git a/src/AssignmentIntakeBase.jsx b/src/AssignmentIntakeBase.jsx
+index c8d1b56c1..6d6502d86 100644
+--- a/src/AssignmentIntakeBase.jsx
++++ b/src/AssignmentIntakeBase.jsx
+@@ -81,10 +81,10 @@ const CREATOR_STEPS = Object.freeze([
+ 
+ const readClipboardText = async () => {
+   if (!navigator.clipboard?.readText) {
+-    throw new Error('This browser will not let a page read the clipboard. Use Upload Assignment File or drag the file in instead.');
++    throw new Error('This browser does not let MathMaster see what you copied. Use Upload Assignment File, or drag the file in.');
+   }
+   const text = await navigator.clipboard.readText();
+-  if (!String(text || '').trim()) throw new Error('The clipboard is empty. Copy the AI\'s finished assignment first, then try again.');
++  if (!String(text || '').trim()) throw new Error('Nothing has been copied yet. Copy the AI\'s finished assignment first, then try again.');
+   return text;
+ };
+ 
+@@ -199,6 +199,12 @@ export default function AssignmentIntake({
+ 
+   const acceptJson = async (text, sourceName) => {
+     clearFailure();
++    // A lesson's own words, pasted where an AI's finished assignment goes. Every
++    // finished one names its fields ("title":), so this never turns one away.
++    if (!/"\s*:/.test(text)) {
++      setFailure({ sourceName, rawJson: text, errors: [], warnings: [], sourceSchemaVersion: null, compilerDefect: false, plainText: true });
++      return;
++    }
+     setBusy(true);
+     try {
+       const result = await onJsonReady({ text, sourceName });
+@@ -254,14 +260,16 @@ export default function AssignmentIntake({
+       const text = await readClipboardText();
+       await acceptJson(text, 'Pasted from clipboard');
+     } catch (error) {
+-      toastError?.('Could not read the clipboard', error.message);
++      toastError?.('Could not paste the assignment', error.name === 'NotAllowedError'
++        ? 'The browser did not let MathMaster see what you copied. Choose Allow when it asks, or use Upload Assignment File.'
++        : error.message);
+     }
+   };
+ 
+   const handleFile = async (file) => {
+     if (!file) return;
+     try {
+-      if (!/\.json$/i.test(file.name || '')) throw new Error('Choose a .json file.');
++      if (!/\.json$/i.test(file.name || '')) throw new Error('That is not an assignment file. Choose the file the AI or MathMaster made; its name ends in .json.');
+       if (file.size > 5 * 1024 * 1024) throw new Error('That file is larger than 5 MB.');
+       const text = await file.text();
+       await acceptJson(text, file.name);
+@@ -332,15 +340,11 @@ export default function AssignmentIntake({
+           {stepBadge(1)}
+           <div style={{ flex: 1, minWidth: 0 }}>
+             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
+-              <h3 aria-level={2} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>1. Lesson and purpose</h3>
+-              <span style={{
+-                border: '1px solid var(--mm-primary-border)', borderRadius: 999, padding: '4px 9px',
+-                color: 'var(--mm-primary-text)', background: 'var(--mm-surface)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900,
+-              }}>NO CODE REQUIRED</span>
++              <h3 aria-level={2} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Lesson and purpose</h3>
+             </div>
+             <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', lineHeight: 1.55, fontSize: 'calc(14 * var(--mm-px))' }}>
+-              Choose the instructional structure here. MathMaster turns these choices into one complete AI build request,
+-              including the current standards, interaction rules, CCMR fidelity requirements, and printable-output rules.
++              Say what the lesson is and what it needs. MathMaster turns your choices into a request an AI can build from,
++              with the standards and its own question rules already in it.
+             </p>
+ 
+             <div style={{
+@@ -561,8 +565,8 @@ export default function AssignmentIntake({
+               <div style={{ border: '1px solid var(--mm-border)', borderRadius: 11, padding: 12, background: 'var(--mm-surface-sunken)' }}>
+                 <div style={{ fontWeight: 900, color: 'var(--mm-success-text)', marginBottom: 5 }}>Honors + CCMR</div>
+                 <div style={{ color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
+-                  No Honors checkbox is needed here. Honors is inherited from the destination class in Preflight.
+-                  Honors-ready Practice keeps course TEKS, adds depth/transfer, and preserves the recent authentic CCMR target of about 15%.
++                  Nothing to tick here: an Honors class gets Honors work when you assign the lesson to it.
++                  Honors Practice keeps the course TEKS, goes deeper, and aims for about 15% real college-readiness (CCMR) questions.
+                 </div>
+               </div>
+             </div>
+@@ -614,11 +618,11 @@ export default function AssignmentIntake({
+         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+           {stepBadge(4)}
+           <div style={{ flex: 1, minWidth: 0 }}>
+-            <h3 aria-level={2} style={{ margin: '0 0 4px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>4. Review the AI result in MathMaster</h3>
++            <h3 aria-level={2} style={{ margin: '0 0 4px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Review the AI result in MathMaster</h3>
+             <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', lineHeight: 1.55, fontSize: 'calc(14 * var(--mm-px))' }}>
+-              “Build Assignment in MathMaster” sends your plan through the protected server AI when it is configured.
+-              You can also paste or upload a finished assignment from ChatGPT, Claude, or Gemini.
+-              Either route goes through the same MathMaster checks for standards, grading, mobile inputs, supports, adaptive rigor, CCMR fidelity, and PDF renderability before Assignment Review.
++              {AI_BUILD_OFFERED && '“Build Assignment in MathMaster” brings the finished lesson here for you. '}
++              If you used ChatGPT, Claude, or Gemini, paste or upload what it made.
++              MathMaster checks the standards, grading, supports, and printing, then opens it for your review.
+             </p>
+ 
+             <div
+@@ -649,7 +653,7 @@ export default function AssignmentIntake({
+                 onChange={(event) => { handleFile(event.target.files?.[0]); event.target.value = ''; }}
+                 style={{ display: 'none' }}
+               />
+-              <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>or drag a .json file here</span>
++              <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>or drag the file here</span>
+             </div>
+           </div>
+         </div>
+@@ -669,16 +673,20 @@ export default function AssignmentIntake({
+           </h3>
+           <p style={{ margin: '0 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+             {failure.salvaged
+-              ? 'Nothing was discarded. This assignment was saved to Incomplete Assignments and its Repair Center is open below. These questions are what still block publication; the rest of the assignment is already fine.'
++              ? 'Nothing was discarded. The assignment is saved under Incomplete Assignments, and its Repair Center is open below. Only the questions listed here still need fixing before you can assign it.'
+               : failure.compilerDefect
+-                ? 'The assignment contains enough mathematical intent, but MathMaster failed while building its renderer/runtime plumbing. This is a platform defect; do not rewrite the assignment into an older format.'
++                ? 'The assignment is fine. MathMaster itself could not draw one of its questions. Copy the report below for MathMaster support; there is nothing for you to rewrite.'
+                 : Number(failure.sourceSchemaVersion) === 5
+-                  ? 'MathMaster owns renderer plumbing. The remaining issue should be a genuine mathematical/content omission or a malformed assignment field.'
+-                  : 'This file uses an older unsupported assignment format. Recreate the assignment with the creator above.'}
++                  ? 'Something in this assignment is missing or cannot be read. Copy the request below into the same AI conversation, then bring its corrected assignment back.'
++                  : failure.plainText
++                    ? 'This is ordinary writing, not an assignment an AI has built. To make a lesson from it, paste it under “What are students learning or practicing?” above, then build.'
++                    : 'This file is in an older format that MathMaster no longer reads. Build the assignment again with the steps above.'}
+           </p>
+-          <ul style={{ margin: '0 0 14px', paddingLeft: 20, color: 'var(--mm-text)', lineHeight: 1.6, fontSize: 'calc(13 * var(--mm-px))' }}>
+-            {failure.errors.map((error, index) => <li key={index}>{error}</li>)}
+-          </ul>
++          {failure.errors.length > 0 && (
++            <ul style={{ margin: '0 0 14px', paddingLeft: 20, color: 'var(--mm-text)', lineHeight: 1.6, fontSize: 'calc(13 * var(--mm-px))' }}>
++              {failure.errors.map((error, index) => <li key={index}>{error}</li>)}
++            </ul>
++          )}
+           {failure.warnings.length > 0 && (
+             <details style={{ marginBottom: 14 }}>
+               <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 700, color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index f2d2260d6..59766bed5 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -106,7 +106,7 @@ export function renderAssignmentsTab(scope) {
+                 half-written plan survives opening and closing it.
+               */}
+               <details className="tw-disclosure" open={assignments.length === 0} style={{ marginBottom: 8 }}>
+-                <summary><span style={{ fontSize: 'calc(18 * var(--mm-px))' }}>Create and Assign</span> <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>build a new lesson with MathMaster, or paste/upload one</span></summary>
++                <summary><span style={{ fontSize: 'calc(18 * var(--mm-px))' }}>Create and Assign</span> <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>build a new lesson, or bring one you already have</span></summary>
+                 <div className="tw-disclosure__body">
+                   <AssignmentIntake
+                     onJsonReady={handleAssignmentJsonReady}
+diff --git a/src/components/teacher/assignmentCreatorPlan.js b/src/components/teacher/assignmentCreatorPlan.js
+index 83394228d..73d184e72 100644
+--- a/src/components/teacher/assignmentCreatorPlan.js
++++ b/src/components/teacher/assignmentCreatorPlan.js
+@@ -122,7 +122,7 @@ export const buildAssignmentCreatorRequest = (input = {}, { generatedAt = new Da
+   const rigor = CREATOR_RIGOR_PRESETS[plan.rigorPreset] || CREATOR_RIGOR_PRESETS.balanced;
+ 
+   if (!clean(plan.topic)) {
+-    throw new Error('Describe the lesson/topic before copying the AI build request.');
++    throw new Error('Fill in “What are students learning or practicing?” first.');
+   }
+   if (!enabledSections.length) {
+     throw new Error('Turn on at least one assignment section.');
+diff --git a/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+new file mode 100644
+index 000000000..ee6865448
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+@@ -0,0 +1,100 @@
++// CREATE AND ASSIGN, IN A TEACHER'S WORDS.
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The screen where a lesson is made spoke to a programmer ("NO CODE REQUIRED",
++// "parseable", "protected server AI"), numbered its steps twice, and answered
++// a first try with "Unexpected token 'S'". On a laptop and a phone:
++//
++//   - the screen says none of those things, and a step has one number;
++//   - Build, and Copy, with nothing filled in name the box to fill in;
++//   - a lesson's own words, pasted, are met with where to put them;
++//   - a browser that refuses the paste is answered with what to do;
++//   - a file that is not an assignment, and a damaged one, still say so, and a
++//     damaged one still offers the request that fixes it.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const PROGRAMMERS_WORDS = /NO CODE REQUIRED|\.json|parseable|blocking question|protected server|renderability|instructional structure|fidelity|Preflight|authentic CCMR target/i;
++const CODE_ERROR = /Unexpected token|not valid JSON|Failed to execute|Clipboard'/;
++const LESSON_WORDS = 'Slope lesson. Students find the slope of a line from two points and from a graph.';
++
++for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'phone', width: 390, height: 844 }]) {
++  const context = await newSchoolContext(browser, { viewport: { width: device.width, height: device.height } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${device.name}: page error ${error.message}`));
++  // What the teacher copied, or the browser's refusal, in its own words.
++  await page.addInitScript(() => {
++    window.__copied = null;
++    navigator.clipboard.readText = async () => {
++      if (window.__copied === null) throw new DOMException("Failed to execute 'readText' on 'Clipboard': Read permission denied.", 'NotAllowedError');
++      return window.__copied;
++    };
++  });
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const open = page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first();
++  if (!(await open.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await open.click();
++  const creator = page.locator('details', { has: page.locator('summary', { hasText: 'Create and Assign' }) }).first();
++  await creator.locator('summary').first().waitFor({ timeout: 20000 });
++  if (!(await creator.evaluate((node) => node.open))) await creator.locator('summary').first().click();
++  await creator.getByRole('button', { name: /Paste AI Assignment/ }).waitFor({ timeout: 20000 });
++  const words = await creator.innerText();
++  const found = words.match(new RegExp(PROGRAMMERS_WORDS, 'gi')) || [];
++  check(!found.length, `${device.name}: the screen speaks to a teacher`, found.join(', '));
++  const headings = await creator.getByRole('heading').allInnerTexts();
++  check(headings.includes('Lesson and purpose') && headings.includes('Review the AI result in MathMaster'), `${device.name}: a step whose number stands beside it is not numbered again`, headings.join(' | '));
++  if (SHOTS) await creator.screenshot({ path: path.join(SHOTS, `create-${device.name}.png`) });
++
++  const notice = async () => { await page.waitForTimeout(500); return page.locator('body').innerText(); };
++  for (const button of [/Build Assignment in MathMaster/, /Copy Complete AI Build Request/]) {
++    await creator.getByRole('button', { name: button }).click();
++    check(/Fill in “What are students learning or practicing\?” first/.test(await notice()), `${device.name}: ${button.source}, with nothing filled in, names the box to fill in`);
++  }
++  const paste = creator.getByRole('button', { name: /Paste AI Assignment/ });
++  await paste.click();
++  const refused = await notice();
++  check(!CODE_ERROR.test(refused) && /use Upload Assignment File/.test(refused), `${device.name}: a paste the browser refuses is answered with what to do`);
++
++  const panel = creator.getByRole('alert').filter({ hasText: 'This assignment needs attention' });
++  await page.evaluate((text) => { window.__copied = text; }, LESSON_WORDS);
++  await paste.click();
++  await panel.waitFor({ timeout: 20000 });
++  const plain = await panel.innerText();
++  check(!CODE_ERROR.test(plain) && /ordinary writing/.test(plain) && /What are students learning or practicing\?/.test(plain), `${device.name}: a lesson's own words are met with where to put them`, plain);
++  if (SHOTS) await panel.screenshot({ path: path.join(SHOTS, `plain-${device.name}.png`) });
++
++  // The end of a real answer lost: still refused, still with the way to fix it.
++  await page.evaluate(() => { window.__copied = '{"schemaVersion": 5, "title": "Slope", "sections": [{"role": "classwork"'; });
++  await paste.click();
++  await panel.getByRole('button', { name: /Copy AI Fix Request/ }).waitFor({ timeout: 20000 });
++  check(/missing or cannot be read/.test(await panel.innerText()), `${device.name}: a damaged assignment says so and offers the request that fixes it`);
++  await creator.locator('input[type="file"]').first().setInputFiles({ name: 'lesson.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('x') });
++  check(/That is not an assignment file/.test(await notice()), `${device.name}: another kind of file is named for what it is not`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nCreate and Assign speaks to a teacher, first try included.');
+diff --git a/tests/platform/assignmentCreatorPlan.test.mjs b/tests/platform/assignmentCreatorPlan.test.mjs
+index 9015feb89..86bee6569 100644
+--- a/tests/platform/assignmentCreatorPlan.test.mjs
++++ b/tests/platform/assignmentCreatorPlan.test.mjs
+@@ -78,7 +78,7 @@ const unsafePlan = normalizeAssignmentCreatorPlan({
+ assert.equal(unsafePlan.supportMode, 'inheritStudentProfile');
+ assert.equal(unsafePlan.modificationsAllowed, false);
+ 
+-assert.throws(() => buildAssignmentCreatorRequest({ topic: '' }), /Describe the lesson\/topic/);
++assert.throws(() => buildAssignmentCreatorRequest({ topic: '' }), /Fill in “What are students learning or practicing\?” first/);
+ 
+ console.log('assignmentCreatorPlan.test.mjs: all assertions passed');
+ 
+diff --git a/tests/platform/assignmentCreatorUiWiring.test.mjs b/tests/platform/assignmentCreatorUiWiring.test.mjs
+index 28c8d8669..34bb40b0e 100644
+--- a/tests/platform/assignmentCreatorUiWiring.test.mjs
++++ b/tests/platform/assignmentCreatorUiWiring.test.mjs
+@@ -5,17 +5,17 @@ import { assignmentIntakeSource } from './helpers/intakeSource.mjs';
+ test('teacher assignment intake exposes guided planning rather than raw schema editing', () => {
+   const source = assignmentIntakeSource();
+   assert.match(source, /Assignment creator steps/);
+-  assert.match(source, /1\. Lesson and purpose/);
++  // Steps 1 and 4 have their number in the round badge beside them.
++  assert.match(source, /\{stepBadge\(1\)\}[\s\S]{0,400}>Lesson and purpose</);
+   assert.match(source, /2\. Sections, student versions, and rigor/);
+   assert.match(source, /3\. Supports, Honors, and outputs/);
+-  assert.match(source, /4\. Review the AI result in MathMaster/);
++  assert.match(source, /\{stepBadge\(4\)\}[\s\S]{0,400}>Review the AI result in MathMaster</);
+   assert.match(source, /Build Assignment in MathMaster/);
+   assert.match(source, /Copy Complete AI Build Request/);
+-  assert.match(source, /NO CODE REQUIRED/);
+   assert.match(source, /Paste AI Assignment/);
+   assert.match(source, /Upload Assignment File/);
+   assert.match(source, /Copy technical authoring contract/);
+-  assert.doesNotMatch(source, />V5 · NO CODE REQUIRED</);
++  assert.doesNotMatch(source, /NO CODE REQUIRED/, 'a teacher is not told about code at all');
+   assert.doesNotMatch(source, /Paste V5 JSON from Clipboard|Upload V5 JSON/);
+   assert.match(source, /What are students learning or practicing/);
+   assert.match(source, /Printable student worksheet PDF/);
+diff --git a/tests/platform/assignmentV5AuthoringBoundary.test.mjs b/tests/platform/assignmentV5AuthoringBoundary.test.mjs
+index 6bbfbc0a8..57ff7ab60 100644
+--- a/tests/platform/assignmentV5AuthoringBoundary.test.mjs
++++ b/tests/platform/assignmentV5AuthoringBoundary.test.mjs
+@@ -93,9 +93,8 @@ test('normal question editing also stays no-code', () => {
+ 
+ test('normal teacher creator does not expose raw JSON editing or schema jargon', () => {
+   assert.doesNotMatch(intake, /Edit raw JSON|textarea[^>]+rawJson/i);
+-  assert.match(intake, /NO CODE REQUIRED/);
+   assert.match(intake, /Paste AI Assignment/);
+-  assert.doesNotMatch(intake, /Paste V5 JSON from Clipboard|Upload V5 JSON|V5 · NO CODE REQUIRED|Assignment V5 JSON object/);
++  assert.doesNotMatch(intake, /Paste V5 JSON from Clipboard|Upload V5 JSON|NO CODE REQUIRED|Assignment V5 JSON object/);
+   assert.doesNotMatch(modal, /Choose independently for each V5 section|canonical V5 output profiles|authored in the JSON/);
+   assert.match(modal, /Back to Creator/);
+   assert.doesNotMatch(modal, />Back to JSON</);
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index d7a4a871e..2f3f003af 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -84,6 +84,8 @@ const DRIVERS = [
+     'teacherWorkflow/matrixLabPhoneJourneys',
+   ]],
+   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'a11yApp', ['teacherWorkflow/askMyTeacherJourneys']],
++  // Create and Assign speaks to a teacher, first try included.
++  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+-- 
+2.43.0
+
+
+From c1c95f36c8ac45b397159f57454900712c8c5adc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:56:01 +0000
+Subject: [PATCH 2/2] Ledger: Create and Assign speaks to a teacher, box a
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnSrT5MdcY26ehVPu9
+---
+ .../switch-ledger/src/AssignmentIntake.jsx.json |  5 +++++
+ .../src/AssignmentIntakeBase.jsx.json           | 17 +++++++++++++++++
+ .../src/app/teacher/assignmentsTabView.jsx.json |  3 +++
+ .../teacher/assignmentCreatorPlan.js.json       |  3 +++
+ 4 files changed, 28 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentIntake.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentIntake.jsx.json b/docs/plans/switch-ledger/src/AssignmentIntake.jsx.json
+new file mode 100644
+index 000000000..5ec9d80df
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentIntake.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"9c706a6d450e437f","at":"+75","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"e3777f94eca4ab75","at":"+119","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"f6e099c619345a29","at":"+189","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+new file mode 100644
+index 000000000..f318cbb96
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AssignmentIntakeBase.jsx.json
+@@ -0,0 +1,17 @@
++[
++{"key":"126901f27bd740f1","at":"+678","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"1b3405abaeed49da","at":"+568,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"1c5c087c5fe4006f","at":"+84","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"3a36b96cd18e9677","at":"+621","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"4ff0ec793fd3dfbd","at":"+343","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"72f6b1613790c812","at":"+87","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"7b948634338b37b5","at":"+346,2","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"abb59290cc687dcf","at":"+623,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"b21e1df1144b2105","at":"+656","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"bf9a7d448c372773","at":"+263,3","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"c07856cc20a7b39f","at":"+202,6","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"c5b560ee852edff2","at":"+685,5","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"e01beb4218133eaf","at":"+676","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"e73b30bce9944782","at":"+680,4","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
++{"key":"f4bd55017e6ccfc0","at":"+272","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+new file mode 100644
+index 000000000..19104bea3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json b/docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json
+new file mode 100644
+index 000000000..d1a1fdf1a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/assignmentCreatorPlan.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c69d7f3e1974c086","at":"+125","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"}
++]
+-- 
+2.43.0
+
