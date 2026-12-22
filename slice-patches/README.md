@@ -105,6 +105,8 @@ For the lane that drafts the solver changes. This is what MOVING-EQUATIONS and M
 
 ## Worth knowing
 
+- **TIPS-RENAME, for the owner to read before saying yes:** the sign-in page will say "Algebra practice, tips, interactive graphing and daily …".
+- **TIPS-RENAME, found by audit six and not changed:** the server's reason for a wording-only repair still says "prompt or guided notes" (`functions/lib/teacherQuestionRepair.js:101`), and a teacher may see it. No test holds the button's new word, "Previous tip".
 - **A small gap in WRITING-STANDARD, found by audit six and left for the next re-cut:** an author's new long text passes if it takes the place of a listed platform text of the same question and kind that was at least as long. Matching on who wrote the text should close it.
 - **The words that fill the notes travel with the lesson**, so a student who reads the page's code can find them. They are ungraded.
 - The tips have no Spanish, as before. Each changed hint has, except one that quotes the lesson's own two labels, as before.
