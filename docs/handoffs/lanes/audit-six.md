@@ -53,10 +53,11 @@ I put on the lane's whole stack; every tree it names on the way, and the final o
 
 - **Owed, R: a new "High contrast: provided" record says more than is true.** The owner's sentence calls the old records "partly provided", one reason being that small grey text did not change. It still does not change, as the lane's own page says. In the light theme an assignment's edges were already dark and O leaves them so.
   Yet from R on a new record gets no words at all, so a report reads "partly provided" before the release and plainly "provided" after it. The lane noted this on its own page, but not in R's part of the delivery notes, where the owner would read it.
-  Either give new high-contrast records a short sentence too, in the owner's words, or put this to the owner beside R and get a yes to it as it is. The code comment that version 2 is "the whole of it" needs the same correction.
+  **The integrator has ruled:** the lane adds a short sentence, so that a new record never reads as fully provided while that text is unchanged. The code comment that version 2 is "the whole of it" needs the same correction.
 - **What is stored, in the running app:** a student with the three supports, and one with inclusion only, open an assignment. All three records say version 2, each under its own id. If the page is not larger or not decluttered, no version is claimed.
+- **New high-contrast records claim version 2 without looking at the page, and that is enough.** An assignment turns high contrast on from the same plan the record is made from, and R cannot be in a release without O, which it is built on.
 - **Nothing stored is changed.** The words are added as a record is read, and they are the owner's, word for word. A staff member's own record never gets them. Counts of assignments stay as they were.
-- **Ran:** 22 of 22 support-record rules tests in the emulator, N's among them; 1,684 tests in the files that touch support records and case review, 0 fail, 2 skipped; ledger and lint; the browser case Q184. **Not run yet:** the full platform suite; the lane reports it green.
+- **Ran:** 22 of 22 support-record rules tests in the emulator, N's among them; 1,684 tests in the files that touch support records and case review, 0 fail, 2 skipped; ledger and lint; the browser case Q184. **Not run by me:** the full platform suite. Audit eight has the rest of the stack, and runs it.
 - **Planted faults, six:** five go red in the platform tests. Taking the words off the two screens does not; the browser case covers the report, nothing covers the case review's support tab.
 
 **Raise only:**
