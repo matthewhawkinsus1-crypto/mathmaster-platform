@@ -5,6 +5,11 @@
 
 ## Latest, newest first
 
+### 2026-12-22 20:44 UTC: the audit CONFIRMED the re-cut, `1a341811…` (tree `86b686094`)
+
+- The count of 7,314 versions, one of them not active, is right. The mutation that survived the first audit is now caught.
+- **One more re-stack is coming:** the unit patch gets one more change, a condition in `functions/shared/fieldUnits.mjs`. Nothing to do until the lanes lead sends its new hash.
+
 ### 2026-12-22 20:20 UTC: cut again on the new unit patch, with the audit's test line
 
 - **sha256:** `1a34181134cf2049fb3e1b272ff07533bc2eaf5f615b28ace1d9636d5e283c20`, replacing `9d24ef47…`.
