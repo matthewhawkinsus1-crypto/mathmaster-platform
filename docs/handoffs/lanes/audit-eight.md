@@ -22,7 +22,7 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | Grades 6 to 8, patch 1, recut (`593aac4082ef`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
 | Grades 6 to 8, patch 2, recut (`ad03d5d3c489`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
 | Grades 6 to 8, patch 3, third cut (`93b2cbad996e`; place a point, off) | TAKE, once a full run is clean | Nothing. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
-| Shapes on the plane (`5f031622f093`, off) | ON HOLD, was TAKE WITH CHANGES | The lane is recutting it: it found that Pre-Flight refuses these questions, so none could be assigned. My audit missed that. Also owed: Mixed numbers are misread and marked wrong; a stray press moves a finished vertex; "not for assessments" is not enforced. |
+| Shapes on the plane, second cut (`744a37b42413`, off) | TAKE, once a full run is clean | Nothing. The first cut (`5f031622f093`) was TAKE WITH CHANGES, then on hold. Its marking under `functions/shared` is audit six's. |
 
 ### Three polish fixes (no switch)
 
@@ -88,6 +88,21 @@ Owed in patch 2:
 2. A histogram with a count of 7 on a scale of 5s is accepted; the same bar graph is refused. No draft has one today.
 
 Patch 3, not owed: with every point placed, a stray click moves the last point.
+
+### Shapes on the plane, second cut (`NEW_COURSES`, off)
+
+Every changed hunk read. Ledger 0, lint 0, off build 783 of 783 identical to main.
+
+- **The three changes I asked for are in.** 15 typed numbers and 17 typed rules of my own: `1 1/2` is one and a half, `3 4` is refused. The only two read wrongly are mixed numbers in LaTeX, which these plain text boxes do not produce. A stray press moves nothing and says what to do. Pre-Flight stops the tool on a DOL, quiz or test.
+- **Given to a class in the real app, switch on, which my first audit did not do.** The lane's ten questions imported, and Pre-Flight let them through. I assigned them to a class, opened them as a student at 1366 and at 390, and answered question 1 by keyboard alone: marked correct both times, no sideways scroll, no page errors. The same file as a DOL cannot be saved: "4 things still to fix".
+- The lane's keyboard run passes at both sizes, all three kinds of question. My 8 planted faults: all red. Its tests, 18 of 18.
+- It applies on main `53cb8403c` after the polish fixes and both guides patches, and grades 6 to 8 patch 1 applies after it.
+
+Known limits, stated by the lane: the moves can be read in the browser's copy of the question, and it cannot be done without sight.
+
+Not run: the other nine questions inside the assigned lesson; the teacher's view of a student's work on one; mouse or touch on the second cut.
+
+The section below is about the first cut.
 
 ### Shapes on the plane (`NEW_COURSES`, off)
 
