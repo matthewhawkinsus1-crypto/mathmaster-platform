@@ -15,7 +15,13 @@
  *     "is this round's answer on the server?"), studentConnectionState (the
  *     connection pill);
  *   - every server call: the real callables, under this student's identity,
- *     against the emulator (the caller supplies `call`).
+ *     against the emulator (the caller supplies `call`);
+ *   - a finished room whose screen has no final standings: the screen's own
+ *     repair (challengeFinalRepair.js: ensureLiveChallengeFinalStandings after
+ *     2.5 s, then one read of the final from the server 5 s after it answers,
+ *     challengeFinalStandingsRead.js) on this device's own connection, from
+ *     the screen's own condition (finished, both listeners heard since they
+ *     were attached, and no final).
  *
  * What is MIRRORED from LiveChallengeStudent.jsx, because a React component
  * cannot run in node: when it joins, when it calibrates (five samples, then a
@@ -45,8 +51,10 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
 import { timestampToMillis } from '../../../functions/shared/liveChallengeTimer.mjs';
 import { studentConnectionState } from '../../../src/platform/liveChallenge/challengePresenceModel.js';
 import { projectionBoardRows, standingsRows, standingsWindow } from '../../../src/platform/liveChallenge/challengeStandingsModel.js';
-import { standingsFromProjection } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
+import { PROJECTION_KIND, standingsFromProjection } from '../../../functions/shared/liveChallengeStandingsProjection.mjs';
 import { summaryFinal } from '../../../functions/shared/liveChallengePlayerSummary.mjs';
+import { createFinalStandingsRepair } from '../../../src/platform/liveChallenge/challengeFinalRepair.js';
+import { readFinalStandingsFromServer } from '../../../src/platform/liveChallenge/challengeFinalStandingsRead.js';
 import { documentWireBytes, SNAPSHOT_OVERHEAD_BYTES } from './firestoreWireBytes.mjs';
 import { importClientService } from './registerClientFirebase.mjs';
 import { createSimLineRound } from './liveChallengeSimLineRound.mjs';
@@ -147,6 +155,10 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
   tally.standings ||= { callbacks: 0, docs: 0, bytes: 0, rankMs: 0, renderMs: 0, instrumentationMs: 0 };
   // With `trace`: one entry per standings callback, per changed row, and per answer.
   tally.trace ||= { callbacks: [], rows: [], answers: [], roomSnapshots: [], projections: [] };
+  // The final standings repair: how often it asked the server, read the final
+  // from the server and handed one to the screen, and how many final
+  // snapshots a `loseFinalStandings` profile kept from the screen.
+  tally.finalRepair ||= { asked: 0, read: 0, applied: 0, lostFinals: 0 };
   const device = {
     studentId,
     profile,
@@ -708,6 +720,7 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
 
   const render = () => {
     if (device.closed || device.frozen || !device.room || device.room.roomId !== device.roomId) return;
+    syncFinalRepair();
     const { room } = device;
     maybeJoin();
     const current = stage();
@@ -739,14 +752,77 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     tickTimer = later(tick, profile.tickMs);
   };
 
+  /* ------------------------ the final standings repair ------------------------ */
+
+  // Whether the standings and summary listeners have delivered since they were
+  // (re)attached: projectionFresh and summaryFresh in LiveChallengeStudent.jsx.
+  // A `loseFinalStandings` profile keeps every final standings snapshot from
+  // the screen, as a lost delivery would: the screen that heard the room
+  // finish and never heard its final (the Graph the Line launch, #867).
+  const listenerFresh = { standings: false, summary: false };
+  const withScreenListeners = (service) => ({
+    ...service,
+    watchLiveChallengeStandings: (roomId, onValue, onError) => {
+      listenerFresh.standings = false;
+      return service.watchLiveChallengeStandings(roomId, (snapshot) => {
+        if (profile.loseFinalStandings && snapshot?.kind === PROJECTION_KIND.FINAL) {
+          tally.finalRepair.lostFinals += 1;
+          return;
+        }
+        listenerFresh.standings = true;
+        onValue?.(snapshot);
+      }, onError);
+    },
+    watchLiveChallengePlayerSummary: (roomId, ownStudentId, onValue, onError) => {
+      listenerFresh.summary = false;
+      return service.watchLiveChallengePlayerSummary(roomId, ownStudentId, (summary) => {
+        listenerFresh.summary = true;
+        onValue?.(summary);
+      }, onError);
+    },
+  });
+  // One repair per page, as the screen makes one when it mounts; its timers
+  // are the page's (a refresh or close clears them, a frozen tab runs them
+  // when it wakes).
+  let finalRepair = null;
+  const startFinalRepair = () => {
+    finalRepair?.dispose();
+    finalRepair = createFinalStandingsRepair({
+      ensure: (payload) => {
+        tally.finalRepair.asked += 1;
+        return request('ensureLiveChallengeFinalStandings', payload);
+      },
+      readFinal: (forRoom) => {
+        tally.finalRepair.read += 1;
+        return readFinalStandingsFromServer(device.firebase.db, forRoom);
+      },
+      onFinal: (forRoom, snapshot) => {
+        if (device.closed || forRoom !== device.roomId) return;
+        tally.finalRepair.applied += 1;
+        device.projection = snapshot;
+        deriveStandings();
+        render();
+      },
+      setTimer: (callback, milliseconds) => later(callback, milliseconds),
+      clearTimer: (timer) => { clearTimeout(timer); device.timers.delete(timer); },
+    });
+  };
+  // The screen's condition, as finalMissing in LiveChallengeStudent.jsx.
+  const syncFinalRepair = () => {
+    const missing = device.room?.status === 'finished' && listenerFresh.standings && listenerFresh.summary
+      && (device.standingsView?.kind !== PROJECTION_KIND.FINAL || (device.selfRow?.joined === true && !device.ownFinal));
+    finalRepair?.update({ roomId: device.roomId, missing });
+  };
+
   /* ----------------------------- the lifecycle ----------------------------- */
 
   const loadDevice = async () => {
     deviceSeq += 1;
     device.deviceId = `${studentId}-${deviceSeq}`;
     const client = await importClientService(device.deviceId, `simulated device ${device.deviceId}`);
-    device.service = client.service;
+    device.service = withScreenListeners(client.service);
     device.firebase = client.firebase;
+    startFinalRepair();
     if (!storage.has('mm-live-challenge-session')) storage.set('mm-live-challenge-session', globalThis.crypto.randomUUID());
     device.sessionId = storage.get('mm-live-challenge-session');
   };
@@ -910,6 +986,8 @@ export function createSimStudent({ studentId, call, responseFor, profile: profil
     },
     async shutdown() {
       device.closed = true;
+      finalRepair?.dispose();
+      finalRepair = null;
       // This page is gone: its Graph the Line round with it (its queue stays stored).
       device.pageId += 1;
       device.lineRound = null;

@@ -68,6 +68,7 @@ const { createDeviceFarm } = await import('../support/deviceFarm.mjs');
 const { createSimHost } = await import('../support/liveChallengeSimHost.mjs');
 const { STANDINGS_MIN_PUBLISH_INTERVAL_MS, STANDINGS_TOP_ROWS } = await import(path.join(repo, 'functions/shared/liveChallengeStandingsProjection.mjs'));
 const { classStandingsRows } = await import(path.join(repo, 'functions/shared/liveChallengePrivacy.mjs'));
+const { FINAL_READ_AFTER_MS, FINAL_REPAIR_ASK_MS } = await import(path.join(repo, 'src/platform/liveChallenge/challengeFinalRepair.js'));
 const db = admin.firestore();
 
 const SIZES = (process.env.LAUNCH_CERT_SIZES || '5,15,25,35,45,64').split(',').map(Number).filter((size) => size >= 5);
@@ -126,6 +127,20 @@ const describeScreens = (views) => views.map((view) => [
   ...(view.online === false ? ['offline'] : []),
   ...(view.errors?.length ? [`errors: ${view.errors.join(' | ')}`] : []),
 ].join(', ')).join('; ') || 'none';
+
+// A NORMAL FINISH NEEDS NO REPAIR. The finishing commit writes the room's
+// `finished` and its final standings together, so a screen that asked for
+// them (ensureLiveChallengeFinalStandings) or read them from the server (the
+// screen's repair, challengeFinalRepair.js) missed a delivery: a fault this
+// certification reports, not one the repair may hide. The scenario that keeps
+// a screen's final from it on purpose checks the repair itself.
+const repairOf = (view) => view.stats?.finalRepair || { asked: 0, read: 0, applied: 0, lostFinals: 0 };
+const assertNoFinalRepair = (views, label, { except = [] } = {}) => {
+  const repaired = [...views.values()]
+    .filter((view) => !except.includes(view.studentId) && (repairOf(view).asked > 0 || repairOf(view).read > 0))
+    .map((view) => `${view.studentId} ${JSON.stringify(repairOf(view))}`);
+  assert.deepEqual(repaired, [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
+};
 
 /* ------------------------- classes, roster, bank ------------------------- */
 
@@ -526,6 +541,7 @@ for (const size of SIZES) {
       const gameMs = Date.now() - gameStartedAt;
 
       assertEveryDevicePlayed(views, roomId, label);
+      assertNoFinalRepair(views, label);
       const totals = await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
       const standings = assertBoundedStandings(views, { label, gameMs, host, size });
       // A constant listener set per screen — room, standings snapshot, own row,
@@ -648,12 +664,58 @@ test('the host console stops publishing mid-game (asleep, offline, closed): ever
       return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
     }, 30_000, 250);
     assertEveryDevicePlayed(views, roomId, label);
+    assertNoFinalRepair(views, label);
     await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
     // The scenario did what it says: the console published in round 1 and
     // asked for nothing once it went quiet; only the closes and the finish
     // wrote standings after that, and every screen still ends exact (above).
     assert.ok(host.replies.some((reply) => reply.published === true && reply.sentAt < pausedAt), `${label}: the console published while it was awake (its replies: ${hostReplies(host)})`);
     assert.equal(host.requests.filter((at) => at > pausedAt).length, 0, `${label}: a quiet console still asked for live standings`);
+  } finally {
+    await closeScenario({ host, farm, label });
+  }
+});
+
+// THE SCREEN THAT NEVER HEARS THE FINAL. One device's profile keeps every
+// final standings snapshot from its screen, as the lost delivery in the Graph
+// the Line launch did (#867: the room's finished arrived, the final never
+// did, and the server held it). The screen's repair asks the server after
+// 2.5 s (it answers "already final" and writes nothing), then reads the final
+// from the server once, 5 s after that answer, on the device's own
+// connection, through the real rules. Every other screen does nothing at all.
+test('a screen that never hears the final standings shows them from one server read, 7.5 s after the finish; no other screen asks for anything', { timeout: 120_000 }, async () => {
+  const size = 5;
+  const entry = await seedClass(classFor('lostfinal', size));
+  const label = 'a lost final';
+  const roomId = await createGame(entry);
+  const farm = await createDeviceFarm({ workers: WORKERS });
+  const lost = entry.students[0];
+  let host = null;
+  try {
+    host = await openHost(entry, roomId);
+    await Promise.all(entry.students.map((studentId) => farm.add(studentId, {
+      deliveryJitterMs: 150, rttMs: Math.round(random() * 40), answerJitterMs: 1_200, loseFinalStandings: studentId === lost,
+    })));
+    await Promise.all(entry.students.map(async (studentId) => farm.device(studentId).open(await inviteOf(studentId))));
+    await waitUntil(`${label}: lobby`, async () => (await publicPlayers(roomId)).filter((row) => row.joined).length === size
+      && [...(await farm.views()).values()].every((view) => view.clockReady), 30_000, 250);
+    await teacherCall(entry, 'startLiveChallenge', { roomId });
+    await playRounds(entry, farm, roomId);
+    const privateAtLastClose = await privatePlayers(roomId);
+    const finishSentAt = Date.now();
+    await teacherCall(entry, 'finishLiveChallenge', { roomId });
+    const views = await waitUntil(`${label}: finished on every screen`, async () => {
+      const all = await farm.views();
+      return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
+    }, 30_000, 250);
+    const shownAfterMs = Date.now() - finishSentAt;
+    assertEveryDevicePlayed(views, roomId, label);
+    await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
+    const repair = repairOf(views.get(lost));
+    assert.ok(repair.lostFinals >= 1, `${label}: the profile kept the final from the screen (${JSON.stringify(repair)})`);
+    assert.deepEqual([repair.asked, repair.read, repair.applied], [1, 1, 1], `${label}: one call, one read, handed to the screen (${JSON.stringify(repair)})`);
+    assert.ok(shownAfterMs >= FINAL_REPAIR_ASK_MS + FINAL_READ_AFTER_MS, `${label}: the final reached the screen through the repair, ${shownAfterMs} ms after the finish`);
+    assertNoFinalRepair(views, label, { except: [lost] });
   } finally {
     await closeScenario({ host, farm, label });
   }
@@ -706,6 +768,7 @@ test(`Graph Feature Rush, ${RUSH_CLASS} students: every device gets its own grap
       const all = await farm.views();
       return [...all.values()].every((view) => view.room?.status === 'finished' && view.standings?.kind === 'final') ? all : null;
     }, 20_000);
+    assertNoFinalRepair(finished, 'rush');
     assert.equal((await publicPlayers(roomId)).length, RUSH_CLASS, 'one player per student');
     // The rush's final standings are its match result's, on every screen.
     const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
@@ -804,6 +867,7 @@ test(`endurance: ${ENDURANCE_MATCHES} matches in a row for ${ENDURANCE_CLASS} st
       await host.close();
       host = null;
       assertEveryDevicePlayed(views, roomId, label);
+      assertNoFinalRepair(views, label);
       // eslint-disable-next-line no-await-in-loop
       const totals = await assertMatchIntegrity(farm, roomId, entry, views, label, privateAtLastClose);
       answerMs.push(...totals.answerMs);

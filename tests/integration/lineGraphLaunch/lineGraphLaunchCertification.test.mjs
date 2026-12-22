@@ -308,6 +308,12 @@ const assertFinished = async ({ label, entry, roomId, farm, totals }) => {
   const result = (await db.collection('liveChallengeMatchResults').doc(roomId).get()).data();
   const ranks = new Map(result.standings.filter((row) => row.rank !== null).map((row) => [row.playerKey, row.rank]));
   for (const view of finished.values()) assert.equal(view.standings.self?.rank, ranks.get(view.invite.playerKey), `${label}: ${view.studentId}'s final place is the match result's`);
+  // A normal finish needs no repair: the finishing commit writes the room's
+  // finished and its final standings together, so a screen that asked for them
+  // or read them from the server (challengeFinalRepair.js) missed a delivery,
+  // which this certification reports rather than lets the repair hide.
+  const repaired = [...finished.values()].filter((view) => view.stats?.finalRepair?.asked > 0 || view.stats?.finalRepair?.read > 0);
+  assert.deepEqual(repaired.map((view) => `${view.studentId} ${JSON.stringify(view.stats.finalRepair)}`), [], `${label}: a screen needed the final standings repair after a normal finish (a lost delivery)`);
   const lineReport = await waitUntil(`${label}: the report`, async () => (await db.collection('liveChallengeReports').doc(roomId).get()).data()?.lineGraph || null, 15_000);
   assert.equal(lineReport.players.length, entry.students.length, `${label}: the report has every student`);
   assert.equal(lineReport.itemsCompleted, totals.completed, `${label}: the report's lines right are the receipts'`);
