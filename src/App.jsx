@@ -621,6 +621,8 @@ function App() {
   // Held here so the drawer opens OVER the teacher's current work rather than
   // navigating them away from the class monitor or gradebook they were reading.
   const [profileDrawerStudentId, setProfileDrawerStudentId] = useState(null);
+  // The student whose full record Students opens next (the profile's "Open full student record"), until it has.
+  const [recordToOpen, setRecordToOpen] = useState(null);
   // The Student Support Evidence Report, opened for one student from the
   // drawer, the gradebook or the roster. It stacks above the drawer.
   const [supportReportStudentId, setSupportReportStudentId] = useState(null);
@@ -4191,6 +4193,8 @@ function App() {
         setPathLaunchTeks={setPathLaunchTeks}
         setPresenceById={setPresenceById}
         setProfileDrawerStudentId={setProfileDrawerStudentId}
+        recordToOpen={recordToOpen}
+        setRecordToOpen={setRecordToOpen}
         setQuestionEditorAssignment={setQuestionEditorAssignment}
         setQuickSearchOpen={setQuickSearchOpen}
         setResponseInspectorTarget={setResponseInspectorTarget}

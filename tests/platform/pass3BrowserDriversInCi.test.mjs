@@ -77,6 +77,8 @@ const DRIVERS = [
   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'a11yApp', ['secureExamToolFocus']],
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', [
     'teacherWorkflow/assignmentChromeJourneys', 'teacherWorkflow/studentNameJourneys',
+    // A student's panel opens that student's own record, from every way in.
+    'teacherWorkflow/fullStudentRecordJourneys',
     'teacherWorkflow/draftSaveNoticeReloadJourneys', 'teacherWorkflow/phoneSaveLineJourneys',
     // LC23: the Practice Passes switch in the real Review, desktop and phone.
     'teacherWorkflow/practicePassSwitchJourneys',

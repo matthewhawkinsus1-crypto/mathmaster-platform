@@ -241,6 +241,8 @@ export default function TeacherWorkspace({
   setPathLaunchTeks,
   setPresenceById,
   setProfileDrawerStudentId,
+  recordToOpen,
+  setRecordToOpen,
   setQuestionEditorAssignment,
   setQuickSearchOpen,
   setResponseInspectorTarget,
@@ -910,11 +912,12 @@ export default function TeacherWorkspace({
         supportEvents={profileDrawerStudent ? profileDrawerSupportEvents : []}
         sessionSummaries={profileDrawerStudent ? profileDrawerSessionSummaries : []}
         onClose={() => setProfileDrawerStudentId(null)}
-        onOpenFullRecord={(studentId) => {
+        onOpenFullRecord={() => {
           setProfileDrawerStudentId(null);
+          setAssignmentHubTarget(null);
           setTeacherTab('students');
           setPathLaunchTeks(null);
-          setGradebookFilter((current) => ({ ...current, student: studentId }));
+          setRecordToOpen(profileDrawerStudent);
         }}
         onOpenGradebook={(studentId) => {
           const student = allStudents.find((entry) => entry.id === studentId) || null;
@@ -1314,6 +1317,9 @@ export default function TeacherWorkspace({
               onOpenAssignment={openAssignmentHub}
               onOpenStudentWork={(classId, assignmentId, studentId) => handOff.openGradebookFor(classId, assignmentId, studentId)}
               gradingPeriodSettings={gradingPeriodSettings}
+              recordToOpen={recordToOpen}
+              onRecordOpened={setRecordToOpen}
+              onSelectClass={setActiveClass}
             />
           )}
 

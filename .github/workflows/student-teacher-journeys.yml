@@ -1166,6 +1166,14 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/studentNameJourneys.mjs
+      # A student's panel, "Open full student record": from the list, from Find,
+      # with another class chosen, and from an assignment's window, in the usual
+      # and the new teacher view, that student's record opens.
+      - name: '"Open full student record" opens that student''s record'
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/fullStudentRecordJourneys.mjs
       - name: A draft-save notice survives a reload
         if: ${{ !cancelled() }}
         env:
