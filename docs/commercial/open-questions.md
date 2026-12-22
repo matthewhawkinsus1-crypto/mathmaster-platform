@@ -12,9 +12,6 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q212 | Integrator, from the polish fixes lane | The first 15 polish fixes together add 143 downloaded bytes to the student first load and 255 to the teacher first load (measured by the lane; audit eight is reading them). Is that growth all right, so they can be opened as pull requests when audited? Each merge is still asked by number. | Yes. | #921 is rebuilt first: its student-record patch was re-cut to add nothing for students. |
-| Q211 | Integrator, from the tools think tank | The think tank's ten questions, T1 to T10, in section 5 of `docs/plans/2026-12-22-tools-reimagined.md` on `claude/lane-tools-think-tank` (replace two of the four multiple-choice plane questions with Plane Space; build order; a timer that breaks the balance; the meeting point shown; many right answers in a gradebook; Slice It later; prototypes not in the demo; who checks the standards codes; AI-made levels later; sound off by default). | The lane's recommendation on each, except T2: build Grab the Graph and Turn the Planes at the same time in two build lanes, each behind a switch that ships off. | The demo lessons a visiting coordinator sees first. |
-| Q210 | Integrator, from the Texas adoption research lane | Pilot terms: write one public offer, the same for any Texas district, because the lane reads Education Code 31.151 as requiring a publisher to give material free "to the same extent" to every district (the lane's reading, not legal advice; it is the one point it would pay an attorney to check)? | Yes: one public offer, and no pilot terms go to a district before you have read the lane's page on this. | Before any pilot is offered. |
 
 ## Waiting on you, with no recommendation (yours alone)
 

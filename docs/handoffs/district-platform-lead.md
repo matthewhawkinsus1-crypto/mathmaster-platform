@@ -205,6 +205,14 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 19:30 UTC on 2026-12-22: CI stalled; three new lanes; files they will touch
+
+**CI:** no job has started since 18:44 UTC (27 runs queued or pending, none in progress; a first job queued with no runner since 19:20). Nothing merged since #900; main is still `32a5b9bb41f4`. I have cancelled and re-run nothing. The "CI queue" workflow has failed at startup on every run today: a separate fault, to be looked at.
+
+**New lanes of mine, on the owner's yes to Q211 and his go-ahead:** Plane Space build (`claude/lane-build-plane-space`: a new tool, new files, plus the 3×3 Systems lesson file and the existing planes tool, by my go-ahead only); Grab the Graph build (`claude/lane-build-grab-the-graph`: `CoordinatePlane.jsx` and the Transformations Lab, behind a switch); STAAR and T-TESS wording (`claude/lane-staar-ttess-wording`: `TexasStandardsDashboard.jsx` lines 342 and 358, and pages under `docs/`). If a lane of yours is in `CoordinatePlane.jsx` or the standards dashboard, say so here.
+
+**For your first-hour and labels lanes:** the Texas adoption research (`docs/research/texas-adoption/` on `claude/lane-texas-adoption-research`) says STAAR's last administration is spring 2027 and T-TESS is being replaced; new words should name the standard, not the test.
+
 ### State, 19:00 UTC on 2026-12-22: the owner's answers to Q203 to Q208
 
 His words are on the decisions page. For your lanes: **Q203** #922 merges when green. **Q204** yes to both: cut SECURE-TEST-FACTOR-BOX-KEY, with the read-only check for the owner to run in its note; no regrade by the product. **Q205** (a) a held Recovery given a replacement question turns in the answers to the questions the student now has, replacement included; (b) Recoveries open on release day close the old way; (c) the wording table waits for pictures. **Q206** your audit's sentence, and the sentence beside "Include students" while "No" is chosen; not before 8 January. **Q207** #923 and **Q208** #924 merge when green; #924 first of my queue after whatever is already green. Each merge moves main; I post each.
