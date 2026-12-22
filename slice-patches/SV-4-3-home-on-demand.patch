@@ -1,6 +1,6 @@
-From 1815c3e9c4dc18d0afb3e9388eb29da6ef451212 Mon Sep 17 00:00:00 2001
+From d1473d9dfbd6732f107062908342d3fafd6892a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 20:46:21 +0000
+Date: Tue, 22 Dec 2026 21:20:48 +0000
 Subject: [PATCH] Student view slice 4: with the switch on, Home loads on
  demand, and the first draw holds the frame and Home
 
@@ -480,7 +480,7 @@ index 927308ee8..f57359261 100644
 +  }
 +};
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 10ebfde97..4b40e29f5 100644
+index e2d767148..d2a7aa44b 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -266,8 +266,54 @@ const hideEverywhere = async () => {
@@ -990,7 +990,7 @@ index 4db8c7025..60756e563 100644
      },
    }
 
-base-commit: d888d1d3f5041a5b72753a957b83fc32649425f0
+base-commit: 77466dd1291f50b5ca562a656ae5d29a5596ce74
 -- 
 2.43.0
 

@@ -7,8 +7,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 | 3 | Assignments list, assignment page | Audit seven: take with changes. The changes are `SV-3-4-audit.patch`. Gated: 22,142 pass, 0 fail. Notes: `slice-patches/SV-3-delivery.md` |
 | 4 | Home | Audit seven: **take**, after slice 3. `SV-4-2b-estimate.patch` adds "estimate" to the projected TEAMS grade (the integrator's ruling). Gated: 22,142 pass, 0 fail. Notes: `slice-patches/SV-4-delivery.md` |
 | 2b join | "Hide grade" read on these three screens; "Hide" on phone Home | Taken by the integrator, to land with 2b. Cut again on the new `05-A`; full suite not run yet on this cut, then the audit. Notes: `slice-patches/SV-2b-join-hide-delivery.md` |
-| 4, Home on demand | Switch on: only the Home that is drawn is loaded; first load 697,452, under by 12,175 | Patch cut, last in the stack. Full suite: 4 failures, none from it (2 from the old `05-A`, 2 from slice 6). Final cut and rerun wait for the new `05-A`. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
-| 4, Home on demand and the first draw | One patch, last in the stack: `SV-4-3-home-on-demand.patch`, on slice 6 (tree `dcca3f4f`). Today's Home leaves the download, and the new Home and its frame come in the first draw | Working: gates and timing running |
+| 4, Home on demand and the first draw | Today's Home leaves the download, and the new Home and its frame come in the first draw. First assignment 52 to 78 ms later than today's; about 0.2 s later on a slow network | `SV-4-3-home-on-demand.patch`, last in the stack. Full suite running. Notes: `slice-patches/SV-4-3-home-on-demand-delivery.md` |
 
 ## Settled by the integrator (22 December)
 
@@ -50,4 +49,4 @@ With slice 1c, the pop-up no longer slides under a name bar and there is one hea
 ## Owed before the switch goes on
 
 - **Larger text.** When the accessibility lane's `A11Y-M` is on `main`, take the six large-text rules out of `studentNextScreens.css` (lines 175 to 180) in the next patch: the page's root will grow once by itself, and these would double it. Not before, or larger text stops working on these screens. Tried on 22 December in a scratch copy with `A11Y-M` at `c57558e38` and the rules out: laptop, phone and laptop at 200% pass. On a 360-wide phone at 200% with larger text and an open Warm-Up, App's sticky Warm-Up banner and the notice cover the page; reported to that lane.
-- **Time to the first assignment.** Target: no later than today's. After `SV-4-2c` it is 184 ms later on the slow Chromebook setting and 177 on the phone's (before: 952 and 670). To be timed again on the finished stack, then the integrator or the owner decides.
+- **Time to the first assignment.** Target: no later than today's. With `SV-4-3` it is 52 ms later on the slow Chromebook setting and 78 on the phone's, inside the spread between runs. With a slow network added it is 269 and 169 ms later. The integrator or the owner decides whether that is enough.

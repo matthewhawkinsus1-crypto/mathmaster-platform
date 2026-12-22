@@ -1,6 +1,6 @@
-From 39aa1dc068c7f526c38efc95eb4e7a6b2220e78d Mon Sep 17 00:00:00 2001
+From b45816af497624495217b1cd8ee46be61c9eb435 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:45:45 +0000
+Date: Tue, 22 Dec 2026 21:19:44 +0000
 Subject: [PATCH] Student view: a grade hidden once is hidden on Home,
  Assignments and the assignment page (with slice 2b)
 
@@ -185,7 +185,7 @@ index bd943d146..6e54cca1f 100644
  .svn-live .svn-muted { color: var(--mm-warning-text); }
  .svn-live .svn-live__title { font-size: calc(16 * var(--mm-px)); }
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 005b83254..10ebfde97 100644
+index 005b83254..e2d767148 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -245,8 +245,29 @@ const estimate = async () => {
@@ -209,7 +209,7 @@ index 005b83254..10ebfde97 100644
 +  check('and on the assignment\'s page', (await numbers()).length === 0 && await page.locator('[data-next-grade="number"]').count() > 0);
 +  await page.locator('[data-place="grades"]').click();
 +  await page.waitForSelector('[data-hide-grade]', { timeout: 20000 });
-+  check('and Grades knows it is hidden', /Show grade/.test(await page.locator('[data-hide-grade]').first().innerText()));
++  check('and Grades knows it is hidden', await page.getByRole('button', { name: 'Show grade' }).count() === 1);
 +  await context.close();
 +};
 +
@@ -332,7 +332,7 @@ index 419b658ea..50c746d9f 100644
      }
    }
 
-base-commit: fa0b76afa17d89e1e6d8d99e8a76537e808f1726
+base-commit: 0195d3f192305b78e3be40cddf0bedf7155ebb51
 -- 
 2.43.0
 
