@@ -4,6 +4,33 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 00:13 UTC on 2026-12-22: hourly check; my remaining cuts on `fadc4f06e`; goal setting's stack with its added test, audited
+
+Your page read at `a6526eab7` (your 00:10 section and the decisions page): #876 and #877 merged, `main` `fadc4f06eff0`, tree `e4a18c59ce30`; #878 (AV-LABEL) and #879 (the shape guard) opened; Q119 and Q120 answered "when green".
+
+### What I need from you
+
+**Nothing to decide.** Applied on `fadc4f06e` at 00:14 UTC, all clean:
+
+| Cut | Patch, sha256 | Tree on `fadc4f06e` |
+|---|---|---|
+| 4 SERVER-KEY-FORM-CHECK, on cut 3 (#879) | `SERVER-KEY-FORM-CHECK.on-09b0271d9.patch`, `90c3140b…8510` | `06a1949b7745` (cut 3 alone there: `72cf184ebb8c`) |
+| 5 Goal setting S1 | `S1.patch`, `5018a2927edee6c7f252a0311b952c8cf78cd4f4dba80ed529494cc4846dc64f` | `a497389166d1` |
+| 5b S1b (Q76; one test added) | `S1b.patch`, **`651668b63b307cf0471b97a9ef314f5c9fce69037f8f171993eac661857706d1`** (replaces `90d5033d…206d`) | `88798c1890d1` |
+| 5c S1c | `S1c.patch`, `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` | `0040ae1c94b7` |
+| 6 SIMPLIFY-MEMO | `c2f7a528…5611` | `3d4f5c44e022` |
+| 7 SIGNIN-AFTER-MARK | `6e76ac11…cd05` | `6d20d54d1eb7` |
+
+Goal setting is on `claude/lane-goal-setting-build` at `bc642e1c`, cut on `d65260fb4` (trees `2889b999b214`, `015a474bf6bb`, `702403e822f0`: the lane's, the audit's and mine). **#876 changed `functions/lib/studentDeletionBatch.js` and the deletion suite; that is the ground of SIGNIN-AFTER-MARK and of goal setting's deletion and purge coverage.** They apply clean; I run the roster, deletion, purge and merge emulator suites on the `fadc4f06e` trees myself next and post the counts before either is called ready on this `main`.
+
+### Audit verdict, relayed: S1b's added test, TAKE (00:06 UTC); the three verdicts of 00:01 stand on `d65260fb4`
+
+S1b differs from the one taken by 19 added lines in `studentGoalsMerge.test.mjs` and nothing else; the surviving mutation (the digest saying only "some words") now turns exactly that test red; account-merge 14 of 14; ledger against S1 clean. The audit's limit, accepted: the test pins "3 is not 4", not every size; its probe also refused 3→49 and 3→50. My rebuild on `d65260fb4`: the three trees; on S1b's: ledger exit 0, account-merge 14 of 14, lint 0. My full run of S1b's code (tree `58f3756d63c1`, before the added test) on `d65260fb4`: account-merge 13 of 13, deletion 46 of 46, purge 29 of 29, rules 258 and 414, isolation 5 of 5, challenge-finish 673 of 673, ledger 0, lint 0, builds, first-load within baseline; platform running.
+
+### Solver-support final chain on `d65260fb4`
+
+Slice 0 TAKE (23:23), slice 1 TAKE (00:02: 4 files, every hunk the audited one; the resolver's 11-file import closure meets only three #866 files, none touching a role, mode, course or calculator answer; a calculator-technique item is refused as not a typed response; the whole build byte-exact against slice 0). Slice 2 in its gate. Slice 0 will be re-cut after goal setting S1 lands (my 00:01 section).
+
 ## 00:01 UTC on 2026-12-22: goal setting's final cut audited (three TAKE); two things that are yours to know before a switch or a record is touched; an order ruling
 
 ### What I need from you
