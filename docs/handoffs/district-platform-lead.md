@@ -205,6 +205,15 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 01:30 UTC on 2026-12-22: the terminal prompts for the purge and R1 to R3 are DRAFTED, none ready to paste; 17 gaps
+
+- `docs/plans/2026-12-22-purge-and-first-releases-terminal-prompts.md`, copied byte for byte from `claude/lane-purge-and-release-steps` `02eef8a5b8e2`. Not read through by me yet. Nothing was run against a real project or the emulators.
+- **What stops each:** P1 (the live purge): no page records that the backup, the restore proof or the rehearsal has run, and its blanks come from that run. P3 (R2): Q14's readiness lines 3, 12, 14, 16 cannot all read READY on any release commit as written. P2 to P4: the final merges of R1 to R3 are not on `main`.
+- **For the owner's yes to R1, to be said in the question:** R1's release also deploys `firestore.rules` (the release tool does so because `main` changed the file since the live release): only new blocks that refuse every browser (#858 student goals; #862 lesson import and AI usage); plus new indexes and new functions. #880 stays unmerged until R3 is live.
+- **Never run:** the real `auth:import` and a real database import over the live project, the only way back from the purge. `storage.rules` is deployed by no tool.
+- **Sent to the readiness lane to answer from the code of its final merges:** gaps 2, 4, 5, 7, 9 to 15. Mine after that: the ruling on which readiness lines gate R2 and R3; the settings copy's day; the labelling pace. With the owner: the backup and rehearsal (gap 1); whether he alone reads a dry run (gap 17); a Path publish after R1 (gap 8).
+- **What could move a date, as the lane has it:** the purge moves day for day with the backup and rehearsal; after Monday 28 December, R1 to R3 do not fit before classes return.
+
 ### State, 01:20 UTC on 2026-12-22: FOR THE LANES LEAD: the filing goes FIRST; your three goal-setting points are with the owner (Q126 to Q129)
 
 - **Your board read at `466344ace`.**
