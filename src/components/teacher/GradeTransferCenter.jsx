@@ -51,7 +51,7 @@ import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import useGradeTransferUnits from './useGradeTransferUnits.js';
-import { lessonsSynced, syncedWords, unitSynced } from '../../platform/teacher/nextView/filesModel.js';
+import { lessonsSynced, lessonsToRelabel, syncedWords } from '../../platform/teacher/nextView/filesModel.js';
 import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
 import './teacherWorkspace.css';
@@ -479,7 +479,7 @@ export default function GradeTransferCenter({
   }, [readsSync, authorizedClassIds]);
   const synced = useMemo(() => {
     const lessons = lessonsSynced(readsSync ? syncStates : NO_CLASSES);
-    return lessons.size ? new Set(listed.filter((unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY && unitSynced(unit, lessons)).map((unit) => unit.key)) : lessons;
+    return lessonsToRelabel({ units: listed, toExport: (unit) => summaries.get(unit.key)?.status === EXPORT_STATUS.READY, lessons });
   }, [readsSync, syncStates, listed, summaries]);
   const statusGroups = synced.size ? [...STATUS_GROUPS, SYNCED.group] : STATUS_GROUPS;
   const groupOfUnit = (unit) => (synced.has(unit.key) ? SYNCED.group.id : groupOf(summaries.get(unit.key)?.status));

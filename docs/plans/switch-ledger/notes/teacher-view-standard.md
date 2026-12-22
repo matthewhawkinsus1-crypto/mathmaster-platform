@@ -192,3 +192,11 @@ the classic names of the screens they share. Mastery says "Course" and a count
 of TEKS, not the words of the program that holds them. The classic view keeps
 every title. Schedule still reads "Class & Bell Schedule Settings": its title
 is in TeacherWorkspace.jsx, which another lane is changing.
+
+## Patch 21: an open screen follows the switch of view
+
+The page's mark (html[data-teacher-view]) is set in the switch itself, before
+the screens draw again. It was set only after they had, so a shared screen
+left open through a switch kept the other view's title, and Math Tools in the
+classic view showed no tool. Also a test that a lesson already exported is not
+relabelled "In TEAMS"; that rule moved from the screen to filesModel.js, unchanged.

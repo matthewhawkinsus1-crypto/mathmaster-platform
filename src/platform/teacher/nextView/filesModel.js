@@ -29,6 +29,11 @@ export const unitSynced = (unit, lessons) => {
   return parts.length > 0 && parts.every((part) => lessons.has(part.key));
 };
 
+/** The lessons to call "in the gradebook": those the sync has that are still to export. One already exported keeps its own words. */
+export const lessonsToRelabel = ({ units = [], toExport, lessons }) => (
+  lessons.size ? new Set(units.filter((unit) => toExport(unit) && unitSynced(unit, lessons)).map((unit) => unit.key)) : lessons
+);
+
 /** The words for it, with the district's own name for its gradebook. */
 export const syncedWords = (gradebook) => ({
   group: { id: 'synced', label: `In ${gradebook} by the sync`, statuses: [] },

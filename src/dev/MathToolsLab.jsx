@@ -111,7 +111,8 @@ export default function MathToolsLab() {
   const [toolId, setToolId] = useState('transformationsLab');
   // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
   // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
-  const [chosen, setChosen] = useState(() => typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new');
+  const [picked, setPicked] = useState(false);
+  const chosen = picked || typeof document === 'undefined' || document.documentElement.dataset.teacherView !== 'new';
   const [eventLog, setEventLog] = useState([]);
   const definition = getToolDefinition(toolId);
   const Tool = definition.component;
@@ -132,7 +133,7 @@ export default function MathToolsLab() {
     <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
       <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
         <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
-        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setChosen(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
+        <div style={{display:'grid',gap:6}}>{tools.map((tool)=><button key={tool.toolId} type="button" onClick={()=>{setPicked(true);setToolId(tool.toolId);setEventLog([]);}} style={{textAlign:'left',padding:'10px 11px',borderRadius:9,border:chosen&&toolId===tool.toolId?'1px solid #1a73e8':'1px solid transparent',background:chosen&&toolId===tool.toolId?'var(--mm-primary-subtle)':'transparent',color:'var(--mm-text)',fontWeight:chosen&&toolId===tool.toolId?800:600,cursor:'pointer'}}>{tool.label}</button>)}</div>
       </aside>
       {/* The tool and what the bench says about it: the accessibility certification audits each tool here
           (tests/browser/accessibilityTeacherScreens.mjs, the Lab's other tools). */}

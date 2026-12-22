@@ -3,7 +3,7 @@
 // sync has in TEAMS is not "Not exported"; one it does not have still is.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lessonsSynced, unitSynced } from '../../src/platform/teacher/nextView/filesModel.js';
+import { lessonsSynced, lessonsToRelabel, unitSynced } from '../../src/platform/teacher/nextView/filesModel.js';
 
 const answer = (columnMap, ...linked) => ({ classId: 'c1', columnMap, sections: linked.map((sectionRef) => ({ sectionRef })) });
 const part = (key, rows = 1) => ({ key, rows: Array.from({ length: rows }, (_, index) => ({ studentId: `s${index}` })) });
@@ -31,4 +31,12 @@ test('a class linked to two TEAMS sections: a lesson only one of them has is sti
   // A section since unlinked is not waited for, and a class linked to none sends nothing.
   assert.deepEqual([...lessonsSynced([answer(half, '15001/01')])], ['c1__a__classwork']);
   assert.equal(lessonsSynced([answer(half)]).size, 0);
+});
+
+test('a lesson already exported keeps its own words, though the sync has it too', () => {
+  const lessons = lessonsSynced([answer({ 'a@15001/01': 'A1', 'b@15001/01': 'A2' }, '15001/01')]);
+  const units = [part('a'), part('b'), part('c')];
+  const relabelled = (exported) => [...lessonsToRelabel({ units, toExport: (unit) => !exported.includes(unit.key), lessons })];
+  assert.deepEqual(relabelled([]), ['a', 'b'], 'c is not in TEAMS');
+  assert.deepEqual(relabelled(['a']), ['b']);
 });

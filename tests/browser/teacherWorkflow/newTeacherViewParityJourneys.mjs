@@ -96,6 +96,37 @@ const JOURNEYS = [
     if (/course registry|expectations loaded|without inventing/i.test(await page.locator('main').innerText())) throw new Error('Mastery keeps a builder\'s words');
     await done('titles-mastery');
   }],
+  ['switchOpen', 'A screen left open through a switch of view takes the words, and the opening tool, of the view it is now in, both ways', async (page, done) => {
+    const heading = (name) => page.getByRole('heading', { name, exact: true }).first().waitFor({ timeout: WAIT });
+    const toClassic = async () => {
+      await page.locator('summary[aria-label="Account menu"]').click();
+      await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+      await page.locator('.tn-tabs').waitFor({ state: 'detached', timeout: WAIT });
+    };
+    // By the element: a classic tool open full screen lies over the button.
+    const toNew = async () => {
+      await page.getByRole('button', { name: /Try the new teacher view/ }).first().evaluate((button) => button.click());
+      await page.locator('.tn-tabs').waitFor({ timeout: WAIT });
+    };
+    for (const [id, name, words, classicWords] of [
+      ['class', 'Conduct', () => heading('Conduct'), () => heading('Discipline Tracker')],
+      ['grading', 'Tests', () => heading('Tests'), () => heading('College & Career Simulations')],
+      ['grading', 'Readiness', () => heading('Readiness'), () => heading('Class analytics & readiness')],
+      ['grading', 'Mastery', () => page.getByText(/\d+ TEKS$/).first().waitFor({ timeout: WAIT }), () => page.getByText('Active Texas course registry').waitFor({ timeout: WAIT })],
+      ['setup', 'Accounts', () => heading('Accounts'), () => heading('Student Access')],
+      ['setup', 'Math Tools', () => page.getByText('Choose a tool from the list to try it.').waitFor({ timeout: WAIT }), () => page.locator('.mm-tools-lab-tool').waitFor({ state: 'attached', timeout: WAIT })],
+    ]) {
+      const step = (view, run) => run().catch(() => { throw new Error(`${name}, ${view}: the other view's words stay`); });
+      await place(page, id);
+      await tab(page, name);
+      await step('new', words);
+      await toClassic();
+      await step('switched to classic', classicWords);
+      await toNew();
+      await step('switched to new', words);
+    }
+    await done('switch-open');
+  }],
   ['mathTools', 'Setup → Math Tools opens on the list of tools, the menu in sight; a tool opens once it is chosen', async (page, done) => {
     await place(page, 'setup');
     await tab(page, 'Math Tools');
