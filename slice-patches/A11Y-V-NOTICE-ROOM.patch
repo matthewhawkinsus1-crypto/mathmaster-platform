@@ -1,0 +1,81 @@
+diff --git a/docs/plans/switch-ledger/notes/accessibility-notice-room.md b/docs/plans/switch-ledger/notes/accessibility-notice-room.md
+new file mode 100644
+index 000000000..d4a3f4bd1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/accessibility-notice-room.md
+@@ -0,0 +1,9 @@
++# Accessibility V: A notice with large text
++
++Box (a) for every hunk: it needs the owner's own yes.
++
++A notice that opens over the page, such as "Warm-Up is active", took more than half of a phone's window with the browser's text at 200%. In a window less than 30 lines of text high it now takes two fifths at most and scrolls inside itself; its close button stays in sight. A usual laptop or phone sees no change. Nothing graded changes.
++
++- `src/ui/uiKit.css`
++
++Held by `tests/browser/accessibilityFixes/cases/notice-room.mjs`, red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/ui/uiKit.css.json b/docs/plans/switch-ledger/src/ui/uiKit.css.json
+new file mode 100644
+index 000000000..9358ee7dd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/uiKit.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"512a398102617f12","at":"+54,7","box":"a","what":"NEEDS THE OWNER'S YES. G5: a long notice scrolls inside itself where it would cover most of the window (WCAG 1.4.4)"}
++]
+diff --git a/src/ui/uiKit.css b/src/ui/uiKit.css
+index 7ba7f90d1..75ae4dd67 100644
+--- a/src/ui/uiKit.css
++++ b/src/ui/uiKit.css
+@@ -51,6 +51,13 @@
+   animation: mmToastIn 0.18s ease-out;
+ }
+ 
++/* In a window with few lines of text (200% text on a phone), a long notice
++   scrolls inside itself, and its close button stays in reach. */
++@media (max-height: 30em) {
++  .mm-toast { box-sizing: border-box; max-height: 40vh; overflow-y: auto; }
++  .mm-toast__close { position: sticky; top: 0; }
++}
++
+ .mm-toast[data-tone='success'] { border-left-color: var(--mm-success); }
+ .mm-toast[data-tone='error'] { border-left-color: var(--mm-danger); }
+ .mm-toast[data-tone='warning'] { border-left-color: var(--mm-warning); }
+diff --git a/tests/browser/accessibilityFixes/cases/notice-room.mjs b/tests/browser/accessibilityFixes/cases/notice-room.mjs
+new file mode 100644
+index 000000000..2f78c833d
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/notice-room.mjs
+@@ -0,0 +1,33 @@
++/* A notice in a window with few lines of text: it leaves room for the page, all of it can be read, and its close button can be pressed. */
++const WINDOWS = [['a laptop', 1366, 768, 1, []], ['a phone, 200% text', 360, 740, 2, []], ['a phone, 200% text and larger text', 360, 740, 2, ['large-text']], ['a laptop at 200% zoom', 683, 384, 1, []]];
++
++export default [{
++  id: 'G5', wcag: '1.4.4', says: 'the "Warm-Up is active" notice takes no more than two fifths of the window, its last word can be reached, and its close button is in sight and closes it',
++  run: async (kit) => {
++    const read = [];
++    for (const [name, width, height, scale, accommodations] of WINDOWS) {
++      read.push(await kit.withPage({ width, height }, async (page) => {
++        const session = await page.context().newCDPSession(page);
++        await session.send('Page.setFontSizes', { fontSizes: { standard: 16 * scale, fixed: 13 * scale } });
++        await page.goto(kit.appUrl('&as=student&studentId=910005&p3StartMin=3'));
++        const notice = page.locator('.mm-toast').first();
++        await notice.waitFor({ timeout: 60_000 });
++        await page.evaluate((list) => window.__mmHarnessStore.update('grades/910005', { profile: { inclusionStatus: false, accommodations: list, modifications: [], translationLanguage: null } }), accommodations);
++        await page.waitForTimeout(700);
++        const seen = await notice.evaluate((node) => {
++          const box = node.getBoundingClientRect();
++          node.scrollTop = node.scrollHeight;
++          const words = node.querySelector('.mm-toast__message').getBoundingClientRect();
++          const close = node.querySelector('button').getBoundingClientRect();
++          const at = document.elementFromPoint(close.x + close.width / 2, close.y + close.height / 2);
++          return { tall: Math.round(box.height), end: words.bottom <= box.bottom + 1 && words.bottom <= window.innerHeight, close: Boolean(at?.closest('.mm-toast__close')) };
++        });
++        await notice.locator('button').focus();
++        await page.keyboard.press('Enter');
++        const gone = await notice.waitFor({ state: 'detached', timeout: 3000 }).then(() => true, () => false);
++        return { name, height, ...seen, gone, fine: seen.tall <= height * 0.4 + 1 && seen.end && seen.close && gone };
++      }));
++    }
++    return [read.every(({ fine }) => fine), read.map(({ name, tall, height, end, close, gone }) => `${name}: ${tall} of ${height} px, last word ${end ? 'reached' : 'out of reach'}, close button ${close ? 'in sight' : 'covered'}${gone ? '' : ', does not close'}`).join('; ')];
++  },
++}];

@@ -1,6 +1,6 @@
 # Lane: accessibility fixes
 
-**Where it stands:** twenty-one patches and one of tests, on `main` `4d3a1e29f206`, are in `slice-patches/`, with their gates and pictures in
+**Where it stands:** twenty-two patches and one of tests, on `main` `4d3a1e29f206`, are in `slice-patches/`, with their gates and pictures in
 [`accessibility-fixes/delivery.md`](accessibility-fixes/delivery.md). **The full platform suite is still running on this cut: use it to check against, not to merge yet. The cut before it (`c57558e38`) fails five source contracts in H, N, P and Q: do not use those four from it.** Nothing is applied to main. Each patch needs the owner's own yes; **M, O, Q and R go in the same release.**
 The owner's one-page draft is `accessibility-fixes/accessibility-statement-draft.md`.
 
@@ -124,6 +124,7 @@ the question-frame lane.
 | R | What earlier records of the three supports say (Q184) |
 | T | G3, no main heading where the assignment's header is not drawn |
 | U | G4, the Warm-Up banner covers most of a phone with 200% text (1.4.4) |
+| V | G5, a notice covers most of a phone with 200% text (1.4.4) |
 | Not done | F6's lack of room (to the question-frame lane, whose layout it is); F31 (no criterion failed; below) |
 
 ## Found while fixing, and where it went
@@ -136,7 +137,7 @@ the question-frame lane.
 | In the question frame the tools came before the work by keyboard | question-frame, fixed in its 05-F |
 | F53, the time left still told to a student whose plan hides countdowns | polish-fixes, fixed in TIMED-NOTICES-CLOSE. F52 is the same notice, in its queue |
 | In the new question frame with larger text, "Open Work View" covers the end of a heading; the due date is only inside More | question-frame: the heading in 05-F; the due date is a departure for the owner, since Q191 says due times are always kept |
-| At 200% browser text with larger text on a phone, the Warm-Up notice is 529 px tall; in the new view its close button is under the blue bar | polish-fixes, for TIMED-NOTICES-CLOSE. The banner beside it: patch U (G4) |
+| In the new view on a phone, a notice's close button is under the blue bar, at usual text too (notice from 47 px, bar to 92 px) | the frame lane, told 22 December. Today's view does not have it |
 | Answers on My Math Path keep a list of the supports in effect with no version, so old and new cannot be told apart there | the lead; no patch |
 
 ## What the new student view's lanes hold for "Decluttered interface"

@@ -1,7 +1,7 @@
 # Accessibility fixes: delivery notes
 
-Twenty-one patches and one of tests, on `main` `4d3a1e29f206`. The letters on My Math Path come first, then the teacher's, then sign-in, then what students see. Every one is switch-ledger **box (a)**: none goes on without the owner's own yes to it.
-`A11Y-0-TESTS` goes first and changes no product code; after it A to K, and P, each apply alone and in any order; S goes on after K, and L after I; **then M, N, O, P, Q, R, T, U, in that order.** None is behind a switch. Nothing graded changes in any of them. Only N, Q and R change anything saved: one version number in a new support record.
+Twenty-two patches and one of tests, on `main` `4d3a1e29f206`. The letters on My Math Path come first, then the teacher's, then sign-in, then what students see. Every one is switch-ledger **box (a)**: none goes on without the owner's own yes to it.
+`A11Y-0-TESTS` goes first and changes no product code; after it A to K, P and V each apply alone and in any order; S goes on after K, and L after I; **then M, N, O, P, Q, R, T, U, in that order.** None is behind a switch. Nothing graded changes in any of them. Only N, Q and R change anything saved: one version number in a new support record.
 
 | Patch | sha256 | Tree, on main and `0` alone (S: with K; L: with I; M, N, O, Q, R, T, U: on all before them) |
 | --- | --- | --- |
@@ -22,18 +22,19 @@ Twenty-one patches and one of tests, on `main` `4d3a1e29f206`. The letters on My
 | `A11Y-B-QUESTION-CHOOSER.patch` | `6b8f007d1d6af5a4842f06bc02ef364d45bb5cf03f097ad4383c549ac5fd7c0c` | `a9b3adb05c027281a293fbef8218e7e56df13f6b` |
 | `A11Y-T-ASSIGNMENT-HEADING.patch` | `424f30223d613d3c3dbaa31a17745ae5f0eabfa2b2e6f4d80c82032be8d29a31` | `0d7994cf3c73cf46c9e00def43d1a90913c56029` |
 | `A11Y-U-WARMUP-BANNER.patch` | `09035fbcb4ef54c26a013070b7bcc0de6b22238fa6c44a0a06f82a79dedff9cf` | `8b5cf87754579877aa11798c4993b515a52e6400` |
+| `A11Y-V-NOTICE-ROOM.patch` | `4d93ff7460791fdab549a3602f6d38078ab19a7ef7b37d5a8c6328a784969a78` | `1204d35f3afa2f4a0e82efa0fa477d3383f68343` |
 | `A11Y-H-FOCUS-AFTER.patch` | `7462fca3250f18b974162fdb36868daa1bb8c4137fad33a89c58df6459135d65` | `2b3ee2edde9f2ace06da56f9de3a8fa0961c50b2` |
 | `A11Y-S-PATH-HIGH-CONTRAST.patch` | `f2844f32228798cd304f68d3530c69462686d7967dcbb23ba8b1e91b53ec1f0c` | `2b2d4d10d6634e36745f97c427e146c062f1175b` |
 | `A11Y-C-MY-MATH-PATH.patch` | `ce6732a9e448d57d3045138266507d3f0bfb2ab0436f6bfc1b256d37823e4d1c` | `99cfedaf37227a6a1cf393e3d198e5e3838a308c` |
 | `A11Y-G-LIVE-CHALLENGE.patch` | `df02729e88224c3219e7c1181f84ac0afb51b174a57314178f5c0ad9566c9794` | `5ece0768cac31a343785d306049b1a2488545c17` |
 | `A11Y-J-ZOOM-200.patch` | `1d3b1e7a3d93ce8a25f5c44210397d16df7522713d4aa2d66fb6ccac58a0aaa0` | `e1e7ab511c44cc724de802de0374c31f8098de18` |
 
-## Gates, on the final tree `8b5cf87754579877aa11798c4993b515a52e6400` (`0`, then A to K, S, then L to R, T, U)
+## Gates, on the final tree `8b5cf87754579877aa11798c4993b515a52e6400` (`0`, then A to K, S, then L to R, T, U; V is not in it)
 
 | Gate | Result |
 | --- | --- |
-| The new browser cases | **main: 45 of 49 fail; with the patches: 49 of 49 pass.** The four that pass on main are the readers' own check on planted faults, and three guards (F5-mouse, F23-press, F37-125). One clean run of all 49 on this tree. In an earlier run, with the machine loaded, six cases timed out or were read too early and F3 once read 72% hidden at 560 px; F3 then passed 5 of 5 |
-| Each patch alone on main and `0` (or on those it names) | applies; ledger, lint, `audit:theme-colors`, build and first-load budget exit 0, all twenty-two |
+| The new browser cases | **main: 45 of 49 fail; with the patches: 49 of 49 pass** (V has the fiftieth, G5, red on main). The four that pass on main are the readers' own check on planted faults, and three guards (F5-mouse, F23-press, F37-125). One clean run of all 49 on this tree. In an earlier run, with the machine loaded, six cases timed out or were read too early and F3 once read 72% hidden at 560 px; F3 then passed 5 of 5 |
+| Each patch alone on main and `0` (or on those it names) | applies; ledger, lint, `audit:theme-colors`, build and first-load budget exit 0, all twenty-three |
 | The stack | gives exactly the final tree; the ledger against main exits 0 |
 | First load, as written | sign-in +1,394 bytes, a student's Home +3,719, a teacher's Home +4,460 |
 | First load, as downloaded | sign-in +367 bytes, a student's Home +1,370, a teacher's Home +1,656. **Not the zero aimed for**; within the budget, whose baseline is not touched |
@@ -303,11 +304,26 @@ Goes on after R. The new question frame draws a main heading of its own on a pho
 ![Assignments on a phone, 200% browser text, scrolled down.](pictures/u-warmup-banner.png)
 *Assignments on a phone, 200% browser text, scrolled down.*
 
-Found by the student-view screens lane, in the new view; true in today's too. While it is scrolled away the time left is not on the screen; the first reminder and Home still say it. Goes on last, after T.
+Found by the student-view screens lane, in the new view; true in today's too. While it is scrolled away the time left is not on the screen; the first reminder and Home still say it. Goes on last, after T. Polish-fixes' WARMUP-BAND-COVERS-NOTHING changes the same banner's place: its code goes on top of this one cleanly, only the ledger rows need putting in by hand. The two have not been run together.
 
 | Case | WCAG 2.1 | Held to | Before | After |
 | --- | --- | --- | --- | --- |
 | G4 | 1.4.4 | while a Warm-Up is open, its banner never stays over more than a third of the window as the page scrolls | FAIL: a laptop: 54 of 768 px; a phone: 152 of 740 px; a phone, 200% text: 393 of 740 px; a phone, 200% text and larger text: 393 of 740 px; a laptop at 200% zoom: 91 of 384 px | PASS: a laptop: 54 of 768 px; a phone: 152 of 740 px; a phone, 200% text: 0 of 740 px; a phone, 200% text and larger text: 0 of 740 px; a laptop at 200% zoom: 0 of 384 px |
+
+## V. A notice with large text
+
+**This needs the owner's own yes.** A notice that opens over the page, such as "Warm-Up is active", took more than half of a phone's window with the browser's text at 200%. There it now takes two fifths at most and scrolls inside itself, with its close button always in sight. A usual laptop or phone sees no change.
+
+**Where:** any notice that opens over a page, student or teacher, in a window less than about 30 lines of text high; in practice a phone with the browser's text at 200%.
+
+![A phone, 200% browser text.](pictures/v-notice.png)
+*A phone, 200% browser text.*
+
+Applies alone, in any order. Measured on the final tree of the others too (`4bcc7758db08a6db1c10ce822c72ec2989acea36` with this on top): G4 and G5 pass, the ledger exits 0, and the 130 tests of the seven platform files that read notices or their style sheet pass. **The full suite's tree does not have this patch.** In the new view a notice's close button is under the blue bar on a phone, at usual text too: that is a finding with its frame lane, not fixed here.
+
+| Case | WCAG 2.1 | Held to | Before | After |
+| --- | --- | --- | --- | --- |
+| G5 | 1.4.4 | the "Warm-Up is active" notice takes no more than two fifths of the window, its last word can be reached, and its close button is in sight and closes it | FAIL: a laptop: 99 of 768 px, last word reached, close button in sight; a phone, 200% text: 407 of 740 px, last word reached, close button in sight; a phone, 200% text and larger text: 407 of 740 px, last word reached, close button in sight; a laptop at 200% zoom: 96 of 384 px, last word reached, close button in sight | PASS: a laptop: 99 of 768 px, last word reached, close button in sight; a phone, 200% text: 296 of 740 px, last word reached, close button in sight; a phone, 200% text and larger text: 296 of 740 px, last word reached, close button in sight; a laptop at 200% zoom: 96 of 384 px, last word reached, close button in sight |
 
 ## H. What closes or ends
 
