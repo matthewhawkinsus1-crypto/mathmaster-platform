@@ -46,6 +46,8 @@ test('a question with all its numbers is in no count', () => {
 test("the tool's own example is counted as the example, whatever else is read", () => {
   const { gaps } = judged({ type: 'polynomialWorkshop', mode: 'factorQuadratic', polynomial: 'x^2+7x+12' });
   assert.deepEqual(gaps, ['polynomialWorkshop: coefficients missing']);
+  // A base, a relation and a kind have no agreed value: these are not to be looked at, they are wrong.
+  assert.deepEqual(judged({ ...COMPLETE.functionGraph, functionSpec: { type: 'exponential', a: 1, h: 0, k: 0 } }), { ...NOTHING, gaps: ['functionGraph: functionSpec.base missing'] });
 });
 
 test('every variant is judged, and what cannot be built or is not read is reported', () => {
@@ -63,7 +65,6 @@ test('each number a tool has an agreed value for is counted when it is left out,
   const CASES = [
     [{ ...COMPLETE.graphAnalysis, functionSpec: without(quadratic, 'h') }, 'graphAnalysis: functionSpec.h left out'],
     [{ ...COMPLETE.functionGraph, functionSpec: { type: 'linear', m: 2 } }, 'functionGraph: functionSpec.b left out'],
-    [{ ...COMPLETE.functionGraph, functionSpec: { type: 'exponential', a: 1, h: 0, k: 0 } }, 'functionGraph: functionSpec.base left out'],
     [{ ...COMPLETE.investigation, function: without(quadratic, 'k') }, 'functionInvestigation2: function.k left out'],
     [{ ...COMPLETE.operations, g: { type: 'linear', a: 4, k: -3 } }, 'functionOperationsLab: g.h left out'],
     [{ ...COMPLETE.transformations, function: without(quadratic, 'a') }, 'transformationsLab: function.a left out'],

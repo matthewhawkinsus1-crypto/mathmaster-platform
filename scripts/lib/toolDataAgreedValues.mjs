@@ -42,10 +42,7 @@ const functionValues = (spec, field) => {
       .filter(([names]) => !anyGiven(spec, names)).map(([, name]) => `${field}.${name}`);
   }
   const numbers = type === 'constant' ? ['k'] : ['a', 'h', 'k'];
-  return [
-    ...numbers.filter((name) => !given(spec[name])).map((name) => `${field}.${name}`),
-    ...(type === 'exponential' && !anyGiven(spec, ['base', 'b']) ? [`${field}.base`] : []),
-  ];
+  return numbers.filter((name) => !given(spec[name])).map((name) => `${field}.${name}`);
 };
 const leftOut = (source, names, field) => (isObject(source) ? names.filter((name) => !given(source[name])).map((name) => `${field}.${name}`) : []);
 const functionsAt = (...fields) => (question) => fields.flatMap((field) => functionValues(question[field], field));

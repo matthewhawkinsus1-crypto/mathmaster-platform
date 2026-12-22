@@ -29,7 +29,8 @@
  *   - a convention, where leaving a number out has one agreed meaning: a = 1,
  *     h = 0, k = 0, b = 1 and multiplicity 1 in the tools that read them so
  *     (`{ type: 'quadratic' }` IS y = x²), a leading coefficient of 1, an
- *     equation of a radical with nothing outside it;
+ *     equation of a radical with nothing outside it. A base, a relation and a
+ *     sequence's kind have no such meaning: left out, each is a gap;
  *   - an input the tool picks to ask about inside the AUTHOR's own mathematics
  *     and shows on screen: the x of a composition, the sampled point of a
  *     parabola, the marked test point, the first of the author's own sets.
@@ -75,16 +76,39 @@ const needComplex = (value, field) => needNumbers(value, ['re', 'im'], field);
 
 // --- one kind of object --------------------------------------------------------
 const changeNames = (kind) => (kind === 'geometric' ? ['ratio', 'change', 'commonRatio'] : ['difference', 'change', 'commonDifference']);
-const needSequence = (spec, field, fallbackKind) => {
+const CHANGES = ['difference', 'commonDifference', 'ratio', 'commonRatio', 'change'];
+/*
+ * A sequence with no `kind` is read as `fallbackKind`. Its own word for the
+ * change says as much (`difference: 3` is arithmetic); `change: 3`, a ratio or
+ * a `type` does not, and the tool would choose the kind for the author.
+ */
+const needSequence = (spec, field, fallbackKind, declaredKind) => {
   if (!isObject(spec)) return needObject(spec, field);
-  const names = changeNames(spec.kind || fallbackKind);
+  const kind = spec.kind || declaredKind;
+  if (kind && !['arithmetic', 'geometric'].includes(kind)) return [unreadable(`${field}.kind`)];
+  const names = changeNames(kind || fallbackKind);
+  const saysItsKind = names.some((name) => name !== 'change' && given(spec[name]));
+  if (!kind && !saysItsKind && (given(spec.type) || CHANGES.some((name) => given(spec[name])))) return [...needNumber(spec.first, `${field}.first`), missing(`${field}.kind`)];
   const change = names.map((name) => spec[name]).find((value) => value !== undefined && value !== null);
   return [...needNumber(spec.first, `${field}.first`), ...needNumber(change, `${field}.${names[0]}`)];
+};
+
+/*
+ * A function's data. a, h and k have agreed values; the base of an exponential
+ * or a logarithm has none, and every engine puts in 2. `readsB`: the engines
+ * that also take `b` for it, as in a·b^x.
+ */
+const needFunction = (spec, field, { readsB = false } = {}) => {
+  if (!isObject(spec)) return needObject(spec, field);
+  return ['exponential', 'logarithmic'].includes(spec.type || spec.family)
+    ? needNumber(spec.base ?? (readsB ? spec.b : undefined), `${field}.base`) : [];
 };
 
 const vertexAndP = (question) => ['h', 'k', 'p'].flatMap((name) => needNumber(question[name], name));
 
 const exponentialBase = (question) => {
+  // A function written as text ("y=5^x") is taken for one with nothing in it.
+  if (given(question.function) && !isObject(question.function)) return [unreadable('function')];
   const [field, spec] = isObject(question.function) ? ['function.base', question.function]
     : isObject(question.exponential) ? ['exponential.base', question.exponential] : ['base', question];
   return needNumber(spec.base ?? (spec === question ? undefined : spec.b), field);
@@ -100,15 +124,15 @@ const functionFamily = (question) => {
   if (!isObject(question.function)) return needObject(question.function, 'function');
   // This tool starts from its example, 2/(x − 1) − 2, and lays the author's
   // fields over it: what the author leaves out is the example's, not 0 or 1.
-  return [...needGiven(question.function.type, 'function.type'), ...needNumbers(question.function, ['a', 'h', 'k'], 'function')];
+  return [...needGiven(question.function.type, 'function.type'), ...needNumbers(question.function, ['a', 'h', 'k'], 'function'), ...needFunction(question.function, 'function')];
 };
-const transformed = (question) => (question.function ? needObject(question.function, 'function') : needObject(question.target, 'function'));
+const transformed = (question) => (question.function ? needFunction(question.function, 'function') : needFunction(question.target, isObject(question.target) ? 'target' : 'function'));
 const twoSequences = (question) => [
   ...needSequence(question.left, 'left', 'arithmetic'),
   ...needSequence(question.right, 'right', 'geometric'),
   ...needNumber(question.compareN, 'compareN'),
 ];
-const oneSequence = (question) => needSequence(question.sequence, 'sequence', question.kind || 'arithmetic');
+const oneSequence = (question) => needSequence(question.sequence, 'sequence', 'arithmetic', question.kind);
 const asksForTerm = (question) => Array.isArray(question.studentActions) && question.studentActions.includes('findSequenceTerm');
 const matrixGaps = (question) => {
   const { matrix } = question;
@@ -125,10 +149,14 @@ const linearQuadraticGaps = ({ linearQuadratic: system }) => (isObject(system)
 // `expectedConstraints` is read only by the form in which the student builds
 // or reasons; the plain form reads `inequalities` alone.
 const turnedOn = (section) => section === true || (isObject(section) && Object.values(section).some(Boolean));
+// One without its `relation` is read as >=.
+const needRelations = (inequalities, field) => inequalities
+  .flatMap((entry, index) => (isObject(entry) ? needGiven(entry.relation, `${field}[${index}].relation`) : []));
 const inequalityGaps = (question) => {
-  if (question.modeling) return [];
-  if (Array.isArray(question.expectedConstraints) && question.expectedConstraints.length && (turnedOn(question.studentBuild) || turnedOn(question.reasoning))) return [];
-  return needList(question.inequalities, 'inequalities');
+  if (question.modeling) return needRelations(Array.isArray(question.modeling.expectedConstraints) ? question.modeling.expectedConstraints : [], 'modeling.expectedConstraints');
+  if (Array.isArray(question.expectedConstraints) && question.expectedConstraints.length && (turnedOn(question.studentBuild) || turnedOn(question.reasoning))) return needRelations(question.expectedConstraints, 'expectedConstraints');
+  const none = needList(question.inequalities, 'inequalities');
+  return none.length ? none : needRelations(question.inequalities, 'inequalities');
 };
 const algebraicGaps = ({ equations }) => (Array.isArray(equations) && [2, 3].includes(equations.length) ? [] : [given(equations) ? unreadable('equations') : missing('equations')]);
 const solveEquationGaps = (names) => (question) => {
@@ -150,11 +178,11 @@ const ROWS = {
   dataModelingLab: Object.fromEntries(Object.keys(TOOL_GRADING_DECLARATIONS.dataModelingLab.modes).map((mode) => [mode, dataModeling])),
   regressionCalculator: { data: null, scatterplot: null },
   inverseCompositionLab: {
-    full: (question) => [...needObject(question.f, 'f'), ...needObject(question.g, 'g')],
-    composition: (question) => [...needObject(question.f, 'f'), ...needObject(question.g, 'g')],
-    inverse: (question) => needObject(question.f, 'f'),
-    restriction: (question) => needObject(question.f, 'f'),
-    deriveInverse: (question) => needObject(question.f, 'f'),
+    full: (question) => [...needFunction(question.f, 'f'), ...needFunction(question.g, 'g')],
+    composition: (question) => [...needFunction(question.f, 'f'), ...needFunction(question.g, 'g')],
+    inverse: (question) => needFunction(question.f, 'f'),
+    restriction: (question) => needFunction(question.f, 'f'),
+    deriveInverse: (question) => needFunction(question.f, 'f'),
   },
   functionOperationsLab: { functionOperations: null },
   systemsWorkspace: {
@@ -223,7 +251,7 @@ const ROWS = {
     composition: exponentialBase,
   },
   transformationsLab: {
-    match: (question) => needObject(question.target, 'target'),
+    match: (question) => needFunction(question.target, 'target'),
     identify: transformed,
     pointMap: transformed,
     plotTransform: transformed,
@@ -234,7 +262,7 @@ const ROWS = {
     completeSet: setsGaps,
     findMismatch: setsGaps,
     graphMatch: setsGaps,
-    tableAudit: (question) => [...needObject(question.function, 'function'), ...needList(question.rows, 'rows')],
+    tableAudit: (question) => [...needFunction(question.function, 'function'), ...needList(question.rows, 'rows')],
     linearConnections: null,
     unrouted: null,
   },
@@ -243,7 +271,7 @@ const ROWS = {
     domainRange: functionFamily,
     intercepts: functionFamily,
     behavior: functionFamily,
-    compare: (question) => [...needObject(question.left, 'left'), ...needObject(question.right, 'right'), ...needNumber(question.x, 'x')],
+    compare: (question) => [...needFunction(question.left, 'left'), ...needFunction(question.right, 'right'), ...needNumber(question.x, 'x')],
   },
   graphing2: {
     slopeIntercept: lineGaps,
@@ -274,6 +302,12 @@ const ROWS = {
 
 export const TOOL_DATA_ROWS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([tool, modes]) => [tool, Object.freeze(modes)])));
 
+// The graph questions that are not registry tools. They have no example, but the
+// engine that draws and marks them gives a missing base the same 2.
+const graphed = (question) => (isObject(question.functionSpec) ? needFunction(question.functionSpec, 'functionSpec', { readsB: true }) : []);
+const GRAPH_ROWS = { functionGraph: graphed, graphAnalysis: graphed, functionInvestigation: graphed, graphStory: graphed };
+export const isGraphQuestionWithData = (name) => Object.prototype.hasOwnProperty.call(GRAPH_ROWS, name);
+
 const toolAndMode = (question) => {
   if (!isObject(question)) return null;
   const tool = resolveGradingSurfaceId(question);
@@ -287,7 +321,8 @@ const toolAndMode = (question) => {
  */
 export const toolDataGaps = (question) => {
   const at = toolAndMode(question);
-  const row = at && TOOL_DATA_ROWS[at.tool][at.mode];
+  const graph = isObject(question) ? question.toolId || question.type : '';
+  const row = at ? TOOL_DATA_ROWS[at.tool][at.mode] : isGraphQuestionWithData(graph) && GRAPH_ROWS[graph];
   if (!row) return [];
   try {
     return row(question);

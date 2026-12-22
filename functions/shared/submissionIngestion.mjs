@@ -87,6 +87,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
 import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
 
 import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
+import { TOOL_DATA_MISSING_REASON, toolDataGaps } from './toolQuestionData.mjs';
 import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs';
 
 export {
@@ -673,6 +674,16 @@ export const buildIngestedAttempt = ({
    */
   if (globalThis.__CALCULATOR_TECHNIQUES__ !== false && !calculatorTechniquesOn() && isCalculatorTechniqueItem(gradingQuestion)) {
     return { blocked: true, reason: 'calculator-techniques-off' };
+  }
+  /*
+   * A TOOL QUESTION WITHOUT ITS NUMBERS IS HELD, WHATEVER WAS SENT
+   * (settings/serverGrading.refuseToolSamples). An answer the server cannot
+   * mark again (an older client's plain text, or none) would take the
+   * sanitized path below on the browser's verdict, which was reached on the
+   * tool's own example.
+   */
+  if (refuseToolSamples === true && envelope.kind !== 'questionReplacement' && toolDataGaps(gradingQuestion).length) {
+    return { blocked: true, reason: TOOL_DATA_MISSING_REASON };
   }
   /*
    * A grader can learn only while grading that the student was shown a

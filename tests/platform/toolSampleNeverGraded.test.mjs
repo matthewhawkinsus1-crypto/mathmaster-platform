@@ -270,7 +270,7 @@ test('only an exact true turns it on', () => {
 });
 
 const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
-const ingest = (question, refuseToolSamples) => {
+const ingest = (question, refuseToolSamples, sent = {}) => {
   const stored = { ...question, activityRole: 'classwork' };
   return buildIngestedAttempt({
     envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
@@ -278,6 +278,7 @@ const ingest = (question, refuseToolSamples) => {
       activityRole: 'classwork', capturedAt: CAPTURED_AT, previousTotalAttempts: 0,
       record: { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 0, variantIndex: 0 },
       response: workOn(stored, AUTHORS_ANSWER).response,
+      ...sent,
     })),
     assignment: { id: 'A1', schemaVersion: 5, releaseAt: '2026-09-01T00:00:00Z' },
     question: stored, canonicalRecord: null, gradeDocument: { classId: null }, ingestedAt: CAPTURED_AT + 1000,
@@ -297,6 +298,24 @@ test('a submission on it is held for review with its reason, and no score is bui
   assert.equal(off.record.status, 'attempted', 'off, it is marked wrong as before');
   assert.deepEqual(off, ingest(SAMPLE), 'and off is what a caller that passes nothing gets');
   assert.equal(ingest(SOUND, true).record.status, 'correct', 'a question with its numbers is marked as ever');
+});
+
+test('an answer the server could not mark again is held too, never credited on the browser\'s word', () => {
+  // The browser reached "correct" on the tool's own x² − 5x + 6.
+  const record = { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, variantIndex: 0 };
+  const SENT = {
+    'an older client\'s plain text': { record, response: { kind: 'scalar', value: '(x-2)(x-3)' } },
+    'an empty answer': { record, response: { kind: 'scalar', value: '' } },
+    'no answer at all': { record, response: null },
+  };
+  for (const [name, sent] of Object.entries(SENT)) {
+    const held = ingest(SAMPLE, true, sent);
+    assert.equal(held.blocked, true, name);
+    assert.equal(held.reason, TOOL_DATA_MISSING_REASON, name);
+    assert.equal(held.record, undefined, name);
+    assert.equal(ingest(SAMPLE, false, sent).blocked, false, `off, ${name} is taken as before`);
+    assert.equal(ingest(SOUND, true, sent).blocked, false, `${name}, on a question with its numbers`);
+  }
 });
 
 const SCHEDULE = Object.freeze({
@@ -371,11 +390,12 @@ before(async () => {
 after(async () => { delete globalThis.__READ_SETTING__; await screen?.close(); });
 
 /** The real QuestionEngine, mounted for one question, with settings/serverGrading as given. */
-const mountEngine = async (question, { serverGrading = {}, props = {} } = {}) => {
+const mountEngine = async (question, { serverGrading = {}, props = {}, wait = 300 } = {}) => {
   const asked = [];
   globalThis.__READ_SETTING__ = async (name) => {
     asked.push(name);
     if (serverGrading === 'offline') throw new Error('offline');
+    if (serverGrading === 'no answer') return new Promise(() => {});
     return { data: () => serverGrading };
   };
   const failures = [];
@@ -390,7 +410,7 @@ const mountEngine = async (question, { serverGrading = {}, props = {} } = {}) =>
       ...props,
     }),
   });
-  await new Promise((resolve) => { setTimeout(resolve, 300); });
+  await new Promise((resolve) => { setTimeout(resolve, wait); });
   await mounted.interact.undo();
   const text = mounted.text();
   await mounted.close();
@@ -421,6 +441,33 @@ test('off, or when the setting cannot be read, the student\'s screen is as it wa
     assert.doesNotMatch(text, /Example only/, 'no teacher\'s note on a student\'s screen');
     assert.deepEqual(failures, []);
   }
+});
+
+test('a setting that never answers is off after the wait, and until then the student sees neither the tool nor a refusal', async () => {
+  const waiting = await mountEngine(SAMPLE, { serverGrading: 'no answer' });
+  assert.match(waiting.text, /Opening question/);
+  assert.doesNotMatch(waiting.text, TOOL_ON_SCREEN);
+  assert.doesNotMatch(waiting.text, new RegExp(NOT_READY));
+  const { text, failures } = await mountEngine(SAMPLE, { serverGrading: 'no answer', wait: 4500 });
+  assert.match(text, TOOL_ON_SCREEN);
+  assert.doesNotMatch(text, new RegExp(NOT_READY));
+  assert.deepEqual(failures, []);
+});
+
+test('a question marked by a server-graded host is sent without its key, so a field it lacks is no gap', async () => {
+  const { text, asked, failures } = await mountEngine(SAMPLE, { serverGrading: { refuseToolSamples: true }, props: { serverGrading: { pathToolId: 'polynomialWorkshop', submit: async () => null } } });
+  assert.doesNotMatch(text, new RegExp(NOT_READY));
+  assert.match(text, TOOL_ON_SCREEN);
+  assert.deepEqual(asked, []);
+  assert.deepEqual(failures, []);
+});
+
+test('a graph question without its base is refused on the screen and held by the server', async () => {
+  const graph = { type: 'functionGraph', prompt: 'Graph it.', questionId: 'q1', functionSpec: { type: 'exponential', a: 1, h: 0, k: 0 } };
+  const { text, errors } = await mountEngine(graph, { serverGrading: { refuseToolSamples: true } });
+  assert.deepEqual(errors, []);
+  assert.match(text, new RegExp(NOT_READY));
+  assert.equal(ingest(graph, true, { response: { kind: 'scalar', value: '1' } }).reason, TOOL_DATA_MISSING_REASON);
 });
 
 test('a teacher\'s preview keeps the example, labelled; seen as a student it is the student\'s screen', async () => {

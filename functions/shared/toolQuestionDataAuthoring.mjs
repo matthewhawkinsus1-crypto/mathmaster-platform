@@ -19,7 +19,7 @@ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Arra
 const FUNCTION = ['family', 'type', 'kind', 'id', 'label', 'notation', 'variable', 'color', 'a', 'b', 'c', 'h', 'k', 'm', 'x', 'y', 'p', 'base', 'slope', 'intercept', 'value',
   'inputScale', 'expression', 'latex', 'equation', 'coefficients', 'domain', 'range', 'domainMode', 'inverseBranch', 'restrictedDomain', 'referencePoints', 'points', 'orientation',
   'xMin', 'xMax', 'minX', 'maxX', 'includeMin', 'includeMax', 'continuous', 'pieces'];
-const SEQUENCE = ['kind', 'type', 'first', 'difference', 'ratio', 'change', 'commonDifference', 'commonRatio', 'startIndex', 'label', 'notation', 'name'];
+const SEQUENCE = ['kind', 'first', 'difference', 'ratio', 'change', 'commonDifference', 'commonRatio', 'startIndex', 'label', 'notation', 'name'];
 const FACTORS = ['root', 'multiplicity', 'label', 'latex'];
 const INEQUALITY = ['id', 'label', 'latex', 'A', 'B', 'C', 'm', 'b', 'relation'];
 const COMPLEX = ['re', 'im', 'label'];

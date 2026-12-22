@@ -13,6 +13,8 @@ import {
   resolveFamilyPreviewInstance,
 } from '../functions/shared/questionFamilyInstance.mjs';
 import { allocateAssignmentQuestionValues } from '../functions/shared/questionValue.mjs';
+import { isGraphQuestionWithData, toolDataGaps } from '../functions/shared/toolQuestionData.mjs';
+import { toolDataGapMessage } from '../functions/shared/toolQuestionDataAuthoring.mjs';
 import { explicitRelationGivenProducts } from './platform/contract/relationGivenProducts.js';
 // A linear equation whose variable cancels opens in the relation workspace (one
 // rule, shared with Pre-Flight's warning: specialCaseEquations.js).
@@ -805,6 +807,10 @@ const typeChecks = ({ label, name, version, which, lab = version, labWhich = whi
     if (!toolValidation.isValid) {
       throw new Error(`${label} (${name}) is invalid${which}: ${toolValidation.errors.join(' | ')}`);
     }
+  }
+  if (isGraphQuestionWithData(name)) {
+    const gaps = toolDataGaps({ ...version, type: name, toolId: name });
+    if (gaps.length) throw new Error(`${label} (${name}) is invalid${which}: ${toolDataGapMessage(gaps)}`);
   }
   // A fraction answer is graded as one written number, so an answer key
   // that is not one ("three quarters", "3:4", "x/4") could never be matched.

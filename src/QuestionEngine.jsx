@@ -1056,14 +1056,14 @@ function QuestionEngineBody({
   // (`viewAsStudent`): that preview is the student's screen, and no teacher
   // badge or sentence is drawn into it.
   const teacherPolicyView = (executionScope === 'teacherPreview' && viewAsStudent !== true) || executionScope === 'teacherRepairPreview';
-  // A registry tool whose question lacks its numbers would open on the tool's
-  // own example (toolQuestionData.mjs). A student reads "This question is not
+  // A tool or graph whose question lacks its numbers would open on numbers of
+  // its own (toolQuestionData.mjs). A student reads "This question is not
   // ready" instead, with settings/serverGrading.refuseToolSamples on; a
   // teacher's preview shows the example, labelled. A server-graded host's item
   // is sent without its key, so a field it lacks there is not a gap.
   const toolGaps = useMemo(
-    () => (missingToolDefinition && !serverGraded ? toolDataGaps(processedQuestion) : []),
-    [missingToolDefinition, serverGraded, processedQuestion],
+    () => (serverGraded ? [] : toolDataGaps(processedQuestion)),
+    [serverGraded, processedQuestion],
   );
   const toolSampleRefused = useToolSampleRefusal(toolGaps.length > 0 && !teacherPolicyView);
   const toolDataNotReady = toolSampleRefused === true;
@@ -2782,8 +2782,6 @@ function QuestionEngineBody({
     }
 
     if (missingToolDefinition) {
-      // Only a question with a gap waits, and only for the setting.
-      if (toolSampleRefused === null) return <p role="status" className="mathmaster-work-view-loading">Opening Work View…</p>;
       const Tool = missingToolDefinition.component;
       return (
         // Under server grading the tool must not render a verdict: it has no
@@ -3038,6 +3036,11 @@ function QuestionEngineBody({
       savedWorkNote={resolutionSavedWorkNote || ''}
       draftKey={draftKey}
     />
+  ) : toolSampleRefused === null ? (
+    // Only a question with a gap waits, and only for the setting.
+    <p role="status" className="mathmaster-work-view-loading">Opening question…</p>
+  ) : toolDataNotReady ? (
+    <ToolDataNotReady onNextQuestion={onNextQuestion} nextQuestionLabel={nextQuestionLabel} />
   ) : null;
 
   // One predicate for what the button refuses; auto-submit (autoSubmitWhenSolved) uses it too.
@@ -4145,7 +4148,7 @@ function QuestionEngineBody({
             </div>
           </div>
         ) : null}
-        {resolutionFailurePanel || (toolDataNotReady ? <ToolDataNotReady onNextQuestion={onNextQuestion} nextQuestionLabel={nextQuestionLabel} /> : null) || (
+        {resolutionFailurePanel || (
         // A module that could not render shows only its panel here, and that
         // panel's "Start this question fresh" must work on a closed question —
         // the case it was built for (RUN-13): the area is not disabled then.
