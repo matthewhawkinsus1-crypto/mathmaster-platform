@@ -20,7 +20,7 @@ I rebuilt it on main by keeping both sides' ledger entries: tree `14ed91a67e29`,
 | 1 | SIGN-IN-GUIDE | `0d4b61818f6e` | `17aa1e21ae93` | **TAKE** | Nothing. Applies on main as it is (tree `397d8e5c5b0c`) |
 | 2 | LOGGER-MESSAGE-KEY | `b3a2fc33ef4c` | `e62c26ef9d96` | **TAKE WITH CHANGES** | Re-cut on current main, both sides' ledger entries kept; update the district jobs suite (below) |
 | 3 | WEEKLY-PATH-FAILS-LOUD | `e98b04f40dac` | `6dd97ad61e5c` | **TAKE WITH CHANGES** | Re-cut; update the district jobs suite; two test gaps (below) |
-| 4 | CLASSROOM-TOKEN-REVOKED | `de8610e9a28e` | `6aa9087df254` | **TAKE WITH CHANGES** | Re-cut only |
+| 4 | CLASSROOM-TOKEN-REVOKED | `de8610e9a28e` | `6aa9087df254` | **TAKE WITH CHANGES** | Re-cut; the two Classroom stubs (below) |
 | 5 | RUNBOOKS | `457e0cb22b3d` | `60219e76dd4f` | **TAKE WITH CHANGES** | Three changes to `restore-one-student.md` (below) |
 | 6 | DESIGNS | `9d8b134ef916` | `3ef5887497c3` | **TAKE** | Nothing. Options only; its three questions are the owner's |
 
@@ -45,7 +45,13 @@ I rebuilt it on main by keeping both sides' ledger entries: tree `14ed91a67e29`,
 
 `test:district-jobs:emulator`, with the whole wave on main: 10 pass, 5 fail. The lane's page does not list this suite.
 Four failures are the weekly job now ending as failed, because the suite's Classroom stub returns no coursework id. One pins the log field `message`, now `error`.
-The product behaviour looks right; the suite has to be updated with the patches. Not confirmed yet: that plain main passes it, and which patch owns which failure. Both are being run.
+The product behaviour looks right; the suite has to be updated with the patches. Plain main passes it, 15 of 15, so the wave causes them. Which patch owns which failure is still being run.
+
+### The Live Challenge finish suite goes red (patch 4)
+
+`npm run test:challenge-finish`, with the whole wave on main: 669 pass, 5 fail, all in `tests/integration/classroomPushPacing.test.mjs`. Plain main passes that file, 7 of 7.
+The suite's Classroom stubs have no `noteRevokedAuthorization`, so both grade triggers throw. The deployed module has it, so this is a test gap, not a product fault.
+With that function added to the stubs in `canonicalPersistenceHarness.mjs` and `testCycleCertificationHarness.mjs`, in a scratch copy, the file passes 7 of 7. **Owed with patch 4.**
 
 ### Planted faults
 
@@ -57,6 +63,6 @@ Green, so not held: the two named under 3.
 - Done: the switch ledger for each patch against its parent, with the worktree at the patch's head, and for the stack on main: all pass. Lint on main: no errors seen in the output I kept, warnings only.
   `tests/tools` on main: 2,029 pass, 0 fail. The four test files the patches add or change, on the lane's base: 20 pass, 0 fail.
   Emulator suites on main: teacher tokens 4 pass; lesson import 6 pass; district jobs as above.
-- Running: `npm run test:platform` on main, the Live Challenge finish suite, and about 20 other emulator suites.
+- Running: `npm run test:platform` on main, and about 20 other emulator suites.
   Classroom push drain and callable boundaries exited 2 when two emulators started together; they are being run again alone and count as not run until then.
 - Not run: the browser drivers these patches can reach (the workflows `live-challenge-option-b` and `student-pass3-emulator-journeys`); any Google or production call.
