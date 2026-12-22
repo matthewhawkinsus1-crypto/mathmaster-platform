@@ -1,0 +1,1636 @@
+From ddaa687b8ea937fe455c35b892ced8eba7a12289 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:31:46 +0000
+Subject: [PATCH] Ten grade 8 drafts for 8.10C on Shapes on the Plane
+
+In neither bank. No student can get one while the tool's switch is off.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ drafts/shapes-on-the-plane/grade8.json        | 1415 +++++++++++++++++
+ .../platform/shapesOnThePlaneGrade8.test.mjs  |  194 +++
+ 2 files changed, 1609 insertions(+)
+ create mode 100644 drafts/shapes-on-the-plane/grade8.json
+ create mode 100644 tests/platform/shapesOnThePlaneGrade8.test.mjs
+
+diff --git a/drafts/shapes-on-the-plane/grade8.json b/drafts/shapes-on-the-plane/grade8.json
+new file mode 100644
+index 000000000..774138faf
+--- /dev/null
++++ b/drafts/shapes-on-the-plane/grade8.json
+@@ -0,0 +1,1415 @@
++{
++  "documents": [
++    {
++      "id": "mm_gen_8_8_10C_place-translation",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-place-translation",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "placeImage",
++      "prompt": "Triangle $ABC$ moves by the rule $(x,y)\\to(x {{dx|signed}},y {{dy|signed}})$. Place its image.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "translate",
++          "dx": "{{dx}}",
++          "dy": "{{dy}}"
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "The rule tells how each coordinate changes.",
++        "reasoning": [
++          "Each $x$ changes by ${{dx}}$ and each $y$ changes by ${{dy}}$.",
++          "$A$ goes from $({{xa}},{{ya}})$ to $({{pxa}},{{pya}})$."
++        ],
++        "answerSummary": "$A'({{pxa}},{{pya}})$, $B'({{pxb}},{{pyb}})$, $C'({{pxc}},{{pyc}})$"
++      },
++      "attemptFeedback": [
++        "Move $A$ alone first. Then move $B$ and $C$ the same way."
++      ],
++      "supportHints": [
++        "Which number in the rule moves the triangle left or right?"
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "dx": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0
++            ]
++          },
++          "dy": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)",
++          "pxa": "xa+dx",
++          "pya": "ya+dy",
++          "pxb": "xb+dx",
++          "pyb": "yb+dy",
++          "pxc": "xc+dx",
++          "pyc": "yc+dy"
++        },
++        "constraints": [
++          "w != h",
++          "abs(pxa) <= 8",
++          "abs(pya) <= 8",
++          "abs(pxb) <= 8",
++          "abs(pyb) <= 8",
++          "abs(pxc) <= 8",
++          "abs(pyc) <= 8"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_place-reflection",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-place-reflection",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "placeImage",
++      "prompt": "Reflect triangle $ABC$ over the ${{axis}}$-axis. $A$ is at $({{xa}},{{ya}})$. Place the image.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "reflect",
++          "line": "{{axis}}-axis"
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "A reflection over the ${{axis}}$-axis keeps each ${{axis}}$-coordinate.",
++        "reasoning": [
++          "Each vertex stays the same distance from the axis, on the other side.",
++          "So the other coordinate changes sign."
++        ],
++        "answerSummary": "Keep each ${{axis}}$-coordinate. Change the sign of the other one."
++      },
++      "attemptFeedback": [
++        "Is each new vertex as far from the axis as the old one?"
++      ],
++      "supportHints": [
++        "Find the ${{axis}}$-axis. Which vertex is closest to it?"
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "axis": {
++            "type": "choice",
++            "values": [
++              "x",
++              "y"
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)"
++        },
++        "constraints": [
++          "w != h"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_place-rotation",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-place-rotation",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "placeImage",
++      "prompt": "Rotate triangle $ABC$ ${{q}}^\\circ$ counterclockwise about the origin. $A$ is at $({{xa}},{{ya}})$. Place the image.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "rotate",
++          "turn": "{{q}}ccw",
++          "cx": 0,
++          "cy": 0
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "This turn trades the coordinates and changes one sign.",
++        "reasoning": [
++          "The rule is $(x,y)\\to({{n|coef}}y,{{c|coef}}x)$.",
++          "$A$ goes from $({{xa}},{{ya}})$ to $({{pxa}},{{pya}})$."
++        ],
++        "answerSummary": "$A'({{pxa}},{{pya}})$, $B'({{pxb}},{{pyb}})$, $C'({{pxc}},{{pyc}})$"
++      },
++      "attemptFeedback": [
++        "Turn one vertex at a time. Its distance from the origin stays the same."
++      ],
++      "supportHints": [
++        "Try $A$ first. One $90^\\circ$ turn moves it to the next quadrant."
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "q": {
++            "type": "choice",
++            "values": [
++              90,
++              270
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)",
++          "c": "2-q/90",
++          "n": "-c",
++          "pxa": "-c*ya",
++          "pxb": "-c*yb",
++          "pxc": "-c*yc",
++          "pya": "c*xa",
++          "pyb": "c*xb",
++          "pyc": "c*xc"
++        },
++        "constraints": [
++          "w != h"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_undo-translation",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-undo-translation",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "reverseReasoning",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "placeImage",
++      "find": "preimage",
++      "prompt": "The rule $(x,y)\\to(x {{dx|signed}},y {{dy|signed}})$ made triangle $A'B'C'$. Place triangle $ABC$, where it started.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "translate",
++          "dx": "{{dx}}",
++          "dy": "{{dy}}"
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "To undo a slide, go the opposite way.",
++        "reasoning": [
++          "The rule changed $x$ by ${{dx}}$ and $y$ by ${{dy}}$. Undo both.",
++          "$A'$ at $({{xa}},{{ya}})$ came from $A$ at $({{pxa}},{{pya}})$."
++        ],
++        "answerSummary": "$A({{pxa}},{{pya}})$, $B({{pxb}},{{pyb}})$, $C({{pxc}},{{pyc}})$"
++      },
++      "attemptFeedback": [
++        "Use the rule on your point $A$. Does it land on $A'$?"
++      ],
++      "supportHints": [
++        "The triangle you see is the image. Which way did it come from?"
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "dx": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0
++            ]
++          },
++          "dy": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)",
++          "pxa": "xa-dx",
++          "pya": "ya-dy",
++          "pxb": "xb-dx",
++          "pyb": "yb-dy",
++          "pxc": "xc-dx",
++          "pyc": "yc-dy"
++        },
++        "constraints": [
++          "w != h",
++          "abs(pxa) <= 8",
++          "abs(pya) <= 8",
++          "abs(pxb) <= 8",
++          "abs(pyb) <= 8",
++          "abs(pxc) <= 8",
++          "abs(pyc) <= 8"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_undo-rotation",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-undo-rotation",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "reverseReasoning",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "placeImage",
++      "find": "preimage",
++      "prompt": "A turn of ${{q}}^\\circ$ counterclockwise about the origin made triangle $A'B'C'$. $A'$ is at $({{xa}},{{ya}})$. Place triangle $ABC$, where it started.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "rotate",
++          "turn": "{{q}}ccw",
++          "cx": 0,
++          "cy": 0
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "To undo a turn, turn back the same amount.",
++        "reasoning": [
++          "Turn ${{q}}^\\circ$ clockwise about the origin.",
++          "$A'$ at $({{xa}},{{ya}})$ came from $A$ at $({{pxa}},{{pya}})$."
++        ],
++        "answerSummary": "$A({{pxa}},{{pya}})$, $B({{pxb}},{{pyb}})$, $C({{pxc}},{{pyc}})$"
++      },
++      "attemptFeedback": [
++        "Turn your point $A$ the way the problem says. Does it land on $A'$?"
++      ],
++      "supportHints": [
++        "The triangle you see is the image. Which way should you turn it?"
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "q": {
++            "type": "choice",
++            "values": [
++              90,
++              270
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)",
++          "c": "2-q/90",
++          "n": "-c",
++          "pxa": "c*ya",
++          "pxb": "c*yb",
++          "pxc": "c*yc",
++          "pya": "-c*xa",
++          "pyb": "-c*xb",
++          "pyc": "-c*xc"
++        },
++        "constraints": [
++          "w != h"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_rule-translation",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-rule-translation",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "writeRule",
++      "prompt": "Triangle $ABC$ is translated onto triangle $A'B'C'$. $A$ is at $({{xa}},{{ya}})$. Write the rule.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "translate",
++          "dx": "{{dx}}",
++          "dy": "{{dy}}"
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "A slide adds the same numbers to every point.",
++        "reasoning": [
++          "$A$ goes from $({{xa}},{{ya}})$ to $({{pxa}},{{pya}})$.",
++          "So $x$ changes by ${{dx}}$ and $y$ changes by ${{dy}}$."
++        ],
++        "answerSummary": "$(x,y)\\to(x {{dx|signed}},y {{dy|signed}})$"
++      },
++      "attemptFeedback": [
++        "Compare $A$ and $A'$. How far did $x$ change? How far did $y$ change?"
++      ],
++      "supportHints": [
++        "Count the squares from $A$ to $A'$, across and then up or down."
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "dx": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0
++            ]
++          },
++          "dy": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)",
++          "pxa": "xa+dx",
++          "pya": "ya+dy",
++          "pxb": "xb+dx",
++          "pyb": "yb+dy",
++          "pxc": "xc+dx",
++          "pyc": "yc+dy"
++        },
++        "constraints": [
++          "w != h",
++          "abs(pxa) <= 8",
++          "abs(pya) <= 8",
++          "abs(pxb) <= 8",
++          "abs(pyb) <= 8",
++          "abs(pxc) <= 8",
++          "abs(pyc) <= 8"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_rule-reflection",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-rule-reflection",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "writeRule",
++      "prompt": "Triangle $ABC$ is reflected over one axis. $A$ is at $({{xa}},{{ya}})$. Write the rule.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "reflect",
++          "line": "{{axis}}-axis"
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "It is reflected over the ${{axis}}$-axis.",
++        "reasoning": [
++          "Every ${{axis}}$-coordinate stays the same.",
++          "The other coordinate changes sign."
++        ],
++        "answerSummary": "Keep ${{axis}}$. Put a negative sign on the other letter."
++      },
++      "attemptFeedback": [
++        "Compare $A$ and $A'$. Which coordinate stayed the same?"
++      ],
++      "supportHints": [
++        "Write the coordinates of $A$ and $A'$ side by side."
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "axis": {
++            "type": "choice",
++            "values": [
++              "x",
++              "y"
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)"
++        },
++        "constraints": [
++          "w != h"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_rule-rotation",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-rule-rotation",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "writeRule",
++      "prompt": "Triangle $ABC$ is rotated about the origin. $A$ is at $({{xa}},{{ya}})$. Write the rule.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "rotate",
++          "turn": "{{q}}ccw",
++          "cx": 0,
++          "cy": 0
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "It is a ${{q}}^\\circ$ counterclockwise turn.",
++        "reasoning": [
++          "The turn trades the coordinates and changes one sign.",
++          "$A$ goes from $({{xa}},{{ya}})$ to $({{pxa}},{{pya}})$."
++        ],
++        "answerSummary": "$(x,y)\\to({{n|coef}}y,{{c|coef}}x)$"
++      },
++      "attemptFeedback": [
++        "Test your rule on $B$. Does it land on $B'$?"
++      ],
++      "supportHints": [
++        "Do the new coordinates use the same numbers, in a new order?"
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "q": {
++            "type": "choice",
++            "values": [
++              90,
++              270
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)",
++          "c": "2-q/90",
++          "n": "-c",
++          "pxa": "-c*ya",
++          "pya": "c*xa"
++        },
++        "constraints": [
++          "w != h"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_rule-half-or-full-turn",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-rule-half-or-full-turn",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "conceptual",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "writeRule",
++      "prompt": "Triangle $ABC$ is rotated ${{q}}^\\circ$ about the origin. $A$ is at $({{xa}},{{ya}})$. Write the rule.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "rotate",
++          "turn": "{{q|abs}}",
++          "cx": 0,
++          "cy": 0
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "See where one vertex lands.",
++        "reasoning": [
++          "$A$ goes from $({{xa}},{{ya}})$ to $({{pxa}},{{pya}})$.",
++          "The same thing happens to every point."
++        ],
++        "answerSummary": "$(x,y)\\to({{k|coef}}x,{{k|coef}}y)$"
++      },
++      "attemptFeedback": [
++        "Where does $A$ land? Compare its coordinates before and after."
++      ],
++      "supportHints": [
++        "A full turn is $360^\\circ$. How much of a full turn is this?"
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "q": {
++            "type": "choice",
++            "values": [
++              180,
++              360
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)",
++          "k": "4*(q/360)-3",
++          "pxa": "k*xa",
++          "pya": "k*ya"
++        },
++        "constraints": [
++          "w != h"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_8_8_10C_name-the-move",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.10C"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.10C:gen-name-the-move",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.10C",
++      "taskType": "reverseReasoning",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "planeFigures",
++      "mode": "nameMoves",
++      "prompt": "Name a move that takes triangle $ABC$ onto triangle $A'B'C'$. $A$ is at $({{xa}},{{ya}})$. You may list more than one move.",
++      "shape": {
++        "vertices": [
++          {
++            "name": "A",
++            "x": "{{xa}}",
++            "y": "{{ya}}"
++          },
++          {
++            "name": "B",
++            "x": "{{xb}}",
++            "y": "{{yb}}"
++          },
++          {
++            "name": "C",
++            "x": "{{xc}}",
++            "y": "{{yc}}"
++          }
++        ]
++      },
++      "moves": [
++        {
++          "type": "rotate",
++          "turn": "{{q}}ccw",
++          "cx": 0,
++          "cy": 0
++        }
++      ],
++      "grid": {
++        "xMin": -8,
++        "xMax": 8,
++        "yMin": -8,
++        "yMax": 8
++      },
++      "solutionReview": {
++        "headline": "One move does it: turn ${{q}}^\\circ$ counterclockwise about the origin.",
++        "reasoning": [
++          "Read the letters $A$, $B$, $C$ around each triangle. They go the same way around.",
++          "So it is not one reflection. Its sides point new ways, so it is a turn."
++        ],
++        "answerSummary": "Rotate ${{q}}^\\circ$ counterclockwise about $(0,0)$. Other lists can work too."
++      },
++      "attemptFeedback": [
++        "Do your moves to $A$. Then do them to $B$. Where do they land?"
++      ],
++      "supportHints": [
++        "Do the letters go around both triangles in the same direction?"
++      ],
++      "generator": {
++        "parameters": {
++          "ax": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "ay": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "w": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "h": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "s": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "sx": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "sy": {
++            "type": "choice",
++            "values": [
++              1,
++              -1
++            ]
++          },
++          "q": {
++            "type": "choice",
++            "values": [
++              90,
++              270
++            ]
++          }
++        },
++        "derived": {
++          "xa": "sx*ax",
++          "ya": "sy*ay",
++          "xb": "sx*(ax+w)",
++          "yb": "ya",
++          "xc": "sx*(ax+s)",
++          "yc": "sy*(ay+h)"
++        },
++        "constraints": [
++          "w != h"
++        ]
++      }
++    }
++  ]
++}
+diff --git a/tests/platform/shapesOnThePlaneGrade8.test.mjs b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+new file mode 100644
+index 000000000..664d56e8e
+--- /dev/null
++++ b/tests/platform/shapesOnThePlaneGrade8.test.mjs
+@@ -0,0 +1,194 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++
++/*
++ * TEN GRADE 8 DRAFTS FOR 8.10C ON SHAPES ON THE PLANE. They are in neither
++ * bank and no student can get one. Each answer here is worked out from what the
++ * student is sent, never from the authored moves, and marked by the two real
++ * graders (My Math Path's and the classroom's), which must agree.
++ */
++globalThis.__NEW_COURSES__ = true;
++const { samplePathInstances } = await import('../../functions/shared/pathQuestionGeneration.mjs');
++const { auditPathQuestionQuality } = await import('../../functions/shared/pathQuestionQuality.mjs');
++const { planeFiguresGrader } = await import('../../functions/shared/serverGrading/tools/planeFigures.mjs');
++const { planeFigureQuestionProblems } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
++const { RECAP_INSTANCE_DRAWS, RECAP_MIN_DISTINCT_INSTANCES } = await import('../../functions/shared/pathRecapWithheld.mjs');
++const { isMathSegment, splitMathSegments } = await import('../../src/components/common/mathSegments.js');
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const root = new URL('../../', import.meta.url);
++const read = (file) => readFileSync(new URL(file, root), 'utf8');
++const DRAFTS = JSON.parse(read('drafts/shapes-on-the-plane/grade8.json')).documents;
++const short = (question) => question.id.replace('mm_gen_8_8_10C_', '');
++const DRAWS = 40;
++const zero = (value) => (value === 0 ? 0 : value);
++
++/** Quarter turns counterclockwise, flips and slides, written out again for this test alone. */
++const TURN = { 90: ([x, y]) => [-y, x], 180: ([x, y]) => [-x, -y], 270: ([x, y]) => [y, -x], 360: ([x, y]) => [x, y] };
++const FLIP = { x: ([x, y]) => [x, -y], y: ([x, y]) => [-x, y] };
++const slideBy = (dx, dy) => ([x, y]) => [x + dx, y + dy];
++const words = (text, pattern) => { const match = pattern.exec(text); assert.ok(match, `${pattern} in ${text}`); return match.slice(1); };
++const slideIn = (text) => {
++  const [a, dx, b, dy] = words(text, /\(x,y\)\\to\(x ([+-]) (\d+),y ([+-]) (\d+)\)/);
++  return [a === '-' ? -dx : Number(dx), b === '-' ? -dy : Number(dy)];
++};
++const turnIn = (text) => Number(words(text, /\$(\d+)\^\\circ\$/)[0]);
++/** Where each corner to place belongs, from the words of the question and the drawn corners. */
++const PLACED = {
++  'place-translation': (text) => slideBy(...slideIn(text)),
++  'place-reflection': (text) => FLIP[words(text, /over the \$([xy])\$-axis/)[0]],
++  'place-rotation': (text) => { assert.match(text, /counterclockwise about the origin/); return TURN[turnIn(text)]; },
++  'undo-translation': (text) => { const [dx, dy] = slideIn(text); return slideBy(-dx, -dy); },
++  'undo-rotation': (text) => { assert.match(text, /counterclockwise about the origin/); return TURN[360 - turnIn(text)]; },
++};
++/** The right rule and wrong ones, from the two figures the student sees. */
++const RULES = {
++  'rule-translation': ([[x, y]], [[u, v]]) => ({ right: [`x + ${u - x}`, `${v - y} + y`], wrong: [[`x + ${x - u}`, `y + ${v - y}`], [`x + ${v - y + 20}`, `y + ${u - x}`]] }),
++  'rule-reflection': ([[, y]], [[, v]]) => (v === y ? { right: ['-x', 'y'], wrong: [['x', '-y'], ['-x', '-y']] } : { right: ['x', '-1*y'], wrong: [['-x', 'y'], ['y', 'x']] }),
++  'rule-rotation': ([[, y]], [[u]]) => (u === y ? { right: ['y', '-x'], wrong: [['-y', 'x'], ['-x', '-y'], ['y', 'x']] } : { right: ['-y', 'x'], wrong: [['y', '-x'], ['-x', '-y'], ['-y', '-x']] }),
++  'rule-half-or-full-turn': ([[x]], [[u]]) => (u === x ? { right: ['x', 'y'], wrong: [['-x', '-y'], ['y', 'x']] } : { right: ['-x', '-y'], wrong: [['x', 'y'], ['-y', '-x'], ['-x', 'y']] }),
++};
++
++const issue = async (question) => {
++  const plan = await mathPath.buildIssuePlan(question);
++  assert.equal(plan.issuable, true, `${question.id}: ${plan.reason}`);
++  return { grading: plan.privateGrading, tool: plan.toolPayload.tool, served: mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'qi-shapes', attemptsAllowed: 3, toolPayload: plan.toolPayload }) };
++};
++const inPath = async (grading, work) => (await mathPath.gradePathToolResponse(grading, { raw: work })).isCorrect;
++const inClass = (question, work) => { const result = planeFiguresGrader().grade(question, work); assert.equal(result.graded, true, result.reason); return result.isCorrect; };
++const cornersOf = (shape) => shape.vertices.map(({ x, y }) => [x, y]);
++const each = async (draft, check) => {
++  for (const { question, reason } of samplePathInstances(draft, DRAWS)) {
++    assert.ok(question, reason);
++    assert.deepEqual(planeFigureQuestionProblems(question), [], question.prompt);
++    const { grading, tool, served } = await issue(question);
++    assert.doesNotMatch(JSON.stringify(served), /"moves"|"dx"|"turn"|"line"|"solutionReview"/);
++    const both = async (work, verdict) => {
++      assert.equal(await inPath(grading, work), verdict, `${question.prompt} ${JSON.stringify(work)}`);
++      assert.equal(inClass(question, work), verdict, `${question.prompt} ${JSON.stringify(work)}`);
++    };
++    await check({ question, grading, tool, both, corners: cornersOf(tool.shape) });
++  }
++};
++
++test('ten drafts, all 8.10C, on a new id each, in neither bank', () => {
++  assert.deepEqual(DRAFTS.map(short), ['place-translation', 'place-reflection', 'place-rotation', 'undo-translation', 'undo-rotation', 'rule-translation', 'rule-reflection', 'rule-rotation', 'rule-half-or-full-turn', 'name-the-move']);
++  const banks = ['seed/pathQuestionBank/grade8_pathQuestionBank_seed.json', 'drafts/grade8.json'].map(read);
++  for (const draft of DRAFTS) {
++    assert.deepEqual([draft.alignmentKeys, draft.courseId, draft.familyVersion], [['texas:8.10C'], 'grade8', 1]);
++    for (const bank of banks) assert.ok(!bank.includes(draft.id) && !bank.includes(draft.familyId), draft.id);
++  }
++});
++
++for (const draft of DRAFTS.filter((entry) => PLACED[short(entry)])) {
++  test(`${short(draft)}: each corner is right on one square only, on ${DRAWS} draws`, async () => {
++    await each(draft, async ({ question, grading, tool, both, corners }) => {
++      assert.ok(!Object.hasOwn(tool, 'imageShape'), 'the corners to place are not sent');
++      const belongs = Object.fromEntries(corners.map((corner, index) => ['ABC'[index], PLACED[short(draft)](question.prompt)(corner).map(zero)]));
++      await both({ points: belongs }, true);
++      let right = 0;
++      for (let x = -8; x <= 8; x += 1) {
++        for (let y = -8; y <= 8; y += 1) {
++          const verdict = x === belongs.A[0] && y === belongs.A[1];
++          right += verdict ? 1 : 0;
++          assert.equal(await inPath(grading, { points: { ...belongs, A: [x, y] } }), verdict, `${question.prompt} A at ${x}, ${y}`);
++        }
++      }
++      assert.equal(right, 1, 'the right square is on the grid');
++      // Two letters exchanged, a corner left out, the figure left where it was.
++      await both({ points: { ...belongs, A: belongs.B, B: belongs.A } }, false);
++      await both({ points: { A: belongs.A, B: belongs.B } }, false);
++      await both({ points: Object.fromEntries(corners.map((corner, index) => ['ABC'[index], corner])) }, false);
++      // The coordinates of A named in the words are the ones on the grid.
++      const named = /\$A'?\$ is at \$\((-?\d+),(-?\d+)\)\$/.exec(question.prompt);
++      if (named) assert.deepEqual(named.slice(1).map(Number), corners[0]);
++      // The solution's own corners.
++      const { answerSummary } = question.solutionReview;
++      if (/\(/.test(answerSummary)) assert.deepEqual([...answerSummary.matchAll(/\((-?\d+),(-?\d+)\)/g)].map((match) => match.slice(1).map(Number)), Object.values(belongs));
++      else assert.match(answerSummary, new RegExp(`^Keep each \\$${corners[0][0] === belongs.A[0] ? 'x' : 'y'}\\$`));
++    });
++  });
++}
++
++for (const draft of DRAFTS.filter((entry) => RULES[short(entry)])) {
++  test(`${short(draft)}: the rule read from the two figures is right, and the usual wrong ones are not, on ${DRAWS} draws`, async () => {
++    const seen = new Set();
++    await each(draft, async ({ question, tool, both, corners }) => {
++      const images = cornersOf(tool.imageShape);
++      const { right, wrong } = RULES[short(draft)](corners, images);
++      seen.add(right.join());
++      await both({ xRule: right[0], yRule: right[1] }, true);
++      for (const [xRule, yRule] of wrong) await both({ xRule, yRule }, false);
++      await both({ xRule: right[0], yRule: '' }, false);
++      await both({ xRule: String(images[0][0]), yRule: String(images[0][1]) }, false);
++      assert.deepEqual(words(question.prompt, /\$A\$ is at \$\((-?\d+),(-?\d+)\)\$/).map(Number), corners[0]);
++      const { headline, answerSummary } = question.solutionReview;
++      if (short(draft) === 'rule-reflection') {
++        const kept = right[0] === 'x' ? 'x' : 'y';
++        assert.ok(headline.includes(`the $${kept}$-axis`) && answerSummary.startsWith(`Keep $${kept}$.`), question.prompt);
++      } else {
++        // The rule the solution prints is a right answer too.
++        const [xRule, yRule] = words(answerSummary, /\\to\(([^,]+),([^)]+)\)/);
++        await both({ xRule, yRule }, true);
++      }
++      if (short(draft) === 'rule-half-or-full-turn') assert.deepEqual(TURN[turnIn(question.prompt)](corners[1]).map(zero), images[1]);
++    });
++    assert.ok(seen.size >= 2, 'the same rule every time would be an answer to learn by heart');
++  });
++}
++
++test(`name-the-move: any list that lands every corner is right, on ${DRAWS} draws`, async () => {
++  const seen = new Set();
++  await each(DRAFTS.at(-1), async ({ question, tool, both, corners }) => {
++    const images = cornersOf(tool.imageShape);
++    const q = [90, 180, 270].find((turn) => corners.every((corner, index) => String(TURN[turn](corner).map(zero)) === String(images[index])));
++    seen.add(q);
++    const about = { cx: '0', cy: '0' };
++    await both({ moves: [{ type: 'rotate', turn: `${q}ccw`, ...about }] }, true);
++    await both({ moves: [{ type: 'rotate', turn: `${360 - q}cw`, ...about }] }, true);
++    await both({ moves: [{ type: 'reflect', line: 'y=x' }, { type: 'reflect', line: q === 90 ? 'y-axis' : 'x-axis' }] }, true);
++    await both({ moves: [{ type: 'rotate', turn: `${360 - q}ccw`, ...about }] }, false);
++    await both({ moves: [{ type: 'reflect', line: 'x-axis' }] }, false);
++    await both({ moves: [{ type: 'translate', dx: String(images[0][0] - corners[0][0]), dy: String(images[0][1] - corners[0][1]) }] }, false);
++    assert.equal(turnIn(question.solutionReview.answerSummary), q);
++    assert.doesNotMatch(question.prompt, /rotat|turn|\^/, 'the question does not name the move');
++  });
++  assert.deepEqual([...seen].sort(), [270, 90]);
++});
++
++const said = (text) => splitMathSegments(text).map((part) => (isMathSegment(part) ? ' M ' : part)).join('');
++const count = (text) => said(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
++const sentences = (text) => said(text).split(/(?<=[.!?])\s+/).filter(Boolean);
++test('the quality audit, the recap, and the writing standard', () => {
++  for (const draft of DRAFTS) {
++    // The audit does not yet know that this tool's shape and moves are its key, so it says 'missing-grading' and
++    // would keep all ten out of a bank. That rule belongs to the tool's own patch; the tests above mark every one.
++    assert.deepEqual(auditPathQuestionQuality(draft).issues.map((entry) => entry.code).filter((code) => code !== 'missing-grading'), [], draft.id);
++    const draws = samplePathInstances(draft, RECAP_INSTANCE_DRAWS);
++    assert.ok(new Set(draws.map(({ question }) => question.prompt)).size >= RECAP_MIN_DISTINCT_INSTANCES, draft.id);
++    for (const { question } of draws) {
++      const { headline, reasoning, answerSummary } = question.solutionReview;
++      for (const text of [question.prompt, headline, ...reasoning, answerSummary, ...question.supportHints, ...question.attemptFeedback]) {
++        for (const sentence of sentences(text)) assert.ok(count(sentence) <= 15, `${draft.id}: ${sentence}`);
++        assert.doesNotMatch(text, /[—–]|\{\{|undefined|NaN|--|\d\.\d/, draft.id);
++      }
++      for (const text of [...question.supportHints, ...question.attemptFeedback]) assert.ok(count(text) <= 20 && sentences(text).length <= 3, `${draft.id}: ${text}`);
++    }
++  }
++});
++
++test('switched off, as shipped, none of the ten can be issued', async () => {
++  const { spawnSync } = await import('node:child_process');
++  const { NODE_TEST_CONTEXT: _parent, ...env } = process.env;
++  const run = spawnSync(process.execPath, ['--input-type=module', '-e', `
++    import { readFileSync } from 'node:fs';
++    import { createRequire } from 'node:module';
++    const { samplePathInstances } = await import('./functions/shared/pathQuestionGeneration.mjs');
++    const mathPath = createRequire(process.cwd() + '/x.js')('./functions/lib/mathPath.js');
++    const plans = [];
++    for (const draft of JSON.parse(readFileSync('drafts/shapes-on-the-plane/grade8.json', 'utf8')).documents) plans.push((await mathPath.buildIssuePlan(samplePathInstances(draft, 1)[0].question)).issuable);
++    console.log(JSON.stringify(plans));`], { cwd: root, encoding: 'utf8', env });
++  assert.equal(run.status, 0, run.stderr);
++  assert.deepEqual(JSON.parse(run.stdout), Array(10).fill(false));
++});
