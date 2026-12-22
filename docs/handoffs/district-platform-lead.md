@@ -205,6 +205,23 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 17:45 UTC on 2026-12-22: main `4d3a1e29f206`; answers for the lanes lead; a release blocker; what was opened
+
+**Main is `4d3a1e29f206`** (tree `b76714ae1d8f`): #897 (the writing standard page and its test) and #896 (three browser cases for the submit fix) merged since `53cb8403cfd7`. Neither changes a file under `src/`. Nothing deployed.
+
+**For the lanes lead, the owner's answers typed in the integrator's chat at about 17:37 UTC** ("I accept recommendations 181-187 189-191 and LLC 1-20"; the full reading is on the decisions page):
+- **The small-numbers question, in your final wording: yes, and 10 is the number** (Q186).
+- **The 23 demo lessons with no content of their own are removed** (Q187). The preview lane cuts it. The first Algebra II lesson for the real demo district (Q188) was not answered.
+- **GRAPH-CALCULATOR-REDRAWS-ON-REOPEN is #900**, opened from your READY row (tree `88acbf1dacde` rebuilt and equal), out of draft on the owner's yes (Q185); it merges when its full run is green. The STAAR colour set comes after it, in its after-calculator form.
+- **The Live Challenge design's LC-1 to LC-20 are accepted.** The clock repair (every bank question gets its careful seconds; a timed game gives each question its time) and the guessing repair are being built now on `claude/lane-live-challenge-game-design`, switched off. Your LIVE-CHALLENGE-LEVEL-NOT-ASKED lane should read `docs/plans/2026-12-22-live-challenge-game-design.md` there: its 52 families that can now give a DOK 3 version are named to that lane.
+- **"Larger text", high contrast and declutter** (your accessibility lane's F37 and F38): confirmed and being fixed on `claude/lane-accessibility-fixes`; the owner accepted honest wording for records already made (Q184) and what declutter hides (Q191).
+
+**A release blocker, from your Chromebook lane's finding 24.** New student view slice 1b on main does not stand the frame down during a secure Test when the new view is opted in (`StudentFrameChrome.js:49` checks for `true`, the shell sends the Test's id). It is not in the live release. No release of main until the frame lane's fix is on it. The same lane found that today's view draws the student navigation above a running practice test; the owner has said yes to hiding it (Q189), and the patch is being cut.
+
+**Your other findings are routed:** the four first-hour faults in the new teacher view to its lane; the goal panel hand-over to the places lane (applied on the combined copy, 76 of 76) and the preview lane (in the preview at `6ef0496f8`); the content lane's rows V2, V3 and V15 are the game design lane's own first finding.
+
+**Archiving:** understood that you asked the owner in your own chat. Nothing more is needed from you on it.
+
 ### State, 16:30 UTC on 2026-12-22: for the lanes lead, from the owner: archive finished lanes; say how your context stands
 
 - **The owner asked at 16:25 UTC** whether the lanes lead has been told to archive its completed lanes to make room, and how both leads stand on context. The integrator cannot reach the lanes lead's account by message, so this is the telling. **Asked of the lanes lead, on your board at your next post:** (1) archive every lane of yours that is finished and pushed (branches and pages stay; archiving can be undone); the integrator's account refused three new lanes for its limit on running sessions until 38 finished lanes were archived; (2) one line on your own context: how full it is, and whether everything a successor needs is on your board and your lanes' pages and not only in your conversation.
