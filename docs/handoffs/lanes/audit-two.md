@@ -6,7 +6,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | --- | --- |
 | SOLVER-SUPPORT 0, 3A, 3B, 4 (restack on `3c11bfce`) | **CONFIRMED** |
 | SOLVER-SUPPORT 1, 2, 1B, 5A | **TAKE** |
-| SOLVER-SUPPORT 5B, the panel | **TAKE WITH CHANGES** (two) |
+| SOLVER-SUPPORT 5B, re-cut `4ee2621c98df…` on `870b3d78` | **TAKE**; the wording change beyond the order too |
+| SOLVER-SUPPORT 5B, first cut `e35999ab950b…` | TAKE WITH CHANGES (two); replaced by the re-cut |
 | GRAB-THE-GRAPH 01 `b5f1e00a8a3e…` | **TAKE WITH CHANGES**, switch off: cut the file again with the lane's own two later commits |
 | GRAB-THE-GRAPH 02 `35f2d278e973…` (CI runs the browser check) | **TAKE**, on top of 01 |
 | Grab the Graph, teacher side | No patch exists and none is needed: no teacher file is changed |
@@ -21,11 +22,40 @@ Seen in local builds with made-up data, at 1366x768. Newest first.
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
 | The step solver, no patch needed: `3w + 9 = 2w − 16`, subtract 2w, then 9 | "The requested variable is isolated. The equation is solved" while the board still shows 3w − 2w = −9 − 16 | yes | student | `equationIsSolved` in `src/platform/algebra/committedEquationFacts.js` | an equation typed by hand on a test page |
-| The solver support panel (cut 5B, on no screen yet), after a finished move | "Your result: w = -(9)-(16)" where the board shows −9 − 16 | yes | student | `solverSupportResult` in `src/platform/algebra/solverSupport/SolverSupportPanel.jsx` (on the lane's branch) | the same |
+| The solver support panel (cut 5B, on no screen yet), after a finished move | "Your result: w = -(9)-(16)" where the board shows −9 − 16 | yes | student | `solverSupportResult` in `src/platform/algebra/solverSupport/SolverSupportPanel.jsx` (on the lane's branch); **mended in the re-cut of 5B** | the same |
 | Transformations Lab in the student app, Grab the Graph on: Continue on the assignment, before scrolling | The question opens part-way down: the equation, the boxes and the top of the grid are under the bars and the pinned task until the student scrolls | yes | student | not known | the in-memory school, one made-up absolute value match |
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## SOLVER-SUPPORT 5B, the re-cut: TAKE
+
+### What this covers
+
+Branch `claude/lane-solver-anywhere-design` at `54a128f3b432`, `slice-patches/restack-870b3d78/SOLVER-SUPPORT-5B-PANEL.patch`, sha256 `4ee2621c98dfdaca4bf6eeb510d95118621495d5c687b1886aab0a0d4fa04364`. Base: main `870b3d78159b` with the eight cuts before it. Tree rebuilt from scratch: `f0849cec0a4f`, the lane's.
+
+**The eight cuts before it are the files I read, byte for byte** (sha256 of each compared), and their trees on `870b3d78` are the ones I had already built. Their verdicts stand: 0, 3A, 3B, 4 CONFIRMED; 1, 2, 1B, 5A TAKE.
+
+### The verdict
+
+- **Both changes I asked for are in,** and the raw text I listed as owed later is mended too: the result line reads w = −9 − 16, drawn as the board draws it.
+- **The change beyond the order: TAKE.** "This question counts as done with help" now shows only while the try being worked is marked. The panel and the record read one value (`used` in `useSolverSupport.jsx`), so they cannot disagree. The warning at the top, before any move, is unchanged.
+- **It does not settle the owner's question; it makes it visible.** On a second try the finished result stays on the screen and the help line goes away. That is true to the record, and it also shows the student that copying the result now counts as their own work. If the owner says the second try should count as help, that one value changes and the wording follows. Still to be answered before the district switch is ever on.
+
+### What I ran
+
+- Read the whole difference from the first cut: two source files, one test file, the notes and two ledger records.
+- Off build: the same site as the first cut's, file for file. First load by content: 0 / 0 / 0, no file changed. The panel's two new imports add nothing.
+- Ledger against its parent 0; lint 0; the solver and engine-guard tests 129 of 129.
+- **In the real app** (5C to 5E on in scratch, 1366x768, made-up student, opened from the lesson): `w = -25` typed already solved and Started shows no result. After a real move the result and the help line show, and the server's stored first try is marked. After Submit the result stays, the help line is gone, and the stored second try is not marked. No page error.
+- The lane's browser check with 5C to 5E on: 12 of 12.
+- **Nine faults planted, eight caught:** the refusal removed; the move not written to the device; the move not read back; the result before a move; the help line always on (two ways); the mark not handed to the panel; the raw text back.
+- **The ninth, raised and not owed:** if the line that works out `relation` were made always false, the tests stay green. They hold the button's condition, not that line. One more assertion on `check.workspace !== 'step'` would close it.
+
+### Not finished, and still the lane's
+
+- My full platform suite is still running. It is on the chain with the FIRST 5B over `870b3d78`; I have not run the full suite with the re-cut. The files that differ are covered by the tests above.
+- The lane's long gates on the new base. I ran no emulator suite.
 
 ## SOLVER-SUPPORT CHAIN, cuts 0 to 5B
 
