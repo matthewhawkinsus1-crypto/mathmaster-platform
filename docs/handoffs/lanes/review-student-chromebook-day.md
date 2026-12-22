@@ -152,7 +152,7 @@ As with finding 1, the stall has to outlast the pause before the click. A click 
 rarer: 1 of 56 with no made-up stall. SERIOUS and not BLOCKER for that reason alone; what it costs when it happens is as
 bad. **On main a pause or a dropped connection at that moment loses it too:** after the teacher resumed, the box said 77 and
 the Test held 1. With the fix both hold 77. Tool items lose their last keys the same way on `main`, and keep them with the
-fix. A second thing seen: on a question's first answer the save line appears and moves Next, so a click made in a stall can
+fix. A second thing seen (checked again without any scrolling by the script, `rig/nextMoves.mjs`: Next drops 37 pixels at the first key): on a question's first answer the save line appears and moves Next, so a click made in a stall can
 miss it (8 of 8); the answer is safe and the student presses again.
 
 ### Finding 23 in detail
@@ -259,6 +259,21 @@ read the server list it goes to and did not open the teacher's page.
 - **Keyboard only:** sign-in to a graded answer with no trackpad; the answer box has focus on arrival (`n1`).
 - **1366 by 768:** no sideways scrolling and no control off the screen on any screen visited, including sign-in, home,
   Grades, Rewards, My Math Path, Tests, a Test question and a Live Challenge round.
+
+## How the pictures and positions were taken
+
+Checked on 22 December for one script fault: scrolling, focusing or resizing the page before measuring it. Every device was
+opened at its size (1366 by 768 or 633), never resized. Findings that depend on where something is on the screen:
+
+| Finding | What the script did first | Stands? |
+| --- | --- | --- |
+| 12, the pop-up over the keypad button | Nothing: the page as it opens, seen again in 18 untouched openings | Yes |
+| 13, the task card over the answer box after a miss | Tab, typing and Enter only; no scrolling by the script | Yes |
+| 18, the size of the pinned bars | **The picture `s3-large-text.png` was taken after a scroll to a graph.** Two rows of toolbar are seen in untouched openings too | The two rows, yes. "About 300 of the 768 pixels" was read from that picture: not measured again |
+| 22, Next moves on the first answer | The driver could scroll. Measured again with none: Next drops 37 pixels at the first key | Yes |
+| 23, text sizes | Nothing; sizes do not depend on position | Yes |
+
+The first version of finding 18's "hidden answer box" came from a script that scrolled to the top. It was wrong and is gone.
 
 ## Noted for others
 

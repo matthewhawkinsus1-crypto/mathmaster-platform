@@ -1,0 +1,7 @@
+// Finding 22, a check of the script itself: does Next move on a question's first answer, with nothing scrolled by the script? (seedTestForAll.mjs first)
+import { device, tab, signIn, home, log, browser } from './work.mjs'; import { ORIGIN } from './lib.mjs';
+const c = await device(); const p = await tab(c); await signIn(p, { id: '910001', first: false }); await home(p); await p.goto(`${ORIGIN}/test-cycle/lane-test`);
+for (let i = 0; i < 2; i += 1) { await p.getByRole('button', { name: /^(Start Test|Resume)/ }).first().click(); await p.waitForTimeout(3000); }
+const y = () => p.evaluate(() => { const r = [...document.querySelectorAll('button')].find((b) => /^Next/.test(b.innerText)).getBoundingClientRect(); return { next: `${Math.round(r.top)}-${Math.round(r.bottom)}`, scrollY: Math.round(scrollY), onPage: Math.round(r.top + scrollY), box: Math.round(document.querySelector('math-field').getBoundingClientRect().top + scrollY) }; });
+log('as it opens', JSON.stringify(await y())); await p.locator('math-field').first().click(); log('box clicked', JSON.stringify(await y())); await p.keyboard.type('7'); await p.waitForTimeout(100); log('one key', JSON.stringify(await y())); await p.waitForTimeout(2500); log('saved', JSON.stringify(await y())); await p.keyboard.type('7'); await p.waitForTimeout(1500); log('second key', JSON.stringify(await y()));
+await browser.close(); process.exit(0);
