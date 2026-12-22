@@ -29,6 +29,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 
 const SIZES = [['laptop', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]];
+const only = process.argv.find((entry) => entry.startsWith('--only='))?.slice(7);
 const failures = [];
 const outside = new Set();
 const newSession = async (options, { keepExample = false } = {}) => {
@@ -60,6 +61,7 @@ const look = async (page, name) => {
   console.log(`looked at ${name}`);
 };
 const run = async (name, action) => {
+  if (only && !name.includes(only)) return;
   try { await action(); } catch (error) { failures.push(`${name}: ${String(error.message).split('\n')[0].slice(0, 220)}`); }
 };
 const FRAME = '[data-student-frame-places]';
@@ -115,7 +117,7 @@ others.push(...SIZES.map(([size, options]) => run(`The teacher's new view, ${siz
   const context = await newSession(options);
   const front = await context.newPage();
   await front.goto(`${ORIGIN}/`);
-  const [teacher] = await Promise.all([context.waitForEvent('page'), front.getByRole('link', { name: 'Teacher: new view' }).click()]);
+  const [teacher] = await Promise.all([context.waitForEvent('page'), front.getByRole('link', { name: 'Teacher: new view' }).first().click()]);
   teacher.problems = [];
   teacher.on('pageerror', (error) => teacher.problems.push(String(error).slice(0, 200)));
   await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
@@ -137,6 +139,63 @@ others.push(...SIZES.map(([size, options]) => run(`The teacher's new view, ${siz
   }
   await context.close();
 })));
+
+// The start page's steps 1 and 3, in its order: plan and assign, then (after a student's Warm-Up) watch, grade, report.
+others.push(run('The first hour', async () => {
+  const context = await newSession(SIZES[0][1]);
+  const front = await context.newPage();
+  await front.goto(`${ORIGIN}/`);
+  await front.screenshot({ path: path.join(shots, 'laptop-first-hour-0-start-page.jpg'), type: 'jpeg', quality: 80, fullPage: true });
+  const [teacher] = await Promise.all([context.waitForEvent('page'), front.getByRole('link', { name: 'Start fresh' }).click()]);
+  teacher.problems = [];
+  teacher.setDefaultTimeout(20000);
+  teacher.on('pageerror', (error) => teacher.problems.push(String(error).slice(0, 200)));
+  const go = async (menu, screen) => {
+    await teacher.locator('nav').getByText(menu, { exact: true }).filter({ visible: true }).first().click();
+    await settle(teacher, 800);
+    if (screen) await teacher.getByRole('tab', { name: screen, exact: true }).or(teacher.getByRole('button', { name: screen, exact: true })).or(teacher.getByRole('link', { name: screen, exact: true })).filter({ visible: true }).first().click();
+    await settle(teacher, 1000);
+  };
+  await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 120000 });
+  await go('Plan', 'Library');
+  await teacher.getByPlaceholder(/Search title/).fill('Practice');
+  await teacher.getByRole('button', { name: 'Assign to class' }).click();
+  await settle(teacher, 1500);
+  await look(teacher, 'laptop-first-hour-1-assign');
+  await teacher.getByRole('checkbox', { name: /Algebra I — Period 1/ }).check();
+  await teacher.getByRole('button', { name: 'Save Dates' }).click();
+  await teacher.getByRole('dialog').getByRole('button', { name: 'Create & Assign' }).waitFor();
+  await settle(teacher, 1000);
+  await look(teacher, 'laptop-first-hour-2-pre-flight');
+  await teacher.getByRole('dialog').getByRole('button', { name: 'Create & Assign' }).click();
+  await teacher.getByRole('dialog').first().waitFor({ state: 'hidden' });
+
+  const student = await open(context, studentQuery('910029', 'new'), `${FRAME}:visible`);
+  await student.getByText('Two-Step Equations — Practice').first().waitFor();
+  await student.getByRole('button', { name: 'Start Warm-Up' }).first().click();
+  await student.locator('[data-question-layout] input:visible, [data-question-layout] math-field:visible').first().click();
+  await student.keyboard.type('7');
+  await student.getByRole('button', { name: /^Submit/ }).first().click();
+  await student.getByText(/Correct/).first().waitFor();
+  await settle(student, 2500);
+
+  await teacher.goto(`${PAGE}${teacherQuery()}`);
+  await teacher.getByText(/^Good (morning|afternoon|evening)/).first().waitFor({ timeout: 60000 });
+  await teacher.locator('header select, select').first().selectOption({ label: 'Algebra I — Period 1' });
+  await go('Home');
+  await teacher.getByRole('button', { name: 'Live room' }).first().click();
+  await settle(teacher, 1500);
+  await look(teacher, 'laptop-first-hour-3-live-room');
+  await go('Grading', 'Gradebook');
+  await teacher.getByLabel('Gradebook assignment').selectOption({ value: STATES_ASSIGNMENTS.toDo });
+  await teacher.getByText(/1\/15 answered/i).first().waitFor();
+  await look(teacher, 'laptop-first-hour-4-gradebook');
+  await go('Grading', 'Mastery');
+  await look(teacher, 'laptop-first-hour-5-mastery');
+  await go('Class', 'Live Challenge');
+  await look(teacher, 'laptop-first-hour-6-live-challenge');
+  await context.close();
+}));
 
 await Promise.all(others.concat(SIZES.flatMap(([size, options]) => PREVIEW_STUDENTS.map((student) => run(`${student.name}, ${size}`, async () => {
   const context = await newSession(options);

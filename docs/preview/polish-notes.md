@@ -27,3 +27,8 @@ Things seen in the preview that fall short of a finished product. Raised only, n
 | Answers and solutions, a question that was right | "Why that works", and then only the answer | The heading promises a reason and gives none | Students, not compared |
 | Teacher's new view, Class → Attendance with All classes chosen | An empty page: "Choose a class in the top bar to see its marks." | The class cannot be picked where the sentence is | Teachers, new |
 | Teacher's new view, Plan → Assignments | A green badge that reads "ONTIME" | One word, all capitals, and not a word | Teachers, not compared |
+| Teacher's new view, assigning a lesson, the review ("Review assignment") | The first thing is a red box: "No visual questions... ask the AI to rebuild those questions" | An alarm on a good, simple practice lesson, at a visitor's first try | Teachers, not compared |
+| The same review | Two pop-ups sit over the right side of the review, close to Create & Assign | The help covers what it is about | Teachers, not compared |
+| Teacher's new view, Live Challenge set-up | A long sentence in a very narrow column, eight lines tall | It pushes the rest of the set-up off the screen | Teachers, not compared |
+| Teacher's new view, Mastery | Small grey buttons in the browser's own style ("Export TEKS CSV", "Full JSON"), and the matrix cut off at its right edge | Looks like a different, older product | Teachers, not compared |
+| Teacher's new view, Gradebook | "RIGOR UNKNOWN", and "Establishing Baseline" beside every name | Internal words, and a tag that says nothing when everyone has it | Teachers, not compared |

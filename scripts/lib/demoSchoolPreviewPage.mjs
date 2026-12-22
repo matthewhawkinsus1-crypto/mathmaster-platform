@@ -1,6 +1,7 @@
 /*
  * THE NEW STUDENT VIEW PREVIEW'S FRONT PAGE: what `npm run demo:school --
- * --new-student-view` shows at `/`, so nobody has to type an address
+ * --new-student-view` shows at `/`: a visitor's first hour in order
+ * (teacher, student, teacher), so nobody has to type an address
  * (docs/preview/README.md). Plain links into the demo school, and nothing
  * loaded from anywhere else. The one script is the two teacher buttons': the
  * new teacher view is a choice saved in the browser
@@ -25,6 +26,10 @@ export const teacherQuery = ({ fresh = false } = {}) => `?${fresh ? 'reset=1&' :
 const TEACHER_VIEW_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
 export const previewPageHtml = (harnessPage) => {
   const link = (query, text, kind = '', more = '') => `<a class="${kind}" ${more}target="_blank" href="${(harnessPage + query).replace(/&/g, '&amp;')}">${text}</a>`;
+  const teacherButtons = `${link(teacherQuery(), 'Teacher: new view', 'main', 'data-teacher-view="on" ')}
+${link(teacherQuery(), 'Teacher: today\'s view', '', 'data-teacher-view="off" ')}`;
+  const studentButtons = ({ id, name }) => `${link(studentQuery(id, 'new'), `${name}: new view`, 'main')}
+${link(studentQuery(id, 'classic'), `${name}: today's view`)}`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MathMaster demo school</title><link rel="icon" href="data:,">
@@ -33,20 +38,32 @@ body{font:17px/1.5 system-ui,sans-serif;margin:0;background:#f5f6fa;color:#1c233
 main{max-width:760px;margin:0 auto;padding:32px 16px}
 h1{font-size:26px;margin:0 0 8px}h2{font-size:19px;margin:0}
 section{background:#fff;border:1px solid #d5d9e4;border-radius:12px;padding:18px;margin:16px 0}
-p{margin:6px 0 14px}
+p{margin:6px 0 14px}ol{margin:0 0 14px;padding-left:24px}li{margin:4px 0}
 a{display:inline-block;margin:0 8px 8px 0;padding:10px 16px;border-radius:8px;border:1px solid #2a4fa8;color:#2a4fa8;text-decoration:none;font-weight:600}
 a.main{background:#2a4fa8;color:#fff}
 </style></head><body><main>
 <h1>MathMaster demo school</h1>
 <p>A made-up school with made-up people. Nothing here reaches the real MathMaster. Each button opens in a new tab.</p>
-${PREVIEW_STUDENTS.map((student) => `<section><h2>${student.name}</h2><p>${student.about}</p>
-${link(studentQuery(student.id, 'new'), 'New student view', 'main')}
-${link(studentQuery(student.id, 'classic'), 'Today\'s view')}</section>`).join('\n')}
-<section><h2>The teacher, Elena Navarro</h2><p>The same school. What a student turns in shows here when you open it again.</p>
-${link(teacherQuery(), 'Teacher: new view', 'main', 'data-teacher-view="on" ')}
-${link(teacherQuery(), 'Teacher: today\'s view', '', 'data-teacher-view="off" ')}</section>
-<section><h2>Start the school fresh</h2><p>Undoes everything done so far. Use it once each day, and after every update: class times and due dates are set from the moment the school is started.</p>
-${link(teacherQuery({ fresh: true }), 'Start fresh')}</section>
+<section><h2>First: start the school fresh</h2><p>Do this once each day, and after every update. Class starts now: the Warm-Up is open for 15 minutes, and then the exit ticket. It undoes everything done so far.</p>
+${link(teacherQuery({ fresh: true }), 'Start fresh', '', 'data-teacher-view="on" ')}</section>
+<section><h2>1. The teacher plans the day</h2><p>Elena Navarro teaches Algebra I and II.</p>
+<ol><li><b>Home</b>: the classes meeting now, and today's lesson.</li>
+<li><b>Plan</b> → <b>Assignments</b> → <b>Create and Assign</b>: how a new lesson is built.</li>
+<li><b>Plan</b> → <b>Library</b> → search <b>Practice</b> → <b>Assign to class</b>. Tick Algebra I, Period 1, press <b>Save Dates</b>, look over the review, then <b>Create &amp; Assign</b>.</li></ol>
+${teacherButtons}</section>
+<section><h2>2. A student does the work</h2><p>Devon Hale, Algebra I, Period 1.</p>
+<ol><li><b>Home</b>, then <b>Start Warm-Up</b> in Everything in One Lesson.</li>
+<li><b>Classwork</b>: the notes, an example that moves, then a question with its tools.</li>
+<li><b>My Path</b> → <b>My Progress</b> → <b>Set a goal</b>.</li></ol>
+${studentButtons(PREVIEW_STUDENTS[0])}</section>
+<section><h2>3. The teacher watches, grades and reports</h2><p>What Devon turned in shows here.</p>
+<ol><li><b>Home</b> → <b>Live room</b>: the class as it works.</li>
+<li><b>Grading</b> → <b>Gradebook</b> → choose Everything in One Lesson.</li>
+<li><b>Grading</b> → <b>Mastery</b>, and <b>Students</b> → Devon Hale.</li>
+<li><b>Class</b> → <b>Live Challenge</b>: the set-up screen. A game cannot be played here yet.</li></ol>
+${teacherButtons}</section>
+<section><h2>Another student</h2><p>${PREVIEW_STUDENTS[1].name}, ${PREVIEW_STUDENTS[1].about}.</p>
+${studentButtons(PREVIEW_STUDENTS[1])}</section>
 </main>
 <script>
 document.querySelectorAll('[data-teacher-view]').forEach(function (link) {

@@ -30,10 +30,7 @@ npm run demo:school -- --new-student-view
 
 It first builds the school, which can take a few minutes. When it prints "The demo school is running", click **Web Preview** (the eye icon, top right), then **Preview on port 8080**.
 
-A page of buttons opens. Click **Start fresh** first (once each day, and after every update). Then use the buttons:
-
-- **Devon Hale** (Algebra I) or **Oakley Garza** (Algebra II): **New student view**, or **Today's view** to compare.
-- **Elena Navarro**, the teacher of the same school: **Teacher: new view**, or **Teacher: today's view**.
+A start page opens. It walks a visitor's first hour in order: the teacher plans the day, a student does the work, and the teacher watches and grades. Press **Start fresh** first (once each day, and after every update), then follow its steps. Each person has a button for the **new view** and one for **today's view**, to compare.
 
 To stop, press Ctrl+C in Cloud Shell. If it says Node is too old, type `nvm install 22` and start it again.
 
@@ -51,6 +48,21 @@ Web Preview's address starts `https://8080-` and ends `cloudshell.dev`. Put one 
 | Devon Hale, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910029&classic=1` |
 | Oakley Garza, new view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910002&studentView=new` |
 | Oakley Garza, today's view | `/tests/browser/teacherWorkflow/index.html?fullClass=1&demo=1&questions=systems&states=1&as=student&studentId=910002&classic=1` |
+
+## The first hour
+
+The start page's steps, each tried by a script as they are written there:
+
+| | |
+| --- | --- |
+| Assign a lesson from the Library | ![](laptop-first-hour-1-assign.jpg) |
+| Look it over before it goes out (Pre-Flight) | ![](laptop-first-hour-2-pre-flight.jpg) |
+| Devon answers the Warm-Up; the teacher's Live room | ![](laptop-first-hour-3-live-room.jpg) |
+| The Gradebook | ![](laptop-first-hour-4-gradebook.jpg) |
+| Mastery | ![](laptop-first-hour-5-mastery.jpg) |
+| Live Challenge, the set-up screen | ![](laptop-first-hour-6-live-challenge.jpg) |
+
+**Not in it yet:** playing a Live Challenge. The set-up screen opens, but the made-up school cannot run a game. Pressing the button that builds a new lesson was not tried either.
 
 ## What you can try now
 
