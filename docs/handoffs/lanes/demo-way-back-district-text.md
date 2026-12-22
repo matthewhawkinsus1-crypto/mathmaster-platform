@@ -2,7 +2,7 @@
 
 ## 3. The way back
 
-The writer has no undo of its own (the design, section 3). The existing tools, in this order. `purge-students.mjs` is not one of them: it refuses `mathmaster-demo`, which is not in the program's own list. The demo record carries `retention.purgeAfterEndDays: 0` (Q121), so all of it runs the same day. **That holds only for a record written from a commit that has DEMO-ZERO-DAY-WAIT;** an earlier record carries 30, and then Q122 applies (type an end day at least 31 days back, and write the certificate note).
+The writer has no undo of its own (the design, section 3). The existing tools, in this order. `purge-students.mjs` is not one of them: it refuses `mathmaster-demo`, which is not in the program's own list. The demo record carries `retention.purgeAfterEndDays: 0` (Q121), so all of it runs the same day. **That holds only for a record written from a commit that has DEMO-ZERO-DAY-WAIT;** an earlier record carries 30, and then Q122 applies, to the demo district alone: the end-mark tool refuses an earlier day for every real district (Q138) (type an end day at least 31 days back, and write the certificate note).
 
 10. **Mark the district ended,** with the day the demo really ended:
 
@@ -50,7 +50,7 @@ and the same with `--confirm-project <project> --execute --plan <fingerprint> --
 
 - **Can it be undone?** Yes, and all of it the same day: the end mark, export, check and data purge remove the students, classes and staff records, then the accounts purge removes the sign-in accounts (demo district only, Q123). `purge-students.mjs` does not work on the demo district. The demo record waits 0 days (Q121). Written and rehearsed on the emulators before the writer is first run [Demo page, step 19].
 
-# C. Q122: the certificate note (only if the demo record waits 30 days and an earlier end day was typed)
+# C. Q122: the certificate note (only for a demo record written before the zero-day change, which waits 30 days, when an earlier end day was typed)
 
 Keep as `<private>/demo-purge/certificate-note.md`, beside the certificates. **Do not edit the certificate files:** their checksum covers them.
 
