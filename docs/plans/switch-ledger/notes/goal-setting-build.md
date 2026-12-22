@@ -107,3 +107,10 @@ past goals by the new index, and reads only what a call needs.
   it would delete, so words that appear after the dry run refuse it, with
   nothing written. 50 or more refuse the plan in the dry run, which states no
   number, and refuse the merge too.
+
+### S1c (the S1b audit's two notes)
+
+- **The comment above `UNDO_STEPS`** (c): it says the undo steps do not undo
+  the goals' handling at a merge. It is a comment only; `UNDO_STEPS`, which is
+  stored in every merge record, is unchanged.
+- No other product change. The emulator test of the reset is a test file only.
