@@ -8,7 +8,7 @@ This session never merges, never opens a pull request, never pushes to `claude/d
 
 ### Goal setting: the teacher's evidence page, design only
 
-`docs/plans/2026-12-22-teacher-goal-evidence-page.md` on `claude/lane-goal-setting-build` at `a08c6a62`. No code. **Not yet read by the audit (asked at 01:14 UTC) or by me; copy it to show the owner after the audit's word, which I post.** The lane's summary:
+`docs/plans/2026-12-22-teacher-goal-evidence-page.md` on `claude/lane-goal-setting-build` at `a08c6a62`. No code. **Not yet read by the audit (asked at 01:13 UTC) or by me; copy it to show the owner after the audit's word, which I post.** The lane's summary:
 
 - One new server function, `getGoalEvidenceReport`, read only, callable only by the class's teacher of record. **The root administrator is refused unless they are that teacher**; it must not use `requireClassTeacher` (`functions/functionsCommon.js:1354`), which lets root through. Today's teacher of the class decides, not the email list saved on the goal.
 - No rules change, no new storage, no new index expected; behind `studentGoals`; nothing added to the first load. Deletion, purge, merge and reset need nothing new.
