@@ -45,13 +45,29 @@ R3 meets only those of R1 and R2. Claims meets the same six as R4.
 
 ## 3. R3's browser journeys with the switch on (gap 15): what it would take
 
-- **The switch is already on in R3's build.** From R3, `BROWSER_CARRIES_DISTRICT` is `true` in `src/platform/district/browserCarriesDistrict.js`, and `vite.config.js` folds it into every build. Any browser journey built from R3's head runs the switched-on code. No harness change is needed for that.
+- **Correction (written after the integrator's ruling): the journeys did NOT run the switched-on code.** I said above that any journey built from R3's head runs it. It does not. The browser journeys build through their own Vite configs, not `vite.config.js`, and none of them defined `__BROWSER_CARRIES_DISTRICT__`, so it read undefined: off.
+  - The teacher-workflow harness (`tests/browser/teacherWorkflow/vite.config.mjs`) and the configs built on it (the accessibility, forced-colours, new-student-view, production and calculator harnesses) all had the switch off.
+  - The Pass 3 emulator harness replaces `src/firebase.js` with `tests/browser/emulator/firebaseEmulator.js`. That file has no auth and never wires `carryCallerDistrict`, so its browser cannot carry a district whatever the switch says. Its tokens (`liveChallengeShellQa.mjs` 174 to 175) go only to the callables bridge, the server side.
 - **CI has never run them there.** `ci.yml` runs only for pull requests into `main`. #871's base is `claude/pr-district-r2`, so no check has run on R3's head (`6b6ae982e456`: 0 check runs).
-- **In CI, the quickest:** start the two journey workflows by hand on R3's branch. Both take `workflow_dispatch`:
-  - "Student and Teacher Journeys" (`student-teacher-journeys.yml`, 24 jobs, the nightly);
-  - "Student Pass 3 Emulator Journeys" (`student-pass3-emulator-journeys.yml`, 6 jobs).
+- **The patch (ruled: build it):** `slice-patches/r3-journeys-district/0001-teacher-harness-district-switch-and-label.patch`. It is one commit, made locally on R3's head (`6b6ae982e456`) as `d30e0af7bb`, and touches tests only (no ledger record).
+  1. The teacher harness folds `BROWSER_CARRIES_DISTRICT` from `src/platform/district/browserCarriesDistrict.js`, as `vite.config.js` does. Every config built on it inherits this, since all of them spread `base.define`.
+  2. `fakeAuth.js` gives every made-up account, teacher and student, `district: CURRENT_DISTRICT_ID` (`tx-desoto`) on its token. `?noDistrict=1` signs in without it.
+  3. In Ask my teacher (`askMyTeacherJourneys.mjs`), Q1 now asserts that the stored question carries the district exactly as the switch ships: on, `tx-desoto`; off, none.
+- **Shown, on R3's head with a fresh harness server each time:**
 
-  It is one dispatch each, with `ref` `claude/pr-district-r3`. It is the nightlies' cost, and no code change. Starting them is an outward act on the repository, so it is **the integrator's to start**, or mine on the integrator's word.
-- **Its limit:** the journeys sign in with made-up accounts whose tokens carry no district label (for example `tests/browser/liveChallengeShellQa.mjs` 174 to 175: role, email and student number only). With the switch on and no label, the browser carries nothing. So such a run proves that the switched-on build breaks no journey. It does not exercise a write that carries the district.
-- **To exercise the label as well:** a test-only change gives the journeys' tokens `district: 'tx-desoto'` (one place per harness: `tests/browser/teacherWorkflow/fakeAuth.js` and the emulator QA tokens), then the same dispatch. That is small, and mine if ruled.
-- **By hand:** my check (`slice-patches/switch-on-checks/r3`) already covers the label for two of the 22 writes, the teacher's topic style and the Pre-Flight create. I can widen it to all 22 on R3's final head, against the emulators. It is not the journeys.
+  | Run | Result |
+  |---|---|
+  | With the patch | 84 of 84 |
+  | Without the harness's `define` (the browser does not send it) | **82 of 84**: Q1 on both viewports, `district undefined, expected "tx-desoto"` |
+  | With the switch turned off in the module (as on a branch that ships it off) | 84 of 84 |
+  | The shared-device journey (`privateControlsJourneys.mjs`, accounts changing in one tab) | 436 checks, 0 findings |
+
+  - Lint exits 0. `teacherHarnessFakes` and `browserCarriesDistrict` pass, 24 of 24.
+  - The patch merges into R4 and claims with no conflict, and on R4's head the journey is 84 of 84.
+- **Left out, and why (R4):** the role-wide lists' switch, `QUERIES_ASK_BY_DISTRICT`, is still not defined in the harness, so it reads off there.
+  - Defined and on (as R4 ships it), the student's Home is empty. R4's head with both defined fails at Q1 ("Home does not offer Linear Equations — Lesson 5"), and the same head without the patch passes.
+  - That is because the lists ask by district and the fake school's records (`fixture.js`) carry none.
+  - To run R4's lists in the journeys, the fake school's records must first carry the district, as the backfill stamps them, and then the define goes in. That is an R4 piece for the integrator to rule.
+- **The Pass 3 emulator journeys stay blind to the label.** Giving them a carrying browser means wiring auth into `firebaseEmulator.js`. That is a larger change, not in this patch. The dispatch there still proves the switched-on build (once it is defined) breaks no journey, but no write carries the district.
+- **The dispatch (the integrator's, after the round):** "Student and Teacher Journeys" (`student-teacher-journeys.yml`, 24 jobs) and "Student Pass 3 Emulator Journeys" (`student-pass3-emulator-journeys.yml`, 6 jobs), each once with `ref` `claude/pr-district-r3`. With the patch in, the first of them runs R3's writes switched on, with labelled accounts.
+- **By hand, after the round (ruled):** I widen my check (`slice-patches/switch-on-checks/r3`) from 2 to all 22 writes on R3's final head, against the emulators, and post the table.

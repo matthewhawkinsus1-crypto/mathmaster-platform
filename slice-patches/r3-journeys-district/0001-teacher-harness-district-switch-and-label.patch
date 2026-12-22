@@ -1,0 +1,132 @@
+From d30e0af7bbf9dea88beedcee424dbab12edfea59 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 02:38:38 +0000
+Subject: [PATCH] Teacher harness: build the browser's district switch as
+ shipped, and label every made-up account
+
+The teacher-workflow harness (and every config built on it, among them
+the accessibility harness the journeys use) never defined
+__BROWSER_CARRIES_DISTRICT__, so it read undefined: off. From R3 the
+app ships the switch on, so the journeys tested writes no student makes.
+The harness now folds the switch from
+src/platform/district/browserCarriesDistrict.js, as vite.config.js does.
+
+fakeAuth.js gives every made-up account the current district on its
+token, as issueDistrictClaim labels a real one; ?noDistrict=1 signs in
+without it.
+
+Ask my teacher, Q1: the stored question carries the district exactly as
+the switch ships: on, the student's district; off, none. Without the
+harness's define it fails on both viewports ("district undefined,
+expected tx-desoto"): 82 of 84. With it, 84 of 84; with the switch
+turned off in the module, 84 of 84 again.
+
+The role-wide lists' switch is left undefined here, off: on (from R4)
+the lists ask by district, and the fake school's records carry none, so
+the student's Home is empty. That needs the fixture stamped first.
+---
+ .../teacherWorkflow/askMyTeacherJourneys.mjs        |  8 ++++++++
+ tests/browser/teacherWorkflow/fakeAuth.js           | 13 +++++++++++--
+ tests/browser/teacherWorkflow/vite.config.mjs       | 12 ++++++++++++
+ 3 files changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs b/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs
+index 3a581430fe..1b2afcd200 100644
+--- a/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs
++++ b/tests/browser/teacherWorkflow/askMyTeacherJourneys.mjs
+@@ -49,6 +49,8 @@ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { newSchoolContext } from './schoolClock.mjs';
++import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ 
+@@ -163,6 +165,12 @@ for (const viewport of VIEWPORTS) {
+     return first ? { id: first, ...store.get(first) } : {};
+   });
+   expect(`Q1 ${tag} stored for the right teacher and question`, doc.id === `askTeacherQuestions/${'910020'}__a-p5__${doc.questionIndex}` && doc.teacherEmail === 'teacher@harness.example' && doc.text === QUESTION_TEXT && /Question \d+$/.test(doc.questionLabel || ''), JSON.stringify(doc));
++  // The question carries the student's district exactly as the build ships the switch
++  // (src/platform/district/browserCarriesDistrict.js): on, the district on the
++  // student's token (fakeAuth.js labels every account); off, none, byte for byte the
++  // record before the switch.
++  const expectedDistrict = BROWSER_CARRIES_DISTRICT ? CURRENT_DISTRICT_ID : undefined;
++  expect(`Q1 ${tag} carries the district as the switch ships (${BROWSER_CARRIES_DISTRICT ? 'on' : 'off'})`, doc.district === expectedDistrict, `district ${JSON.stringify(doc.district)}, expected ${JSON.stringify(expectedDistrict)}`);
+   const presence = await page.evaluate(() => window.__mmHarnessStore?.get?.(`presence/${new URLSearchParams(location.search).get('studentId')}`) || null);
+   expect(`Q1 ${tag} no hand in presence`, !presence?.helpRequestedAt && !JSON.stringify(presence || {}).includes('divide both sides'), JSON.stringify(presence));
+   await shot(page, 'q1-sent', viewport);
+diff --git a/tests/browser/teacherWorkflow/fakeAuth.js b/tests/browser/teacherWorkflow/fakeAuth.js
+index 89ab240498..9a27865dc5 100644
+--- a/tests/browser/teacherWorkflow/fakeAuth.js
++++ b/tests/browser/teacherWorkflow/fakeAuth.js
+@@ -20,9 +20,18 @@
+  * signed-in account (another tab signed someone else in). `?authDelayMs=<ms>`
+  * makes resolving an account's claims that slow, so what the app shows while
+  * the next account is still resolving can be observed.
++ *
++ * THE DISTRICT LABEL. Every account here carries `district`, the current
++ * district, as a real account's token does once issueDistrictClaim has
++ * labelled it: with BROWSER_CARRIES_DISTRICT on, the writes that carry it
++ * (src/platform/district/browserCarriesDistrict.js) then write it.
++ * `?noDistrict=1` signs in the same accounts without it, as an account not
++ * yet labelled.
+  */
+ import { TEACHER_EMAIL } from './fixture.js';
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ 
++const districtLabel = new URLSearchParams(window.location.search).get('noDistrict') === '1' ? {} : { district: CURRENT_DISTRICT_ID };
+ const teacher = {
+   uid: new URLSearchParams(window.location.search).get('teacherUid') || 'harness-teacher-uid',
+   email: TEACHER_EMAIL,
+@@ -32,7 +41,7 @@ const teacher = {
+   // (AuthProvider reads rootAdmin && admin), so the Teacher View /
+   // Administration workspace renders — the dark-mode certification audits it.
+   getIdTokenResult: async () => ({ claims: {
+-    role: 'teacher', email: TEACHER_EMAIL,
++    role: 'teacher', email: TEACHER_EMAIL, ...districtLabel,
+     ...(new URLSearchParams(window.location.search).get('rootAdmin') === '1' ? { rootAdmin: true, admin: true } : {}),
+   } }),
+   getIdToken: async () => 'harness-token',
+@@ -49,7 +58,7 @@ const studentAccount = (id) => ({
+   displayName: null,
+   photoURL: null,
+   harnessStudentId: id,
+-  getIdTokenResult: async () => slowly({ claims: { role: 'student', studentId: id } }),
++  getIdTokenResult: async () => slowly({ claims: { role: 'student', studentId: id, ...districtLabel } }),
+   getIdToken: async () => 'harness-token',
+ });
+ const studentId = params.get('as') === 'student' ? (params.get('studentId') || '910002') : null;
+diff --git a/tests/browser/teacherWorkflow/vite.config.mjs b/tests/browser/teacherWorkflow/vite.config.mjs
+index 30855014c3..d2d87729d6 100644
+--- a/tests/browser/teacherWorkflow/vite.config.mjs
++++ b/tests/browser/teacherWorkflow/vite.config.mjs
+@@ -24,6 +24,7 @@ import { defineConfig } from 'vite';
+ import react from '@vitejs/plugin-react';
+ import { swapModules } from '../emulator/swapModules.mjs';
+ import { skipOpenedExample } from './skipOpenedExample.mjs';
++import { BROWSER_CARRIES_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+ const root = path.resolve(here, '../../..');
+@@ -54,6 +55,17 @@ export default defineConfig({
+       { find: /^firebase\/functions$/, replacement: path.join(here, 'fakeFunctions.js') },
+     ],
+   },
++  // The browser carries its district as the app's own build folds the switch
++  // (vite.config.js): whatever src/platform/district/browserCarriesDistrict.js
++  // ships, the harness runs. Without this the constant reads undefined, off,
++  // and a journey on a branch that ships it on would test writes no student
++  // makes. fakeAuth.js labels every account, so the writes carry the district.
++  // The role-wide lists' switch (QUERIES_ASK_BY_DISTRICT) is not defined here
++  // yet, so it reads off: on, the lists ask by district, and the fake school's
++  // records (fixture.js) carry none, so they would come back empty.
++  define: {
++    'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
++  },
+   optimizeDeps: { exclude: ['firebase'] },
+   server: { host: '127.0.0.1', port: Number(process.env.TEACHER_HARNESS_PORT || 5188), strictPort: true },
+ });
+-- 
+2.43.0
+
