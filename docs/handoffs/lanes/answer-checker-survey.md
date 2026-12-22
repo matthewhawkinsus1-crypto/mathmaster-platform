@@ -87,6 +87,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 20:56 UTC: what "after slice 1b" means for Live Challenge.** Only that both change `functions/testCycleFunctions.js`, so the one that merges second re-cuts if the lines move. The record file it shares with the integrator's careful clock is `docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json`, new in both.
+  - The worked-example guard patch waits for the lead's word.
+
 - **2026-12-22 20:53 UTC: the lead accepts the reason for 40 to 20.** The regression patch goes to the audit with SIMILAR-PROBLEM once both suites are clean. The gap on main is written up above, "A worked example can state a number the question accepts", with lessons measured: none has such a question.
 
 - **2026-12-22 20:51 UTC: Live Challenge is ready, and the unit patch has the audit's second change.**
