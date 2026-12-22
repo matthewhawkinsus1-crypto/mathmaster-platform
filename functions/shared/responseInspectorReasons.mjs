@@ -66,6 +66,8 @@ import {
 } from './ordinaryResponseGrading.mjs';
 import { resolveGradingSurfaceId } from './serverGrading/gradingManifest.mjs';
 import { fieldRequiresSimplifiedPolynomial } from './simplifiedPolynomialForm.mjs';
+import { COMPLEX_STANDARD_FORM, answerFormRuleOf } from './answerFormRules.mjs';
+import { refusedByAnswerForm } from './answerFormGrading.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const text = (value) => (value === null || value === undefined ? '' : String(value));
@@ -254,6 +256,7 @@ const fieldRules = (field) => {
   const rules = [];
   if (isChoiceAnswerField(field)) rules.push({ rule: 'choice-option', relax: (f) => [without(f, ['inputProfile', 'inputMode', 'type'])] });
   if (fieldRequiresSimplifiedPolynomial(field)) rules.push({ rule: 'simplified-polynomial', relax: (f) => [without(f, ['answerForm'])] });
+  if (answerFormRuleOf(field)) rules.push({ rule: answerFormRuleOf(field) === COMPLEX_STANDARD_FORM ? 'complex-standard-form' : 'fraction-form', relax: (f) => [without(f, ['answerForm'])] });
   if (own(FORM_MODE_RULES, field.gradingMode)) rules.push({ rule: own(FORM_MODE_RULES, field.gradingMode), relax: (f) => [without(f, ['gradingMode'])] });
   if (fieldIsNumberBox(field) && field.allowArithmetic !== true) rules.push({ rule: 'calculation', relax: (f) => [{ ...f, allowArithmetic: true }] });
   if (field.lineForm !== LINE_FORM_ANY) rules.push({ rule: 'line-form', relax: (f) => [{ ...f, lineForm: LINE_FORM_ANY }] });
@@ -270,7 +273,9 @@ const fieldUnit = (question, authored, value) => {
     keys: answerCandidatesForField(authored),
     config: field,
     // gradeMultiAnswerResponse: a blank box is never correct.
-    accepts: (typed, config) => typed.trim() !== '' && matchesFieldAnswer(typed, config) === true,
+    // The form a box asks for on top of the value (answerForm, Q51/Q52) is
+    // applied where the answer is marked (answerFormGrading.mjs), so here too.
+    accepts: (typed, config) => typed.trim() !== '' && matchesFieldAnswer(typed, config) === true && !refusedByAnswerForm(config, typed),
     // The one key the answer equals, read with `config`.
     keyMatching: (typed, config) => answerCandidatesForField(config).find((key) => (
       matchesFieldAnswer(typed, { ...without(config, KEY_FIELDS), answer: key }) === true
@@ -370,7 +375,7 @@ const acceptsAny = (unit, typed, configs) => configs.some((config) => safely(() 
 
 // Rules that name a form of their own; the written-form default adds nothing
 // to a sentence that already names one.
-const NAMED_FORM_RULES = new Set(['simplified-polynomial', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
+const NAMED_FORM_RULES = new Set(['simplified-polynomial', 'complex-standard-form', 'fraction-form', 'factored-form', 'simplest-radical-form', 'sides-as-keyed']);
 
 // The configurations left when `chosen` rules are switched off, in order. A
 // rule with nothing to switch off (written-form on a box with a named form)
@@ -679,6 +684,8 @@ const v = (value) => ({ value: shownValue(value) });
 const EQUIVALENT_RULE_TEXT = Object.freeze({
   'choice-option': 'it is a choice, and a choice is marked by the option picked.',
   'simplified-polynomial': 'this box asks for a simplified polynomial.',
+  'complex-standard-form': 'this box asks for one complex number in standard form, a + bi.',
+  'fraction-form': 'this box asks for a fraction.',
   'factored-form': 'this box asks for factored form.',
   'simplest-radical-form': 'this box asks for simplest radical form.',
   'sides-as-keyed': 'this box asks for the equation with its sides as the key has them.',

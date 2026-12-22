@@ -197,3 +197,212 @@ The whole-number divide of the first recut took a divisor of x, falling back to 
 - **Inside a race:** Foundation linear races stay 10/10 and 20/20 distinct, with 0 exact repeats over 1,000 races. A 20-round mixed Foundation race stays 20/20 distinct. No round leaves Foundation.
 - **The range of x.** |x| now reaches 81 (`x/9 = 9`), larger than the ±2..12 every other structure draws. No document states a cap on x for Foundation or for Solver Race. ±2..12 is the generator's one shared draw (`draw.signed(2, 12)`), not a stated Foundation rule, so the ruling's range is built as given. Keeping within ±12 would need d in 2..6: 24 equations, still never ±1, races still 10/10 and 20/20 distinct (measured, not built). That is the alternative if the owner wants ±12 kept.
 - **Proof.** The part-3 test pins "the right side is never ±1". Putting the first recut's draw back turns it red.
+
+## SOLVER-RACE-DEPTH: the thin levels get more equations (the owner's Q63)
+
+Box d, on the lanes lead's ruling: the owner decided the fix in Q63 (16:03 UTC on 20 Dec). Live Challenge's borrowing from a neighbouring level stays as it is; its cause, a level with too few equations, is fixed. Q64 stands: Foundation right sides are whole numbers. Base: #857's head `9c0d950c4ab4` (A1 + C1 + B1).
+
+**Files changed:**
+- `functions/shared/solverRace.mjs`;
+- `functions/shared/solverRaceSolutions.mjs`;
+- `tests/platform/solverRace.test.mjs` (two pins, below);
+- `tests/platform/solverRaceDepth.test.mjs` (new);
+- ledger records and these notes.
+
+Nothing under `functions/shared/serverGrading`, `functions/gradingFunctions.js` or `src/platform/grading`, and no grader component. The literal grader is unchanged: it reads every numbered form (proof below). No switch, no server function, nothing in the first load.
+
+**What is added, and why each is its level** (the repository's own TEKS mapping, `functions/shared/texasStandards.mjs`):
+- **Literal equations, every level: numbered forms** (A.12E, "solve mathematical and scientific formulas and literal equations for a specified variable"). Each literal structure is also dealt with one parameter a whole number 2..9, never 0 or 1. The letter form stays, each form is equally likely, y always stays, and the equation is still solved for x treating the other letters as numbers.
+  - **Foundation:** `y = x + 7`, `y = x − 4`, `y = 4x`, `y = x/3`. These are one inverse operation on a formula with one other letter, as the level's letter forms are. They are not Developing, which needs two operations.
+  - **Developing:** `y = 3x + b`, `y = ax + 5`, `y = 3(x + b)`, `y = a(x + 5)`. These are two inverse operations with at most two letters besides x, the same as the level's letter forms. They are not Advanced, which adds a negative coefficient on x or a formula with three letters.
+  - **Advanced:**
+    - `y = 9 − x`, `y = b − 4x` and `y = 9 − ax`: a negative coefficient on x, this level's skill;
+    - `P = 12 + 2W`: the perimeter formula with the known side a number, folded as the round deals it.
+    - None of these is Challenge, which clears a fraction first.
+  - **Challenge:** `y = (3x − b)/c`, `y = (ax − 5)/c`, `y = (ax − b)/4` and `y = (4x − 5)/c`. Each clears a denominator, then two inverse operations; the last has two numbers and still two letters. That is the level's fraction-group skill, the top of the family.
+- **Linear inequalities, Challenge: `distributed_flip`,** `a(x − h) + b op cx + d` with c > a (A.5B, "solve linear inequalities in one variable, including distribution and variables on both sides"). It needs distribution, x on both sides and a division by a negative with the flip: three ideas in one, against Advanced's two (x on both sides, or a compound). It is built from the answer x and the drawn numbers: d is whatever keeps x the boundary, and c > a is drawn as c = a + (1..4). So the coefficients never cancel and the answer is always one ray: never all reals, never the empty set, with no rejection sampling. Integers only.
+
+**Left out, by the TEKS mapping (the lanes lead's condition 3).** The repository maps "solve absolute value linear equations" and "solve absolute value linear inequalities" to Algebra II (A2.6E, A2.6F). The planned Challenge additions `a|bx − c| + d = e`, `−a|x − c| + d = e`, `a|bx − c| + d ≤ e` and `−a|x − c| + d < e` are therefore not built.
+- The absolute-value equation and inequality Challenge levels still hold one structure each, with one answer ("no solution"). They deal **one equation a race** and borrow from round 2, as before. Borrowing covers the rest, as Q63 keeps it.
+- So a mixed Challenge race still borrows, for its absolute-value rounds only (a test holds that).
+- For the owner, not acted on: every absolute-value structure in Solver Race is Algebra II content by that same mapping. The families predate this lane.
+
+**Measured** (`planSolverRace`, 400 seeds per row, a single focus at a fixed level; "borrow" = a round dealt outside the chosen level; distinct equations by key, the way a race counts them):
+
+| Focus | Level | Distinct equations (before → after) | Races that borrow, 10 rounds | First borrowed round, 10 | Races that borrow, 20 rounds | First borrowed round, 20 |
+| --- | --- | --- | --- | --- | --- | --- |
+| linearEquation | foundation | 788 → 788 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearEquation | developing | 7584 → 7584 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearEquation | advanced | 14341 → 14341 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearEquation | challenge | 10089 → 10089 | 0% → 0% | — → — | 0% → 0% | — → — |
+| literalEquation | foundation | 4 → 36 | 100% → 0% | round 5 → — | 100% → 0% | round 5 → — |
+| literalEquation | developing | 2 → 34 | 100% → 0% | round 3 → — | 100% → 0% | round 3 → — |
+| literalEquation | advanced | 3 → 35 | 100% → 0% | round 4 → — | 100% → 0% | round 4 → — |
+| literalEquation | challenge | 1 → 89 | 100% → 0% | round 2 → — | 100% → 0% | round 2 → — |
+| linearInequality | foundation | 2102 → 2102 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearInequality | developing | 6501 → 6501 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearInequality | advanced | 7108 → 7108 | 0% → 0% | — → — | 0% → 0% | — → — |
+| linearInequality | challenge | 1423 → 5393 | 0% → 0% | — → — | 3.8% → 0% | round 19 → — |
+| absoluteValueEquation | foundation | 152 → 152 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueEquation | developing | 4204 → 4204 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueEquation | advanced | 1148 → 1148 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueEquation | challenge | 2145 → 2145 | 100% → 100% | round 2 → round 2 | 100% → 100% | round 2 → round 2 |
+| absoluteValueInequality | foundation | 152 → 152 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueInequality | developing | 3772 → 3772 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueInequality | advanced | 3198 → 3198 | 0% → 0% | — → — | 0% → 0% | — → — |
+| absoluteValueInequality | challenge | 576 → 576 | 100% → 100% | round 2 → round 2 | 100% → 100% | round 2 → round 2 |
+| mixed | foundation | — | 0% → 0% | — | 0% → 0% | — |
+| mixed | developing | — | 0% → 0% | — | 100% → 0% | — |
+| mixed | advanced | — | 0% → 0% | — | 100% → 0% | — |
+| mixed | challenge | — | 100% → 100% | — | 100% → 100% | — |
+
+An absolute-value Challenge level's "distinct equations" (2,145 and 576) are equations, but each has the one answer "no solution", and a race deals one answer once. So these levels give one round a race.
+
+**Literal numbered forms read by the unchanged grader** (the lanes lead's condition 1), in `solverRaceDepth.test.mjs`. Each answer was sent as the equation workspace sends it (LaTeX). Every equivalent spelling below is credited by the server, and the round screen calls the board solved and correct:
+
+| Form | Credited | Refused (sign or order flipped) |
+| --- | --- | --- |
+| `y = 3x + b` | `x = (y − b)/3`, `x = (y-b)/3`, `x = y/3 − b/3`, `x = (1/3)(y − b)` | `x = (b − y)/3`, `x = (y + b)/3` |
+| `y = ax + 5` | `(y − 5)/a`, `y/a − 5/a` | `(5 − y)/a` |
+| `y = 3(x + b)` | `y/3 − b`, `(y − 3b)/3` | `b − y/3` |
+| `y = 9 − x` | `x = 9 − y`, `x = −y + 9` | `x = y − 9` |
+| `y = b − 4x` | `(b − y)/4`, `b/4 − y/4` | `(y − b)/4` |
+| `P = 12 + 2W` | `W = (P − 12)/2`, `W = (P − 2·6)/2`, `W = P/2 − 6` | `(12 − P)/2` |
+| `y = x + 7` | `y − 7`, `−7 + y` | `7 − y` |
+| `y = x − 4` | `y + 4`, `4 + y` | `y − 4` |
+| `y = 4x` | `y/4`, `(1/4)y` | `4/y` |
+| `y = x/3` | `3y`, `y·3` | `y/3` |
+| `y = (3x − b)/c` | `(cy + b)/3`, `(yc + b)/3`, `cy/3 + b/3` | `(cy − b)/3` |
+| `y = (4x − 5)/c` | `(cy + 5)/4`, `cy/4 + 5/4` | `(cy − 5)/4` |
+
+No equivalent spelling tried was refused.
+
+**The verification run** (the lanes lead's condition 5; `solverRaceDepth.test.mjs`, "every dealt question", run at `SOLVER_RACE_VERIFY_SEEDS=300`): 49 structures × 300 seeds = **14,700 questions, 0 problems**. The suite runs it at 40 seeds. For each dealt question it checks:
+- issuable (`buildPublicToolPayload`);
+- its own answer, sent as its workspace sends it, credited by the server;
+- the answer satisfies the dealt relation (numeric: the same truth set on a grid of 361 points; literal: the dealt equation holds at the answer for sampled letters and fails beside it);
+- every fraction in the equation and in the worked steps in lowest terms;
+- the worked solution starts from the equation as dealt, every step holds at the answer (numeric: the same truth set; literal: each step holds at the answer for sampled letters), and the last line is the answer.
+
+**Tests and mutations.** `tests/platform/solverRaceDepth.test.mjs` has 5 tests:
+- every focus and level fills 10- and 20-round races from its own level, except the two absolute-value Challenge levels;
+- mixed Foundation, Developing and Advanced races fill from their level, and a mixed Challenge race borrows only for its absolute-value rounds;
+- each literal level and linear inequalities at Challenge deal at least 20 distinct equations;
+- the spelling table above;
+- the verification run;
+- the new Challenge inequality always flips to one ray.
+
+Each mutation below is red:
+
+| Mutation | Red |
+| --- | --- |
+| a wrong worked step | the verification |
+| a wrong numbered answer | the verification |
+| the flip forgotten | the verification |
+| no numbered forms | the borrowing and count tests |
+| a solution start that is not the dealt equation | the verification |
+
+**Two pins in `solverRace.test.mjs`, behaviour kept:**
+- The catalogue counts now hold `linearInequality: 9` (a field the slice adds, with a comment).
+- The swap test's "every literal equation of this match is taken" now takes every draw over 2,000 seeds per structure, not one: the numbered forms mean one draw per structure no longer exhausts the literal pool. The test still reaches the last resort it exists for.
+
+**B1's rules kept and re-run** (`solverRaceVariety.test.mjs`, 10 of 10):
+- no fixed-answer opener while the band has another structure;
+- never the same structure twice in a row while the band has another usable;
+- steps in lowest terms;
+- whole-number Foundation right sides.
+
+### SOLVER-RACE-DEPTH, audit delta: the default ramp keeps its shape
+
+The lanes lead's audit ruled on one side effect. A focused ramp walks the family's catalogue in order (`planSolverRace` → `compressedSequence`). Adding `distributed_flip` therefore also added a Challenge ramp round and reshaped the default linear-inequality race:
+- 10 rounds: `FFFFDDAAAC` became `FFFDDDAACC`;
+- 20 rounds: `FFFFFFFDDDDDDAAAAACC` became `FFFFFFDDDDDAAAAACCCC`.
+
+The owner did not ask for that.
+
+**Box d, two hunks in `solverRace.mjs`:**
+- `rampSequence` and `RAMP_JOINS_BAND_ROUNDS`, which the ledger merges with B1's `bandRotation` hunk;
+- the ramp call in `planSolverRace`.
+
+**Why this fix, the smallest one.** The ramp walks the catalogue without the structures in `RAMP_JOINS_BAND_ROUNDS` (only `distributed_flip`), so every band sequence is the one 9c0d950c dealt. The rounds of a band holding such a structure (linear inequality Challenge) are then dealt in turn, from a seeded start, from all of that band's structures:
+- the new inequality appears only in Challenge rounds, about half the 10-round ramps and every 20-round ramp;
+- every other band's rounds are unchanged byte for byte (400 seeds; the linear-inequality differences are only in Challenge rounds);
+- every other focus deals exactly what it dealt (400 of 400 races byte-identical for linear equations and both absolute-value families);
+- no focus is built from band quotas, so no other focus could move.
+
+**The literal ramp.** The numbered forms are drawn inside each structure, not added to the catalogue, so the walk is the same and so is the band asked for each round:
+- 10 rounds: `FFFFDDAAAC`;
+- 20 rounds: `FFFFFFFFDDDDAAAAAACC`.
+
+On 9c0d950c the 20-round literal ramp ran out from round 5 and borrowed, dealing `FFFFDDAAACDDAAAAAACA` in 100% of races. It now deals the sequence it asks for, with 0% borrowing, which is Q63's fix. The new forms appear only inside their own structure's rounds.
+
+**Test (`solverRaceDepth.test.mjs`).** For every focus at 10 and 20 rounds, over 60 seeds, it pins the band sequence from 9c0d950c, dealt as asked. The two absolute-value 20-round ramps are the exceptions: they still borrow Advanced on the last round, exactly as on 9c0d950c. The test also requires the new inequality only in Challenge rounds, in at least 20 of 60 ramps. Mutations, each red:
+- the ramp walking the whole catalogue again (`linearInequality, 10 rounds`: `FFFDDDAACC` dealt, `FFFFDDAAAC` expected);
+- the new structure never taking its turn (`dealt in 0/60 ramps`).
+
+**The mid-stack commit.** `743a501f` leaves `solverRaceDepth.test.mjs` unparseable, and `72f09fb7` repairs it. History is kept (no rebase), so do not bisect into `743a501f`.
+
+### SOLVER-RACE-DEPTH, recut on main 32db7857: two records regenerated
+
+On #857's head the ledger merged `rampSequence` with B1's `bandRotation` into one hunk (`+490,45`) and boxed the ramp call as `+547,3`. With #857 on main, `bandRotation` is the base's, so the diff splits differently. `--write-pending --prune` dropped those two records and wrote two new ones, each boxed d with the same reason as above:
+- `+511,23`: `RAMP_JOINS_BAND_ROUNDS` and `rampSequence`;
+- `+548`: the ramp call in `planSolverRace`.
+
+No code changed. In the recut, the mid-stack commit is `02331828` (it was `743a501f`), repaired by `a045bbb3`.
+
+## SOLVER-RACE-AV-LABEL: the absolute-value focuses labelled Algebra II (the owner's Q82)
+
+The owner's answer: the absolute-value focuses stay available and are labelled Algebra II, and no new absolute-value equations go into Algebra I levels. The lanes lead gave the go with rulings at 20:01 UTC on 2026-12-20. Every hunk is box d: display text only, with no switch, no server function change and no stored field.
+
+**Where the course comes from.** `functions/shared/solverRaceCourse.mjs` (new) names each family's TEKS expectation:
+
+| Family | TEKS |
+| --- | --- |
+| linearEquation | A.5A |
+| literalEquation | A.12E |
+| linearInequality | A.5B |
+| absoluteValueEquation | A2.6E |
+| absoluteValueInequality | A2.6F |
+
+The course and its name come only from `texasStandards.mjs` (`getTexasStandard`, `getTexasCourse`); there is no second list of courses.
+- **Who imports it:** only the teacher-side files, all in the lazy teacher screen: the launch screen, the projector, the dry run and the class memory card. It is never imported into `solverRace.mjs`, which the student shell reaches.
+- **What it imports:** nothing of the first load that the teacher chunk did not already share.
+
+**Why the class memory label table is untouched (the first cut changed it).** `liveChallengeClassMemory.mjs` is on the first load, through `liveChallengeService.js`.
+- The first cut added the suffix to its `SOLVER_RACE_FOCUS_LABEL`. The housekeeping lane's exact compare showed +55 bytes raw on `studentHome` and `teacherHome` (`liveChallengeService` +41, `studentScreenPrefetch` +42).
+- Importing that module from the new one split it into its own chunk and changed the first-load preload lists.
+
+So the card adds the course itself, through `solverRaceMemoryDetail(memory, classMemoryDetail(memory))`. The family names it uses are tested equal to the card table's.
+
+**What a teacher sees.**
+- **The launch screen's focus picker.** The two absolute-value options sit under an `<optgroup label="Algebra II">`. Their own text is unchanged, so the existing test in `liveChallengeClassMemory.test.mjs`, which holds the picker to the card's names, passes unchanged. No option is hidden or disabled.
+- **The line under the picker.** The heading is out of sight once the list closes, so:
+  - a chosen absolute-value focus gets "Absolute Value Equations: Algebra II (TEKS A2.6E)." (or Inequalities, A2.6F);
+  - Mixed gets the Algebra II rounds from `solverRaceFamilyPlan` for the chosen count: at 10 rounds, "Mixed includes Absolute Value Equations and Absolute Value Inequalities (Algebra II): the last 4 of 10 rounds."; at 20 rounds, the last 8;
+  - a 3-round mixed race, which deals no absolute-value round, gets no line, and neither do the Algebra I focuses.
+- **The projector.** An absolute-value round's family label gets " · Algebra II". The round's own family comes first, so a mixed race labels only its absolute-value rounds.
+- **The class memory card.** "Absolute Value Equations · Algebra II · 7 rounds solved per student".
+- **The dry run.** The family's label (with its course) replaces the raw id it printed.
+
+**Server neutral.**
+- `node scripts/functions-manifest.mjs --compare 4e20a6f3` reports 272 functions on each side, every definition identical.
+- No `functions/` file is changed except the new module, which no server file imports.
+- For 1,440 rooms (6 focuses × 5 difficulties × 6 round counts × 8 seeds), the room's mode config, its planned questions, their public payloads and the class memory written after it hash to the same value on both trees (`d96d1a37…`).
+
+**Mixed, today.** `solverRaceFamilyPlan` gives each family an equal, contiguous share, so an Algebra I class choosing "Mixed Solver Race" gets 2 rounds in 5 from Algebra II, at the end. The line under the picker now says so. Nothing beyond the label is built; the owner's two options are in the lane's status file.
+
+**Tests (`solverRaceCourse.test.mjs`, 5).** Fourteen mutations, each red:
+- a TEKS code changed (`A2.6E` → `A.6E`);
+- the suffix never given;
+- one absolute-value option outside the group;
+- the group's heading not the mapping's ("Algebra 2");
+- an option `disabled`;
+- no line for a chosen absolute-value focus;
+- the line never shown;
+- the projector without the focus fallback;
+- the projector reading the room's focus before the round's family;
+- the hint from a plan one round short;
+- the card without the label;
+- the card label on another game's card;
+- the card not using the helper;
+- the dry run printing the raw id.

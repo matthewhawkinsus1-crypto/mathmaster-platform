@@ -1,3 +1,0 @@
-[
-{"key":"d70cff39c7cc55a2","at":"+1,59 (added)","box":"b","what":"the tool's shared grader, built on first call, and ungraded 'calculator-techniques-off' while off; called only inside the switched branch of toolGraders.mjs, behind the calculator technique switch CALCULATOR_TECHNIQUES (functions/shared/learningDesignSwitches.mjs, off as shipped); calculatorTechniqueGraderOff.test.mjs, calculatorTechniqueGrader.test.mjs"}
-]

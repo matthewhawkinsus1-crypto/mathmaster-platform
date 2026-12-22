@@ -112,7 +112,7 @@ const callersOf = (source) => {
 const BACKEND = readdirSync(new URL('../../functions/', import.meta.url))
   .filter((name) => /\.js$/.test(name));
 
-test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each; and, only once claimRequired is on, from the six administrator callables that write before their first stamp and the three that wrote and then failed quietly', () => {
+test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, managePlatformHealthReporting and migrateStudentAssignmentOverrides, once each; and, only once claimRequired is on, from the six administrator callables that write before their first stamp and the three that wrote and then failed quietly; and from the batch deletion, the one caller outside a callable', () => {
   const all = BACKEND.flatMap((file) => callersOf(readFunction(file)).map((name) => `${file}: ${name}`)).sort();
   assert.deepEqual(all, [
     // R5-PRE2: combineStudentAccounts (finishing a merge already committed), ingestStudentSubmissions and
@@ -140,12 +140,18 @@ test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, m
       .map((match) => [...source.slice(0, match.index).matchAll(/withCallerDistrict\("([A-Za-z]+)"/g)].at(-1)[1]);
   }).sort();
   assert.deepEqual(conditional, ['combineStudentAccounts', 'ingestStudentSubmissions', 'permanentlyDeleteStudent', 'resetPreproductionTestData', 'setAssignmentRepairerAccess', 'setClassStatus', 'setStudentAccountStatus', 'setTeacherAccess', 'updateTestCycleAudience']);
-  // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it).
+  // Nor from the shared modules or the lib folder (the helper's own file defines it, never calls it), but for one
+  // (R5-PRE3): the batch deletion (lib/studentDeletionBatch.js) asks once, with no caller and only once
+  // claimRequired is on, before anything is read or written. It runs outside any callable, for the district its
+  // run was started for; its own proof is tests/integration/studentDeletion (the last case, in the emulators).
+  const BATCH_DELETION = 'lib/studentDeletionBatch.js';
   for (const folder of ['lib', 'shared']) {
     for (const file of readdirSync(new URL(`../../functions/${folder}/`, import.meta.url)).filter((name) => /\.(c?js|mjs)$/.test(name))) {
-      assert.deepEqual(callersOf(readFunction(`${folder}/${file}`)), [], `${folder}/${file}`);
+      assert.deepEqual(callersOf(readFunction(`${folder}/${file}`)), `${folder}/${file}` === BATCH_DELETION ? ['(outside any wrapped callable)'] : [], `${folder}/${file}`);
     }
   }
+  assert.equal(readFunction(BATCH_DELETION).split('await refuseUnissuedDistrict(').length - 1, 1, 'the batch deletion asks once');
+  assert.match(readFunction(BATCH_DELETION), /^ {2}await refuseUnissuedDistrict\(null, \{ onlyWhenClaimRequired: true \}\);$/m);
   // The detector sees a call in a callable, and a call out of one.
   assert.deepEqual(callersOf('exports.a = onCall({}, withCallerDistrict("a", async (r) => {\n  await refuseUnissuedDistrict(r.auth);\n}));'), ['a']);
   assert.deepEqual(callersOf('async function f() {\n  await refuseUnissuedDistrict(x);\n}'), ['(outside any wrapped callable)']);

@@ -652,7 +652,7 @@ const practiceRegular = (P) => [
     responses: [
       number('zero', '{{b}}⁰ =', '1'),
       number('minusOne', '{{b}}⁻¹ =', '1/{{b}}'),
-      simplest('fraction', '{{b}}^(−{{n}}) as a fraction', '1/{{bn}}'),
+      simplest('fraction', '{{b}}^(−{{n}}) as a fraction', '1/{{bn}}', { answerForm: 'fraction' }),
       choice('equal', 'Which equals {{b}}^{{n}}?', ['1/{{b}}^(−{{n}})', '{{b}}^(−{{n}})', '−{{b}}^{{n}}', '1/{{b}}^{{n}}'], '1/{{b}}^(−{{n}})'),
     ],
     hints: ['What is {{b}} ÷ {{b}}? Keep dividing by {{b}}.', 'A negative exponent means one over the power; one over a negative power is the positive power.'],

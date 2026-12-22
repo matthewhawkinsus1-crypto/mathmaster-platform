@@ -262,7 +262,7 @@ export function createAssignmentActions(scope) {
     let committed = false;
     try {
       const {
-        assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate,
+        assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
         creationRecoveryContent, markIncompleteAssignmentDraftPublished, normalizeLabDefinition, validateAssignmentQuestions,
       } = await authoringKit();
       if (!teacherReview || typeof teacherReview !== 'object') {
@@ -280,6 +280,7 @@ export function createAssignmentActions(scope) {
       // model used by Assignment Review and publish only its validated,
       // persistence-safe object. This is a final race/defense check, not a
       // separate validation system.
+      await ensurePreflightAnswerForms(reviewedCandidate);
       const finalPreflight = buildAssignmentV5PreflightModel(reviewedCandidate);
       if (!finalPreflight.isValid) {
         throw new Error(`This assignment is no longer ready to create:\n${finalPreflight.errors.join('\n')}`);
@@ -710,11 +711,12 @@ export function createAssignmentActions(scope) {
   };
 
   const updateExistingAssignmentFromReview = async ({ draft, assignmentV5 }) => {
-    const { assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel } = await authoringKit();
+    const { assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms } = await authoringKit();
     const assignmentId = assignmentPreflight?.existingAssignmentId;
     const existing = assignments.find((item) => item.id === assignmentId);
     if (!assignmentId || !existing) throw new Error('The assignment being edited could not be found.');
 
+    await ensurePreflightAnswerForms(assignmentV5);
     const model = buildAssignmentV5PreflightModel(assignmentV5);
     if (!model.isValid) {
       throw new Error(`This setup cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);
@@ -943,7 +945,7 @@ export function createAssignmentActions(scope) {
   const saveQuestionEditor = async ({ title, questions, liveRepairs = [], appendedSections = [] }) => {
     if (!questionEditorAssignment?.id) return;
     const {
-      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, questionFingerprint,
+      GRAPH_VIEWPORT_REPAIR_KIND, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, questionFingerprint,
       repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections, withAppendedQuestionSections,
     } = await authoringKit();
     const normalizedQuestions = normalizeAssignmentQuestions(questions);
@@ -958,6 +960,9 @@ export function createAssignmentActions(scope) {
       titleOverride: title,
       questions: normalizedQuestions,
     });
+    // A box that asks for a form has its keys read against that form before
+    // anything is saved; the rule loads here when the editor ran without it.
+    await ensurePreflightAnswerForms(candidateV5);
     const model = buildAssignmentV5PreflightModel(candidateV5);
     if (!model.isValid) {
       throw new Error(`These question edits cannot be saved until MathMaster’s assignment checks are clean:\n${model.errors.join('\n')}`);

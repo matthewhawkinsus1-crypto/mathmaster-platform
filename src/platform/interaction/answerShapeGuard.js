@@ -1,5 +1,6 @@
 import { answerFormatOf } from './answerFormatHints.js';
 import { fieldAllowsArithmetic, looksLikeArithmetic, looksLikeMixedNumber, normalizeAnswer, withoutTrailingFullStop } from '../../../functions/shared/answerEquivalence.mjs';
+import { answerFormHold } from './useAnswerFormRules.js';
 import { fractionAnswerCandidates, fractionAnswerRequiresLowestTerms, isWrittenInLowestTerms } from '../../../functions/shared/fractionAnswer.mjs';
 
 /*
@@ -27,27 +28,54 @@ const authoredAnswers = (field = {}) => [
   ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []),
 ].filter((entry) => entry !== undefined && entry !== null).map(String);
 
+/*
+ * THE EQUALS-SIGN PART OF THE GUARD, ALSO FOR A BOX WHOSE KEYS ARE NOT ON THE
+ * DEVICE (the owner, Q53, 2026-12-20). On My Math Path `f(x)=…` in an
+ * expression box was sent and marked wrong, a try spent, where the lesson box
+ * holds it back with the sentence below (pathResponseEntry.js).
+ *
+ *   keys     the box's own keys, where the screen has them (a lesson box).
+ *   noKeys   true where it has none (a Path box): only the expression rule
+ *            applies, and only a bare `=` counts, never the `=` of `>=`, `<=`
+ *            or `!=` (a Path box keyed `y>=-4x-1` or `{x|x!=1}` is an
+ *            expression box). The number rule does not: the Path server
+ *            credits `x = 3` in a number box keyed 3, and Q53 asked only for
+ *            the expression box (the integrator's audit). The "write the full
+ *            equation" rule reads the keys, so with none it never applies.
+ */
+const hasBareEqualsSign = (value) => /(^|[^<>!])=/.test(String(value ?? ''));
+export const equalsSignProblemForResponse = (field = {}, value = '', { keys = [], noKeys = false } = {}) => {
+  const format = answerFormatOf(field);
+  const equals = noKeys ? hasBareEqualsSign : hasEqualsSign;
+  if (format === 'expression' && equals(value) && !keys.some(hasEqualsSign)) {
+    return 'Write only the expression, without an equals sign. Leave out the part before "=".';
+  }
+  // A lesson number box asks for the number alone: `b = 4` in the
+  // y-intercept box, or `m = -2/3`, is held back with this sentence, and no
+  // try is spent. The lesson grader itself credits such an entry
+  // (answerUtils.mjs NAMED_EXPRESSION_PREFIX), so this is a rule of the screen,
+  // not a refusal by the grader; whether to keep it is with the owner. A Path
+  // box (noKeys) does not apply it.
+  if (!noKeys && format === 'number' && equals(value) && !keys.some(hasEqualsSign)) {
+    return 'Write only the number, without an equals sign. Leave out the part before "=".';
+  }
+  if (format === 'equation' && !hasEqualsSign(value) && keys.length && keys.every(hasEqualsSign)) {
+    return 'Write the full equation, including the equals sign.';
+  }
+  return '';
+};
+
 export const formatProblemForResponse = (field = {}, typed = '') => {
   if (!String(typed ?? '').trim()) return '';
-  const format = answerFormatOf(field);
   const keys = authoredAnswers(field);
   // Read as the grader reads it: one trailing full stop is not part of the
   // answer (Q30a, typedEntryGuard.mjs). Read raw, `2 1/2.` was held back as a
   // calculation the grader would have taken, and `3 1/2.` got round the SAT
   // mixed-number rule.
   const value = withoutTrailingFullStop(typed, keys);
-  if (format === 'expression' && hasEqualsSign(value) && !keys.some(hasEqualsSign)) {
-    return 'Write only the expression, without an equals sign. Leave out the part before "=".';
-  }
-  // A number box gets the same protection. "b = 4" in the y-intercept box was
-  // graded wrong and spent a try, and once a slope of -2/3 became a number
-  // (platform quirks audit) "m = -2/3" would have too.
-  if (format === 'number' && hasEqualsSign(value) && !keys.some(hasEqualsSign)) {
-    return 'Write only the number, without an equals sign. Leave out the part before "=".';
-  }
-  if (format === 'equation' && !hasEqualsSign(value) && keys.length && keys.every(hasEqualsSign)) {
-    return 'Write the full equation, including the equals sign.';
-  }
+  // The equals sign, read as above (expression, number and equation boxes).
+  const equalsSign = equalsSignProblemForResponse(field, value, { keys });
+  if (equalsSign) return equalsSign;
   // A number box takes the value, never the calculation (GR01). The grader
   // refuses `64 − 6` for every key unless the field allows a calculation, so
   // this asks the grader's own question (fieldAllowsArithmetic) and holds back
@@ -61,7 +89,12 @@ export const formatProblemForResponse = (field = {}, typed = '') => {
   if (field?.numberRules === 'digitalSAT' && looksLikeMixedNumber(value) && !keys.some(looksLikeMixedNumber)) {
     return 'The SAT doesn\'t take mixed numbers. Enter it as an improper fraction or a decimal.';
   }
-  return '';
+  // A box that asks for a form on top of the value (answerForm; the owner's
+  // Q51 and Q52): a complex number with nothing left to combine, or a
+  // fraction. The graders refuse the same entries (answerFormRules.mjs), so
+  // this holds back nothing they would accept, and an entry written as a key
+  // is never held back.
+  return answerFormHold(field, value, keys);
 };
 
 /*

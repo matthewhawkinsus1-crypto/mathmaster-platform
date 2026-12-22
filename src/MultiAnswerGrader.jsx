@@ -21,6 +21,7 @@ import { formatProblemForResponse } from './platform/interaction/answerShapeGuar
 import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
 import { withFollowThroughLabels } from '../functions/shared/followThroughNames.mjs';
 import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
+import { useAnswerFormRules, withAnswerFormsApplied } from './platform/interaction/useAnswerFormRules.js';
 import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
 import useUndoHistory from './useUndoHistory';
 import { draftNormalizer, draftShape } from './tools/shared/toolDraftShape.js';
@@ -239,6 +240,9 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   // all parts and what a screen reader says. With no followThrough these are
   // the fields themselves, and nothing is loaded.
   const followThrough = useFollowThroughRules(safeFields);
+  // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
+  // is on screen; until it is in, those boxes hold their entry (useAnswerFormRules.js).
+  const answerForms = useAnswerFormRules(safeFields);
   const followThroughRules = followThrough.rules;
   const labelledFields = useMemo(
     () => withFollowThroughLabels(safeFields, answers, {
@@ -257,9 +261,17 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   // whole question, as the server does: whether a line field takes any form
   // of its line is read from the question's words (GR03, lineFormPolicy.mjs).
   // Once per change of the answers, not once per render.
+  // A part not written in the form its box asks for (answerForm, Q51/Q52) is
+  // not right, as on the server (answerFormGrading.mjs); until the rule is in,
+  // such a part is held back by its box, so nothing is checked without it.
   const graded = useMemo(
-    () => gradeMultiAnswerResponse({ ...question, answerFields: safeFields }, answers, { followThrough: followThroughRules }),
-    [question, safeFields, answers, followThroughRules],
+    // The form step reads only the fields, so the question is not copied again
+    // (tests/platform/multiAnswerKeystrokeWork.test.mjs counts the copies).
+    () => withAnswerFormsApplied(
+      { answerFields: safeFields },
+      gradeMultiAnswerResponse({ ...question, answerFields: safeFields }, answers, { followThrough: followThroughRules }),
+    ),
+    [question, safeFields, answers, followThroughRules, answerForms.rules],
   );
   const { parts, isCorrect } = graded;
   // A response that breaks its field's stated shape is not ready to submit:
@@ -267,7 +279,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   const formatProblems = useMemo(() => Object.fromEntries(safeFields.map((field) => [
     field.id,
     formatProblemForResponse(field, answers[field.id]),
-  ])), [safeFields, answers]);
+    // Again once the form rule is in (useAnswerFormRules.js).
+  ])), [safeFields, answers, answerForms.rules]);
   // …nor is an entry left unfinished (`12 +`, `4*`) or longer than an answer
   // may be (typedEntryGuard.mjs; #557, #558). A box of words, or of choices,
   // is read for its length only.
