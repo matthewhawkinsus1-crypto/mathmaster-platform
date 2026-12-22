@@ -3963,7 +3963,7 @@ index 000000000..da76b8885
 +}
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
 new file mode 100644
-index 000000000..850b510f3
+index 000000000..f14b3c5cd
 --- /dev/null
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -0,0 +1,653 @@
@@ -4527,7 +4527,7 @@ index 000000000..850b510f3
 +      await press(page, /^Notes/);
 +      const tips = () => shown(page, '[data-notes-sheet]');
 +      const first = await tips();
-+      await press(page, /Next note/);
++      await press(page, /Next (note|tip)/);
 +      check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
 +    }),
 +    row('Pre-Flight, Tips off', { where: 'classwork/3', settings: { lesson: { guidedNotesBySection: { classwork: 'off' } } } }, async (page, label) => {
