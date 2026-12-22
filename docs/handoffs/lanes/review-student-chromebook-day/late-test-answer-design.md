@@ -23,6 +23,16 @@ Reading the code closely changed four things in this design. Where they differ, 
    it carries no answer, nothing about right or wrong, and nothing about another student.
 4. **Two more refusals:** an answer more than 7 days after the end, and a sitting the teacher has since replaced.
 
+**All four slices are cut** (22 December, evening). What changed from this plan in the cutting:
+
+- The page learns the switch from the **start's** reply (and the card's), not the finish's: a page that is offline when the time ends
+  must already know. Both replies are as before with the switch off. `finalizeSecureExam` is not touched at all.
+- An answer left by a page the student **closed** is sent by the Test's card when they come back to it: a finished Test is never
+  opened again on the Test screen, so without this it would have waited for nothing. `TestCycleCard.jsx`, three small places.
+- `move()` needed no change, and "back online" is in the new sending hook, not at line 853.
+- The teacher's block shows a graph the question gave as its points and lines, in words. Drawing it would have split files of
+  the student's first load.
+
 ### Slice 1, server: the switch, the callable, its refusals
 
 | Where (`main` `4d3a1e29`) | What |

@@ -49,10 +49,10 @@ index 000000000..7b65d5956
 +]
 diff --git a/docs/plans/switch-ledger/notes/late-test-answers.md b/docs/plans/switch-ledger/notes/late-test-answers.md
 new file mode 100644
-index 000000000..99d632df2
+index 000000000..f2c94d290
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/late-test-answers.md
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,48 @@
 +# Late Test answers: why the boxes
 +
 +The owner's Q171, Q172 and Q197: a Test answer that reached the server after the Test's time ran out may be seen by the
@@ -89,6 +89,9 @@ index 000000000..99d632df2
 +`tenancyInventory`, the callable isolation cases and table), the server-only switches (`districtServerFeatures`), and
 +`districtFeatureGate`, whose server-only check assumed every such callable is a teacher's: it now signs in a student for this one
 +and holds that a teacher is refused.
++
++**In the browser:** the first load is the same by content (sign-in, student home and teacher home, compared file by file). One file loaded
++later, the district profile's, grows by 121 bytes: it lists every switch, server-only ones too.
 +
 +**For the integrator's pages, not changed here:** `docs/commercial/data-map.md`, the row for `examSessions/items`, should name the late
 +answer.
