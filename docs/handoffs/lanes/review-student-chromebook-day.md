@@ -103,7 +103,7 @@ renders, then acts by the same checks as before. It touches no grading code, no 
 | Ledger, `node scripts/switch-ledger.mjs` | exit 0; 3 hunks, all box (d) |
 | Lint | exit 0 |
 | The 161 platform test files that name `QuestionEngine.jsx` | 1792 of 1793. The one red (`testsAffected`, "over past pull requests") is red without the fix too: this clone has a shallow history |
-| Browser drivers that submit: `submitNotQueued`, `closedQuestionEnter`, `workflowStepEnter`, `typedEntryRefusal`, `unansweredChoiceGates`, `afterLastMiss`, `composedReopenSubmit`, `unchangedConfirmWorkView`, `toolAttemptOutcome`, `fractionTemplateGrading` | exit 0, all ten |
+| Browser drivers that submit: `submitNotQueued`, `closedQuestionEnter`, `workflowStepEnter`, `typedEntryRefusal`, `unansweredChoiceGates`, `afterLastMiss`, `composedReopenSubmit`, `unchangedConfirmWorkView`, `toolAttemptOutcome`, `fractionTemplateGrading`, `stepAlgebraFirstOperand`, `assessmentLeakGates` | exit 0, all twelve |
 | First load | the same three totals (133.6, 690.9 and 801.9 KB). Of 679 built files, only `QuestionEngine.js` changes in code (+315 bytes, loaded when a question opens). Other files, some of them in the first load, change only the hashed names they refer to |
 
 **For the auditor, two honest gaps.** Of the fix's two waits, only the first (the timer) is shown to be needed: without it
