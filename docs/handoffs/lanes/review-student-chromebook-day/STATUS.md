@@ -47,7 +47,7 @@ first driven: 0 of 6 answers kept when the connection came back after the end. N
 | Offline, back before the end | Graded |
 | Offline, back 5 s or 30 s after the end (4) | With the teacher, late; the student is told |
 | Offline, the tab closed and opened again after the end | With the teacher, late; the student is told |
-| Offline, the tab closed, another device finished the Test first (2) | With the teacher, sent by the Test's card; the card says nothing |
+| Offline, the tab closed, another device finished the Test first (2) | With the teacher, sent by the Test's card; the student is not told (finding 25) |
 | Slow line, typed 6 s before | Graded |
 | Slow line, typed 3 s before | With the teacher, late; the student is told |
 | Next pressed 0.3 s before the end (3) | Two graded, one with the teacher, late |
@@ -56,8 +56,8 @@ Nothing was left on the device in any of them. One more run of the tab-closed ca
 the page asks twice, so the Test was never finished.
 
 **A run that does not count:** slice 4's first full suite showed 13 failures: one process killed for memory, and twelve 60-second timeouts,
-on a machine this lane had overloaded by running emulators, browsers and that suite at once. The log is kept in the lane's scratch folder
-(`plat-late4-overloaded.log`). It runs again, whole. One heavy run at a time from here.
+on a machine this lane had overloaded by running emulators, browsers and that suite at once. The kill and two of the
+timeouts are in `overloaded-run.txt`; the whole log goes when the session ends. It runs again, whole. One heavy run at a time from here.
 
 **Audit verdict on the late-answer slices as first sent** (sent on by the lead, 19:53 UTC; every change below ruled to be made).
 
