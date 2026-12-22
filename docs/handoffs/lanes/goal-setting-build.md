@@ -11,6 +11,12 @@ this lane's day-to-day questions by message (its board: `docs/handoffs/lanes-lea
 delivery and question goes to both: by message to the lanes lead, and in full here, newest at the top, UTC from the clock.
 Standing ruling: **hold after S1b; S2 does not start.**
 
+## 2026-12-22 18:14 UTC: corrected, E1 and solver support's slice 0 conflict; #917 is open
+
+- **E1 and solver support's slice 0:** a real conflict in code, ledger record and test, not only a test. The entry "for E1's restack in January" below is corrected in place.
+- **The goal rule's fix with its note is pull request #917,** opened by the integrator. The lanes lead reports the owner's yes to merge it when green (Q195). Not this lane's to merge.
+- **E3-SMALL-NUMBERS:** TAKE; its two wordings are still with the owner.
+
 ## 2026-12-22 17:50 UTC: E3-SMALL-NUMBERS accepted; two wordings asked of the owner
 
 - **E3-SMALL-NUMBERS (`291ee729…a7006b`): TAKE,** no change. FROZEN. The audit wrote the rule again itself and compared it over 24,861 made-up classes: 0 disagreements.
@@ -140,9 +146,13 @@ The harness had no fake for `getGoalEvidenceReport`; E3-HARNESS-FAKE, above, now
 
 ## 2026-12-22 15:42 UTC: for E1's restack in January (nothing cut now)
 
-**From the lanes lead:** solver support's slice 0 adds a test in `tests/platform/districtLaterScreens.test.mjs` that pins the `studentGoals` list as three
-names (`suggestMyGoals`, `setMyGoal`, `getMyGoal`). E1 adds a fourth, `getGoalEvidenceReport`. Whichever of the two merges second must add the fourth name to that pin, or
-the test goes red. If slice 0 is on main when E1 is restacked for January, E1 carries that one-line test edit.
+**From the lanes lead:** solver support's slice 0 and E1 conflict; whichever merges second is re-cut in three places. (This replaces an earlier note that named only the test.)
+
+1. **Code:** `functions/shared/districtFeatureGate.mjs`, the `studentGoals` and `solverSupport` lines. Keep E1's four-name `studentGoals` list (`suggestMyGoals`, `setMyGoal`, `getMyGoal`, `getGoalEvidenceReport`), then the empty `solverSupport` list.
+2. **Its ledger record,** `districtFeatureGate.mjs.json`: both rows.
+3. **The pin** in `tests/platform/districtLaterScreens.test.mjs`: four goal callables, not three.
+
+The lanes lead's tester lane applied every audited cut together on main `4d3a1e29f206` and used this resolution. Nothing is cut now: E1 waits for 8 January, the solver chain for the owner.
 **E3's delta** is with the audit.
 
 ## 2026-12-22 15:32 UTC: E3 re-cut with the audit's one change; the small-numbers question is on the owner sheet
