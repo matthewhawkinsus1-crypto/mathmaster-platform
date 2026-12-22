@@ -28,6 +28,8 @@ import { answerFormProblem } from './answerFormRules.mjs';
 
 // The screen's sentence, loaded with the rule (src/platform/interaction/useAnswerFormRules.js).
 export { ANSWER_FORM_RULES, COMPLEX_STANDARD_FORM, answerFormMessage, answerFormProblem } from './answerFormRules.mjs';
+// Which keys of a box are not written in its form: the one check Pre-Flight and the server share.
+export { answerFormKeysNotInForm, answerFormKeysOf } from './answerFormKeyCheck.mjs';
 import { answerCandidatesForField } from './answerUtils.mjs';
 import { withoutTrailingFullStop } from './typedEntryGuard.mjs';
 
