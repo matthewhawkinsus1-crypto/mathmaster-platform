@@ -8,8 +8,8 @@ With the switch on, Home and its frame appear together, with no "Opening…" fir
 | --- | --- |
 | File | `slice-patches/SV-4-3-home-on-demand.patch` |
 | sha256 | `598bb429e84f625e490918157708d6508a4576b913fe0e43b55d7bbf4f3788e8` |
-| Goes on | tree `2e55cd7dbc71491b08b09012c4f9021b1b7221ed`: `main` `32a5b9bb4` and rows 1 to 23 of the places lane's copy `b46c8e556`, with the new `SV-2b-join-hide` (`96080992`) |
-| Tree after | `48adf8600bbf41a92b7359f9d1c62604aa44c487` |
+| Goes on | tree `d0618dda9b8e`: `main` `3c11bfcef`, then rows 1 to 24 of the places lane's copy `cd2309bbf`, with the new `SV-2b-join-hide` (`96080992`) |
+| Tree after | `e6b9692276f2cdbe0bd34d69814e3d750217a7a3` (on `main` `32a5b9bb4`, without `SV-2f`: `48adf8600bbf`) |
 | Then | `SV-6-3` and `SV-6-4` apply. `SV-6-5` clashes in one ledger record (`lazyScreens.js`), no app code |
 | Shared files | `App.jsx` (five folded lines), `lazyScreens.js`, `vite.config.js`; the frame lane's `studentFrameSlot.js` and `StudentFrameChrome.js` |
 
@@ -55,7 +55,7 @@ Production harness builds, processor slowed four times, nothing cached, medians 
 ## Checks
 
 - Off build: 783 files, none differ from `main` `32a5b9bb4` with TV-1. Ledger 0. Lint 0.
-- Browser, this tree: screens 78, places 405, frame 100, Grades 89, question 263, bar text 12; all exit 0. (All but the screens check ran on tree `3b14caca`; the only difference is one line of the screens check.)
+- Browser, this tree: screens 78, places 405, frame 100, Grades 89, question 263, bar text 12; all exit 0. (Places, Grades, question and bar text, the timing and the off build are from `main` `32a5b9bb4`, before `SV-2f`; screens and frame ran again on the newest tree.)
 - **Firestore reads:** the places lane's check compares every read, query, listener and call with today's in eight places: the same. It failed on my first version (five more reads opening My Path by its address, one more opening Tests), which is why steps 2 and 5 are as they are.
 - Planted faults: 14 of 14 caught, and the four for the Class Points message and Live Challenge invite (audit seven's suggested tests, added here).
 - `npm run test:platform`: SUITE_NUMBERS
