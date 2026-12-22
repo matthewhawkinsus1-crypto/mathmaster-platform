@@ -63,6 +63,7 @@ So names, scores, grades, release and passing score stay closed after a re-point
 - A Test nobody has started has no records, so its class list still decides.
 - Record of creation (`createdBy`) is not usable: no assignment carries one that a browser cannot write.
 - After a class is handed over, the teacher's remaining class must have work on the Test. If that class has not begun, or last year's Test is used again after its old class went to a colleague, the teacher is refused until one of their students begins or the administrator opens it.
+- A record from before this change that names no class, whose student moves and then starts the Test from the new class, names the new class and can decide. The Test must be open to that student in the new class; the administrator can open it. Audit six agreed to leave it.
 - It can still refuse wrongly, and the administrator can then open the Test: when no record names a class (only Tests from before this change) and the student who came first has since moved to another teacher.
 
 Three cases audit six asked about, each now a test:
@@ -141,7 +142,7 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 | `TEACHER-SEES-OWN-CLASSES` | `e035f6088c4ccc639fc55fe41b8c6d40c9b7f9b6aac6f8d54b1bb916c1ff4301` | `6d29df0122674f37d45d47102ab40c54be96e26d` (on `d542afea7b2f`) |
 | `ASSIGNMENT-CLASSES-OWNER` | `69c08ace332d235c7b4c9487b21dbac89a03fcc0c1b344e64dcdd6743ef42554` | `17d1b2212e0cc859bcc2cf1dff22f13ee49a4414` |
 | `ASSIGNMENT-CLASSES-OWNER-880` | `cc4a5d0a397900ef3d980b394210ea72195206677eaa54daf989fe89ae285a5f` | `79602bd25065c45b225dbc43e1d8c73fd501b226` |
-| `TEST-CYCLE-RECORDS-OWNER` | `f54d410ec80751c45e1c6eea2d79d5af302c64b2c1740d0d95909b967f12e1c4` | `11d99815df4683f67cc5c2e1c43881f7484c513c` |
+| `TEST-CYCLE-RECORDS-OWNER` | `41692d3e7bb21b49b85ca66455dd24afea8e4fb4245edcb60950177da718ee7f` | `d2c6eb0f45e72a647f5195299ed9193b3e8dc25f` |
 | `GRADE-MONITOR-OWN-CLASSES` | `459468269ab0bdea7bb123841f2ddafcd187330f39594a9b4ffb06ac8ed6a9ee` | `87f8bc2617683f3be7a2791893742999417441da` |
 
 ## Polish notes

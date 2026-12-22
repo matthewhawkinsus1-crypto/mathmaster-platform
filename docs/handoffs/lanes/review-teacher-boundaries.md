@@ -123,6 +123,8 @@ PR #880's rules stop the serious one across districts, not between two teachers 
 
 ## Tests-only patch
 
+**Void, and its file is removed.** The fixes ([review-teacher-boundaries-fixes.md](review-teacher-boundaries-fixes.md)) carry its tests turned around; this is the record of what it showed.
+
 `slice-patches/OTHER-TEACHER-ASSIGNMENT-BOUNDARY.patch` adds two files and changes nothing else:
 `tests/rules/assignmentClassBoundary.test.mjs` (findings 1, 2 and 4) and `tests/integration/testCycleOtherTeacher.test.mjs` (finding 1, end to end).
 - sha256 `d44783dda4fffa57b6dd4d5224b82acb17fc0d97b6e0984f54ce916d3fa6ff95`; tree `5e040abd7b5e61b17db4ce2d4e03a81e9ac0c420` on main `dc3ce3280282`.

@@ -21,7 +21,7 @@ written to a real project. Each patch's first line says whether it touches `fire
 | `SCRATCHPAD-READ-FAILED` | 1 | no | The dialog says the work could not be opened, not that none was saved |
 | `SCRATCHPAD-REMOVED-PAGE` | 9 | no | None on screen; the removed page's image is no longer kept |
 
-`TEACHER-OWN-STUDENT-READS.patch` (tests only, earlier) is **superseded** by the first two: do not apply it with them.
+`TEACHER-OWN-STUDENT-READS.patch` (tests only, earlier) is void, replaced by the first two; its file is removed.
 
 ## Decisions to put to the owner
 

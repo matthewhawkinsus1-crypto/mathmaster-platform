@@ -212,6 +212,8 @@ No existing test stands against the changes for findings 1, 3, 7 and 8.
 
 ## Tests-only patch
 
+**Void, and its file is removed.** The fixes carry its test turned around; this is the record of what it showed.
+
 `slice-patches/TEACHER-OWN-STUDENT-READS.patch` adds one file, `tests/rules/teacherOwnStudentReads.test.mjs`, for findings 1, 3 and 4.
 - sha256 `481d4ed388a7e26964a962d47217f32cb8df9a6df2e277465499bd708c5946c6`; tree `9c6e3ed9766e20badeb693e4e242b30d5e689f6c` on main `73f7c5aeb75b`.
 - Three tests named KNOWN GAP pin the refusals; three more hold the grade record read, the other teacher's refusal and the student's own reads.
