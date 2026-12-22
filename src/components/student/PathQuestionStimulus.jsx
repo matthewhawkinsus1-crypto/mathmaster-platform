@@ -4,6 +4,11 @@ import CoordinatePlane from '../../tools/shared/CoordinatePlane.jsx';
 import { stimulusShadingRegions } from '../../platform/graph/stimulusShading.js';
 import { boundaryDash } from '../../platform/graph/verticalLineStyle.js';
 
+// A drawn data display, only while its switch is on
+// (functions/shared/dataDisplaySwitch.mjs): vite.config.js writes the constant
+// in, so switched off the built files hold nothing of it.
+const DataDisplay = globalThis.__PATH_DATA_DISPLAYS__ ? React.lazy(() => import('./DataDisplay.jsx')) : null;
+
 // The material a Path question gives the student to work FROM.
 //
 // A table to read, a set of ordered pairs to classify, another student's work
@@ -255,6 +260,20 @@ const titleTag = (level) => `h${Math.min(6, Math.max(2, Number(level) || 2))}`;
 
 export const PathQuestionStimulus = ({ stimulus, describeFeatures = null, headingLevel = 2 }) => {
   if (!stimulus) return null;
+  // A display stands alone in its box, with a title above it or a note below
+  // (functions/shared/dataDisplay.mjs refuses one mixed with other material).
+  if (globalThis.__PATH_DATA_DISPLAYS__ && stimulus.display) {
+    const Heading = titleTag(headingLevel);
+    return (
+      <section style={shell} aria-label={stimulus.title || 'Question information'}>
+        {stimulus.title && <Heading style={titleStyle}><MathText>{stimulus.title}</MathText></Heading>}
+        <React.Suspense fallback={<p role="status">Drawing the data…</p>}>
+          <DataDisplay display={stimulus.display} />
+        </React.Suspense>
+        {stimulus.note && <p style={{ margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.55 }}><MathText>{stimulus.note}</MathText></p>}
+      </section>
+    );
+  }
   const hasContent = Boolean(
     stimulus.graph
     || stimulus.note

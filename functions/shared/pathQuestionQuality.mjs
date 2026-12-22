@@ -24,6 +24,7 @@
 // finished.
 
 import { hintRevealsAnswer } from './pathSolutionSupport.mjs';
+import { PATH_DATA_DISPLAYS } from './dataDisplaySwitch.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const text = (value) => String(value ?? '').trim();
@@ -149,6 +150,7 @@ export const hasStimulus = (question = {}) => {
   if (!stimulus || typeof stimulus !== 'object') return false;
   return Boolean(
     stimulus.graph
+    || (PATH_DATA_DISPLAYS && stimulus.display)
     || stimulus.table?.rows?.length
     || list(stimulus.orderedPairs).length
     || list(stimulus.steps).length
