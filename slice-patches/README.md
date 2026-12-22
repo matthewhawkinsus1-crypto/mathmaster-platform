@@ -3,14 +3,16 @@
 **State: WORKING, NOT GATED.** A is cut on main `53cb8403c`, where it will land, and replaces every earlier A. The full
 platform suite on an earlier A (22,091 tests) failed two: `staarShell.test.mjs` (the frame was drawn around the question's
 stage; it is now beside it) and `workViewOpenerCover.test.mjs` (the demo lesson was added inside a list that test holds to
-its wording; it now has its own line). Both tests are unchanged. Build comparison, lint and the switch ledger are clean on
+its wording; it now has its own line). Both tests are unchanged. Since then this A also
+fixes a fault of its own: when the frame's file came more than 1.5 seconds after the question, the first 43 pixels of the
+work stayed behind the strip (driver check "a slow connection"). Build comparison, lint and the switch ledger are clean on
 this A; the full platform suite and the whole browser check have still to run on it. **D is cut on an old A: to be cut
 again.** The landing order is SV-3, SV-4, then A and C: there both clash on neighbouring rows only.
 
 | Patch | sha256 | Base | Resulting tree |
 | --- | --- | --- | --- |
-| `05-A-question-frame-and-tools-sheet.patch` | `43844464cbd57e8fbcffab619ac9193aba3efb76206e2d1f70b00599a73e8234` | main `53cb8403c` | `06b6f37f00c04ba87a3f6e8f4d75227ef69fd831` |
-| `05-C-frame-chrome-up-place.patch` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | A applied | `b866a8cabf0cd7ee92bc22937f25d0e79729e95e` |
+| `05-A-question-frame-and-tools-sheet.patch` | `72d3f394c6398fde2dfcad154facc290ffc587b49ba1977806daad49363b694b` | main `53cb8403c` | `533d7b6f65f009ef45fcb6495e045417964fa3c1` |
+| `05-C-frame-chrome-up-place.patch` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | A applied | `65b310977d3b57df58aea8342ea4f6eda60f4879` |
 | `05-D-one-full-screen.patch` | `f81613a6466f1b89b9f3563fb501a7e5634b51317396a505f0625caf3d6c3a7c` | main `53cb8403c`, then the frame lane's stack up to its SV-1c (their page, 776ada462), tree `3568beb5c94a4625a20f65b7d0007b731f31c86b` | `296e43211d9169760122f8da2f0ebc335797cd04` |
 | `05-E-short-window.patch` | `075a8518cda600635707ce9c155bedfc3069edbbc1562e7f444620f733943e6d` | A and C applied | `7cb976160a5393c7741610a3ad92f6deae9544cf` |
 
