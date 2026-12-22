@@ -148,10 +148,10 @@ const keyboard = async () => {
   check('keyboard: focus is on the screen\'s heading', await focused() === 'Assignments', await focused());
   const order = [];
   for (let press = 0; press < 5; press += 1) { await page.keyboard.press('Tab'); order.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.id || document.activeElement.textContent.trim())); }
-  check('keyboard: tabs, search, marking period, the row\'s button, then its page', order[0].endsWith('-tab-todo') && order[1] === 'svn-search' && order[2] === 'svn-period' && /^Continue: /.test(order[3]) && /^Open /.test(order[4]), order.join(' → '));
+  check('keyboard: tabs, search, marking period, the row\'s button, then its page', order[0].endsWith('-tab-todo') && order[1] === 'svn-search' && order[2] === 'svn-period' && order[3].startsWith('Continue: ') && order[4].startsWith('Open '), order.join(' → '));
   await page.getByRole('tab', { name: /To do/ }).focus();
   await page.keyboard.press('End');
-  check('keyboard: End opens the last tab', /^Done/.test(await focused()) && await page.getByRole('tab', { name: /Done/ }).getAttribute('aria-selected') === 'true');
+  check('keyboard: End opens the last tab', (await focused()).startsWith('Done') && await page.getByRole('tab', { name: /Done/ }).getAttribute('aria-selected') === 'true');
   const first = row(page, 'a-yesterday').locator('.svn-button--open');
   await first.focus();
   const ring = await first.evaluate((element) => getComputedStyle(element).outlineStyle);
@@ -192,7 +192,7 @@ const homeJourney = async () => {
   await page.getByRole('button', { name: /^All assignments/ }).focus();
   const order = [];
   for (let press = 0; press < 3; press += 1) { await page.keyboard.press('Tab'); order.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim())); }
-  check('Home by keyboard: the row\'s button, its page, then the side cards', /^(Start|Continue): /.test(order[0]) && /^Open /.test(order[1]) && /^See all grades/.test(order[2]), order.join(' → '));
+  check('Home by keyboard: the row\'s button, its page, then the side cards', /^(Start|Continue): /.test(order[0]) && order[1].startsWith('Open ') && order[2].startsWith('See all grades'), order.join(' → '));
   await page.getByRole('button', { name: /^Open Systems/ }).press('Enter');
   await at('assignment');
   check('Home: Enter on a row opens its page', true);
