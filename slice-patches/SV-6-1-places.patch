@@ -410,10 +410,10 @@ index 000000000..a25c77fb5
 +</html>
 diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
 new file mode 100644
-index 000000000..281b8fb5f
+index 000000000..e5906d7e9
 --- /dev/null
 +++ b/tests/browser/newStudentViewPlaces.mjs
-@@ -0,0 +1,275 @@
+@@ -0,0 +1,356 @@
 +/*
 + * MY PATH, RECOVERY, THE TEST CYCLE, TESTS AND REWARDS IN THE NEW STUDENT
 + * VIEW, IN A BROWSER (the student view build, slice 6).
@@ -431,10 +431,12 @@ index 000000000..281b8fb5f
 + *   - by keyboard alone: a Recovery answer is saved, kept after leaving with
 + *     the Up button and coming back; a My Path answer sends what it sends today;
 + *   - grades 6 and 7 are offered no calculator in a My Path session;
++ *   - leaving a started Test, class or practice, by the rail, the bottom bar, More, Tab, Back and a typed address: no
++ *     way out that today does not have;
 + *   - a secure practice test, once started, is today's screen: no frame, the
 + *     same words, every control in the same place.
 + *
-+ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,secure]
++ *   node tests/browser/newStudentViewPlaces.mjs [--shots=<dir>] [--part=looks,reads,recovery,path,leave,secure]
 + *
 + * NEW_STUDENT_VIEW_HARNESS_ORIGIN names a running harness; without it one is
 + * started and stopped (support/newStudentViewHarness.mjs).
@@ -456,12 +458,13 @@ index 000000000..281b8fb5f
 +const PHONE = { width: 390, height: 844 };
 +const VIEWS = [[LAPTOP, false], [LAPTOP, true], [PHONE, false], [PHONE, true]].map(([size, dark]) => ({ size, dark, phone: size.width < 600, name: `${size.width}${dark ? ' dark' : ''}` }));
 +
-+const openPage = async ({ size, dark = false, path, today = false }) => {
++const openPage = async ({ size, dark = false, path, today = false, before = async () => {} }) => {
 +  const phone = size.width < 600;
 +  const context = await newSchoolContext(browser, { viewport: size, isMobile: phone, hasTouch: phone, colorScheme: dark ? 'dark' : 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
 +  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
 +  const page = await context.newPage();
 +  const errors = [];
++  await before(page);
 +  page.on('pageerror', (error) => errors.push(error.message));
 +  await page.goto(`${origin}${path}${path.includes('?') ? '&' : '?'}${today ? 'today=1' : 'studentView=new'}`, { waitUntil: 'load', timeout: 180000 });
 +  return { context, page, errors };
@@ -668,6 +671,82 @@ index 000000000..281b8fb5f
 +  check(`A secure test, ${size.width}: every control and heading is where it is today (${now.controls.length})`, before.controls.length > 5 && before.controls.length === now.controls.length && !differs.length, `${before.controls.length} today; ${differs.slice(0, 3).join(' ;; ')}`);
 +};
 +
++// A started Test, and every way a student might leave it, in both views. A class Test (its Test Cycle page) has no way
++// out on the page at all. A practice Test (the Tests page) has today's row of buttons above it in today's view, so there
++// the rule is only that the new view adds none.
++const WAYS_OUT = /^(Home|Assignments|Grades|My (Math )?Path|Rewards|My Rewards|Tests|Tests & Exams|More|Up to .*|Back to .*|Back)\b/;
++// The harness's Unit 4 Test is released already. This serves its card at the Test, not started.
++const classTestReady = (page) => page.route('**/innerScreensFixture.js*', async (route) => {
++  const response = await route.fetch();
++  const [was, source] = ['examSessionId: null,', await response.text()];
++  if (!source.includes(was)) throw new Error('innerScreensFixture.js no longer has the line this check changes');
++  await route.fulfill({ response, body: source.replace(was, "examSessionId: 'places-class-test', stage: 'test', secure: true, canEnter: true, actionLabel: 'Start Test',") });
++});
++const tryToLeave = async (kind, size) => {
++  const attempt = async (today) => {
++    // From Home by the page's own buttons, as a student arrives: the browser's Back then has a page of the app to go to.
++    const { context, page } = await openPage({ size, today, path: `/?${SCHOOL}`, before: kind === 'class' ? classTestReady : undefined });
++    const control = (words) => page.locator('button, a, [role="menuitem"]').filter({ hasText: words, visible: true }).first();
++    if (kind === 'class') {
++      await control(/^\W*(Open Review|Unit 4 Test)/).click({ timeout: 60000 });
++      // On a phone the new Home opens the assignment page first; its button goes on to the Test Cycle.
++      const start = page.getByRole('button', { name: 'Start Test' }).first();
++      await start.or(control(/^\W*Open Review/)).first().waitFor({ timeout: 30000 });
++      if (!(await start.isVisible())) await control(/^\W*Open Review/).click({ timeout: 15000 });
++      await start.click({ timeout: 30000 });
++    } else {
++      const tests = control(/^\W*Tests/);
++      const more = control(/^\W*More\W*$/);
++      await tests.or(more).first().waitFor({ timeout: 60000 });
++      // Home draws itself again as its reads arrive, which closes an open More.
++      await page.waitForTimeout(4000);
++      if (!(await tests.isVisible())) await more.click();
++      await tests.click({ timeout: 15000 });
++      await page.waitForSelector('#exam-group-simulations', { timeout: 30000 });
++      await press(page, 'Start');
++    }
++    const asks = [];
++    page.on('dialog', async (dialog) => { asks.push(dialog.type()); await dialog.accept().catch(() => {}); });
++    const inTest = () => page.evaluate(() => Boolean(document.querySelector('[data-secure-focus-guard]')) && /Question 1/.test(document.body.innerText));
++    const ways = () => page.evaluate((source) => [...document.querySelectorAll('a[href], button, [role="link"], [role="menuitem"], [role="tab"]')]
++      .filter((element) => element.checkVisibility()).map((element) => (element.getAttribute('aria-label') || element.innerText || '').replace(/\s+/g, ' ').trim())
++      .filter((words) => new RegExp(source).test(words)), WAYS_OUT.source);
++    const seen = { framedBefore: await page.evaluate(() => document.querySelectorAll('.sv-top, .sv-rail, .sv-bar').length) };
++    await page.getByRole('button', { name: /^Start test$/i }).last().click({ timeout: 15000 });
++    await page.waitForSelector('text=/Question 1/', { timeout: 20000 });
++    await page.waitForTimeout(1200);
++    seen.started = await inTest();
++    // The rail, the bottom bar, More, and any other control named after a place.
++    seen.ways = await ways();
++    seen.bars = await page.evaluate(() => document.querySelectorAll('.sv-top, .sv-rail, .sv-bar, .sv-more, [data-student-place]').length);
++    // Tab, all the way round and back.
++    const reached = new Set();
++    for (let i = 0; i < 45; i += 1) { await page.keyboard.press(i < 30 ? 'Tab' : 'Shift+Tab'); reached.add((await focusOn(page)).replace(/\d+:\d\d/g, 'TIME').slice(0, 60)); }
++    seen.reached = [...reached].sort();
++    seen.reachedWays = seen.reached.filter((words) => WAYS_OUT.test(words));
++    seen.afterTab = await inTest();
++    // The browser's Back, twice.
++    const address = page.url();
++    seen.entries = await page.evaluate(() => window.history.length);
++    for (let i = 0; i < 2; i += 1) { await page.evaluate(() => window.history.back()); await page.waitForTimeout(700); }
++    seen.afterBack = await inTest() && page.url() === address;
++    seen.toldOnBack = await page.getByText('Your test is still open').first().isVisible().catch(() => false);
++    if (SHOTS) await page.screenshot({ path: `${SHOTS}/leave-${kind}-${size.width}-${today ? 'today' : 'new'}.png` });
++    // A typed address. The browser asks first, in both views, and a student who says yes has left, as today.
++    await page.goto(`${origin}/grades?as=student&studentId=910975&innerScreens=1&${today ? 'today=1' : 'studentView=new'}`, { waitUntil: 'load' });
++    seen.asks = asks;
++    await context.close();
++    return seen;
++  };
++  const [before, now] = [await attempt(true), await attempt(false)];
++  const name = `Leaving a started ${kind} Test, ${size.width}`;
++  check(`${name}: the frame was there before it started, and the Test is running`, now.framedBefore > 0 && now.started && before.started, JSON.stringify([now.framedBefore, now.started, before.started]));
++  check(`${name}: no rail, bottom bar, More or other way to a place`, !now.bars && (kind === 'class' ? !now.ways.length : JSON.stringify(now.ways) === JSON.stringify(before.ways)), JSON.stringify([now.bars, now.ways, before.ways]));
++  check(`${name}: Tab reaches what it reaches today, and no place`, now.afterTab && !now.reachedWays.length && now.reached.length > 5 && JSON.stringify(now.reached) === JSON.stringify(before.reached), JSON.stringify([now.reachedWays, now.reached.filter((entry) => !before.reached.includes(entry)), before.reached.filter((entry) => !now.reached.includes(entry))]));
++  check(`${name}: the browser's Back stays in the Test and says so`, now.afterBack && now.toldOnBack && before.afterBack && before.toldOnBack, JSON.stringify([now.afterBack, now.toldOnBack, now.entries, before.afterBack, before.toldOnBack, before.entries]));
++  check(`${name}: a typed address is asked about first, as today`, now.asks.includes('beforeunload') && JSON.stringify(now.asks) === JSON.stringify(before.asks), JSON.stringify([now.asks, before.asks]));
++};
++
 +// `--part=looks,reads,…` runs some of them.
 +const runs = Object.entries({
 +  ...Object.fromEntries(VIEWS.map((view) => [`looks ${view.name}`, () => audit(view)])),
@@ -676,6 +755,8 @@ index 000000000..281b8fb5f
 +    await opensAtItsTop(VIEWS.find((entry) => entry.phone));
 +    for (const view of VIEWS.filter((entry) => !entry.dark)) { await recoveryByKeyboard(view); await cycleByKeyboard(view); } },
 +  path: async () => { for (const size of [LAPTOP, PHONE]) for (const kind of ['tool', 'generic']) await pathSends({ kind, size }); },
++  'leave class': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('class', size); },
++  'leave practice': async () => { for (const size of [LAPTOP, PHONE]) await tryToLeave('practice', size); },
 +  secure: async () => { await calculators(); await secureTest(LAPTOP); await secureTest(PHONE); },
 +}).filter(([name]) => !arg('part') || arg('part').split(',').some((part) => name.startsWith(part))).map(([, run]) => run);
 +let next = 0;

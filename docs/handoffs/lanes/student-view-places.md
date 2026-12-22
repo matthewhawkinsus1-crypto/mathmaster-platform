@@ -11,7 +11,7 @@ Everything is behind `NEW_STUDENT_VIEW`, off. Nothing here is deployed and nothi
 **Slice 6 is WORKING, NOT GATED, and was cut again today** to take its box out of the first load. Passed on the new cut: lint, the
 switch ledger (exit 0), two exact builds with the switch off identical by `diff -r`, this slice's 9 node tests with 20 planted
 faults all red, and its browser driver at 1366 x 768 and 390 wide, light and dark, by keyboard. Six faults planted in the browser
-were red on the cut before this one. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
+were red on the cut before this one. A seventh, `main`'s open rail during a Test, is red on this one. The full platform suite is running. **Slice 7 is not built:** it waits for question 2 below.
 
 **One test fails on this stack before this slice, as meant:** `studentNextGradeHidden.test.mjs`, the screens lane's guard. It passes
 in the combined copy, with their `SV-2b-join-hide`.
@@ -23,8 +23,8 @@ lists them at 776ada462 (tree `9435612b1`). Slice 6 needs 2d. Checked in a clean
 
 | Slice | Patch | sha256 | Resulting tree |
 | --- | --- | --- | --- |
-| 6 | `SV-6-1-places.patch` | `b33a1437d25932eab1a3102404a33a439eac9ede8be666be41e8ec4e5ec5dfc7` | `b128fc3f84717640e9e53512c50da8798c42da27` |
-| 6 | `SV-6-2-mount.patch` | `2f4232bb88fc16047619a31aec033ab49d3777c6b80ac2669534a30ad86d0b11` | `9ff3edc9f677e44067b3f5238c48c505c3a49224` |
+| 6 | `SV-6-1-places.patch` | `f1c7b144471f495303181ef4a0c8d60e767466d7ebfa40f24efc3670923a144e` | `b0f1ce68d0513f0a6dde82586402aacf078a558b` |
+| 6 | `SV-6-2-mount.patch` | `2f4232bb88fc16047619a31aec033ab49d3777c6b80ac2669534a30ad86d0b11` | `59974cefa37937182037d52ee89cb890c9d8ca07` |
 
 `SV-6-1-places.patch` is new files only, with the two lists that run its browser check. `SV-6-2-mount.patch` is every line changed
 in a file that already exists, with its ledger records. Pictures: `slice-patches/pictures/SV-6/`.
@@ -33,7 +33,7 @@ in a file that already exists, with its ledger records. Pictures: `slice-patches
 
 This branch's files, apart from `slice-patches/` and this page, are `main` `53cb8403c` with every student-view lane's current patch
 on it, in the integrator's landing order. Not gated, not to be merged: it is for the preview and for finding clashes early. Made
-again whenever a lane pushes. Tree without `slice-patches/` and this page: `abe1797c3e67cf348fabec4b1a5cb06f1f901d0c`.
+again whenever a lane pushes. Tree without `slice-patches/` and this page: `5792ca7e7c342fb8402390996a6288fd94cf9b6e`.
 
 | # | Patch | From | sha256 | Goes on | Conflicts |
 | --- | --- | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ again whenever a lane pushes. Tree without `slice-patches/` and this page: `abe1
 | 12 | `SV-2d-hand-over-the-way-out.patch` | frame `776ada462` | `c794b803616be2ed078f2c41de49297335fdb0319801a033c1319c5e23e5acc2` | 2c | none |
 | 13 | `SV-2b-join-hide.patch` | screens `655069d95` | `20f3a7acab87270962b2c58009e14e46a2118145a4cc3969b50a0122699df6b8` | 2b (also applies after 2d) | none |
 | 14 | `05-D-one-full-screen.patch` | question frame `46cb0643a` | `f81613a6466f1b89b9f3563fb501a7e5634b51317396a505f0625caf3d6c3a7c` | 1c (also applies after 2d) | none |
-| 15 | `SV-6-1-places.patch` | this lane | `b33a1437d25932eab1a3102404a33a439eac9ede8be666be41e8ec4e5ec5dfc7` | 2d | none |
+| 15 | `SV-6-1-places.patch` | this lane | `f1c7b144471f495303181ef4a0c8d60e767466d7ebfa40f24efc3670923a144e` | 2d | none |
 | 16 | `SV-6-2-mount.patch` | this lane | `2f4232bb88fc16047619a31aec033ab49d3777c6b80ac2669534a30ad86d0b11` | the row above | none |
 
 **Checked on 22 December, on the whole copy:** the student-view tests with `appShellSplit`, `sectionRecovery`,
@@ -64,6 +64,13 @@ page. Two failures seen then:
 
 - `appShellSplit.test.mjs`: the screens and frame lanes each declared their screens in a shape the other's test refused. Gone.
 - `latePassFinish.test.mjs`: nobody's. It needs `functions/node_modules`, which a fresh container does not have. It passes with it.
+
+**Not in yet:** the question frame lane's new `05-A` (`325a985b`, at 5faed9fdf). It and their `05-D` change the same lines of
+`assignmentWorkspaceView.jsx` (about 814 to 834), so `05-D` has to be cut again on it. Slice 6 applies on the new `05-A` unchanged.
+
+**The goal panel, tried on top.** The goal lane's five student patches (63e0ee940) apply cleanly on the combined copy, and their
+`studentGoalNewView.mjs` passes, 76 of 76. The panel is in My Progress: slice 6 puts a box round `MyMathPathApp` and hands it App's
+props as they are (a test holds that), so `myGoal` is not lost. They are not in the copy: goals are off for every district.
 
 ## How it works
 
@@ -102,10 +109,34 @@ beside the screen, and today's Back button is in view. The screen is never mount
 
 | Rule | How it holds |
 | --- | --- |
-| No way out but its own | Driven: no top bar, rail or phone bar once it starts |
+| No way out that today does not have | Driven, both views side by side, 1366 and 390: see below |
 | No new look reaches it | A test: every rule of the stylesheet needs the frame. Driven: every control and heading has today's place, size, colour and words at 1366 and 390 |
 | Never mounted again, so its timer and answers stay | A test: one mount while the frame goes and comes back |
 | Tab-leaving, copy and paste, pausing, the timer, autosave, submitting, releasing answers | Untouched files, and no call added. **Not driven again here** |
+
+### Finding 24: the rail open during a Test
+
+**On `main` with the switch on, a student can leave a running Test by the rail.** `StudentFrameChrome.js` compares the Test's id with
+`true`, so the frame never stands down. The frame lane's 1c fixes it, and the fix, its test and its faults are theirs. This slice
+needs 2d, which has 1c in it, so its driver never met the fault.
+
+**What this page claimed, and what it had checked.** "A secure Test is as today" rested on a *practice* Test, on the 2d stack: the
+same controls in the same places once started. It had not tried to leave, and had not started a class Test. Both are now driven
+(`--part=leave`), from Home by the page's own buttons, in both views:
+
+| Tried | Class Test | Practice Test |
+| --- | --- | --- |
+| Rail, bottom bar, More, any control named after a place | None on the page | None added; **today's own row of buttons is there, see below** |
+| Tab and Shift+Tab, 45 presses | Reaches what it reaches today, and no place | The same |
+| The browser's Back, twice | Stays, "Your test is still open" | The same |
+| A typed address | The browser asks first, as today. A student who says yes has left, as today | The same |
+
+With `main`'s comparison put back, the first row goes red for both kinds at both sizes. **Not driven:** the integrity events the
+server records. The harness plays the Test in memory.
+
+**Found in today's view, on `main` now, for every student.** A *practice* Test (ACT, SAT and the like, from Tests) runs under today's row of
+coloured buttons (`App.jsx`, the `secureExams` screen). Pressing Grades leaves the running Test with nothing asked. Class Tests have no such
+row. The new view keeps this as it is, because nothing may differ from today. Raised for the integrator and the owner.
 
 One thing differs during a secure Test and is the frame's, not this slice's: the app uses the whole window (`#root`, slice 1b).
 
@@ -195,3 +226,10 @@ Raised only, not fixed.
 | My Rewards, the Practice Pass card | Five sentences in one card | Reads as terms and conditions | Students, both views |
 | My Path beside Recovery | Two different blues for the main button | Two products' buttons | Students, both views |
 | Recovery on a phone | "Submit" and "Submit Exit ticket Recovery" one above the other | Two submits; the difference is not said | Students, new view |
+| My Path, My Rewards, Tests & Exams | The bar says "My Path", "Rewards", "Tests"; the heading under it says "My Math Path", "My Rewards", "Tests & Exams" | Two names for one place, and the page named twice | Students, new view |
+| Rewards | A white card holding only "My Rewards" and the student's name, before the first useful line | Empty header; the bar has said it | Students, new view |
+| Rewards, and Grades' "Report card (TEAMS)" | "TEAMS" | The district's software, not a student's word | Students, both views |
+
+**The lead's six points, on the combined copy.** Gone: the second row of coloured buttons, on Home and every other place; "All work saved" twice (the
+bar says it once on a laptop; More says it on a phone); the tall headers on Home, where the first useful line is now about 106
+pixels down. Still there, and this lane's: the two names and the doubled heading above. Not this lane's: "TEAMS" on Grades.
