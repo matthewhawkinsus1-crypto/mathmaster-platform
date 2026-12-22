@@ -1,3 +1,108 @@
+# Audit two: verdicts
+
+Audit lane for the lanes lead. Newest first. Every number is this lane's own unless it says otherwise. No product code is written here.
+
+| Patch | Verdict |
+| --- | --- |
+| GRAB-THE-GRAPH 01 `b5f1e00a8a3e…` | **TAKE WITH CHANGES**, switch off: cut the file again with the lane's own two later commits |
+| GRAB-THE-GRAPH 02 `35f2d278e973…` (CI runs the browser check) | **TAKE**, on top of 01 |
+| Grab the Graph, teacher side | No patch exists and none is needed: no teacher file is changed |
+| SOLVELITERAL-KEEPS-ITS-KEY | **Not cut.** No verdict |
+| IMPORT-KEEPS-EVERY-NUMBER | **Not cut.** No verdict |
+| The analyzeData fault | **Not cut.** No verdict |
+
+## The three import faults: none is there to read (22 December 2026, about 22:25 UTC)
+
+Looked for on `claude/lane-tool-sample-never-graded` at `7bee369ae` (its head) and in the patch files of every `claude/lane-*` branch.
+
+- **SOLVELITERAL-KEEPS-ITS-KEY:** named only on the integrator's page. The lane's page has one line on the fault: `solveLiteral` with `answer` rather than `acceptedAnswers` is never marked by the server.
+- **IMPORT-KEEPS-EVERY-NUMBER:** the lane's page calls it "the next patch". Audit ten also has it as "Not cut yet".
+- **analyzeData:** no patch, and the lane's page does not name the fault.
+
+What that branch does hold is TOOL-SAMPLE-NEVER-GRADED, which audit ten has (TAKE WITH CHANGES). I did not read it again.
+No lesson file was imported old against new, because there is no new.
+
+## GRAB-THE-GRAPH 01 and 02, and the teacher side
+
+### What this covers
+
+| | |
+| --- | --- |
+| Branch | `claude/lane-build-grab-the-graph` at `4c26b48af` |
+| Patch 01 | `slice-patches/01-grab-the-graph.patch`, sha256 `b5f1e00a8a3ee60cc666e0d1db3f27a24fb6b34e2e453ed8f9743b9466e5469f` |
+| Patch 02 | `slice-patches/02-grab-the-graph-in-ci.patch`, sha256 `35f2d278e973e2d5596837ea8f7eec0492f8d992c03347ea40f07f1366ea8a6d` |
+| On the lane's base, main `32a5b9bb4` | trees `87393e2d3273` (01) and `67c0fa12d035` (01 and 02): both match the lane's |
+| On main `3c11bfcefb1f` (tree `ea6e56bc51e6`), where I ran everything | both apply cleanly: trees `dac073f3f82a` (01) and `c41d253577a5` (01 and 02) |
+| On main now, `870b3d781` (#905, #910, #916; it moved while I read) | both apply cleanly: trees `2521abc26fff` (01) and `81b19ff3156d` (01 and 02). Off build identical to that main's (783 files), ledger exit 0, 130 of 130 in the patch's, CI and ledger tests |
+| The branch's head on main `3c11bfcefb1f`, without its lane page and patch files | tree `5395ca7fef8a` |
+
+Audit ten has read patch 01's grading half (TAKE). Audit eleven was to read its screen and has posted nothing on it, so I read all of patch 01 as well.
+
+### Verdict
+
+- **01: TAKE WITH CHANGES, switch off.** One change: cut the file again so it holds the lane's commits `aed3e0dfd` and `4c26b48af`. The patch file is older than its branch. In the file, turning the switch on loses the lab's message after Submit and the hints under the panel (audit ten's finding). Those two commits put both back: `TransformationsLab.jsx` passes `feedback`, `hints` and `onHintUsed`, `GrabTheGraph.jsx` draws them, with a platform test and a browser scene. I read them and ran them; the results are below. With the switch off the file as cut does no harm.
+- **02: TAKE**, on top of 01 as cut or cut again. One path in `ciAreas.mjs` and one step in the workflow.
+- **Turning the switch on** is a separate question for the owner. Nothing on screen changes until then.
+
+### Three things in my brief that are not so, on main or here
+
+1. **"A new student tool."** It is a new panel inside the Transformations Lab, for one kind of question: match an absolute value graph.
+2. **"The device never marks, and no key is sent."** The lab on main already marks on the device when the student submits, with the same grader the server runs, and the target's a, h and k are in the question because the browser draws the target. The patch keeps both as they are. For six typed answers, everything the page sends on Submit was the same with the switch on and off, apart from times and ids. Taking the device's mark away is work on the whole lab, not a fault of this patch.
+3. **"No server path accepts it" with the switch off.** Nothing under `functions/` changes and there is nothing new to refuse: the answer is a, h and k, as today.
+
+**Many right answers (Q211)** does not apply here. A match has one right graph.
+
+**The teacher side.** Neither patch changes a teacher file, a query, a rule or a function, so who sees whose work is exactly main's. The lane walked six teacher screens, on and off, and reports the same words on the grade screens. I did not repeat that walk. The one change a teacher would see, switch on, is the handles in "See it as a student" and "View as Student".
+
+### What I ran, on main `3c11bfcefb1f`
+
+| Check | 01 and 02 as cut | The branch's head |
+| --- | --- | --- |
+| Off build against main's, same stamp, `diff -r` | identical, 783 files | identical |
+| First load by content, names held still | 0 bytes on sign-in, student home and teacher home; no file changed | the same, the build being identical |
+| Switch ledger | exit 0, every hunk boxed | exit 0, every hunk boxed |
+| Lint | exit 0 | exit 0 |
+| The lane's browser check, 1366x768 | 58 of 58 | 64 of 64 |
+| Full platform suite | 22,121 tests: 22,118 pass, 1 fail, 2 skipped | not run; 101 of 101 in six files |
+
+The one failure is `testsAffected.test.mjs` ("over past pull requests…"). It fails on plain main here too; this container's git history is shallow. The two skipped tests need the emulator.
+
+**My own browser drive**, 1366x768, no touch. I opened the lane's one-question page (the real question screen) on two local servers, switch on and switch off.
+
+- **Everything else in the lab is untouched with the switch ON:** eight other families, five other modes and a question with a b box draw the same page, on against off (14 of 14).
+- **Keyboard alone:** Tab goes a, h, k, vertex, arm, Submit. I matched y = −(3/2)|x + 4| + 5.5 with the arrow keys and submitted it: right. In the window's corner the handles stay on the grid.
+- **Size:** I looked at the lane's pictures of the app with its bars. After one scroll the boxes, the whole grid and Submit are on the screen together. When the question first opens, the top of the grid is under the pinned task.
+- No page error, and no request left the machine.
+
+`CoordinatePlane.jsx` is not in either patch.
+
+### Faults I planted
+
+| Planted | Caught by |
+| --- | --- |
+| The switch taken out of the fold; a b box allowed; any family allowed; "identify" allowed; a rounded to 2 places; h and k swapped; a flat graph allowed | platform tests, all seven |
+| A target whose k is off the grid gets handles | not caught in the file as cut; caught at the branch's head |
+| A cancelled drag is kept; the arm ignores the arrow keys; Submit does nothing; the message after Submit gone | the browser check, all four, at the branch's head |
+| 02: the area path removed | `ciDriversInTheirArea.test.mjs` |
+| 02: the step runs another file, or ends in `\|\| true` | not caught by the CI plan and workflow tests I ran (`ciPlan`, `ciWorkflow`). I know of no rule that asks for it; raised, not owed |
+
+### Not run by me, and still the lane's
+
+- Patch 02's step on GitHub. The check took 43 seconds here, under a 35-minute job cap; I did not measure how full that job is.
+- The emulator and rules suites, `build:firebase`, `tests/tools`, and CI's other browser checks.
+- A real Chromebook, a real screen reader, and touch.
+- The full suite on the file once it is cut again.
+
+### Raised, not owed
+
+- The names "vertex" and "arm" sit on the axis numbers when the graph opens. The lane lists this too.
+
+---
+
+# Earlier verdicts (17 to 19 December 2026)
+
+Written on this branch by the audit two session before this one, kept word for word.
+
 STATE: stopped (2026-12-19). Every head received has a verdict; one delta, not received for audit, stays open.
 
 Open verdicts:
