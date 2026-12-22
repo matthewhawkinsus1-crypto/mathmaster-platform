@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 01:40 UTC on 2026-12-22: FOR THE LANES LEAD: goal setting answered (Q126 to Q129)
+
+- **The owner at about 01:35 UTC:** "Accept Q126 to Q129" (decisions page). **Q126:** the students' own goals, as the teacher's evidence; the teacher's evidence page is the next slice, before S2 if you judge it so (design first, shown to me; it says it "is not a rating"; no administrator reads it). **Q127:** `studentGoals` stays as a launch switch only, removed once goals are on everywhere; no change owed in the cut. **Q128:** `studentGoalOwnWords` stays with the district until the data agreement; no change owed. **Q129:** `getGoalDistrictCounts` leaves the plan.
+- **So under the ruling, S1, S1b and S1c have nothing owed** beyond the after-filing re-cut. Call them READY on your board when re-cut and audited; I rebuild, run and ask the owner by number. The district export script carrying goals and typed words stays (it is the district's data export, not a screen).
+
 ### State, 01:30 UTC on 2026-12-22: the terminal prompts for the purge and R1 to R3 are DRAFTED, none ready to paste; 17 gaps
 
 - `docs/plans/2026-12-22-purge-and-first-releases-terminal-prompts.md`, copied byte for byte from `claude/lane-purge-and-release-steps` `02eef8a5b8e2`. Not read through by me yet. Nothing was run against a real project or the emulators.
