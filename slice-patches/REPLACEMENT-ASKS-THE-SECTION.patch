@@ -1,0 +1,460 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..29824418343cfbc39ca54dad77320e76f847664d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d16f1e05ab0cc4a3","at":"+831","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 6ce2f2a14d4258c18dc5cfb2a533576f7a878c9d..515ac29040b1bcfa7fae88e87aae65084b5ae5d6 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"}
++{"key":"163125b8112b6ab2","at":"+67","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"189cade5912e1702","at":"+62","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
++{"key":"d1bdac5521d52e01","at":"+432,9","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"e54979a6e3eb0e68","at":"+666,5","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"e99e8bb68268d647","at":"+427,3","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"eb66125ba2f38696","at":"+411,14","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
++{"key":"f4cd87fc263b61fd","at":"+672","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/replacement-asks-the-section.md b/docs/plans/switch-ledger/notes/replacement-asks-the-section.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..185858e43a16c1dd9555077d966d6adf6abdb949
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/replacement-asks-the-section.md
+@@ -0,0 +1,8 @@
++# Switch ledger notes: REPLACEMENT-ASKS-THE-SECTION
++
++Box (d), a fix, in `functions/shared/submissionIngestion.mjs` and `functions/gradingFunctions.js`.
++
++The server now starts a new version of a finished question by the same rule the student's screen offers
++one: the section's activity policy allows it, and the question can produce a different version. Otherwise
++the record stands as it is and the device gets a receipt. No screen changes. Going forward only: nothing
++stored is graded again or repaired.
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index c4740eea741c60afcb6938af1b8640fce7274088..08cb706dc314006e6ca5e4504fb542f131141ae0 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -832,7 +832,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+     // studentOmittedFor). A response to an omitted item is NOT refused: it is
+     // accepted like any other, and as answered work it becomes required. An
+     // authorized replacement resets its question instead, and is read that way.
+-    const resetsRecord = ingestion.envelopeResetsRecord({ envelope, canonicalRecord });
++    const resetsRecord = ingestion.envelopeResetsRecord({ envelope, canonicalRecord, assignment, question });
+     const studentOmitted = await studentOmittedFor({
+       assignment,
+       gradeData,
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index 14bcbb8b2bc3ca249f75d357503b1d6377938708..dae3e99369457b1cea12b352ab352d490ebf6e17 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -59,10 +59,12 @@ import {
+   recordQuestionAttempt,
+   recordQuestionStep,
+   resolveQuestionMaximumAttempts,
++  resolveQuestionReplacementAllowed,
+   resolveTeacherGrantedExtraAttempts,
+ } from './attemptPolicy.mjs';
+ import { stepCreditContext, unverifiedStep, verifyStepAlgebraStep } from './serverGrading/stepAlgebraStepVerification.mjs';
+ import { getEffectiveActivityPolicy } from './activityPolicies.mjs';
++import { canGenerateDistinctVariants } from './questionVariability.mjs';
+ import { buildAttemptEvidenceEvent } from './attemptEvidenceEvent.mjs';
+ import {
+   classworkGradeProjection,
+@@ -406,16 +408,36 @@ const replacementResetIsAuthorized = ({ envelope, canonical, claimed }) => (
+   && finite(claimed.variantIndex, 0) > finite(canonical.variantIndex, 0)
+ );
+ 
++/*
++ * MAY THIS QUESTION BE REPLACED AT ALL?
++ *
++ * The rule the student's screen offers "Request New Question" by, asked of
++ * the server's own copy of the assignment: the section's activity policy
++ * allows a replacement, and the question can produce a different version.
++ * An expired question whose limit has since been raised is still replaced:
++ * the student asked while it was finished.
++ */
++const replacementIsOffered = ({ envelope, assignment, question }) => resolveQuestionReplacementAllowed({
++  activityPolicy: getEffectiveActivityPolicy(trimmed(question?.activityRole) || envelope.activityRole, assignment),
++  canGenerateFresh: canGenerateDistinctVariants(question),
++});
++
+ /**
+  * Will this envelope reset its question to "unattempted" (an authorized
+- * replacement)? Readers that must see the tracker as it will read once the
++ * replacement)? Both halves are the server's own reading: the question may be
++ * replaced (`question`, as the assignment stores it), and its record says it
++ * is finished. Readers that must see the tracker as it will read once the
+  * envelope lands — the reduced-item projection — ask this rather than guess.
+  */
+-export const envelopeResetsRecord = ({ envelope, canonicalRecord }) => replacementResetIsAuthorized({
+-  envelope: envelope || {},
+-  canonical: stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord)),
+-  claimed: stripNonCanonicalInspectionFields(normalizeQuestionRecord(envelope?.record)),
+-});
++export const envelopeResetsRecord = ({ envelope, canonicalRecord, assignment = null, question = null }) => (
++  envelope?.kind === 'questionReplacement'
++  && replacementIsOffered({ envelope, assignment, question })
++  && replacementResetIsAuthorized({
++    envelope,
++    canonical: stripNonCanonicalInspectionFields(normalizeQuestionRecord(canonicalRecord)),
++    claimed: stripNonCanonicalInspectionFields(normalizeQuestionRecord(envelope.record)),
++  })
++);
+ 
+ const withoutClaimedMisconceptionCodes = (partGrades) => list(partGrades).map((part) => {
+   if (!part || typeof part !== 'object' || !('misconceptionCode' in part)) return part;
+@@ -641,12 +663,13 @@ export const buildIngestedAttempt = ({
+    * A REPLACEMENT EITHER STARTS A NEW VERSION OR RECORDS NOTHING.
+    *
+    * It carries no answer, so there is nothing in it to grade. When the
+-   * server's own record does not authorize the reset, the server's record
+-   * stands exactly as it is and the delivery is retired like one for a
+-   * finished question. An honest device loses nothing: the record it sends
+-   * then is a copy of what its earlier submissions already delivered.
++   * section's policy, the question or the server's own record does not
++   * authorize the reset, the server's record stands exactly as it is and the
++   * delivery is retired like one for a finished question. An honest device
++   * loses nothing: a replacement holds no work of the student's, and every
++   * answer that finished the question was delivered before it.
+    */
+-  if (envelope.kind === 'questionReplacement' && !envelopeResetsRecord({ envelope, canonicalRecord })) {
++  if (envelope.kind === 'questionReplacement' && !envelopeResetsRecord({ envelope, canonicalRecord, assignment, question })) {
+     return { blocked: false, final: true, reason: 'replacement-not-authorized', record: canonical, gradedBy: null };
+   }
+   let regrade = family.familyBacked && !family.question
+diff --git a/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs b/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs
+index ddf2bd7688b833f46f3641b08dd862e485fef1f0..b05e5d26f8ff0e2a2a00ae0c31347b03b5a08f31 100644
+--- a/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs
++++ b/tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs
+@@ -26,6 +26,8 @@ const indexOf = (role, offset) => ROLES.indexOf(role) * PER_ROLE + offset;
+ const question = (role, offset) => ({
+   questionId: `r-${role}-${offset}`, id: `r-${role}-${offset}`, type: 'literal', activityRole: role,
+   prompt: `Question ${offset}`, solveFor: 'y', acceptedAnswers: ['2x+1'],
++  // The expired one can produce another version; the others cannot.
++  ...(offset === 2 ? { variants: [{ prompt: 'Version one' }, { prompt: 'Version two' }] } : {}),
+ });
+ const CLAIM = { status: 'correct', partialCredit: 100, bestPartialCredit: 100, attemptCount: 1, totalAttempts: 1 };
+ 
+@@ -101,15 +103,22 @@ test('in every section, an unauthorized replacement leaves the grade document by
+   for (const role of ROLES) assert.equal(await recordAt(role, 1), undefined, `${role}: no record appears`);
+ });
+ 
+-test('the reset the server authorizes still starts a new version, and credits nothing it claims', async () => {
+-  const role = 'classwork';
++test('a finished question starts a new version where the section allows one, and nowhere else', async () => {
++  const before = await gradeDocument();
+   const { receipts } = await student.call('ingestStudentSubmissions', {
+-    submissions: [envelope({ actionId: 'replace-expired', role, offset: 2, kind: 'questionReplacement', record: CLAIM, previousTotalAttempts: 3, variantIndex: 1 })],
++    submissions: ROLES.map((role) => envelope({ actionId: `replace-expired-${role}`, role, offset: 2, kind: 'questionReplacement', record: CLAIM, previousTotalAttempts: 3, variantIndex: 1 })),
+   });
+-  assert.equal(receipts[0].disposition, 'accepted');
+-  const record = await recordAt(role, 2);
+-  assert.equal(record.status, 'unattempted');
+-  assert.equal(record.variantIndex, 1);
+-  assert.equal(record.partialCredit, 0);
+-  assert.equal(record.bestPartialCredit, 0);
++  const allowed = { dol: false, classwork: true, practice: true, warmup: true, quiz: false };
++  assert.deepEqual(
++    receipts.map((receipt) => [receipt.disposition, receipt.reason ?? null]),
++    ROLES.map((role) => (allowed[role] ? ['accepted', null] : ['superseded', 'replacement-not-authorized'])),
++  );
++  for (const role of ROLES) {
++    const record = await recordAt(role, 2);
++    if (allowed[role]) {
++      assert.deepEqual([record.status, record.variantIndex, record.partialCredit, record.bestPartialCredit], ['unattempted', 1, 0, 0], role);
++    } else {
++      assert.deepEqual(record, before.gradesByAssignment[ASSIGNMENT_ID][String(indexOf(role, 2))], `${role}: the record stands`);
++    }
++  }
+ });
+diff --git a/tests/integration/stepEvidenceMastery.test.mjs b/tests/integration/stepEvidenceMastery.test.mjs
+index 340dda6d860763d7928a967cbd7da31459a49f5d..af6c52165d252ee2c69bff6eb42d6024e6a6f444 100644
+--- a/tests/integration/stepEvidenceMastery.test.mjs
++++ b/tests/integration/stepEvidenceMastery.test.mjs
+@@ -47,13 +47,20 @@ const LITERAL_QUESTION = {
+   questionId: `${PREFIX}-q1`, id: `${PREFIX}-q1`, type: 'literal', activityRole: 'classwork',
+   prompt: 'Find y.', solveFor: 'y', acceptedAnswers: ['9'], teks: [SKILL],
+ };
++// Able to produce another version, so the server lets it be replaced. Which
++// version was shown is the device's to say, so its verdict is the device's too.
++const REPLACEABLE_QUESTION = {
++  ...LITERAL_QUESTION, questionId: `${PREFIX}-q2`, id: `${PREFIX}-q2`,
++  variants: [{ prompt: 'Find y.' }, { prompt: 'Find the value of y.' }],
++};
++const QUESTIONS = [STEP_QUESTION, LITERAL_QUESTION, REPLACEABLE_QUESTION];
+ const assignment = () => ({
+   title: 'Step evidence (synthetic)',
+   assignedClassIds: [CLASS_ID],
+   releaseAt: new Date(Date.now() - 86_400_000).toISOString(),
+   dueAt: new Date(Date.now() + 86_400_000).toISOString(),
+   schemaVersion: 5,
+-  sections: [{ id: `${PREFIX}-classwork`, role: 'classwork', title: 'Classwork', questions: [STEP_QUESTION, LITERAL_QUESTION] }],
++  sections: [{ id: `${PREFIX}-classwork`, role: 'classwork', title: 'Classwork', questions: QUESTIONS }],
+   sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
+ });
+ 
+@@ -104,7 +111,7 @@ const envelopeFor = (studentId, question, fields) => buildSubmissionEnvelope({
+   actionId: `${PREFIX}-action-${(actionCounter += 1)}`,
+   studentId,
+   assignmentId: ASSIGNMENT_ID,
+-  questionIndex: question === STEP_QUESTION ? 0 : 1,
++  questionIndex: QUESTIONS.indexOf(question),
+   questionId: question.questionId,
+   variantIndex: 0,
+   activityRole: 'classwork',
+@@ -251,26 +258,26 @@ test('an authorized replacement (attempts reset on a new variant), then a correc
+   // Three wrong tries, as the server recorded them: the question is expired.
+   for (let index = 0; index < 3; index += 1) {
+     // eslint-disable-next-line no-await-in-loop
+-    await ingest(studentId, envelopeFor(studentId, LITERAL_QUESTION, {
++    await ingest(studentId, envelopeFor(studentId, REPLACEABLE_QUESTION, {
+       kind: 'ordinarySubmission', previousTotalAttempts: index,
+       record: { status: 'attempted', totalAttempts: index + 1, attemptCount: index + 1 },
+       response: { kind: 'literal', value: '8' },
+     }));
+   }
+   await deliverCreatedEvidence(studentId);
+-  const expired = (await db.collection('grades').doc(studentId).get()).data().gradesByAssignment[ASSIGNMENT_ID]['1'];
++  const expired = (await db.collection('grades').doc(studentId).get()).data().gradesByAssignment[ASSIGNMENT_ID]['2'];
+   assert.equal(expired.status, 'expired');
+ 
+-  await ingest(studentId, envelopeFor(studentId, LITERAL_QUESTION, {
++  await ingest(studentId, envelopeFor(studentId, REPLACEABLE_QUESTION, {
+     kind: 'questionReplacement', previousTotalAttempts: 3, variantIndex: 1,
+     record: { status: 'unattempted', totalAttempts: 0, attemptCount: 0, variantIndex: 1 },
+   }));
+   await deliverCreatedEvidence(studentId);
+   assert.equal((await evidenceDocuments(studentId)).length, 3, 'a replacement is not an attempt and writes no event');
+ 
+-  await ingest(studentId, envelopeFor(studentId, LITERAL_QUESTION, {
++  await ingest(studentId, envelopeFor(studentId, REPLACEABLE_QUESTION, {
+     kind: 'ordinarySubmission', previousTotalAttempts: 0, variantIndex: 1,
+-    record: { status: 'attempted', totalAttempts: 1, attemptCount: 1, variantIndex: 1 },
++    record: { status: 'correct', partialCredit: 100, totalAttempts: 1, attemptCount: 1, variantIndex: 1 },
+     response: { kind: 'literal', value: '9' },
+   }));
+   await deliverCreatedEvidence(studentId);
+diff --git a/tests/platform/canonicalStudentPersistence.test.mjs b/tests/platform/canonicalStudentPersistence.test.mjs
+index 09df403784f4fda40a987b207657141147c37a21..9dfcccfea4583c5e1c02b708ab819ae1846b532d 100644
+--- a/tests/platform/canonicalStudentPersistence.test.mjs
++++ b/tests/platform/canonicalStudentPersistence.test.mjs
+@@ -1014,9 +1014,9 @@ test('a stale client snapshot cannot launder work submitted after a stamped clos
+   assert.equal(openAtCapture({ liveSectionAccess: noCloseTime, capturedAt: answeredAt }), null);
+ });
+ 
+-test('a DOL replacement keeps its attempt reset, so the next answer is graded rather than retired', async () => {
++test('a replacement keeps its attempt reset, so the next answer is graded rather than retired', async () => {
+   const { requestReplacementQuestion } = await import('../../functions/shared/attemptPolicy.mjs');
+-  // The canonical state a student reaches after exhausting a DOL question.
++  // The canonical state a student reaches after exhausting a question.
+   const expired = { status: 'expired', attemptCount: 3, totalAttempts: 3, variantIndex: 0, bestPartialCredit: 40 };
+   // What the browser's replacement policy produces — the reset is deliberate.
+   const replacement = requestReplacementQuestion(expired, { clearHistory: true, clearBest: true });
+@@ -1025,17 +1025,17 @@ test('a DOL replacement keeps its attempt reset, so the next answer is graded ra
+ 
+   const built = buildIngestedAttempt({
+     envelope: buildSubmissionEnvelope({
+-      actionId: 'dol-replacement',
++      actionId: 'allowed-replacement',
+       kind: 'questionReplacement',
+       studentId: STUDENT,
+       assignmentId: ASSIGNMENT,
+       questionIndex: 0,
+-      activityRole: 'dol',
++      activityRole: 'classwork',
+       previousTotalAttempts: 3,
+       record: replacement,
+     }),
+     assignment: { id: ASSIGNMENT },
+-    question: { type: 'functionGraph', activityRole: 'dol' },
++    question: { type: 'functionGraph', activityRole: 'classwork', variants: [{ prompt: 'one' }, { prompt: 'two' }] },
+     canonicalRecord: expired,
+   });
+ 
+diff --git a/tests/platform/finishedQuestionIngestion.test.mjs b/tests/platform/finishedQuestionIngestion.test.mjs
+index 4c3c8e58bca9f99f58b7dfbe98a781a9f1bd6256..3a90a114f152fd1639993d68718b863f4833fba1 100644
+--- a/tests/platform/finishedQuestionIngestion.test.mjs
++++ b/tests/platform/finishedQuestionIngestion.test.mjs
+@@ -186,6 +186,7 @@ test('a replacement is the one delivery a finished question still takes', () =>
+   const replaced = deliver({
+     canonical: exhausted,
+     kind: 'questionReplacement',
++    question: { ...LITERAL, variants: [{ prompt: 'one' }, { prompt: 'two' }] },
+     response: null,
+     record: { status: 'unattempted', attemptCount: 0, totalAttempts: 0, bestPartialCredit: 0, variantIndex: 1 },
+   });
+diff --git a/tests/platform/reducedWorkloadReviewFindings.test.mjs b/tests/platform/reducedWorkloadReviewFindings.test.mjs
+index 97aa1b58808fca64ac69115a479fa7315c253c46..c2e7f7586578bc7c9b2e05c216123072b96803e7 100644
+--- a/tests/platform/reducedWorkloadReviewFindings.test.mjs
++++ b/tests/platform/reducedWorkloadReviewFindings.test.mjs
+@@ -181,8 +181,9 @@ test('an authorized replacement is read as reset by the server projection, as ev
+   const canonicalRecord = { status: 'expired', totalAttempts: 3, attemptCount: 3, variantIndex: 0 };
+   const gradeData = { profile, gradesByAssignment: { A6: { [pinnedIndex]: canonicalRecord } } };
+   const envelope = { kind: 'questionReplacement', questionIndex: pinnedIndex, record: { status: 'unattempted', variantIndex: 1, totalAttempts: 0 } };
+-  assert.equal(envelopeResetsRecord({ envelope, canonicalRecord }), true);
+-  assert.equal(envelopeResetsRecord({ envelope: { ...envelope, kind: 'submission' }, canonicalRecord }), false);
++  const question = { ...assignment.sections[0].questions[pinnedIndex], activityRole: 'classwork', variants: [{ prompt: 'one' }, { prompt: 'two' }] };
++  assert.equal(envelopeResetsRecord({ envelope, canonicalRecord, assignment, question }), true);
++  assert.equal(envelopeResetsRecord({ envelope: { ...envelope, kind: 'submission' }, canonicalRecord, assignment, question }), false);
+   const pinned = await studentOmittedFor({ assignment, gradeData, assignmentId: 'A6' });
+   assert.ok(!pinned.has(pinnedIndex), 'before the replacement the answered item is pinned');
+   const afterReset = await studentOmittedFor({ assignment, gradeData, assignmentId: 'A6', resetIndex: pinnedIndex });
+diff --git a/tests/platform/reducedWorkloadServerParity.test.mjs b/tests/platform/reducedWorkloadServerParity.test.mjs
+index e817f7645925bc2145c147fcb2ce78067753cbfd..686869683ca9fc250eee18309ff506e5d8564d6a 100644
+--- a/tests/platform/reducedWorkloadServerParity.test.mjs
++++ b/tests/platform/reducedWorkloadServerParity.test.mjs
+@@ -158,7 +158,7 @@ test('functions/index.js loads the helper once and filters at every grade/comple
+     assert.match(body, /studentRequiredIndices\(runtimeIncludedQuestionIndicesForSection\(assignment, "(classwork|warmup|dol)"\)|studentRequiredIndices\(runtimeIncludedQuestionIndicesForSection\(assignment, section\)/, `${label} filters its section indices`);
+   });
+   const ingestion = executableSource(topLevelDeclaration(index, 'function ingestOneSubmission'));
+-  assert.match(ingestion, /const resetsRecord = ingestion\.envelopeResetsRecord\(\{ envelope, canonicalRecord \}\);/);
++  assert.match(ingestion, /const resetsRecord = ingestion\.envelopeResetsRecord\(\{ envelope, canonicalRecord, assignment, question \}\);/);
+   assert.match(ingestion, /answeredIndex: resetsRecord \? null : envelope\.questionIndex,/, 'the attempt being recorded counts as answered');
+   assert.match(ingestion, /resetIndex: resetsRecord \? envelope\.questionIndex : null,/, 'an authorized replacement reads as reset');
+   const sync = executableSource(topLevelDeclaration(index, 'exports.syncGradeToClassroom'));
+diff --git a/tests/platform/replacementRecordsNothingClaimed.test.mjs b/tests/platform/replacementRecordsNothingClaimed.test.mjs
+index a5bd64849df111a9e10e5c5b17395b67bc3f4fcc..6d867f423703a60ca222cd4d22d77d0799a022c5 100644
+--- a/tests/platform/replacementRecordsNothingClaimed.test.mjs
++++ b/tests/platform/replacementRecordsNothingClaimed.test.mjs
+@@ -10,7 +10,8 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ 
+-import { buildIngestedAttempt, buildSubmissionEnvelope, decideSubmissionIngestion, normalizeSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
++import { buildIngestedAttempt, buildSubmissionEnvelope, decideSubmissionIngestion, envelopeResetsRecord, normalizeSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
++import { ACTIVITY_ROLES, getEffectiveActivityPolicy } from '../../functions/shared/activityPolicies.mjs';
+ import { normalizeQuestionRecord, requestReplacementQuestion } from '../../functions/shared/attemptPolicy.mjs';
+ import { SUBMISSION_DISPOSITION, retainsStudentWork } from '../../functions/shared/studentSubmissionDisposition.mjs';
+ 
+@@ -18,6 +19,8 @@ const ASSIGNMENT = Object.freeze({ id: 'A1', schemaVersion: 5, releaseAt: '2026-
+ const CAPTURED_AT = Date.parse('2026-09-14T15:00:00Z');
+ const ROLES = ['dol', 'classwork', 'practice', 'warmup', 'quiz'];
+ const questionFor = (role) => ({ questionId: 'q-1', type: 'literal', prompt: 'Solve A = bh for h.', equation: 'A = bh', solveFor: 'h', acceptedAnswers: ['A/b'], activityRole: role });
++// The same question, able to produce another version (questionVariability.mjs).
++const varied = (role) => ({ ...questionFor(role), variants: [{ equation: 'A = bh' }, { equation: 'A = hb' }] });
+ let serial = 0;
+ 
+ const envelopeFor = ({ role = 'classwork', kind = 'questionReplacement', record, previousTotalAttempts = 0, variantIndex = record?.variantIndex || 0, response = null }) => (
+@@ -27,9 +30,9 @@ const envelopeFor = ({ role = 'classwork', kind = 'questionReplacement', record,
+     previousTotalAttempts, record, response,
+   }))
+ );
+-const build = ({ role = 'classwork', canonical, ...rest }) => buildIngestedAttempt({
+-  envelope: envelopeFor({ role, ...rest }), assignment: ASSIGNMENT, question: questionFor(role), canonicalRecord: canonical,
+-  gradeDocument: {}, ingestedAt: CAPTURED_AT + 1000,
++const build = ({ role = 'classwork', canonical, question = varied(role), assignment = ASSIGNMENT, gradeDocument = {}, ...rest }) => buildIngestedAttempt({
++  envelope: envelopeFor({ role, ...rest }), assignment, question, canonicalRecord: canonical,
++  gradeDocument, ingestedAt: CAPTURED_AT + 1000,
+ });
+ const decide = ({ canonical, envelope }) => decideSubmissionIngestion({
+   envelope, assignmentExists: true, gradeRecordExists: true, authorizedForClass: true, assignmentClosedAtCapture: false,
+@@ -107,3 +110,71 @@ test('an answer to a version the server never started is kept for the teacher, n
+   assert.equal(decided.disposition, SUBMISSION_DISPOSITION.NEEDS_REVIEW);
+   assert.equal(retainsStudentWork(decided.disposition), true);
+ });
++
++/* THE SECTION'S OWN POLICY, AND THE QUESTION: what the screen offers a new
++ * question by (resolveQuestionReplacementAllowed), asked by the server too. */
++const EXPIRED = { status: 'expired', attemptCount: 3, totalAttempts: 3, partialCredit: 40, bestPartialCredit: 40, variantIndex: 0, lastSubmissionId: 'act-last', gradedBy: 'server' };
++const resetOf = (canonical, options) => ({ canonical, record: requestReplacementQuestion(canonical, options), previousTotalAttempts: canonical.totalAttempts });
++
++test('a finished question starts a new version only in a section whose policy allows one', () => {
++  for (const role of Object.values(ACTIVITY_ROLES)) {
++    const allowed = getEffectiveActivityPolicy(role).allowReplacement;
++    const built = build({ role, ...resetOf(EXPIRED) });
++    assert.deepEqual([built.final === true, built.record.status, built.record.totalAttempts], allowed ? [false, 'unattempted', 3] : [true, 'expired', 3], role);
++    if (!allowed) assert.deepEqual([built.reason, built.record], ['replacement-not-authorized', normalizeQuestionRecord(EXPIRED)], role);
++  }
++  assert.deepEqual(
++    ['dol', 'quiz', 'test', 'classwork', 'practice', 'warmup'].map((role) => getEffectiveActivityPolicy(role).allowReplacement),
++    [false, false, false, true, true, true],
++    'the policy table itself has not moved',
++  );
++});
++
++test('a question that cannot produce a different version is not replaced, in any section', () => {
++  for (const role of Object.values(ACTIVITY_ROLES)) {
++    const built = build({ role, question: questionFor(role), ...resetOf(EXPIRED) });
++    assert.deepEqual([built.final, built.reason], [true, 'replacement-not-authorized'], role);
++    assert.deepEqual(built.record, normalizeQuestionRecord(EXPIRED), role);
++  }
++});
++
++test('the section asked is the stored question\'s, never the one the delivery names', () => {
++  const envelope = envelopeFor({ role: 'practice', record: requestReplacementQuestion(EXPIRED), previousTotalAttempts: 3 });
++  assert.equal(envelopeResetsRecord({ envelope, canonicalRecord: EXPIRED, assignment: ASSIGNMENT, question: varied('dol') }), false);
++  assert.equal(envelopeResetsRecord({ envelope, canonicalRecord: EXPIRED, assignment: ASSIGNMENT, question: varied('practice') }), true);
++  assert.equal(envelopeResetsRecord({ envelope, canonicalRecord: EXPIRED }), false, 'no question, no reset');
++});
++
++test('a limit raised after the student asked does not take the new version away', () => {
++  const unlimited = { ...ASSIGNMENT, gradingPolicy: { attemptPolicy: 'unlimited' } };
++  assert.equal(build({ ...resetOf(EXPIRED), assignment: unlimited }).record.variantIndex, 1);
++});
++
++/* AN OLD DEVICE that queued a replacement the policy does not allow, and then
++ * the student's answer to the version it showed. Neither comes back as an error. */
++test('an old device\'s queued replacement is retired quietly, and so is an answer to a finished question', () => {
++  const canonical = { ...EXPIRED, attemptCount: 1, totalAttempts: 1 };
++  const question = varied('dol');
++  const asked = (envelope) => decideSubmissionIngestion({
++    envelope, assignmentExists: true, gradeRecordExists: true, authorizedForClass: true, assignmentClosedAtCapture: false, question, canonicalRecord: canonical, now: CAPTURED_AT + 1000,
++  });
++  const answerAfter = (reset) => asked(envelopeFor({
++    role: 'dol', kind: 'ordinarySubmission', variantIndex: 1, previousTotalAttempts: reset.totalAttempts,
++    record: { status: 'attempted', totalAttempts: reset.totalAttempts + 1, attemptCount: 1, variantIndex: 1 },
++    response: { kind: 'scalar', type: 'literal', value: 'A/b', fields: [] },
++  }));
++
++  // The DOL's reset cleared the count on the device, and the plain one kept it.
++  for (const [options, answered] of [[{ clearHistory: true, clearBest: true }, SUBMISSION_DISPOSITION.SUPERSEDED], [{}, SUBMISSION_DISPOSITION.NEEDS_REVIEW]]) {
++    const reset = requestReplacementQuestion(canonical, options);
++    const sent = { role: 'dol', record: reset, previousTotalAttempts: 1 };
++    assert.equal(asked(envelopeFor(sent)).disposition, SUBMISSION_DISPOSITION.ACCEPTED, 'it is read, not refused as an error');
++    const built = build({ ...sent, canonical });
++    assert.deepEqual([built.final, built.blocked, built.reason], [true, false, 'replacement-not-authorized']);
++    assert.deepEqual(built.record, normalizeQuestionRecord(canonical), 'the grade the student earned stands');
++    // Superseded: the finished attempt already counts. Needs review: kept on the device for the teacher.
++    assert.equal(answerAfter(reset).disposition, answered, JSON.stringify(options));
++  }
++  assert.equal(retainsStudentWork(SUBMISSION_DISPOSITION.SUPERSEDED), false);
++  assert.equal(retainsStudentWork(SUBMISSION_DISPOSITION.NEEDS_REVIEW), true);
++});
+diff --git a/tests/platform/stepEvidenceIngestion.test.mjs b/tests/platform/stepEvidenceIngestion.test.mjs
+index 81a3dc8b507de1e5843ae163b1e5547df9160048..406fdc18f53b8e2240acfa341aad030a2af3749b 100644
+--- a/tests/platform/stepEvidenceIngestion.test.mjs
++++ b/tests/platform/stepEvidenceIngestion.test.mjs
+@@ -50,7 +50,7 @@ const assignment = () => ({
+  */
+ const server = () => {
+   const state = { record: null, events: new Map(), applied: new Set(), profile: undefined, clock: 0 };
+-  state.ingest = (question, fields) => {
++  state.ingest = (question, fields, { stored = question } = {}) => {
+     state.clock += 1;
+     const envelope = buildSubmissionEnvelope({
+       actionId: `action-${state.clock}`, studentId: 'S1', assignmentId: 'A1',
+@@ -60,7 +60,7 @@ const server = () => {
+     const built = buildIngestedAttempt({
+       envelope: { ...normalizeSubmissionEnvelope(JSON.parse(JSON.stringify(envelope))), studentId: 'S1' },
+       assignment: assignment(),
+-      question: { ...question, activityRole: 'classwork' },
++      question: { ...stored, activityRole: 'classwork' },
+       canonicalRecord: state.record,
+       gradeDocument: { studentId: 'S1', classId: 'class-a', gradesByAssignment: {} },
+       ingestedAt: AT + state.clock * 1000 + 500,
+@@ -180,7 +180,7 @@ test('an authorized replacement builds no event, so the new version\'s first ans
+   const replaced = s.ingest(LITERAL_QUESTION, {
+     kind: 'questionReplacement', previousTotalAttempts: 3, variantIndex: 1,
+     record: { status: 'unattempted', totalAttempts: 0, attemptCount: 0, variantIndex: 1 },
+-  });
++  }, { stored: { ...LITERAL_QUESTION, variants: [{ prompt: 'one' }, { prompt: 'two' }] } });
+   assert.equal(replaced.record.totalAttempts, 0, 'the reset is authorized');
+   assert.equal(replaced.evidenceEvent, null, 'a replacement is not an answer');
+   const answer = s.ingest(LITERAL_QUESTION, {
