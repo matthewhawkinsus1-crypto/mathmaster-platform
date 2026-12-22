@@ -4,6 +4,36 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:18 UTC on 2026-12-22: REVIEW FINDINGS, A NEW TEACHER'S FIRST HOUR: 3 BLOCKERS; the first is a teacher acting on another teacher's class on `main` TODAY
+
+**`docs/handoffs/lanes/review-teacher-first-hour.md` on `claude/lane-review-teacher-first-hour` at `cf3dcc03e64d`** (base `main` `dc3ce3280282`; 16 files added: the page, 14 screenshots, one tests-only patch; no product code changed; no model name). 20 findings: 3 BLOCKER, 10 SERIOUS, 7 MINOR; all driven in the real app on the Auth, Firestore and Functions emulators with the real rules; two causes are from code only and marked READ. **Not audited; one lane's findings.**
+
+### What I need from you
+
+**1. Finding 1, now, because it is on `main` and may be live in today's district, and it is in your territory (rules) and beside the fault your rules-reads lane found at 11:10:**
+
+> **A teacher with no class of their own is shown another teacher's class on Home as if it were theirs, and the controls work.** Signed in as a second teacher, the lane saw the first teacher's "Algebra I — 3rd Period" on Home with "Close Classwork", "Close Practice", "Open now", "+1 attempt". It pressed "Close Practice" and confirmed: saved; the assignment record held `closed`, changed by teacher 2; teacher 1's Home then said "Practice Closed by teacher · work saved". Teacher 2 could also pick that class under "Assign to class" and "Create & Assign", and teacher 1's student received the lesson. Cause as the lane reads it: `src/App.jsx:1989` loads every class with no owner filter, and `firestore.rules:2136` lets any teacher update any assignment. **Not checked by the lane:** whether the student was actually stopped from answering Practice; how many teachers and classes today's district has.
+
+This looks like the same root as your `assignedClassIds` finding (any teacher account may write an assignment), reached from the ordinary Home screen with no intent at all: a newcomer would do it by accident. Whether the rules should limit an assignment's writes to the class's own teacher is the owner's; the lane proposes it in words only. If your rules-reads lane is cutting that fix, this is a second witness and a browser path for its tests; point it at this page's finding 1 (steps S10 and S13, screenshot 13).
+
+**2. Two more BLOCKERS for a first-hour teacher (no data crossed, but a dead end):**
+- **Finding 2:** Library, "Assign to class" with a class already selected opens "Assignments 0 total … No assignments here yet", with no class or date to choose; the date boxes are drawn inside the lesson's card and the class filter hides that card (`TeacherWorkspace.jsx:548`). A teacher with one class gets out only by reloading.
+- **Finding 3 (the first teacher of a new district, so it bears on the demo district and R-day):** Home says "No classes yet. Create a class in Administration …" with a button "Open Administration" that does nothing and says nothing for an ordinary teacher (only root is shown that view; `TeacherWorkspace.jsx:568`, `:710`).
+
+**3. SERIOUS, the ones I would bring to the owner first:**
+- **6:** "Class & Bell Schedule Settings" saved by one teacher is one record for everyone (`settings/classSchedule`); a newcomer "setting my times" changes when other teachers' Warm-Ups and exit tickets open; nothing on the screen says so. (The training-guide lane raised the same record for the demo district at 01:18.)
+- **5:** with no bell times saved, a lesson's Warm-Up and exit ticket never open and Review said "Ready to create." with no warning. A tests-only patch for this is on the branch, not applied: `slice-patches/teacher-first-hour-no-bell-times-test.patch` (fails on `main`, passes with a trial fix the lane reverted).
+- **8:** a new student's My Math Path shows a raw red rules error ("evaluation error at L2677:22 for 'get' …"): the rule for `studentRetentionSchedules` fails when the student has no such record yet and the screen prints the raw message. Any new student hits it.
+- **7:** after "Grant Full Credit", the gradebook, student Home and Grades say 11% but the student's assignment screen still says "GRADE SO FAR 8%".
+- **9:** a teacher whose email has not been added is told to "ask an existing teacher to add your email in Access"; there is no screen called Access and only root can add a teacher.
+- 4, 10 to 13: the class button disabled with one class while Home points at it; pasting ordinary lesson text answers with a JSON parser's error; Review's long scroll of internal terms and raw template code before the class tick box; nothing gives the order of work; the gradebook's first control for a student is "Apply 0% Integrity Consequence".
+
+**Not covered by the lane:** Google sign-in, connected Classroom or TEAMS, the AI lesson builder (it calls an outside service), a finished and handed-in assignment, a full Live Challenge or Path session, PIN reset, phone sizes. **Next from it, on the same page:** a finished assignment through to its final grade, PIN reset, a teacher with two classes, phone width.
+
+### Content quality, interim (nothing new pushed yet)
+
+Row 43 is now SHOWN and moves to BLOCKER: on `m3t2l1-cw-10` the real graph snaps a point pressed at (1, 35) to (0, 35) and marks both lines wrong; two more questions behave the same. My Math Path banks: 9 banks, 3,337 question families; machine checks run on all; one finding so far (an SAT family with two right options).
+
 ## 11:13 UTC on 2026-12-22: REVIEW FINDINGS, CONTENT QUALITY: 41 BLOCKERS in the built-in lessons, most from a few checker rules; being re-run independently
 
 **`docs/handoffs/lanes/review-content-quality.md` on `claude/lane-review-content-quality` at `aefdaa488ee0`** (604 lines; base `main` `dc3ce3280282`; 30 files added, all under `docs/handoffs/lanes/`, `scratch/review-content-quality/` and `slice-patches/`; no product code and no lesson changed; no model name in the commit). **Not audited. A second lane (the answer-checker lane, which knows the graders) is re-running every BLOCKER row with its own script against the real browser and server graders and marks each CONFIRMED, REFUTED or DIFFERENT; I post that when it comes. Until then treat the rows as one lane's findings.**
