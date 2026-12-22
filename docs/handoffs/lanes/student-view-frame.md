@@ -58,6 +58,10 @@ account menu opened behind it, out of reach. The covered places are now hidden a
 without the layer rule, Tab's failed before the fix); lint 0; ledger 0; switch-off build identical (783 files). The check puts a plain box with the game's own position rule on the
 page, not a running game. Not run: the full suite on it.
 
+**The screens check is red on 2b to 2d with the Hide join** (found by the audit, 22 December; my exit 0 was on the 2d before the phone's Grades line changed).
+`newStudentViewScreens.mjs` looks for "Show grade" as one line of text, and the compact button on a phone puts the two words on two lines. The page is right: the numbers are
+hidden and the button is named "Show grade". The check is the screens lane's, and the audit has asked them for a new cut; it should land with the join.
+
 ### The landing list
 
 Checked 22 December: plain `git apply --index` takes all 23 in this order, on main `32a5b9bb4` (last tree `4991319e`) and on main `3c11bfcef`
