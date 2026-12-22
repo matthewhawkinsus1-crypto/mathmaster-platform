@@ -423,7 +423,10 @@
                 6
               ]
             },
-            "prompt": "Turn the planes. Add a multiple of one equation to another, one move at a time, until x, y and z each stand alone in an equation. Watch the picture as you work: each move turns one plane, and the point where all three meet never moves."
+            "prompt": "Turn the planes. Add a multiple of one equation to another, one move at a time, until x, y and z each stand alone in an equation. Watch the picture as you work: each move turns one plane, and the point where all three meet never moves.",
+            "supportHints": [
+              "Look for an equation where one letter has no number in front of it. Add multiples of that equation to the other two until that letter is gone from them."
+            ]
           },
           "prompt": "Use the 3D model of this system. Rotate the three planes and study the lines where each pair of planes meets. What does the geometry show about the solutions of the system?",
           "answerFields": [

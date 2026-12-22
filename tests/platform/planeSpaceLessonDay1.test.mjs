@@ -67,6 +67,10 @@ test('the practice question is "Turn the planes" on the system it always had, an
   assert.deepEqual(authoredById('3x3-d1-pr-4').equations, ['2x + 3y - z = 9', '3x - 2y + 2z = -3', 'x + 4y + 3z = 6']);
   assert.deepEqual(turn.system, { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] });
   assert.match(turn.prompt, /^Turn the planes\. /);
+  // Its hint is its own: the multiple-choice form's hint (about hiding and showing planes) does not travel.
+  assert.equal(turn.supportHints.length, 1);
+  assert.match(turn.supportHints[0], /^Look for an equation where one letter has no number in front of it\./);
+  assert.doesNotMatch(JSON.stringify(turn), /Hide and show/);
   assert.deepEqual(planeSpaceQuestionProblems(turn), []);
   assert.deepEqual(validateToolQuestion(turn).errors, []);
   for (const key of ['answerFields', 'answer', 'equations', 'spatialModel', 'planeSpace']) assert.equal(key in turn, false, key);
