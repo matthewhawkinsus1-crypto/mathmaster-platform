@@ -6,7 +6,7 @@
 
 An answered question leaves this page and goes to `owner-decisions.md` in your words, in the same push.
 
-Last refreshed: 05:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
+Last refreshed: 05:55 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa1oFVoRnsQaUK`. Lanes lead's board read at `9c9acaeac`.
 
 ## Waiting on you now
 
@@ -24,6 +24,7 @@ Last refreshed: 05:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
+| Q145 | **The by-hand run of the weekly Path grades job on Sunday 10 January (your Q132a and Q136): two more cases where it would send real grades early.** Found by the switches lane from the job's own code, nothing run. (A) A class whose week does not start on Monday: Sunday's run would be the FIRST publish of its week, sending every grade a day early and fixing it then, so late work finished before Monday 7 AM would no longer count for that week. (B) A class that turned weekly sync on after Monday 4 January: Sunday's run would send a Classroom assignment for the break week of 28 December to 3 January. Options: (a) two readings in the console first; do the by-hand run only if they find no such class, otherwise skip it and read Monday 11's scheduled run before school; (b) run regardless; (c) no by-hand run at all. | (a). If no class has changed its week start or joined late, the run goes ahead as you approved. |
 | Q144 | **Open the pasted-list screen as ONE pull request (five patches: switch on, fixes, title line, ruling, and the name warning you accepted as Q137).** OPEN only: the merge stays held until R1 is on `main` and the first district record exists, and is asked again by number then. Only the root administrator sees the screen. Audit five: TAKE. My own run on `main` `3df8f1daf72d`, tree `031ff915d823`: ledger 0, lint 0, platform 22,038 tests, 22,036 passed, 0 failed, 2 skipped. Applies unchanged on today's `main` `d9b7ad8b57e4` (tree `39cd25a807a1`). | Yes, open it now so its checks run; it then waits as a draft. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
