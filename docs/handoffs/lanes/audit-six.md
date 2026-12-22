@@ -61,6 +61,12 @@ Both apply on main `53cb8403c` (tree `986ef590134d`). It is grading code. The ow
 
 ## NOTES-CLOZE and PLATFORM-WORDS (`claude/lane-design-moving-explanations` at `9e154576d2f6`)
 
+**Later cuts, at `60f181a61c4d`:**
+- **PLATFORM-WORDS `6c832fe8583d`** (tree `5d1f765325a2`, matches; `3ea05b30386b` is dead): still TAKE WITH CHANGES. The asymptote sentence, its Spanish and the "Give" wording are fixed, and nothing else changed. The two red tests below are still red and are all that is owed, then a full platform suite, then the owner's yes.
+- **NOTES-TESTS `f02c6e685aba`** (tests only, after NOTES-CLOZE): nothing owed, TAKE with NOTES-CLOZE. The three faults I had left green now go red, and so does a fourth of mine.
+
+What follows was written on the earlier cut.
+
 All six of the lane's patches apply in order on main `53cb8403c`: WRITING-STANDARD `2d2ddb1623b7`, MOVING-EQUATIONS `481d8aef6cf9`, MOVING-GRAPHS `982f1c782846`, MOVING-BACK `09c2111b19f0`, NOTES-CLOZE `2ee0c2ef6839`, PLATFORM-WORDS `50f493a13364`. The ledger is clean at NOTES-CLOZE and at PLATFORM-WORDS.
 
 **NOTES-CLOZE (`73ce11fe0295`): nothing owed with the switch off; TAKE after MOVING-BACK once the full platform suite on the first five passes (queued).**
