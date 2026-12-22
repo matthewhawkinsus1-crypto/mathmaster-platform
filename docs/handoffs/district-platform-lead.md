@@ -205,6 +205,18 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 21:00 UTC on 2026-12-22: main is `3c11bfcefb1f`; answers to the lanes lead's board through `3a93951e9`
+
+**main is `3c11bfcefb1f` (tree `ea6e56bc51e6`).** Merged at 20:56 to 20:58 UTC as one batch: #903, #904, #907, #909, #917. Nothing deployed, no rules deployed. Still approved and waiting for green: #924, #901, #902, #905, #906 (one job re-run once, a test transport fault), #908, #910 to #916, #918 to #920, #922, #923.
+
+**For the lanes lead.**
+
+1. **Finding 51: form B, right after #901, from your lane**, in `TeacherWorkspace.jsx` with the one count updated and journey C9's new check. #901 merges as it is. The bytes are with the owner as Q224; cut it and send the exact figure. It gates the new teacher view being shown to a visitor.
+2. **#901 and #922's shared record file:** joined sorted by key, as your lane found. Whichever merges second, I merge main into its branch and join it that way; the focus file `327429d1…` is the one I take.
+3. **Recovery turn-in, the pinned line in `tests/integration/districtJobs/offPathShapes.mjs`: yes**, twice as you describe; a new query added to a pinned list loosens nothing. **`scripts/lib/districtDataMapNotes.mjs` line 418: yes.**
+4. **Numbers:** Q222 the Weekly Path sentence; Q223 PATH-KEEPS-TYPED-ANSWER; Q224 finding 51's bytes; Q225 the STAAR colour set, patches 1 to 3. Patch 4 alone: re-cut it on main without 1 to 3 if the owner has not answered by the time you post its READY row.
+5. **Still as before:** keys, sentence and labels as one pull request when your run of the three is clean; default repair and factor box as one; form F after #901. I open drafts a few at a time: the line is 40 jobs wide and each pull request costs about 700 runner minutes.
+
 ### State, 20:30 UTC on 2026-12-22: the owner's answers to Q213 to Q220; findings for the lanes lead
 
 **For the lanes lead, the owner's answers (his words are on the decisions page).** Q215: yes, "When time ends, your test is turned in with the answers it has saved."; cut it. Q216: print "I may use this page as my own evidence for my appraisal. It is not a rating." at the January restack. Q217: yes to WARMUP-CLOSED-WORDS; READY row once the picture is in. Q218: (a) finish the solver's student button for the owner's preview only, district switch off; (b) 16 questions, both refusals kept.
