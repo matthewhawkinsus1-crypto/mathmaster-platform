@@ -2,87 +2,94 @@ touches firestore.rules: NO. Cloud Functions only (functions deploy).
 
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 new file mode 100644
-index 000000000..08be6cc8d
+index 000000000..93322bd73
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 @@ -0,0 +1,26 @@
 +[
 + {
-+  "key": "06008d5d7dc2abc6",
++  "key": "31bae81ddced4318",
++  "at": "+3051,8",
++  "box": "d",
++  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
++ },
++ {
++  "key": "5e96f9b349ecf6f1",
++  "at": "+3002,22",
++  "box": "d",
++  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
++ },
++ {
++  "key": "75aca5a1bc390077",
 +  "at": "+3047",
 +  "box": "d",
-+  "what": "The grade passback monitor lists only the students the caller teaches; the root administrator still sees every row."
++  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
 + },
 + {
-+  "key": "37705ea73f1600cb",
-+  "at": "+3002,19",
++  "key": "fcd50f2fa9e574df",
++  "at": "+3049",
 +  "box": "d",
-+  "what": "The grade passback monitor lists only the students the caller teaches; the root administrator still sees every row."
-+ },
-+ {
-+  "key": "709a4c016bb57b2d",
-+  "at": "+3043,2",
-+  "box": "d",
-+  "what": "The grade passback monitor lists only the students the caller teaches; the root administrator still sees every row."
-+ },
-+ {
-+  "key": "a5702cd52c189983",
-+  "at": "+3051,2",
-+  "box": "d",
-+  "what": "The grade passback monitor lists only the students the caller teaches; the root administrator still sees every row."
++  "what": "The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"
 + }
 +]
 diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
-index af0d75a12..c12c21d90 100644
+index af0d75a12..a5ca5fced 100644
 --- a/functions/classroomFunctions.js
 +++ b/functions/classroomFunctions.js
-@@ -3015,6 +3015,25 @@ async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
+@@ -3015,6 +3015,28 @@ async function writeGradeSyncAudit(db, publicationId, studentId, patch) {
    );
  }
  
 +/*
-+ * The students in the classes the caller teaches, by their roster row's own
-+ * class; null for the root administrator, who sees every student. A post is a
-+ * column of one teacher's course, but the push writes a row on it for every
-+ * student of the ASSIGNMENT, and an assignment can be shared with a class of
-+ * another teacher ("not linked to this Classroom course" rows, with a grade).
++ * Which of `studentIds` the caller teaches, by each roster row's own classes;
++ * null for the root administrator, who sees every student. A post is a column
++ * of one teacher's course, but the push writes a row on it for every student
++ * of the ASSIGNMENT, and an assignment can be shared with a class of another
++ * teacher ("not linked to this Classroom course" rows, with a grade).
 + */
-+async function studentIdsTaughtBy(db, request) {
++async function studentsTaughtByCaller(db, request, studentIds) {
 +  const email = callerEmail(request);
 +  if (email && authLib.isRootAdminEmail(email)) return null;
-+  if (!email) return new Set();
-+  const classIds = (await db.collection("classes").where("teacherOfRecord", "==", email).select().get()).docs.map((doc) => doc.id);
-+  const queries = [];
-+  for (let start = 0; start < classIds.length; start += 30) {
-+    queries.push(db.collection("grades").where("classId", "in", classIds.slice(start, start + 30)).select().get());
++  const ids = [...new Set(studentIds.map((id) => String(id || "")).filter((id) => id && !id.includes("/")))];
++  if (!email || !ids.length) return new Set();
++  const taught = new Set((await db.collection("classes").where("teacherOfRecord", "==", email).select().get()).docs.map((doc) => doc.id));
++  if (!taught.size) return new Set();
++  const { classIdsOfStudent } = await import("./shared/rosterMembership.mjs");
++  const reads = [];
++  for (let start = 0; start < ids.length; start += 300) {
++    reads.push(db.getAll(...ids.slice(start, start + 300).map((id) => db.collection("grades").doc(id)), { fieldMask: ["classId"] }));
 +  }
-+  return new Set((await Promise.all(queries)).flatMap((snapshot) => snapshot.docs.map((doc) => doc.id)));
++  return new Set((await Promise.all(reads)).flat().filter((row) => classIdsOfStudent(row.data()).some((id) => taught.has(id))).map((row) => row.id));
 +}
 +
  exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeSyncs", async (request) => {
    const teacherUid = await requireTeacher(request);
    await requireDistrictFeature("lmsSync", request.auth);
-@@ -3037,13 +3056,16 @@ exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeS
-   } else if (rowConcerns.length) {
+@@ -3038,12 +3060,18 @@ exports.listClassroomGradeSyncs = onCall(withCallerDistrict("listClassroomGradeS
      logger.warn("The grade passback monitor read many rows for one teacher", { teacherUid, posts: publicationIds.size, rows: read.docs.length, queries: read.queries, concerns: rowConcerns });
    }
-+  const ownStudents = await studentIdsTaughtBy(db, request);
-+  const taughtHere = (studentId) => ownStudents === null || ownStudents.has(String(studentId || ""));
    // Pushes waiting in the paced queue (lib/classroomPushQueue.js).
-   const waiting = (await classroomPushQueue.waitingClassroomPushes(db, { limit: 2000 }))
--    .filter((entry) => ownAssignments.has(entry.assignmentId));
-+    .filter((entry) => ownAssignments.has(entry.assignmentId) && taughtHere(entry.studentId));
-   const queuedPushes = new Set(waiting.map((entry) => `${entry.assignmentId}/${entry.studentId}`));
-   const syncs = classroomGradeSyncRows.newestGradeSyncs(read.docs
+-  const waiting = (await classroomPushQueue.waitingClassroomPushes(db, { limit: 2000 }))
++  const waitingHere = (await classroomPushQueue.waitingClassroomPushes(db, { limit: 2000 }))
+     .filter((entry) => ownAssignments.has(entry.assignmentId));
+-  const queuedPushes = new Set(waiting.map((entry) => `${entry.assignmentId}/${entry.studentId}`));
+-  const syncs = classroomGradeSyncRows.newestGradeSyncs(read.docs
++  const onOwnPosts = read.docs
      .map((doc) => ({ id: doc.id, ...doc.data() }))
 -    .filter((item) => publicationIds.has(String(item.publicationId))))
++    .filter((item) => publicationIds.has(String(item.publicationId)));
++  const ownStudents = await studentsTaughtByCaller(db, request, [...onOwnPosts, ...waitingHere].map((entry) => entry.studentId));
++  const taughtHere = (entry) => ownStudents === null || ownStudents.has(String(entry.studentId || ""));
++  const waiting = waitingHere.filter(taughtHere);
++  const queuedPushes = new Set(waiting.map((entry) => `${entry.assignmentId}/${entry.studentId}`));
++  const syncs = classroomGradeSyncRows.newestGradeSyncs(onOwnPosts
 +    // Before the newest 500 are taken: another teacher's rows must not push this one's off the list.
-+    .filter((item) => publicationIds.has(String(item.publicationId)) && taughtHere(item.studentId)))
++    .filter(taughtHere))
      .map((item) => ({
        ...item,
        queued: queuedPushes.has(`${item.assignmentId}/${item.studentId}`),
 diff --git a/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs b/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs
-index bb507840f..4e841d02a 100644
+index bb507840f..4997255d8 100644
 --- a/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs
 +++ b/tests/integration/callableBoundaries/classroomPublicationLists.test.mjs
 @@ -98,9 +98,11 @@ const syncRow = (post, studentId, at) => ({
@@ -113,7 +120,7 @@ index bb507840f..4e841d02a 100644
      assert.equal(reads.classroomLinks, REAL[key].posts, `${key}: their posts' ids alone, where the monitor read up to 2,000 of everyone's`);
      assert.equal(reads.classroomGradeSyncs, billedRowReads(key), `${key}: their own rows, where the monitor read the school's newest 500`);
      assert.equal(reads.classroomPushQueue, 1, `${key}: the push queue, as before`);
-+    assert.deepEqual([reads.classes, reads.grades], [1, REAL[key].rows], `${key}: and whose students those are: their class and its students, once each`);
++    assert.deepEqual([reads.classes, reads.grades], [1, REAL[key].rows], `${key}: and whose students those are: their class, and each student on their rows once`);
    }
    assert.equal(billedRowReads('first'), 60, 'one query, their 60 rows');
    assert.equal(billedRowReads('second'), 600, 'one query, in a page of 500 and a page of 100');

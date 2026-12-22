@@ -76,8 +76,8 @@ As today, a Test assigned to two teachers' classes is managed only by the admini
 
 A row is kept only if the student's present class is one the caller teaches. The count of waiting pushes follows the same rule. The filter
 comes before the newest 500 are taken, so another teacher's rows no longer push one's own off the list. The root administrator still sees every row of their
-own posts. A student who moves takes their rows to the new teacher's view only if that teacher has a post for the lesson. Cost: one read per class and one
-per student taught, each time the monitor opens. "Retry all" is unchanged: it can still re-send another teacher's student's failed row on one's own post, but names nobody.
+own posts. A student who moves takes their rows to the new teacher's view only if that teacher has a post for the lesson. Cost: one read per class taught and one
+per student on the teacher's own rows, each time the monitor opens. "Retry all" is unchanged: it can still re-send another teacher's student's failed row on one's own post, but names nobody.
 
 ## 1c: what to know before saying yes
 
@@ -132,7 +132,7 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 - **1a, tests:** another teacher of the school, the second class's teacher, the older `admin` label, a district administrator at home and elsewhere, root, an unverified address, create versus update, removing the last class, six and more classes. Fourteen mutations of the condition were each caught, before the last two tests were added.
 - **1a, pinned values changed on purpose:** six cells of the district isolation table and one with the switch on (an assignment update by someone who teaches none of its classes is now refused); the count of administrator exceptions, 58 to 59; the district administrator's own-district cells, 96 to 97, and the open cells in another district, 110 to 108.
 - **1b:** its own twelve tests pass; eight mutations of the changed parts were each caught, after six of the first version.
-- **2, whole functions emulator suite (`test:challenge-finish`'s files), alone:** 671, no failures; callable boundaries 80, no failures; three mutations caught. Two older test files gave their students no class; they now do.
+- **2:** the first version asked for students by class and turned the platform suite's one-class guard red (`singleClassGuard.test.mjs`; audit six found it). It now reads, by id, the students on the teacher's own rows, and the guard passes unraised. Its own five tests pass, five mutations were each caught, and callable boundaries are 80, no failures. Two older test files gave their students no class; they now do.
 - **Ledger** clean on each and on all four together. **Lint** clean on 1b, 2 and 1c.
 
 | Patch | sha256 | Tree on `dc3ce3280282` (`-880`: on `7f193d5c404e`) |
@@ -141,7 +141,7 @@ that the entry's class is theirs. Taking `delete` away from teachers can be done
 | `ASSIGNMENT-CLASSES-OWNER` | `69c08ace332d235c7b4c9487b21dbac89a03fcc0c1b344e64dcdd6743ef42554` | `17d1b2212e0cc859bcc2cf1dff22f13ee49a4414` |
 | `ASSIGNMENT-CLASSES-OWNER-880` | `cc4a5d0a397900ef3d980b394210ea72195206677eaa54daf989fe89ae285a5f` | `79602bd25065c45b225dbc43e1d8c73fd501b226` |
 | `TEST-CYCLE-RECORDS-OWNER` | `ad55e31871d39a2277d2c86c2e20d51c2a57e9338a067ae644429d3e5841e1ed` | `8656941c98e1e5325e39089e0fcda7aef0b16c25` |
-| `GRADE-MONITOR-OWN-CLASSES` | `4670c2de7feac618f781720c01d052e451fa34e474992e8aa6434390e896cc45` | `58a74ad5eb6a4e2cb1de05e0da8b15f7f5f4e839` |
+| `GRADE-MONITOR-OWN-CLASSES` | `37db3e8779d5c5996ccb0d2bf02fceab4fee8f0fac9a922bdc42f42f2c1bcb28` | `359e9d1e765ea9e397789b96221bb817238791f5` |
 
 ## Polish notes
 
