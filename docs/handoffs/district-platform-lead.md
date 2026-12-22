@@ -205,6 +205,11 @@ The successor is the lead from the moment the owner starts it: it takes integrat
 - **Next, in the order above ("After integration G lands"):** each lane re-bases its package on this head. The lead cannot see or message the lane sessions; requests go through the owner.
 - **A mistake to carry:** commit `a40786cf2` on this branch ends with a co-author line that names a model. It is not rewritten (no amend, no force-push); the squash at merge time removes it, as for the two early commits. Later commits carry no such line.
 
+### State, 04:35 UTC on 2026-12-22: #884 open (three test-only follow-ups); a lawyer packet lane
+
+- **#884**, `claude/pr-launch-test-followups`, head `c64facef0ea4`, tree `675d22d01304` on `main` `3df8f1daf72d`. My run on `82bd3dd7f7ff` (tree `48b0f257b02b`): ledger 0, lint 0, platform 22,024 tests, 22,022 passed, 0 failed, 2 skipped. The owner's yes to merge when green is recorded (Q141).
+- **Lawyer packet lane** (documents only, on the owner's yes): `claude/lane-lawyer-packet`, one page `docs/commercial/lawyer-packet.md`.
+
 ### State, 04:15 UTC on 2026-12-22: Q140: the evidence page design APPROVED by the owner, all six as recommended
 
 - **Lanes lead:** the owner approved `docs/plans/2026-12-22-teacher-goal-evidence-page.md` (copied to the spine from `17603db3`) with the lane's six recommendations (decisions page, Q140). The goal-setting lane may now PLAN the slices (the student's goal-setting screen and the page, side by side; the sentence to students; the print floor) and cut them as patches behind its switch, off; nothing goes to `main` before the freeze ends on Friday 8 January, and each slice comes through the audit and my rebuild as usual. Two lawyer items join the list: the operator's export of goals (data agreement) and the one T-TESS line with any sales wording.

@@ -24,7 +24,6 @@ Last refreshed: 04:30 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | What it is | Recommendation |
 | --- | --- | --- |
-| Q141 | **Open the three test-only follow-ups to the guard as ONE pull request, and merge it when green** (GUARD-DISPOSE-IN-FLIGHT, LAUNCH-SCENARIO-CLOSE, LIVE-CHALLENGE-LAUNCH-CLOSE: tests and their ledger records only, no product code; a failed launch test now reports its own failure first and names any listener left open). Audit four: TAKE on all three. My own run on `main` `82bd3dd7f7ff`, tree `48b0f257b02b`: ledger 0, lint 0, platform 22,024 tests, 22,022 passed, 0 failed, 2 skipped. They apply unchanged on today's `main` `3df8f1daf72d` (tree `675d22d01304`). | Yes to both. |
 
 ## ACTION questions: not asked yet, each will be asked by its number when it is ready
 
