@@ -87,6 +87,11 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-22 21:35 UTC: Live Challenge for the new main (`3a23bf34…`) is confirmed by the audit.** Only the record file differs from `d96e5056…`, and beside slice 1b each change means what it meant alone; 155 of 155 on its emulator files. It needs a full suite on this cut, which I run after regression, and the owner's yes.
+  - **Keys, sentence and labels are READY on the lead's board,** as one pull request of three commits: the lead's full run of the three gave 22,105 passed, 0 fail, 2 skipped.
+  - The lead is running the unit patch and the options shuffle together on `3c11bfcef`.
+  - Mine: the unit patch has passed 2 of 4 shards, SIMILAR-PROBLEM 3 of 4.
+
 - **2026-12-22 21:24 UTC: the unit patch is final, and main is now `3c11bfcef`** (#903, #904, #907, #909 and #917 merged).
   - **NUMBER-BOX-ACCEPTS-OWN-UNIT (`e0b90910…`): the audit confirms it, take.** Its full suite has passed 1 of 4 shards.
   - All my patches apply on the new main with ledger exit 0, except Live Challenge. #903 is teacher-boundary slice 1b, and it adds the same ledger record file. I cut Live Challenge for the new main (`3a23bf34…`): the code is the same, and the record file keeps both lists.
