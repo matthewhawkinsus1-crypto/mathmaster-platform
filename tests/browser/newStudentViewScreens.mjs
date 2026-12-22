@@ -1,16 +1,17 @@
 /*
- * THE NEW STUDENT VIEW'S ASSIGNMENTS LIST AND ASSIGNMENT PAGE, IN A BROWSER
- * (the student view build, slice 3).
+ * THE NEW STUDENT VIEW'S HOME, ASSIGNMENTS LIST AND ASSIGNMENT PAGE, IN A
+ * BROWSER (the student view build, slices 3 and 4).
  *
  * With the build switch on (the harness config below defines it; the app's own
- * switch stays false), the harness's synthetic students open Assignments and
- * one assignment, on a laptop, a tablet and two phones, in light and dark, at
+ * switch stays false), the harness's synthetic students open Home, Assignments
+ * and one assignment, on a laptop, a tablet and two phones, in light and dark, at
  * 200 percent browser text, and with all six accommodations. On each:
  *   - axe (WCAG A and AA) finds nothing;
  *   - the page does not scroll sideways;
  *   - every button, tab and field is at least 32 px high on a laptop and 44 on
  *     a phone (the design's sizes);
- *   - on a phone the docked button sits on the bottom bar, over no part of it.
+ *   - on a phone the docked button sits on the bottom bar, over no part of it,
+ *     and Home's bar for an open Warm-Up is there on a phone and nowhere else.
  * Then the journeys: the list by keyboard alone (tabs with the arrow keys, a
  * row opened with Enter, focus on the new page's heading, and Back to the tab
  * it was left on), and Late Pass: the list's button opens today's confirm
@@ -73,9 +74,12 @@ const open = async ({ width, height, student = '910002', query = '', dark = fals
   await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${student}&studentView=new${query}`, { waitUntil: 'load', timeout: 180000 });
   await page.waitForSelector('html[data-student-view="new"] [data-place="assignments"]', { timeout: 90000 });
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForSelector('[data-student-next="home"] [data-next-row="a-today"]', { timeout: 60000 });
+  return { context, page, phone, errors };
+};
+const openList = async (page) => {
   await page.locator('[data-place="assignments"]').click();
   await page.waitForSelector('[data-student-next="assignments"] [data-next-row="a-today"]', { timeout: 60000 });
-  return { context, page, phone, errors };
 };
 const row = (page, id) => page.locator(`[data-next-row="${id}"]`);
 const openRow = async ({ page, phone }, id) => {
@@ -97,12 +101,12 @@ const SIZES = [
   { name: 'laptop', width: 1366, height: 768 },
   { name: 'laptop-dark', width: 1366, height: 768, dark: true },
   { name: 'tablet', width: 800, height: 1100 },
-  { name: 'phone', width: 390, height: 844 },
+  { name: 'phone', width: 390, height: 844, student: '910004', query: '&teamsGrades=reopened', warmup: true },
   { name: 'phone-dark', width: 390, height: 844, dark: true },
   { name: 'small phone, 200% text', width: 360, height: 740, scale: 2 },
   { name: 'laptop, 200% text', width: 1366, height: 768, scale: 2 },
-  { name: 'laptop, six accommodations', width: 1366, height: 768, student: '910005' },
-  { name: 'phone, six accommodations, dark', width: 390, height: 844, student: '910005', dark: true },
+  { name: 'laptop, six accommodations', width: 1366, height: 768, student: '910005', warmup: true },
+  { name: 'phone, six accommodations, dark', width: 390, height: 844, student: '910005', dark: true, warmup: true },
 ];
 const look = async (size) => {
   const view = await open({ query: '&teamsGrades=latePass', ...size });
@@ -116,10 +120,16 @@ const look = async (size) => {
       Object.keys(counts).length ? `axe: ${JSON.stringify(counts)}` : '',
       m.sideways > 0 ? `scrolls sideways by ${m.sideways}px` : '',
       m.small.length ? `too small: ${m.small.join('; ')}` : '',
-      phone && screen === 'assignment' && !(m.docked && m.dockGap < 1) ? `the docked button is ${m.dockGap}px from the bar` : '',
+      phone && (screen === 'assignment' || (screen === 'home' && size.warmup)) && !(m.docked && m.dockGap < 1) ? `the docked button is ${m.dockGap}px from the bar` : '',
     ].filter(Boolean);
     check(`${screen}, ${size.name}`, problems.length === 0, problems.join(' | '));
   };
+  await page.waitForSelector('[data-next-home-grade]');
+  await inspect('home');
+  const bars = await page.locator('[data-next-live-bar]').count();
+  const warmup = await page.locator('[data-next-live-bar], [data-next-action="warmup"]').count();
+  check(`the open Warm-Up is ${phone ? 'in the bar' : 'in Do this next'}, once, ${size.name}`, warmup === (size.warmup ? 1 : 0) && bars === (phone && size.warmup ? 1 : 0), `${bars} bars, ${warmup} in all`);
+  await openList(page);
   await inspect('assignments');
   await page.getByRole('tab', { name: /Can reopen/ }).click();
   await inspect('assignments-can-reopen');
@@ -132,6 +142,7 @@ const look = async (size) => {
 
 const keyboard = async () => {
   const { page, context } = await open({ width: 1366, height: 768 });
+  await openList(page);
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim() || '');
   await page.waitForFunction(() => document.activeElement?.localName === 'h1', null, { timeout: 5000 }).catch(() => {});
   check('keyboard: focus is on the screen\'s heading', await focused() === 'Assignments', await focused());
@@ -158,6 +169,7 @@ const keyboard = async () => {
 const latePass = async () => {
   const view = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
   const { page, context } = view;
+  await openList(page);
   await page.getByRole('tab', { name: /Can reopen/ }).click();
   await page.getByRole('button', { name: /^Use a Late Pass: Slope/ }).click();
   const dialog = page.getByRole('dialog');
@@ -173,8 +185,27 @@ const latePass = async () => {
   await context.close();
 };
 
+const homeJourney = async () => {
+  const { page, context } = await open({ width: 1366, height: 768 });
+  const at = (screen) => page.waitForSelector(`[data-student-next="${screen}"]`, { timeout: 20000 });
+  check('Home: the grade is the Grade Center\'s, or says there is none', /^(\d+%|No graded work yet)$/.test(await page.locator('[data-next-home-grade]').innerText()));
+  await page.getByRole('button', { name: /^All assignments/ }).focus();
+  const order = [];
+  for (let press = 0; press < 3; press += 1) { await page.keyboard.press('Tab'); order.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim())); }
+  check('Home by keyboard: the row\'s button, its page, then the side cards', /^(Start|Continue): /.test(order[0]) && /^Open /.test(order[1]) && /^See all grades/.test(order[2]), order.join(' → '));
+  await page.getByRole('button', { name: /^Open Systems/ }).press('Enter');
+  await at('assignment');
+  check('Home: Enter on a row opens its page', true);
+  await page.goBack();
+  await at('home');
+  await page.getByRole('button', { name: /^All assignments/ }).click();
+  await at('assignments');
+  check('Home: All assignments opens the list', true);
+  await context.close();
+};
+
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;
@@ -187,5 +218,5 @@ if (failures.length) {
   console.error(`\n${failures.length} failure(s):\n${failures.map((failure) => `  ${failure}`).join('\n')}`);
   process.exit(1);
 }
-console.log('\nThe Assignments list and the assignment page hold on every size measured.');
+console.log('\nHome, the Assignments list and the assignment page hold on every size measured.');
 process.exit(0);

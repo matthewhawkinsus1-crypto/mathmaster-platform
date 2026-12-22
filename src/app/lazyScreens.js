@@ -158,6 +158,9 @@ export const StudentAssignmentResult = studentScreen(() => import('../components
 if (globalThis.__NEW_STUDENT_VIEW__) {
   withNextScreen(StudentAssignmentsCenter, studentScreen(() => import('../components/student/next/StudentNextAssignments.jsx'), 'Opening your assignments…'));
   withNextScreen(StudentAssignmentResult, studentScreen(() => import('../components/student/next/StudentNextAssignment.jsx'), 'Opening your assignment…'));
+  // Home is not on demand today: App hands StudentDashboardView.jsx this to draw its new screen (slice 4).
+  const StudentNextHome = studentScreen(() => import('../components/student/next/StudentNextHome.jsx'), 'Opening Home…');
+  StudentAssignmentsCenter.drawNextHome = (props, today) => createElement(StudentNextScreen, { props, next: StudentNextHome, today });
 }
 
 /*
