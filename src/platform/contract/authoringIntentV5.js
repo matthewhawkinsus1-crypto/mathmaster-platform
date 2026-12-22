@@ -222,8 +222,12 @@ const allocateCompiledQuestionValues = (compiledResult) => {
  */
 const compiledOrNull = (lesson, sectionIndex, question) => {
   const section = lesson.sections[sectionIndex];
+  // The lesson's cards and examples name sections and questions that are not
+  // here, so with them no question would compile alone.
+  const { lessonSupports: _supports, ...rest } = lesson;
+  const { example: _example, ...asked } = question;
   try {
-    const alone = { ...lesson, sections: [{ ...section, questions: [question] }] };
+    const alone = { ...rest, sections: [{ ...section, questions: [asked] }] };
     return JSON.stringify(applyFacadeContracts(alone, compileAuthoringIntentV5Core(prepareInputForCore(alone))).package.sections[0].questions[0]);
   } catch {
     return null;
@@ -250,7 +254,7 @@ const unreadFields = (input, sectionIndex, question, compiled) => {
   const text = JSON.stringify(compiled);
   const nowhere = (name) => !text.includes(`${JSON.stringify(name)}:`);
   const suspects = Object.entries(question).flatMap(([field, value]) => {
-    if (value === undefined) return [];
+    if (value === undefined || field === 'example') return [];
     const inside = isObject(value) ? Object.keys(value).filter((name) => value[name] !== undefined && nowhere(name)).map((name) => [field, name]) : [];
     return nowhere(field) ? [[field], ...inside] : inside;
   });

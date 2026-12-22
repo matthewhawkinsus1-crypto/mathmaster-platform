@@ -48,7 +48,7 @@ It prints four counts, each by itself:
 
 It cannot count a line whose author wrote `h` (import dropped it, and stored nothing or `h: 0`), nor a function whose family was left out.
 
-Committed files: 484 JSON files with 534 stored tool questions, and 68 lessons compiled to 1,829 questions. **No lesson would show a tool's example.** Every place the scan flagged is a template whose numbers arrive when a version is built, a board stored without its `mode`, or a test fixture. Three files do not compile, for other reasons: one needs a tool that is switched off, and two are test fixtures without a title. The authoring checks add 14 "has no effect" warnings to committed lessons and refuse none. The count's own reading of 64 compiled lessons (1,795 questions) finds 0, 0 and 10 for its first three; the ten are eight matrix questions without an `operation` and two intervals without `maxClosed`.
+Committed files: 484 JSON files with 534 stored tool questions, and 68 lessons compiled to 1,829 questions. **No lesson would show a tool's example.** Every place the scan flagged is a template whose numbers arrive when a version is built, a board stored without its `mode`, or a test fixture. Three files do not compile, for other reasons: one needs a tool that is switched off, and two are test fixtures without a title. The authoring checks add 18 "has no effect" warnings to committed lessons and refuse none. The count's own reading of 64 compiled lessons (1,795 questions) finds 0, 0 and 10 for its first three; the ten are eight matrix questions without an `operation` and two intervals without `maxClosed`.
 
 ## What a repair would be (listed, not done)
 

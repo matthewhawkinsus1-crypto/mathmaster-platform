@@ -159,6 +159,17 @@ test('an extra field alone is a warning, never a refusal', () => {
   assert.deepEqual(warnings.filter((warning) => NOT_READ.test(warning)), ['Question 1: The field `teacherMemo` has no effect on this question. Check the spelling, or leave it out.']);
 });
 
+test('a lesson with its own cards and worked examples is warned about in the same words', () => {
+  const question = { ...TOOL_ACTION_DATA.factorPolynomial.question, prompt: 'Factor it.', studentActions: ['factorPolynomial'], teacherMemo: 'old' };
+  const lesson = (supports, example) => parseAssignmentBlueprintText(JSON.stringify({
+    schemaVersion: 5, assignment: { title: 'T', courseId: 'algebra2' }, ...supports,
+    sections: [{ id: 'cw', role: 'classwork', title: 'C', questions: [{ ...question, ...example }] }],
+  })).warnings.filter((warning) => NOT_READ.test(warning));
+  const plain = lesson({}, {});
+  assert.equal(plain.length, 1);
+  assert.deepEqual(lesson({ lessonSupports: { examples: [{ id: 'ex', skill: 'factoring', source: 'builtIn' }] } }, { example: 'ex' }), plain);
+});
+
 test('the sentence names what is missing, what cannot be read, and nothing when nothing is wrong', () => {
   assert.equal(toolDataGapMessage([], ['x']), '');
   assert.match(toolDataGapMessage([{ field: 'a', problem: 'missing' }, { field: 'b', problem: 'unreadable' }]), /`a` is missing; `b` cannot be read\./);
