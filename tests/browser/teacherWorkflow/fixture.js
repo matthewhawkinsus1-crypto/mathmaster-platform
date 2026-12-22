@@ -589,6 +589,28 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       };
     });
   }
+  // Opt-in (`&parity=1`, newTeacherViewParityJourneys.mjs): what the classic view shows that the new view had
+  // lost. A quiet session beside three working ones on the same lesson (the Productivity Review's own rule), a
+  // student whose period two classes share and who has no class of their own, and a family follow-up already done.
+  if (params?.get?.('parity') === '1') {
+    const sharers = students.filter((entry) => entry.classId === 'c-alg2-p3').slice(0, 4);
+    const endedAt = now - DAY;
+    sharers.forEach((student, index) => {
+      fixture[`studentSessionSummaries/parity-${index}`] = {
+        studentId: student.id, classId: 'c-alg2-p3', assignmentId: 'a-yesterday', assignmentTitle: 'Systems of Equations — Lesson 2: Substitution',
+        activityRole: 'classwork', sessionKey: `parity-session-${index}`, startedAt: endedAt - 40 * 60_000, endedAt,
+        activeSeconds: index === 0 ? 240 : 1800, answered: index === 0 ? 1 : 9, focusLossCount: index === 0 ? 4 : 0,
+        authorizedTeacherEmails: [TEACHER_EMAIL], createdAt: new Date(endedAt).toISOString(),
+      };
+    });
+    fixture['grades/910990'] = {
+      firstName: 'Quill', lastName: 'Unplaced', displayName: 'Quill Unplaced', classId: null, classPeriod: 'Period 3',
+      assignedTeacherEmail: TEACHER_EMAIL, status: 'active', profile: {}, gradesByAssignment: {}, assignmentActivity: {},
+    };
+    const done = { classId: 'c-alg2-p3', classPeriod: 'Period 3', studentId: sharers[1].id, studentName: null, source: 'supportDashboard', teacherEmail: TEACHER_EMAIL, authorizedTeacherEmails: [TEACHER_EMAIL] };
+    fixture['studentSupportEvents/parity-follow-up'] = { ...done, kind: 'parentFollowUp', stage: 'teacherConfirmed', summary: 'Parent follow-up is due.', dueAt: new Date(now - 2 * DAY).toISOString(), createdAt: new Date(now - 6 * DAY).toISOString() };
+    fixture['studentSupportEvents/parity-follow-up-done'] = { ...done, kind: 'resolved', stage: 'resolved', resolvesEventId: 'parity-follow-up', summary: 'Called home.', createdAt: new Date(now - DAY).toISOString() };
+  }
   return fixture;
 };
 

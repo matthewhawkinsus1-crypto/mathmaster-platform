@@ -1,0 +1,25 @@
+# The new teacher view as the standard: why each hunk has its box
+
+Lane `claude/lane-teacher-view-standard`. The list of what Classic has that the
+new view lacked is `docs/handoffs/lanes/teacher-view-standard.md` on that
+branch.
+
+The switch is the teacher's own: `mathmaster:newTeacherView:<uid>` in this
+browser, off until they press "Try the new teacher view". With it off, nothing
+under `components/teacher/next/`, `platform/teacher/nextView/` or
+`app/teacher/newViewScreens.jsx` is fetched
+(`tests/platform/newTeacherView.test.mjs`, "finding A" and "fetched on
+demand"), so Classic cannot change. The first load is the same bytes, before
+and after compression with the file hashes set aside.
+
+Teachers who already have it on do see each change, so every hunk is (a), and
+**(a) here is asked, not given**: each `what` begins "NEEDS THE OWNER'S YES".
+
+## Patch 1: parity
+
+Four things Classic shows and the new view did not. The productivity review on
+To review was the worst: it said "No recent session meets the
+productivity-review threshold" about sessions the tab never read. It now asks
+the server for one class's sessions, and only when a teacher opens that fold.
+Tests: `newTeacherViewGrading.test.mjs` ("parity: ..."), and in the browser
+`tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.

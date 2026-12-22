@@ -20,7 +20,7 @@
  */
 import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePresence.js';
 import { getPeriodWindow } from '../../../assignmentLifecycle.js';
-import { studentsInClass } from '../../../../functions/shared/classModel.mjs';
+import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
 import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
 import { openIntegrityReviewList } from '../openIntegrityReviewList.js';
 import { openFollowUps, waitingWord } from './waitingModel.js';
@@ -150,13 +150,14 @@ export const roomRowsFor = (room, filter) => {
  *   { tab }                       open that screen
  *   { tab, classId }              ... on that class
  *   { studentId }                 open that student
+ *   { administration }            open Administration (a root administrator's), where classes are given
  *   { assignmentId, classId, studentId }   open that student's work
  *
  * Counted from what Home already holds. Grade-export bookkeeping is not here
  * (audit finding 3: 149 of 152 Action Center rows were that).
  */
 export const NEEDS_YOU_KIND = Object.freeze({
-  INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention',
+  INTEGRITY: 'integrity', FAMILY: 'family', RETURN: 'return', ATTENTION: 'attention', ROSTER: 'roster',
 });
 
 /*
@@ -166,7 +167,7 @@ export const NEEDS_YOU_KIND = Object.freeze({
  * (the newest 750 events of every kind) is not what is counted here: an older
  * open review or follow-up was in neither the count nor the rows.
  */
-export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [] } = {}) => {
+export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAttention = [], students = [], classes = [], isRootAdmin = false } = {}) => {
   const events = list(supportEvents);
   const classIdOf = (studentId) => list(students).find((student) => student?.id === studentId)?.classId || null;
   const classNameOf = (classId) => list(classes).find((entry) => entry?.classId === classId)?.name || '';
@@ -198,6 +199,22 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
       target: { tab: 'parentContacts', classId, studentId: item.studentId },
     });
   });
+
+  // Students on no roster (their period belongs to two classes): no screen lists them, so this row is the only word of them.
+  const unplacedIds = unplaceableStudents({ students, classes }).map((student) => student.id);
+  const unplaced = unplacedIds.length;
+  if (unplaced) {
+    rows.push({
+      key: 'roster',
+      kind: NEEDS_YOU_KIND.ROSTER,
+      title: `${unplaced} student${unplaced === 1 ? ' is' : 's are'} not on any class roster`,
+      studentId: null,
+      studentIds: unplacedIds,
+      detail: `Two classes share their period. ${isRootAdmin ? 'Give them a class in Administration' : 'An administrator can give them a class'} and they will appear again`,
+      // Only a root administrator has Administration; for anyone else the button would do nothing.
+      ...(isRootAdmin ? { action: 'Administration', target: { administration: true } } : { action: 'Open Students', target: { tab: 'students', allClasses: true } }),
+    });
+  }
 
   const attention = list(needsAttention);
   if (attention.length) {

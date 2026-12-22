@@ -1,0 +1,117 @@
+// THE NEW TEACHER VIEW HAS WHAT CLASSIC HAS (docs/handoffs/lanes/teacher-view-standard.md).
+//
+//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
+//   node tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+//
+//   (TEACHER_HARNESS_ORIGIN=<origin> if not http://127.0.0.1:5188;
+//    VIEWPORTS=1366x768,390x844; SCHEMES=light,dark; ONLY=<journey id>.)
+//
+// The real App.jsx on the in-memory fakes, the new view on. Each journey is
+// something the classic view shows and the new view had lost, done as a
+// teacher does it. On every screen a journey ends on: no sideways scroll, no
+// axe-core WCAG A/AA violation, no page error. Screenshots in
+// tests/browser/artifacts/newTeacherViewParity/ (git-ignored) or SHOTS_DIR.
+// Exit code 1 on any finding.
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { auditAccessibility, settleForAudit } from '../accessibilityAudit.mjs';
+import { watchUnimplementedCallables } from './journeyChecks.mjs';
+import { newSchoolContext } from './schoolClock.mjs';
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ARTIFACTS = process.env.SHOTS_DIR || path.resolve(here, '../artifacts/newTeacherViewParity');
+const BASE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html?reset=1&parity=1&p3Over=1`;
+const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((entry) => entry.split('x').map(Number)).map(([width, height]) => ({ width, height }));
+const SCHEMES = (process.env.SCHEMES || 'light,dark').split(',');
+const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
+mkdirSync(ARTIFACTS, { recursive: true });
+
+const findings = [];
+const passed = [];
+const WAIT = 20_000;
+
+const place = (page, id) => page.locator(`nav[aria-label="Teacher places"] button[data-place="${id}"]`).first().evaluate((button) => button.click());
+const tab = (page, name) => page.locator('.tn-tabs').getByRole('button', { name, exact: true }).click();
+const chooseClass = (page, classId) => page.locator('.tn-class__select').selectOption(classId);
+
+// Each: [id, what it proves, run]. `run` throws when the teacher could not do it.
+const JOURNEYS = [
+  ['roster', 'Home names the students who are on no class roster, and one press shows who (this teacher is not an administrator)', async (page, done) => {
+    const row = page.locator('.tn-needs__row', { hasText: 'not on any class roster' });
+    await row.waitFor({ timeout: WAIT });
+    if (!/1 student is not on any class roster: (Quill Unplaced|Unplaced, Quill)/.test(await row.innerText())) throw new Error(`the row says: ${await row.innerText()}`);
+    await row.scrollIntoViewIfNeeded();
+    await done('home');
+    if (await row.getByRole('button', { name: 'Administration' }).count()) throw new Error('offers Administration to a teacher who has none');
+    await row.getByRole('button', { name: 'Open Students' }).click();
+    await page.getByRole('main').getByText(/Quill Unplaced|Unplaced, Quill/).first().waitFor({ timeout: WAIT });
+    await done('students');
+  }],
+  ['build', 'the account menu says which build this browser runs', async (page, done) => {
+    await page.locator('.tn-menu > summary').click();
+    await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
+    await done('menu');
+  }],
+  ['productivity', 'To review reads the class\'s sessions: the quiet one is listed, and Dismiss settles it', async (page, done) => {
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    await chooseClass(page, 'c-alg2-p3');
+    await page.locator('summary', { hasText: 'Productivity review and notes' }).click();
+    const dismiss = page.getByRole('button', { name: 'Dismiss / legitimate' });
+    await dismiss.waitFor({ timeout: WAIT });
+    if (await dismiss.count() !== 1) throw new Error(`${await dismiss.count()} sessions to review; one is quiet`);
+    if (!await page.getByText(/4 active min of 40 elapsed · 1 answered/).isVisible()) throw new Error('the session\'s own numbers are not shown');
+    await dismiss.scrollIntoViewIfNeeded();
+    await done('productivity');
+    await dismiss.click();
+    await page.getByText('No recent session meets the productivity-review threshold.').waitFor({ timeout: WAIT });
+  }],
+  ['completed', 'To review lists what is completed, folded', async (page, done) => {
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    const fold = page.locator('details.tn-fold', { has: page.locator('summary', { hasText: 'Completed' }) });
+    await fold.locator('summary').click();
+    await fold.locator('.tn-needs__row', { hasText: 'Parent follow-up' }).waitFor({ timeout: WAIT });
+    await fold.scrollIntoViewIfNeeded();
+    await done('completed');
+  }],
+];
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+const runOne = async ([id, says, run], viewport, scheme) => {
+  const at = `${id} ${viewport.width} ${scheme}`;
+  const context = await newSchoolContext(browser, { viewport, colorScheme: scheme, deviceScaleFactor: 2, hasTouch: viewport.width < 600 });
+  await context.addInitScript((key) => { try { window.localStorage.setItem(key, 'on'); } catch { /* the choice is only not remembered */ } }, SWITCH_KEY);
+  const page = await context.newPage();
+  page.on('pageerror', (error) => findings.push(`${at}: page error: ${error.message}`));
+  const unimplemented = watchUnimplementedCallables(page);
+  const done = async (name) => {
+    await settleForAudit(page);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) findings.push(`${at}: ${name} scrolls sideways`);
+    const audit = await auditAccessibility(page, { name, viewport: String(viewport.width) });
+Object.values(audit.details).forEach((entry) => findings.push(`${at}: ${name}: axe ${entry.ruleId}: ${entry.help} ${JSON.stringify(entry.examples.slice(0, 2).map((node) => node.html))}`));
+    await page.screenshot({ path: path.join(ARTIFACTS, `${name}-${viewport.width}-${scheme}.png`) });
+  };
+  try {
+    await page.goto(BASE, { waitUntil: 'load' });
+    await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
+    await run(page, done);
+    passed.push(`${at}: ${says}`);
+  } catch (error) {
+    findings.push(`${at}: ${says}: ${String(error.message).split('\n')[0]}`);
+    await page.screenshot({ path: path.join(ARTIFACTS, `failed-${id}-${viewport.width}-${scheme}.png`) }).catch(() => {});
+  }
+  unimplemented().forEach((name) => findings.push(`${at}: reached a callable the harness cannot vouch for: ${name}`));
+  await context.close();
+};
+const jobs = VIEWPORTS.flatMap((viewport) => SCHEMES.flatMap((scheme) => JOURNEYS
+  .filter(([id]) => !process.env.ONLY || process.env.ONLY.split(',').includes(id)).map((journey) => [journey, viewport, scheme])));
+await Promise.all(Array.from({ length: 2 }, async () => { while (jobs.length) await runOne(...jobs.shift()); }));
+await browser.close();
+
+passed.forEach((line) => console.log(`ok   ${line}`));
+findings.forEach((line) => console.log(`FAIL ${line}`));
+console.log(`\n${passed.length} journeys passed, ${findings.length} findings.`);
+process.exit(findings.length ? 1 : 0);

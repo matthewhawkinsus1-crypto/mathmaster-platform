@@ -134,6 +134,17 @@ export const actionQueue = ({ items = [], classId = null } = {}) => {
 };
 
 /**
+ * The Action Center's completed rows (its Status: Completed), newest first;
+ * the grade-export chores as a count, as the open ones are.
+ */
+export const completedActions = ({ items = [], classId = null } = {}) => {
+  const done = list(items).filter((item) => item && item.status === 'completed' && (!classId || item.classId === classId));
+  const when = (item) => Date.parse(text(item.dueAt || item.createdAt)) || 0;
+  const rows = done.filter((item) => item.kind !== TEACHER_ACTION_KIND.GRADE_UPLOAD).sort((a, b) => when(b) - when(a));
+  return { rows, bookkeeping: done.length - rows.length };
+};
+
+/**
  * The Retest and Recovery follow-ups, by the one rule this screen lists them
  * with (the Action Center's open rows, actionQueue's `retests`). Home's
  * Grading card counts these, from its own read of the Test Cycle records
