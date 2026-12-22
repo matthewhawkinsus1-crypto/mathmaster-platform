@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-22, later: row 4 cut, not delivered yet
+
+- **Cut:** row 4's looks and behaviour, as `TEKS-OPENS-ON-CLASS-COURSE` and `TEKS-SCREEN-BUTTONS` (`slice-patches/README.md`). Their own tests pass and fail without the change. The full suite is still running.
+- **In progress, on no branch yet:** rows 38a, 155a with 47a, 169a and 150. Their tests pass; pictures, bytes and ledger records are owed.
+- **On hold:** rows 9, 10 and 42 (`gradebookTabView.jsx`), until the lead has the integrator's order. Row 9c, row 154b's prop and row 147's words, until the integrator's go-ahead.
+- **Owed to the lead:** the table for rows 49, 152, 156, 157, 158 and 160, and the list of made-up data the demo school needs.
+
 ## 2026-12-22: the claim (step 1). Nothing is cut yet
 
 - **State:** 14 rows of the walk and 4 from the lanes lead's page claimed, 1 row returned as a question. Waiting for the lanes lead's answer.
@@ -96,6 +103,8 @@ TEKS & Mastery says "Meets" while Analytics says "Not enough evidence". Seen: wi
 
 ## Verdicts and rulings received
 
+- **2026-12-22, 21:48 UTC, the lanes lead, on the claim:** the claim is approved as it stands, with rows 147, 150 and 151. Cut on plain main `3c11bfcef`, starting with row 4's looks and behaviour, off lines 342 and 358, naming the lines touched. `gradebookTabView.jsx` rows: do not cut yet, prepare in scratch. `TeacherWorkspace.jsx` and `testCyclePreflight.mjs`: skip until the integrator's go-ahead, and say so in each note. Every words part is its own patch, marked "waits for the owner's yes", old and new words side by side. Row 37: cut nothing; the question goes to the owner. Rows 49, 152, 156, 157, 158 and 160: claim those on teacher data screens in files nobody else holds, with the same table. For rows that did not reproduce, say what made-up data is needed.
+
 - **2026-12-22, about 21:46 UTC, the lanes lead, passing on a standing instruction from the owner:** "While you work, note anything that lacks commercial polish, in looks or in function, on any screen you pass. Do not stop to fix it. Write it on your lane page under the heading `## Polish notes`, one row each." One table shape; made-up school only; newest rows at the top; push at each new row. Rows on the lead's own page that are on these screens may be claimed with the walk's rows. A new row outside the claim is raised, not fixed, until the lead adds it.
 
 ## Polish notes
@@ -104,6 +113,8 @@ Raised, not fixed. Newest at the top. All seen on main `3c11bfcef` in today's te
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Secure Exams, the live proctor monitor, a running practice test | Submit ends the student's test at once; nothing asks "are you sure?" | yes | teacher | `src/components/assessment/ProctorLiveMonitor.jsx` 48 (read in the code) | none |
+| TEKS & Mastery, an Algebra II class, with the course fix applied | "0 Algebra II question records" and no levels: the made-up class has only Algebra I work | yes | teacher, visitor | the demo data | the teacher workflow school |
 | Secure Exams, from the side menu, a Test with nobody assigned | A large blue button "Open secure Test sessions for this class" above "Who is assigned · 0" | no | teacher | `src/components/teacher/TestCycleControls.jsx` | the teacher workflow school with `innerScreens=1` |
 | Secure Exams, from the side menu | "My Course Tests" starts at the left; "College & Career Simulations" below it is centred | no | teacher | `src/components/assessment/TeacherSecureExamDashboard.jsx` | the same |
 | Grades, a class, a lesson, Details for a student: the integrity box | Its labels, lists and tick box are centred one under another, with no shared edge | yes | teacher | `src/components/teacher/AssignmentGradeOverrideControls.jsx` | the teacher workflow school |

@@ -1,0 +1,220 @@
+From 6f3be77e7343496aeac76c6918b0ed599372745b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:52:02 +0000
+Subject: [PATCH 1/2] TEKS & Mastery wears the product's own buttons
+
+The exports and the views were the browser's grey boxes. The class list is
+there when there are classes to choose among, not under a class already
+chosen, where it read "All classes".
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/teks-screen-buttons.md              | 11 ++++
+ src/TexasStandardsDashboard.jsx               | 26 +++++---
+ .../accessibilityNamedControls.test.mjs       | 13 +++-
+ tests/platform/teksScreenControls.test.mjs    | 62 +++++++++++++++++++
+ 4 files changed, 100 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-screen-buttons.md
+ create mode 100644 tests/platform/teksScreenControls.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-screen-buttons.md b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+new file mode 100644
+index 000000000..eb182d177
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery wears the product's own buttons (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the four exports and the six views were the browser's grey boxes. A list reading "All classes" stood under a class already chosen in the class bar.
++
++**What changes:** the exports, the views and the class list look like the rest of the teacher's screens, and the open view is announced as the pressed one. The class list is there only when there are classes to choose among. A class picked in it no longer empties the screen after the class bar moves to another class.
++
++**What does not:** every word, what each button does, and what is in each export.
++
++Held by `tests/platform/teksScreenControls.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb..da6cd0fa8 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -147,7 +147,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     return () => { live = false; };
+   }, [loadServerMastery]);
+   const serverRecords = useMemo(() => serverRecordsByStudentId(serverDocuments), [serverDocuments]);
+-  const [classId, setClassId] = useState('All');
++  const [pickedClassId, setClassId] = useState('All');
+   const [view, setView] = useState('matrix');
+   const [search, setSearch] = useState('');
+   const [readinessOnly, setReadinessOnly] = useState(false);
+@@ -165,6 +165,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     .filter((entry) => entry?.status !== 'archived' && allStudents.some((student) => student?.classId === entry.classId))
+     .slice()
+     .sort((a, b) => String(a.name || a.period || '').localeCompare(String(b.name || b.period || ''), undefined, { numeric: true })), [classes, allStudents]);
++  // A class picked in this screen's own list counts while that class is on the screen; after the class bar moves on, no more.
++  const classId = classOptions.some((entry) => entry.classId === pickedClassId) ? pickedClassId : 'All';
+   // Named students by last name, then any with no name on file (by id).
+   const students = useMemo(
+     () => allStudents
+@@ -343,10 +345,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           </p>
+         </div>
+         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
+-          <button type="button" onClick={exportStudentTeks}>Export TEKS CSV</button>
+-          <button type="button" onClick={exportMatrix}>Export Matrix</button>
+-          <button type="button" onClick={exportItems}>Export Items</button>
+-          <button type="button" onClick={exportFull}>Full JSON</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
+         </div>
+       </div>
+ 
+@@ -360,13 +362,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
++        {/* A little smaller than other chips: all six stay on one line on a school laptop (1366 wide). */}
+         {viewButtons.map(([key, label]) => (
+-          <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
++          <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
+         ))}
+-        <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
+-          <option value="All">All classes</option>
+-          {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
+-        </select>
++        {/* The class bar above already names the one class shown: a list of one choice, under "All classes", said otherwise. */}
++        {classOptions.length > 1 && (
++          <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" className="tw-select" style={{ marginLeft: 'auto' }}>
++            <option value="All">All classes</option>
++            {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
++          </select>
++        )}
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index cc155b111..1759288ff 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -423,8 +423,17 @@ test('the small controls the target-size run found are at least 24px tall', () =
+   assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
+   assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
+   const teks = read('src/TexasStandardsDashboard.jsx');
+-  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
+-  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
++  // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
++  // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
++  const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++  for (const [pattern, selector, what] of [
++    [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
++    [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
++  ]) {
++    assert.match(teks, pattern, what);
++    const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
++    assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
++  }
+   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
+   assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');
+diff --git a/tests/platform/teksScreenControls.test.mjs b/tests/platform/teksScreenControls.test.mjs
+new file mode 100644
+index 000000000..baaf04870
+--- /dev/null
++++ b/tests/platform/teksScreenControls.test.mjs
+@@ -0,0 +1,62 @@
++// TEKS & MASTERY'S BUTTONS ARE THE PRODUCT'S OWN, AND ITS CLASS LIST DOES NOT CONTRADICT THE CLASS BAR.
++//
++// The four exports and the six views were the browser's grey boxes, and a list reading "All classes" stood under a
++// class already chosen. The screen is kept from render to render here (helpers/rerenderingComponent.mjs) with made-up
++// classes: another class chosen in the class bar arrives as new props.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++const propsFor = (...classIds) => ({
++  loadServerMastery,
++  classes: classIds.map((classId) => ({ classId, course: 'algebra1', name: `Class ${classId}`, period: 'Period 1' })),
++  allStudents: classIds.map((classId) => ({ id: `s-${classId}`, classId })),
++});
++const open = (props) => {
++  const mounted = mount(Dashboard, props);
++  const find = (match) => findElement(mounted.output, match)?.props;
++  return {
++    update: mounted.update,
++    button: (label) => find((element) => element.type === 'button' && element.props.children === label),
++    classList: () => find((element) => element.type === 'select' && element.props['aria-label'] === 'Class'),
++    shown: () => find((element) => Array.isArray(element.props?.students) && 'profilesByStudentId' in element.props).students.map((student) => student.id),
++  };
++};
++const VIEWS = ['Student Matrix', 'Demand & Complexity', 'CCMR Readiness', 'Item Analysis', 'TEKS Registry', 'TEKS Pathway'];
++
++test('every export and every view is a styled button, and the view on the screen is the pressed one', () => {
++  const screen = open(propsFor('a', 'b'));
++  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Full JSON']) {
++    assert.match(screen.button(label)?.className || '', /\btw-btn\b/, label);
++  }
++  const pressed = () => VIEWS.filter((label) => screen.button(label)['aria-pressed'] === true);
++  for (const label of VIEWS) assert.match(screen.button(label)?.className || '', /\btw-chip\b/, label);
++  assert.deepEqual(pressed(), ['Student Matrix']);
++  screen.button('Item Analysis').onClick();
++  assert.deepEqual(pressed(), ['Item Analysis']);
++});
++
++test('the class list is there to choose among classes, and not when one class is already chosen', () => {
++  assert.equal(open(propsFor('a', 'b')).classList()?.value, 'All');
++  assert.equal(open(propsFor('a')).classList(), undefined);
++});
++
++test('a class picked in the screen\'s own list does not empty the screen after the class bar moves on', () => {
++  const screen = open(propsFor('a', 'b'));
++  screen.button('Demand & Complexity').onClick();
++  screen.classList().onChange({ target: { value: 'b' } });
++  assert.deepEqual(screen.shown(), ['s-b']);
++  screen.update(propsFor('a'));
++  assert.deepEqual(screen.shown(), ['s-a'], 'class b was picked here, and the class bar has since chosen class a');
++});
+-- 
+2.43.0
+
+
+From 65769c815604e5d09b472b523ea755d04aa2d41c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:54:43 +0000
+Subject: [PATCH 2/2] Ledger: TEKS & Mastery wears the product's own buttons
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json    | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 000000000..b56966f1e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,8 @@
++[
++{"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"}
++]
+-- 
+2.43.0
+

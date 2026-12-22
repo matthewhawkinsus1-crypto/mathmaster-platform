@@ -1,0 +1,486 @@
+From 44b658394d691cd686bdae441f74242a91220214 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:51:30 +0000
+Subject: [PATCH 1/4] TEKS & Mastery opens on the course of the class it shows
+
+It opened on Algebra I whatever class was chosen. Another class chosen, that
+class's course; a course the teacher picks stays until the class changes. The
+pathway starts at a standard of the course on the screen.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/teks-opens-on-class-course.md       | 11 +++
+ src/TexasStandardsDashboard.jsx               | 29 ++++----
+ src/platform/mastery/teksScreenCourse.js      | 26 +++++++
+ .../platform/teksScreenOpensOnCourse.test.mjs | 72 +++++++++++++++++++
+ 4 files changed, 125 insertions(+), 13 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+ create mode 100644 src/platform/mastery/teksScreenCourse.js
+ create mode 100644 tests/platform/teksScreenOpensOnCourse.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md b/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+new file mode 100644
+index 000000000..a163d43bf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-opens-on-class-course.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery opens on the course of the class it shows (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the screen opened on Algebra I whatever class was chosen. An Algebra II teacher met another course's standards.
++
++**What changes:** it opens on the course of the class chosen. With several classes shown it opens on Algebra I if one of them teaches it, as before, and otherwise on the first one's course. A course the teacher picks stays until another class is chosen. TEKS Pathway starts at a standard of the course on the screen; under Algebra I it started at an Algebra II standard.
++
++**What does not:** any number, level or export, and which students are shown.
++
++Held by `tests/platform/teksScreenOpensOnCourse.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 8605e87bb..4b20db67e 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -23,6 +23,7 @@ import {
+ } from './platform/mastery/serverMasteryRecord.js';
+ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
++import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksScreenCourse.js';
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
+@@ -152,15 +153,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const [search, setSearch] = useState('');
+   const [readinessOnly, setReadinessOnly] = useState(false);
+   const [selectedStudentId, setSelectedStudentId] = useState('');
+-  const [selectedCourseId, setSelectedCourseId] = useState('algebra1');
+-  const initialPathwayCode = getTexasStandardsForCourse('algebra2').find((item) => item.code === 'A2.4F')?.code
+-    || getTexasStandardsForCourse('algebra2')[0]?.code
+-    || getTexasStandardsForCourse('algebra1')[0]?.code
+-    || '';
+-  const [selectedPathwayCode, setSelectedPathwayCode] = useState(initialPathwayCode);
++  // The course and the pathway's standard the teacher picked, for the classes on the screen when they picked it.
++  const [picked, setPicked] = useState(null);
+ 
+-  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
+-  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
+   const classOptions = useMemo(() => (Array.isArray(classes) ? classes : [])
+     .filter((entry) => entry?.status !== 'archived' && allStudents.some((student) => student?.classId === entry.classId))
+     .slice()
+@@ -177,6 +172,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const profiles = useMemo(() => buildClassMasteryProfiles({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
+   const profileMap = useMemo(() => Object.fromEntries(profiles.map((profile) => [profile.studentId, profile])), [profiles]);
+   const itemAnalytics = useMemo(() => buildItemAnalytics({ students, assignments: masteryAssignments }), [students, masteryAssignments]);
++  // Until the teacher picks a course, the course of the classes shown; another class chosen, that class's course.
++  const oneClass = classOptions.filter((entry) => entry.classId === classId);
++  const shownClasses = oneClass.length ? oneClass : classOptions;
++  const shownKey = shownClasses.map((entry) => entry.classId).join('|');
++  const current = picked?.shownKey === shownKey ? picked : null;
++  if (picked && !current) setPicked(null);
++  const selectedCourseId = current?.courseId || teksCourseForClasses(shownClasses);
++  const selectedPathwayCode = current?.pathwayCode || teksPathwayStart(selectedCourseId);
++  const setSelectedPathwayCode = (pathwayCode, courseId = selectedCourseId) => setPicked({ shownKey, courseId, pathwayCode });
++  const selectedCourse = getTexasCourse(selectedCourseId) || TEXAS_MATH_ACTIVE_COURSES[0];
++  const selectedRegistry = useMemo(() => getTexasStandardsForCourse(selectedCourseId), [selectedCourseId]);
+   const courseItemAnalytics = useMemo(
+     () => itemAnalytics.filter((row) => row.courseIds?.includes(selectedCourseId)),
+     [itemAnalytics, selectedCourseId],
+@@ -219,16 +225,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+   const priorPath = pathwayStandard ? getTexasVerticalPath(pathwayStandard.code, { direction: 'prior', maxDepth: 4 }) : [];
+ 
+   const handleCourseSelect = (courseId) => {
+-    setSelectedCourseId(courseId);
+     setReadinessOnly(false);
+-    const first = getTexasStandardsForCourse(courseId)[0];
+-    if (first) setSelectedPathwayCode(first.code);
++    setSelectedPathwayCode(getTexasStandardsForCourse(courseId)[0]?.code || selectedPathwayCode, courseId);
+   };
+ 
+   const handlePathwayStandardSelect = (standard) => {
+     if (!standard) return;
+-    setSelectedPathwayCode(standard.code);
+-    if (standard.courseId && getTexasStandardsForCourse(standard.courseId).length) setSelectedCourseId(standard.courseId);
++    setSelectedPathwayCode(standard.code, getTexasStandardsForCourse(standard.courseId).length ? standard.courseId : selectedCourseId);
+   };
+ 
+   const exportStudentTeks = () => {
+diff --git a/src/platform/mastery/teksScreenCourse.js b/src/platform/mastery/teksScreenCourse.js
+new file mode 100644
+index 000000000..95f79ddef
+--- /dev/null
++++ b/src/platform/mastery/teksScreenCourse.js
+@@ -0,0 +1,26 @@
++/*
++ * WHICH COURSE THE TEKS & MASTERY SCREEN OPENS ON.
++ *
++ * It opened on Algebra I whatever class was chosen, so an Algebra II teacher
++ * met another course's standards. It opens on the course of the class (or
++ * classes) it is showing. Several classes: Algebra I if any
++ * of them teaches it, as before, otherwise the first one's course. A class
++ * with no course on file, or one with no standards loaded, says nothing, and
++ * the screen opens on Algebra I as it did.
++ */
++import { TEXAS_MATH_ACTIVE_COURSES, getTexasStandardsForCourse } from '../../texasStandards.js';
++
++const DEFAULT_COURSE = 'algebra1';
++
++export const teksCourseForClasses = (classes) => {
++  const taught = (Array.isArray(classes) ? classes : [])
++    .map((entry) => entry?.course)
++    .filter((course) => TEXAS_MATH_ACTIVE_COURSES.some((active) => active.id === course));
++  return !taught.length || taught.includes(DEFAULT_COURSE) ? DEFAULT_COURSE : taught[0];
++};
++
++// The standard the TEKS Pathway traces before the teacher picks one: of the course on the screen.
++export const teksPathwayStart = (courseId) => {
++  const standards = getTexasStandardsForCourse(courseId);
++  return (standards.find((standard) => standard.code === 'A2.4F') || standards[0])?.code || '';
++};
+diff --git a/tests/platform/teksScreenOpensOnCourse.test.mjs b/tests/platform/teksScreenOpensOnCourse.test.mjs
+new file mode 100644
+index 000000000..d565e752c
+--- /dev/null
++++ b/tests/platform/teksScreenOpensOnCourse.test.mjs
+@@ -0,0 +1,72 @@
++// TEKS & MASTERY OPENS ON THE COURSE OF THE CLASS IT IS SHOWING.
++//
++// It opened on Algebra I whatever class was chosen: an Algebra II teacher met another course's standards. The screen
++// is kept from render to render here (helpers/rerenderingComponent.mjs) with made-up classes: another class chosen in
++// the class bar arrives as new props. The rule behind it is held on its own.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { getTexasStandard } from '../../src/texasStandards.js';
++import { teksCourseForClasses, teksPathwayStart } from '../../src/platform/mastery/teksScreenCourse.js';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const classOf = (classId, course) => ({ classId, course, name: classId, period: 'Period 1' });
++const loadServerMastery = async () => [];
++const propsFor = (...classes) => ({ classes, loadServerMastery, allStudents: classes.map((entry) => ({ id: `s-${entry.classId}`, classId: entry.classId })) });
++const open = (props) => {
++  const mounted = mount(Dashboard, props);
++  const find = (match) => findElement(mounted.output, match)?.props;
++  const courses = () => find((element) => typeof element.props.selectedCourseId === 'string');
++  return { update: mounted.update, find, course: () => courses().selectedCourseId, pick: (courseId) => courses().onSelect(courseId) };
++};
++
++test('the screen opens on the chosen class\'s own course', () => {
++  for (const course of ['algebra2', 'grade7', 'algebra1']) assert.equal(open(propsFor(classOf('a', course))).course(), course);
++});
++
++test('another class chosen brings that class\'s course; the teacher\'s own pick stays until then', () => {
++  const algebra2 = propsFor(classOf('a', 'algebra2'));
++  const screen = open(algebra2);
++  screen.pick('algebra1');
++  assert.equal(screen.course(), 'algebra1');
++  screen.update({ ...algebra2, allStudents: [...algebra2.allStudents] });
++  assert.equal(screen.course(), 'algebra1', 'new work arriving for the same class does not undo the pick');
++  screen.update(propsFor(classOf('b', 'grade6')));
++  assert.equal(screen.course(), 'grade6');
++  screen.update(algebra2);
++  assert.equal(screen.course(), 'algebra2', 'back at the first class, its own course: the old pick ended when the class did');
++});
++
++test('a class picked in the screen\'s own list brings its course too', () => {
++  const screen = open(propsFor(classOf('a', 'algebra1'), classOf('b', 'algebra2')));
++  assert.equal(screen.course(), 'algebra1');
++  screen.find((element) => element.type === 'select' && element.props['aria-label'] === 'Class').onChange({ target: { value: 'b' } });
++  assert.equal(screen.course(), 'algebra2');
++});
++
++test('several classes: Algebra I if one of them teaches it, otherwise the first one\'s course', () => {
++  assert.equal(teksCourseForClasses([classOf('a', 'algebra2'), classOf('b', 'algebra1')]), 'algebra1');
++  assert.equal(teksCourseForClasses([classOf('a', 'algebra2'), classOf('b', 'grade8')]), 'algebra2');
++});
++
++test('no class, no course on file, or a course with no standards loaded: Algebra I, as before', () => {
++  for (const classes of [undefined, [], [classOf('a', undefined)], [classOf('a', 'geometry')]]) {
++    assert.equal(teksCourseForClasses(classes), 'algebra1');
++  }
++  assert.equal(teksCourseForClasses([classOf('a', 'geometry'), classOf('b', 'algebra2')]), 'algebra2', 'a class that says nothing is passed over');
++});
++
++test('the pathway starts at a standard of the same course', () => {
++  for (const course of ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2']) {
++    assert.equal(getTexasStandard(teksPathwayStart(course))?.courseId, course);
++  }
++});
+-- 
+2.43.0
+
+
+From bc3bdb64141c949d0f693eaed43e357b00bc2811 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:54:01 +0000
+Subject: [PATCH 2/4] Ledger: TEKS & Mastery opens on the course of the class
+ it shows
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json   | 9 +++++++++
+ .../src/platform/mastery/teksScreenCourse.js.json        | 3 +++
+ 2 files changed, 12 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+new file mode 100644
+index 000000000..d32fbb6c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json b/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+new file mode 100644
+index 000000000..e0d5c05cd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/mastery/teksScreenCourse.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"10d37e59c919aaad","at":"+1,26 (added)","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"}
++]
+-- 
+2.43.0
+
+
+From c9aee9983f7ec725ceee45271041efcb65343de2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:52:02 +0000
+Subject: [PATCH 3/4] TEKS & Mastery wears the product's own buttons
+
+The exports and the views were the browser's grey boxes. The class list is
+there when there are classes to choose among, not under a class already
+chosen, where it read "All classes".
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/teks-screen-buttons.md              | 11 ++++
+ src/TexasStandardsDashboard.jsx               | 26 +++++---
+ .../accessibilityNamedControls.test.mjs       | 13 +++-
+ tests/platform/teksScreenControls.test.mjs    | 62 +++++++++++++++++++
+ 4 files changed, 100 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-screen-buttons.md
+ create mode 100644 tests/platform/teksScreenControls.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-screen-buttons.md b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+new file mode 100644
+index 000000000..eb182d177
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-screen-buttons.md
+@@ -0,0 +1,11 @@
++# TEKS & Mastery wears the product's own buttons (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** the four exports and the six views were the browser's grey boxes. A list reading "All classes" stood under a class already chosen in the class bar.
++
++**What changes:** the exports, the views and the class list look like the rest of the teacher's screens, and the open view is announced as the pressed one. The class list is there only when there are classes to choose among. A class picked in it no longer empties the screen after the class bar moves to another class.
++
++**What does not:** every word, what each button does, and what is in each export.
++
++Held by `tests/platform/teksScreenControls.test.mjs` and `tests/platform/accessibilityNamedControls.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 4b20db67e..3e02554ad 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -148,7 +148,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     return () => { live = false; };
+   }, [loadServerMastery]);
+   const serverRecords = useMemo(() => serverRecordsByStudentId(serverDocuments), [serverDocuments]);
+-  const [classId, setClassId] = useState('All');
++  const [pickedClassId, setClassId] = useState('All');
+   const [view, setView] = useState('matrix');
+   const [search, setSearch] = useState('');
+   const [readinessOnly, setReadinessOnly] = useState(false);
+@@ -160,6 +160,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+     .filter((entry) => entry?.status !== 'archived' && allStudents.some((student) => student?.classId === entry.classId))
+     .slice()
+     .sort((a, b) => String(a.name || a.period || '').localeCompare(String(b.name || b.period || ''), undefined, { numeric: true })), [classes, allStudents]);
++  // A class picked in this screen's own list counts while that class is on the screen; after the class bar moves on, no more.
++  const classId = classOptions.some((entry) => entry.classId === pickedClassId) ? pickedClassId : 'All';
+   // Named students by last name, then any with no name on file (by id).
+   const students = useMemo(
+     () => allStudents
+@@ -346,10 +348,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           </p>
+         </div>
+         <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
+-          <button type="button" onClick={exportStudentTeks}>Export TEKS CSV</button>
+-          <button type="button" onClick={exportMatrix}>Export Matrix</button>
+-          <button type="button" onClick={exportItems}>Export Items</button>
+-          <button type="button" onClick={exportFull}>Full JSON</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
+         </div>
+       </div>
+ 
+@@ -363,13 +365,17 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
++        {/* A little smaller than other chips: all six stay on one line on a school laptop (1366 wide). */}
+         {viewButtons.map(([key, label]) => (
+-          <button key={key} type="button" onClick={() => setView(key)} style={{ minHeight: 24, fontWeight: 900, borderColor: view === key ? '#1a73e8' : 'var(--mm-border)', background: view === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: view === key ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
++          <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
+         ))}
+-        <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" style={{ marginLeft: 'auto', minHeight: 24 }}>
+-          <option value="All">All classes</option>
+-          {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
+-        </select>
++        {/* The class bar above already names the one class shown: a list of one choice, under "All classes", said otherwise. */}
++        {classOptions.length > 1 && (
++          <select value={classId} onChange={(event) => setClassId(event.target.value)} aria-label="Class" className="tw-select" style={{ marginLeft: 'auto' }}>
++            <option value="All">All classes</option>
++            {classOptions.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name || entry.period || entry.classId}{entry.period ? ` · ${entry.period}` : ''}</option>)}
++          </select>
++        )}
+       </div>
+ 
+       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index cc155b111..1759288ff 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -423,8 +423,17 @@ test('the small controls the target-size run found are at least 24px tall', () =
+   assert.match(library, /flex: 1,\s*minHeight: 24,\s*textAlign: 'left',/, 'the folder tree\'s folder button');
+   assert.match(read('src/components/teacher/AttendanceHistoryPanel.jsx'), /onClick=\{\(\) => setExpandedStudentId\(expanded \? null : id\)\} style=\{\{ \.\.\.smallButtonStyle, minHeight: 24,/, 'Attendance\'s "Show history"');
+   const teks = read('src/TexasStandardsDashboard.jsx');
+-  assert.match(teks, /onClick=\{\(\) => setView\(key\)\} style=\{\{ minHeight: 24,/, 'the TEKS views\' buttons');
+-  assert.match(teks, /aria-label="Class" style=\{\{ marginLeft: 'auto', minHeight: 24 \}\}/, 'the class selector');
++  // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
++  // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
++  const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++  for (const [pattern, selector, what] of [
++    [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
++    [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
++  ]) {
++    assert.match(teks, pattern, what);
++    const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
++    assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
++  }
+   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
+   assert.equal(declared(notices, '.mm-notices__message input', 'min-height')?.value, '24px', 'the notice\'s subject box');
+diff --git a/tests/platform/teksScreenControls.test.mjs b/tests/platform/teksScreenControls.test.mjs
+new file mode 100644
+index 000000000..baaf04870
+--- /dev/null
++++ b/tests/platform/teksScreenControls.test.mjs
+@@ -0,0 +1,62 @@
++// TEKS & MASTERY'S BUTTONS ARE THE PRODUCT'S OWN, AND ITS CLASS LIST DOES NOT CONTRADICT THE CLASS BAR.
++//
++// The four exports and the six views were the browser's grey boxes, and a list reading "All classes" stood under a
++// class already chosen. The screen is kept from render to render here (helpers/rerenderingComponent.mjs) with made-up
++// classes: another class chosen in the class bar arrives as new props.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Dashboard;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++const loadServerMastery = async () => [];
++const propsFor = (...classIds) => ({
++  loadServerMastery,
++  classes: classIds.map((classId) => ({ classId, course: 'algebra1', name: `Class ${classId}`, period: 'Period 1' })),
++  allStudents: classIds.map((classId) => ({ id: `s-${classId}`, classId })),
++});
++const open = (props) => {
++  const mounted = mount(Dashboard, props);
++  const find = (match) => findElement(mounted.output, match)?.props;
++  return {
++    update: mounted.update,
++    button: (label) => find((element) => element.type === 'button' && element.props.children === label),
++    classList: () => find((element) => element.type === 'select' && element.props['aria-label'] === 'Class'),
++    shown: () => find((element) => Array.isArray(element.props?.students) && 'profilesByStudentId' in element.props).students.map((student) => student.id),
++  };
++};
++const VIEWS = ['Student Matrix', 'Demand & Complexity', 'CCMR Readiness', 'Item Analysis', 'TEKS Registry', 'TEKS Pathway'];
++
++test('every export and every view is a styled button, and the view on the screen is the pressed one', () => {
++  const screen = open(propsFor('a', 'b'));
++  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Full JSON']) {
++    assert.match(screen.button(label)?.className || '', /\btw-btn\b/, label);
++  }
++  const pressed = () => VIEWS.filter((label) => screen.button(label)['aria-pressed'] === true);
++  for (const label of VIEWS) assert.match(screen.button(label)?.className || '', /\btw-chip\b/, label);
++  assert.deepEqual(pressed(), ['Student Matrix']);
++  screen.button('Item Analysis').onClick();
++  assert.deepEqual(pressed(), ['Item Analysis']);
++});
++
++test('the class list is there to choose among classes, and not when one class is already chosen', () => {
++  assert.equal(open(propsFor('a', 'b')).classList()?.value, 'All');
++  assert.equal(open(propsFor('a')).classList(), undefined);
++});
++
++test('a class picked in the screen\'s own list does not empty the screen after the class bar moves on', () => {
++  const screen = open(propsFor('a', 'b'));
++  screen.button('Demand & Complexity').onClick();
++  screen.classList().onChange({ target: { value: 'b' } });
++  assert.deepEqual(screen.shown(), ['s-b']);
++  screen.update(propsFor('a'));
++  assert.deepEqual(screen.shown(), ['s-a'], 'class b was picked here, and the class bar has since chosen class a');
++});
+-- 
+2.43.0
+
+
+From 7892f555f6771dda33e5edc3f8a93190ccfda8be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:54:43 +0000
+Subject: [PATCH 4/4] Ledger: TEKS & Mastery wears the product's own buttons
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/src/TexasStandardsDashboard.jsx.json    | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index d32fbb6c1..f6abb85ac 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,9 +1,15 @@
+ [
++{"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+-{"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"}
++{"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"}
+ ]
+-- 
+2.43.0
+
