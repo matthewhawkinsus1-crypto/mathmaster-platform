@@ -6,12 +6,14 @@ Product code and tests are never changed here; what is owed is listed for the la
 Queue: 1. teacher-boundary fixes (1c, 1a, 1b, 2), not delivered yet; 2. the twelve fixes of `claude/lane-review-rules-reads`, below;
 3. the operations fix wave, below; 4. LIVE-CHALLENGE-SOUND, being re-cut; 5. the moving-explanations and guided-notes slices: the first is below.
 
-## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `ec09ecf43`): IN PROGRESS
+## The twelve rules-reads fixes (`claude/lane-review-rules-reads` at `827da8b16`): IN PROGRESS
 
 All twelve sha256 match, and so do the trees on `73f7c5aeb75b` and `dc3ce3280282`, and both `-880` trees on `7f193d5c404e`, still the head of PR #880.
 I read every diff. Nothing is wrong in what they do so far. These are my runs, on main `dd63511ff` with all ten main patches together (tree `7fed919560c5`):
 
-- **Applying on today's main:** nine apply as they are. `MASTERY-TEACHER-LIST` stops on one switch-ledger record, `mathPathFunctions.js.json`, that main now has too. I kept both sides' entries; the code does not conflict. **Owed: that re-cut.**
+- **Applying on today's main:** nine apply as they are. For `MASTERY-TEACHER-LIST` the lane added `MASTERY-TEACHER-LIST-ON-C874FBE1D` at `827da8b16` (sha256 `b4e0f3321d7f`). All ten then apply on main `c874fbe1d87f` (tree `4fbb54c99430`),
+  the same as my own tree but for one record file. **Owed, small:** in `docs/plans/switch-ledger/functions/mathPathFunctions.js.json` the re-cut deletes the five entries of the goal-setting and key-form work. The ledger still passes, but they are kept nowhere else; leave them, or move them to `on-main/`.
+- **With FIRST-REVIEW-READ** (`claude/lane-first-release-readiness`): its rules option applies on top of both rules patches, on main and on #880. I checked that they apply, not that they pass together.
 - **Passing:** ledger for each patch, lint, build, first load, 102 tests in the changed platform test files, and the 10 emulator tests of the mastery list and its backfill.
 - **The rules clause on a list:** the TEKS dashboard lists mastery profiles across students, and Firestore allows ten lookups per query. I tried it at 5 to 150 students, with and without former students: it still works, because on a list the lookup never answers and the access list decides (control: the lookup alone is refused even at 5).
   No test in the patch holds this. **Suggested, not owed:** put `authorizedTeacher()` before `teachesPresenceStudent(studentId)`, as `studentCcmrPlans` does, and add the list as a case.
