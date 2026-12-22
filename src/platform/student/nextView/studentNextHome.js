@@ -18,6 +18,7 @@ import { WAY_KIND } from '../waysToRaiseModel.js';
 import { EXIT_TICKET } from '../studentWords.js';
 import { formatWhenDateTime, toWhenDate } from '../studentWhen.js';
 import { questionAddressLabel } from '../../../app/routes/questionAddress.js';
+import { latePassLeftText } from './studentNextWork.js';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const DAY_MS = 86_400_000;
@@ -83,7 +84,7 @@ export const nextHomeRows = (toDo, { nowValue = Date.now(), most = HOME_ROWS.wid
   const rows = list(toDo).filter((row) => !row.weeklyPath);
   const thisWeek = rows.filter((row) => {
     const due = toWhenDate(row.dueAt)?.getTime() ?? null;
-    return due === null || due < nowValue + 7 * DAY_MS || row.standing?.standing === STANDING.LATE_OR_MISSING || list(row.recovery).length > 0 || list(row.reopened).length > 0;
+    return due === null || due < nowValue + 7 * DAY_MS || Boolean(row.window) || row.standing?.standing === STANDING.LATE_OR_MISSING || list(row.recovery).length > 0 || list(row.reopened).length > 0;
   });
   const chosen = thisWeek.length ? thisWeek : rows;
   return { title: thisWeek.length || !rows.length ? 'To do this week' : 'Due later', rows: chosen.slice(0, most), count: chosen.length, all: rows.length };
@@ -110,15 +111,20 @@ export const nextHomeGrade = ({ gradeCenter = null, teams = null, classId = null
 /* ------------------------------------------------------------------ Ways to raise my grade */
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
-export const HOME_WAY = Object.freeze({ RECOVERY: 'recovery', TEST: 'test', MISSING: 'missing', LATE: 'late', PRACTICE_PASS: 'practicePass' });
+export const HOME_WAY = Object.freeze({ LATE_PASS: 'latePass', RECOVERY: 'recovery', TEST: 'test', MISSING: 'missing', LATE: 'late', PRACTICE_PASS: 'practicePass' });
 
 /**
  * One line for each kind of way. `count` is how many ways there are, by the
  * rule Grades lists them with, so Home and Grades say the same number.
  */
-export const nextHomeWays = ({ ways = [] } = {}) => {
+export const nextHomeWays = ({ ways = [], windows = [], hideCountdowns = false, nowValue = Date.now() } = {}) => {
   const of = (kind) => list(ways).filter((way) => way.kind === kind);
   const rows = [];
+  list(windows).forEach((window) => rows.push({
+    id: `pass:${window.assignmentId}`, kind: HOME_WAY.LATE_PASS, assignmentId: window.assignmentId,
+    chip: { kind: 'pass', icon: '⏰', text: 'Late Pass' }, title: `${window.title} is open`,
+    detail: hideCountdowns ? `Finish by ${window.endsWords}` : `${latePassLeftText(window, { nowValue })} · finish by ${window.endsWords}`,
+  }));
   const recoveries = of(WAY_KIND.RECOVERY);
   const ready = recoveries.filter((way) => way.recoveryState !== 'locked');
   if (recoveries.length) rows.push({

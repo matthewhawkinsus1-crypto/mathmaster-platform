@@ -11,6 +11,7 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
 import { ASSIGNMENTS, CLASS_ID, NOW, STUDENT_ID, buildScreens, inHours } from './fixtures/studentTodayScreens.mjs';
 import { resolveNextAction } from '../../src/studentDashboardModel.js';
 import { buildWaysToRaise, countWaysToRaise } from '../../src/platform/student/waysToRaiseModel.js';
+import { openLatePassWindows } from '../../src/platform/rewards/latePassCandidates.js';
 import { evaluateWeeklyGoalProgress } from '../../src/platform/path/weeklyPathGoal.js';
 import { buildNextAssignments } from '../../src/platform/student/nextView/studentNextWork.js';
 import { nextHomeAction, nextHomeGrade, nextHomePath, nextHomeRows, nextHomeWays, otherLiveWork } from '../../src/platform/student/nextView/studentNextHome.js';
@@ -71,12 +72,16 @@ test('the two grades stay apart: MathMaster\'s own number, and TEAMS\'s only whe
   assert.equal(nextHomeGrade({ gradeCenter: { currentSummary: { score: null } } }).score, null, 'nothing graded is no number, never 0%');
 });
 
-test('ways to raise my grade: Grades\' own count, one line a kind', () => {
-  const said = nextHomeWays({ ways });
+test('ways to raise my grade: Grades\' own count, one line a kind, and an open Late Pass first', () => {
+  const windows = openLatePassWindows({ uses: [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(17.5) }], assignments: ASSIGNMENTS, nowValue: NOW });
+  const said = nextHomeWays({ ways, windows, nowValue: NOW });
   assert.equal(said.count, countWaysToRaise(ways));
-  assert.deepEqual(said.rows.map((row) => row.kind), ['recovery', 'missing']);
-  assert.deepEqual([said.rows[0].title, said.rows[0].assignmentId], ['1 Recovery open', 'recovery']);
-  assert.equal(said.rows[1].title, '1 missing assignment');
+  assert.deepEqual(said.rows.map((row) => row.kind), ['latePass', 'recovery', 'missing']);
+  assert.equal(said.rows[0].title, 'Linear Functions is open');
+  assert.match(said.rows[0].detail, /^18 h left · finish by /);
+  assert.match(nextHomeWays({ ways, windows, nowValue: NOW, hideCountdowns: true }).rows[0].detail, /^Finish by /);
+  assert.deepEqual([said.rows[1].title, said.rows[1].assignmentId], ['1 Recovery open', 'recovery']);
+  assert.equal(said.rows[2].title, '1 missing assignment');
   const locked = nextHomeWays({ ways: ways.map((way) => (way.kind === 'recovery' ? { ...way, recoveryState: 'locked' } : way)) });
   assert.equal(locked.rows[0].title, 'Practice to unlock 1 Recovery', 'one that is not open is not called open');
 });
@@ -164,19 +169,42 @@ test('the live bar is on the phone\'s Home only, and only while something is liv
   });
 });
 
-test('Home makes no read of its own: no Late Pass read, and the TEAMS answer is the one already asked for', async () => {
+test('Home reads the student\'s own Late Pass uses once, after it has painted, never the class\'s policy; TEAMS\'s answer is the one already asked for', async () => {
   const store = await server.ssrLoadModule('/src/platform/student/useMyTeamsGrades.js');
   let calls = 0;
   const answer = { classes: [{ classId: CLASS_ID, projected: { value: 76, shown: true, disclaimer: 'An estimate.' }, items: [] }] };
   await store.requestMyTeamsGrades(STUDENT_ID, { service: async () => ({ loadMyTeamsGrades: async () => { calls += 1; return answer; } }) });
   const asked = [];
-  const read = (name) => async () => { asked.push(name); return null; };
-  await drawn({ next: { student: { id: STUDENT_ID, classId: CLASS_ID }, latePass: { assignments: ASSIGNMENTS, loadUses: read('uses'), loadPolicy: read('policy') } } }, async ({ container }) => {
-    assert.match(container.textContent, /76Projected · TEAMS/);
-    assert.equal(calls, 1, 'Home made no second call');
-    assert.deepEqual(asked, [], 'an extra read on every visit to Home is the integrator\'s to allow');
-  });
-  store.resetMyTeamsGrades();
+  const latePass = { assignments: ASSIGNMENTS, loadUses: async () => { asked.push('uses'); return [{ assignmentId: 'past-due', status: 'redeemed', windowEndsAt: inHours(5) }]; }, loadPolicy: async () => { asked.push('policy'); return null; } };
+  const next = { latePass, student: { id: STUDENT_ID, classId: CLASS_ID } };
+  const held = { frame: window.requestAnimationFrame, cancelFrame: window.cancelAnimationFrame, idle: window.requestIdleCallback, cancelIdle: window.cancelIdleCallback };
+  let frames = []; let idles = [];
+  window.requestAnimationFrame = (run) => frames.push(run);
+  window.cancelAnimationFrame = (id) => { frames[id - 1] = null; };
+  window.requestIdleCallback = (run) => idles.push(run);
+  window.cancelIdleCallback = (id) => { idles[id - 1] = null; };
+  try {
+    await drawn({ next }, async ({ container, calls: pressed, press }) => {
+      assert.match(container.textContent, /76Projected · TEAMS/);
+      assert.ok(find(container, 'data-next-row').length > 0, 'Home is drawn');
+      assert.deepEqual([asked, idles], [[], []], 'and has neither read nor asked for an idle moment before its first frame');
+      const step = (list) => React.act(async () => { list.splice(0).forEach((run) => run?.()); await Promise.resolve(); });
+      await step(frames);
+      assert.deepEqual(asked, [], 'the frame alone does not read');
+      await step(idles);
+      assert.deepEqual(asked, ['uses']);
+      await press(find(container, 'data-next-way', 'latePass')[0]);
+      assert.deepEqual(pressed, [['open', 'past-due']]);
+      assert.equal(calls, 1, 'Home made no second call for TEAMS');
+    });
+    frames = []; idles = []; asked.length = 0;
+    await drawn({ next }, async () => {});
+    [...frames, ...idles].forEach((run) => run?.());
+    assert.deepEqual(asked, [], 'left before its idle moment, Home reads nothing');
+  } finally {
+    Object.assign(window, { requestAnimationFrame: held.frame, cancelAnimationFrame: held.cancelFrame, requestIdleCallback: held.idle, cancelIdleCallback: held.cancelIdle });
+    store.resetMyTeamsGrades();
+  }
 });
 
 test('a student who sees no countdowns sees none on Home', async () => {

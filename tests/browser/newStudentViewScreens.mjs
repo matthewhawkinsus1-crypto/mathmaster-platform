@@ -206,8 +206,35 @@ const homeJourney = async () => {
   await context.close();
 };
 
+// Home's own read, the student's Late Pass uses, waits until Home has painted: with the browser's idle time held back,
+// Home is all there and the open pass is not; let go, it comes.
+const homeAfterPaint = async () => {
+  const { page, context } = await open({ width: 1366, height: 768, query: '&teamsGrades=latePass' });
+  await openList(page);
+  await page.getByRole('tab', { name: /Can reopen/ }).click();
+  await page.getByRole('button', { name: /^Use a Late Pass: Slope/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Use/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click({ timeout: 15000 });
+  await page.evaluate(() => {
+    const idle = window.requestIdleCallback.bind(window);
+    const held = [];
+    window.requestIdleCallback = (run) => { held.push(run); return 1e9 + held.length; };
+    window.letIdleGo = () => { window.requestIdleCallback = idle; const count = held.length; held.splice(0).forEach((run) => idle(run)); return count; };
+  });
+  await page.locator('[data-place="home"]').click();
+  await page.waitForSelector('[data-student-next="home"] [data-next-row]', { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  const drawn = await page.locator('[data-next-home-grade], #svn-week, #svn-path').count();
+  check('Home paints whole without its Late Pass read', drawn === 3 && await page.locator('[data-next-way="latePass"]').count() === 0, `${drawn} of 3 cards`);
+  const held = await page.evaluate(() => window.letIdleGo());
+  await page.waitForSelector('[data-next-way="latePass"]', { timeout: 10000 }).catch(() => {});
+  check('then, once idle, the open Late Pass is on Home', held > 0 && await page.locator('[data-next-way="latePass"]').count() === 1, await page.locator('[data-next-way]').allInnerTexts().then((all) => all.join(' | ')));
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/home-late-pass-laptop.png` });
+  await context.close();
+};
+
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['home', homeJourney], ['home after paint', homeAfterPaint], ['late pass', latePass]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;
