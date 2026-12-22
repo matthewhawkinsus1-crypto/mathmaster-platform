@@ -3,12 +3,12 @@
 Circle graphs, the last part of 7.6G. **Off as shipped**, behind the same switch as the other data displays (`PATH_DATA_DISPLAYS`). It adds no switch.
 
 - **Base:** main `d542afea7b2f` with patches 1, 2 and 3 of this lane. Lands after patch 3.
-- **Head:** `4e858faf7681`; **tree:** `a8b82be4c29c`. `git am` on the base gives the same tree.
-- **sha256:** `9b67e65d3d2ff98d58f84b679735a66588b3af50492809609ec3b6852c75a90e`.
+- **Head:** `63c32d143df6`; **tree:** `27b3d8623c2c`. `git am` on the base gives the same tree.
+- **sha256:** `1907600ffb59a74eb6b0701992687cb7b81c24407379d50a7c4d23d3383ae35f`.
 
 ## What a student sees, once it is on
 
-A circle with 2 to 5 parts. Each part's name and number stand beside it. The number is a percent or a count, and the title says which. The parts are told apart by lines and names, never by color. A screen reader gets the same numbers as a table.
+A circle with 2 to 5 parts. Each part's name and number stand beside it. On a phone or with large text, each part has a letter, and the names and numbers are listed under the circle. The number is a percent or a count, and the title says which. The parts are told apart by lines and names, never by color. A screen reader gets the same numbers as a table.
 
 | Question | What it asks | |
 |---|---|---|
@@ -27,17 +27,20 @@ A circle graph whose percents do not make 100, with a part under a tenth of the 
 ## What ran
 
 - **Answers:** 24 draws of each question. The test works out the answer from the picture's numbers, as sent to the student, and the My Math Path grader marks it. At least three usual mistakes are marked wrong each time.
-- **The picture:** the test measures each part from its own corners. It must match its number, and no name may touch another.
+- **The picture:** the test measures each part from its own corners. It must match its number, and no words may touch or leave the picture. It draws the graph at five widths and four text sizes; the words are always the size the student asked for. One case is left out: a drawing 230 pixels wide at the largest text.
 - **The explanation:** every sum and percent in it must be true, and its answer the right one, on 200 draws.
-- **Planted faults:** 27, all caught by the test as it now stands.
-- **In a browser:** 1366x768 and 390x844, normal and largest text, dark mode and a contrast theme. No words overlap or leave the picture. Not checked with a real screen reader.
+- **Planted faults:** 35, all caught by the test as it now stands.
+- **In a browser:** 1366, 390, 360 and 320 pixels wide, with text at 100%, 150% and 200% (390 wide) and 150% (360 wide). No words overlap or leave the picture. The words grow when the text size is changed while the question is open. Dark mode and a contrast theme were seen on the first cut. Not checked with a real screen reader.
 - **Off build:** all 783 files are byte for byte patch 3's.
 - **Lint** and the **switch ledger:** exit 0.
-- **Full platform suite:** running on the first cut (sha256 `ed29b266ca7d`); the result will be added here.
+- **Full platform suite:** running on this cut; the result will be added here.
 
 ## Audit
 
-Audit ten took the five keys and the server half of the first cut, if its own full run is clean. It asked for two things before the switch goes on, and both are in this cut: a percent copied from the graph is never the right answer, and the test holds the explanation, the limits and the percent signs. Only the drafts file and its test changed. Audit eight has the drawing.
+This is the third cut (after `ed29b266ca7d` and `9b67e65d3d2f`).
+
+- **Audit ten** took the five keys and the server half of the first cut, if its own full run is clean. It asked for two things before the switch goes on. Both are in: a percent copied from the graph is never the right answer, and the test holds the explanation, the limits and the percent signs.
+- **Audit eight** took the first cut with changes. All three are in: on a phone the words no longer shrink as text grows, a long title wraps, and a test holds the limit just under a tenth. Every display now also follows a text size changed while the question is open, which patch 2 did not.
 
 ## Turning it on
 

@@ -1,7 +1,7 @@
 From 597b2ff8a2f0314076fc76578b168b905dacd3d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:55:24 +0000
-Subject: [PATCH 1/5] Circle graphs for 7.6G, behind the data displays switch,
+Subject: [PATCH 1/7] Circle graphs for 7.6G, behind the data displays switch,
  off
 
 One new kind of display and five drafts: one takes the place of a
@@ -865,7 +865,7 @@ index cbc9a3b1c..0453d9e3b 100644
 From 070842b7f803a0e8fde7f69b676d9bbffa1c1a77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:30 +0000
-Subject: [PATCH 2/5] Circle graphs: a part past half, and the thinnest parts,
+Subject: [PATCH 2/7] Circle graphs: a part past half, and the thinnest parts,
  are held too
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -894,7 +894,7 @@ index 0453d9e3b..fbca2b6b5 100644
 From 8ef5df163cba6b0346146b64ef63057df2e0c75f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:38 +0000
-Subject: [PATCH 3/5] Switch ledger: boxes for the circle graph hunks
+Subject: [PATCH 3/7] Switch ledger: boxes for the circle graph hunks
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -947,7 +947,7 @@ index 19de441e7..808d20305 100644
 From b0301bf713ec2dc18fdb5ba9ccfcb53b8a54519a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:09:46 +0000
-Subject: [PATCH 4/5] Circle graphs: no percent copied from the graph is right,
+Subject: [PATCH 4/7] Circle graphs: no percent copied from the graph is right,
  and the explanation is held to the numbers
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
@@ -1071,7 +1071,7 @@ index fbca2b6b5..5f112cbc1 100644
 From 4e858faf76818e384657d9d3128b2fcc5a76d699 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:10:37 +0000
-Subject: [PATCH 5/5] Circle graphs: two parts together never make 100 campers
+Subject: [PATCH 5/7] Circle graphs: two parts together never make 100 campers
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1092,3 +1092,199 @@ index 20fc9ecd4..435f87a0b 100644
          ]
        }
      },
+
+From 9f5377ba8d2aec3a71569c58afeda44ce36eb5d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:24:33 +0000
+Subject: [PATCH 6/7] Circle graphs: on a phone or with large text the names go
+ under the circle, never smaller, and a long title wraps
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ src/components/student/DataDisplay.jsx   | 66 +++++++++++++++++-------
+ tests/platform/pathDataDisplays.test.mjs | 35 +++++++++++--
+ 2 files changed, 79 insertions(+), 22 deletions(-)
+
+diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
+index dea0bed94..64468880d 100644
+--- a/src/components/student/DataDisplay.jsx
++++ b/src/components/student/DataDisplay.jsx
+@@ -33,6 +33,8 @@ const useRoom = () => {
+     if (typeof ResizeObserver === 'undefined') return undefined;
+     const observer = new ResizeObserver(measure);
+     observer.observe(box);
++    // The student may change the text size while the question is open.
++    if (box.firstElementChild) observer.observe(box.firstElementChild);
+     return () => observer.disconnect();
+   }, []);
+   return [ref, room];
+@@ -191,43 +193,71 @@ function Bars({ display, room }) {
+   };
+ }
+ 
+-/** Clockwise from the top, in the order written. Each part's name and number stand just outside it. */
+-function CircleGraph({ display, room }) {
++/** Words on as many lines as they need to stay inside the width. */
++const wrap = (words, most) => words.split(' ').reduce((lines, word) => {
++  const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
++  return lines.length && longer.length > most ? [...lines, word] : [...lines.slice(0, -1), longer];
++}, []);
++
++/**
++ * Clockwise from the top, in the order written. Each part's name and number
++ * stand just outside it. Where that leaves too little circle (a phone, or
++ * large text), each part has a letter and the names are listed under it, so
++ * the words are never smaller than the student asked for.
++ */
++export function CircleGraph({ display, room }) {
+   const { width, unit } = room;
+   const { sectors } = display;
+   const total = sectors.reduce((sum, sector) => sum + sector.value, 0);
++  const said = (sector) => (display.percent ? `${sector.value}%` : `${sector.value}`);
++  const size = 14 * unit;
++  const wide = 0.62;
+   const gap = 8 * unit;
+-  const letters = Math.max(4, ...sectors.map((sector) => sector.label.length)) * 0.62;
+-  // On a phone at the largest text, the words stop growing before they would run off the side.
+-  const size = Math.min(14 * unit, (width / 2 - gap - 4 - 52) / letters);
+-  const round = Math.min(105 * unit, width / 2 - letters * size - gap - 4);
+-  const middle = { x: width / 2, y: size * 5.6 + round };
++  const longest = Math.max(4, ...sectors.map((sector) => sector.label.length)) * size * wide;
++  const beside = width / 2 - longest - gap - 4;
++  const listed = beside < 70;
++  const round = Math.min(105 * unit, listed ? width / 2 - 8 : beside);
++  const most = Math.floor((width - 8) / (size * wide));
++  const title = [...wrap(display.axisLabel, most).map((text) => ({ text, bold: true })), ...wrap(display.valueLabel, most).map((text) => ({ text }))];
++  const under = size * 1.3 * title.length;
++  const middle = { x: width / 2, y: under + (listed ? size : gap + size * 2) + round };
+   const at = (turn, far) => [middle.x + far * Math.sin(2 * Math.PI * turn), middle.y - far * Math.cos(2 * Math.PI * turn)];
+   let turned = 0;
+-  const parts = sectors.map((sector) => {
++  const parts = sectors.map((sector, index) => {
+     const from = turned;
+     turned += sector.value / total;
+     const half = (from + turned) / 2;
+     const [aside, up] = [Math.sin(2 * Math.PI * half), Math.cos(2 * Math.PI * half)];
+-    const [x, y] = at(half, round + gap);
+-    return { sector, start: at(from, round), end: at(turned, round), large: turned - from > 0.5 ? 1 : 0, x, y: y - up * size * 0.9, anchor: Math.abs(aside) < 0.2 ? 'middle' : aside > 0 ? 'start' : 'end' };
++    const [x, y] = at(half, listed ? round * 0.68 : round + gap);
++    return { sector, letter: 'ABCDE'[index], start: at(from, round), end: at(turned, round), large: turned - from > 0.5 ? 1 : 0, x, y: listed ? y + size * 0.35 : y - up * size * 0.9, anchor: listed || Math.abs(aside) < 0.2 ? 'middle' : aside > 0 ? 'start' : 'end' };
+   });
++  const line = ({ sector, letter }) => `${letter}: ${sector.label}, ${said(sector)}`;
++  const listLeft = (width - Math.max(...parts.map((part) => line(part).length)) * size * wide) / 2;
++  const foot = middle.y + round + (listed ? size * 0.6 : gap + size * 2.2);
+   return {
+-    height: middle.y + round + gap + size * 2.4,
++    height: foot + (listed ? size * (1.5 * parts.length + 0.4) : 0),
+     marks: (
+       <>
+         <g style={INK}>
+-          <Label x={middle.x} y={size} size={size} bold>{display.axisLabel}</Label>
+-          <Label x={middle.x} y={size * 2.3} size={size}>{display.valueLabel}</Label>
++          {title.map(({ text, bold }, index) => <Label key={index} x={middle.x} y={size * (1 + 1.3 * index)} size={size} bold={bold}>{text}</Label>)}
+         </g>
+-        {parts.map(({ sector, start, end, large, x, y, anchor }) => (
+-          <g key={sector.label} data-mm-sector={sector.label}>
++        {parts.map((part, index) => (
++          <g key={part.sector.label} data-mm-sector={part.sector.label}>
+             <g style={MARK}>
+-              <path d={`M ${middle.x} ${middle.y} L ${start.join(' ')} A ${round} ${round} 0 ${large} 1 ${end.join(' ')} Z`} fill="currentColor" fillOpacity=".18" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" data-mm-plane-part="chip" />
++              <path d={`M ${middle.x} ${middle.y} L ${part.start.join(' ')} A ${round} ${round} 0 ${part.large} 1 ${part.end.join(' ')} Z`} fill="currentColor" fillOpacity=".18" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" data-mm-plane-part="chip" />
+             </g>
+             <g style={INK}>
+-              <Label x={x} y={y - size * 0.2} size={size} anchor={anchor}>{sector.label}</Label>
+-              <Label x={x} y={y + size * 0.95} size={size} anchor={anchor} bold>{display.percent ? `${sector.value}%` : sector.value}</Label>
++              {listed ? (
++                <>
++                  <Label x={part.x} y={part.y} size={size} bold>{part.letter}</Label>
++                  <Label x={listLeft} y={foot + size * (1 + 1.5 * index)} size={size} anchor="start">{line(part)}</Label>
++                </>
++              ) : (
++                <>
++                  <Label x={part.x} y={part.y - size * 0.2} size={size} anchor={part.anchor}>{part.sector.label}</Label>
++                  <Label x={part.x} y={part.y + size * 0.95} size={size} anchor={part.anchor} bold>{said(part.sector)}</Label>
++                </>
++              )}
+             </g>
+           </g>
+         ))}
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+index 5f112cbc1..8062378a5 100644
+--- a/tests/platform/pathDataDisplays.test.mjs
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -398,17 +398,28 @@ holdPictureToNumbers.circleGraph = (html, display) => {
+     if (ended) { near(x1, ended[0], `${name} starts where the last part ends`); near(y1, ended[1], name); }
+     ended = [x2, y2];
+     const printed = [...text.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, said]) => ({ ...attributes(tag), said }));
+-    assert.deepEqual(printed.map(({ said }) => said), [name, `${value}${display.percent ? '%' : ''}`]);
+-    return printed.map((line) => {
++    const number = `${value}${display.percent ? '%' : ''}`;
++    const listed = printed[0].said === 'ABCDE'[index];
++    assert.deepEqual(printed.map(({ said }) => said), listed ? ['ABCDE'[index], `${'ABCDE'[index]}: ${name}, ${number}`] : [name, number]);
++    return printed.map((line, place) => {
+       const size = Number(line['font-size']); const wide = line.said.length * size * 0.62; const x = Number(line.x); const y = Number(line.y);
+       const left = x - { start: 0, middle: wide / 2, end: wide }[line['text-anchor']];
+       // Beside its own part: the nearest end of the words is just outside the circle, at the middle of the part.
+       const at = (Math.atan2(x - cx, cy - y) / (2 * Math.PI) + 1) % 1; const start = turn(x1, y1);
+-      assert.ok((at - start + 1) % 1 < share, `${line.said} is beside ${name}`);
+-      assert.ok(Math.hypot(x - cx, y - cy) > r, `${line.said} is outside the circle`);
++      if (!listed || place === 0) assert.ok((at - start + 1) % 1 < share, `${line.said} is at ${name}`);
++      if (listed && place === 0) assert.ok(Math.hypot(x - cx, y - cy) < r - size, `${line.said} is inside the circle`);
++      else if (listed) assert.ok(y - size > cy + r, `${line.said} is under the circle`);
++      else assert.ok(Math.hypot(x - cx, y - cy) > r, `${line.said} is outside the circle`);
+       return { said: line.said, left, right: left + wide, top: y - size * 0.8, bottom: y + size * 0.2 };
+     });
+   }).flat();
++  // The title: every word of it, inside the picture and clear of the rest.
++  const title = [...html.slice(0, html.indexOf('data-mm-sector')).matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, line]) => {
++    const { x, y, 'font-size': size } = attributes(tag); const wide = line.length * size * 0.62;
++    return { said: line, left: x - wide / 2, right: Number(x) + wide / 2, top: y - size * 0.8, bottom: Number(y) + size * 0.2 };
++  });
++  assert.equal(title.map(({ said }) => said).join(' '), `${display.axisLabel} ${display.valueLabel}`);
++  boxes.push(...title);
+   boxes.forEach((box, index) => {
+     assert.ok(box.left >= 0 && box.right <= width && box.bottom <= height, `${box.said} is inside the picture`);
+     boxes.slice(index + 1).forEach((other) => assert.ok(box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top, `${box.said} and ${other.said} do not touch`));
+@@ -431,6 +442,22 @@ test('the picture: every mark, read against its own axis, is the number sent; a
+     assert.equal(dataDisplayFault(circle), null);
+     holdPictureToNumbers.circleGraph(renderToStaticMarkup(createElement(DataDisplay, { display: circle })), circle);
+   }
++  // On a phone, and at any text size, the words are as large as the student asked for and stay in the picture.
++  const { CircleGraph } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
++  const circles = QUESTIONS.filter((question) => question.stimulus.display.kind === 'circleGraph');
++  const layouts = new Set();
++  for (const question of circles) for (const { question: other } of samplePathInstances(question, 40)) {
++    const { display } = (await serve(other)).served.stimulus;
++    for (const width of [230, 262, 300, 420, 620]) for (const unit of [1, 1.25, 1.5, 1.8]) {
++      const { height, marks } = CircleGraph({ display, room: { width, unit } });
++      const html = renderToStaticMarkup(createElement('svg', { viewBox: `0 0 ${width} ${height}` }, marks));
++      if (width < 262 && unit > 1.5) continue;
++      holdPictureToNumbers.circleGraph(html, display);
++      tags(html, 'text').forEach((text) => assert.equal(Number(text['font-size']), 14 * unit));
++      layouts.add(html.includes('>A</text>'));
++    }
++  }
++  assert.equal(layouts.size, 2, 'both layouts were drawn');
+   const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
+   for (const question of QUESTIONS) {
+     for (const { question: other } of samplePathInstances(question, 8)) {
+
+From 63c32d143df68b54d45847254e48288349fb31bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:25:06 +0000
+Subject: [PATCH 7/7] Switch ledger: box for the changed circle graph drawing
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../switch-ledger/src/components/student/DataDisplay.jsx.json   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+index 808d20305..45ac051cf 100644
+--- a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"a7ac169b11d4bbf7","at":"+1,287 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++{"key":"6333b5ea04d25f45","at":"+1,317 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
