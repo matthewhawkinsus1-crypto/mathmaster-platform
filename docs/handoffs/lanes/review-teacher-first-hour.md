@@ -322,38 +322,45 @@ These were right, by the rule of that day. **27, 28 and 30 must not change any o
 
 ## Polish notes
 
-Raised only; nothing here is being fixed. "Finding" means a row in the tables above has the detail.
+Newest first. Raised only: nothing here is being fixed by this lane. "Finding" means a row in the tables above has the detail. "Harness school" is the repository's invented school; "emulator class of three" is invented students on the emulators.
 
-| # | Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
-|---|---|---|---|---|
-| P1 | Home, with a student working | Raw math code in the student tiles: "Isaiah says $\sqrt{20} = 10$, because…" (finding 16) | Looks like a broken page | Every teacher during class |
-| P2 | Assignment review, preview table | "Evaluate $\sqrt{ {{s2}} }$ and $ {{t}}^2 $.", "translations.es", "solutionReview" (finding 11) | Code on a teacher's screen | Every teacher who assigns |
-| P3 | Gradebook, Details | "Question 1 · multiAnswer · Grade ×1.5" (finding 13) | An internal type name, and no question text | Every teacher who grades |
-| P4 | Gradebook, a response, its history | "2026-12-22T11:07:44.865Z" (finding 18) | A machine's time, not a clock time | A teacher who has regraded |
-| P5 | Review and gradebook badges | "RIGOR UNKNOWN", "Content V1", "ONTIME", "SECTION VERSIONS" (finding 20) | Labels for the makers, in capitals | Every teacher |
-| P6 | Right after assigning, Google Classroom never connected | "MathMaster assignment published; Classroom needs a mapping" (finding 15) | Success reads like a fault | Teachers without Google Classroom |
-| P7 | Classes, when the project has none | "No classes yet." above eight cards, "Period 1" to "Period 8", "0 students" (finding 19) | The page contradicts itself | The first teacher of a new district |
-| P8 | Any teacher screen on a phone | Title and header buttons fill about 310 px before the content (second pass) | More than a third of the screen is header | Teachers on a phone |
-| P9 | Paste AI Assignment, with ordinary text | "Unexpected token 'S', "Slope less"... is not valid JSON" (finding 10) | A programmer's error message | A teacher pasting their own lesson |
-| P10 | Students, Open, My Math Path, new student | A red box starting "evaluation error at L2677:22" (finding 8). Emulator wording; production's differs | A database message on screen | Every teacher of a new student |
-| P11 | Grade Export, a student who never started | "No finalized canonical grade" (finding 21) | "Canonical" means nothing to a teacher | Every teacher at export time |
-| P12 | Classic view, Grades, on an upright tablet (S20) | Column heads run together, "ClassworkPracticeDOL"; the "1/6 ANSWERED" badge wraps into an oval; each row is up to 280 px tall | The table does not fit and was not made to | Teachers on a tablet, and at 1366 px too |
-| P13 | Classic view, every screen, top left | "Instructor Dashboard" and "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports" | A list of features, not the teacher's name or class, on three lines of every screen | Every teacher in the classic view |
-| P14 | Classic: Action Center, TEKS & Mastery | "Each row links back to its authoritative workflow."; plain grey browser buttons "Export TEKS CSV", "Export Matrix", "Full JSON" | Developer wording, and buttons unlike the rest of the product | Every teacher in the classic view |
-| P15 | New view, Families | "records stay connected by canonical student ID."; the "Date and time" box sticks out past its card | Developer wording, and a box out of line | Every teacher who records a contact |
-| P16 | New view, any place with tabs, on a tablet or phone | The last tab is cut mid-word ("Liv", "Pa", "Outl") with no arrow or fade; "Ctrl K" wraps onto two lines on the tablet | Reads as a mistake, and hides that there are more tabs | Teachers on a tablet or phone |
-| P17 | New view, moving between places | Some titles are centred ("Gradebook and Evidence", "Class & Bell Schedule Settings"), others are on the left ("Classes", "Students", "Sync") | The screens look made at different times | Every teacher in the new view |
-| P18 | Student's result page after a regrade | "Your teacher updated your grade … (Questions 17, 18 and 19)" | Everywhere else the student knows these as "Exit ticket Q1" to "Q3" | Any student who was regraded |
-| P19 | Gradebook, a section score after a Recovery | "67%R" | The R is not explained, not even on hover | Every teacher once a Recovery is done |
-| P20 | Home, below the student tiles | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory." | A note between programmers | Every teacher, every day |
-| P21 | New view, Setup, Google Classroom, not connected | "1. Classroom connection", then "8. Grade passback monitor" | Steps 2 to 7 are hidden, so it looks like a mistake | Anyone before connecting |
-| P22 | New view, Setup, Math Tools, below a tool | "Capability Contract { "supportsAttempts": true, … }" and "Attempt Event Preview" | Program output on a teacher's screen | Anyone trying a tool |
-| P23 | New view, Grading, Readiness | "n=0 evidence-qualified", "TSIA2 CRC ON TRACK", "Diagnostic Level 6 is an alternate official pathway" | A statistician's note | Every teacher who opens it |
-| P24 | New view, Grading, Tests | The tab says "Tests"; the page is "College & Career Simulations" | A teacher looking for a unit test is in the wrong place | Every teacher |
-| P25 | New view, Class, Live Challenge | "Correct at 0s → 1,200", "Correct at 11s → 1,151" and three more lines, before "Create Lobby" | A scoring table before the one button | Every teacher starting a game |
-| P26 | New view, Class, Attendance | "This class did not meet on 2026-12-22." | A computer's date | Every teacher |
-| P27 | New view, Plan, Library | "Library Repair Center" and "No V5 Library assignments" come first | Repairs before lessons, and a version number | Every teacher |
-| P28 | New view, Families, Contact | "Families to contact (0)" on top of an older page with its own title, "Parent Contact Center" | Two designs on one screen | Every teacher |
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+|---|---|---|---|---|---|
+| P35. New view, Demo, "Start Guided Presentation" | "Start with a real synthetic teacher identity…", "The entire session stays client-only and never touches production path services." Notes for engineers on the page made for visitors (finding 50) | yes | visitor, teacher | `src/components/demo/DemoExperience.jsx:231`, `:233` | the Demo's own |
+| P34. New view, Setup, Accounts, teacher with no class | "No students match that search." though nothing was searched, and an empty list under "Class join codes" with no reason | yes | teacher | `src/SignInAccess.jsx:420` | harness school |
+| P33. New view, Setup, Google Classroom, teacher with no class | "Connect Google Classroom" with nothing to say there is no class to connect | no | teacher | `src/ClassroomManagerV2.jsx:640` | harness school |
+| P32. New view, Setup, Schedule | "Students can still receive individual enrichment when evidence shows advanced readiness." eight times, once a row | no | teacher | not looked up | harness school |
+| P31. Administration, first screen | "Failures, last 14 days", "Run migration", "Backfill record access" before "Create class" (finding 43) | yes | administrator | not looked up | emulator class of three |
+| P30. New student Home (off in every release) | Two menus with the same six places, and "All work saved" twice (finding 46) | yes | student, visitor | not looked up | emulator class of three |
+| P29. New view, Grading, Class grid | The lesson's title is cut across its last line in the column head | yes | teacher | not looked up | emulator class of three |
+| P28. New view, Families, Contact | "Families to contact (0)" on top of an older page with its own title, "Parent Contact Center": two designs on one screen | yes | teacher | not looked up | harness school |
+| P27. New view, Plan, Library | "Library Repair Center" and "No V5 Library assignments" come first: repairs before lessons, and a version number | yes | teacher | `src/AssignmentLibrary.jsx:107` | harness school |
+| P26. New view, Class, Attendance | "This class did not meet on 2026-12-22." A computer's date | no | teacher | `src/components/teacher/AttendanceHistoryPanel.jsx:230` | harness school |
+| P25. New view, Class, Live Challenge | "Correct at 0s → 1,200", "Correct at 11s → 1,151" and three more lines before "Create Lobby" | no | teacher | not looked up | harness school |
+| P24. New view, Grading, Tests | The tab says "Tests"; the page is "College & Career Simulations" | yes | teacher | not looked up | harness school |
+| P23. New view, Grading, Readiness | "n=0 evidence-qualified", "Diagnostic Level 6 is an alternate official pathway": a statistician's note | yes | teacher | `src/components/analytics/TeacherAnalyticsDashboard.jsx:66` (the page) | harness school |
+| P22. New view, Setup, Math Tools, below a tool | "Capability Contract { "supportsAttempts": true, … }" and "Attempt Event Preview": program output | yes | teacher, visitor | `src/dev/MathToolsLab.jsx:144` | harness school |
+| P21. New view, Setup, Google Classroom, not connected | "1. Classroom connection", then "8. Grade passback monitor": steps 2 to 7 are hidden | yes | teacher | `src/ClassroomManagerV2.jsx:640`, `:1127` | harness school |
+| P20. Classic Home and the new view's Live room, below the student tiles | "Home is using the lightweight live roster so it does not keep every student's historical grade record in memory." A note between programmers | yes | teacher | `src/components/teacher/NeedsAttentionQueue.jsx:113` | emulator class of three |
+| P19. Gradebook, a section score after a Recovery | "67%R": the R is not explained, not even on hover | no | teacher | not looked up | emulator class of three |
+| P18. Student's result page after a regrade | "(Questions 17, 18 and 19)", which the student knows as "Exit ticket Q1" to "Q3" | no | student | `src/platform/student/whatChangedModel.js:218` | emulator class of three |
+| P17. New view, moving between places | Some titles are centred ("Gradebook and Evidence"), others on the left ("Students", "Sync") | yes | teacher, visitor | not looked up | harness school |
+| P16. New view, places with tabs, on a tablet or phone | The last tab is cut mid-word ("Liv", "Pa", "Outl") with no arrow or fade; "Ctrl K" wraps onto two lines on the tablet | yes | teacher | `src/components/teacher/next/teacherNext.css` | harness school |
+| P15. New view, Families, Contact | "records stay connected by canonical student ID."; the "Date and time" box sticks out past its card | yes | teacher | `src/components/teacher/ParentContactCenter.jsx:155` | harness school |
+| P14. Classic view, Action Center, and TEKS & Mastery | "Each row links back to its authoritative workflow."; plain grey browser buttons "Export TEKS CSV", "Export Matrix", "Full JSON" | yes | teacher | `src/components/teacher/TeacherActionCenter.jsx:66`, `src/TexasStandardsDashboard.jsx:346` | harness school |
+| P13. Classic view, every screen, top left | "Instructor Dashboard" and "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports": a list of features, not the teacher's name | yes | teacher, visitor | `src/app/teacher/TeacherWorkspace.jsx:1042` | harness school |
+| P12. Classic view, Grades, on an upright tablet, and at 1366 px (S20) | Column heads run together, "ClassworkPracticeDOL"; "1/6 ANSWERED" wraps into an oval; rows up to 280 px tall | yes | teacher | `src/app/teacher/gradebookTabView.jsx:213` | harness school |
+| P11. Grade Export, a student who never started | "No finalized canonical grade" (finding 21) | yes | teacher | `src/platform/gradeTransfer/gradeTransferModel.js:324` | emulator class of three |
+| P10. Students, Open, My Math Path, a new student | A red box starting "evaluation error at L2677:22" (finding 8). The emulator's wording; production's differs | yes | teacher | `src/components/student/MyMathPathApp.jsx:964` (line as of `dc3ce3280`) | emulator class of three |
+| P9. Paste AI Assignment, with ordinary text | "Unexpected token 'S', "Slope less"... is not valid JSON" (finding 10) | yes | teacher | `src/AssignmentIntakeBase.jsx:677` (line as of `dc3ce3280`) | emulator class of three |
+| P8. Any classic screen on a phone | Title and header buttons fill about 310 px, more than a third of the screen | yes | teacher | `src/app/teacher/TeacherWorkspace.jsx:1042` | emulator class of three |
+| P7. Classes, when the school has none | Eight cards, "Period 1" to "Period 8", "0 students", under "No classes yet." (findings 19 and 41) | yes | teacher, visitor | not looked up | harness school |
+| P6. Right after assigning, Google Classroom never connected | "MathMaster assignment published; Classroom needs a mapping" (finding 15): success reads like a fault | yes | teacher, visitor | `src/app/teacher/workspaceAssignmentActions.js:642` | emulator class of three |
+| P5. Assignment cards and gradebook badges | "RIGOR UNKNOWN", "Content V1", "ONTIME", "SECTION VERSIONS" (finding 20) | yes | teacher, visitor | `src/app/teacher/gradebookTabView.jsx:196` (the first) | emulator class of three |
+| P4. Gradebook, a response, its history | "2026-12-22T11:07:44.865Z" (finding 18) | no | teacher | not looked up | emulator class of three |
+| P3. Gradebook, Details | "Question 1 · multiAnswer · Grade ×1.5" (finding 13): an internal type name, and no question text | yes | teacher | `src/app/teacher/gradebookTabView.jsx:246` | emulator class of three |
+| P2. Assignment review, preview table | "Evaluate $\sqrt{ {{s2}} }$ and $ {{t}}^2 $.", "translations.es", "solutionReview" (finding 11) | yes | teacher, visitor | not looked up | emulator class of three |
+| P1. Home, with a student working | Raw math code in the student tiles: "Isaiah says $\sqrt{20} = 10$, because…" (finding 16), and the unfilled "{{top}}" (finding 48) | yes | teacher, visitor | not looked up | emulator class of three |
 
 ## Patches asked for by the lead
 
