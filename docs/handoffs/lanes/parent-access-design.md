@@ -15,7 +15,13 @@ Texas Education Code §26.006(e) says a district using "any online learning port
 
 ## Verdicts and rulings received
 
-None yet.
+**2026-12-22, about 21:43 UTC, the lanes lead** (on commit `16cace768`):
+
+- "received; a fast and useful page."
+- Security findings go to the lanes lead by message only, never into these files.
+- PA1 to PA9, with PA7, go on the lead's board for the integrator to number. PA7 is marked as research from the statute's text, not legal advice, with the attorney's question stated.
+- The goal design's line "Only you and your teacher can read this" goes to the owner as a wording question before goals are switched on.
+- "Then you are done unless PA9 is a yes; keep the lane open."
 
 ## Questions for the owner
 
