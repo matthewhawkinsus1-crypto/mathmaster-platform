@@ -4,7 +4,7 @@ Newest first. Branch `claude/lane-server-guards-build`. Read against main `3c11b
 
 ## 2026-12-22, 23:35 UTC
 
-- account-linking fix: at audit, sha256 `de5303052a302340c5ad295740f87848f0b186c429c126b01df79c472b011050`
+- account-linking fix: audit TAKE
 - Guard 1 is next: its full run is queued. Then row 334.
 
 ## 2026-12-22: step 1 done, two plans; no product code is written
