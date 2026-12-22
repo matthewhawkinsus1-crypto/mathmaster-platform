@@ -83,7 +83,7 @@ I put on the lane's whole stack; every tree it names on the way, and the final o
 | --- | --- | --- | --- | --- | --- |
 | 1 | CONTENT-FIXES-1-LESSON-MARKING | `5631867f97b1` | `511a8a15c7d4` | `20fc6c1f5285` | **TAKE** once the full suite passes (running) |
 | 2 | CONTENT-FIXES-1-PATH-MARKING | `6be120570aec` | `3474189723b8` | `fed1b6f546a5` | **TAKE** with 1B on top, once the full suite passes; not alone |
-| 1B | CONTENT-FIXES-1B-GRAPH-ESTIMATES | `98900d42b918` (second version; replaces `35f5ed536444`) | not built | `16ca82af540d` | **TAKE**, on top of 2, once my wider run on it passes (running) |
+| 1B | CONTENT-FIXES-1B-GRAPH-ESTIMATES | `98900d42b918` (second version; replaces `35f5ed536444`) | not built | `16ca82af540d` | **TAKE**, on top of 2, once my full suite with it on passes (running) |
 
 Every sha256 matches, and the trees of 1 and 2; the lane's tree for 1B is on a base I do not have, so I did not compare it. They apply on current main in the order 1, 2, 1B. Ledger, lint, writing check, build and first load pass; every build script gives back the committed files.
 
@@ -91,7 +91,9 @@ Every sha256 matches, and the trees of 1 and 2; the lane's tree for 1B is on a b
   Of 300 draws, an x that is 0.2 off was right in 93. The patch's test tries one draw and passes. A limit of 0.2001 cures it (I tried it); the test should try several draws, x and y, both ways. Nobody is worse off than today, when 0.2 off is always wrong.
   **1B, my own run:** 0.2 off is right and 0.21 off is wrong on all 500 draws, both versions of the savings question included. Its limit and test are its only changes. Put back to 0.2, its test goes red. Ledger, lint and release rebuild pass.
 
-  **Correction: I passed a first version that broke a test, and missed it.** `algebra1FidelityV2Staged.test.mjs` allowed a limit of at most 0.2; with the first 1B it goes red (25 pass, 1 fails). My 1,154 tests did not include that file, and my full suite would not have shown it, because it runs on 1 and 2 only. The second version changes that test and nothing else: it now names each question's limit exactly (0.2001 four times, 0.15 once), which is stricter than the range it replaces.
+  **Correction: I passed a first version that broke a test, and missed it.** `algebra1FidelityV2Staged.test.mjs` allowed a limit of at most 0.2; with the first 1B it goes red (25 pass, 1 fails). My 1,154 tests did not include that file, and my full suite would not have shown it, because it runs on 1 and 2 only. The second version changes that test and nothing else: it now names each question's limit exactly (0.2001 four times, 0.15 once), which is stricter than the range it replaces. With it, 2,277 tests in the 217 files that touch the Path banks, drafts or limits pass, 0 fail.
+
+- **Full platform suite:** on 1 and 2, all four parts green: 22,218 tests, 0 fail, 2 skipped. The tools tests are running. Because of the miss above I am running it all again with 1B on, and the verdict on the three together waits for that.
 - **1, tried on every typed box of the 38 changed lesson files** (86,537 answers, both graders): every key and accepted form is right; no other spelling of a right answer that was right before is refused now; page and server agree. Test pins that moved got tighter or name the new form.
 - **1 reaches students only when a teacher imports a lesson from these files;** the site does not read them itself. What happens to a lesson already assigned I did not test.
 - **2, by hand:** all 141 changed families read with a drawn instance and worked: the keys are correct. **By script:** 19,300 draws, 59,000 typed keys and accepted forms, 1,682 graph and tool answers, all right. The accepted forms I could compute equal the key, but for the budget question, where `0<=h<=10` is meant to pass beside `h<=10`. No choice list offers the same words twice; the right choice, and only it, is right.
