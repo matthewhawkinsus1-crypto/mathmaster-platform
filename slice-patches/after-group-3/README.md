@@ -16,17 +16,27 @@ Commit message: "Library: Assign to class takes the keyboard to the lesson's dat
 | Cases G6 and G6-new | red on the base (after the press: nothing; after Cancel: nothing), green with W, in both views |
 | Ledger, lint, `audit:theme-colors`, build and budget | exit 0 |
 | First load | **no code added**: 0 bytes as written on all three screens. As downloaded: sign-in +11, a student's Home +33, a teacher's Home +41, though those files hold the same number of characters: only the names of changed files inside them differ, and names compress a little differently. The form and its focus code are in a chunk that was already lazy |
+| Full `npm run -s test:platform` | to run after the one below |
+
+## #926 first, then group 1 (#928) on top
+
+Both change three lines of `src/app/teacher/TeacherWorkspace.jsx`, and two ledger files. **`928-on-926/` holds the three files as they must read after the merge.** Each line keeps both changes: #926's `nv.view`, and group 1's `openTeacherTab`, which opens a screen beside the navigation instead of blanking the page.
+
+Rehearsed: main `870b3d781` with #926 (`f22aa60c6`) merged, then merged into #928's branch (`14ba2d47c`). Git stops at these three files and no other; with them in place the tree is `e0815b3d8f705522858d17ecae5bbfb0dacb8d90`. If a head or main moves, the tree changes.
+
+| File | sha256 |
+| --- | --- |
+| `src/app/teacher/TeacherWorkspace.jsx` | `b656dd9450afb90d34f02e8235d55d1d217787de3212076ce1434b956802b935` |
+| `docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json` | `981ab709f6435b299194490ed66dae434d2b5e69fcea0ef962089763ca9bd6c7` |
+| `docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json` | `defd7f38c56fea20bf391dcfc1407d1f57e74517353fc09246fa17d7d4d37b57` |
+
+| Gate, on that tree | Result |
+| --- | --- |
+| Ledger, lint, build and first-load budget | exit 0 |
+| Group 1's browser cases, in both teacher views | 18 of 18 pass |
+| Teacher drivers and journeys | running |
 | Full `npm run -s test:platform` | running |
 
-## #926 and group 1 collide
-
-Both change three lines of `src/app/teacher/TeacherWorkspace.jsx`, and two ledger files. Whichever merges second needs this; both files give the same tree, `e0815b3d8f705522858d17ecae5bbfb0dacb8d90`. Each line keeps both changes: #926's `nv.view`, and group 1's `openTeacherTab`.
-
-| If this merged first | Apply | sha256 |
-| --- | --- | --- |
-| #926 (`f22aa60c6`) | `JOIN-GROUP-1-ON-926.patch` | `01db67b06477e0cbe1d9e2584ea90213db83baef14b07c8daf6bd5ef0329fe8a` |
-| group 1 (`14ba2d47c`) | `JOIN-926-ON-GROUP-1.patch` | `d04d15d31b214e09c5bd8e45c4b83b19ad7b31bce345dcfac31c5686b35fccc1` |
-
-On the joined tree: ledger, lint, build and budget exit 0, and 1,124 related platform tests pass.
+`JOIN-GROUP-1-ON-926.patch` is the whole of group 1 on #926, the base for W.
 
 **Groups 2 and 3** go onto the joined tree with W in code. Their ledger rows do not go on by themselves (main has gained rows in the same files), so they will need cutting again there.
