@@ -1,0 +1,1810 @@
+From 5dac58fec84bd3943bc1d8725fe04d4f6125eeed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:52:14 +0000
+Subject: [PATCH] PUBLIC-PAGES: Privacy, Terms and Contact open without signing
+ in, behind one switch that ships off
+
+Three addresses (/privacy, /terms, /contact) drawn in place of the app, each
+fetched on demand; links to them under the sign-in form and above the build
+stamp at the foot of a student's screens. Their words are drafts for the
+owner's own legal review: every sentence is in the table of
+docs/handoffs/lanes/public-pages.md with its source, and a blank reads
+[TO BE DECIDED BY THE OWNER].
+
+PUBLIC_PAGES is off. Off, the built app is byte for byte main's.
+
+https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
+---
+ docs/handoffs/lanes/public-pages.md           | 217 ++++++++++++++
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../plans/switch-ledger/notes/public-pages.md |  17 ++
+ .../switch-ledger/src/LoginScreen.jsx.json    |   2 +
+ .../src/app/public/PublicPage.jsx.json        |   3 +
+ .../src/app/public/publicPagePaths.js.json    |   3 +
+ .../src/app/public/publicPageSlot.js.json     |   3 +
+ .../src/app/public/publicPageWords.js.json    |   3 +
+ .../src/app/public/publicPages.css.json       |   3 +
+ .../components/student/BuildStamp.jsx.json    |   5 +
+ docs/plans/switch-ledger/src/main.jsx.json    |   4 +
+ .../publicPages/publicPagesSwitch.js.json     |   3 +
+ src/LoginScreen.jsx                           |  11 +-
+ src/app/public/PublicPage.jsx                 |  70 +++++
+ src/app/public/publicPagePaths.js             |  31 ++
+ src/app/public/publicPageSlot.js              |  38 +++
+ src/app/public/publicPageWords.js             | 234 +++++++++++++++
+ src/app/public/publicPages.css                | 159 ++++++++++
+ src/components/student/BuildStamp.jsx         |  17 +-
+ src/main.jsx                                  |   8 +-
+ src/platform/publicPages/publicPagesSwitch.js |  17 ++
+ tests/browser/publicPagesJourneys.mjs         | 279 ++++++++++++++++++
+ .../publicPages.vite.config.mjs               |  18 ++
+ .../helpers/publicPagesSwitchFold.mjs         |  35 +++
+ tests/platform/publicPagesFold.test.mjs       | 130 ++++++++
+ tests/platform/publicPagesLinks.test.mjs      |  74 +++++
+ tests/platform/publicPagesWords.test.mjs      | 122 ++++++++
+ vite.config.js                                |   4 +
+ 28 files changed, 1508 insertions(+), 3 deletions(-)
+ create mode 100644 docs/handoffs/lanes/public-pages.md
+ create mode 100644 docs/plans/switch-ledger/notes/public-pages.md
+ create mode 100644 docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/app/public/publicPagePaths.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/public/publicPageSlot.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/public/publicPageWords.js.json
+ create mode 100644 docs/plans/switch-ledger/src/app/public/publicPages.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/BuildStamp.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/main.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/publicPages/publicPagesSwitch.js.json
+ create mode 100644 src/app/public/PublicPage.jsx
+ create mode 100644 src/app/public/publicPagePaths.js
+ create mode 100644 src/app/public/publicPageSlot.js
+ create mode 100644 src/app/public/publicPageWords.js
+ create mode 100644 src/app/public/publicPages.css
+ create mode 100644 src/platform/publicPages/publicPagesSwitch.js
+ create mode 100644 tests/browser/publicPagesJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/publicPages.vite.config.mjs
+ create mode 100644 tests/platform/helpers/publicPagesSwitchFold.mjs
+ create mode 100644 tests/platform/publicPagesFold.test.mjs
+ create mode 100644 tests/platform/publicPagesLinks.test.mjs
+ create mode 100644 tests/platform/publicPagesWords.test.mjs
+
+diff --git a/docs/handoffs/lanes/public-pages.md b/docs/handoffs/lanes/public-pages.md
+new file mode 100644
+index 000000000..5d2064bd7
+--- /dev/null
++++ b/docs/handoffs/lanes/public-pages.md
+@@ -0,0 +1,217 @@
++# Public pages: Privacy, Terms and Contact
++
++**These pages are DRAFTS. The owner does his own legal review. No sentence here is approved, and nothing is published.**
++Every sentence on the three pages is in the table below with where the repository states it, marked "owner must read". A blank reads `[TO BE DECIDED BY THE OWNER]`. The lane is not a lawyer and wrote no legal text of its own.
++
++Lane `claude/lane-public-pages`, 22 December 2026, on `main` `32a5b9bb4`. Nothing here is merged or deployed. No pull request is open.
++
++## Why
++
++The product has no Privacy, Terms or Contact page, so nothing can link to one. A visiting instructional coordinator or IT director looks for them first, before any account. The polish walk asked for the links and found no page to point at.
++
++## What was built
++
++One switch, `PUBLIC_PAGES`, **off**. It is in `src/platform/publicPages/publicPagesSwitch.js`.
++
++With the switch on:
++
++- `/privacy`, `/terms` and `/contact` each open a plain page. They open signed out and signed in.
++- The page is fetched when someone opens it. It reads no account and calls no server.
++- The sign-in page shows three links under the form: Privacy, Terms, Contact.
++- The foot of a student's Home, Grades and Assignments shows the same three links above the build stamp. Each opens in a new tab, so the student's work stays open, and the link says so to a screen reader.
++- Every page shows "Draft. These words have not been approved for publication." at the top until the owner approves its words.
++
++With the switch off, which is how it ships:
++
++- No address, no link and no page exists. `/privacy` does what it does today: sign-in for a signed-out visitor, and Home with "That page is not in MathMaster" for someone signed in.
++- The built app is byte for byte `main`'s (see "Checks").
++
++The switch is turned on by changing `false` to `true` in that one file, in a release. Before that, the owner reads the table, fills the blanks, and the draft notice comes off (`status: 'draft'` in `src/app/public/publicPageWords.js`).
++
++## Every sentence, for the owner
++
++**How to read the source.** A source is a file and a line. Sources with no mark are on `main` at `32a5b9bb4`. A source marked (B) is on the branch `origin/claude/district-platform-phase2` at `4cf7b6329`, which holds the legal research and the owner's newer decisions; it is not on `main` yet.
++
++**What a source proves.** It shows that a document in this repository already says the sentence, or says it in nearly the same words. It does not show that the sentence is true on the live system, or that it is lawful to publish. Two kinds of source need more care:
++
++- `privacy-at-a-glance-draft.md` is itself a draft "for the owner and counsel to review".
++- `legal-research/…` was written by an AI assistant that is not a lawyer. It proposes wording; none of it has been applied or approved.
++
++Where the legal research says a sentence of the older draft should not be used as written, this lane used the corrected wording, or a blank.
++
++### Privacy
++
++| Id | Sentence | Source | For the owner |
++| --- | --- | --- | --- |
++| P-01 | MathMaster is a math practice and testing website that schools use. | `docs/commercial/privacy-at-a-glance-draft.md:12` | owner must read |
++| P-02 | A student's teacher assigns the work and sees the results. | `docs/commercial/privacy-at-a-glance-draft.md:12` | owner must read |
++| P-03 | Name, school ID number, class and teacher. | `docs/commercial/privacy-at-a-glance-draft.md:16` | owner must read |
++| P-04 | The math work a student does: answers, steps, handwritten or drawn scratch work, attempts, time spent on a question, scores and grades. | `docs/commercial/privacy-at-a-glance-draft.md:17`; `docs/commercial/legal-research/wording-changes.md:43-47` (B) | owner must read |
++| P-05 | If the school has entered them: learning supports the student receives on the platform, such as extra time, read-aloud or a home language. | `docs/commercial/privacy-at-a-glance-draft.md:18` | owner must read |
++| P-06 | If the student's teacher uses these features: attendance the teacher has posted in the school's gradebook, classroom conduct notes, and a record that a message was sent to the family. | `docs/commercial/privacy-at-a-glance-draft.md:19` | owner must read |
++| P-07 | If a student signs in with a school Google account: that account's email address. | `docs/commercial/privacy-at-a-glance-draft.md:20` | owner must read |
++| P-08 | If a student signs in with an ID and PIN: the PIN is stored in a scrambled form that cannot be read back. | `docs/commercial/privacy-at-a-glance-draft.md:20`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
++| P-09 | No home address, no photos of the student, no location, no payment details. | `docs/commercial/privacy-at-a-glance-draft.md:22`; `docs/commercial/legal-research/wording-changes.md:49-53` (B) | owner must read |
++| P-10 | MathMaster does not collect fingerprints, face scans or voice recordings. | `docs/commercial/legal-research/wording-changes.md:49-53` (B) | owner must read |
++| P-11 | During class a teacher may briefly see the question a student is working on and the student's work on it. | `docs/commercial/legal-research/wording-changes.md:55-59` (B) | owner must read |
++| P-12 | That view is not a picture or video of the student or their device, and it is removed automatically soon after it ends. | `docs/commercial/legal-research/wording-changes.md:55-59` (B) | owner must read |
++| P-13 | MathMaster shows no advertising. | `docs/commercial/privacy-at-a-glance-draft.md:27`; `docs/commercial/2026-12-11-site-claims-ledger.md:93` | owner must read |
++| P-14 | There is no advertising or tracking code in MathMaster. | `docs/commercial/2026-12-11-site-claims-ledger.md:93`; `docs/commercial/privacy-at-a-glance-draft.md:28` | owner must read |
++| P-15 | Sale of student information: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/2026-12-11-site-claims-ledger.md:93` says the code cannot show it and it is the contract's promise to make | owner must read and decide |
++| P-16 | The student. | `docs/commercial/privacy-at-a-glance-draft.md:33` | owner must read |
++| P-17 | The student's math teacher or teachers. | `docs/commercial/privacy-at-a-glance-draft.md:34` | owner must read |
++| P-18 | The school district's MathMaster administrator. | `docs/commercial/privacy-at-a-glance-draft.md:35` | owner must read |
++| P-19 | The people who run MathMaster: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/privacy-at-a-glance-draft.md:36` asks the owner to say who | owner must read and decide |
++| P-20 | Teachers see the work, grades, supports and history only of students in classes they teach. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
++| P-21 | Class lists, assignments and answer keys are shared among the platform's teachers. | `docs/commercial/2026-12-11-site-claims-ledger.md:95` | owner must read |
++| P-22 | Other students cannot see a student's grades or work. | `docs/commercial/privacy-at-a-glance-draft.md:38` | owner must read |
++| P-23 | In class games students appear under made-up game names unless the teacher chooses to show names. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
++| P-24 | If names are shown, classmates in the game and anyone who can see the classroom screen can read them, next to the score. | `docs/commercial/legal-research/wording-changes.md:61-65` (B) | owner must read |
++| P-25 | Student records are stored with Google. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:88` (B); `docs/commercial/legal-research/wording-changes.md:12` (B) | owner must read |
++| P-26 | Where the records are stored: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/legal-research/wording-changes.md:67-71` (B) and `docs/commercial/2026-12-11-site-claims-ledger.md:94`: the location is not recorded anywhere | owner must read and decide |
++| P-27 | Where a district turns them on, some information also goes to systems the district already uses, such as the gradebook, Google Classroom and the district's own forms. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:88` (B); `docs/commercial/2026-12-11-site-claims-ledger.md:94` | owner must read |
++| P-28 | Messages to families go through the district's messaging system or the teacher's school email. | `docs/commercial/privacy-at-a-glance-draft.md:45` | owner must read |
++| P-29 | AI assistance is a district-level switch. | `docs/commercial/2026-12-11-site-claims-ledger.md:97` | owner must read |
++| P-30 | When it is on, AI helps teachers write questions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
++| P-31 | MathMaster sends the AI service lesson content and adds no student names, work or grades; teachers are told not to type student information into AI directions. | `docs/commercial/2026-12-11-site-claims-ledger.md:98` | owner must read |
++| P-32 | Students do not chat with AI in MathMaster. | `docs/commercial/2026-12-11-site-claims-ledger.md:100` | owner must read |
++| P-33 | AI never grades students; it can help a teacher draft a question and its key, and the teacher reviews it. | `docs/commercial/2026-12-11-site-claims-ledger.md:99` | owner must read |
++| P-34 | The AI companies MathMaster uses: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/2026-12-11-site-claims-ledger.md:98`: name the provider only after the planned change lands | owner must read and decide |
++| P-35 | Read-aloud uses the voice built into the student's device or browser. | `docs/commercial/privacy-at-a-glance-draft.md:50` | owner must read |
++| P-36 | Some browser voices are online, so the text being read aloud can leave the device. | `docs/commercial/2026-12-11-site-claims-ledger.md:118` | owner must read |
++| P-37 | Translations are written in advance; MathMaster does not send a student's questions to a translation service. | `docs/commercial/privacy-at-a-glance-draft.md:50`; `docs/commercial/2026-12-11-site-claims-ledger.md:106` | owner must read |
++| P-38 | How long records are kept: [TO BE DECIDED BY THE OWNER] | No source. `docs/commercial/privacy-at-a-glance-draft.md:52`: not to be published before the agreement is signed | owner must read and decide |
++| P-39 | When the district asks, MathMaster deletes a student's account and learning records; records held by the district's other systems, such as Google Classroom and the gradebook, are deleted there. | `docs/commercial/2026-12-11-site-claims-ledger.md:101` | owner must read |
++| P-40 | Some kinds of record, such as conduct reports and messages to families, stay unless the district asks for them too. | `docs/commercial/legal-research/wording-changes.md:183-187` (B); `docs/commercial/legal-research/wording-changes.md:79-83` (B); `docs/commercial/2026-12-11-site-claims-ledger.md:101` | owner must read |
++| P-41 | A student's records in MathMaster are school records. | `docs/commercial/privacy-at-a-glance-draft.md:54` | owner must read |
++| P-42 | To see them, to ask for a correction, or to ask for deletion, contact the student's school. | `docs/commercial/privacy-at-a-glance-draft.md:54` | owner must read |
++| P-43 | The district decides whether to use MathMaster and asks for a family's consent where the law requires it. | `docs/commercial/legal-research/11-children-consent-and-other-laws.md:158` (B); `docs/commercial/legal-research/wording-changes.md:85-89` (B) | owner must read |
++| P-44 | MathMaster keeps a teacher's name, school email, classes and settings, and a record of administrative actions and AI requests the teacher makes (when, and how large; not the text). | `docs/commercial/privacy-at-a-glance-draft.md:79` | owner must read |
++| P-45 | When a teacher uses AI to build or repair an assignment, MathMaster sends the plan, the question and whatever the teacher types in the note to an outside AI service. | `docs/commercial/privacy-at-a-glance-draft.md:68` | owner must read |
++| P-46 | Do not type a student's name, ID, grades, accommodations or anything about a particular student into those boxes; MathMaster does not check what is typed. | `docs/commercial/privacy-at-a-glance-draft.md:69` | owner must read |
++| P-47 | Grades go to the gradebook and to Google Classroom under the teacher's own sign-in. | `docs/commercial/privacy-at-a-glance-draft.md:74` | owner must read |
++| P-48 | For questions about this page, see the Contact page. | None needed: it points to the Contact page | owner must read |
++
++### Terms
++
++| Id | Sentence | Source | For the owner |
++| --- | --- | --- | --- |
++| T-01 | MathMaster is provided by MathMaster Learning LLC. | `docs/commercial/owner-decisions.md:199` (B) | owner must read |
++| T-02 | The agreement between a school district and the company: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++| T-03 | Teachers sign in with Google, and a teacher must be on the authorized list. | `docs/commercial/2026-12-11-site-claims-ledger.md:82` | owner must read |
++| T-04 | Students sign in with a student ID and PIN, or with a Google account linked to their rostered ID. | `docs/commercial/2026-12-11-site-claims-ledger.md:82`; `docs/commercial/2026-12-11-site-claims-ledger.md:83` | owner must read |
++| T-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
++| T-06 | Rules for acceptable use: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++| T-07 | Teachers: treat an assignment's text as shared, and do not write a real student's name or personal details into a question. | `docs/commercial/privacy-at-a-glance-draft.md:64` | owner must read |
++| T-08 | MathMaster, including its question content, is proprietary. | `LICENSE:3` | owner must read |
++| T-09 | SAT, ACT, TSIA2, ASVAB and STAAR are the names of tests owned by other organizations. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:79` (B) | owner must read |
++| T-10 | MathMaster is not affiliated with, sponsored by or approved by them. | `docs/commercial/legal-research/16-claims-test-names-and-address.md:79` (B) | owner must read |
++| T-11 | MathMaster runs in the browser on Chromebooks, laptops and phones; there is nothing for students to install. | `docs/commercial/2026-12-11-site-claims-ledger.md:86` | owner must read |
++| T-12 | It is tested in Chrome at Chromebook and phone sizes. | `docs/commercial/2026-12-11-site-claims-ledger.md:86` | owner must read |
++| T-13 | MathMaster is designed and tested against the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA. | `docs/commercial/legal-research/14-accessibility-promises.md:79-81` (B); `docs/commercial/2026-12-11-site-claims-ledger.md:87` | owner must read |
++| T-14 | Automated checks cover only part of WCAG, and this is not a statement that every page conforms today. | `docs/commercial/2026-12-11-site-claims-ledger.md:87`; `docs/commercial/legal-research/14-accessibility-promises.md:79` (B) | owner must read |
++| T-15 | Fees and payment: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++| T-16 | Warranties and limits of liability: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++| T-17 | Ending use of MathMaster: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++| T-18 | The law that governs these terms: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++| T-19 | How these terms change: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++| T-20 | The date these terms take effect: [TO BE DECIDED BY THE OWNER] | No source | owner must read and decide |
++
++### Contact
++
++| Id | Sentence | Source | For the owner |
++| --- | --- | --- | --- |
++| C-01 | MathMaster is provided by MathMaster Learning LLC. | `docs/commercial/owner-decisions.md:199` (B) | owner must read |
++| C-02 | Business address: [TO BE DECIDED BY THE OWNER] | No source. The owner's question Q16 | owner must read and decide |
++| C-03 | How to contact the company: [TO BE DECIDED BY THE OWNER] | No source used. The owner's question Q16; see "Left out on purpose" below | owner must read and decide |
++| C-04 | To see a student's records, to ask for a correction, or to ask for deletion, contact the student's school. | `docs/commercial/privacy-at-a-glance-draft.md:54` | owner must read |
++| C-05 | A student who forgets a PIN asks the teacher to reset it. | `src/LoginScreen.jsx:275`; `docs/commercial/2026-12-11-site-claims-ledger.md:96` | owner must read |
++| C-06 | If something looks wrong (you can see a student who is not yours, or a student reports seeing someone else's work), stop and tell your district's MathMaster administrator the same day. | `docs/commercial/privacy-at-a-glance-draft.md:81` | owner must read |
++
++### Left out on purpose
++
++| What | Why |
++| --- | --- |
++| A contact email | The brief for this lane says Contact leaves the contact method blank (Q16). `docs/commercial/owner-decisions.md:199` (B) records that the owner chose one company address on 16 December. It is not on the page. The owner or the integrator says whether it goes in. |
++| "in the United States" | `wording-changes.md:67-71` (B): the storage location is not recorded anywhere. The claims ledger (`:94`) says the code cannot show it. |
++| "We do not sell student information" | The claims ledger (`:93`) says this is a promise for a contract, not something the code shows. It is a blank (P-15). |
++| The 30-day and 60-day deletion promise | `privacy-at-a-glance-draft.md:52`: not to be published before the agreement is signed. It is a blank (P-38). |
++| Names of AI companies | The claims ledger (`:98`): name the provider only after the planned change lands. It is a blank (P-34). |
++| "Our practice is written by us and does not contain actual test questions" | `16-claims-test-names-and-address.md:82` (B) says to confirm it is true before publishing. Nobody has. |
++| "AI is off unless the district asks for it" | The claims ledger (`:97`) marks "AI is off for a new district" as not true today. Only "a district-level switch" is used (P-29). |
++| Any law by name, any date, any number of days | None was given to the lane. `publicPagesWords.test.mjs` fails if one appears. |
++| The name of any district, school or person | The brief. The company's name is used (T-01, C-01), from `owner-decisions.md:199` (B). |
++
++### Sentences the owner may want to weigh first
++
++- **P-21** says class lists, assignments and answer keys are shared among all teachers on the platform. It is true today (claims ledger `:95`) and a visitor from another district will read it.
++- **P-22** ("Other students cannot see a student's grades or work") comes from the older draft. The claims ledger (`:95`) adds that any signed-in account can list every class's name, period, course and teacher email, with no student names. The sentence does not say that.
++- **P-36** says some browser read-aloud voices are online. It is in the claims ledger (`:118`), and not in the older family draft.
++- **P-40** says some records stay after a student is deleted unless the district asks. The legal research lists six kinds; the page names two.
++- **T-09 and T-10** (test names) are the legal research's proposed line. It did not check who owns each name.
++- **T-13 and T-14** (accessibility) say "designed and tested against", never "conforms".
++- **T-08** rests on the `LICENSE` file, which names a person as copyright holder. The page does not name anyone.
++
++## Checks
++
++The patch, its sha256, its base, the tree it gives and the full suite's exact counts are in `slice-patches/README.md`. They are kept there because this page is inside the patch.
++
++**Off means off.** `main` (`32a5b9bb4`) and this lane were each built in the same directory with the build stamp held fixed. `diff -r` of the two builds: exit 0, no line. 783 files each, and one sha256 over every file's sha256 is the same for both: `e2787d913c138676b3a051c9bf434fa3c6270a1920ce354221ce625b18fdad96`.
++
++**First load, in bytes.** As written, then downloaded (gzip).
++
++| Page | `main` | Switch off | Switch on (measured for information; it does not ship) |
++| --- | --- | --- | --- |
++| Sign in | 431,517 / 137,142 | 431,517 / 137,142 | 432,504 / 137,450 (+987 / +308) |
++| Student home | 2,173,760 / 709,021 | 2,173,760 / 709,021 | 2,175,281 / 709,573 (+1,521 / +552) |
++| Teacher home | 2,520,352 / 822,921 | 2,520,352 / 822,921 | 2,521,873 / 823,467 (+1,521 / +546) |
++
++The page itself is two files fetched only when a page is opened: 10,161 bytes of script and 2,084 of styles, as written. On, the check still reads "within baseline", but the teacher's first load has little room and this would use some. That is for whoever turns the switch on to weigh.
++
++**Tests that fail without the change.** `publicPagesFold.test.mjs` (6), `publicPagesWords.test.mjs` (7) and `publicPagesLinks.test.mjs` (3) are new; none can run on `main`. Each behaviour was broken once to see its test fail:
++
++| Broken on purpose | What failed |
++| --- | --- |
++| The switch set to `true` | the fold test, and `switchLedger.test.mjs` (the row says off) |
++| `main.jsx` asking the address without asking the switch first | the fold test |
++| The page's `lazy()` taken out of the switch test | the fold test |
++| A sentence changed without its row in the table | the words test |
++| The contact method filled with an email address | the words test (four ways) |
++| The sign-in links leaving `null` behind when off | the links test |
++| A footer link without its new tab | the links test |
++| A source line that is past the end of its file | the words test |
++
++**In a browser.** `node tests/browser/publicPagesJourneys.mjs`: 148 checks, 148 passed. Chromium, the real app with in-memory fakes and the switch forced on for the test only. At 390 and at 1366 wide, signed out: each page opens with no sign-in form; every sentence is drawn; nothing runs past the right edge; the skip link is the first Tab and lands on the page; Tab reaches every link and each shows a focus ring; axe's WCAG 2.0 and 2.1 A and AA rules find nothing; every run of text is at least 4.5 to 1 in the light and the dark theme (lowest 7.85 and 9.7); in forced colours the blank and the draft notice keep their borders; in print the navigation is gone and the words are black on white. The sign-in page shows the three links for a student and for a teacher, inside the card, and a link opens its page. Signed in as a student, the foot of Home shows the three links above the build stamp, and one opens its page in a new tab.
++
++**Other gates.** Lint: exit 0, nothing reported in a file of this lane. `npm run build` and `npm run build:firebase`: built. `npm run check:first-load`: within baseline. `node scripts/functions-manifest.mjs --compare main`: 280 functions, every definition identical. `npm run ledger:switches`: 9 files, 13 hunks, all (b), exit 0.
++
++## What was not checked
++
++- **The live system.** No sentence was checked against production. The sources are documents and code.
++- **Whether any sentence is lawful or wise to publish.** That is the owner's review.
++- **Safari, Firefox, an iPad, a real Chromebook, a real screen reader.** Chromium only, with axe's automated rules and a keyboard walk. Nobody listened to the pages.
++- **Paper.** Print was checked by the browser's print styles and a PDF, not on a printer.
++- **Browser text size and zoom above 100 percent** on these pages.
++- **The links signed in as a teacher.** The teacher's screens have no such footer; the teacher view lane has said it will add the links to the account menu.
++- **Grades and Assignments.** The footer links were checked in a browser on a student's Home. Grades and Assignments draw the same component and were not opened.
++- **A build with the switch on, measured against the first-load budget.** On, the links add to the sign-in page's and the student's first load. See "Checks" for what was measured.
++- **CI.** Nothing was pushed as a pull request, so no CI run exists. The browser check is not wired into a CI job; it was run by hand here.
++
++## For the integrator before the switch goes on
++
++1. **Hosting's no-cache rule does not list these addresses.** `firebase.json` sends `Cache-Control: no-cache` for `/`, `/assignments`, `/grades` and the app's other addresses, by a list. `/privacy`, `/terms` and `/contact` are not on it. Off, that changes nothing. On, a browser could keep an old copy of the page's shell after a release and ask for files that are gone. The lane did not touch `firebase.json`. Add the three to that list in the release that turns the switch on.
++2. **The draft notice** comes off per page, with the owner's yes for that page.
++3. **Signed in, an address like `/privacy` used to land on Home with "That page is not in MathMaster".** On, it opens the page. Off, unchanged.
++
++## Polish notes
++
++Things seen on the way that lack commercial polish. Raised, not fixed.
++
++- The sign-in page has no link to help. A teacher who cannot sign in is told only "ask an existing teacher to add your email in Access".
++- The sign-in page's headline panel says "Algebra practice". The platform now holds Grade 6 to Algebra II.
++- The harness signs a synthetic teacher in at a plain `/`, so "Back to MathMaster" could not be checked to land on sign-in there. In production a signed-out visitor gets sign-in.
++- The build stamp at the foot of student screens is a raw commit id. Beside "Privacy, Terms, Contact" it reads as a fault to a visitor. It may want a label, or to move.
++- A blank that wraps on a phone draws its dashed box across two lines. It is clear, and it is not pretty. It goes away when the blanks are filled.
++- The teacher's screens have no footer at all, so a teacher has nowhere to find these pages after signing in until the account menu carries them.
++- The public page's header says only "MathMaster". There is no logo mark there, as there is on sign-in.
++- `LICENSE` names a person, not the company, as the copyright holder. The company exists now; the owner may want the two to agree.
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 1c41ee0d2..b61163378 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -158,6 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `QUERIES_ASK_BY_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__QUERIES_ASK_BY_DISTRICT__` from it, `vite.config.js`) | off | add `where('district', '==', …)`, from the signed-in person's own token claim, to the browser's seven role-wide lists (`districtListQueries.mjs` rows 1-5, 7 and 8), and make session hydration wait for the token first | `queriesAskByDistrict.test.mjs` (platform: "the switch is off as shipped", each off branch is today's query; rules: off, today's query is refused under the draft rules, on, it lists only the caller's district); off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar, not pinned, with the Up place, the breadcrumb and the save status, under today's identity bar, which stays the one pinned bar; App hands it its routes in one folded statement, `src/App.jsx`); **not to be turned on for any student before slice 1c**: with it on, a toast placed at the identity bar's published offset sits under the identity bar at the top of a phone page (`slice-patches/pictures/SV-1b/inclusion-phone360.png`), 1c's first item; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `PUBLIC_PAGES` | `src/platform/publicPages/publicPagesSwitch.js` (the build defines `globalThis.__PUBLIC_PAGES__` from it, `vite.config.js`; the public pages lane, `docs/handoffs/lanes/public-pages.md`) | off | open Privacy, Terms and Contact at `/privacy`, `/terms` and `/contact` without signing in (each fetched on demand, drawn in place of the app, reading no account and calling no server), and draw links to the three under the sign-in form and above the build stamp at the foot of a student's Home, Grades and Assignments. Their words are drafts with blanks only the owner can fill, so on is the owner's decision after his own review | `publicPagesFold.test.mjs` (the switch is false; `main.jsx` asks it in one conditional whose other branch is `<AppShell />`; the slot's `lazy()` is folded; the addresses file imports and runs nothing) and `publicPagesLinks.test.mjs` (off, the sign-in card ends with the form itself and the footer returns the stamp itself). Off, the built files are byte for byte `main`'s: the two-build `diff -r` in the lane page |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+diff --git a/docs/plans/switch-ledger/notes/public-pages.md b/docs/plans/switch-ledger/notes/public-pages.md
+new file mode 100644
+index 000000000..18bb379e9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/public-pages.md
+@@ -0,0 +1,17 @@
++# Public pages (lane `claude/lane-public-pages`)
++
++Privacy, Terms and Contact, their links on the sign-in page and at the foot of a
++student's screens. The integrator's brief of 22 December 2026: three addresses that
++open without signing in, behind one switch that ships off. No decision number: the
++words are drafts for the owner's own review (`docs/handoffs/lanes/public-pages.md`).
++
++- **(b), all 13 hunks: behind `PUBLIC_PAGES`, off.** The build turns the switch into
++  the constant `globalThis.__PUBLIC_PAGES__`. `src/main.jsx`, `src/LoginScreen.jsx`
++  and `src/components/student/BuildStamp.jsx` each ask it in one conditional whose
++  other branch is what the file drew before. The new files under `src/app/public/`
++  are reached only through those conditionals, and the page itself only through a
++  folded `lazy()`. The switch's own file holds only `false`.
++
++Off, the built app is byte for byte `main`'s: the lane page carries the two-build
++`diff -r`. Held between builds by `tests/platform/publicPagesFold.test.mjs` and
++`tests/platform/publicPagesLinks.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index ee23adfba..255725801 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"5654f81f9d59fd5e","at":"+504,9","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): -          {linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}"},
++{"key":"999c610f5672d547","at":"+6","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import { publicPageIds, publicPageLabel, publicPagePath } from './app/public/publicPagePaths.js';"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json b/docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json
+new file mode 100644
+index 000000000..37be444e3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/public/PublicPage.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6f8b5a5a99e2d466","at":"+1,70 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import './publicPages.css';"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/public/publicPagePaths.js.json b/docs/plans/switch-ledger/src/app/public/publicPagePaths.js.json
+new file mode 100644
+index 000000000..485241816
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/public/publicPagePaths.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"58690e8d15cceda2","at":"+1,31 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +export const publicPageIds = () => ['privacy', 'terms', 'contact'];"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/public/publicPageSlot.js.json b/docs/plans/switch-ledger/src/app/public/publicPageSlot.js.json
+new file mode 100644
+index 000000000..aa68b4cc6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/public/publicPageSlot.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a60552c9144a2b27","at":"+1,38 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import { Suspense, createElement, lazy } from 'react';"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/public/publicPageWords.js.json b/docs/plans/switch-ledger/src/app/public/publicPageWords.js.json
+new file mode 100644
+index 000000000..d5735300b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/public/publicPageWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8b90a51a280a9fdd","at":"+1,234 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +export const OWNER_BLANK = '[TO BE DECIDED BY THE OWNER]';"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/public/publicPages.css.json b/docs/plans/switch-ledger/src/app/public/publicPages.css.json
+new file mode 100644
+index 000000000..56b1e8c2e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/public/publicPages.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"41f0f60e4b07092c","at":"+1,159 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +.mm-public {"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/BuildStamp.jsx.json b/docs/plans/switch-ledger/src/components/student/BuildStamp.jsx.json
+new file mode 100644
+index 000000000..b11b11045
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/BuildStamp.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"1768bc290318f125","at":"+16","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): -  return ("},
++{"key":"e08667889babd152","at":"+3","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import { publicPageIds, publicPageLabel, publicPagePath } from '../../app/public/publicPagePaths.js';"},
++{"key":"ebd3a54f5a3c81ec","at":"+28,14","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +  return globalThis.__PUBLIC_PAGES__ ? ("}
++]
+diff --git a/docs/plans/switch-ledger/src/main.jsx.json b/docs/plans/switch-ledger/src/main.jsx.json
+new file mode 100644
+index 000000000..c5da5ed3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/main.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"e785233a05d7ed81","at":"+56,5","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): -            <AppShell />"},
++{"key":"eb78637118ed05f3","at":"+7,2","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +import { PublicPageSlot } from './app/public/publicPageSlot.js';"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/publicPages/publicPagesSwitch.js.json b/docs/plans/switch-ledger/src/platform/publicPages/publicPagesSwitch.js.json
+new file mode 100644
+index 000000000..e7c514d61
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/publicPages/publicPagesSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7e6a2d141fea8781","at":"+1,17 (added)","box":"b","what":"behind PUBLIC_PAGES, off (publicPagesFold.test.mjs, publicPagesLinks.test.mjs; off, the build is byte for byte main's): +export const PUBLIC_PAGES = false;"}
++]
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 7f158ae8e..3a74682cd 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -3,6 +3,7 @@ import './LoginScreen.css';
+ import { useAuth } from './auth/AuthProvider';
+ import { isSetupRequired, readLoginHints, readRememberDevice, sendTeacherPasswordReset } from './auth/authService';
+ import { exitTicketInSentence } from './platform/student/studentWords.js';
++import { publicPageIds, publicPageLabel, publicPagePath } from './app/public/publicPagePaths.js';
+ 
+ const GoogleMark = () => (
+   <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+@@ -500,7 +501,15 @@ export default function LoginScreen({ launchAssignment }) {
+             )}
+           </div>
+ 
+-          {linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
++          {/* With the public pages on, their links follow the form. The form is
++              written twice so that, off, the build keeps the second and nothing else. */}
++          {globalThis.__PUBLIC_PAGES__
++            ? <>{linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
++              <nav aria-label="About MathMaster" data-mm-public-links="sign-in" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0 18px', marginTop: 18 }}>
++                {publicPageIds().map((page) => <a key={page} className="mm-login__link" href={publicPagePath(page)}>{publicPageLabel(page)}</a>)}
++              </nav>
++            </>
++            : linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()}
+         </div>
+       </main>
+     </div>
+diff --git a/src/app/public/PublicPage.jsx b/src/app/public/PublicPage.jsx
+new file mode 100644
+index 000000000..dacca00c0
+--- /dev/null
++++ b/src/app/public/PublicPage.jsx
+@@ -0,0 +1,70 @@
++/*
++ * A PUBLIC PAGE: PRIVACY, TERMS OR CONTACT.
++ *
++ * Fetched on demand (publicPageSlot.js), never in a first load, and drawn in
++ * place of the app, so it opens without signing in and asks nothing of the
++ * account. It reads no student data and calls no server.
++ *
++ * Plain on purpose: one column of text, headings in order, real links, a skip
++ * link, the page named in the title. Its colours are the theme's tokens, so
++ * light, dark and forced colours follow; publicPages.css holds print.
++ */
++import './publicPages.css';
++import { SkipToContent, useDocumentTitle } from '../../components/common/pageChrome.jsx';
++import { MAIN_CONTENT_ID } from '../../components/common/skipTarget.js';
++import { DRAFT_NOTICE, OWNER_BLANK, PUBLIC_PAGE_WORDS } from './publicPageWords.js';
++import { publicPageIds, publicPageLabel, publicPagePath } from './publicPagePaths.js';
++
++// The blank is drawn as its own marked run, so it cannot be read past.
++const withBlanks = (text) => text.split(OWNER_BLANK).flatMap((part, index) => (index === 0
++  ? [part]
++  : [<strong key={index} className="mm-public__blank">{OWNER_BLANK}</strong>, part]));
++
++// Neighbouring bullets become one list; everything else is a paragraph.
++const blocksOf = (items) => items.reduce((blocks, item) => {
++  const last = blocks[blocks.length - 1];
++  if (item.list && last?.list) last.items.push(item);
++  else blocks.push(item.list ? { list: true, items: [item] } : item);
++  return blocks;
++}, []);
++
++export default function PublicPage({ page }) {
++  const words = PUBLIC_PAGE_WORDS[page];
++  useDocumentTitle(`${words.title} – MathMaster`);
++  return (
++    <div className="mm-public">
++      <SkipToContent />
++      <header className="mm-public__header">
++        <a className="mm-public__home" href="/">MathMaster</a>
++        <nav aria-label="About MathMaster">
++          <ul className="mm-public__nav">
++            {publicPageIds().map((id) => (
++              <li key={id}>
++                <a href={publicPagePath(id)} aria-current={id === page ? 'page' : undefined}>{publicPageLabel(id)}</a>
++              </li>
++            ))}
++          </ul>
++        </nav>
++      </header>
++      <main id={MAIN_CONTENT_ID} tabIndex={-1} className="mm-public__main">
++        <h1>{words.title}</h1>
++        {words.status === 'draft' && <p className="mm-public__draft" role="note">{DRAFT_NOTICE}</p>}
++        {words.sections.map((section) => (
++          <section key={section.heading}>
++            <h2>{section.heading}</h2>
++            {blocksOf(section.items).map((block) => (block.list ? (
++              <ul key={block.items[0].id}>
++                {block.items.map((item) => <li key={item.id} data-sentence={item.id}>{withBlanks(item.text)}</li>)}
++              </ul>
++            ) : (
++              <p key={block.id} data-sentence={block.id}>{withBlanks(block.text)}</p>
++            )))}
++          </section>
++        ))}
++      </main>
++      <footer className="mm-public__footer">
++        <a href="/">Back to MathMaster</a>
++      </footer>
++    </div>
++  );
++}
+diff --git a/src/app/public/publicPagePaths.js b/src/app/public/publicPagePaths.js
+new file mode 100644
+index 000000000..fc51e4625
+--- /dev/null
++++ b/src/app/public/publicPagePaths.js
+@@ -0,0 +1,31 @@
++/*
++ * THE ADDRESSES OF THE PUBLIC PAGES (docs/handoffs/lanes/public-pages.md).
++ *
++ * Privacy, Terms and Contact: their ids, addresses and link words, and which
++ * of them an address names. Asked only inside a test of the build's switch
++ * (globalThis.__PUBLIC_PAGES__), by main.jsx, LoginScreen.jsx, BuildStamp.jsx
++ * and the page itself.
++ *
++ * This file imports nothing and runs nothing: every top-level statement is a
++ * function. So with the switch off the build drops all of it, and no file
++ * that names it keeps an import (tests/platform/publicPagesFold.test.mjs).
++ */
++
++/** The three pages, in the order their links are drawn. */
++export const publicPageIds = () => ['privacy', 'terms', 'contact'];
++
++/** The address of a page. */
++export const publicPagePath = (page) => `/${page}`;
++
++/** The words of a page's link. */
++export const publicPageLabel = (page) => ({ privacy: 'Privacy', terms: 'Terms', contact: 'Contact' })[page] || '';
++
++/**
++ * Which public page an address names, or null. Only the three exact
++ * addresses (a trailing slash and capitals are allowed): everything else is
++ * the app's, exactly as before.
++ */
++export const publicPageAt = (pathname = '') => {
++  const name = String(pathname || '').toLowerCase().replace(/\/+$/, '').replace(/^\//, '');
++  return publicPageIds().includes(name) ? name : null;
++};
+diff --git a/src/app/public/publicPageSlot.js b/src/app/public/publicPageSlot.js
+new file mode 100644
+index 000000000..9c2f9febe
+--- /dev/null
++++ b/src/app/public/publicPageSlot.js
+@@ -0,0 +1,38 @@
++/*
++ * WHERE THE PUBLIC PAGES MEET THE APP (docs/handoffs/lanes/public-pages.md).
++ *
++ * Privacy, Terms and Contact open at their own addresses without signing in.
++ * This file is the only thing the first load knows about them, and only while
++ * the build's switch is on (globalThis.__PUBLIC_PAGES__,
++ * src/platform/publicPages/publicPagesSwitch.js):
++ *
++ *   main.jsx          draws <PublicPageSlot> in place of the app at one of
++ *                     the three addresses (publicPagePaths.js says which);
++ *   LoginScreen.jsx   draws the three links under the sign-in form;
++ *   BuildStamp.jsx    draws the three links above the build stamp.
++ *
++ * TO LEAVE NOTHING BEHIND WITH THE SWITCH OFF
++ * (tests/platform/publicPagesFold.test.mjs holds each):
++ *   - the page itself (its words and its styles) is fetched on demand, and
++ *     the lazy() that fetches it sits in the consequent of a switch test;
++ *   - every top-level statement here is a declaration with nothing to run;
++ *   - the only static import is react, which the first load already has;
++ *   - only main.jsx imports this file. The sign-in page and the footer take
++ *     the addresses from publicPagePaths.js, which imports nothing: a file
++ *     that imports react and is shared with a later-loaded file leaves a bare
++ *     import behind in that file even when nothing of it is used (tried).
++ *
++ * No JSX, so node can import this file in a test.
++ */
++import { Suspense, createElement, lazy } from 'react';
++
++const PublicPage = globalThis.__PUBLIC_PAGES__ ? lazy(() => import('./PublicPage.jsx')) : null;
++
++/** The page at this address, fetched on demand. */
++export function PublicPageSlot({ page }) {
++  return createElement(
++    Suspense,
++    { fallback: createElement('main', { style: { padding: 24 } }, 'Opening MathMaster…') },
++    createElement(PublicPage, { page }),
++  );
++}
+diff --git a/src/app/public/publicPageWords.js b/src/app/public/publicPageWords.js
+new file mode 100644
+index 000000000..db9c4dcba
+--- /dev/null
++++ b/src/app/public/publicPageWords.js
+@@ -0,0 +1,234 @@
++/*
++ * THE WORDS OF THE PUBLIC PAGES: DRAFTS, NOT APPROVED.
++ *
++ * Every sentence here was taken from what this repository's own documents
++ * already state as true, or is a blank. Each has an id, and each id has a row
++ * in docs/handoffs/lanes/public-pages.md giving the sentence, its source file
++ * and line, and "owner must read". tests/platform/publicPagesWords.test.mjs
++ * fails when a sentence here has no row there, or the two differ by a letter.
++ *
++ * Where no source exists the draft says OWNER_BLANK. Nothing here invents a
++ * promise, an address, a phone number, an email, a date or a law. The owner
++ * does his own legal review before the switch is turned on.
++ *
++ * A page is { title, lead, sections: [{ heading, items }] }. An item is
++ * { id, text }; `list: true` draws it as a bullet with its neighbours.
++ */
++
++/** The blank only the owner can fill. Drawn so it cannot be missed. */
++export const OWNER_BLANK = '[TO BE DECIDED BY THE OWNER]';
++
++/** Shown at the top of every page while its words are a draft. */
++export const DRAFT_NOTICE = 'Draft. These words have not been approved for publication.';
++
++const privacy = {
++  title: 'Privacy',
++  status: 'draft',
++  sections: [
++    {
++      heading: 'What MathMaster is',
++      items: [
++        { id: 'P-01', text: 'MathMaster is a math practice and testing website that schools use.' },
++        { id: 'P-02', text: 'A student\'s teacher assigns the work and sees the results.' },
++      ],
++    },
++    {
++      heading: 'What MathMaster keeps about a student',
++      items: [
++        { id: 'P-03', list: true, text: 'Name, school ID number, class and teacher.' },
++        { id: 'P-04', list: true, text: 'The math work a student does: answers, steps, handwritten or drawn scratch work, attempts, time spent on a question, scores and grades.' },
++        { id: 'P-05', list: true, text: 'If the school has entered them: learning supports the student receives on the platform, such as extra time, read-aloud or a home language.' },
++        { id: 'P-06', list: true, text: 'If the student\'s teacher uses these features: attendance the teacher has posted in the school\'s gradebook, classroom conduct notes, and a record that a message was sent to the family.' },
++        { id: 'P-07', list: true, text: 'If a student signs in with a school Google account: that account\'s email address.' },
++        { id: 'P-08', list: true, text: 'If a student signs in with an ID and PIN: the PIN is stored in a scrambled form that cannot be read back.' },
++      ],
++    },
++    {
++      heading: 'What MathMaster does not keep',
++      items: [
++        { id: 'P-09', text: 'No home address, no photos of the student, no location, no payment details.' },
++        { id: 'P-10', text: 'MathMaster does not collect fingerprints, face scans or voice recordings.' },
++        { id: 'P-11', text: 'During class a teacher may briefly see the question a student is working on and the student\'s work on it.' },
++        { id: 'P-12', text: 'That view is not a picture or video of the student or their device, and it is removed automatically soon after it ends.' },
++      ],
++    },
++    {
++      heading: 'Advertising, tracking and sale',
++      items: [
++        { id: 'P-13', text: 'MathMaster shows no advertising.' },
++        { id: 'P-14', text: 'There is no advertising or tracking code in MathMaster.' },
++        { id: 'P-15', text: `Sale of student information: ${OWNER_BLANK}` },
++      ],
++    },
++    {
++      heading: 'Who can see a student\'s information',
++      items: [
++        { id: 'P-16', list: true, text: 'The student.' },
++        { id: 'P-17', list: true, text: 'The student\'s math teacher or teachers.' },
++        { id: 'P-18', list: true, text: 'The school district\'s MathMaster administrator.' },
++        { id: 'P-19', list: true, text: `The people who run MathMaster: ${OWNER_BLANK}` },
++        { id: 'P-20', text: 'Teachers see the work, grades, supports and history only of students in classes they teach.' },
++        { id: 'P-21', text: 'Class lists, assignments and answer keys are shared among the platform\'s teachers.' },
++        { id: 'P-22', text: 'Other students cannot see a student\'s grades or work.' },
++        { id: 'P-23', text: 'In class games students appear under made-up game names unless the teacher chooses to show names.' },
++        { id: 'P-24', text: 'If names are shown, classmates in the game and anyone who can see the classroom screen can read them, next to the score.' },
++      ],
++    },
++    {
++      heading: 'Where it is stored and where else it goes',
++      items: [
++        { id: 'P-25', text: 'Student records are stored with Google.' },
++        { id: 'P-26', text: `Where the records are stored: ${OWNER_BLANK}` },
++        { id: 'P-27', text: 'Where a district turns them on, some information also goes to systems the district already uses, such as the gradebook, Google Classroom and the district\'s own forms.' },
++        { id: 'P-28', text: 'Messages to families go through the district\'s messaging system or the teacher\'s school email.' },
++      ],
++    },
++    {
++      heading: 'Artificial intelligence',
++      items: [
++        { id: 'P-29', text: 'AI assistance is a district-level switch.' },
++        { id: 'P-30', text: 'When it is on, AI helps teachers write questions.' },
++        { id: 'P-31', text: 'MathMaster sends the AI service lesson content and adds no student names, work or grades; teachers are told not to type student information into AI directions.' },
++        { id: 'P-32', text: 'Students do not chat with AI in MathMaster.' },
++        { id: 'P-33', text: 'AI never grades students; it can help a teacher draft a question and its key, and the teacher reviews it.' },
++        { id: 'P-34', text: `The AI companies MathMaster uses: ${OWNER_BLANK}` },
++      ],
++    },
++    {
++      heading: 'Read-aloud and translation',
++      items: [
++        { id: 'P-35', text: 'Read-aloud uses the voice built into the student\'s device or browser.' },
++        { id: 'P-36', text: 'Some browser voices are online, so the text being read aloud can leave the device.' },
++        { id: 'P-37', text: 'Translations are written in advance; MathMaster does not send a student\'s questions to a translation service.' },
++      ],
++    },
++    {
++      heading: 'How long records are kept, and deletion',
++      items: [
++        { id: 'P-38', text: `How long records are kept: ${OWNER_BLANK}` },
++        { id: 'P-39', text: 'When the district asks, MathMaster deletes a student\'s account and learning records; records held by the district\'s other systems, such as Google Classroom and the gradebook, are deleted there.' },
++        { id: 'P-40', text: 'Some kinds of record, such as conduct reports and messages to families, stay unless the district asks for them too.' },
++      ],
++    },
++    {
++      heading: 'A family\'s rights',
++      items: [
++        { id: 'P-41', text: 'A student\'s records in MathMaster are school records.' },
++        { id: 'P-42', text: 'To see them, to ask for a correction, or to ask for deletion, contact the student\'s school.' },
++        { id: 'P-43', text: 'The district decides whether to use MathMaster and asks for a family\'s consent where the law requires it.' },
++      ],
++    },
++    {
++      heading: 'For teachers',
++      items: [
++        { id: 'P-44', text: 'MathMaster keeps a teacher\'s name, school email, classes and settings, and a record of administrative actions and AI requests the teacher makes (when, and how large; not the text).' },
++        { id: 'P-45', text: 'When a teacher uses AI to build or repair an assignment, MathMaster sends the plan, the question and whatever the teacher types in the note to an outside AI service.' },
++        { id: 'P-46', text: 'Do not type a student\'s name, ID, grades, accommodations or anything about a particular student into those boxes; MathMaster does not check what is typed.' },
++        { id: 'P-47', text: 'Grades go to the gradebook and to Google Classroom under the teacher\'s own sign-in.' },
++      ],
++    },
++    {
++      heading: 'Questions',
++      items: [
++        { id: 'P-48', text: 'For questions about this page, see the Contact page.' },
++      ],
++    },
++  ],
++};
++
++const terms = {
++  title: 'Terms',
++  status: 'draft',
++  sections: [
++    {
++      heading: 'Who provides MathMaster',
++      items: [
++        { id: 'T-01', text: 'MathMaster is provided by MathMaster Learning LLC.' },
++        { id: 'T-02', text: `The agreement between a school district and the company: ${OWNER_BLANK}` },
++      ],
++    },
++    {
++      heading: 'Accounts',
++      items: [
++        { id: 'T-03', text: 'Teachers sign in with Google, and a teacher must be on the authorized list.' },
++        { id: 'T-04', text: 'Students sign in with a student ID and PIN, or with a Google account linked to their rostered ID.' },
++        { id: 'T-05', text: 'A student who forgets a PIN asks the teacher to reset it.' },
++      ],
++    },
++    {
++      heading: 'Using MathMaster',
++      items: [
++        { id: 'T-06', text: `Rules for acceptable use: ${OWNER_BLANK}` },
++        { id: 'T-07', text: 'Teachers: treat an assignment\'s text as shared, and do not write a real student\'s name or personal details into a question.' },
++      ],
++    },
++    {
++      heading: 'Ownership',
++      items: [
++        { id: 'T-08', text: 'MathMaster, including its question content, is proprietary.' },
++      ],
++    },
++    {
++      heading: 'Test names',
++      items: [
++        { id: 'T-09', text: 'SAT, ACT, TSIA2, ASVAB and STAAR are the names of tests owned by other organizations.' },
++        { id: 'T-10', text: 'MathMaster is not affiliated with, sponsored by or approved by them.' },
++      ],
++    },
++    {
++      heading: 'Devices and accessibility',
++      items: [
++        { id: 'T-11', text: 'MathMaster runs in the browser on Chromebooks, laptops and phones; there is nothing for students to install.' },
++        { id: 'T-12', text: 'It is tested in Chrome at Chromebook and phone sizes.' },
++        { id: 'T-13', text: 'MathMaster is designed and tested against the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA.' },
++        { id: 'T-14', text: 'Automated checks cover only part of WCAG, and this is not a statement that every page conforms today.' },
++      ],
++    },
++    {
++      heading: 'Not yet written',
++      items: [
++        { id: 'T-15', list: true, text: `Fees and payment: ${OWNER_BLANK}` },
++        { id: 'T-16', list: true, text: `Warranties and limits of liability: ${OWNER_BLANK}` },
++        { id: 'T-17', list: true, text: `Ending use of MathMaster: ${OWNER_BLANK}` },
++        { id: 'T-18', list: true, text: `The law that governs these terms: ${OWNER_BLANK}` },
++        { id: 'T-19', list: true, text: `How these terms change: ${OWNER_BLANK}` },
++        { id: 'T-20', list: true, text: `The date these terms take effect: ${OWNER_BLANK}` },
++      ],
++    },
++  ],
++};
++
++const contact = {
++  title: 'Contact',
++  status: 'draft',
++  sections: [
++    {
++      heading: 'MathMaster Learning LLC',
++      items: [
++        { id: 'C-01', text: 'MathMaster is provided by MathMaster Learning LLC.' },
++        { id: 'C-02', text: `Business address: ${OWNER_BLANK}` },
++        { id: 'C-03', text: `How to contact the company: ${OWNER_BLANK}` },
++      ],
++    },
++    {
++      heading: 'Students and families',
++      items: [
++        { id: 'C-04', text: 'To see a student\'s records, to ask for a correction, or to ask for deletion, contact the student\'s school.' },
++        { id: 'C-05', text: 'A student who forgets a PIN asks the teacher to reset it.' },
++      ],
++    },
++    {
++      heading: 'Teachers',
++      items: [
++        { id: 'C-06', text: 'If something looks wrong (you can see a student who is not yours, or a student reports seeing someone else\'s work), stop and tell your district\'s MathMaster administrator the same day.' },
++      ],
++    },
++  ],
++};
++
++/** Page id -> its words. */
++export const PUBLIC_PAGE_WORDS = { privacy, terms, contact };
++
++/** Every sentence of every page, in order: [{ page, id, text }]. */
++export const publicPageSentences = () => Object.entries(PUBLIC_PAGE_WORDS).flatMap(([page, words]) => words.sections
++  .flatMap((section) => section.items.map((item) => ({ page, id: item.id, text: item.text }))));
+diff --git a/src/app/public/publicPages.css b/src/app/public/publicPages.css
+new file mode 100644
+index 000000000..0c7313340
+--- /dev/null
++++ b/src/app/public/publicPages.css
+@@ -0,0 +1,159 @@
++/*
++ * The public pages (PublicPage.jsx). Loaded with the page, never in a first
++ * load. Colours are the theme's tokens (src/theme/tokens.css), so light and
++ * dark follow the device; forced colours need nothing here, because nothing
++ * is said by a background alone: the blank and the draft note have borders.
++ */
++.mm-public {
++  box-sizing: border-box;
++  width: 100%;
++  min-height: 100svh;
++  padding: 20px 16px 48px;
++  text-align: start;
++  background: var(--mm-surface);
++  color: var(--mm-text);
++  font-size: calc(17 * var(--mm-px));
++  line-height: 1.6;
++}
++
++.mm-public__header,
++.mm-public__main,
++.mm-public__footer {
++  max-width: 44rem;
++  margin: 0 auto;
++}
++
++.mm-public__header {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px 24px;
++  padding-bottom: 14px;
++  border-bottom: 1px solid var(--mm-border);
++}
++
++.mm-public__home {
++  font-size: calc(20 * var(--mm-px));
++  font-weight: 800;
++}
++
++.mm-public__nav {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 4px 20px;
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++
++.mm-public a {
++  display: inline-block;
++  padding: 6px 2px;
++  color: var(--mm-primary-text);
++  font-weight: 600;
++  text-decoration: underline;
++}
++
++.mm-public a[aria-current='page'] {
++  color: var(--mm-text-strong);
++  text-decoration: none;
++  border-bottom: 3px solid currentColor;
++}
++
++.mm-public a:focus-visible {
++  outline: 3px solid var(--mm-focus);
++  outline-offset: 2px;
++  border-radius: 4px;
++}
++
++.mm-public__main:focus {
++  outline: none;
++}
++
++.mm-public h1 {
++  margin: 28px 0 12px;
++  color: var(--mm-text-strong);
++  font-size: calc(32 * var(--mm-px));
++  line-height: 1.2;
++}
++
++.mm-public h2 {
++  margin: 30px 0 8px;
++  color: var(--mm-text-strong);
++  font-size: calc(21 * var(--mm-px));
++  line-height: 1.3;
++}
++
++.mm-public p,
++.mm-public li {
++  margin: 0 0 10px;
++  overflow-wrap: anywhere;
++}
++
++.mm-public main ul {
++  margin: 0 0 10px;
++  padding-inline-start: 1.4em;
++}
++
++.mm-public__draft {
++  padding: 10px 14px;
++  border: 2px solid currentColor;
++  border-radius: 8px;
++  color: var(--mm-text-strong);
++  font-weight: 700;
++}
++
++.mm-public__blank {
++  padding: 1px 6px;
++  border: 2px dashed currentColor;
++  border-radius: 4px;
++  /* Each line of a blank that wraps keeps its whole border. */
++  -webkit-box-decoration-break: clone;
++  box-decoration-break: clone;
++  color: var(--mm-text-strong);
++  font-weight: 800;
++}
++
++.mm-public__footer {
++  margin-top: 36px;
++  padding-top: 14px;
++  border-top: 1px solid var(--mm-border);
++}
++
++@media print {
++  .mm-public {
++    min-height: 0;
++    padding: 0;
++    background: #fff;
++    color: #000;
++    font-size: 11pt;
++  }
++
++  .mm-public .mm-skip-link,
++  .mm-public__nav,
++  .mm-public__footer {
++    display: none;
++  }
++
++  .mm-public__header {
++    border-bottom: 1px solid #000;
++  }
++
++  .mm-public a,
++  .mm-public h1,
++  .mm-public h2,
++  .mm-public__draft,
++  .mm-public__blank {
++    color: #000;
++  }
++
++  .mm-public h2 {
++    break-after: avoid;
++  }
++
++  .mm-public p,
++  .mm-public li {
++    break-inside: avoid;
++  }
++}
+diff --git a/src/components/student/BuildStamp.jsx b/src/components/student/BuildStamp.jsx
+index 50519cb7e..e1368123c 100644
+--- a/src/components/student/BuildStamp.jsx
++++ b/src/components/student/BuildStamp.jsx
+@@ -1,5 +1,6 @@
+ import React from 'react';
+ import { formatBuildStamp } from '../../platform/runtime/buildInfo.js';
++import { publicPageIds, publicPageLabel, publicPagePath } from '../../app/public/publicPagePaths.js';
+ 
+ // Which build is this device actually running?
+ //
+@@ -12,7 +13,7 @@ import { formatBuildStamp } from '../../platform/runtime/buildInfo.js';
+ // not for the student, and it must never compete with the work on the page.
+ export default function BuildStamp({ align = 'center', style = null }) {
+   const stamp = formatBuildStamp();
+-  return (
++  const today = (
+     <p
+       data-mathmaster-build={stamp.shortSha}
+       title={stamp.detail}
+@@ -24,4 +25,18 @@ export default function BuildStamp({ align = 'center', style = null }) {
+       {stamp.label}
+     </p>
+   );
++  // With the public pages on, Privacy, Terms and Contact sit above the stamp,
++  // each opening beside the student's work. Off (as shipped) this is `today`.
++  return globalThis.__PUBLIC_PAGES__ ? (
++    <>
++      <nav aria-label="About MathMaster" data-mm-public-links="footer" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: align, gap: '0 18px', marginTop: 26, fontSize: 'calc(13 * var(--mm-px))' }}>
++        {publicPageIds().map((page) => (
++          <a key={page} href={publicPagePath(page)} target="_blank" rel="noopener" aria-label={`${publicPageLabel(page)} (opens in a new tab)`} style={{ padding: '6px 2px', color: 'var(--mm-primary-text)', fontWeight: 600, textDecoration: 'underline' }}>
++            {publicPageLabel(page)}
++          </a>
++        ))}
++      </nav>
++      {today}
++    </>
++  ) : today;
+ }
+diff --git a/src/main.jsx b/src/main.jsx
+index 3aeb2bc45..8cbcaab26 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -4,6 +4,8 @@ import './index.css';
+ // The shell renders sign-in itself and loads App.jsx only for a signed-in
+ // account (app/shell/AppShell.jsx): the first load is not the whole app.
+ import AppShell from './app/shell/AppShell.jsx';
++import { PublicPageSlot } from './app/public/publicPageSlot.js';
++import { publicPageAt } from './app/public/publicPagePaths.js';
+ import { AuthProvider } from './auth/AuthProvider.jsx';
+ import { ToastProvider } from './ui/Toast.jsx';
+ import BuildFreshnessNotice from './components/common/BuildFreshnessNotice.jsx';
+@@ -51,7 +53,11 @@ createRoot(rootElement).render(
+       <ToastProvider>
+         <AuthProvider>
+           <Suspense fallback={<main style={{ padding: 24 }}>Opening MathMaster…</main>}>
+-            <AppShell />
++            {/* Privacy, Terms and Contact open at their own addresses, signed in
++                or not; off (as shipped) this is <AppShell /> and nothing else. */}
++            {globalThis.__PUBLIC_PAGES__ && publicPageAt(window.location.pathname)
++              ? <PublicPageSlot page={publicPageAt(window.location.pathname)} />
++              : <AppShell />}
+           </Suspense>
+           {/* Tells a long-open tab (or the retired Vercel copy) that it is not
+               running the build Hosting serves. Never reloads on its own. */}
+diff --git a/src/platform/publicPages/publicPagesSwitch.js b/src/platform/publicPages/publicPagesSwitch.js
+new file mode 100644
+index 000000000..ffbd15592
+--- /dev/null
++++ b/src/platform/publicPages/publicPagesSwitch.js
+@@ -0,0 +1,17 @@
++/*
++ * THE PUBLIC PAGES (PRIVACY, TERMS, CONTACT): THEIR ONE SWITCH.
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__PUBLIC_PAGES__ (vite.config.js). Three places ask that constant
++ * (main.jsx, LoginScreen.jsx, BuildStamp.jsx), each in a shape that folds away,
++ * so set to false the built files are byte for byte what they were before the
++ * pages existed: no address, no link, no file. In node, where nothing defines
++ * it, it reads undefined: off as well.
++ *
++ * On, /privacy, /terms and /contact open without signing in, and the sign-in
++ * page and the student footer link to them. Their words are DRAFTS with blanks
++ * only the owner can fill (docs/handoffs/lanes/public-pages.md), so turning
++ * this on is the owner's decision, after his own review of every sentence.
++ * tests/platform/publicPagesFold.test.mjs holds it false.
++ */
++export const PUBLIC_PAGES = false;
+diff --git a/tests/browser/publicPagesJourneys.mjs b/tests/browser/publicPagesJourneys.mjs
+new file mode 100644
+index 000000000..e8a6c6155
+--- /dev/null
++++ b/tests/browser/publicPagesJourneys.mjs
+@@ -0,0 +1,279 @@
++/*
++ * PRIVACY, TERMS AND CONTACT IN A REAL BROWSER (docs/handoffs/lanes/public-pages.md).
++ *
++ * With the build switch on (the harness config below defines it; the app's own
++ * switch stays false), at 390 and 1366 wide:
++ *   O1  signed out, each of /privacy, /terms and /contact opens its page: the
++ *       sign-in form is not drawn, the title names the page, there is one h1,
++ *       every sentence of the draft is on the page, the draft notice shows,
++ *       and the page does not scroll sideways;
++ *   O2  Contact leaves its two blanks (business address, contact method), and
++ *       no page holds an email address or a phone number;
++ *   O3  keyboard: the first Tab is the skip link and it lands on the page's
++ *       main region; every link is reached by Tab and shows a focus ring;
++ *   O4  screen reader: axe's WCAG A and AA rules find nothing, the current
++ *       page's link says so (aria-current), headings go h1 then h2;
++ *   O5  contrast: every run of text is at least 4.5:1 on its background in
++ *       the light and the dark theme; with forced colours on, the blank still
++ *       has its border;
++ *   O6  print: the navigation is gone and the text is black on white;
++ *   O7  the sign-in page links to all three, and a link opens its page; "Back
++ *       to MathMaster" goes to the app's own address;
++ *   O8  signed in as a student, the footer of Home links to all three, each
++ *       in a new tab; an address that is not one of the three is the app's.
++ *
++ *   node tests/browser/publicPagesJourneys.mjs [--shots=<dir>]
++ *
++ * It starts its own harness on port 5297 and stops it at the end. With
++ * PUBLIC_PAGES_HARNESS_ORIGIN set, it uses that server instead. NOT RUN BY CI:
++ * the lane ran it by hand (its lane page says so).
++ */
++import { spawn } from 'node:child_process';
++import { mkdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++import { OWNER_BLANK, DRAFT_NOTICE, PUBLIC_PAGE_WORDS } from '../../src/app/public/publicPageWords.js';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const AXE_PATH = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
++const PORT = 5297;
++const ORIGIN = process.env.PUBLIC_PAGES_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++const arg = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
++const SHOTS = arg('shots');
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++
++if (!process.env.PUBLIC_PAGES_HARNESS_ORIGIN) {
++  const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/publicPages.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
++    cwd: repo, stdio: 'ignore', detached: true,
++  });
++  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++  let up = false;
++  for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++    try { up = (await fetch(`${ORIGIN}/tests/browser/teacherWorkflow/index.html`)).ok; } catch { /* not up yet */ }
++    if (!up) await wait(500);
++  }
++  if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
++}
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++
++const VIEWPORTS = [['phone', { width: 390, height: 844 }], ['laptop', { width: 1366, height: 768 }]];
++const PAGES = ['privacy', 'terms', 'contact'];
++const STUDENT = '910001';
++const failures = [];
++let checks = 0;
++const check = (name, ok, detail = '') => {
++  checks += 1;
++  if (!ok) failures.push(`${name}${detail ? `: ${detail}` : ''}`);
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${!ok && detail ? `: ${detail}` : ''}`);
++};
++
++const localOnly = (context) => context.route('**/*', (route) => {
++  const url = route.request().url();
++  if (/^(https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
++  return route.abort();
++});
++
++// Every text run under `root`, with its contrast against the first opaque background behind it.
++const contrastOf = (rootSelector) => {
++  const parse = (value) => {
++    const m = /rgba?\(([^)]+)\)/.exec(value);
++    if (!m) return null;
++    const [r, g, b, a = '1'] = m[1].split(/[,/ ]+/).filter(Boolean);
++    return { r: Number(r), g: Number(g), b: Number(b), a: Number(a) };
++  };
++  const lum = ({ r, g, b }) => {
++    const c = [r, g, b].map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
++    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
++  };
++  const backgroundBehind = (node) => {
++    for (let el = node; el; el = el.parentElement) {
++      const bg = parse(getComputedStyle(el).backgroundColor);
++      if (bg && bg.a >= 0.99) return bg;
++    }
++    return { r: 255, g: 255, b: 255, a: 1 };
++  };
++  const out = [];
++  const walker = document.createTreeWalker(document.querySelector(rootSelector), NodeFilter.SHOW_TEXT);
++  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
++    const text = node.textContent.trim();
++    const el = node.parentElement;
++    if (!text || !el || el.getClientRects().length === 0) continue;
++    if (el.closest('.mm-skip-link')) continue;
++    const fg = parse(getComputedStyle(el).color);
++    const bg = backgroundBehind(el);
++    const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
++    out.push({ text: text.slice(0, 40), ratio: Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100 });
++  }
++  return out;
++};
++
++for (const [device, viewport] of VIEWPORTS) {
++  const context = await newSchoolContext(browser, { viewport, colorScheme: 'light', reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  await localOnly(context);
++  const page = await context.newPage();
++  const consoleErrors = [];
++  page.on('pageerror', (error) => consoleErrors.push(String(error)));
++
++  for (const id of PAGES) {
++    const name = `${device} ${viewport.width} /${id}`;
++    const words = PUBLIC_PAGE_WORDS[id];
++    await page.goto(`${ORIGIN}/${id}?reset=1&signedOut=1`, { waitUntil: 'load', timeout: 180000 });
++    await page.waitForSelector('.mm-public h1', { timeout: 90000 });
++    await page.evaluate(() => document.fonts.ready);
++
++    // O1
++    check(`O1 ${name}: the page opens signed out, with no sign-in form`, await page.locator('.mm-login').count() === 0 && await page.locator('input').count() === 0);
++    check(`O1 ${name}: the title names the page`, await page.title() === `${words.title} – MathMaster`, await page.title());
++    check(`O1 ${name}: one h1, the page's name`, await page.locator('h1').count() === 1 && (await page.locator('h1').innerText()).trim() === words.title);
++    const drawn = await page.$$eval('[data-sentence]', (nodes) => nodes.map((node) => [node.getAttribute('data-sentence'), node.textContent]));
++    const expected = words.sections.flatMap((section) => section.items.map((item) => [item.id, item.text]));
++    check(`O1 ${name}: every sentence of the draft is drawn, in order (${expected.length})`, JSON.stringify(drawn) === JSON.stringify(expected));
++    check(`O1 ${name}: the draft notice shows`, (await page.locator('.mm-public__draft').innerText()).trim() === DRAFT_NOTICE);
++    const sideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth || [...document.querySelectorAll('.mm-public *')].some((el) => el.getBoundingClientRect().right > window.innerWidth + 0.5));
++    check(`O1 ${name}: nothing runs past the right edge`, !sideways);
++    const reachable = await page.evaluate(async () => { window.scrollTo(0, document.documentElement.scrollHeight); await new Promise((r) => requestAnimationFrame(r)); const last = document.querySelector('.mm-public__footer a').getBoundingClientRect(); return last.bottom <= window.innerHeight + 1 && last.top >= 0; });
++    check(`O1 ${name}: the page scrolls to its last link`, reachable);
++    await page.evaluate(() => window.scrollTo(0, 0));
++
++    // O2
++    const body = await page.locator('.mm-public').innerText();
++    if (id === 'contact') {
++      const blanks = await page.$$eval('.mm-public__blank', (nodes) => nodes.map((node) => node.closest('[data-sentence]').textContent));
++      check(`O2 ${name}: the business address and the contact method are blanks`, blanks.length === 2 && blanks[0] === `Business address: ${OWNER_BLANK}` && blanks[1] === `How to contact the company: ${OWNER_BLANK}`, JSON.stringify(blanks));
++    }
++    check(`O2 ${name}: no email address and no phone number`, !/[\w.+-]+@[\w-]+\.\w+/.test(body) && !/\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/.test(body));
++
++    // O3
++    await page.keyboard.press('Tab');
++    const first = await page.evaluate(() => ({ cls: document.activeElement.className, text: document.activeElement.textContent }));
++    check(`O3 ${name}: the first Tab is the skip link`, /mm-skip-link/.test(first.cls), JSON.stringify(first));
++    await page.keyboard.press('Enter');
++    check(`O3 ${name}: the skip link lands on the main region`, await page.evaluate(() => document.activeElement === document.querySelector('main')));
++    await page.goto(`${ORIGIN}/${id}?signedOut=1`, { waitUntil: 'load' });
++    await page.waitForSelector('.mm-public h1');
++    const linkCount = await page.locator('.mm-public a').count();
++    const tabbed = [];
++    for (let step = 0; step < linkCount + 2; step += 1) {
++      await page.keyboard.press('Tab');
++      const at = await page.evaluate(() => {
++        const el = document.activeElement;
++        if (!el || el === document.body) return null;
++        const style = getComputedStyle(el);
++        return { text: el.textContent.trim(), ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2, skip: el.classList.contains('mm-skip-link') };
++      });
++      if (at) tabbed.push(at);
++    }
++    const links = tabbed.filter((entry) => !entry.skip);
++    check(`O3 ${name}: Tab reaches every link (${linkCount - 1} after the skip link)`, links.length === linkCount - 1, JSON.stringify(links.map((entry) => entry.text)));
++    check(`O3 ${name}: each link shows a focus ring`, links.every((entry) => entry.ring), JSON.stringify(links.filter((entry) => !entry.ring)));
++
++    // O4
++    await page.addScriptTag({ path: AXE_PATH });
++    const axe = await page.evaluate(async () => {
++      const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
++      return result.violations.map((violation) => `${violation.id} (${violation.nodes.length})`);
++    });
++    check(`O4 ${name}: axe (WCAG 2.0 and 2.1, A and AA) finds nothing`, axe.length === 0, axe.join(', '));
++    const current = await page.$$eval('.mm-public__nav a', (nodes) => nodes.map((node) => [node.textContent, node.getAttribute('aria-current')]));
++    check(`O4 ${name}: the three links, the current one marked`, JSON.stringify(current) === JSON.stringify(PAGES.map((other) => [PUBLIC_PAGE_WORDS[other].title, other === id ? 'page' : null])), JSON.stringify(current));
++    const headings = await page.$$eval('.mm-public h1, .mm-public h2, .mm-public h3, .mm-public h4', (nodes) => nodes.map((node) => node.tagName));
++    check(`O4 ${name}: headings are one h1 then h2s`, headings[0] === 'H1' && headings.slice(1).every((tag) => tag === 'H2') && headings.length === words.sections.length + 1, headings.join(' '));
++    check(`O4 ${name}: one main region and a named navigation`, await page.locator('main').count() === 1 && await page.locator('nav[aria-label="About MathMaster"]').count() === 1);
++
++    // O5
++    for (const scheme of ['light', 'dark']) {
++      await page.emulateMedia({ colorScheme: scheme });
++      await page.goto(`${ORIGIN}/${id}?signedOut=1`, { waitUntil: 'load' });
++      await page.waitForSelector('.mm-public h1');
++      const theme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
++      const runs = await page.evaluate(contrastOf, '.mm-public');
++      const low = runs.filter((run) => run.ratio < 4.5);
++      check(`O5 ${name}: ${scheme} theme (data-theme=${theme}), every text run is 4.5:1 or more (lowest ${Math.min(...runs.map((run) => run.ratio))})`, theme === scheme && low.length === 0, JSON.stringify(low.slice(0, 4)));
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${id}-${viewport.width}-${scheme}.png`), fullPage: true });
++    }
++    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'active' });
++    const forced = await page.evaluate(() => {
++      const blank = document.querySelector('.mm-public__blank');
++      const draft = document.querySelector('.mm-public__draft');
++      const edge = (el) => { const s = getComputedStyle(el); return s.borderTopStyle !== 'none' && parseFloat(s.borderTopWidth) >= 1; };
++      return { blank: edge(blank), draft: edge(draft), active: matchMedia('(forced-colors: active)').matches };
++    });
++    check(`O5 ${name}: forced colours, the blank and the draft notice keep their borders`, forced.active && forced.blank && forced.draft, JSON.stringify(forced));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${id}-${viewport.width}-forced.png`), fullPage: true });
++    await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
++
++    // O6
++    await page.emulateMedia({ media: 'print' });
++    const print = await page.evaluate(() => {
++      const shown = (selector) => { const el = document.querySelector(selector); return !!el && getComputedStyle(el).display !== 'none'; };
++      const root = getComputedStyle(document.querySelector('.mm-public'));
++      const paragraph = getComputedStyle(document.querySelector('.mm-public [data-sentence]'));
++      return { nav: shown('.mm-public__nav'), footer: shown('.mm-public__footer'), skip: shown('.mm-public .mm-skip-link'), h1: shown('.mm-public h1'), background: root.backgroundColor, color: paragraph.color, sentences: document.querySelectorAll('.mm-public [data-sentence]').length };
++    });
++    check(`O6 ${name}: print keeps the words and drops the navigation, black on white`, !print.nav && !print.footer && !print.skip && print.h1 && print.background === 'rgb(255, 255, 255)' && print.color === 'rgb(0, 0, 0)' && print.sentences === expected.length, JSON.stringify(print));
++    if (SHOTS) await page.pdf({ path: path.join(SHOTS, `${id}-${viewport.width}.pdf`) }).catch(() => {});
++    await page.emulateMedia({ media: 'screen' });
++  }
++
++  // O7
++  const name = `${device} ${viewport.width} sign-in`;
++  await page.goto(`${ORIGIN}/?reset=1&signedOut=1`, { waitUntil: 'load', timeout: 180000 });
++  await page.waitForSelector('.mm-login__card', { timeout: 90000 });
++  for (const role of ["I'm a student", "I'm a teacher"]) {
++    await page.getByRole('button', { name: role }).click();
++    const links = await page.$$eval('.mm-login__card nav[data-mm-public-links="sign-in"] a', (nodes) => nodes.map((node) => [node.textContent, node.getAttribute('href'), node.getAttribute('target')]));
++    check(`O7 ${name} (${role}): Privacy, Terms and Contact follow the form`, JSON.stringify(links) === JSON.stringify([['Privacy', '/privacy', null], ['Terms', '/terms', null], ['Contact', '/contact', null]]), JSON.stringify(links));
++  }
++  const fits = await page.evaluate(() => { const nav = document.querySelector('nav[data-mm-public-links="sign-in"]').getBoundingClientRect(); const card = document.querySelector('.mm-login__card').getBoundingClientRect(); return nav.left >= card.left - 0.5 && nav.right <= card.right + 0.5 && document.documentElement.scrollWidth <= window.innerWidth; });
++  check(`O7 ${name}: the links sit inside the sign-in card`, fits);
++  await page.addScriptTag({ path: AXE_PATH });
++  const signInAxe = await page.evaluate(async () => (await window.axe.run(document.querySelector('nav[data-mm-public-links="sign-in"]'), { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } })).violations.map((violation) => violation.id));
++  check(`O7 ${name}: axe finds nothing in the links`, signInAxe.length === 0, signInAxe.join(', '));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `sign-in-${viewport.width}.png`), fullPage: true });
++  await page.getByRole('link', { name: 'Privacy', exact: true }).click();
++  await page.waitForSelector('.mm-public h1');
++  check(`O7 ${name}: the Privacy link opens the page`, new URL(page.url()).pathname === '/privacy' && (await page.locator('h1').innerText()).trim() === 'Privacy');
++  await page.getByRole('link', { name: 'Back to MathMaster' }).click();
++  // The harness signs its synthetic teacher in at a plain "/", so what is held
++  // here is the address and that the public page is gone, not which screen follows.
++  await page.waitForSelector('.mm-public', { state: 'detached', timeout: 90000 });
++  check(`O7 ${name}: "Back to MathMaster" leaves the page for the app's own address`, new URL(page.url()).pathname === '/');
++
++  // O8
++  const student = `${device} ${viewport.width} student`;
++  await page.goto(`${ORIGIN}/?reset=1&as=student&studentId=${STUDENT}`, { waitUntil: 'load', timeout: 180000 });
++  await page.waitForSelector('nav[data-mm-public-links="footer"]', { timeout: 90000 });
++  const footer = await page.$$eval('nav[data-mm-public-links="footer"] a', (nodes) => nodes.map((node) => [node.textContent.trim(), node.getAttribute('href'), node.getAttribute('target'), node.getAttribute('aria-label')]));
++  check(`O8 ${student}: the footer of Home links to all three, each in a new tab and saying so`, JSON.stringify(footer) === JSON.stringify(PAGES.map((id) => [PUBLIC_PAGE_WORDS[id].title, `/${id}`, '_blank', `${PUBLIC_PAGE_WORDS[id].title} (opens in a new tab)`])), JSON.stringify(footer));
++  const stampAfter = await page.evaluate(() => document.querySelector('nav[data-mm-public-links="footer"]').nextElementSibling?.hasAttribute('data-mathmaster-build'));
++  check(`O8 ${student}: the build stamp is still drawn, after the links`, stampAfter === true);
++  const footerRuns = await page.evaluate(contrastOf, 'nav[data-mm-public-links="footer"]');
++  check(`O8 ${student}: the footer links are 4.5:1 or more (lowest ${Math.min(...footerRuns.map((run) => run.ratio))})`, footerRuns.every((run) => run.ratio >= 4.5));
++  const footerFits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
++  check(`O8 ${student}: Home does not scroll sideways`, footerFits);
++  if (SHOTS) await page.locator('nav[data-mm-public-links="footer"]').screenshot({ path: path.join(SHOTS, `footer-${viewport.width}.png`) });
++  const [opened] = await Promise.all([context.waitForEvent('page'), page.locator('nav[data-mm-public-links="footer"] a', { hasText: 'Terms' }).click()]);
++  await opened.waitForSelector('.mm-public h1', { timeout: 90000 });
++  check(`O8 ${student}: a footer link opens its page beside the work, signed in`, new URL(opened.url()).pathname === '/terms' && (await opened.locator('h1').innerText()).trim() === 'Terms' && await page.locator('nav[data-mm-public-links="footer"]').count() === 1);
++  await opened.close();
++  await page.goto(`${ORIGIN}/privacy/more?as=student&studentId=${STUDENT}`, { waitUntil: 'load' });
++  await page.waitForSelector('[data-authenticated-student-shell]', { timeout: 90000 });
++  check(`O8 ${student}: an address that is not one of the three is the app's`, await page.locator('.mm-public').count() === 0);
++
++  check(`${device} ${viewport.width}: no page error`, consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
++  await context.close();
++}
++
++await browser.close();
++console.log(`\n${checks} checks, ${checks - failures.length} passed, ${failures.length} failed.`);
++if (failures.length) { for (const failure of failures) console.error(`FAILED: ${failure}`); process.exit(1); }
++process.exit(0);
+diff --git a/tests/browser/teacherWorkflow/publicPages.vite.config.mjs b/tests/browser/teacherWorkflow/publicPages.vite.config.mjs
+new file mode 100644
+index 000000000..e07b39ee0
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/publicPages.vite.config.mjs
+@@ -0,0 +1,18 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs, the real app with in-memory
++ * fakes) with the public pages' build switch defined ON, for their browser
++ * check (tests/browser/publicPagesJourneys.mjs). Test only: the app's own
++ * vite.config.js defines the switch from
++ * src/platform/publicPages/publicPagesSwitch.js, which stays false
++ * (tests/platform/publicPagesFold.test.mjs).
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/publicPages.vite.config.mjs --host 127.0.0.1 --port 5297 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__PUBLIC_PAGES__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-public-pages`,
++};
+diff --git a/tests/platform/helpers/publicPagesSwitchFold.mjs b/tests/platform/helpers/publicPagesSwitchFold.mjs
+new file mode 100644
+index 000000000..fd1d26941
+--- /dev/null
++++ b/tests/platform/helpers/publicPagesSwitchFold.mjs
+@@ -0,0 +1,35 @@
++// Reading where a file asks the public pages' switch (globalThis.__PUBLIC_PAGES__),
++// from its syntax tree: for publicPagesFold.test.mjs and publicPagesLinks.test.mjs.
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++
++const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
++const root = new URL('../../../', import.meta.url);
++const raw = (file) => readFileSync(new URL(file, root), 'utf8');
++
++export const walk = (node, visit, parents = []) => {
++  if (!node || typeof node.type !== 'string') return;
++  visit(node, parents);
++  for (const value of Object.values(node)) {
++    const children = Array.isArray(value) ? value : [value];
++    for (const child of children) if (child && typeof child.type === 'string') walk(child, visit, [...parents, node]);
++  }
++};
++export const isSwitch = (node) => node?.type === 'MemberExpression' && node.object?.name === 'globalThis' && node.property?.name === '__PUBLIC_PAGES__';
++export const switchGuards = (condition) => isSwitch(condition) || (condition?.type === 'LogicalExpression' && condition.operator === '&&' && switchGuards(condition.left));
++/** Every conditional of a file whose test asks the switch first: [{ node, source }]. */
++export const switchConditionals = (file) => {
++  const source = raw(file);
++  const found = [];
++  walk(parseAst(source, { lang: file.endsWith('.jsx') ? 'jsx' : 'js', sourceType: 'module' }), (node) => {
++    if (node.type === 'ConditionalExpression' && switchGuards(node.test)) found.push(node);
++  });
++  return { source, found };
++};
++/** The lines of a file that name the switch, comments left out. */
++export const switchMentions = (file) => {
++  const source = raw(file);
++  const mentions = [];
++  walk(parseAst(source, { lang: file.endsWith('.jsx') ? 'jsx' : 'js', sourceType: 'module' }), (node) => { if (isSwitch(node)) mentions.push(node); });
++  return mentions;
++};
+diff --git a/tests/platform/publicPagesFold.test.mjs b/tests/platform/publicPagesFold.test.mjs
+new file mode 100644
+index 000000000..b584cc43b
+--- /dev/null
++++ b/tests/platform/publicPagesFold.test.mjs
+@@ -0,0 +1,130 @@
++// THE PUBLIC PAGES' SWITCH AND ITS FOLD (docs/handoffs/lanes/public-pages.md).
++//
++// With the switch off the build must be byte for byte main's: no address, no
++// page, no file. That holds only for one shape of the fold, so the shape is
++// held here, read from the syntax tree, not the spelling:
++//
++// - PUBLIC_PAGES is false, and vite.config.js defines
++//   globalThis.__PUBLIC_PAGES__ from it;
++// - main.jsx tests the switch in one place: a conditional whose other branch
++//   is <AppShell /> itself, so off it is today's line;
++// - publicPageSlot.js keeps its lazy() in the consequent of a switch test,
++//   runs nothing at the top level, imports only react, and is imported only
++//   by main.jsx;
++// - publicPagePaths.js imports nothing and runs nothing;
++// - the page and its words are reached only through that lazy().
++//
++// The proof is still the build: the lane page carries the two-build
++// `diff -r`. This test is the shape's guard between builds.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { PUBLIC_PAGES } from '../../src/platform/publicPages/publicPagesSwitch.js';
++import { publicPageAt, publicPageIds, publicPageLabel, publicPagePath } from '../../src/app/public/publicPagePaths.js';
++import { isSwitch, switchConditionals, switchGuards, switchMentions, walk } from './helpers/publicPagesSwitchFold.mjs';
++
++const { parseAst } = createRequire(import.meta.url)('rolldown/parseAst');
++const root = new URL('../../', import.meta.url);
++const raw = (file) => readFileSync(new URL(file, root), 'utf8');
++const MAIN = 'src/main.jsx';
++const SLOT = 'src/app/public/publicPageSlot.js';
++const PATHS = 'src/app/public/publicPagePaths.js';
++
++const squash = (text) => text.replace(/\s+/g, ' ').trim();
++const sourceFilesUnder = (dir, found = []) => {
++  for (const entry of readdirSync(new URL(`${dir}/`, root), { withFileTypes: true })) {
++    if (entry.isDirectory()) sourceFilesUnder(`${dir}/${entry.name}`, found);
++    else if (/\.(jsx?|mjs)$/.test(entry.name)) found.push(`${dir}/${entry.name}`);
++  }
++  return found;
++};
++
++test('PUBLIC_PAGES is off as shipped, and the build folds it', () => {
++  assert.equal(PUBLIC_PAGES, false, 'turning the public pages on is the owner\'s decision, after his own review of their words');
++  const config = raw('vite.config.js');
++  assert.match(config, /^import \{ PUBLIC_PAGES \} from '\.\/src\/platform\/publicPages\/publicPagesSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__PUBLIC_PAGES__': JSON\.stringify\(PUBLIC_PAGES\),$/m);
++});
++
++test('main.jsx reaches the pages in one folded conditional whose other branch is <AppShell /> itself', () => {
++  const { source, found } = switchConditionals(MAIN);
++  assert.equal(found.length, 1, 'one conditional in main.jsx tests the switch');
++  assert.equal(switchMentions(MAIN).length, 1, 'and nothing else in main.jsx names it');
++  const [node] = found;
++  assert.equal(squash(source.slice(node.test.start, node.test.end)), 'globalThis.__PUBLIC_PAGES__ && publicPageAt(window.location.pathname)',
++    'the switch is asked first, so off nothing after it runs');
++  assert.equal(squash(source.slice(node.alternate.start, node.alternate.end)), '<AppShell />', 'off, the app is drawn exactly as before');
++  assert.equal(squash(source.slice(node.consequent.start, node.consequent.end)), '<PublicPageSlot page={publicPageAt(window.location.pathname)} />');
++  const names = source.split('\n').filter((line) => /publicPage|PublicPage/.test(line)).map((line) => line.trim()).filter((line) => !line.startsWith('//') && !line.startsWith('{/*'));
++  assert.deepEqual(names, [
++    "import { PublicPageSlot } from './app/public/publicPageSlot.js';",
++    "import { publicPageAt } from './app/public/publicPagePaths.js';",
++    '{globalThis.__PUBLIC_PAGES__ && publicPageAt(window.location.pathname)',
++    '? <PublicPageSlot page={publicPageAt(window.location.pathname)} />',
++  ], 'nothing else in main.jsx names the pages');
++});
++
++test('publicPageSlot.js leaves nothing behind with the switch off', () => {
++  const source = raw(SLOT);
++  const ast = parseAst(source, { lang: 'js', sourceType: 'module' });
++  const folded = (parents, node) => parents.some((parent, index) => parent.type === 'ConditionalExpression'
++    && switchGuards(parent.test) && (parents[index + 1] ?? node) === parent.consequent);
++  const unfolded = [];
++  walk(ast, (node, parents) => {
++    const lazyCall = node.type === 'CallExpression' && node.callee?.name === 'lazy';
++    if ((node.type === 'ImportExpression' || lazyCall) && !folded(parents, node)) unfolded.push(squash(source.slice(node.start, node.end)).slice(0, 80));
++  });
++  assert.deepEqual(unfolded, [], 'every lazy() and import() is in the consequent of a globalThis.__PUBLIC_PAGES__ test');
++  const fetched = [];
++  walk(ast, (node) => { if (node.type === 'ImportExpression') fetched.push(node.source.value); });
++  assert.deepEqual(fetched, ['./PublicPage.jsx'], 'the page is fetched on demand, and it is the only thing fetched');
++
++  assert.deepEqual(ast.body.filter((node) => node.type === 'ImportDeclaration').map((node) => node.source.value), ['react'],
++    'react only: the first load already has it');
++  const declarationOnly = (node) => {
++    const inner = node.type === 'ExportNamedDeclaration' || node.type === 'ExportDefaultDeclaration' ? node.declaration : node;
++    if (!inner) return true;
++    if (['ImportDeclaration', 'FunctionDeclaration'].includes(inner.type)) return true;
++    if (inner.type !== 'VariableDeclaration') return false;
++    return inner.declarations.every((entry) => entry.init?.type === 'ConditionalExpression' && isSwitch(entry.init.test) && entry.init.alternate.type === 'Literal');
++  };
++  assert.deepEqual(ast.body.filter((node) => !declarationOnly(node)).map((node) => squash(source.slice(node.start, node.end)).slice(0, 80)), [],
++    'every top-level statement is a function, or folded');
++});
++
++test('publicPagePaths.js imports nothing and runs nothing', () => {
++  const source = raw(PATHS);
++  const ast = parseAst(source, { lang: 'js', sourceType: 'module' });
++  const running = ast.body.filter((node) => !(node.type === 'ExportNamedDeclaration' && node.declaration?.type === 'VariableDeclaration'
++    && node.declaration.declarations.every((entry) => entry.init?.type === 'ArrowFunctionExpression')));
++  assert.deepEqual(running.map((node) => squash(source.slice(node.start, node.end)).slice(0, 80)), [],
++    'only exported functions: an import, or a value built at the top level, can be kept by the build when nothing asks for it');
++});
++
++test('only main.jsx imports the slot, and the page and its words are reached only through it', () => {
++  const importers = (needle) => sourceFilesUnder('src').filter((file) => raw(file).split('\n')
++    .some((line) => /^\s*(import|export)\b.*from\s/.test(line) && line.includes(needle))).sort();
++  assert.deepEqual(importers('publicPageSlot.js'), [MAIN],
++    'a second importer in a later-loaded file keeps a bare import of the first load there, switch off or not (tried)');
++  assert.deepEqual(importers('PublicPage.jsx'), [], 'the page is never imported statically');
++  assert.deepEqual(importers('publicPageWords.js'), ['src/app/public/PublicPage.jsx'], 'the words come with the page');
++  assert.deepEqual(importers('publicPages.css'), [], 'the styles come with the page (a bare import there)');
++  assert.match(raw('src/app/public/PublicPage.jsx'), /^import '\.\/publicPages\.css';$/m);
++});
++
++test('the three addresses, and nothing else, are public pages', () => {
++  assert.deepEqual(publicPageIds(), ['privacy', 'terms', 'contact']);
++  assert.deepEqual(publicPageIds().map(publicPagePath), ['/privacy', '/terms', '/contact']);
++  assert.deepEqual(publicPageIds().map(publicPageLabel), ['Privacy', 'Terms', 'Contact']);
++  for (const id of publicPageIds()) {
++    assert.equal(publicPageAt(`/${id}`), id);
++    assert.equal(publicPageAt(`/${id}/`), id, 'a trailing slash is the same page');
++    assert.equal(publicPageAt(`/${id.toUpperCase()}`), id, 'capitals are the same page');
++    assert.equal(publicPageAt(`/${id}/more`), null, 'a longer address is the app\'s');
++    assert.equal(publicPageAt(`/teacher/${id}`), null);
++  }
++  for (const other of ['/', '', '/index.html', '/assignments', '/grades', '/teacher', '/privacy.html', '/private', undefined, null]) {
++    assert.equal(publicPageAt(other), null, `${other} is the app's, exactly as before`);
++  }
++});
+diff --git a/tests/platform/publicPagesLinks.test.mjs b/tests/platform/publicPagesLinks.test.mjs
+new file mode 100644
+index 000000000..264ffb519
+--- /dev/null
++++ b/tests/platform/publicPagesLinks.test.mjs
+@@ -0,0 +1,74 @@
++// THE LINKS TO THE PUBLIC PAGES: SIGN-IN AND THE STUDENT FOOTER
++// (docs/handoffs/lanes/public-pages.md).
++//
++// A visitor looks for Privacy, Terms and Contact on the sign-in page before
++// any account exists, and a student or a parent beside them looks at the foot
++// of Home. Both sets of links are in the pages' one switch, and with it off
++// each file must build to exactly what it was. That holds for one shape each,
++// held here from the syntax tree:
++//
++// - LoginScreen.jsx: one conditional on the switch whose other branch is the
++//   form expression itself, written twice (a child that folds to `null` would
++//   stay in the built list of children);
++// - BuildStamp.jsx: the stamp is `today`, and the one return is
++//   `switch ? (links, then today) : today`;
++// - both take the addresses from publicPagePaths.js (which imports nothing),
++//   never from the slot, and draw all three pages from its list.
++//
++// tests/browser/publicPagesJourneys.mjs (O7, O8) draws them in a browser.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { switchConditionals, switchMentions } from './helpers/publicPagesSwitchFold.mjs';
++
++const root = new URL('../../', import.meta.url);
++const raw = (file) => readFileSync(new URL(file, root), 'utf8');
++const squash = (text) => text.replace(/\s+/g, ' ').trim();
++const LOGIN = 'src/LoginScreen.jsx';
++const STAMP = 'src/components/student/BuildStamp.jsx';
++const FORM = "linking ? renderLinkForm() : role === 'student' ? renderStudentForm() : renderTeacherForm()";
++
++const linksIn = (text) => {
++  assert.match(text, /<nav aria-label="About MathMaster"/, 'the links are a navigation a screen reader can name');
++  assert.match(text, /publicPageIds\(\)\.map\(\(page\) =>/, 'all three pages, from the one list');
++  assert.match(text, /href=\{publicPagePath\(page\)\}/, 'each is a real link to its address');
++  assert.match(text, /\{publicPageLabel\(page\)\}/, 'each shows its page\'s name');
++};
++
++test('the sign-in page draws the links after the form, in one conditional whose other branch is the form itself', () => {
++  const { source, found } = switchConditionals(LOGIN);
++  assert.equal(found.length, 1, 'one conditional in LoginScreen.jsx tests the switch');
++  assert.equal(switchMentions(LOGIN).length, 1, 'and nothing else names it');
++  const [node] = found;
++  assert.equal(node.test.type, 'MemberExpression', 'the switch alone is the test');
++  assert.equal(squash(source.slice(node.alternate.start, node.alternate.end)), FORM, 'off, the card ends with the form exactly as before');
++  const on = squash(source.slice(node.consequent.start, node.consequent.end));
++  assert.ok(on.startsWith(`<>{${FORM}}`), 'on, the same form comes first');
++  linksIn(on);
++  assert.match(on, /className="mm-login__link"/, 'they look and focus like the page\'s other links (LoginScreen.css, unchanged)');
++  assert.doesNotMatch(on, /target=/, 'from sign-in a link opens in the same tab: nothing is in progress to lose');
++});
++
++test('the student footer draws the links above the build stamp, and off returns the stamp itself', () => {
++  const { source, found } = switchConditionals(STAMP);
++  assert.equal(found.length, 1, 'one conditional in BuildStamp.jsx tests the switch');
++  assert.equal(switchMentions(STAMP).length, 1, 'and nothing else names it');
++  const [node] = found;
++  assert.equal(node.test.type, 'MemberExpression', 'the switch alone is the test');
++  assert.equal(squash(source.slice(node.alternate.start, node.alternate.end)), 'today', 'off, the stamp is returned exactly as before');
++  assert.match(source, /const today = \(\s*<p\s+data-mathmaster-build=\{stamp\.shortSha\}/, '`today` is the stamp itself, not a wrapper');
++  assert.equal(source.match(/\breturn\b/g).length, 1, 'the function returns in one place');
++  const on = squash(source.slice(node.consequent.start, node.consequent.end));
++  linksIn(on);
++  assert.ok(on.indexOf('</nav>') < on.indexOf('{today}'), 'the stamp stays the last line of the page');
++  assert.match(on, /target="_blank" rel="noopener"/, 'a student\'s work stays open: the page opens beside it');
++  assert.match(on, /aria-label=\{`\$\{publicPageLabel\(page\)\} \(opens in a new tab\)`\}/, 'and the link says so, starting with the words it shows');
++});
++
++test('both take the addresses from the file that imports nothing, never from the slot', () => {
++  for (const file of [LOGIN, STAMP]) {
++    const imports = raw(file).split('\n').filter((line) => /^import .*app\/public\//.test(line));
++    assert.equal(imports.length, 1, `${file} imports one file of the public pages`);
++    assert.match(imports[0], /^import \{ publicPageIds, publicPageLabel, publicPagePath \} from '.*\/app\/public\/publicPagePaths\.js';$/);
++  }
++});
+diff --git a/tests/platform/publicPagesWords.test.mjs b/tests/platform/publicPagesWords.test.mjs
+new file mode 100644
+index 000000000..107eed906
+--- /dev/null
++++ b/tests/platform/publicPagesWords.test.mjs
+@@ -0,0 +1,122 @@
++// THE WORDS OF THE PUBLIC PAGES AND THE OWNER'S TABLE
++// (docs/handoffs/lanes/public-pages.md, "Every sentence, for the owner").
++//
++// Privacy, Terms and Contact are drafts for the owner's own legal review.
++// What keeps them honest until then:
++//
++// - every sentence on a page has a row in the lane page's table, letter for
++//   letter, with its source and "owner must read": a sentence added or changed
++//   without the owner's table changing fails here;
++// - a source on this branch is a real file and a real line;
++// - a sentence with no source is a blank, and says so in the owner's words;
++// - no page holds an email address, a phone number, a web address, a date or
++//   the name of a law: none was given to the lane, and none may be invented;
++// - Contact leaves the business address and the contact method blank.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++import { DRAFT_NOTICE, OWNER_BLANK, PUBLIC_PAGE_WORDS, publicPageSentences } from '../../src/app/public/publicPageWords.js';
++import { publicPageIds, publicPageLabel } from '../../src/app/public/publicPagePaths.js';
++
++const root = new URL('../../', import.meta.url);
++const LANE_PAGE = 'docs/handoffs/lanes/public-pages.md';
++const lanePage = readFileSync(new URL(LANE_PAGE, root), 'utf8');
++
++/** The owner's table: id -> { sentence, source, owner }. */
++export const ownerRows = (markdown) => {
++  const rows = new Map();
++  for (const line of markdown.split('\n')) {
++    const cells = /^\| ([PTC]-\d\d) \| (.*) \| (.*) \| (.*) \|$/.exec(line);
++    if (!cells) continue;
++    assert.ok(!rows.has(cells[1]), `${cells[1]} has one row`);
++    rows.set(cells[1], { sentence: cells[2], source: cells[3], owner: cells[4] });
++  }
++  return rows;
++};
++const rows = ownerRows(lanePage);
++const sentences = publicPageSentences();
++
++test('the lane page says at its top that these are drafts for the owner\'s own legal review', () => {
++  const top = lanePage.split('\n').slice(0, 12).join('\n');
++  assert.match(top, /\bDRAFTS?\b/, 'the word is at the top, in capitals');
++  assert.match(top, /owner does his own legal review/);
++});
++
++test('each page is one of the three, is marked a draft, and its sentences have ids of their own', () => {
++  assert.deepEqual(Object.keys(PUBLIC_PAGE_WORDS), publicPageIds());
++  for (const id of publicPageIds()) {
++    assert.equal(PUBLIC_PAGE_WORDS[id].title, publicPageLabel(id), 'the page is called what its link says');
++    assert.equal(PUBLIC_PAGE_WORDS[id].status, 'draft', 'the draft notice is drawn until the owner approves the words');
++    assert.ok(PUBLIC_PAGE_WORDS[id].sections.every((section) => section.heading && section.items.length), 'no empty section');
++  }
++  assert.match(DRAFT_NOTICE, /^Draft\./);
++  const ids = sentences.map((sentence) => sentence.id);
++  assert.equal(new Set(ids).size, ids.length, 'no id is used twice');
++  for (const { page, id } of sentences) assert.equal(id[0], page[0].toUpperCase(), `${id} is on the ${page} page`);
++});
++
++test('every sentence has a row in the owner\'s table, letter for letter, with a source and "owner must read"', () => {
++  for (const { id, text } of sentences) {
++    const row = rows.get(id);
++    assert.ok(row, `${id} has a row in ${LANE_PAGE}: "${text}"`);
++    assert.equal(row.sentence, text, `${id}: the table holds the sentence as the page draws it`);
++    assert.ok(row.source.trim().length > 0, `${id} names its source, or says there is none`);
++    assert.match(row.owner, /^owner must read/, `${id} is marked for the owner`);
++  }
++  assert.deepEqual([...rows.keys()].filter((id) => !sentences.some((sentence) => sentence.id === id)), [], 'no row for a sentence the pages no longer draw');
++});
++
++test('a sentence with no source is a blank, and a blank has no source', () => {
++  for (const { id, text } of sentences) {
++    const blank = text.includes(OWNER_BLANK);
++    const unsourced = rows.get(id).source.startsWith('No source');
++    assert.equal(blank, unsourced, `${id}: "${text}" ${blank ? 'is a blank, so its row says "No source"' : 'states something, so its row names where the repository states it'}`);
++    if (blank) {
++      assert.ok(text.endsWith(`: ${OWNER_BLANK}`), `${id}: a blank is a label, a colon and the owner's words, nothing after`);
++      assert.match(rows.get(id).owner, /decide/, `${id}: the owner decides it`);
++    }
++  }
++  assert.equal(OWNER_BLANK, '[TO BE DECIDED BY THE OWNER]');
++});
++
++test('a source on this branch is a real file and a real line', () => {
++  let checked = 0;
++  for (const [id, row] of rows) {
++    // A source marked (B) is on another branch, named in the lane page; it cannot be read from here.
++    for (const [, file, line, , elsewhere] of row.source.matchAll(/`([^`:]+):(\d+)(-\d+)?`( \(B\))?/g)) {
++      if (elsewhere) continue;
++      assert.ok(existsSync(new URL(file, root)), `${id}: ${file} is in the repository`);
++      const text = readFileSync(new URL(file, root), 'utf8').split('\n')[Number(line) - 1];
++      assert.ok(text && text.trim(), `${id}: ${file} has words on line ${line}`);
++      checked += 1;
++    }
++  }
++  assert.ok(checked >= 40, `most sources are on this branch and were read (${checked})`);
++  assert.match(lanePage, /\(B\)[^\n]*`origin\/claude\/district-platform-phase2`[^\n]*`[0-9a-f]{9,40}`/, 'the lane page says which branch and commit (B) is');
++});
++
++test('no page holds an email address, a phone number, a web address, a date or the name of a law', () => {
++  const NOT_GIVEN = [
++    ['an email address', /[\w.+-]+@[\w-]+\.[a-z]{2,}/i],
++    ['a phone number', /\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b/],
++    ['a web address', /\bhttps?:|\bwww\.|\.(?:com|org|net|edu|gov)\b/i],
++    ['a year', /\b(?:19|20)\d\d\b/],
++    ['a month', /\b(?:January|February|March|April|June|July|August|September|October|November|December)\b/],
++    ['a number of days', /\b\d+\s+(?:days?|hours?|months?|years?)\b/i],
++    ['the name of a law', /§|\bU\.?S\.?C\b|\bC\.?F\.?R\b|\bFERPA\b|\bCOPPA\b|\bPPRA\b|\bSCOPE\b|\bHB ?\d|\bSB ?\d|\b(?:Education|Government|Business) Code\b|\bAct\b/],
++    ['a street address', /\b\d+\s+\w+\s+(?:Street|St\.|Avenue|Ave\.|Road|Rd\.|Drive|Suite|Blvd)\b|\bP\.?O\.? Box\b|\b[A-Z]{2} \d{5}\b/],
++  ];
++  const everything = [
++    ...sentences.map(({ id, text }) => [id, text]),
++    ...Object.entries(PUBLIC_PAGE_WORDS).flatMap(([page, words]) => [[`${page} title`, words.title], ...words.sections.map((section) => [`${page} heading`, section.heading])]),
++    ['the draft notice', DRAFT_NOTICE],
++  ];
++  for (const [where, text] of everything) for (const [what, pattern] of NOT_GIVEN) {
++    assert.doesNotMatch(text, pattern, `${where} holds ${what}: none was given to the lane, so none may be written`);
++  }
++});
++
++test('Contact leaves the business address and the contact method blank', () => {
++  const blanks = sentences.filter(({ page, text }) => page === 'contact' && text.includes(OWNER_BLANK)).map(({ text }) => text);
++  assert.deepEqual(blanks, [`Business address: ${OWNER_BLANK}`, `How to contact the company: ${OWNER_BLANK}`]);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 4db8c7025..85fc900d4 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
++import { PUBLIC_PAGES } from './src/platform/publicPages/publicPagesSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+@@ -53,6 +54,9 @@ export default defineConfig(() => {
+       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
++      // Privacy, Terms and Contact (src/platform/publicPages/publicPagesSwitch.js), OFF
++      // as shipped: the addresses, the links and the pages fold out of the build.
++      'globalThis.__PUBLIC_PAGES__': JSON.stringify(PUBLIC_PAGES),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-- 
+2.43.0
+
