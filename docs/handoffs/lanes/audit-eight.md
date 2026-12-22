@@ -19,9 +19,9 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 | SAMPLE-NAME-IN-CREATE-ACCOUNT (`64285ae0e681`, no switch) | TAKE, with the owner's yes | Nothing. |
 | Teacher guides TG-B1, second cut (`8a024a9b4795`) | TAKE | Nothing. The first cut (`ff213afbceb0`) was TAKE WITH CHANGES. |
 | Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
-| Grades 6 to 8, patch 1 (25 questions), first cut; recut, not yet audited | TAKE WITH CHANGES | The Graphing tool's last hint must not state the slope where the prompt does not give the line. |
-| Grades 6 to 8, patch 2 (data displays, off), first cut; recut, not yet audited | TAKE WITH CHANGES | Tests that hold the picture to its numbers; the same "can it be read" check for histograms as for bar graphs. |
-| Grades 6 to 8, patch 3 (place a point, off), first cut; recut, not yet audited | TAKE | Nothing. Rebase needed: see "Together". |
+| Grades 6 to 8, patch 1, recut (`593aac4082ef`; 25 questions) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took its grading and answer keys. |
+| Grades 6 to 8, patch 2, recut (`ad03d5d3c489`; data displays, off) | TAKE, once a full run is clean | Nothing. The first cut was TAKE WITH CHANGES. Audit ten took everything under `functions/`. |
+| Grades 6 to 8, patch 3, recut (`51e781b0494b`; place a point, off) | TAKE, once a full run is clean | Nothing. Rebase needed: see "Together". Audit ten took everything under `functions/`. |
 | Shapes on the plane (`5f031622f093`, off) | ON HOLD, was TAKE WITH CHANGES | The lane is recutting it: it found that Pre-Flight refuses these questions, so none could be assigned. My audit missed that. Also owed: Mixed numbers are misread and marked wrong; a stray press moves a finished vertex; "not for assessments" is not enforced. |
 
 ### Three polish fixes (no switch)
@@ -54,6 +54,16 @@ Not owed, now fixed too: removing the "Draft" mark left the node tests green; re
 **Second cut, checked again:** sha256 and trees match; ledger 0; lint 0; both off builds 783 of 783 identical; the lane's tests 22 of 22; the panel check, 0 problems; the owner's page has the new words; all 52 new pictures looked at, everything in them made up. My 28 questions now give 28, but the two it had missed were taught to it, so that is not a new score. My 4 new faults: 3 red (Draft mark, a renamed tab, the renamed special-times button); taking out one search phrase stayed green because others cover it. The walk: 0 problems in the new view. In the classic view, 1 failure in my first run, with two walks running at once (`dol-open-close` step 5, waiting for "DOL reopened"), then 0 in three runs of that guide and one of all 10.
 
 Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen reader.
+
+### Grades 6 to 8, the recut patches
+
+Every changed hunk in the screens, tools, drafts and tests read; ledger 0 and lint 0 on all three. With their switches off, patches 2 and 3 build byte for byte the same as patch 1 (783 of 783). Patch 1 against main: `Graphing2`, `pathToolContracts`, `editorPreflightWorker`, `PathCoverageAudit` and Vite's manifest differ.
+
+- **Patch 1, the hint:** fixed. On all 7 story graphs, at 1366 light and 390 dark, I opened every hint, note and direction I could reach before an answer: none states the equation, the slope, or a rise and run. I read the last of the three hints in the code, not on the screen. All 7 answered right by keyboard alone at both sizes, no sideways scroll. The drafts differ from the first cut only by the new field on those 7.
+- **Patch 2, the drawing:** fixed. The new test reads each mark against the printed axis. The histogram check is in.
+- **Faults:** 6 planted (median at the lower quartile, a short whisker, half-height bars, the histogram check removed, a hint naming the slope, the new field not sent to the student): all red. The lane's tests for all three, 79 of 79.
+
+Not run: my own full suite, held until the lane sends its results. The sections below are about the first cut.
 
 ### Grades 6 to 8, patch 1 (no switch; content)
 
