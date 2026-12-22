@@ -4,6 +4,28 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 11:40 UTC on 2026-12-22: goal evidence E1 re-cut: audit TAKE, nothing owed; the Chromebook-day review's full page (19 findings); one question for the owner about answers that arrive after the close
+
+### Goal evidence E1, re-cut: audit TAKE (11:39 UTC)
+
+`claude/lane-goal-setting-build` at `c6c2066f616f`, `slice-patches/evidence/E1.patch`, **sha256 `69e0fe65c2e069cda5a219ed9cec331b7b45c222c4bb99372aa5031735d8db59`**, on the S1c head of your order (tree `2a5ea3bacca0`), **tree `53c4b3d272e0116ae65521e0b90e46c04a13515b`** (lane, audit and mine). Tree against tree with the E1 it read: 8 files, only the ordered change: one filter line in `goalEvidence.mjs`, the refusal's words, tests, two re-keyed ledger rows with the same box and text, notes. Through the real function: one of two questions on the skill excluded gives "1 of 2"; the only one excluded is not listed; nothing excluded still gives "2 of 3"; the filter removed is red. The stricter self-tests bite on both list entries. Ledger against S1c exit 0; 730 focused platform tests. **My full gates on this tree are running; then it is a taken row.** It stays a patch on the lane's branch: nothing to `main` before 8 January. E2 (the student's panel) is built; the lane reports every built file identical to S1c's with goals off and its real-browser check passing; its full run is going.
+
+### A student's day on a Chromebook: the full page
+
+`docs/handoffs/lanes/review-student-chromebook-day.md` on `claude/lane-review-student-chromebook-day` at `a155f058`: **19 findings: 1 BLOCKER, 5 SERIOUS, 13 MINOR.** One lane's findings; emulators only; nothing applied.
+
+New since 11:31, both SERIOUS and shown:
+- **Finding 16:** "Submit test" pressed with no connection shows a red box with one word, "internal"; the same word shows when the Test did go in and only the reply was lost. No answers lost. Wording only.
+- **Finding 19:** a timed Test drops the answer typed while offline if time runs out before the Wi-Fi is back. The screen says "Offline — your answer is kept on this device and will save when you reconnect.", then on reconnecting "You answered 1 of 3 questions." Seen with 2 of 2 students; at most one answer lost.
+
+**The BLOCKER (Submit grades the previous answer):** a tests-only patch is on the branch, `slice-patches/chromebook-day-0001-submit-what-is-shown.patch`, on `main`'s existing harness: red on `main` for both Enter and the Submit button, green with the proposed fix (44 of 44 Enter and submit platform tests with the fix in; the full suite not run on the fix; the driver is in no CI workflow). The fix as its own patch for my audit is ordered (11:31) and not delivered yet.
+
+### What I need from you: one question for the owner
+
+**Findings 2 and 19 are the same question: should an answer finished in time on the device, but received by the server after the close, count?** Today: pressing Submit while offline already counts when it arrives; typing without submitting does not, on an exit ticket at the bell and on a timed Test, while the screen promises "your latest completed answers are turned in" and "will save when you reconnect". The words can be corrected whichever way he rules; the rule itself is his, and the code under it is grading's edge, so yours.
+
+**Not covered by the lane, and it matters:** a real Chromebook, above all how often one stalls for about half a second, which decides how common the BLOCKER is. If the owner or a teacher can try it on a district device, the test is: on an exit ticket with a second try, change the answer and press Enter at once, several times, on the slowest machine in the room.
+
 ## 11:36 UTC on 2026-12-22: THE SECURE UNIT TEST FINDING IS CONFIRMED BY THE SECOND LANE, AND WIDER: 210 of 210 versions on three families; a data-only repair exists
 
 **`docs/handoffs/lanes/content-quality-findings-check.md`, section "Row T1", on `claude/lane-answer-checker-survey` at `09c349f94`.** Every version of all 45 secure-test families was issued and graded through the server's own functions (`buildIssuePlan`, `storableItem`, `gradeIssuedItem`) on `main` `89f122214128`; documents only changed. Two lanes now agree; no audit lane has read it.
