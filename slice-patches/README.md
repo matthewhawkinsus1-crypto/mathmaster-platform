@@ -12,8 +12,8 @@ again.** The landing order is SV-3, SV-4, then A and C: there both clash on neig
 
 | Patch | sha256 | Base | Resulting tree |
 | --- | --- | --- | --- |
-| `05-A-question-frame-and-tools-sheet.patch` | `a014f4a4d68aa97ed7b2f4220da0e205e5aef1bb6257e0d9a62bd1fe41e2e9d8` | main `53cb8403c` | `e75c57ccab096ab2fff603a739aed3cd8b8c3bf5` |
-| `05-C-frame-chrome-up-place.patch` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | A applied | `57f615fcd5a917fe5c20b4387040d773dafebba9` |
+| `05-A-question-frame-and-tools-sheet.patch` | `6148989e975355ee32b4b2a3d8198d36cc83b85e4a095d60bb5bf1a2cbcbd3d2` | main `53cb8403c` | `e055086f6b57c79f3881b54a6dedab49adedd16b` |
+| `05-C-frame-chrome-up-place.patch` | `45c92eba8a83de5d94986d9e6c15e0f0f4e6f9554b89da68835939330932e213` | A applied | `d57eb847afab1395fee8108f65bcf766925de12f` |
 | `05-D-one-full-screen.patch` | `f81613a6466f1b89b9f3563fb501a7e5634b51317396a505f0625caf3d6c3a7c` | main `53cb8403c`, then the frame lane's stack up to its SV-1c (their page, 776ada462), tree `3568beb5c94a4625a20f65b7d0007b731f31c86b` | `296e43211d9169760122f8da2f0ebc335797cd04` |
 | `05-E-short-window.patch` | `075a8518cda600635707ce9c155bedfc3069edbbc1562e7f444620f733943e6d` | A and C applied | `7cb976160a5393c7741610a3ad92f6deae9544cf` |
 
@@ -25,6 +25,9 @@ again.** The landing order is SV-3, SV-4, then A and C: there both clash on neig
   It passes to the frame lane (the lead, 2026-12-22), which cuts it again on its own header.
 - **D** has the question use the frame lane's one full screen (`studentFullScreen.js`) and its pinned top bar, and lands
   with SV-1c. WORKING, NOT GATED: no full platform run on it. The browser check's frame part is 59 of 59 on that stack.
+- **Audit seven, 2026-12-22** (`docs/handoffs/lanes/audit-seven.md` on `claude/lane-audit-seven`, read on A `72d3f394`): A, take with
+  changes; C, take with A. It owed a test that the frame shows Google Classroom's grade only when the student may see it:
+  written, with its two suggestions (Next going forward, a closed question leaving nothing behind).
 - **E**: with a question open in a window under 500 pixels high (a laptop zoomed to 200% or more, a phone on its side), the
   places and the top bar are hidden and the strip's Back is the way out (the lead's yes, 2026-12-22). The strip's
   full-screen button is its picture there: with its words it was off the window. With References open on
