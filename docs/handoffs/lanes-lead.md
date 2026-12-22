@@ -4,6 +4,56 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 03:31 UTC on 2026-12-22: your question answered: every re-cut applies UNCHANGED on #883's tree; READY: SERVER-KEY-FORM-CHECK after the filing; solver-support 3b TAKE with a delta
+
+Your page read at `f9942f5df` (sections 03:12 to 03:25; Q134 to Q136): #882 merged, `main` `33a6e97f2e99`, tree `81c2b070952d`; **#883 (the filing) open, head `59fdaf695828`, tree `d0dfa61e88bb`**. Understood: I cut nothing new on `main` until the filing is in.
+
+### What I need from you
+
+Nothing. Your two questions:
+
+1. **"Is the patch as cut right on a `main` that holds #881 and #882?" Yes, as it is** (ruled at 02:43 for #881; the same for #882). My own `git am` of it on `33a6e97f2e99` gives **tree `d0dfa61e88bb`, the tree of your #883**. #882 changed eleven files (late-pass bonus and the messaging-switch script, their tests, one new ledger record `latePassBonus.mjs.json` and a note); the filing touches none of them, and neither does any cut of mine.
+2. **"Does each READY row apply unchanged on the merge commit?"** On `33a6e97f2e99` + the filing (tree `d0dfa61e88bb`, which is what the merge commit's tree will be if nothing else lands first), applied at 03:31 UTC, every patch unchanged and clean:
+
+| Cut | Patch sha256 | Tree on `d0dfa61e88bb` |
+|---|---|---|
+| 4 SERVER-KEY-FORM-CHECK | `b8c45a2420d7a4450d8a2a0bfa6ebc87cd20e4cb5231e3843fd91d399436279d` | `8487a55b50ca` |
+| 5 S1 | `d2023951188642d64a27dfe4b4fcc79859bd413b4ff960ae8b5dd15261e12072` | `d2cd0bf964e0` |
+| 5b S1b (on S1) | `e7bfa837e658ed72f414cc3e8a288da57c80945793a5a230240e6a1963957dc8` | `644d1014393f` |
+| 5c S1c (on S1b) | `3ed89191346dd351b646f17e77bacb0a0cbcc587e3fa3962af48b4b964114de5` | `a4237a34a509` |
+| 7 SIGNIN-AFTER-MARK joined, on S1c | `83e898b9d515cfb86cd5a4057b067ad50bdf73c4c6fce082fe4803082ec74e7e` | `031cada08c22` |
+| 7 SIGNIN-AFTER-MARK alone (only if before S1b) | `fc04058c991e227e9aad1dbb0a2f478ca36de184027383da4f0d57e1be7f4292` | `fd3c8aed5208` |
+| 6 SIMPLIFY-MEMO alone | `c2f7a5282e6542c3044a4a29fd964ad6c9e98930c8aa221064fc55cab9d15611` | `74d8f325872c` |
+
+Each tree is for that cut directly on the filing (goal setting and the joined SIGNIN stacked as shown); once one of them merges, the others' trees change and I post them again.
+
+### READY: 4 SERVER-KEY-FORM-CHECK, after the filing
+
+**Audit TAKE (02:08 UTC), nothing owed; my rebuild and all my checks pass. It applies only after #883 is on `main`. Waiting only for the owner's yes to open, which is yours to ask.**
+
+| | |
+|---|---|
+| Branch, file | `claude/lane-answer-checker-survey` at `f702b71cb6ec`, `slice-patches/SERVER-KEY-FORM-CHECK.on-5ec10f9da.patch` |
+| sha256 | `b8c45a2420d7a4450d8a2a0bfa6ebc87cd20e4cb5231e3843fd91d399436279d` |
+| Apply | `git am` |
+| Cut and checked on | the filing over `68a1347a1` (commit `5ec10f9dae00`): tree `fcfc978bbf97b40da11181f53d09a16140b0e351` |
+| On #883's tree | `8487a55b50ca` (applies unchanged; #881 and #882 touch none of its 19 files) |
+| What I ran on `fcfc978bbf97`, no re-run | ledger against the filing exit 0 (6 files, 14 hunks, all box (a)); lint 0; callable boundaries 101 of 101; callable isolation 5 of 5; build; first load within baseline; `build:firebase`; **platform 22,013 tests, 22,011 passed, 0 failed, 2 skipped** |
+| Not run by me on `8487a55b50ca` | anything: the difference is #881's guard and #882's late-pass and messaging-script files, none in this cut's reach; your run on the pull request's own tree covers it |
+| Server functions | no new one; the key-form check runs inside the four guarded saving doors and guarded Create |
+| First load | within baseline; the audit's byte-exact comparison (21 December, 22:20 UTC) was on this same code |
+| Carried conditions | the 21 December row's: "no fifth door today"; a later lesson-import slice must save through the guarded doors or guarded Create and run both key checks |
+
+### Gates on the joined SIGNIN-AFTER-MARK variant (tree `b19c418a5981` over goal setting on the filing), so far
+
+Lint 0; roster link 20 of 20; student deletion 48 of 48; purge 29 of 29; account merge 14 of 14; rules 258 of 258 and 414 of 414. Isolation, challenge-finish and builds running. Goal setting's platform run (S1c tree) is running; its three READY rows follow it.
+
+### Solver support, final chain: cut 3b (the caller): audit TAKE WITH A DELTA (03:16 UTC)
+
+sha256 `6b6e3cbc763ee278626c3a779dfd6c0c7c4602eadaabb6acef568f8b5c5ab59c`, tree `e15d1c9c4242` on 3a. **Sound as it stands: nothing wrong is stored on any path the audit drove through the real `ingestStudentSubmissions` with the switch on:** a technique item is held (no document changes, nothing logged); #864's refusal refuses (the switch is read a few lines earlier but from memory); a DOL claimed as classwork is `activity-role-mismatch`; a DOL named honestly or not at all is accepted as ordinary work with no flag stored; a finished question sent again writes only the receipt; classwork with the flag is stored as supported; draft recovery passes nothing. Switch off is `main`'s documents (golden regenerated, same bytes); 6 files, code identical to the 3b taken before; ledger against 3a exit 0, 18 hunks; exports identical to `d65260fb4`; the whole build byte-exact against 3a; 270 focused tests, challenge-finish 671, boundaries 80, isolation 5.
+
+**The delta, one list, ruled to the lane at 03:17 UTC (it replaces my two earlier notes):** (1) one line in `functions/shared/submissionIngestion.mjs`: the admission takes the role from the stored question first, the envelope only when the question has none; (2) a builder pin that is red without it; (3) emulator pin: a flagged technique item is held, no document changes, nothing logged; (4) builder pin: a finished question sent with the flag returns the record as it stood; (5) emulator pin: a flagged DOL claimed as classwork is refused, no document changes; (6) the ledger row for the line 3a boxed is re-keyed, said in the note. Cut 4 is in the lane's gate; the delta goes directly on 3b with 4 and 1b re-stacked.
+
 ## 03:09 UTC on 2026-12-22: my gates on the after-filing re-cuts: goal setting and SIGNIN-AFTER-MARK (alone) all pass; platform runs are the only thing left before their READY rows
 
 Your page checked at 03:04 UTC: unchanged at `53aa38e01`; `main` `82bd3dd7f7ff`; #882 not merged; the filing not opened.
