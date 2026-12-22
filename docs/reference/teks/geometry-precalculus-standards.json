@@ -1,0 +1,1065 @@
+{
+ "source": "19 TAC Chapter 111, Subchapter C, sections 111.41 and 111.42, October 2015 Update (tac-ch111c-high-school-2015-10.pdf)",
+ "standards": [
+  {
+   "code": "G.1A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "apply mathematics to problems arising in everyday life, society, and the workplace."
+  },
+  {
+   "code": "G.1B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "use a problem-solving model that incorporates analyzing given information, formulating a plan or strategy, determining a solution, justifying the solution, and evaluating the problem-solving process and the reasonableness of the solution."
+  },
+  {
+   "code": "G.1C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "select tools, including real objects, manipulatives, paper and pencil, and technology as appropriate, and techniques, including mental math, estimation, and number sense as appropriate, to solve problems."
+  },
+  {
+   "code": "G.1D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "communicate mathematical ideas, reasoning, and their implications using multiple representations, including symbols, diagrams, graphs, and language as appropriate."
+  },
+  {
+   "code": "G.1E",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "create and use representations to organize, record, and communicate mathematical ideas."
+  },
+  {
+   "code": "G.1F",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "analyze mathematical relationships to connect and communicate mathematical ideas."
+  },
+  {
+   "code": "G.1G",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "display, explain, and justify mathematical ideas and arguments using precise mathematical language in written or oral communication."
+  },
+  {
+   "code": "G.2A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 2,
+   "strandLabel": "Coordinate and transformational geometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the coordinates of a point that is a given fractional distance less than one from one end of a line segment to the other in one- and two-dimensional coordinate systems, including finding the midpoint."
+  },
+  {
+   "code": "G.2B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 2,
+   "strandLabel": "Coordinate and transformational geometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "derive and use the distance, slope, and midpoint formulas to verify geometric relationships, including congruence of segments and parallelism or perpendicularity of pairs of lines."
+  },
+  {
+   "code": "G.2C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 2,
+   "strandLabel": "Coordinate and transformational geometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine an equation of a line parallel or perpendicular to a given line that passes through a given point."
+  },
+  {
+   "code": "G.3A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 3,
+   "strandLabel": "Coordinate and transformational geometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "describe and perform transformations of figures in a plane using coordinate notation."
+  },
+  {
+   "code": "G.3B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 3,
+   "strandLabel": "Coordinate and transformational geometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the image or pre-image of a given two-dimensional figure under a composition of rigid transformations, a composition of non-rigid transformations, and a composition of both, including dilations where the center can be any point in the plane."
+  },
+  {
+   "code": "G.3C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 3,
+   "strandLabel": "Coordinate and transformational geometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "identify the sequence of transformations that will carry a given pre-image onto an image on and off the coordinate plane."
+  },
+  {
+   "code": "G.3D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 3,
+   "strandLabel": "Coordinate and transformational geometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "identify and distinguish between reflectional and rotational symmetry in a plane figure."
+  },
+  {
+   "code": "G.4A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 4,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "distinguish between undefined terms, definitions, postulates, conjectures, and theorems."
+  },
+  {
+   "code": "G.4B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 4,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "identify and determine the validity of the converse, inverse, and contrapositive of a conditional statement and recognize the connection between a biconditional statement and a true conditional statement with a true converse."
+  },
+  {
+   "code": "G.4C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 4,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "verify that a conjecture is false using a counterexample."
+  },
+  {
+   "code": "G.4D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 4,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "compare geometric relationships between Euclidean and spherical geometries, including parallel lines and the sum of the angles in a triangle."
+  },
+  {
+   "code": "G.5A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 5,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "investigate patterns to make conjectures about geometric relationships, including angles formed by parallel lines cut by a transversal, criteria required for triangle congruence, special segments of triangles, diagonals of quadrilaterals, interior and exterior angles of polygons, and special segments and angles of circles choosing from a variety of tools."
+  },
+  {
+   "code": "G.5B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 5,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "construct congruent segments, congruent angles, a segment bisector, an angle bisector, perpendicular lines, the perpendicular bisector of a line segment, and a line parallel to a given line through a point not on a line using a compass and a straightedge."
+  },
+  {
+   "code": "G.5C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 5,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use the constructions of congruent segments, congruent angles, angle bisectors, and perpendicular bisectors to make conjectures about geometric relationships."
+  },
+  {
+   "code": "G.5D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 5,
+   "strandLabel": "Logical argument and constructions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "verify the Triangle Inequality theorem using constructions and apply the theorem to solve problems."
+  },
+  {
+   "code": "G.6A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 6,
+   "strandLabel": "Proof and congruence",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "verify theorems about angles formed by the intersection of lines and line segments, including vertical angles, and angles formed by parallel lines cut by a transversal and prove equidistance between the endpoints of a segment and points on its perpendicular bisector and apply these relationships to solve problems."
+  },
+  {
+   "code": "G.6B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 6,
+   "strandLabel": "Proof and congruence",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "prove two triangles are congruent by applying the Side-Angle-Side, Angle-Side-Angle, Side-Side-Side, Angle-Angle-Side, and Hypotenuse-Leg congruence conditions."
+  },
+  {
+   "code": "G.6C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 6,
+   "strandLabel": "Proof and congruence",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the definition of congruence, in terms of rigid transformations, to identify congruent figures and their corresponding sides and angles."
+  },
+  {
+   "code": "G.6D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 6,
+   "strandLabel": "Proof and congruence",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "verify theorems about the relationships in triangles, including proof of the Pythagorean Theorem, the sum of interior angles, base angles of isosceles triangles, midsegments, and medians, and apply these relationships to solve problems."
+  },
+  {
+   "code": "G.6E",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 6,
+   "strandLabel": "Proof and congruence",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "prove a quadrilateral is a parallelogram, rectangle, square, or rhombus using opposite sides, opposite angles, or diagonals and apply these relationships to solve problems."
+  },
+  {
+   "code": "G.7A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 7,
+   "strandLabel": "Similarity, proof, and trigonometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the definition of similarity in terms of a dilation to identify similar figures and their proportional sides and the congruent corresponding angles."
+  },
+  {
+   "code": "G.7B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 7,
+   "strandLabel": "Similarity, proof, and trigonometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the Angle-Angle criterion to verify similar triangles and apply the proportionality of the corresponding sides to solve problems."
+  },
+  {
+   "code": "G.8A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 8,
+   "strandLabel": "Similarity, proof, and trigonometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "prove theorems about similar triangles, including the Triangle Proportionality theorem, and apply these theorems to solve problems."
+  },
+  {
+   "code": "G.8B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 8,
+   "strandLabel": "Similarity, proof, and trigonometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "identify and apply the relationships that exist when an altitude is drawn to the hypotenuse of a right triangle, including the geometric mean, to solve problems."
+  },
+  {
+   "code": "G.9A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 9,
+   "strandLabel": "Similarity, proof, and trigonometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the lengths of sides and measures of angles in a right triangle by applying the trigonometric ratios sine, cosine, and tangent to solve problems."
+  },
+  {
+   "code": "G.9B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 9,
+   "strandLabel": "Similarity, proof, and trigonometry",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the relationships in special right triangles 30°-60°-90° and 45°-45°-90° and the Pythagorean theorem, including Pythagorean triples, to solve problems."
+  },
+  {
+   "code": "G.10A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 10,
+   "strandLabel": "Two-dimensional and three-dimensional figures",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "identify the shapes of two-dimensional cross-sections of prisms, pyramids, cylinders, cones, and spheres and identify three-dimensional objects generated by rotations of two-dimensional shapes."
+  },
+  {
+   "code": "G.10B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 10,
+   "strandLabel": "Two-dimensional and three-dimensional figures",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine and describe how changes in the linear dimensions of a shape affect its perimeter, area, surface area, or volume, including proportional and non-proportional dimensional change."
+  },
+  {
+   "code": "G.11A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 11,
+   "strandLabel": "Two-dimensional and three-dimensional figures",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the formula for the area of regular polygons to solve problems using appropriate units of measure."
+  },
+  {
+   "code": "G.11B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 11,
+   "strandLabel": "Two-dimensional and three-dimensional figures",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the area of composite two-dimensional figures comprised of a combination of triangles, parallelograms, trapezoids, kites, regular polygons, or sectors of circles to solve problems using appropriate units of measure."
+  },
+  {
+   "code": "G.11C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 11,
+   "strandLabel": "Two-dimensional and three-dimensional figures",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the formulas for the total and lateral surface area of three-dimensional figures, including prisms, pyramids, cones, cylinders, spheres, and composite figures, to solve problems using appropriate units of measure."
+  },
+  {
+   "code": "G.11D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 11,
+   "strandLabel": "Two-dimensional and three-dimensional figures",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the formulas for the volume of three-dimensional figures, including prisms, pyramids, cones, cylinders, spheres, and composite figures, to solve problems using appropriate units of measure."
+  },
+  {
+   "code": "G.12A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 12,
+   "strandLabel": "Circles",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply theorems about circles, including relationships among angles, radii, chords, tangents, and secants, to solve non-contextual problems."
+  },
+  {
+   "code": "G.12B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 12,
+   "strandLabel": "Circles",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the proportional relationship between the measure of an arc length of a circle and the circumference of the circle to solve problems."
+  },
+  {
+   "code": "G.12C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 12,
+   "strandLabel": "Circles",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the proportional relationship between the measure of the area of a sector of a circle and the area of the circle to solve problems."
+  },
+  {
+   "code": "G.12D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 12,
+   "strandLabel": "Circles",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "describe radian measure of an angle as the ratio of the length of an arc intercepted by a central angle and the radius of the circle."
+  },
+  {
+   "code": "G.12E",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 12,
+   "strandLabel": "Circles",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "show that the equation of a circle with center at the origin and radius r is x² + y² = r² and determine the equation for the graph of a circle with radius r and center (h, k), (x - h)² + (y - k)² =r²."
+  },
+  {
+   "code": "G.13A",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 13,
+   "strandLabel": "Probability",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "develop strategies to use permutations and combinations to solve contextual problems."
+  },
+  {
+   "code": "G.13B",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 13,
+   "strandLabel": "Probability",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine probabilities based on area to solve contextual problems."
+  },
+  {
+   "code": "G.13C",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 13,
+   "strandLabel": "Probability",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "identify whether two events are independent and compute the probability of the two events occurring together with or without replacement."
+  },
+  {
+   "code": "G.13D",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 13,
+   "strandLabel": "Probability",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply conditional probability in contextual problems."
+  },
+  {
+   "code": "G.13E",
+   "courseId": "geometry",
+   "course": "Geometry",
+   "strand": 13,
+   "strandLabel": "Probability",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply independence in contextual problems."
+  },
+  {
+   "code": "P.1A",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "apply mathematics to problems arising in everyday life, society, and the workplace."
+  },
+  {
+   "code": "P.1B",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "use a problem-solving model that incorporates analyzing given information, formulating a plan or strategy, determining a solution, justifying the solution, and evaluating the problem-solving process and the reasonableness of the solution."
+  },
+  {
+   "code": "P.1C",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "select tools, including real objects, manipulatives, paper and pencil, and technology as appropriate, and techniques, including mental math, estimation, and number sense as appropriate, to solve problems."
+  },
+  {
+   "code": "P.1D",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "communicate mathematical ideas, reasoning, and their implications using multiple representations, including symbols, diagrams, graphs, and language as appropriate."
+  },
+  {
+   "code": "P.1E",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "create and use representations to organize, record, and communicate mathematical ideas."
+  },
+  {
+   "code": "P.1F",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "analyze mathematical relationships to connect and communicate mathematical ideas."
+  },
+  {
+   "code": "P.1G",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 1,
+   "strandLabel": "Mathematical process standards",
+   "classification": "process",
+   "reportingCategory": null,
+   "description": "display, explain, and justify mathematical ideas and arguments using precise mathematical language in written or oral communication."
+  },
+  {
+   "code": "P.2A",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use the composition of two functions to model and solve real-world problems."
+  },
+  {
+   "code": "P.2B",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "demonstrate that function composition is not always commutative."
+  },
+  {
+   "code": "P.2C",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "represent a given function as a composite function of two or more functions."
+  },
+  {
+   "code": "P.2D",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "describe symmetry of graphs of even and odd functions."
+  },
+  {
+   "code": "P.2E",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine an inverse function, when it exists, for a given function over its domain or a subset of its domain and represent the inverse using multiple representations."
+  },
+  {
+   "code": "P.2F",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "graph exponential, logarithmic, rational, polynomial, power, trigonometric, inverse trigonometric, and piecewise defined functions, including step functions."
+  },
+  {
+   "code": "P.2G",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "graph functions, including exponential, logarithmic, sine, cosine, rational, polynomial, and power functions and their transformations, including af(x), f(x) + d, f(x - c), f(bx) for specific values of a, b, c, and d, in mathematical and real-world problems."
+  },
+  {
+   "code": "P.2H",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "graph arcsin x and arccos x and describe the limitations on the domain."
+  },
+  {
+   "code": "P.2I",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine and analyze the key features of exponential, logarithmic, rational, polynomial, power, trigonometric, inverse trigonometric, and piecewise defined functions, including step functions such as domain, range, symmetry, relative maximum, relative minimum, zeros, asymptotes, and intervals over which the function is increasing or decreasing."
+  },
+  {
+   "code": "P.2J",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "analyze and describe end behavior of functions, including exponential, logarithmic, rational, polynomial, and power functions, using infinity notation to communicate this characteristic in mathematical and real-world problems."
+  },
+  {
+   "code": "P.2K",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "analyze characteristics of rational functions and the behavior of the function around the asymptotes, including horizontal, vertical, and oblique asymptotes."
+  },
+  {
+   "code": "P.2L",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine various types of discontinuities in the interval (-∞, ∞) as they relate to functions and explore the limitations of the graphing calculator as it relates to the behavior of the function around discontinuities."
+  },
+  {
+   "code": "P.2M",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "describe the left-sided behavior and the right-sided behavior of the graph of a function around discontinuities."
+  },
+  {
+   "code": "P.2N",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "analyze situations modeled by functions, including exponential, logarithmic, rational, polynomial, and power functions, to solve real-world problems."
+  },
+  {
+   "code": "P.2O",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "develop and use a sinusoidal function that models a situation in mathematical and real-world problems."
+  },
+  {
+   "code": "P.2P",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 2,
+   "strandLabel": "Functions",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the values of the trigonometric functions at the special angles and relate them in mathematical and real-world problems."
+  },
+  {
+   "code": "P.3A",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "graph a set of parametric equations."
+  },
+  {
+   "code": "P.3B",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "convert parametric equations into rectangular relations and convert rectangular relations into parametric equations."
+  },
+  {
+   "code": "P.3C",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use parametric equations to model and solve mathematical and real-world problems."
+  },
+  {
+   "code": "P.3D",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "graph points in the polar coordinate system and convert between rectangular coordinates and polar coordinates."
+  },
+  {
+   "code": "P.3E",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "graph polar equations by plotting points and using technology."
+  },
+  {
+   "code": "P.3F",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the conic section formed when a plane intersects a double-napped cone."
+  },
+  {
+   "code": "P.3G",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "make connections between the locus definition of conic sections and their equations in rectangular coordinates."
+  },
+  {
+   "code": "P.3H",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use the characteristics of an ellipse to write the equation of an ellipse with center (h, k)."
+  },
+  {
+   "code": "P.3I",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 3,
+   "strandLabel": "Relations and geometric reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use the characteristics of a hyperbola to write the equation of a hyperbola with center (h, k)."
+  },
+  {
+   "code": "P.4A",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the relationship between the unit circle and the definition of a periodic function to evaluate trigonometric functions in mathematical and real-world problems."
+  },
+  {
+   "code": "P.4B",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "describe the relationship between degree and radian measure on the unit circle."
+  },
+  {
+   "code": "P.4C",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "represent angles in radians or degrees based on the concept of rotation and find the measure of reference angles and angles in standard position."
+  },
+  {
+   "code": "P.4D",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "represent angles in radians or degrees based on the concept of rotation in mathematical and real-world problems, including linear and angular velocity."
+  },
+  {
+   "code": "P.4E",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "determine the value of trigonometric ratios of angles and solve problems involving trigonometric ratios in mathematical and real-world problems."
+  },
+  {
+   "code": "P.4F",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use trigonometry in mathematical and real-world problems, including directional bearing."
+  },
+  {
+   "code": "P.4G",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use the Law of Sines in mathematical and real-world problems."
+  },
+  {
+   "code": "P.4H",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use the Law of Cosines in mathematical and real-world problems."
+  },
+  {
+   "code": "P.4I",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use vectors to model situations involving magnitude and direction."
+  },
+  {
+   "code": "P.4J",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "represent the addition of vectors and the multiplication of a vector by a scalar geometrically and symbolically."
+  },
+  {
+   "code": "P.4K",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 4,
+   "strandLabel": "Number and measure",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply vector addition and multiplication of a vector by a scalar in mathematical and real-world problems."
+  },
+  {
+   "code": "P.5A",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "evaluate finite sums and geometric series, when possible, written in sigma notation."
+  },
+  {
+   "code": "P.5B",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "represent arithmetic sequences and geometric sequences using recursive formulas."
+  },
+  {
+   "code": "P.5C",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "calculate the nth term and the nth partial sum of an arithmetic series in mathematical and real-world problems."
+  },
+  {
+   "code": "P.5D",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "represent arithmetic series and geometric series using sigma notation."
+  },
+  {
+   "code": "P.5E",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "calculate the nth term of a geometric series, the nth partial sum of a geometric series, and sum of an infinite geometric series when it exists."
+  },
+  {
+   "code": "P.5F",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "apply the Binomial Theorem for the expansion of (a + b)ⁿ in powers of a and b for a positive integer n, where a and b are any numbers."
+  },
+  {
+   "code": "P.5G",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use the properties of logarithms to evaluate or transform logarithmic expressions."
+  },
+  {
+   "code": "P.5H",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "generate and solve logarithmic equations in mathematical and real-world problems."
+  },
+  {
+   "code": "P.5I",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "generate and solve exponential equations in mathematical and real-world problems."
+  },
+  {
+   "code": "P.5J",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "solve polynomial equations with real coefficients by applying a variety of techniques in mathematical and real-world problems."
+  },
+  {
+   "code": "P.5K",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "solve polynomial inequalities with real coefficients by applying a variety of techniques and write the solution set of the polynomial inequality in interval notation in mathematical and real-world problems."
+  },
+  {
+   "code": "P.5L",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "solve rational inequalities with real coefficients by applying a variety of techniques and write the solution set of the rational inequality in interval notation in mathematical and real-world problems."
+  },
+  {
+   "code": "P.5M",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "use trigonometric identities such as reciprocal, quotient, Pythagorean, cofunctions, even/odd, and sum and difference identities for cosine and sine to simplify trigonometric expressions."
+  },
+  {
+   "code": "P.5N",
+   "courseId": "precalculus",
+   "course": "Precalculus",
+   "strand": 5,
+   "strandLabel": "Algebraic reasoning",
+   "classification": "content",
+   "reportingCategory": null,
+   "description": "generate and solve trigonometric equations in mathematical and real-world problems."
+  }
+ ]
+}

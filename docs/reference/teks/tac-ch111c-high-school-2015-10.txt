@@ -1,0 +1,1733 @@
+High School                                                                                                  §111.C.
+
+
+
+              Chapter 111. Texas Essential Knowledge and Skills for Mathematics
+
+                                        Subchapter C. High School
+Statutory Authority: The provisions of this Subchapter C issued under the Texas Education Code, §§7.102(c)(4),
+28.002, 28.008, and 28.025, unless otherwise noted.
+
+§111.38. Implementation of Texas Essential Knowledge and Skills for Mathematics, High School, Adopted
+2012.
+(a)     The provisions of §§111.39-111.45 of this subchapter shall be implemented by school districts.
+(b)     No later than June 30, 2015, the commissioner of education shall determine whether instructional materials
+        funding has been made available to Texas public schools for materials that cover the essential knowledge
+        and skills for mathematics as adopted in §§111.39-111.45 of this subchapter.
+(c)     If the commissioner makes the determination that instructional materials funding has been made available
+        under subsection (b) of this section, §§111.39-111.45 of this subchapter shall be implemented beginning
+        with the 2015-2016 school year and apply to the 2015-2016 and subsequent school years.
+(d)     If the commissioner does not make the determination that instructional materials funding has been made
+        available under subsection (b) of this section, the commissioner shall determine no later than June 30 of
+        each subsequent school year whether instructional materials funding has been made available. If the
+        commissioner determines that instructional materials funding has been made available, the commissioner
+        shall notify the State Board of Education and school districts that §§111.39-111.45 of this subchapter shall
+        be implemented for the following school year.
+(e)     Sections 111.31-111.37 of this subchapter shall be superseded by the implementation of §§111.38-111.45
+        under this section.
+Source: The provisions of this §111.38 adopted to be effective September 10, 2012, 37 TexReg 7109.
+
+§111.39. Algebra I, Adopted 2012 (One Credit).
+(a)     General requirements. Students shall be awarded one credit for successful completion of this course. This
+        course is recommended for students in Grade 8 or 9. Prerequisite: Mathematics, Grade 8 or its equivalent.
+(b)     Introduction.
+        (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                 knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                 embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                 Texas will lead the way in mathematics education and prepare all Texas students for the
+                 challenges they will face in the 21st century.
+        (2)      The process standards describe ways in which students are expected to engage in the content. The
+                 placement of the process standards at the beginning of the knowledge and skills listed for each
+                 grade and course is intentional. The process standards weave the other knowledge and skills
+                 together so that students may be successful problem solvers and use mathematics efficiently and
+                 effectively in daily life. The process standards are integrated at every grade level and course.
+                 When possible, students will apply mathematics to problems arising in everyday life, society, and
+                 the workplace. Students will use a problem-solving model that incorporates analyzing given
+                 information, formulating a plan or strategy, determining a solution, justifying the solution, and
+                 evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                 appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                 techniques such as mental math, estimation, and number sense to solve problems. Students will
+                 effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                 representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                 relationships to generate solutions and make connections and predictions. Students will analyze
+                 mathematical relationships to connect and communicate mathematical ideas. Students will display,
+
+
+October 2015 Update                                                                                           Page 1
+§111.C.                                                                                                     High School
+
+                  explain, or justify mathematical ideas and arguments using precise mathematical language in
+                  written or oral communication.
+          (3)     In Algebra I, students will build on the knowledge and skills for mathematics in Grades 6-8, which
+                  provide a foundation in linear relationships, number and operations, and proportionality. Students
+                  will study linear, quadratic, and exponential functions and their related transformations, equations,
+                  and associated solutions. Students will connect functions and their associated solutions in both
+                  mathematical and real-world situations. Students will use technology to collect and explore data
+                  and analyze statistical relationships. In addition, students will study polynomials of degree one and
+                  two, radical expressions, sequences, and laws of exponents. Students will generate and solve linear
+                  systems with two equations and two variables and will create new functions through
+                  transformations.
+          (4)     Statements that contain the word "including" reference content that must be mastered, while those
+                  containing the phrase "such as" are intended as possible illustrative examples.
+(c)       Knowledge and skills.
+          (1)     Mathematical process standards. The student uses mathematical processes to acquire and
+                  demonstrate mathematical understanding. The student is expected to:
+                  (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+                  (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                           a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                           problem-solving process and the reasonableness of the solution;
+                  (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                           appropriate, and techniques, including mental math, estimation, and number sense as
+                           appropriate, to solve problems;
+                  (D)      communicate mathematical ideas, reasoning, and their implications using multiple
+                           representations, including symbols, diagrams, graphs, and language as appropriate;
+                  (E)      create and use representations to organize, record, and communicate mathematical ideas;
+                  (F)      analyze mathematical relationships to connect and communicate mathematical ideas; and
+                  (G)      display, explain, and justify mathematical ideas and arguments using precise
+                           mathematical language in written or oral communication.
+          (2)     Linear functions, equations, and inequalities. The student applies the mathematical process
+                  standards when using properties of linear functions to write and represent in multiple ways, with
+                  and without technology, linear equations, inequalities, and systems of equations. The student is
+                  expected to:
+                  (A)      determine the domain and range of a linear function in mathematical problems; determine
+                           reasonable domain and range values for real-world situations, both continuous and
+                           discrete; and represent domain and range using inequalities;
+                  (B)      write linear equations in two variables in various forms, including y = mx + b, Ax + By =
+                           C, and y - y1 = m(x - x1), given one point and the slope and given two points;
+                  (C)      write linear equations in two variables given a table of values, a graph, and a verbal
+                           description;
+                  (D)      write and solve equations involving direct variation;
+                  (E)      write the equation of a line that contains a given point and is parallel to a given line;
+                  (F)      write the equation of a line that contains a given point and is perpendicular to a given
+                           line;
+                  (G)      write an equation of a line that is parallel or perpendicular to the X or Y axis and
+                           determine whether the slope of the line is zero or undefined;
+
+
+
+Page 2                                                                                             October 2015 Update
+High School                                                                                                    §111.C.
+
+               (H)      write linear inequalities in two variables given a table of values, a graph, and a verbal
+                        description; and
+               (I)      write systems of two linear equations given a table of values, a graph, and a verbal
+                        description.
+       (3)     Linear functions, equations, and inequalities. The student applies the mathematical process
+               standards when using graphs of linear functions, key features, and related transformations to
+               represent in multiple ways and solve, with and without technology, equations, inequalities, and
+               systems of equations. The student is expected to:
+               (A)      determine the slope of a line given a table of values, a graph, two points on the line, and
+                        an equation written in various forms, including y = mx + b, Ax + By = C, and y - y1 =
+                        m(x - x1);
+               (B)      calculate the rate of change of a linear function represented tabularly, graphically, or
+                        algebraically in context of mathematical and real-world problems;
+               (C)      graph linear functions on the coordinate plane and identify key features, including x-
+                        intercept, y-intercept, zeros, and slope, in mathematical and real-world problems;
+               (D)      graph the solution set of linear inequalities in two variables on the coordinate plane;
+               (E)      determine the effects on the graph of the parent function f(x) = x when f(x) is replaced by
+                        af(x), f(x) + d, f(x - c), f(bx) for specific values of a, b, c, and d;
+               (F)      graph systems of two linear equations in two variables on the coordinate plane and
+                        determine the solutions if they exist;
+               (G)      estimate graphically the solutions to systems of two linear equations with two variables in
+                        real-world problems; and
+               (H)      graph the solution set of systems of two linear inequalities in two variables on the
+                        coordinate plane.
+       (4)     Linear functions, equations, and inequalities. The student applies the mathematical process
+               standards to formulate statistical relationships and evaluate their reasonableness based on real-
+               world data. The student is expected to:
+               (A)      calculate, using technology, the correlation coefficient between two quantitative variables
+                        and interpret this quantity as a measure of the strength of the linear association;
+               (B)      compare and contrast association and causation in real-world problems; and
+               (C)      write, with and without technology, linear functions that provide a reasonable fit to data
+                        to estimate solutions and make predictions for real-world problems.
+       (5)     Linear functions, equations, and inequalities. The student applies the mathematical process
+               standards to solve, with and without technology, linear equations and evaluate the reasonableness
+               of their solutions. The student is expected to:
+               (A)      solve linear equations in one variable, including those for which the application of the
+                        distributive property is necessary and for which variables are included on both sides;
+               (B)      solve linear inequalities in one variable, including those for which the application of the
+                        distributive property is necessary and for which variables are included on both sides; and
+               (C)      solve systems of two linear equations with two variables for mathematical and real-world
+                        problems.
+       (6)     Quadratic functions and equations. The student applies the mathematical process standards when
+               using properties of quadratic functions to write and represent in multiple ways, with and without
+               technology, quadratic equations. The student is expected to:
+
+
+
+
+October 2015 Update                                                                                             Page 3
+§111.C.                                                                                                  High School
+
+                 (A)      determine the domain and range of quadratic functions and represent the domain and
+                          range using inequalities;
+                 (B)      write equations of quadratic functions given the vertex and another point on the graph,
+                          write the equation in vertex form (f(x) = a(x - h)2+ k), and rewrite the equation from
+                          vertex form to standard form (f(x) = ax2+ bx + c); and
+                 (C)      write quadratic functions when given real solutions and graphs of their related equations.
+          (7)    Quadratic functions and equations. The student applies the mathematical process standards when
+                 using graphs of quadratic functions and their related transformations to represent in multiple ways
+                 and determine, with and without technology, the solutions to equations. The student is expected to:
+                 (A)      graph quadratic functions on the coordinate plane and use the graph to identify key
+                          attributes, if possible, including x-intercept, y-intercept, zeros, maximum value, minimum
+                          values, vertex, and the equation of the axis of symmetry;
+                 (B)      describe the relationship between the linear factors of quadratic expressions and the zeros
+                          of their associated quadratic functions; and
+                 (C)      determine the effects on the graph of the parent function f(x) = x2 when f(x) is replaced
+                          by af(x), f(x) + d, f(x - c), f(bx) for specific values of a, b, c, and d.
+          (8)    Quadratic functions and equations. The student applies the mathematical process standards to
+                 solve, with and without technology, quadratic equations and evaluate the reasonableness of their
+                 solutions. The student formulates statistical relationships and evaluates their reasonableness based
+                 on real-world data. The student is expected to:
+                 (A)      solve quadratic equations having real solutions by factoring, taking square roots,
+                          completing the square, and applying the quadratic formula; and
+                 (B)      write, using technology, quadratic functions that provide a reasonable fit to data to
+                          estimate solutions and make predictions for real-world problems.
+          (9)    Exponential functions and equations. The student applies the mathematical process standards
+                 when using properties of exponential functions and their related transformations to write, graph,
+                 and represent in multiple ways exponential equations and evaluate, with and without technology,
+                 the reasonableness of their solutions. The student formulates statistical relationships and evaluates
+                 their reasonableness based on real-world data. The student is expected to:
+                 (A)      determine the domain and range of exponential functions of the form f(x) = abx and
+                          represent the domain and range using inequalities;
+                 (B)      interpret the meaning of the values of a and b in exponential functions of the form f(x) =
+                          abx in real-world problems;
+                 (C)      write exponential functions in the form f(x) = abx (where b is a rational number) to
+                          describe problems arising from mathematical and real-world situations, including growth
+                          and decay;
+                 (D)      graph exponential functions that model growth and decay and identify key features,
+                          including y-intercept and asymptote, in mathematical and real-world problems; and
+                 (E)      write, using technology, exponential functions that provide a reasonable fit to data and
+                          make predictions for real-world problems.
+          (10)   Number and algebraic methods. The student applies the mathematical process standards and
+                 algebraic methods to rewrite in equivalent forms and perform operations on polynomial
+                 expressions. The student is expected to:
+                 (A)      add and subtract polynomials of degree one and degree two;
+                 (B)      multiply polynomials of degree one and degree two;
+
+
+
+
+Page 4                                                                                          October 2015 Update
+High School                                                                                                     §111.C.
+
+                 (C)      determine the quotient of a polynomial of degree one and polynomial of degree two when
+                          divided by a polynomial of degree one and polynomial of degree two when the degree of
+                          the divisor does not exceed the degree of the dividend;
+                 (D)      rewrite polynomial expressions of degree one and degree two in equivalent forms using
+                          the distributive property;
+                 (E)      factor, if possible, trinomials with real factors in the form ax2 + bx + c, including perfect
+                          square trinomials of degree two; and
+                 (F)      decide if a binomial can be written as the difference of two squares and, if possible, use
+                          the structure of a difference of two squares to rewrite the binomial.
+        (11)     Number and algebraic methods. The student applies the mathematical process standards and
+                 algebraic methods to rewrite algebraic expressions into equivalent forms. The student is expected
+                 to:
+                 (A)      simplify numerical radical expressions involving square roots; and
+                 (B)      simplify numeric and algebraic expressions using the laws of exponents, including
+                          integral and rational exponents.
+        (12)     Number and algebraic methods. The student applies the mathematical process standards and
+                 algebraic methods to write, solve, analyze, and evaluate equations, relations, and functions. The
+                 student is expected to:
+                 (A)      decide whether relations represented verbally, tabularly, graphically, and symbolically
+                          define a function;
+                 (B)      evaluate functions, expressed in function notation, given one or more elements in their
+                          domains;
+                 (C)      identify terms of arithmetic and geometric sequences when the sequences are given in
+                          function form using recursive processes;
+                 (D)      write a formula for the nth term of arithmetic and geometric sequences, given the value of
+                          several of their terms; and
+                 (E)      solve mathematic and scientific formulas, and other literal equations, for a specified
+                          variable.
+Source: The provisions of this §111.39 adopted to be effective September 10, 2012, 37 TexReg 7109.
+
+§111.40. Algebra II, Adopted 2012 (One-Half to One Credit).
+(a)     General requirements. Students shall be awarded one-half to one credit for successful completion of this
+        course. Prerequisite: Algebra I.
+(b)     Introduction.
+        (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                 knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                 embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                 Texas will lead the way in mathematics education and prepare all Texas students for the
+                 challenges they will face in the 21st century.
+        (2)      The process standards describe ways in which students are expected to engage in the content. The
+                 placement of the process standards at the beginning of the knowledge and skills listed for each
+                 grade and course is intentional. The process standards weave the other knowledge and skills
+                 together so that students may be successful problem solvers and use mathematics efficiently and
+                 effectively in daily life. The process standards are integrated at every grade level and course.
+                 When possible, students will apply mathematics to problems arising in everyday life, society, and
+                 the workplace. Students will use a problem-solving model that incorporates analyzing given
+                 information, formulating a plan or strategy, determining a solution, justifying the solution, and
+
+
+
+October 2015 Update                                                                                              Page 5
+§111.C.                                                                                                  High School
+
+                  evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                  appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                  techniques such as mental math, estimation, and number sense to solve problems. Students will
+                  effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                  representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                  relationships to generate solutions and make connections and predictions. Students will analyze
+                  mathematical relationships to connect and communicate mathematical ideas. Students will display,
+                  explain, or justify mathematical ideas and arguments using precise mathematical language in
+                  written or oral communication.
+          (3)     In Algebra II, students will build on the knowledge and skills for mathematics in Kindergarten-
+                  Grade 8 and Algebra I. Students will broaden their knowledge of quadratic functions, exponential
+                  functions, and systems of equations. Students will study logarithmic, square root, cubic, cube root,
+                  absolute value, rational functions, and their related equations. Students will connect functions to
+                  their inverses and associated equations and solutions in both mathematical and real-world
+                  situations. In addition, students will extend their knowledge of data analysis and numeric and
+                  algebraic methods.
+          (4)     Statements that contain the word "including" reference content that must be mastered, while those
+                  containing the phrase "such as" are intended as possible illustrative examples.
+(c)       Knowledge and skills.
+          (1)     Mathematical process standards. The student uses mathematical processes to acquire and
+                  demonstrate mathematical understanding. The student is expected to:
+                  (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+                  (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                           a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                           problem-solving process and the reasonableness of the solution;
+                  (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                           appropriate, and techniques, including mental math, estimation, and number sense as
+                           appropriate, to solve problems;
+                  (D)      communicate mathematical ideas, reasoning, and their implications using multiple
+                           representations, including symbols, diagrams, graphs, and language as appropriate;
+                  (E)      create and use representations to organize, record, and communicate mathematical ideas;
+                  (F)      analyze mathematical relationships to connect and communicate mathematical ideas; and
+                  (G)      display, explain, or justify mathematical ideas and arguments using precise mathematical
+                           language in written or oral communication.
+          (2)     Attributes of functions and their inverses. The student applies mathematical processes to
+                  understand that functions have distinct key attributes and understand the relationship between a
+                  function and its inverse. The student is expected to:
+                  (A)      graph the functions f(x)=√x, f(x)=1/x, f(x)=x3, f(x)= 3√x, f(x)=bx, f(x)=|x|, and f(x)=logb
+                           (x) where b is 2, 10, and e, and, when applicable, analyze the key attributes such as
+                           domain, range, intercepts, symmetries, asymptotic behavior, and maximum and minimum
+                           given an interval;
+                  (B)      graph and write the inverse of a function using notation such as f -1 (x);
+                  (C)      describe and analyze the relationship between a function and its inverse (quadratic and
+                           square root, logarithmic and exponential), including the restriction(s) on domain, which
+                           will restrict its range; and
+                  (D)      use the composition of two functions, including the necessary restrictions on the domain,
+                           to determine if the functions are inverses of each other.
+
+
+
+Page 6                                                                                            October 2015 Update
+High School                                                                                                  §111.C.
+
+       (3)     Systems of equations and inequalities. The student applies mathematical processes to formulate
+               systems of equations and inequalities, use a variety of methods to solve, and analyze
+               reasonableness of solutions. The student is expected to:
+               (A)     formulate systems of equations, including systems consisting of three linear equations in
+                       three variables and systems consisting of two equations, the first linear and the second
+                       quadratic;
+               (B)     solve systems of three linear equations in three variables by using Gaussian elimination,
+                       technology with matrices, and substitution;
+               (C)     solve, algebraically, systems of two equations in two variables consisting of a linear
+                       equation and a quadratic equation;
+               (D)     determine the reasonableness of solutions to systems of a linear equation and a quadratic
+                       equation in two variables;
+               (E)     formulate systems of at least two linear inequalities in two variables;
+               (F)     solve systems of two or more linear inequalities in two variables; and
+               (G)     determine possible solutions in the solution set of systems of two or more linear
+                       inequalities in two variables.
+       (4)     Quadratic and square root functions, equations, and inequalities. The student applies mathematical
+               processes to understand that quadratic and square root functions, equations, and quadratic
+               inequalities can be used to model situations, solve problems, and make predictions. The student is
+               expected to:
+               (A)     write the quadratic function given three specified points in the plane;
+               (B)     write the equation of a parabola using given attributes, including vertex, focus, directrix,
+                       axis of symmetry, and direction of opening;
+               (C)     determine the effect on the graph of f(x) = √x when f(x) is replaced by af(x), f(x) + d,
+                       f(bx), and f(x - c) for specific positive and negative values of a, b, c, and d;
+               (D)     transform a quadratic function f(x) = ax2 + bx + c to the form f(x) = a(x - h)2 + k to
+                       identify the different attributes of f(x);
+               (E)     formulate quadratic and square root equations using technology given a table of data;
+               (F)     solve quadratic and square root equations;
+               (G)     identify extraneous solutions of square root equations; and
+               (H)     solve quadratic inequalities.
+       (5)     Exponential and logarithmic functions and equations. The student applies mathematical processes
+               to understand that exponential and logarithmic functions can be used to model situations and solve
+               problems. The student is expected to:
+               (A)     determine the effects on the key attributes on the graphs of f(x) = bx and f(x) = logb (x)
+                       where b is 2, 10, and e when f(x) is replaced by af(x), f(x) + d, and f(x - c) for specific
+                       positive and negative real values of a, c, and d;
+               (B)     formulate exponential and logarithmic equations that model real-world situations,
+                       including exponential relationships written in recursive notation;
+               (C)     rewrite exponential equations as their corresponding logarithmic equations and
+                       logarithmic equations as their corresponding exponential equations;
+               (D)     solve exponential equations of the form y = abx where a is a nonzero real number and b is
+                       greater than zero and not equal to one and single logarithmic equations having real
+                       solutions; and
+
+
+
+
+October 2015 Update                                                                                           Page 7
+§111.C.                                                                                                    High School
+
+                (E)      determine the reasonableness of a solution to a logarithmic equation.
+          (6)   Cubic, cube root, absolute value and rational functions, equations, and inequalities. The student
+                applies mathematical processes to understand that cubic, cube root, absolute value and rational
+                functions, equations, and inequalities can be used to model situations, solve problems, and make
+                predictions. The student is expected to:
+                (A)      analyze the effect on the graphs of f(x) = x3 and f(x) = 3√x when f(x) is replaced by af(x),
+                         f(bx), f(x - c), and f(x) + d for specific positive and negative real values of a, b, c, and d;
+                (B)      solve cube root equations that have real roots;
+                (C)      analyze the effect on the graphs of f(x) = |x| when f(x) is replaced by af(x), f(bx), f(x-c),
+                         and f(x) + d for specific positive and negative real values of a, b, c, and d;
+                (D)      formulate absolute value linear equations;
+                (E)      solve absolute value linear equations;
+                (F)      solve absolute value linear inequalities;
+                (G)      analyze the effect on the graphs of f(x) = 1/x when f(x) is replaced by af(x), f(bx), f(x-c),
+                         and f(x) + d for specific positive and negative real values of a, b, c, and d;
+                (H)      formulate rational equations that model real-world situations;
+                (I)      solve rational equations that have real solutions;
+                (J)      determine the reasonableness of a solution to a rational equation;
+                (K)      determine the asymptotic restrictions on the domain of a rational function and represent
+                         domain and range using interval notation, inequalities, and set notation; and
+                (L)      formulate and solve equations involving inverse variation.
+          (7)   Number and algebraic methods. The student applies mathematical processes to simplify and
+                perform operations on expressions and to solve equations. The student is expected to:
+                (A)      add, subtract, and multiply complex numbers;
+                (B)      add, subtract, and multiply polynomials;
+                (C)      determine the quotient of a polynomial of degree three and of degree four when divided
+                         by a polynomial of degree one and of degree two;
+                (D)      determine the linear factors of a polynomial function of degree three and of degree four
+                         using algebraic methods;
+                (E)      determine linear and quadratic factors of a polynomial expression of degree three and of
+                         degree four, including factoring the sum and difference of two cubes and factoring by
+                         grouping;
+                (F)      determine the sum, difference, product, and quotient of rational expressions with integral
+                         exponents of degree one and of degree two;
+                (G)      rewrite radical expressions that contain variables to equivalent forms;
+                (H)      solve equations involving rational exponents; and
+                (I)      write the domain and range of a function in interval notation, inequalities, and set
+                         notation.
+          (8)   Data. The student applies mathematical processes to analyze data, select appropriate models, write
+                corresponding functions, and make predictions. The student is expected to:
+                (A)      analyze data to select the appropriate model from among linear, quadratic, and
+                         exponential models;
+
+
+
+
+Page 8                                                                                            October 2015 Update
+High School                                                                                                   §111.C.
+
+                 (B)      use regression methods available through technology to write a linear function, a
+                          quadratic function, and an exponential function from a given set of data; and
+                 (C)      predict and make decisions and critical judgments from a given set of data using linear,
+                          quadratic, and exponential models.
+Source: The provisions of this §111.40 adopted to be effective September 10, 2012, 37 TexReg 7109.
+
+§111.41. Geometry, Adopted 2012 (One Credit).
+(a)     General requirements. Students shall be awarded one credit for successful completion of this course.
+        Prerequisite: Algebra I.
+(b)     Introduction.
+        (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                 knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                 embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                 Texas will lead the way in mathematics education and prepare all Texas students for the
+                 challenges they will face in the 21st century.
+        (2)      The process standards describe ways in which students are expected to engage in the content. The
+                 placement of the process standards at the beginning of the knowledge and skills listed for each
+                 grade and course is intentional. The process standards weave the other knowledge and skills
+                 together so that students may be successful problem solvers and use mathematics efficiently and
+                 effectively in daily life. The process standards are integrated at every grade level and course.
+                 When possible, students will apply mathematics to problems arising in everyday life, society, and
+                 the workplace. Students will use a problem-solving model that incorporates analyzing given
+                 information, formulating a plan or strategy, determining a solution, justifying the solution, and
+                 evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                 appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                 techniques such as mental math, estimation, and number sense to solve problems. Students will
+                 effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                 representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                 relationships to generate solutions and make connections and predictions. Students will analyze
+                 mathematical relationships to connect and communicate mathematical ideas. Students will display,
+                 explain, or justify mathematical ideas and arguments using precise mathematical language in
+                 written or oral communication.
+        (3)      In Geometry, students will build on the knowledge and skills for mathematics in Kindergarten-
+                 Grade 8 and Algebra I to strengthen their mathematical reasoning skills in geometric contexts.
+                 Within the course, students will begin to focus on more precise terminology, symbolic
+                 representations, and the development of proofs. Students will explore concepts covering
+                 coordinate and transformational geometry; logical argument and constructions; proof and
+                 congruence; similarity, proof, and trigonometry; two- and three-dimensional figures; circles; and
+                 probability. Students will connect previous knowledge from Algebra I to Geometry through the
+                 coordinate and transformational geometry strand. In the logical arguments and constructions
+                 strand, students are expected to create formal constructions using a straight edge and compass.
+                 Though this course is primarily Euclidean geometry, students should complete the course with an
+                 understanding that non-Euclidean geometries exist. In proof and congruence, students will use
+                 deductive reasoning to justify, prove and apply theorems about geometric figures. Throughout the
+                 standards, the term "prove" means a formal proof to be shown in a paragraph, a flow chart, or two-
+                 column formats. Proportionality is the unifying component of the similarity, proof, and
+                 trigonometry strand. Students will use their proportional reasoning skills to prove and apply
+                 theorems and solve problems in this strand. The two- and three-dimensional figure strand focuses
+                 on the application of formulas in multi-step situations since students have developed background
+                 knowledge in two- and three-dimensional figures. Using patterns to identify geometric properties,
+                 students will apply theorems about circles to determine relationships between special segments
+                 and angles in circles. Due to the emphasis of probability and statistics in the college and career
+
+
+
+October 2015 Update                                                                                            Page 9
+§111.C.                                                                                                   High School
+
+                  readiness standards, standards dealing with probability have been added to the geometry
+                  curriculum to ensure students have proper exposure to these topics before pursuing their post-
+                  secondary education.
+          (4)     These standards are meant to provide clarity and specificity in regards to the content covered in
+                  the high school geometry course. These standards are not meant to limit the methodologies used to
+                  convey this knowledge to students. Though the standards are written in a particular order, they are
+                  not necessarily meant to be taught in the given order. In the standards, the phrase "to solve
+                  problems" includes both contextual and non-contextual problems unless specifically stated.
+          (5)     Statements that contain the word "including" reference content that must be mastered, while those
+                  containing the phrase "such as" are intended as possible illustrative examples.
+(c)       Knowledge and skills.
+          (1)     Mathematical process standards. The student uses mathematical processes to acquire and
+                  demonstrate mathematical understanding. The student is expected to:
+                  (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+                  (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                           a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                           problem-solving process and the reasonableness of the solution;
+                  (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                           appropriate, and techniques, including mental math, estimation, and number sense as
+                           appropriate, to solve problems;
+                  (D)      communicate mathematical ideas, reasoning, and their implications using multiple
+                           representations, including symbols, diagrams, graphs, and language as appropriate;
+                  (E)      create and use representations to organize, record, and communicate mathematical ideas;
+                  (F)      analyze mathematical relationships to connect and communicate mathematical ideas; and
+                  (G)      display, explain, and justify mathematical ideas and arguments using precise
+                           mathematical language in written or oral communication.
+          (2)     Coordinate and transformational geometry. The student uses the process skills to understand the
+                  connections between algebra and geometry and uses the one- and two-dimensional coordinate
+                  systems to verify geometric conjectures. The student is expected to:
+                  (A)      determine the coordinates of a point that is a given fractional distance less than one from
+                           one end of a line segment to the other in one- and two-dimensional coordinate systems,
+                           including finding the midpoint;
+                  (B)      derive and use the distance, slope, and midpoint formulas to verify geometric
+                           relationships, including congruence of segments and parallelism or perpendicularity of
+                           pairs of lines; and
+                  (C)      determine an equation of a line parallel or perpendicular to a given line that passes
+                           through a given point.
+          (3)     Coordinate and transformational geometry. The student uses the process skills to generate and
+                  describe rigid transformations (translation, reflection, and rotation) and non-rigid transformations
+                  (dilations that preserve similarity and reductions and enlargements that do not preserve similarity).
+                  The student is expected to:
+                  (A)      describe and perform transformations of figures in a plane using coordinate notation;
+                  (B)      determine the image or pre-image of a given two-dimensional figure under a composition
+                           of rigid transformations, a composition of non-rigid transformations, and a composition
+                           of both, including dilations where the center can be any point in the plane;
+
+
+
+
+Page 10                                                                                          October 2015 Update
+High School                                                                                                    §111.C.
+
+               (C)      identify the sequence of transformations that will carry a given pre-image onto an image
+                        on and off the coordinate plane; and
+               (D)      identify and distinguish between reflectional and rotational symmetry in a plane figure.
+       (4)     Logical argument and constructions. The student uses the process skills with deductive reasoning
+               to understand geometric relationships. The student is expected to:
+               (A)      distinguish between undefined terms, definitions, postulates, conjectures, and theorems;
+               (B)      identify and determine the validity of the converse, inverse, and contrapositive of a
+                        conditional statement and recognize the connection between a biconditional statement
+                        and a true conditional statement with a true converse;
+               (C)      verify that a conjecture is false using a counterexample; and
+               (D)      compare geometric relationships between Euclidean and spherical geometries, including
+                        parallel lines and the sum of the angles in a triangle.
+       (5)     Logical argument and constructions. The student uses constructions to validate conjectures about
+               geometric figures. The student is expected to:
+               (A)      investigate patterns to make conjectures about geometric relationships, including angles
+                        formed by parallel lines cut by a transversal, criteria required for triangle congruence,
+                        special segments of triangles, diagonals of quadrilaterals, interior and exterior angles of
+                        polygons, and special segments and angles of circles choosing from a variety of tools;
+               (B)      construct congruent segments, congruent angles, a segment bisector, an angle bisector,
+                        perpendicular lines, the perpendicular bisector of a line segment, and a line parallel to a
+                        given line through a point not on a line using a compass and a straightedge;
+               (C)      use the constructions of congruent segments, congruent angles, angle bisectors, and
+                        perpendicular bisectors to make conjectures about geometric relationships; and
+               (D)      verify the Triangle Inequality theorem using constructions and apply the theorem to solve
+                        problems.
+       (6)     Proof and congruence. The student uses the process skills with deductive reasoning to prove and
+               apply theorems by using a variety of methods such as coordinate, transformational, and axiomatic
+               and formats such as two-column, paragraph, and flow chart. The student is expected to:
+               (A)      verify theorems about angles formed by the intersection of lines and line segments,
+                        including vertical angles, and angles formed by parallel lines cut by a transversal and
+                        prove equidistance between the endpoints of a segment and points on its perpendicular
+                        bisector and apply these relationships to solve problems;
+               (B)      prove two triangles are congruent by applying the Side-Angle-Side, Angle-Side-Angle,
+                        Side-Side-Side, Angle-Angle-Side, and Hypotenuse-Leg congruence conditions;
+               (C)      apply the definition of congruence, in terms of rigid transformations, to identify
+                        congruent figures and their corresponding sides and angles;
+               (D)      verify theorems about the relationships in triangles, including proof of the Pythagorean
+                        Theorem, the sum of interior angles, base angles of isosceles triangles, midsegments, and
+                        medians, and apply these relationships to solve problems; and
+               (E)      prove a quadrilateral is a parallelogram, rectangle, square, or rhombus using opposite
+                        sides, opposite angles, or diagonals and apply these relationships to solve problems.
+       (7)     Similarity, proof, and trigonometry. The student uses the process skills in applying similarity to
+               solve problems. The student is expected to:
+               (A)      apply the definition of similarity in terms of a dilation to identify similar figures and their
+                        proportional sides and the congruent corresponding angles; and
+
+
+
+
+October 2015 Update                                                                                            Page 11
+§111.C.                                                                                                   High School
+
+                 (B)      apply the Angle-Angle criterion to verify similar triangles and apply the proportionality
+                          of the corresponding sides to solve problems.
+          (8)    Similarity, proof, and trigonometry. The student uses the process skills with deductive reasoning
+                 to prove and apply theorems by using a variety of methods such as coordinate, transformational,
+                 and axiomatic and formats such as two-column, paragraph, and flow chart. The student is expected
+                 to:
+                 (A)      prove theorems about similar triangles, including the Triangle Proportionality theorem,
+                          and apply these theorems to solve problems; and
+                 (B)      identify and apply the relationships that exist when an altitude is drawn to the hypotenuse
+                          of a right triangle, including the geometric mean, to solve problems.
+          (9)    Similarity, proof, and trigonometry. The student uses the process skills to understand and apply
+                 relationships in right triangles. The student is expected to:
+                 (A)      determine the lengths of sides and measures of angles in a right triangle by applying the
+                          trigonometric ratios sine, cosine, and tangent to solve problems; and
+                 (B)      apply the relationships in special right triangles 30°-60°-90° and 45°-45°-90° and the
+                          Pythagorean theorem, including Pythagorean triples, to solve problems.
+          (10)   Two-dimensional and three-dimensional figures. The student uses the process skills to recognize
+                 characteristics and dimensional changes of two- and three-dimensional figures. The student is
+                 expected to:
+                 (A)      identify the shapes of two-dimensional cross-sections of prisms, pyramids, cylinders,
+                          cones, and spheres and identify three-dimensional objects generated by rotations of two-
+                          dimensional shapes; and
+                 (B)      determine and describe how changes in the linear dimensions of a shape affect its
+                          perimeter, area, surface area, or volume, including proportional and non-proportional
+                          dimensional change.
+          (11)   Two-dimensional and three-dimensional figures. The student uses the process skills in the
+                 application of formulas to determine measures of two- and three-dimensional figures. The student
+                 is expected to:
+                 (A)      apply the formula for the area of regular polygons to solve problems using appropriate
+                          units of measure;
+                 (B)      determine the area of composite two-dimensional figures comprised of a combination of
+                          triangles, parallelograms, trapezoids, kites, regular polygons, or sectors of circles to solve
+                          problems using appropriate units of measure;
+                 (C)      apply the formulas for the total and lateral surface area of three-dimensional figures,
+                          including prisms, pyramids, cones, cylinders, spheres, and composite figures, to solve
+                          problems using appropriate units of measure; and
+                 (D)      apply the formulas for the volume of three-dimensional figures, including prisms,
+                          pyramids, cones, cylinders, spheres, and composite figures, to solve problems using
+                          appropriate units of measure.
+          (12)   Circles. The student uses the process skills to understand geometric relationships and apply
+                 theorems and equations about circles. The student is expected to:
+                 (A)      apply theorems about circles, including relationships among angles, radii, chords,
+                          tangents, and secants, to solve non-contextual problems;
+                 (B)      apply the proportional relationship between the measure of an arc length of a circle and
+                          the circumference of the circle to solve problems;
+
+
+
+
+Page 12                                                                                          October 2015 Update
+High School                                                                                                     §111.C.
+
+                 (C)      apply the proportional relationship between the measure of the area of a sector of a circle
+                          and the area of the circle to solve problems;
+                 (D)      describe radian measure of an angle as the ratio of the length of an arc intercepted by a
+                          central angle and the radius of the circle; and
+                 (E)      show that the equation of a circle with center at the origin and radius r is x2 + y2 = r2 and
+                          determine the equation for the graph of a circle with radius r and center (h, k), (x - h)2 +
+                          (y - k)2 =r2.
+        (13)     Probability. The student uses the process skills to understand probability in real-world situations
+                 and how to apply independence and dependence of events. The student is expected to:
+                 (A)      develop strategies to use permutations and combinations to solve contextual problems;
+                 (B)      determine probabilities based on area to solve contextual problems;
+                 (C)      identify whether two events are independent and compute the probability of the two
+                          events occurring together with or without replacement;
+                 (D)      apply conditional probability in contextual problems; and
+                 (E)      apply independence in contextual problems.
+Source: The provisions of this §111.41 adopted to be effective September 10, 2012, 37 TexReg 7109.
+
+§111.42. Precalculus, Adopted 2012 (One-Half to One Credit).
+(a)     General requirements. Students shall be awarded one-half to one credit for successful completion of this
+        course. Prerequisites: Algebra I, Geometry, and Algebra II.
+(b)     Introduction.
+        (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                 knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                 embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                 Texas will lead the way in mathematics education and prepare all Texas students for the
+                 challenges they will face in the 21st century.
+        (2)      The process standards describe ways in which students are expected to engage in the content. The
+                 placement of the process standards at the beginning of the knowledge and skills listed for each
+                 grade and course is intentional. The process standards weave the other knowledge and skills
+                 together so that students may be successful problem solvers and use mathematics efficiently and
+                 effectively in daily life. The process standards are integrated at every grade level and course.
+                 When possible, students will apply mathematics to problems arising in everyday life, society, and
+                 the workplace. Students will use a problem-solving model that incorporates analyzing given
+                 information, formulating a plan or strategy, determining a solution, justifying the solution, and
+                 evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                 appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                 techniques such as mental math, estimation, and number sense to solve problems. Students will
+                 effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                 representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                 relationships to generate solutions and make connections and predictions. Students will analyze
+                 mathematical relationships to connect and communicate mathematical ideas. Students will display,
+                 explain, or justify mathematical ideas and arguments using precise mathematical language in
+                 written or oral communication.
+        (3)      Precalculus is the preparation for calculus. The course approaches topics from a function point of
+                 view, where appropriate, and is designed to strengthen and enhance conceptual understanding and
+                 mathematical reasoning used when modeling and solving mathematical and real-world problems.
+                 Students systematically work with functions and their multiple representations. The study of
+                 Precalculus deepens students' mathematical understanding and fluency with algebra and
+                 trigonometry and extends their ability to make connections and apply concepts and procedures at
+
+
+October 2015 Update                                                                                             Page 13
+§111.C.                                                                                                    High School
+
+                  higher levels. Students investigate and explore mathematical ideas, develop multiple strategies for
+                  analyzing complex situations, and use technology to build understanding, make connections
+                  between representations, and provide support in solving problems.
+          (4)     Statements that contain the word "including" reference content that must be mastered, while those
+                  containing the phrase "such as" are intended as possible illustrative examples.
+(c)       Knowledge and skills.
+          (1)     Mathematical process standards. The student uses mathematical processes to acquire and
+                  demonstrate mathematical understanding. The student is expected to:
+                  (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+                  (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                           a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                           problem-solving process and the reasonableness of the solution;
+                  (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                           appropriate, and techniques, including mental math, estimation, and number sense as
+                           appropriate, to solve problems;
+                  (D)      communicate mathematical ideas, reasoning, and their implications using multiple
+                           representations, including symbols, diagrams, graphs, and language as appropriate;
+                  (E)      create and use representations to organize, record, and communicate mathematical ideas;
+                  (F)      analyze mathematical relationships to connect and communicate mathematical ideas; and
+                  (G)      display, explain, and justify mathematical ideas and arguments using precise
+                           mathematical language in written or oral communication.
+          (2)     Functions. The student uses process standards in mathematics to explore, describe, and analyze the
+                  attributes of functions. The student makes connections between multiple representations of
+                  functions and algebraically constructs new functions. The student analyzes and uses functions to
+                  model real-world problems. The student is expected to:
+                  (A)      use the composition of two functions to model and solve real-world problems;
+                  (B)      demonstrate that function composition is not always commutative;
+                  (C)      represent a given function as a composite function of two or more functions;
+                  (D)      describe symmetry of graphs of even and odd functions;
+                  (E)      determine an inverse function, when it exists, for a given function over its domain or a
+                           subset of its domain and represent the inverse using multiple representations;
+                  (F)      graph exponential, logarithmic, rational, polynomial, power, trigonometric, inverse
+                           trigonometric, and piecewise defined functions, including step functions;
+                  (G)      graph functions, including exponential, logarithmic, sine, cosine, rational, polynomial,
+                           and power functions and their transformations, including af(x), f(x) + d, f(x - c), f(bx) for
+                           specific values of a, b, c, and d, in mathematical and real-world problems;
+                  (H)      graph arcsin x and arccos x and describe the limitations on the domain;
+                  (I)      determine and analyze the key features of exponential, logarithmic, rational, polynomial,
+                           power, trigonometric, inverse trigonometric, and piecewise defined functions, including
+                           step functions such as domain, range, symmetry, relative maximum, relative minimum,
+                           zeros, asymptotes, and intervals over which the function is increasing or decreasing;
+                  (J)      analyze and describe end behavior of functions, including exponential, logarithmic,
+                           rational, polynomial, and power functions, using infinity notation to communicate this
+                           characteristic in mathematical and real-world problems;
+
+
+
+
+Page 14                                                                                           October 2015 Update
+High School                                                                                                    §111.C.
+
+               (K)     analyze characteristics of rational functions and the behavior of the function around the
+                       asymptotes, including horizontal, vertical, and oblique asymptotes;
+               (L)     determine various types of discontinuities in the interval (-∞, ∞) as they relate to
+                       functions and explore the limitations of the graphing calculator as it relates to the
+                       behavior of the function around discontinuities;
+               (M)     describe the left-sided behavior and the right-sided behavior of the graph of a function
+                       around discontinuities;
+               (N)     analyze situations modeled by functions, including exponential, logarithmic, rational,
+                       polynomial, and power functions, to solve real-world problems;
+               (O)     develop and use a sinusoidal function that models a situation in mathematical and real-
+                       world problems; and
+               (P)     determine the values of the trigonometric functions at the special angles and relate them
+                       in mathematical and real-world problems.
+       (3)     Relations and geometric reasoning. The student uses the process standards in mathematics to
+               model and make connections between algebraic and geometric relations. The student is expected
+               to:
+               (A)     graph a set of parametric equations;
+               (B)     convert parametric equations into rectangular relations and convert rectangular relations
+                       into parametric equations;
+               (C)     use parametric equations to model and solve mathematical and real-world problems;
+               (D)     graph points in the polar coordinate system and convert between rectangular coordinates
+                       and polar coordinates;
+               (E)     graph polar equations by plotting points and using technology;
+               (F)     determine the conic section formed when a plane intersects a double-napped cone;
+               (G)     make connections between the locus definition of conic sections and their equations in
+                       rectangular coordinates;
+               (H)     use the characteristics of an ellipse to write the equation of an ellipse with center (h, k);
+                       and
+               (I)     use the characteristics of a hyperbola to write the equation of a hyperbola with center (h,
+                       k).
+       (4)     Number and measure. The student uses process standards in mathematics to apply appropriate
+               techniques, tools, and formulas to calculate measures in mathematical and real-world problems.
+               The student is expected to:
+               (A)     determine the relationship between the unit circle and the definition of a periodic function
+                       to evaluate trigonometric functions in mathematical and real-world problems;
+               (B)     describe the relationship between degree and radian measure on the unit circle;
+               (C)     represent angles in radians or degrees based on the concept of rotation and find the
+                       measure of reference angles and angles in standard position;
+               (D)     represent angles in radians or degrees based on the concept of rotation in mathematical
+                       and real-world problems, including linear and angular velocity;
+               (E)     determine the value of trigonometric ratios of angles and solve problems involving
+                       trigonometric ratios in mathematical and real-world problems;
+               (F)     use trigonometry in mathematical and real-world problems, including directional bearing;
+               (G)     use the Law of Sines in mathematical and real-world problems;
+
+
+
+October 2015 Update                                                                                            Page 15
+§111.C.                                                                                                     High School
+
+                   (H)      use the Law of Cosines in mathematical and real-world problems;
+                   (I)      use vectors to model situations involving magnitude and direction;
+                   (J)      represent the addition of vectors and the multiplication of a vector by a scalar
+                            geometrically and symbolically; and
+                   (K)      apply vector addition and multiplication of a vector by a scalar in mathematical and real-
+                            world problems.
+          (5)      Algebraic reasoning. The student uses process standards in mathematics to evaluate expressions,
+                   describe patterns, formulate models, and solve equations and inequalities using properties,
+                   procedures, or algorithms. The student is expected to:
+                   (A)      evaluate finite sums and geometric series, when possible, written in sigma notation;
+                   (B)      represent arithmetic sequences and geometric sequences using recursive formulas;
+                   (C)      calculate the nth term and the nth partial sum of an arithmetic series in mathematical and
+                            real-world problems;
+                   (D)      represent arithmetic series and geometric series using sigma notation;
+                   (E)      calculate the nth term of a geometric series, the nth partial sum of a geometric series, and
+                            sum of an infinite geometric series when it exists;
+                   (F)      apply the Binomial Theorem for the expansion of (a + b)n in powers of a and b for a
+                            positive integer n, where a and b are any numbers;
+                   (G)      use the properties of logarithms to evaluate or transform logarithmic expressions;
+                   (H)      generate and solve logarithmic equations in mathematical and real-world problems;
+                   (I)      generate and solve exponential equations in mathematical and real-world problems;
+                   (J)      solve polynomial equations with real coefficients by applying a variety of techniques in
+                            mathematical and real-world problems;
+                   (K)      solve polynomial inequalities with real coefficients by applying a variety of techniques
+                            and write the solution set of the polynomial inequality in interval notation in
+                            mathematical and real-world problems;
+                   (L)      solve rational inequalities with real coefficients by applying a variety of techniques and
+                            write the solution set of the rational inequality in interval notation in mathematical and
+                            real-world problems;
+                   (M)      use trigonometric identities such as reciprocal, quotient, Pythagorean, cofunctions,
+                            even/odd, and sum and difference identities for cosine and sine to simplify trigonometric
+                            expressions; and
+                   (N)      generate and solve trigonometric equations in mathematical and real-world problems.
+Source: The provisions of this §111.42 adopted to be effective September 10, 2012, 37 TexReg 7109.
+
+§111.43. Mathematical Models with Applications, Adopted 2012 (One Credit).
+(a)       General requirements. Students can be awarded one credit for successful completion of this course.
+          Prerequisite: Algebra I.
+(b)       Introduction.
+          (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                   knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                   embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                   Texas will lead the way in mathematics education and prepare all Texas students for the
+                   challenges they will face in the 21st century.
+
+
+
+Page 16                                                                                            October 2015 Update
+High School                                                                                                     §111.C.
+
+       (2)     The process standards describe ways in which students are expected to engage in the content. The
+               placement of the process standards at the beginning of the knowledge and skills listed for each
+               grade and course is intentional. The process standards weave the other knowledge and skills
+               together so that students may be successful problem solvers and use mathematics efficiently and
+               effectively in daily life. The process standards are integrated at every grade level and course.
+               When possible, students will apply mathematics to problems arising in everyday life, society, and
+               the workplace. Students will use a problem-solving model that incorporates analyzing given
+               information, formulating a plan or strategy, determining a solution, justifying the solution, and
+               evaluating the problem-solving process and the reasonableness of the solution. Students will select
+               appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+               techniques such as mental math, estimation, and number sense to solve problems. Students will
+               effectively communicate mathematical ideas, reasoning, and their implications using multiple
+               representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+               relationships to generate solutions and make connections and predictions. Students will analyze
+               mathematical relationships to connect and communicate mathematical ideas. Students will display,
+               explain, or justify mathematical ideas and arguments using precise mathematical language in
+               written or oral communication.
+       (3)     Mathematical Models with Applications is designed to build on the knowledge and skills for
+               mathematics in Kindergarten-Grade 8 and Algebra I. This mathematics course provides a path for
+               students to succeed in Algebra II and prepares them for various post-secondary choices. Students
+               learn to apply mathematics through experiences in personal finance, science, engineering, fine
+               arts, and social sciences. Students use algebraic, graphical, and geometric reasoning to recognize
+               patterns and structure, model information, solve problems, and communicate solutions. Students
+               will select from tools such as physical objects; manipulatives; technology, including graphing
+               calculators, data collection devices, and computers; and paper and pencil and from methods such
+               as algebraic techniques, geometric reasoning, patterns, and mental math to solve problems.
+       (4)     In Mathematical Models with Applications, students will use a mathematical modeling cycle to
+               analyze problems, understand problems better, and improve decisions. A basic mathematical
+               modeling cycle is summarized in this paragraph. The student will:
+               (A)      represent:
+                        (i)      identify the variables in the problem and select those that represent essential
+                                 features; and
+                        (ii)     formulate a model by creating and selecting from representations such as
+                                 geometric, graphical, tabular, algebraic, or statistical that describe the
+                                 relationships between the variables;
+               (B)      compute: analyze and perform operations on the relationships between the variables to
+                        draw conclusions;
+               (C)      interpret: interpret the results of the mathematics in terms of the original problem;
+               (D)      revise: confirm the conclusions by comparing the conclusions with the problem and
+                        revising as necessary; and
+               (E)      report: report on the conclusions and the reasoning behind the conclusions.
+       (5)     Statements that contain the word "including" reference content that must be mastered, while those
+               containing the phrase "such as" are intended as possible illustrative examples.
+(c)    Knowledge and skills.
+       (1)     Mathematical process standards. The student uses mathematical processes to acquire and
+               demonstrate mathematical understanding. The student is expected to:
+               (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+
+
+
+
+October 2015 Update                                                                                             Page 17
+§111.C.                                                                                                 High School
+
+                (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                         a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                         problem-solving process and the reasonableness of the solution;
+                (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                         appropriate, and techniques, including mental math, estimation, and number sense as
+                         appropriate, to solve problems;
+                (D)      communicate mathematical ideas, reasoning, and their implications using multiple
+                         representations, including symbols, diagrams, graphs, and language as appropriate;
+                (E)      create and use representations to organize, record, and communicate mathematical ideas;
+                (F)      analyze mathematical relationships to connect and communicate mathematical ideas; and
+                (G)      display, explain, and justify mathematical ideas and arguments using precise
+                         mathematical language in written or oral communication.
+          (2)   Mathematical modeling in personal finance. The student uses mathematical processes with
+                graphical and numerical techniques to study patterns and analyze data related to personal finance.
+                The student is expected to:
+                (A)      use rates and linear functions to solve problems involving personal finance and
+                         budgeting, including compensations and deductions;
+                (B)      solve problems involving personal taxes; and
+                (C)      analyze data to make decisions about banking, including options for online banking,
+                         checking accounts, overdraft protection, processing fees, and debit card/ATM fees.
+          (3)   Mathematical modeling in personal finance. The student uses mathematical processes with
+                algebraic formulas, graphs, and amortization modeling to solve problems involving credit. The
+                student is expected to:
+                (A)      use formulas to generate tables to display series of payments for loan amortizations
+                         resulting from financed purchases;
+                (B)      analyze personal credit options in retail purchasing and compare relative advantages and
+                         disadvantages of each option;
+                (C)      use technology to create amortization models to investigate home financing and compare
+                         buying a home to renting a home; and
+                (D)      use technology to create amortization models to investigate automobile financing and
+                         compare buying a vehicle to leasing a vehicle.
+          (4)   Mathematical modeling in personal finance. The student uses mathematical processes with
+                algebraic formulas, numerical techniques, and graphs to solve problems related to financial
+                planning. The student is expected to:
+                (A)      analyze and compare coverage options and rates in insurance;
+                (B)      investigate and compare investment options, including stocks, bonds, annuities,
+                         certificates of deposit, and retirement plans; and
+                (C)      analyze types of savings options involving simple and compound interest and compare
+                         relative advantages of these options.
+          (5)   Mathematical modeling in science and engineering. The student applies mathematical processes
+                with algebraic techniques to study patterns and analyze data as it applies to science. The student is
+                expected to:
+                (A)      use proportionality and inverse variation to describe physical laws such as Hook's Law,
+                         Newton's Second Law of Motion, and Boyle's Law;
+
+
+
+
+Page 18                                                                                        October 2015 Update
+High School                                                                                                  §111.C.
+
+               (B)      use exponential models available through technology to model growth and decay in
+                        areas, including radioactive decay; and
+               (C)      use quadratic functions to model motion.
+       (6)     Mathematical modeling in science and engineering. The student applies mathematical processes
+               with algebra and geometry to study patterns and analyze data as it applies to architecture and
+               engineering. The student is expected to:
+               (A)      use similarity, geometric transformations, symmetry, and perspective drawings to
+                        describe mathematical patterns and structure in architecture;
+               (B)      use scale factors with two-dimensional and three-dimensional objects to demonstrate
+                        proportional and non-proportional changes in surface area and volume as applied to
+                        fields;
+               (C)      use the Pythagorean Theorem and special right-triangle relationships to calculate
+                        distances; and
+               (D)      use trigonometric ratios to calculate distances and angle measures as applied to fields.
+       (7)     Mathematical modeling in fine arts. The student uses mathematical processes with algebra and
+               geometry to study patterns and analyze data as it applies to fine arts. The student is expected to:
+               (A)      use trigonometric ratios and functions available through technology to model periodic
+                        behavior in art and music;
+               (B)      use similarity, geometric transformations, symmetry, and perspective drawings to
+                        describe mathematical patterns and structure in art and photography;
+               (C)      use geometric transformations, proportions, and periodic motion to describe
+                        mathematical patterns and structure in music; and
+               (D)      use scale factors with two-dimensional and three-dimensional objects to demonstrate
+                        proportional and non-proportional changes in surface area and volume as applied to
+                        fields.
+       (8)     Mathematical modeling in social sciences. The student applies mathematical processes to
+               determine the number of elements in a finite sample space and compute the probability of an
+               event. The student is expected to:
+               (A)      determine the number of ways an event may occur using combinations, permutations, and
+                        the Fundamental Counting Principle;
+               (B)      compare theoretical to empirical probability; and
+               (C)      use experiments to determine the reasonableness of a theoretical model such as binomial
+                        or geometric.
+       (9)     Mathematical modeling in social sciences. The student applies mathematical processes and
+               mathematical models to analyze data as it applies to social sciences. The student is expected to:
+               (A)      interpret information from various graphs, including line graphs, bar graphs, circle
+                        graphs, histograms, scatterplots, dot plots, stem-and-leaf plots, and box and whisker
+                        plots, to draw conclusions from the data and determine the strengths and weaknesses of
+                        conclusions;
+               (B)      analyze numerical data using measures of central tendency (mean, median, and mode)
+                        and variability (range, interquartile range or IQR, and standard deviation) in order to
+                        make inferences with normal distributions;
+               (C)      distinguish the purposes and differences among types of research, including surveys,
+                        experiments, and observational studies;
+               (D)      use data from a sample to estimate population mean or population proportion;
+
+
+
+October 2015 Update                                                                                          Page 19
+§111.C.                                                                                                    High School
+
+                   (E)      analyze marketing claims based on graphs and statistics from electronic and print media
+                            and justify the validity of stated or implied conclusions; and
+                   (F)      use regression methods available through technology to model linear and exponential
+                            functions, interpret correlations, and make predictions.
+          (10)     Mathematical modeling in social sciences. The student applies mathematical processes to design a
+                   study and use graphical, numerical, and analytical techniques to communicate the results of the
+                   study. The student is expected to:
+                   (A)      formulate a meaningful question, determine the data needed to answer the question,
+                            gather the appropriate data, analyze the data, and draw reasonable conclusions; and
+                   (B)      communicate methods used, analyses conducted, and conclusions drawn for a data-
+                            analysis project through the use of one or more of the following: a written report, a visual
+                            display, an oral report, or a multi-media presentation.
+Statutory Authority: The provisions of this §111.43 issued under the Texas Education Code, §§7.102(c)(4), 28.002,
+and 28.025.
+Source: The provisions of this §111.43 adopted to be effective September 10, 2012, 37 TexReg 7109; amended to be
+effective August 24, 2015, 40 TexReg 5330.
+
+§111.44. Advanced Quantitative Reasoning, Adopted 2012 (One-Half to One Credit).
+(a)       General requirements. Students shall be awarded one-half to one credit for successful completion of this
+          course. Prerequisites: Geometry and Algebra II.
+(b)       Introduction.
+          (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                   knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                   embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                   Texas will lead the way in mathematics education and prepare all Texas students for the
+                   challenges they will face in the 21st century.
+          (2)      The process standards describe ways in which students are expected to engage in the content. The
+                   placement of the process standards at the beginning of the knowledge and skills listed for each
+                   grade and course is intentional. The process standards weave the other knowledge and skills
+                   together so that students may be successful problem solvers and use mathematics efficiently and
+                   effectively in daily life. The process standards are integrated at every grade level and course.
+                   When possible, students will apply mathematics to problems arising in everyday life, society, and
+                   the workplace. Students will use a problem-solving model that incorporates analyzing given
+                   information, formulating a plan or strategy, determining a solution, justifying the solution, and
+                   evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                   appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                   techniques such as mental math, estimation, and number sense to solve problems. Students will
+                   effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                   representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                   relationships to generate solutions and make connections and predictions. Students will analyze
+                   mathematical relationships to connect and communicate mathematical ideas. Students will display,
+                   explain, or justify mathematical ideas and arguments using precise mathematical language in
+                   written or oral communication.
+          (3)      In Advanced Quantitative Reasoning, students will develop and apply skills necessary for college,
+                   careers, and life. Course content consists primarily of applications of high school mathematics
+                   concepts to prepare students to become well-educated and highly informed 21st century citizens.
+                   Students will develop and apply reasoning, planning, and communication to make decisions and
+                   solve problems in applied situations involving numerical reasoning, probability, statistical
+                   analysis, finance, mathematical selection, and modeling with algebra, geometry, trigonometry, and
+                   discrete mathematics.
+
+
+
+Page 20                                                                                           October 2015 Update
+High School                                                                                               §111.C.
+
+       (4)     Statements that contain the word "including" reference content that must be mastered, while those
+               containing the phrase "such as" are intended as possible illustrative examples.
+(c)    Knowledge and skills.
+       (1)     Mathematical process standards. The student uses mathematical processes to acquire and
+               demonstrate mathematical understanding. The student is expected to:
+               (A)     apply mathematics to problems arising in everyday life, society, and the workplace;
+               (B)     use a problem-solving model that incorporates analyzing given information, formulating
+                       a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                       problem-solving process and the reasonableness of the solution;
+               (C)     select tools, including real objects, manipulatives, paper and pencil, and technology as
+                       appropriate, and techniques, including mental math, estimation, and number sense as
+                       appropriate, to solve problems;
+               (D)     communicate mathematical ideas, reasoning, and their implications using multiple
+                       representations, including symbols, diagrams, graphs, and language as appropriate;
+               (E)     create and use representations to organize, record, and communicate mathematical ideas;
+               (F)     analyze mathematical relationships to connect and communicate mathematical ideas; and
+               (G)     display, explain, and justify mathematical ideas and arguments using precise
+                       mathematical language in written or oral communication.
+       (2)     Numeric reasoning. The student applies the process standards in mathematics to generate new
+               understandings by extending existing knowledge. The student generates new mathematical
+               understandings through problems involving numerical data that arise in everyday life, society, and
+               the workplace. The student extends existing knowledge and skills to analyze real-world situations.
+               The student is expected to:
+               (A)     use precision and accuracy in real-life situations related to measurement and significant
+                       figures;
+               (B)     apply and analyze published ratings, weighted averages, and indices to make informed
+                       decisions;
+               (C)     solve problems involving quantities that are not easily measured using proportionality;
+               (D)     solve geometric problems involving indirect measurement, including similar triangles,
+                       the Pythagorean Theorem, Law of Sines, Law of Cosines, and the use of dynamic
+                       geometry software;
+               (E)     solve problems involving large quantities using combinatorics;
+               (F)     use arrays to efficiently manage large collections of data and add, subtract, and multiply
+                       matrices to solve applied problems, including geometric transformations;
+               (G)     analyze various voting and selection processes to compare results in given situations; and
+               (H)     select and apply an algorithm of interest to solve real-life problems such as problems
+                       using recursion or iteration involving population growth or decline, fractals, and
+                       compound interest; the validity in recorded and transmitted data using checksums and
+                       hashing; sports rankings, weighted class rankings, and search engine rankings; and
+                       problems involving scheduling or routing situations using vertex-edge graphs, critical
+                       paths, Euler paths, and minimal spanning trees and communicate to peers the application
+                       of the algorithm in precise mathematical and nontechnical language.
+       (3)     Algebraic reasoning (expressions, equations, and generalized relationships). The student applies
+               the process standards in mathematics to create and analyze mathematical models of everyday
+               situations to make informed decisions related to earning, investing, spending, and borrowing
+               money by appropriate, proficient, and efficient use of tools, including technology. The student
+
+
+
+October 2015 Update                                                                                       Page 21
+§111.C.                                                                                                  High School
+
+                uses mathematical relationships to make connections and predictions. The student judges the
+                validity of a prediction and uses mathematical models to represent, analyze, and solve dynamic
+                real-world problems. The student is expected to:
+                (A)      collect numerical bivariate data to create a scatterplot, select a function to model the data,
+                         justify the model selection, and use the model to interpret results and make predictions;
+                (B)      describe the degree to which uncorrelated variables may or may not be related and
+                         analyze situations where correlated variables do or do not indicate a cause-and-effect
+                         relationship;
+                (C)      determine or analyze an appropriate growth or decay model for problem situations,
+                         including linear, exponential, and logistic functions;
+                (D)      determine or analyze an appropriate cyclical model for problem situations that can be
+                         modeled with periodic functions;
+                (E)      determine or analyze an appropriate piecewise model for problem situations;
+                (F)      create, represent, and analyze mathematical models for various types of income
+                         calculations to determine the best option for a given situation;
+                (G)      create, represent, and analyze mathematical models for expenditures, including those
+                         involving credit, to determine the best option for a given situation; and
+                (H)      create, represent, and analyze mathematical models and appropriate representations,
+                         including formulas and amortization tables, for various types of loans and investments to
+                         determine the best option for a given situation.
+          (4)   Probabilistic and statistical reasoning. The student uses the process standards in mathematics to
+                generate new understandings of probability and statistics. The student analyzes statistical
+                information and evaluates risk and return to connect mathematical ideas and make informed
+                decisions. The student applies a problem-solving model and statistical methods to design and
+                conduct a study that addresses one or more particular question(s). The student uses multiple
+                representations to communicate effectively the results of student-generated statistical studies and
+                the critical analysis of published statistical studies. The student is expected to:
+                (A)      use a two-way frequency table as a sample space to identify whether two events are
+                         independent and to interpret the results;
+                (B)      use the Addition Rule, P(A or B) = P(A) + P(B) - P(A and B), in mathematical and real-
+                         world problems;
+                (C)      calculate conditional probabilities and probabilities of compound events using tree
+                         diagrams, Venn diagrams, area models, and formulas;
+                (D)      interpret conditional probabilities and probabilities of compound events by analyzing
+                         representations to make decisions in problem situations;
+                (E)      use probabilities to make and justify decisions about risks in everyday life;
+                (F)      calculate expected value to analyze mathematical fairness, payoff, and risk;
+                (G)      determine the validity of logical arguments that include compound conditional statements
+                         by constructing truth tables;
+                (H)      identify limitations and lack of relevant information in studies reporting statistical
+                         information, especially when studies are reported in condensed form;
+                (I)      interpret and compare statistical results using appropriate technology given a margin of
+                         error;
+                (J)      identify potential misuses of statistics to justify particular conclusions, including
+                         assertions of a cause-and-effect relationship rather than an association, and missteps or
+                         fallacies in logical reasoning;
+
+
+
+Page 22                                                                                         October 2015 Update
+High School                                                                                                      §111.C.
+
+                 (K)      describe strengths and weaknesses of sampling techniques, data and graphical displays,
+                          and interpretations of summary statistics and other results appearing in a study, including
+                          reports published in the media;
+                 (L)      determine the need for and purpose of a statistical investigation and what type of
+                          statistical analysis can be used to answer a specific question or set of questions;
+                 (M)      identify the population of interest for a statistical investigation, select an appropriate
+                          sampling technique, and collect data;
+                 (N)      identify the variables to be used in a study;
+                 (O)      determine possible sources of statistical bias in a study and how bias may affect the
+                          validity of the results;
+                 (P)      create data displays for given data sets to investigate, compare, and estimate center,
+                          shape, spread, and unusual features of the data;
+                 (Q)      analyze possible sources of data variability, including those that can be controlled and
+                          those that cannot be controlled;
+                 (R)      report results of statistical studies to a particular audience, including selecting an
+                          appropriate presentation format, creating graphical data displays, and interpreting results
+                          in terms of the question studied;
+                 (S)      justify the design and the conclusion(s) of statistical studies, including the methods used;
+                          and
+                 (T)      communicate statistical results in oral and written formats using appropriate statistical
+                          and nontechnical language.
+Source: The provisions of this §111.44 adopted to be effective September 10, 2012, 37 TexReg 7109.
+
+§111.45. Independent Study in Mathematics, Adopted 2012 (One-Half to One Credit).
+(a)     General requirements.
+        (1)      Students shall be awarded one-half to one credit for successful completion of this course.
+                 Prerequisites: Geometry and Algebra II.
+        (2)      Students may repeat this course with different course content for up to three credits.
+        (3)      The requirements for each course must be approved by the local district before the course begins.
+        (4)      If this course is being used to satisfy requirements for the Distinguished Achievement Program,
+                 student research/products must be presented before a panel of professionals or approved by the
+                 student's mentor.
+(b)     Introduction.
+        (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                 knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                 embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                 Texas will lead the way in mathematics education and prepare all Texas students for the
+                 challenges they will face in the 21st century.
+        (2)      The process standards describe ways in which students are expected to engage in the content. The
+                 placement of the process standards at the beginning of the knowledge and skills listed for each
+                 grade and course is intentional. The process standards weave the other knowledge and skills
+                 together so that students may be successful problem solvers and use mathematics efficiently and
+                 effectively in daily life. The process standards are integrated at every grade level and course.
+                 When possible, students will apply mathematics to problems arising in everyday life, society, and
+                 the workplace. Students will use a problem-solving model that incorporates analyzing given
+                 information, formulating a plan or strategy, determining a solution, justifying the solution, and
+
+
+
+October 2015 Update                                                                                              Page 23
+§111.C.                                                                                                   High School
+
+                   evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                   appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                   techniques such as mental math, estimation, and number sense to solve problems. Students will
+                   effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                   representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                   relationships to generate solutions and make connections and predictions. Students will analyze
+                   mathematical relationships to connect and communicate mathematical ideas. Students will display,
+                   explain, or justify mathematical ideas and arguments using precise mathematical language in
+                   written or oral communication.
+          (3)      In Independent Study in Mathematics, students will extend their mathematical understanding
+                   beyond the Algebra II level in a specific area or areas of mathematics such as theory of equations,
+                   number theory, non-Euclidean geometry, linear algebra, advanced survey of mathematics, or
+                   history of mathematics.
+          (4)      Statements that contain the word "including" reference content that must be mastered, while those
+                   containing the phrase "such as" are intended as possible illustrative examples.
+(c)       Knowledge and skills: mathematical process standards. The student uses mathematical processes to acquire
+          and demonstrate mathematical understanding. The student is expected to:
+          (1)      apply mathematics to problems arising in everyday life, society, and the workplace;
+          (2)      use a problem-solving model that incorporates analyzing given information, formulating a plan or
+                   strategy, determining a solution, justifying the solution, and evaluating the problem-solving
+                   process and the reasonableness of the solution;
+          (3)      select tools, including real objects, manipulatives, paper and pencil, and technology as appropriate,
+                   and techniques, including mental math, estimation, and number sense as appropriate, to solve
+                   problems;
+          (4)      communicate mathematical ideas, reasoning, and their implications using multiple representations,
+                   including symbols, diagrams, graphs, and language as appropriate;
+          (5)      create and use representations to organize, record, and communicate mathematical ideas;
+          (6)      analyze mathematical relationships to connect and communicate mathematical ideas; and
+          (7)      display, explain, and justify mathematical ideas and arguments using precise mathematical
+                   language in written or oral communication.
+Source: The provisions of this §111.45 adopted to be effective September 10, 2012, 37 TexReg 7109.
+
+§111.46. Discrete Mathematics for Problem Solving, Adopted 2013 (One-Half to One Credit).
+(a)       General requirements. Students shall be awarded one-half to one credit for successful completion of this
+          course. Prerequisite: Algebra II.
+(b)       Introduction.
+          (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                   knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                   embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                   Texas will lead the way in mathematics education and prepare all Texas students for the
+                   challenges they will face in the 21st century.
+          (2)      The process standards describe ways in which students are expected to engage in the content. The
+                   placement of the process standards at the beginning of the knowledge and skills listed for each
+                   grade and course is intentional. The process standards weave the other knowledge and skills
+                   together so that students may be successful problem solvers and use mathematics efficiently and
+                   effectively in daily life. The process standards are integrated at every grade level and course.
+                   When possible, students will apply mathematics to problems arising in everyday life, society, and
+                   the workplace. Students will use a problem-solving model that incorporates analyzing given
+
+
+
+Page 24                                                                                           October 2015 Update
+High School                                                                                                §111.C.
+
+               information, formulating a plan or strategy, determining a solution, justifying the solution, and
+               evaluating the problem-solving process and the reasonableness of the solution. Students will select
+               appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+               techniques such as mental math, estimation, and number sense to solve problems. Students will
+               effectively communicate mathematical ideas, reasoning, and their implications using multiple
+               representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+               relationships to generate solutions and make connections and predictions. Students will analyze
+               mathematical relationships to connect and communicate mathematical ideas. Students will display,
+               explain, or justify mathematical ideas and arguments using precise mathematical language in
+               written or oral communication.
+       (3)     In Discrete Mathematics for Problem Solving, students are introduced to the improved efficiency
+               of mathematical analysis and quantitative techniques over trial-and-error approaches to
+               management problems involving organization, scheduling, project planning, strategy, and decision
+               making. Students will learn how mathematical topics such as graph theory, planning and
+               scheduling, group decision making, fair division, game theory, and theory of moves can be applied
+               to management and decision making. Students will research mathematicians of the past whose
+               work is relevant to these topics today and read articles about current mathematicians who either
+               teach and conduct research at major universities or work in business and industry solving real-
+               world logistical problems. Through the study of the applications of mathematics to society's
+               problems today, students will become better prepared for and gain an appreciation for the value of
+               a career in mathematics.
+       (4)     Statements that contain the word "including" reference content that must be mastered, while those
+               containing the phrase "such as" are intended as possible illustrative examples.
+(c)    Knowledge and skills.
+       (1)     Mathematical process standards. The student uses mathematical processes to acquire and
+               demonstrate mathematical understanding. The student is expected to:
+               (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+               (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                        a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                        problem-solving process and the reasonableness of the solution;
+               (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                        appropriate, and techniques, including mental math, estimation, and number sense as
+                        appropriate, to solve problems;
+               (D)      communicate mathematical ideas, reasoning, and their implications using multiple
+                        representations, including symbols, diagrams, graphs, and language as appropriate;
+               (E)      create and use representations to organize, record, and communicate mathematical ideas;
+               (F)      analyze mathematical relationships to connect and communicate mathematical ideas; and
+               (G)      display, explain, and justify mathematical ideas and arguments using precise
+                        mathematical language in written or oral communication.
+       (2)     Graph theory. The student applies the concept of graphs to determine possible solutions to real-
+               world problems. The student is expected to:
+               (A)      explain the concept of graphs;
+               (B)      use graph models for simple problems in management science;
+               (C)      determine the valences of the vertices of a graph;
+               (D)      identify Euler circuits in a graph;
+               (E)      solve route inspection problems by Eulerizing a graph;
+
+
+
+
+October 2015 Update                                                                                        Page 25
+§111.C.                                                                                                 High School
+
+                (F)     determine solutions modeled by edge traversal in a graph;
+                (G)     compare the results of solving the traveling salesman problem (TSP) using the nearest
+                        neighbor algorithm and using a greedy algorithm;
+                (H)     distinguish between real-world problems modeled by Euler circuits and those modeled by
+                        Hamiltonian circuits;
+                (I)     distinguish between algorithms that yield optimal solutions and those that give nearly
+                        optimal solutions;
+                (J)     find minimum-cost spanning trees using Kruskal's algorithm;
+                (K)     use the critical path method to determine the earliest possible completion time for a
+                        collection of tasks; and
+                (L)     explain the difference between a graph and a directed graph.
+          (3)   Planning and scheduling. The student uses heuristic algorithms to solve real-world problems. The
+                student is expected to:
+                (A)     use the list processing algorithm to schedule tasks on identical processors;
+                (B)     recognize situations appropriate for modeling or scheduling problems;
+                (C)     determine whether a schedule is optimal using the critical path method together with the
+                        list processing algorithm;
+                (D)     identify situations appropriate for modeling by bin packing;
+                (E)     use any of six heuristic algorithms to solve bin packing problems;
+                (F)     solve independent task scheduling problems using the list processing algorithm; and
+                (G)     explain the relationship between scheduling problems and bin packing problems.
+          (4)   Group decision making. The student uses mathematical processes to apply decision-making
+                schemes. The student analyzes the effects of multiple types of weighted voting and applies
+                multiple voting concepts to real-world situations. The student is expected to:
+                (A)     describe the concept of a preference schedule and how to use it;
+                (B)     explain how particular decision-making schemes work;
+                (C)     determine the outcome for various voting methods, given the voters' preferences;
+                (D)     explain how different voting schemes or the order of voting can lead to different results;
+                (E)     describe the impact of various strategies on the results of the decision-making process;
+                (F)     explain the impact of Arrow's Impossibility Theorem;
+                (G)     relate the meaning of approval voting;
+                (H)     explain the need for weighted voting and how it works;
+                (I)     identify voting concepts such as Borda count, Condorcet winner, dummy voter, and
+                        coalition; and
+                (J)     compute the Banzhaf power index and explain its significance.
+          (5)   Fair division. The student applies the adjusted winner procedure and Knaster inheritance
+                procedure to real-world situations. The student is expected to:
+                (A)     use the adjusted winner procedure to determine a fair allocation of property;
+                (B)     use the adjusted winner procedure to resolve a dispute;
+                (C)     explain how to reach a fair division using the Knaster inheritance procedure;
+
+
+
+
+Page 26                                                                                       October 2015 Update
+High School                                                                                                   §111.C.
+
+               (D)      solve fair division problems with three or more players using the Knaster inheritance
+                        procedure;
+               (E)      explain the conditions under which the trimming procedure can be applied to indivisible
+                        goods;
+               (F)      identify situations appropriate for the techniques of fair division;
+               (G)      compare the advantages of the divider and the chooser in the divider-chooser method;
+               (H)      discuss the rules and strategies of the divider-chooser method;
+               (I)      resolve cake-division problems for three players using the last-diminisher method;
+               (J)      analyze the relative importance of the three desirable properties of fair division:
+                        equitability, envy-freeness, and Pareto optimality; and
+               (K)      identify fair division procedures that exhibit envy-freeness.
+       (6)     Game (or competition) theory. The student uses knowledge of basic game theory concepts to
+               calculate optimal strategies. The student analyzes situations and identifies the use of gaming
+               strategies. The student is expected to:
+               (A)      recognize competitive game situations;
+               (B)      represent a game with a matrix;
+               (C)      identify basic game theory concepts and vocabulary;
+               (D)      determine the optimal pure strategies and value of a game with a saddle point by means
+                        of the minimax technique;
+               (E)      explain the concept of and need for a mixed strategy;
+               (F)      compute the optimal mixed strategy and the expected value for a player in a game who
+                        has only two pure strategies;
+               (G)      model simple two-by-two, bimatrix games of partial conflict;
+               (H)      identify the nature and implications of the game called "Prisoners' Dilemma";
+               (I)      explain the game known as "chicken";
+               (J)      identify examples that illustrate the prevalence of Prisoners' Dilemma and chicken in our
+                        society; and
+               (K)      determine when a pair of strategies for two players is in equilibrium.
+       (7)     Theory of moves. The student analyzes the theory of moves (TOM). The student uses the TOM
+               and game theory to analyze conflicts. The student is expected to:
+               (A)      compare and contrast TOM and game theory;
+               (B)      explain the rules of TOM;
+               (C)      describe what is meant by a cyclic game;
+               (D)      use a game tree to analyze a two-person game;
+               (E)      determine the effect of approaching Prisoners' Dilemma and chicken from the standpoint
+                        of TOM and contrast that to the effect of approaching them from the standpoint of game
+                        theory;
+               (F)      describe the use of TOM in a larger, more complicated game; and
+               (G)      model a conflict from literature or from a real-life situation as a two-by-two strict ordinal
+                        game and compare the results predicted by game theory and by TOM.
+
+
+
+
+October 2015 Update                                                                                           Page 27
+§111.C.                                                                                                     High School
+
+Statutory Authority: The provisions of this §111.46 issued under the Texas Education Code, §§7.102(c)(4), 28.002,
+and 28.025, as that section existed before amendment by House Bill 5, 83rd Texas Legislature, Regular Session,
+2013.
+Source: The provisions of this §111.46 adopted to be effective August 25, 2014, 38 TexReg 9027.
+
+§111.47. Statistics, Adopted 2015 (One Credit).
+(a)       General requirements. Students shall be awarded one credit for successful completion of this course.
+          Prerequisite: Algebra I.
+(b)       Introduction.
+          (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                   knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                   embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                   Texas will lead the way in mathematics education and prepare all Texas students for the
+                   challenges they will face in the 21st century.
+          (2)      The process standards describe ways in which students are expected to engage in the content. The
+                   placement of the process standards at the beginning of the knowledge and skills listed for each
+                   grade and course is intentional. The process standards weave the other knowledge and skills
+                   together so that students may be successful problem solvers and use mathematics efficiently and
+                   effectively in daily life. The process standards are integrated at every grade level and course.
+                   When possible, students will apply mathematics to problems arising in everyday life, society, and
+                   the workplace. Students will use a problem-solving model that incorporates analyzing given
+                   information, formulating a plan or strategy, determining a solution, justifying the solution, and
+                   evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                   appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                   techniques such as mental math, estimation, and number sense to solve problems. Students will
+                   effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                   representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                   relationships to generate solutions and make connections and predictions. Students will analyze
+                   mathematical relationships to connect and communicate mathematical ideas. Students will display,
+                   explain, or justify mathematical ideas and arguments using precise mathematical language in
+                   written or oral communication.
+          (3)      In Statistics, students will build on the knowledge and skills for mathematics in Kindergarten-
+                   Grade 8 and Algebra I. Students will broaden their knowledge of variability and statistical
+                   processes. Students will study sampling and experimentation, categorical and quantitative data,
+                   probability and random variables, inference, and bivariate data. Students will connect data and
+                   statistical processes to real-world situations. In addition, students will extend their knowledge of
+                   data analysis.
+          (4)      Statements that contain the word "including" reference content that must be mastered, while those
+                   containing the phrase "such as" are intended as possible illustrative examples.
+(c)       Knowledge and skills.
+          (1)      Mathematical process standards. The student uses mathematical processes to acquire and
+                   demonstrate mathematical understanding. The student is expected to:
+                   (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+                   (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                            a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                            problem-solving process and the reasonableness of the solution;
+                   (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                            appropriate, and techniques, including mental math, estimation, and number sense as
+                            appropriate, to solve problems;
+
+
+
+Page 28                                                                                            October 2015 Update
+High School                                                                                                §111.C.
+
+               (D)     communicate mathematical ideas, reasoning, and their implications using multiple
+                       representations, including symbols, diagrams, graphs, and language as appropriate;
+               (E)     create and use representations to organize, record, and communicate mathematical ideas;
+               (F)     analyze mathematical relationships to connect and communicate mathematical ideas; and
+               (G)     display, explain, or justify mathematical ideas and arguments using precise mathematical
+                       language in written or oral communication.
+       (2)     Statistical process sampling and experimentation. The student applies mathematical processes to
+               apply understandings about statistical studies, surveys, and experiments to design and conduct a
+               study and use graphical, numerical, and analytical techniques to communicate the results of the
+               study. The student is expected to:
+               (A)     compare and contrast the benefits of different sampling techniques, including random
+                       sampling and convenience sampling methods;
+               (B)     distinguish among observational studies, surveys, and experiments;
+               (C)     analyze generalizations made from observational studies, surveys, and experiments;
+               (D)     distinguish between sample statistics and population parameters;
+               (E)     formulate a meaningful question, determine the data needed to answer the question,
+                       gather the appropriate data, analyze the data, and draw reasonable conclusions;
+               (F)     communicate methods used, analyses conducted, and conclusions drawn for a data-
+                       analysis project through the use of one or more of the following: a written report, a visual
+                       display, an oral report, or a multi-media presentation; and
+               (G)     critically analyze published findings for appropriateness of study design implemented,
+                       sampling methods used, or the statistics applied.
+       (3)     Variability. The student applies the mathematical process standards when describing and modeling
+               variability. The student is expected to:
+               (A)     distinguish between mathematical models and statistical models;
+               (B)     construct a statistical model to describe variability around the structure of a mathematical
+                       model for a given situation;
+               (C)     distinguish among different sources of variability, including measurement, natural,
+                       induced, and sampling variability; and
+               (D)     describe and model variability using population and sampling distributions.
+       (4)     Categorical and quantitative data. The student applies the mathematical process standards to
+               represent and analyze both categorical and quantitative data. The student is expected to:
+               (A)     distinguish between categorical and quantitative data;
+               (B)     represent and summarize data and justify the representation;
+               (C)     analyze the distribution characteristics of quantitative data, including determining the
+                       possible existence and impact of outliers;
+               (D)     compare and contrast different graphical or visual representations given the same data
+                       set;
+               (E)     compare and contrast meaningful information derived from summary statistics given a
+                       data set; and
+               (F)     analyze categorical data, including determining marginal and conditional distributions,
+                       using two-way tables.
+
+
+
+
+October 2015 Update                                                                                        Page 29
+§111.C.                                                                                                     High School
+
+          (5)    Probability and random variables. The student applies the mathematical process standards to
+                 connect probability and statistics. The student is expected to:
+                 (A)      determine probabilities, including the use of a two-way table;
+                 (B)      describe the relationship between theoretical and empirical probabilities using the Law of
+                          Large Numbers;
+                 (C)      construct a distribution based on a technology-generated simulation or collected samples
+                          for a discrete random variable; and
+                 (D)      compare statistical measures such as sample mean and standard deviation from a
+                          technology-simulated sampling distribution to the theoretical sampling distribution.
+          (6)    Inference. The student applies the mathematical process standards to make inferences and justify
+                 conclusions from statistical studies. The student is expected to:
+                 (A)      explain how a sample statistic and a confidence level are used in the construction of a
+                          confidence interval;
+                 (B)      explain how changes in the sample size, confidence level, and standard deviation affect
+                          the margin of error of a confidence interval;
+                 (C)      calculate a confidence interval for the mean of a normally distributed population with a
+                          known standard deviation;
+                 (D)      calculate a confidence interval for a population proportion;
+                 (E)      interpret confidence intervals for a population parameter, including confidence intervals
+                          from media or statistical reports;
+                 (F)      explain how a sample statistic provides evidence against a claim about a population
+                          parameter when using a hypothesis test;
+                 (G)      construct null and alternative hypothesis statements about a population parameter;
+                 (H)      explain the meaning of the p-value in relation to the significance level in providing
+                          evidence to reject or fail to reject the null hypothesis in the context of the situation;
+                 (I)      interpret the results of a hypothesis test using technology-generated results such as large
+                          sample tests for proportion, mean, difference between two proportions, and difference
+                          between two independent means; and
+                 (J)      describe the potential impact of Type I and Type II Errors.
+          (7)    Bivariate data. The student applies the mathematical process standards to analyze relationships
+                 among bivariate quantitative data. The student is expected to:
+                 (A)      analyze scatterplots for patterns, linearity, outliers, and influential points;
+                 (B)      transform a linear parent function to determine a line of best fit;
+                 (C)      compare different linear models for the same set of data to determine best fit, including
+                          discussions about error;
+                 (D)      compare different methods for determining best fit, including median-median and
+                          absolute value;
+                 (E)      describe the relationship between influential points and lines of best fit using dynamic
+                          graphing technology; and
+                 (F)      identify and interpret the reasonableness of attributes of lines of best fit within the
+                          context, including slope and y-intercept.
+Statutory Authority: The provisions of this §111.47 issued under the Texas Education Code, §§7.102(c)(4), 28.002,
+and 28.025.
+
+
+
+
+Page 30                                                                                            October 2015 Update
+High School                                                                                                  §111.C.
+
+Source: The provisions of this §111.47 adopted to be effective March 18, 2015, 40 TexReg 1371.
+
+§111.48. Algebraic Reasoning, Adopted 2015 (One Credit).
+(a)     General requirements. Students shall be awarded one credit for successful completion of this course.
+        Prerequisite: Algebra I.
+(b)     Introduction.
+        (1)      The desire to achieve educational excellence is the driving force behind the Texas essential
+                 knowledge and skills for mathematics, guided by the college and career readiness standards. By
+                 embedding statistics, probability, and finance, while focusing on fluency and solid understanding,
+                 Texas will lead the way in mathematics education and prepare all Texas students for the
+                 challenges they will face in the 21st century.
+        (2)      The process standards describe ways in which students are expected to engage in the content. The
+                 placement of the process standards at the beginning of the knowledge and skills listed for each
+                 grade and course is intentional. The process standards weave the other knowledge and skills
+                 together so that students may be successful problem solvers and use mathematics efficiently and
+                 effectively in daily life. The process standards are integrated at every grade level and course.
+                 When possible, students will apply mathematics to problems arising in everyday life, society, and
+                 the workplace. Students will use a problem-solving model that incorporates analyzing given
+                 information, formulating a plan or strategy, determining a solution, justifying the solution, and
+                 evaluating the problem-solving process and the reasonableness of the solution. Students will select
+                 appropriate tools such as real objects, manipulatives, paper and pencil, and technology and
+                 techniques such as mental math, estimation, and number sense to solve problems. Students will
+                 effectively communicate mathematical ideas, reasoning, and their implications using multiple
+                 representations such as symbols, diagrams, graphs, and language. Students will use mathematical
+                 relationships to generate solutions and make connections and predictions. Students will analyze
+                 mathematical relationships to connect and communicate mathematical ideas. Students will display,
+                 explain, or justify mathematical ideas and arguments using precise mathematical language in
+                 written or oral communication.
+        (3)      In Algebraic Reasoning, students will build on the knowledge and skills for mathematics in
+                 Kindergarten-Grade 8 and Algebra I, continue with the development of mathematical reasoning
+                 related to algebraic understandings and processes, and deepen a foundation for studies in
+                 subsequent mathematics courses. Students will broaden their knowledge of functions and
+                 relationships, including linear, quadratic, square root, rational, cubic, cube root, exponential,
+                 absolute value, and logarithmic functions. Students will study these functions through analysis and
+                 application that includes explorations of patterns and structure, number and algebraic methods,
+                 and modeling from data using tools that build to workforce and college readiness such as probes,
+                 measurement tools, and software tools, including spreadsheets.
+        (4)      Statements that contain the word "including" reference content that must be mastered, while those
+                 containing the phrase "such as" are intended as possible illustrative examples.
+(c)     Knowledge and skills.
+        (1)      Mathematical process standards. The student uses mathematical processes to acquire and
+                 demonstrate mathematical understanding. The student is expected to:
+                 (A)      apply mathematics to problems arising in everyday life, society, and the workplace;
+                 (B)      use a problem-solving model that incorporates analyzing given information, formulating
+                          a plan or strategy, determining a solution, justifying the solution, and evaluating the
+                          problem-solving process and the reasonableness of the solution;
+                 (C)      select tools, including real objects, manipulatives, paper and pencil, and technology as
+                          appropriate, and techniques, including mental math, estimation, and number sense as
+                          appropriate, to solve problems;
+
+
+
+
+October 2015 Update                                                                                          Page 31
+§111.C.                                                                                                          High School
+
+                (D)       communicate mathematical ideas, reasoning, and their implications using multiple
+                          representations, including symbols, diagrams, graphs, and language as appropriate;
+                (E)       create and use representations to organize, record, and communicate mathematical ideas;
+                (F)       analyze mathematical relationships to connect and communicate mathematical ideas; and
+                (G)       display, explain, or justify mathematical ideas and arguments using precise mathematical
+                          language in written or oral communication.
+          (2)   Patterns and structure. The student applies mathematical processes to connect finite differences or
+                common ratios to attributes of functions. The student is expected to:
+                (A)       determine the patterns that identify the relationship between a function and its common
+                          ratio or related finite differences as appropriate, including linear, quadratic, cubic, and
+                          exponential functions;
+                (B)       classify a function as linear, quadratic, cubic, and exponential when a function is
+                          represented tabularly using finite differences or common ratios as appropriate;
+                (C)       determine the function that models a given table of related values using finite differences
+                          and its restricted domain and range; and
+                (D)       determine a function that models real-world data and mathematical contexts using finite
+                          differences such as the age of a tree and its circumference, figurative numbers, average
+                          velocity, and average acceleration.
+          (3)   Patterns and structure. The student applies mathematical processes to understand the connections
+                among representations of functions and combinations of functions, including the constant
+                function, f(x) = x, f(x) = x2, f(x) = √x, f(x) = 1/x, f(x) = x3, f(x) = 3√x, f(x) = bx, f(x) = |x|, and f(x) =
+                logb (x) where b is 10 or e; functions and their inverses; and key attributes of these functions. The
+                student is expected to:
+                (A)       compare and contrast the key attributes, including domain, range, maxima, minima, and
+                          intercepts, of a set of functions such as a set comprised of a linear, a quadratic, and an
+                          exponential function or a set comprised of an absolute value, a quadratic, and a square
+                          root function tabularly, graphically, and symbolically;
+                (B)       compare and contrast the key attributes of a function and its inverse when it exists,
+                          including domain, range, maxima, minima, and intercepts, tabularly, graphically, and
+                          symbolically;
+                (C)       verify that two functions are inverses of each other tabularly and graphically such as
+                          situations involving compound interest and interest rate, velocity and braking distance,
+                          and Fahrenheit-Celsius conversions;
+                (D)       represent a resulting function tabularly, graphically, and symbolically when functions are
+                          combined or separated using arithmetic operations such as combining a 20% discount and
+                          a 6% sales tax on a sale to determine h(x), the total sale, f(x) = 0.8x, g(x) = 0.06(0.8x),
+                          and h(x) = f(x) + g(x);
+                (E)       model a situation using function notation when the output of one function is the input of a
+                          second function such as determining a function h(x) = g(f(x)) = 1.06(0.8x) for the final
+                          purchase price, h(x) of an item with price x dollars representing a 20% discount, f(x) =
+                          0.8x followed by a 6% sales tax, g(x) = 1.06x; and
+                (F)       compare and contrast a function and possible functions that can be used to build it
+                          tabularly, graphically, and symbolically such as a quadratic function that results from
+                          multiplying two linear functions.
+          (4)   Number and algebraic methods. The student applies mathematical processes to simplify and
+                perform operations on functions represented in a variety of ways, including real-world situations.
+                The student is expected to:
+
+
+
+Page 32                                                                                                October 2015 Update
+High School                                                                                                 §111.C.
+
+               (A)     connect tabular representations to symbolic representations when adding, subtracting, and
+                       multiplying polynomial functions arising from mathematical and real-world situations
+                       such as applications involving surface area and volume;
+               (B)     compare and contrast the results when adding two linear functions and multiplying two
+                       linear functions that are represented tabularly, graphically, and symbolically;
+               (C)     determine the quotient of a polynomial function of degree three and of degree four when
+                       divided by a polynomial function of degree one and of degree two when represented
+                       tabularly and symbolically; and
+               (D)     determine the linear factors of a polynomial function of degree two and of degree three
+                       when represented symbolically and tabularly and graphically where appropriate.
+       (5)     Number and algebraic methods. The student applies mathematical processes to represent, simplify,
+               and perform operations on matrices and to solve systems of equations using matrices. The student
+               is expected to:
+               (A)     add and subtract matrices;
+               (B)     multiply matrices;
+               (C)     multiply matrices by a scalar;
+               (D)     represent and solve systems of two linear equations arising from mathematical and real-
+                       world situations using matrices; and
+               (E)     represent and solve systems of three linear equations arising from mathematical and real-
+                       world situations using matrices and technology.
+       (6)     Number and algebraic methods. The student applies mathematical processes to estimate and
+               determine solutions to equations resulting from functions and real-world applications with
+               fluency. The student is expected to:
+               (A)     estimate a reasonable input value that results in a given output value for a given function,
+                       including quadratic, rational, and exponential functions;
+               (B)     solve equations arising from questions asked about functions that model real-world
+                       applications, including linear and quadratic functions, tabularly, graphically, and
+                       symbolically; and
+               (C)     approximate solutions to equations arising from questions asked about exponential,
+                       logarithmic, square root, and cubic functions that model real-world applications tabularly
+                       and graphically.
+       (7)     Modeling from data. The student applies mathematical processes to analyze and model data based
+               on real-world situations with corresponding functions. The student is expected to:
+               (A)     represent domain and range of a function using interval notation, inequalities, and set
+                       (builder) notation;
+               (B)     compare and contrast between the mathematical and reasonable domain and range of
+                       functions modeling real-world situations, including linear, quadratic, exponential, and
+                       rational functions;
+               (C)     determine the accuracy of a prediction from a function that models a set of data compared
+                       to the actual data using comparisons between average rates of change and finite
+                       differences such as gathering data from an emptying tank and comparing the average rate
+                       of change of the volume or the second differences in the volume to key attributes of the
+                       given model;
+               (D)     determine an appropriate function model, including linear, quadratic, and exponential
+                       functions, for a set of data arising from real-world situations using finite differences and
+                       average rates of change; and
+
+
+
+October 2015 Update                                                                                         Page 33
+§111.C.                                                                                                  High School
+
+                 (E)      determine if a given linear function is a reasonable model for a set of data arising from a
+                          real-world situation.
+Statutory Authority: The provisions of this §111.48 issued under the Texas Education Code, §§7.102(c)(4), 28.002,
+and 28.025.
+Source: The provisions of this §111.48 adopted to be effective May 31, 2015, 40 TexReg 3146.
+
+
+
+
+Page 34                                                                                         October 2015 Update
+
