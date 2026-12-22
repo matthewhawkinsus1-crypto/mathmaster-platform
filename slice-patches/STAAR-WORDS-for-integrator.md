@@ -8,10 +8,11 @@ Not legal advice.
 |---|---|---|---|
 | `STAAR-WORDS-product-main.patch` (needs the owner's yes) | `main` `32a5b9bb41f4809e9dcc977dc7a7a56eb9b48ea9` | `a0d166f86887f112884c2b6b312be1b5d7fc5a00` | `a9cb500749f57b2ae0ed684d1ed1de5d4937f16a1f2ae56c0911387fe0eaf79d` |
 | `STAAR-WORDS-pages-main.patch` | `main` `32a5b9bb4` | `0e09dae184bd92ea32afc49f44beaa8960a7f60c` | `180e3e41206e7d383365f16046d34578abb4ae8589015b3e5d7d94e1ebe10bb9` |
-| `STAAR-WORDS-pages-spine.patch` | `claude/district-platform-phase2` `0ca0a9eed` | `39ca74e2cf2e6ed3f29408764e51dad3f773231c` | `7e6ca3405d6fe153b629eb681e61a8be2564cbdbe2dd9528405c41d1352886b9` |
+| `STAAR-WORDS-pages-spine.patch` | `claude/district-platform-phase2` `4cf7b6329` | `5d3122e723f352b4a86a570ac3fa79b08fbca2d5` | `7e6ca3405d6fe153b629eb681e61a8be2564cbdbe2dd9528405c41d1352886b9` |
 
 - The third patch exists because three of the pages (legal research 6, the lawyer packet, the grades 6 to 8 plan) are not on `main`.
-- All three pass `git apply --check` on the spine at `0ca0a9eed`.
+- All three pass `git apply --check` on the spine at `4cf7b6329` (it moved during this work).
+- The `main` pages patch carries one line of context (`-U1`), to keep an internal district id on a nearby line out of it.
 - The product patch touches `functions/shared/texasStandards.mjs` (two notes). A release will therefore pick the functions that import it. Drop that file's part if that is not wanted.
 
 ## Checks
@@ -23,15 +24,15 @@ Product patch, on the tree above:
 - Lint: no errors. Build: passes. First-load budget: within baseline. Switch ledger: 7 hunks, 5 (a), 2 (c), none unexplained.
 - Box (a) normally cites a decision number. There is none yet; the owner's yes is pending.
 
-Pages patches: `writingStandard`, `demoSchoolSeed`, `siteClaimsStandards` and `switchLedger` tests, run with both page patches on the spine: 28 of 28 pass. Lint, build and budget were not run for them (Markdown only).
+Pages patches: `writingStandard`, `demoSchoolSeed`, `siteClaimsStandards` and `switchLedger` tests, run with both page patches on the spine at `4cf7b6329`: 31 of 31 pass. Lint, build and budget were not run for them (Markdown only).
 
 ## Demo words to change (nothing changed here)
 
 | Where | Now | Proposed |
 |---|---|---|
-| `tests/browser/teacherWorkflow/demoSchool.js:94` (spine) | Linear Equations and Functions — STAAR Review | Linear Equations and Functions — Review |
-| `tests/browser/teacherWorkflow/demoSchoolJourneys.mjs:261` (spine, step name) | Shot 3: the STAAR review in STAAR mode | Shot 3: the review on the test-style screen |
-| `demoSchoolJourneys.mjs:263` (spine, looks for the title) | …— STAAR Review | …— Review (same change, or the check fails) |
+| `tests/browser/teacherWorkflow/demoSchool.js:105` (spine at `4cf7b6329`; it was :94) | Linear Equations and Functions — STAAR Review | Linear Equations and Functions — Review |
+| `tests/browser/teacherWorkflow/demoSchoolJourneys.mjs:262` (spine, step name) | Shot 3: the STAAR review in STAAR mode | Shot 3: the review on the test-style screen |
+| `demoSchoolJourneys.mjs:264` (spine, looks for the title) | …— STAAR Review | …— Review (same change, or the check fails) |
 | `docs/plans/2026-12-12-demo-school.md:66` (quoted title) | …— STAAR Review | …— Review (with `demoSchool.js`; the pages patch leaves the quote until then) |
 | `scripts/demo-video/shots.mjs:381` (`claude/demo-video-clips` `75b094b2c`) | …— STAAR Review | …— Review |
 | `demo-video/clips/shot3-student-staar-take1.mp4` | shot3-student-staar-take1 | shot3-student-test-screen-take1 |
