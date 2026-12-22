@@ -19,7 +19,7 @@
  *   elements  what else a lesson carries is in the frame, on a laptop and a
  *             phone: the Warm-Up's and exit ticket's time and their close, the
  *             doors to a second try, the worked example, Tips in Notes, read aloud and
- *             translation, tries and feedback, the dates and grades of the
+ *             translation, tries and feedback, what a teacher's Pre-Flight changes, the dates and grades of the
  *             lesson's header, and work that is not saved;
  *   a11y      axe-core (WCAG 2 A and AA) finds nothing on the page, in light
  *             and dark, on a laptop and a phone.
@@ -78,7 +78,7 @@ const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 /** A signed-in made-up student's own browser, on one question. */
-const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, lesson = 'questions=formats&server=1' } = {}) => {
+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, settings = null, lesson = 'questions=formats&server=1' } = {}) => {
   const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
   const page = await context.newPage();
   await prepare?.(page);
@@ -99,6 +99,19 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
       plan.accommodations = [...(plan.accommodations || []), 'calculator-graphing'];
       localStorage.setItem(store, JSON.stringify(records));
     });
+  }
+  // What a teacher's Pre-Flight saved: `lesson` on the assignment, `question` on each question.
+  if (settings) {
+    await page.evaluate(({ id, set }) => {
+      const store = 'mm-teacher-workflow-harness-db-v1';
+      const records = JSON.parse(localStorage.getItem(store));
+      const lesson = records.find(([key]) => key === `assignments/${id}`)[1];
+      Object.assign(lesson, set.lesson);
+      lesson.sections.forEach((section) => {
+        section.questions.forEach((question) => Object.assign(question, set.question));
+      });
+      localStorage.setItem(store, JSON.stringify(records));
+    }, { id: assignment, set: settings });
   }
   await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
   await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
@@ -342,6 +355,15 @@ const visibleWaysOut = (page) => page.evaluate(() => [...document.querySelectorA
   .filter((element) => { const box = element.getBoundingClientRect(); return element.checkVisibility() && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((element) => element.className));
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const frame = () => [
+  ['frame: the question opens in view', async () => {
+    await Promise.all([3, 7, 8].map(async (number) => {
+      const { page, close } = await openQuestion(`classwork/${number}`);
+      await page.waitForTimeout(1500);
+      const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);
+      check(work >= strip - 1, `frame: Classwork ${number} opens with its first row below the strip`, `strip ends ${Math.round(strip)}, work starts ${Math.round(work)}`);
+      await close();
+    }));
+  }],
   ['frame: the laptop', async () => {
     const { page, errors, close } = await openQuestion('classwork/9');
     const columns = await page.evaluate(() => ['.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => { const box = document.querySelector(part).getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top }; }));
@@ -487,6 +509,26 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
       const first = await tips();
       await press(page, /Next note/);
       check(/m is the slope/.test(first) && /compare each slope with 3/.test(await tips()), `${label}, open and step on by keyboard`, `${first.slice(0, 250)} THEN ${(await tips()).slice(0, 250)}`);
+    }),
+    row('Pre-Flight, Tips off', { where: 'classwork/3', settings: { lesson: { guidedNotesBySection: { classwork: 'off' } } } }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /^Notes/);
+      const text = await shown(page, '[data-notes-sheet]');
+      check(/How to do this/.test(text) && !/m is the slope/.test(text), label, text);
+    }),
+    row('Pre-Flight, a basic calculator', { where: 'classwork/1', settings: { question: { calculatorPolicy: 'basic' } } }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /Calculator/);
+      await page.waitForTimeout(1500);
+      check(/Basic calculator/i.test(await page.evaluate(() => document.body.innerText)) && !await opened(page, '[data-graphing-calculator]'), label);
+    }),
+    ...[[1, /1 of 3/, 'three on a typed answer'], [2, /only try/, 'one on a choice']].map(([number, words, name]) => row(`tries, ${name}`, { where: `classwork/${number}` }, async (page, label) => {
+      const text = await shown(page, '.mathmaster-bar-submit');
+      check(words.test(text), label, text);
+    })),
+    row('an example closed on work that takes no cursor', { where: 'classwork/8', prepare: (page) => page.addInitScript(() => { window.__mmKeepExample = true; }) }, async (page, label) => {
+      await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+      check(!await opened(page, '[data-example-dialog]') && await page.evaluate((selector) => document.activeElement.matches(selector), device === 'phone' ? '[data-question-tools]' : '[data-hint-control]'), `${label}, gives focus to ${device === 'phone' ? 'Tools' : 'Hint'}`, await active(page));
     }),
     row('tries and feedback', { where: 'classwork/2' }, async (page, label) => {
       await tabTo(page, '.math-tool-workspace [role="radio"]');

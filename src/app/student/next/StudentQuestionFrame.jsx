@@ -89,6 +89,7 @@ export function QuestionDock({ children }) {
   const frame = useQuestionFrame();
   const [open, setOpen] = useState(false);
   const sheetRef = useRef(null);
+  const toolsRef = useRef(null);
   const titleId = useId();
   const close = useCallback(() => setOpen(false), []);
   // Focus goes in on opening, stays in, and comes back to Tools on closing. A tool that opens a dialog of its own
@@ -99,11 +100,25 @@ export function QuestionDock({ children }) {
     document.documentElement.dataset.questionTools = 'open';
     return () => { delete document.documentElement.dataset.questionTools; };
   }, [open]);
+  // The worked example gives focus to Hint when the work takes no cursor (yourTurnFocus.js). Hint is in the closed sheet
+  // here and cannot take it, so a dialog that has gone and left focus nowhere gives it to Tools.
+  useEffect(() => {
+    let timer;
+    const afterDialog = () => {
+      const dialog = document.activeElement?.closest?.('[aria-modal="true"]');
+      if (!dialog) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (!dialog.isConnected && document.activeElement === document.body) toolsRef.current?.focus({ preventScroll: true }); }, 150);
+    };
+    const events = ['keydown', 'click'];
+    events.forEach((type) => document.addEventListener(type, afterDialog, true));
+    return () => { clearTimeout(timer); events.forEach((type) => document.removeEventListener(type, afterDialog, true)); };
+  }, []);
   const hasTools = Array.isArray(children) ? children.some(Boolean) : Boolean(children);
   return (
     <>
       {hasTools && (
-        <button type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <button ref={toolsRef} type="button" className="sv-q-dock sv-q-dock--tools" data-question-tools="" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
           <Icon name="tools" /> Tools
           <span className="sv-q-note" data-note="hand">, your hand is raised</span>
           <span className="sv-q-note" data-note="notes">, your notes can help</span>

@@ -34,6 +34,9 @@ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focu
 
 /* ------------------------------------------------------------ Columns (mock-up 04) */
 html[data-question-layout='columns'] {
+  /* The app brings the question under the strip while its file loads; the browser then must not move it to keep the
+     loading line in place, or the question opens with its first row under the strip. */
+  overflow-anchor: none;
   /* Nothing is pinned above or below the work: the task and the tools are beside it. Measured by today's bars and
      written on this element, so only !important can say so (stickyHeightRef.js, toastClearance.js). */
   --mm-sticky-task-height: 0px !important; --mm-action-bar-height: 0px !important; --mm-action-bar-clearance: 0px !important;

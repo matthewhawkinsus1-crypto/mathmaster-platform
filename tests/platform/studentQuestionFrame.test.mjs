@@ -59,9 +59,10 @@ test('today\'s files reach the frame in two folded places only', () => {
     if (node.type === 'MemberExpression' && node.property?.name === 'mathmasterQuestionWorkBar') bar.push({ node, parents });
   });
   assert.equal(bar.length, 2, 'asked for, then drawn');
-  const barFold = bar[1].parents.filter((parent) => parent.type === 'ConditionalExpression').at(-1);
-  assert.ok(guards(barFold.test) && folded(bar[1].parents, bar[1].node));
-  assert.equal(raw(BAR).slice(barFold.alternate.start, barFold.alternate.end), 'workBar', 'off, the bar holds its tools as before');
+  const barFold = bar[1].parents.filter((parent) => parent.type === 'IfStatement').at(-1);
+  assert.equal(squash(raw(BAR).slice(barFold.test.start, barFold.test.end)), 'globalThis.__NEW_STUDENT_VIEW__ && globalThis.mathmasterQuestionWorkBar && isMobile && !isLandscape && (actionButtons || workBar)',
+    'the switch first, so off the build drops it; and only for the bar of an upright phone');
+  assert.equal(barFold.alternate, null, 'off, the bar holds its tools as before');
 });
 
 test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {

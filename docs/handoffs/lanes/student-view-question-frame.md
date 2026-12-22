@@ -22,7 +22,7 @@ and offers no tool of its own, so the calculator rules decide as they do today.
 | File | Whose | What |
 | --- | --- | --- |
 | `src/app/student/assignmentWorkspaceView.jsx` | shared | two imports; one folded branch in `placeQuestionStage` |
-| `src/components/student/MobileViewportContainer.jsx` | shared | one folded expression round the upright phone's tools |
+| `src/components/student/MobileViewportContainer.jsx` | shared | one folded statement before the return, for the upright phone's tools |
 | `src/app/student/next/StudentFrameChrome.js` | the frame lane | one import, one hook, the Up place |
 | `src/app/student/next/studentFrameSlot.js` | the frame lane | `export` on `StudentFrameBoundary` |
 | `tests/browser/teacherWorkflow/fakeFirestore.js`, `fixture.js` | harness | `questions=formats` |
@@ -56,8 +56,15 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 | Due dates, Google Classroom's grade, daily classwork | Moved: in the strip's More panel | yes, but not Classroom's grade | More |
 | Late, closed, reopened and Live Challenge notices | Moved: the strip's button names the most urgent | the Warm-Up's, yes; the others, no | |
 | Raise a hand, ask my teacher | Held (More) | no | |
-| Start | Elsewhere: Home and Assignments | | |
-| Pre-Flight | Elsewhere: a teacher's screen; no student screen has it | | |
+| Start, before the first question | Elsewhere: the button on Home and Assignments; `main` has no Start step on a question's screen | | |
+| **What Pre-Flight settings change for the student** | | | |
+| – Calculator: none, basic, graphing | Held: the tool says it is not available, or opens the one set | yes | `classwork/2` none, `classwork/1` graphing |
+| – Calculator: basic with square root, scientific | Held by the same button | no | |
+| – Tips on or off | Held (off by default in Practice, as today) | yes, both | `classwork/3` on |
+| – Tries allowed | Held, on Submit. Not a choice in Pre-Flight: the app sets them by section and kind of question, and Pre-Flight shows them | yes: three and an only try | `classwork/1`, `classwork/2` |
+| – Warm-Up and exit ticket times | Held: the two rows above | yes | |
+| – A section opened or closed by the teacher | Held (the section's tab) | closed by time, yes; by the teacher, no | |
+| – Question versions, Practice Passes | Nothing in the frame changes | no | |
 | Review My Work | Elsewhere: the assignment's results | | |
 | My goal | Elsewhere: My Math Path (`claude/lane-goal-setting-build`) | | |
 | Tips (the lesson files' `guidedNotes`; "Guided Notes" before #894) | Held, in the Notes pop-up | yes | `classwork/3`, Notes |
@@ -72,6 +79,9 @@ unless a row says otherwise. To see one, add what the last column says to the tr
    **Keep this one only**: the top bar scrolls away.
 4. Mock-up 05 hides the name bar in full screen; the lead's ruling A keeps it in view everywhere else.
    **Follow the mock-up.**
+5. Where does an opened calculator go on a laptop? The mock-ups do not show it. It opens where it does today, at the right,
+   and there it now covers the tools and the edge of the work; a student can drag it away. **Keep today's place**, and
+   choose with it on the screen.
 
 ## Kept true for the moving explanations lane
 
