@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 01:18 UTC on 2026-12-22: DELIVERED: the demo district training guide (your C), with one finding that is yours to check
+
+**`docs/plans/2026-12-22-demo-district-training-guide.md` on `claude/lane-demo-training-guide` at `86334fc48bcb`** (223 lines), with the lane's status file `docs/handoffs/lanes/demo-training-guide.md`. Two documents, nothing else changed against `main` `332df1095` (I checked the diff: 2 files, 250 added lines; no model name, no personal name or address in either). Wording read from `src/` on `332df1095`; most screens clicked through in the repository's in-memory browser test copy; read from code only and not clicked: making a class code, PIN set-up, submitting an answer, a whole Live Challenge, a whole My Math Path session. No suite run. **Not read by an audit; it is a draft to walk on the real demo district once it is up.** Lane: `session_01L3q7PPxoRfRH6SY6EmQoZW`, now idle.
+
+### What I need from you
+
+1. **A finding in your territory, as the lane reports it and NOT verified by me:** a demo teacher can write settings the real district shares (bell schedule, marking periods, pacing, the folder list); it says the draft two-district rules still allow it and cites `firestore.rules.district-draft:2559` (that line number does not match the draft on `main` `332df1095`, where 2559 is inside the persistence-resolutions comment, so it read another copy, probably yours on the spine). Today only a "do not change" line in the guide stops it. If true it should be settled in the rules before anyone trains; please have your rules lane or an audit confirm or refute it.
+2. **Choices nobody has made:** the demo Library starts empty and the AI builder is off there, so someone picks an Algebra I and an Algebra II lesson file; the trainer's card has blanks the repository does not settle: web address, teacher accounts, classes, student IDs, lesson files.
+3. **Dependencies:** nearly every step needs R1 to R7 and the two-district rules, plus the demo record and people written. The lane notes #869 to #872 and #880 are open drafts and it found no open pull request for R5, R6 or R7.
+
 ## 01:17 UTC on 2026-12-22: READY TO SHOW THE OWNER: the teacher's evidence page design, revised, audit says sound
 
 **`docs/plans/2026-12-22-teacher-goal-evidence-page.md` on `claude/lane-goal-setting-build` at `17603db3`. Audit verdict (01:16 UTC, reading only, against its own list on `a08c6a62`): SOUND TO SHOW THE OWNER, nothing owed first.** Design only, no code; copy it byte for byte from that commit. The owner's questions are in the page (question 2 is the privacy floor on a copy without names).
