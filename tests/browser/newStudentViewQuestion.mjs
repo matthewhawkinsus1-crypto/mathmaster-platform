@@ -78,7 +78,7 @@ const LAPTOP = { viewport: { width: 1366, height: 768 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 /** A signed-in made-up student's own browser, on one question. */
-const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, settings = null, lesson = 'questions=formats&server=1' } = {}) => {
+const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', theme = 'light', student = '910004', grade6 = false, assignment = 'a-today', clock = 'p3StartMin=20', prepare = null, whileLate = null, settings = null, lesson = 'questions=formats&server=1' } = {}) => {
   const context = await newSchoolContext(browser, { ...device, colorScheme: theme });
   const page = await context.newPage();
   await prepare?.(page);
@@ -116,8 +116,16 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
       localStorage.setItem(store, JSON.stringify(records));
     }, { id: assignment, set: settings });
   }
+  // `whileLate`: what happens on the page before the frame's own file has come.
+  let comes; const held = new Promise((resolve) => { comes = resolve; });
+  if (whileLate) await page.route(/next\/StudentQuestionFrame\.jsx/, async (route) => { await held; await route.continue(); });
   await page.goto(`${ORIGIN}/assignments/${assignment}/${where}?${query}`, { timeout: 180_000 });
   await page.locator('.math-tool-workspace').first().waitFor({ timeout: 60_000 });
+  if (whileLate) {
+    check(await page.evaluate(() => !document.documentElement.dataset.questionLayout), 'frame: the page opens without waiting for the frame');
+    await whileLate(page);
+    comes();
+  }
   if (view === 'studentView=new' && !where.startsWith('practice')) await page.waitForSelector('html[data-question-layout]', { timeout: 30_000 });
   await page.waitForTimeout(1800);
   return { page, errors, close: () => context.close() };
@@ -405,6 +413,19 @@ const frame = () => [
     });
     check(seen.layout === 'columns' && !seen.strip && seen.beside && errors.length === 0, 'frame: a screen with no strip of its own keeps the frame, and its calculator is beside the work', JSON.stringify([seen, errors]));
     await close();
+  }],
+  ['frame: a slow connection', async () => {
+    // The frame's file comes after the page has opened at its question. `scrolled`: the student had read on by then.
+    await Promise.all([false, true].map(async (scrolled) => {
+      const { page, close } = await openQuestion('classwork/8', { whileLate: async (target) => {
+        await target.waitForTimeout(2200);
+        if (scrolled) await target.evaluate(() => window.scrollTo(0, document.querySelector('.math-tool-workspace').getBoundingClientRect().top + window.scrollY + 60));
+        await target.waitForTimeout(300);
+      } });
+      const [strip, work] = await page.evaluate(() => [document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom, document.querySelector('.math-tool-workspace').getBoundingClientRect().top]);
+      check(scrolled ? work < strip : work >= strip - 1, scrolled ? 'frame: a frame that comes late does not move a student who has scrolled on' : 'frame: a frame that comes late still opens with the first row below the strip', `strip ends ${Math.round(strip)}, work starts ${Math.round(work)}`);
+      await close();
+    }));
   }],
   ['frame: the question opens in view', async () => {
     await Promise.all([3, 7, 8].map(async (number) => {

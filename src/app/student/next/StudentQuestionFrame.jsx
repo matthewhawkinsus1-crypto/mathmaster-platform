@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
+import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
 import { setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
@@ -167,6 +168,21 @@ function HeaderLines({ host }) {
   );
 }
 
+/** What the page opens at (useQuestionReveal.js): the live work of a question already started, or the question. */
+const pageParts = () => {
+  const stage = document.querySelector('.mathmaster-question-stage');
+  return {
+    live: [...(stage?.querySelectorAll('[data-work-view-focus="true"]') || [])].pop(), stage, work: stage?.querySelector('.math-tool-workspace'),
+    strip: document.querySelector('.mathmaster-assignment-unified-nav'), task: stage?.querySelector('.mathmaster-desktop-question-anchor'),
+  };
+};
+/** Before this layout: does the work start below the strip and the task, which are both pinned above it there? */
+const opensInView = () => {
+  const { live, work, strip, task } = pageParts();
+  const first = live || work;
+  return Boolean(first && strip) && first.getBoundingClientRect().top >= Math.max(...[strip, task].filter(Boolean).map((part) => part.getBoundingClientRect().bottom)) - 1;
+};
+
 export default function StudentQuestionFrame({ host }) {
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
@@ -182,6 +198,21 @@ export default function StudentQuestionFrame({ host }) {
     dataset.questionLayout = layout;
     return () => { delete dataset.questionLayout; };
   }, [layout]);
+  // The page opens at its question, and aims again for 1.5 seconds only (useQuestionReveal.js). When this file comes
+  // after that, on a slow connection, the layout changes under it and the first row is left behind the strip: aim once
+  // more, unless the student had read on.
+  const [wasInView] = useState(opensInView);
+  useLayoutEffect(() => {
+    if (!wasInView || document.documentElement.dataset.questionLayout === QUESTION_LAYOUT.PHONE) return undefined;
+    const aim = () => {
+      const { live, stage, strip } = pageParts();
+      const target = live || stage;
+      if (target && strip && target.getBoundingClientRect().top < strip.getBoundingClientRect().bottom - 1) revealBelowSticky({ target, sticky: strip });
+    };
+    aim();
+    const frame = requestAnimationFrame(aim);
+    return () => cancelAnimationFrame(frame);
+  }, [wasInView]);
   useLayoutEffect(() => {
     if (!full.on) return undefined;
     const { dataset } = document.documentElement;
