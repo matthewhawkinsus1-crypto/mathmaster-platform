@@ -25,3 +25,28 @@ The repository's in-browser test copy (`tests/browser/teacherWorkflow/`, in-memo
 3. **The trainer must fill in the card:** web address, teacher accounts, classes, student IDs, lesson files.
 4. **Dates:** 15 January 2027 is the earliest in the break calendar; the comfortable date is 23 January.
 5. The full lists are at the end of the guide. Once the demo district is up, one person should walk the guide on it from step 1 and correct any wording.
+
+## Polish notes
+
+Asked for by the lanes lead on 2026-12-22. Things passed while writing the guide that fall short of a finished commercial product. **Raised only; nothing was fixed.** All were seen in the in-browser test copy (made-up people, `main` at `332df1095`, 1366 by 900) unless the row says "read in the code". Not re-clicked on the newer `main` (`d542afea7`).
+
+| # | Screen, and how to reach it | What a person sees | Why it reads unfinished | Who meets it |
+|---|---|---|---|---|
+| 1 | Student's **Assignments** tab, with a new lesson not started | It opens on **Active · 0** and "Nothing in this group". The lesson is under **Upcoming · 1**. Home shows the same lesson as **OPEN NOW** with **Start** | Two screens disagree. A student can think there is no work | Every student with new work |
+| 2 | **Assignments** → **Create and Assign** | **Upload Assignment File** is at the bottom of a long form, under "4. Review the AI result in MathMaster" | A teacher with a ready lesson must scroll past the AI planner to a heading about something else | Any teacher bringing in a file |
+| 3 | After **Create & Assign**, class not linked to Google Classroom | A warning, "MathMaster assignment published; Classroom needs a mapping" (the uploaded lesson carried Classroom settings) | A success looks like a problem | Any teacher who does not use Classroom |
+| 4 | **Library** list | Status in code spelling: "Algebra I · onTime" and a lower-case "closed" | An internal value shown as text | Every teacher |
+| 5 | **Assignments** list | Badge reads **ONTIME**, one word | The same value in capitals | Every teacher |
+| 6 | **Grades** → a lesson → a student's **Details** | "Question 1 · freeResponse · Grade ×1" | An internal question-type name shown to teachers | Every teacher reading results |
+| 7 | The same **Details** | **Academic integrity consequence**, with **Apply 0% Integrity Consequence**, stands above the student's answers | The rare, serious control comes before the thing the teacher opened the page for | Every teacher reading results |
+| 8 | **Classes** → a class; and **Home** with one class chosen | "This screen stays lightweight during class and does not keep every student's historical grade record in memory"; "Home is using the lightweight live roster" | Explains how the program works, not what to do | Every teacher |
+| 9 | **Review assignment** → **2. Classes** | "Assignments are targeted by MathMaster class ID" | Developer wording at the moment of assigning | Every teacher who assigns |
+| 10 | Class page → **Live view**, for a class not in session | "0 of 6 present students working · 6 need a look", and a card of advice for each student | Nobody is there, yet all are called present and in need | A teacher looking outside class time |
+| 11 | Top of every classic teacher screen | "Assignments, eight class periods, DOL schedules, inclusion supports, and evidence reports", centred over three lines | Reads like a feature list, and is untrue for a teacher with one class | Every teacher in the classic view |
+| 12 | Classic left menu | Group names (TEACH, CLASSES…) are centred; the items under them are left-aligned. 23 items, so the last groups are off screen | Looks misaligned, and **Student Access**, needed on day one, is the last item | Every teacher in the classic view |
+| 13 | **Find…** button, classic view | The shortcut shows **⌘K**. The new view shows **Ctrl K** | A Mac key on a Chromebook or PC, and two views disagree | Every teacher not on a Mac |
+| 14 | **Connect your account** (a Google account MathMaster does not know) | "Teachers: ask an existing teacher to add your email in Access." (read in the code) | Wrong advice: only the administrator can add a teacher | A new teacher whose sign-in is not set up |
+| 15 | Student's **My Math Path** | **Start session 1 of 4** for a skill marked **COMING SOON** lower on the same page | The page offers what it says is not ready. The test copy has no question bank, so check whether it can happen in production | Students, if a skill lacks questions |
+| 16 | **My Math Path** | "Practising", "What the colours mean" (the second read in the code) | British spelling in a Texas product | Every student |
+| 17 | Any district with features off (the demo district first) | TEAMS, family, discipline and Google Classroom screens still in the menu; using one is refused with "This is not turned on for your district." (read in the code) | A menu full of things that do not work | Every teacher in a second district |
+| 18 | The demo district, any screen | Nothing says it is the demo (no banner found in the code) | A trainee, or someone watching a demo, cannot tell practice from real | Training teachers, prospects |
