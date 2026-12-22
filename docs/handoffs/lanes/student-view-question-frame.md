@@ -22,6 +22,8 @@ and offers no tool of its own, so the calculator rules decide as they do today.
 | File | Whose | What |
 | --- | --- | --- |
 | `src/app/student/assignmentWorkspaceView.jsx` | shared | two imports; one folded branch in `placeQuestionStage` |
+| `src/components/CalculatorPanel.jsx` | shared | two folded lines: where the student left it |
+| `src/components/assessment/GraphingCalculatorPanel.jsx` | shared | four folded expressions: the place and size the frame gives |
 | `src/components/student/MobileViewportContainer.jsx` | shared | one folded statement before the return, for the upright phone's tools |
 | `src/app/student/next/StudentFrameChrome.js` | the frame lane | one import, one hook, the Up place |
 | `src/app/student/next/studentFrameSlot.js` | the frame lane | `export` on `StudentFrameBoundary` |
@@ -44,7 +46,7 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 | Hint | Held | yes | any question |
 | Worked example ("A similar problem, worked out") | Held, over the frame | yes | `classwork/1` in the preview; the harness closes it by itself |
 | Notes | Held | yes | `classwork/3` |
-| Scratchpad, calculator, references, More | Moved: beside the work, or the Tools sheet | yes | `classwork/1` |
+| Scratchpad, calculator, references, More | Moved: beside the work, or the Tools sheet. On a laptop the calculator opens beside the work, over nothing, and stays where a student drags it until the page is loaded again | yes | `classwork/1` |
 | Notepad, line reader | Held, on the STAAR screen | yes, laptop | `practice/1` |
 | Read aloud, vocabulary, translation | Held | yes | `a-eb/classwork/1` with `studentId=910960&eb=1` |
 | Large text, high contrast | Held | yes | `studentId=910005` |
@@ -55,15 +57,15 @@ unless a row says otherwise. To see one, add what the last column says to the tr
 | Draft and save status, offline | Held; a warning that work is not saved stays at the bottom of a laptop's window (today it can be below it) | a refused save, yes; offline, no | the check sets it |
 | Due dates, Google Classroom's grade, daily classwork | Moved: in the strip's More panel | yes, but not Classroom's grade | More |
 | Late, closed, reopened and Live Challenge notices | Moved: the strip's button names the most urgent | the Warm-Up's, yes; the others, no | |
+| Drawn work as an answer | Not this lane's: a new way to answer, with its own storage and marking. The frame would hold it as it holds the nine | | |
 | Raise a hand, ask my teacher | Held (More) | no | |
 | Start, before the first question | Elsewhere: the button on Home and Assignments; `main` has no Start step on a question's screen | | |
 | **What Pre-Flight settings change for the student** | | | |
-| – Calculator: none, basic, graphing | Held: the tool says it is not available, or opens the one set | yes | `classwork/2` none, `classwork/1` graphing |
-| – Calculator: basic with square root, scientific | Held by the same button | no | |
+| – Calculator: none, basic, basic with square root, scientific, graphing | Held: the tool says it is not available, or opens the one set | yes, all five | `classwork/2` none, `classwork/1` graphing |
 | – Tips on or off | Held (off by default in Practice, as today) | yes, both | `classwork/3` on |
 | – Tries allowed | Held, on Submit. Not a choice in Pre-Flight: the app sets them by section and kind of question, and Pre-Flight shows them | yes: three and an only try | `classwork/1`, `classwork/2` |
 | – Warm-Up and exit ticket times | Held: the two rows above | yes | |
-| – A section opened or closed by the teacher | Held (the section's tab) | closed by time, yes; by the teacher, no | |
+| – A section opened or closed by the teacher | Held (the section's tab) | yes: by time and by the teacher | |
 | – Question versions, Practice Passes | Nothing in the frame changes | no | |
 | Review My Work | Elsewhere: the assignment's results | | |
 | My goal | Elsewhere: My Math Path (`claude/lane-goal-setting-build`) | | |
@@ -79,9 +81,9 @@ unless a row says otherwise. To see one, add what the last column says to the tr
    **Keep this one only**: the top bar scrolls away.
 4. Mock-up 05 hides the name bar in full screen; the lead's ruling A keeps it in view everywhere else.
    **Follow the mock-up.**
-5. Where does an opened calculator go on a laptop? The mock-ups do not show it. It opens where it does today, at the right,
-   and there it now covers the tools and the edge of the work; a student can drag it away. **Keep today's place**, and
-   choose with it on the screen.
+5. On a laptop an opened calculator has the left column, and the task goes above the work while it is there. It covers
+   neither the work nor the tools (the lead's ruling, 2026-12-22). The mock-ups do not show an opened calculator, and
+   this is not today's place, so it is a **departure for you to see**. A phone keeps today's.
 
 ## Kept true for the moving explanations lane
 

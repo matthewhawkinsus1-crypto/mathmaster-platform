@@ -15,6 +15,9 @@ Every hunk is **(b)**: behind `NEW_STUDENT_VIEW`, which is false.
   file after it, so the off build was not `main`'s; the slot leaves the
   component on `globalThis` instead. `studentQuestionFrame.test.mjs` holds
   that only the workspace imports the frame.
+- **`CalculatorPanel.jsx`, `GraphingCalculatorPanel.jsx`**: each asks the
+  frame where to open, on `globalThis`, inside the fold. Off, both are
+  `main`'s: the same place, the same memory, the same bytes.
 - **`StudentFrameChrome.js`, `studentFrameSlot.js`** (the frame lane's): the
   Up place reads the open question's way out; the boundary is exported.
 - **The new files** (`studentQuestionSlot.js`, `questionFrameStore.js`,

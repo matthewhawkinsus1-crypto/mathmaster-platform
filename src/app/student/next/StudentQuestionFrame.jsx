@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
+import { setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
 import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 import '../../../components/student/next/studentQuestion.css';
@@ -171,6 +172,7 @@ export default function StudentQuestionFrame({ host }) {
   const phone = useMedia(PHONE_QUERY);
   const layout = questionLayout({ columns, phone });
   const full = useFullScreen();
+  const { on, toggle } = full;
   const latest = useRef(host);
   useLayoutEffect(() => { latest.current = host; });
 
@@ -187,10 +189,39 @@ export default function StudentQuestionFrame({ host }) {
     return () => { delete dataset.questionFull; };
   }, [full.on]);
 
+  // WHERE A CALCULATOR OPENS: beside the work, told to both calculators and to the stylesheet. Before the calculator is
+  // drawn, and again when the window or the strip above the question changes.
+  useLayoutEffect(() => {
+    if (layout !== QUESTION_LAYOUT.COLUMNS) return undefined;
+    const { style } = document.documentElement;
+    const names = ['x', 'width', 'top'];
+    // The keypad one follows the strip, which rises as the page scrolls: a short window needs all the room there is.
+    const follow = () => { style.setProperty('--sv-q-calculator-top', `${Math.round(document.querySelector('.mathmaster-assignment-unified-nav').getBoundingClientRect().bottom) + 8}px`); };
+    const tell = () => {
+      const question = document.querySelector('.mathmaster-desktop-question-content') || document.querySelector('.mathmaster-question-stage');
+      const { left, top, width } = question.getBoundingClientRect();
+      const box = setCalculatorRoom({ left, top: top + window.scrollY, width, windowHeight: window.innerHeight });
+      style.setProperty('--sv-q-calculator-x', `${box.x}px`);
+      style.setProperty('--sv-q-calculator-width', `${box.width}px`);
+      follow();
+    };
+    tell();
+    const observer = new ResizeObserver(tell);
+    document.querySelectorAll('.mathmaster-question-stage, .mathmaster-assignment-unified-nav').forEach((part) => observer.observe(part));
+    window.addEventListener('resize', tell);
+    window.addEventListener('scroll', follow, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', tell);
+      window.removeEventListener('scroll', follow);
+      setCalculatorRoom(null);
+      names.forEach((name) => style.removeProperty(`--sv-q-calculator-${name}`));
+    };
+  }, [layout, on]);
+
   // The handlers stay the same functions while the question is open, so telling the parts elsewhere is one draw of
   // theirs per change of what they show, not one per draw of the workspace.
   const { backLabel, hasPrevious, hasNext, collapsed } = host;
-  const { on, toggle } = full;
   useLayoutEffect(() => {
     setQuestionFrame({
       Dock: layout === QUESTION_LAYOUT.PHONE ? QuestionDock : null,

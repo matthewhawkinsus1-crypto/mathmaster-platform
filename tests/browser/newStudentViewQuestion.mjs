@@ -358,6 +358,39 @@ const visibleWaysOut = (page) => page.evaluate(() => [...document.querySelectorA
   .filter((element) => { const box = element.getBoundingClientRect(); return element.checkVisibility() && box.height > 0 && box.bottom > 0 && box.top < innerHeight; }).map((element) => element.className));
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const frame = () => [
+  ...[['the graphing calculator', 1, '[data-graphing-calculator]', '[data-graphing-move]'], ['the keypad calculator', 8, '.mathmaster-calculator-panel', '[data-calculator-move]']].flatMap(([name, number, panel, mover]) => [768, 650].map((height) => [`frame: ${name} at 1366 by ${height}`, async () => {
+    const label = `frame: ${name} at 1366 by ${height}`;
+    const { page, errors, close } = await openQuestion(`classwork/${number}`, { device: { viewport: { width: 1366, height } } });
+    const boxes = () => page.evaluate((query) => [query, '.mathmaster-assignment-unified-nav', '.mathmaster-desktop-question-anchor', '.math-tool-workspace', '.mathmaster-desktop-action-bar', '.sv-rail']
+      .map((part) => { const { left, top, right, bottom } = document.querySelector(part).getBoundingClientRect(); return { part, left, top, right, bottom }; }), panel);
+    const apart = ([one, ...others]) => others.filter((other) => one.left < other.right && other.left < one.right && one.top < other.bottom && other.top < one.bottom).map((other) => other.part);
+    await press(page, /alculator$/);
+    await page.waitForTimeout(2500);
+    for (const where of ['as it opens', 'at the top of the page', 'further down']) {
+      if (where !== 'as it opens') { await page.evaluate((y) => window.scrollTo(0, y), where === 'further down' ? 400 : 0); await page.waitForTimeout(400); }
+      const all = await boxes();
+      check(apart(all).length === 0 && all[0].bottom <= height && all[0].left >= 0, `${label}, ${where}, covers nothing and is all in the window`, JSON.stringify([apart(all), all[0]]));
+    }
+    check(await sideways(page) <= 0, `${label}, the page does not scroll sideways`);
+    if (SHOTS) { await page.evaluate(() => window.scrollTo(0, 67)); await page.waitForTimeout(400); await page.screenshot({ path: path.join(SHOTS, `calculator-${number}-${height}.png`) }); }
+    // Moved with the mouse by its Move button's row, it follows the pointer and the task goes back beside the work.
+    const before = (await boxes())[0];
+    const grip = await page.locator(`${panel} ${name.includes('keypad') ? '[title="Drag calculator"]' : '[data-graphing-drag-handle]'}`).boundingBox();
+    const at = { x: grip.x + grip.width / 2, y: grip.y + 4 };
+    await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.move(at.x + 150, at.y - 30, { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(500);
+    const after = await boxes();
+    check(Math.abs(after[0].left - before.left - 150) <= 2 && Math.abs(after[0].top - before.top + 30) <= 40 && after[2].right <= after[3].left, `${label}, dragged, follows the pointer`, JSON.stringify([before, after[0]]));
+    // Closed, and opened again on another question: where the student left it.
+    await page.locator(`${panel} ${mover}`).focus(); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    await page.locator('.mathmaster-question-number').nth(2).click(); await page.waitForTimeout(3000);
+    if (number === 1) { await page.locator('.mathmaster-question-number').nth(0).click(); await page.waitForTimeout(3000); }
+    await press(page, /alculator$/); await page.waitForTimeout(2500);
+    const next = await page.locator('.mathmaster-calculator-panel, [data-graphing-calculator]').first().boundingBox();
+    check(Math.abs(next.x - after[0].left) <= 2 && Math.abs(next.y - after[0].top) <= 2, `${label}, reopened after another question, is where it was left`, JSON.stringify([after[0], next]));
+    check(errors.length === 0, `${label}, no page error`, errors.join('; '));
+    await close();
+  }])),
   ['frame: the question opens in view', async () => {
     await Promise.all([3, 7, 8].map(async (number) => {
       const { page, close } = await openQuestion(`classwork/${number}`);
@@ -524,6 +557,24 @@ const elements = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, 
       await press(page, /Calculator/);
       await page.waitForTimeout(1500);
       check(/Basic calculator/i.test(await page.evaluate(() => document.body.innerText)) && !await opened(page, '[data-graphing-calculator]'), label);
+    }),
+    ...[['squareRoot', 'square root', /Square root calculator/i, '√', 'sin'], ['scientific', 'scientific', /Scientific calculator/i, 'sin', null]].map(([mode, name, title, key, never]) => row(`Pre-Flight, a ${name} calculator`, { where: 'classwork/1', settings: { question: { calculatorPolicy: mode } } }, async (page, label) => {
+      if (device === 'phone') await press(page, '[data-question-tools]');
+      await press(page, /alculator$/);
+      await page.waitForTimeout(1500);
+      const text = await shown(page, '.mathmaster-calculator-panel');
+      check(title.test(text) && text.includes(key) && !(never && text.includes(never)) && !await opened(page, '[data-graphing-calculator]'), label, text.slice(0, 300));
+    })),
+    // Asked for by its address, a closed section gives the next open one, as in today's view; from there its tab is shut.
+    row('a section the teacher closed for this class', { where: 'warmup/1', clock: 'p3StartMin=2', settings: { lesson: { sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: { 'c-alg2-p3': { state: 'closed' } } } } } } }, async (page, label) => {
+      if (device === 'phone') await press(page, /Show progress/);
+      const tab = page.locator('.mathmaster-section-tab', { hasText: 'Classwork' }).first();
+      const text = await tab.innerText();
+      await tab.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(3000);
+      const stage = await shown(page, '.mathmaster-question-stage');
+      const submits = await page.getByRole('button', { name: /^Submit/ }).filter({ visible: true }).evaluateAll((buttons) => buttons.filter((button) => !button.disabled).length);
+      const typed = await page.locator('.math-tool-workspace math-field').first().evaluate((field) => field.readOnly || Boolean(field.closest('fieldset:disabled, [inert]')));
+      check(/Closed by your teacher/.test(text) && /classwork\/1/.test(page.url()) && submits === 0 && typed, `${label}, can be read and not answered`, `${text}; ${page.url()}; ${submits} Submit; closed ${typed}; ${stage.slice(0, 300)}`);
     }),
     ...[[1, /1 of 3/, 'three on a typed answer'], [2, /only try/, 'one on a choice']].map(([number, words, name]) => row(`tries, ${name}`, { where: `classwork/${number}` }, async (page, label) => {
       const text = await shown(page, '.mathmaster-bar-submit');
