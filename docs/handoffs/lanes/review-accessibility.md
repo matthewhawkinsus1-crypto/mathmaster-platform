@@ -29,8 +29,8 @@ Eleventh part added 22 December 2026, 17:25 UTC: the support ticks a teacher is 
 
 **Base: main `3c11bfcefb1f3108f362378d71496c258b475c64`** (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Nothing is applied to main.
 
-**Patch 4 alone: `slice-patches/STAAR-REFERENCES-WINDOW-FITS-ALONE.patch`**, box d, needs no owner's yes. sha256 `8fc692281bf8e60621bdf18ed123f213e253756268351983bf4d7c401000aa86`, tree `9ac5e0bebfc88ae3d04cae0dbc127037b962fde5`, ledger against main exit 0. The
-audit has still to look at it.
+**Patch 4 alone: `slice-patches/STAAR-REFERENCES-WINDOW-FITS-ALONE.patch`**, box d, needs no owner's yes. sha256 `8fc692281bf8e60621bdf18ed123f213e253756268351983bf4d7c401000aa86`, tree `9ac5e0bebfc88ae3d04cae0dbc127037b962fde5`, ledger against main exit 0. **The
+audit has CONFIRMED it** (told to me by 21:34 UTC): only the `StaarShell.css` record differs from the stacked form, and the landing-order warning below is right. The lanes lead's full run is queued.
 
 - **What depended on patches 1 to 3:** only the switch-ledger record for `StaarShell.css`. Patch 1 makes that file and the stacked form added a line to it; alone, the file is made here with that one line, the same key and words. The one CSS
   declaration, the note and both tests are the same as in the stacked form.
