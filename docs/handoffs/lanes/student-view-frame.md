@@ -213,6 +213,12 @@ notice at a time, in the order presenting, Spotlight request, Live Challenge, pa
 
 ## Polish notes
 
+- **Full screen refused (raised by the places lane, 22 December; read in the code, not yet driven by me).** When a browser refuses the press, the top bar's button is taken away, as the
+  rule in `studentFullScreen.js` says ("gets no button"). A keyboard student who pressed it loses their place: focus falls to the page. One passing refusal, such as
+  a page that had lost focus to the browser's own bar, also takes the button away until the next load. The question's own button stays, for that reason.
+  Recommended: the top bar's stays too, focus stays on it, and it says "Full screen is not available here". New words, so the lead's or the owner's to
+  choose. The least that must be done before the switch goes on: focus is not lost. A small patch after landing.
+
 Raised only, not fixed.
 
 | Screen, and how to reach it | What a person sees | Why it reads as unfinished | Who meets it |
