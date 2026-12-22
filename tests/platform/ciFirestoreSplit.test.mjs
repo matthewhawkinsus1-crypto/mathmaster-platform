@@ -68,6 +68,8 @@ const ADDED_SINCE = [
   // Create from my lesson (switched off) and the Storage rules, added with the lesson-import slice.
   ['test:lesson-import:emulator', 10],
   ['test:storage-rules:emulator', 10],
+  // The read-only count of stored empty attempts (scripts/count-blank-attempts.mjs).
+  ['test:blank-attempts-count:emulator', 10],
 ];
 const PINNED = [...BEFORE, ...ADDED_SINCE];
 
