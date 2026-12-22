@@ -1,6 +1,6 @@
-From de658ad2052b707bc3e4cfc6526d3115d72a056b Mon Sep 17 00:00:00 2001
+From 1815c3e9c4dc18d0afb3e9388eb29da6ef451212 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 20:45:01 +0000
+Date: Tue, 22 Dec 2026 20:46:21 +0000
 Subject: [PATCH] Student view slice 4: with the switch on, Home loads on
  demand, and the first draw holds the frame and Home
 
@@ -15,7 +15,6 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  .../app/student/next/studentFrameSlot.js.json |   3 +
  .../student/next/studentHomeOnDemand.js.json  |   3 +
  .../student/next/studentNextScreen.js.json    |   2 +-
- .../GraphingCalculatorPanel.jsx.json          |   4 +-
  .../student/StudentDashboardView.jsx.json     |   3 -
  .../nextView/studentViewPreference.js.json    |   3 +
  scripts/lib/studentHomeOnDemand.mjs           |  23 +++
@@ -34,7 +33,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
  tests/platform/studentNextHome.test.mjs       |  17 ++
  tests/platform/studentNextTimeToHome.test.mjs | 151 ++++++++++++++++++
  vite.config.js                                |   3 +
- 26 files changed, 537 insertions(+), 58 deletions(-)
+ 25 files changed, 535 insertions(+), 56 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/student/next/studentHomeOnDemand.js.json
  delete mode 100644 docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/nextView/studentViewPreference.js.json
@@ -149,19 +148,6 @@ index be157b015..a9e1dbf05 100644
  [
 -{"key":"f29dc034b2626d8d","at":"+1,59 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
 +{"key":"522d16eaab8b633d","at":"+1,106 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
- ]
-diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
-index cbd2284c8..2fcf1de6a 100644
---- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
-@@ -1,6 +1,6 @@
- [
--{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"},
- {"key":"98c115a4bd466b0d","at":"+1208","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
- {"key":"f12e3c3e63712a38","at":"+993,6","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
--{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"fea73ccbf476eacb","at":"+1003","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
-+{"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 deleted file mode 100644
@@ -1004,7 +990,7 @@ index 4db8c7025..60756e563 100644
      },
    }
 
-base-commit: b06ab499d8d07923228d5c69f1cdfdb5931870a5
+base-commit: d888d1d3f5041a5b72753a957b83fc32649425f0
 -- 
 2.43.0
 
