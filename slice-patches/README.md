@@ -7,17 +7,19 @@ Six patches from `claude/lane-design-moving-explanations`, cut on `main` `73f7c5
 | WRITING-STANDARD | `main` | nothing | No. Tests and a list. |
 | MOVING-EQUATIONS | the patch above | `MOVING_EXPLANATIONS`, off | No. |
 | MOVING-GRAPHS | the patch above | the same switch, off | No. |
-| NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. It adds about 50 bytes to the first load, which the owner accepted (below). |
+| NOTES-CLOZE | the patch above | `CLASSWORK_NOTES`, off | No. But it adds to the first load: accepted figure was about 50 bytes; this slice alone measures 53 / 61; **with the owner** (below). |
 | PLATFORM-WORDS | the patch above | **no switch** | **Yes. The owner's own yes is needed**, after reading [the before-and-after table](PLATFORM-WORDS-before-after.md). |
 | TIPS-RENAME | `main`, alone | **no switch** | **Yes. The owner's own yes is needed.** |
 
 Order: the first five, top to bottom. PLATFORM-WORDS also applies cleanly without NOTES-CLOZE, so it need not wait for that slice; I have not gated it that way. TIPS-RENAME can go in at any time. After NOTES-CLOZE is in, git reports one conflict in a ledger record (`docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json`): keep the entries of both, in key order. No code conflicts.
 
-## NOTES-CLOZE adds about 50 bytes to the first load, and the owner accepted that
+## NOTES-CLOZE and the first load: with the owner
+
+**Accepted figure was about 50 bytes; this slice alone measures 53 / 61; with the owner.** Do not open it until the owner answers.
 
 With its switch off, it adds 20 bytes to `App`: the words `classworkNotes:null,`. The owner's rule is that nothing is added to the first load. On 22 December the owner accepted this exception, question Q156: **about 50 bytes, 0.05 KB, as downloaded**, as the integrator passed it on. That is a yes to the bytes, not to merging. 
 
-**Open: which figure the 50 is held to.** Against `main` it is within it; against the slice below it is not, because MOVING-EQUATIONS and MOVING-GRAPHS happen to make the download 11 bytes smaller. I have asked the integrator, and I do not push this patch until that is answered.
+Against `main` it is within that. By itself it is not: MOVING-EQUATIONS and MOVING-GRAPHS happen to make the download 11 bytes smaller, which hid part of it.
 
 | As downloaded | `main` | After MOVING-GRAPHS | After NOTES-CLOZE | Over `main` | This slice alone |
 | --- | ---: | ---: | ---: | ---: | ---: |
