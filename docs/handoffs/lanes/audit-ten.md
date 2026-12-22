@@ -10,14 +10,14 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | --- | --- |
 | HONORS-BUILDER-OFF | **TAKE**; full run clean |
 | GRADER-FUNCTION-NAME-FORMS | **TAKE**; full run clean |
-| GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE WITH CHANGES**: five small tests. Marks go from right to wrong, so the owner's yes |
+| GRADER-READER-KNOWS-FUNCTIONS (on top of it) | **TAKE** with GRADER-READER-KNOWS-FUNCTIONS-TESTS `ca9dbc158258…`, once the full run on the newest main is clean. Marks go from right to wrong, so the owner's yes |
 | GRADES-6-8-1-first-batch, recut `73b72c77764e…` | **TAKE** once a full run is clean; both tests pass |
 | GRADES-6-8-2-data-displays, server half, recut `8583b5fcb494…` | **TAKE** once a full run is clean; its test passes |
 | GRADES-6-8-3-place-a-point, server half, recut `7798778fda40…` | **TAKE** once a full run is clean |
 | PROVIDER-MOVE, fourth cut `a6dcc6c6edbc…` | **TAKE** once a full run is clean. The owner should read the new wording on Anthropic |
 | LESSON-LINKS, recut `ef30aef980a4…` | **TAKE** |
 | INSTRUCTION-ALARMS, TEST-NETWORK-GUARD | **TAKE** |
-| GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE WITH CHANGES**: one small test; my full run is going |
+| GEOMETRY-A-SHAPES-ON-THE-PLANE, server grader | **TAKE** with GEOMETRY-A-TESTS `12dd004d4d3d…`, once my full run is clean |
 | TOOL-SAMPLE-NEVER-GRADED at `f40ac9822` | **TAKE WITH CHANGES** |
 | BLANK-SUBMIT-SPENDS-NO-TRY, TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE | Read at `b369e071d`, no patch cut yet. One fault found in the first |
 | IMPORT-KEEPS-EVERY-NUMBER, content fixes | Not cut yet |
@@ -58,7 +58,7 @@ Raised only; none of these holds a patch unless its row says so.
 - **GRADES-6-8-1 `73b72c77764e…`:** the old question `subtract-equation` is exactly main's again. The new question `ticket-coupon` is the one I audited, with a new name.
 - **GRADES-6-8-2 `8583b5fcb494…`:** names on the drawing's parts, for contrast themes. No grading changed.
 - **GRADES-6-8-3 `7798778fda40…`:** tests only since the cut I audited. The placed points are now shown to come back after a reload. It also holds a check patch 1 needed: that a graded question's graph never says how closely points snap. Patch 1 had moved that note out of an older test's sight; breaking it on purpose stayed green, and now goes red.
-- The ten patches as they stand now apply on the newest main, `32a5b9bb4`, with no conflict: tree `2d40cc227b8c`, ledger 0, lint 0 (lint before that last test was added). A full run there is queued behind the run on GEOMETRY-A-SHAPES-ON-THE-PLANE.
+- The ten patches as they stand now apply on the newest main, `32a5b9bb4`, with no conflict: tree `c5d8dc5e4f79`, with GRADER-READER-KNOWS-FUNCTIONS-TESTS added; ledger 0, lint 0. A full run there is queued behind the run on GEOMETRY-A-SHAPES-ON-THE-PLANE.
 - **With the lanes still to be cut** (grades 6 to 8 patches 2 and 3, tool samples at `f40ac9822`, blank submit at `b369e071d`): the code merges. The only conflicts are in seven switch ledger record files, where both sides add rows; keep both. 178 tests in six of their test files pass on the merged tree.
 
 ## HONORS-BUILDER-OFF (sha256 `45ff731ac6a2…`): TAKE
@@ -77,7 +77,9 @@ Raised only; none of these holds a patch unless its row says so.
 - Raised, still refused as today: `\ln\frac32` for ln(3/2), `\sin 30^\circ` for sin(30°), the point `(\sin x,\cos x)`, and `x\ln x` for ln(x)x.
 - Raised, already so on main: `\ln3x` is marked right for ln(3)x, and `\ln(2)3` for ln(23).
 
-## GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146b6f1…`): TAKE WITH CHANGES, tests only
+## GRADER-READER-KNOWS-FUNCTIONS (sha256 `6fa10146b6f1…`): TAKE with its tests patch, once the full run is clean
+
+**The five tests came** in GRADER-READER-KNOWS-FUNCTIONS-TESTS (`ca9dbc158258…`, tests only). All five faults that stayed green are red, 36 of 36 pass. The patch itself caused no failure in the combined full run.
 
 It goes on top of GRADER-FUNCTION-NAME-FORMS, and gives the stated tree `efc66e20ff4f`. No switch. **Marks go from right to wrong, so it needs the owner's own yes.** No stored work is regraded.
 
@@ -95,7 +97,9 @@ It goes on top of GRADER-FUNCTION-NAME-FORMS, and gives the stated tree `efc66e2
   4. `ln(0)` taken as 0.
   5. `SIN(x)` in capitals no longer read as `sin(x)`.
 
-## GEOMETRY-A-SHAPES-ON-THE-PLANE (sha256 `744a37b42413…`), server grader: TAKE WITH CHANGES, one small test
+## GEOMETRY-A-SHAPES-ON-THE-PLANE (sha256 `744a37b42413…`), server grader: TAKE with its tests patch, once my full run is clean
+
+**Both tests came** in GEOMETRY-A-TESTS (`12dd004d4d3d…`, tests only). Both faults are red, 15 of 15 pass.
 
 A new tool behind a new switch, `NEW_COURSES`, off. Base `d542afea7b2f`; the stated tree `e39ec778a138`. Ledger 0, lint 0, its three test files 18 of 18.
 
