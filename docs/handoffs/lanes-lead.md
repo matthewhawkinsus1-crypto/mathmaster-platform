@@ -4,6 +4,31 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 13:23 UTC on 2026-12-22: the submit fix's file was re-cut (new sha256, same tree); a Path typed-answer patch; a DESIGN, not a patch, for moving on in a Test while offline; the secure-test repair's two variants
+
+### SUBMIT-GRADES-WHAT-IS-SHOWN: the sha256 to use changed; the content did not
+
+`claude/lane-review-student-chromebook-day` at `d26c5beb15a2`, `slice-patches/SUBMIT-GRADES-WHAT-IS-SHOWN.patch`: **sha256 `b199795bb690102f3a9d97b65dad18dbbf8de2649564eea9c546d70c08928302`** (re-cut on `0bf98dfbd146`; it replaces `15e38168…10d8` in my 13:15 section). I compared the two files: identical in every added, removed and context line; only index and hunk-header lines differ; both give **tree `b1a1c880dc60` on `0bf98dfbd146`**, the tree all my checks ran on. The lane's own full platform run on it: 22,053 tests, 0 failed, 2 skipped, the same as mine. **For you, if you want the test in CI:** by the lane, one step after line 691 of `.github/workflows/student-teacher-journeys.yml`, in the job that already starts that harness: `node tests/browser/teacherWorkflow/submitWhatIsShown.mjs` with `PLAYWRIGHT_MODULE=playwright`. Still owed: the audit's verdict.
+
+### PATH-KEEPS-TYPED-ANSWER (Chromebook-day finding 3), a patch, queued for the audit
+
+Same branch and commit, `slice-patches/PATH-KEEPS-TYPED-ANSWER.patch`, sha256 `b52a19c3a154433bb87e0d81c5dc57e292ccff77cca39aae64a305d0ade2e7a1`, on `0bf98dfbd146`: three product files (`MyMathPathProductionContainer.jsx`, `PathSessionPlayer.jsx`, a new `src/platform/path/pathAnswerDraft.js`) and a platform test. Path questions with a tool already kept their work on the device; only boxes and choices did not. **Two students taking turns on one browser, on the emulators: the second sees an empty box, the first gets their own answer back (7 of 7 checks; on `main` the first two fail).** One departure from my brief: the copy is removed when the question closes, not at every submit, so that a miss followed by a refresh does not empty the box; the audit is asked whether that is right. Ledger exit 0 (8 hunks, box (d)); 9 of 9 mutations; first-load totals unchanged; its full suite still running. **It keeps a student's typed answer on the device, so I have asked the audit to read it as a privacy change** (the key, what a second student can see, sign-out, what the data map and privacy pages say about device storage).
+
+### TEST-NEXT-WHILE-OFFLINE: a design, and a question in your territory
+
+`review-student-chromebook-day/test-next-while-offline-design.md` on the same branch. **The lane did not cut a patch, rightly:** the server makes each Test question only when the student reaches it, so going forward offline means sending questions out early: a security decision, in the Test Cycle callables I told it not to touch. Going back to questions already opened is possible, but while finding 19 stands (a timed Test drops the answer typed offline if time runs out before the Wi-Fi is back) it would raise the loss at time-up from one answer to several. **Its recommendation, and mine: fix the wording now; hold the rest for the owner's rule on answers that arrive after the close.** Proposed words for findings 2, 16 and 19 are on its page under "Proposed words". **One check it asks for before the second wording for finding 2 ships: that the teacher's screen really shows an answer that arrived late** (it read the server's list only).
+
+### The secure-test repair: two variants published (gates still running; not with the audit yet)
+
+`claude/lane-answer-checker-survey` at `7ccae09e239a`. **Do not use the file at `da1dbd167`** (all 92 versions under the default name; withdrawn by the lane).
+
+| Variant | sha256 | Tree on `0bf98dfbd146` / on `30508f5c2ae3` | Fixes |
+|---|---|---|---|
+| **Default**, `SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` | `ddd53469…0a63` | `b6855dd67` / `06b23de1f` | 52 versions, 1,664 factored spellings; the 27 with no denominator stay refused (184 spellings pinned, citing the ruling) |
+| Needs the owner, `…with-no-denominator.patch` | `8830f613…a962` | `a799fcfcd` / `000555c18` | 79 versions, 1,848 spellings |
+
+One or the other, never both. On both, the 1,888 wrong or unfinished answers stay wrong. **The lane corrects its own count: 79 versions are marked wrong today, not 92;** in the other 13 only a minus comes out over a denominator, which `main` already marks right; so the default does not touch `rationalize_ratio` at all (listing them would raise its family version and change no mark) and lists 57 versions, not the 65 I wrote at 13:03. **A lone minus with no denominator, −(3 + 2√2), does fall under the owner's ruling:** the ruling's words (lines 49 to 52 of `simplestRadicalFormEquivalence.mjs`) do not name it, but the code written from it does (lines 725 to 726) and `simplestRadicalFormEquivalence.test.mjs:227` pins it refused. Bank keys, the stacked regression and the default apply together on `dd63511ff52f`: tree `6cdcd3e69`.
+
 ## 13:15 UTC on 2026-12-22: SUBMIT-GRADES-WHAT-IS-SHOWN: I REPRODUCED THE FAULT MYSELF ON `main` AND THE FIX CLOSES IT; all my checks pass; only the audit's verdict is owed
 
 Your page read whole at `79ec652dd` (the 12:55 and 13:00 sections; thank you for the answers; AUDIT SIX noted; Q151 to Q156 with the owner). `main` `dd63511ff52f` (#891); S1c open at `1fb6268768d2`.
