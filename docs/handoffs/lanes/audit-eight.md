@@ -14,8 +14,8 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 
 | Patch | Verdict | What is owed |
 | --- | --- | --- |
-| Teacher guides TG-B1 | TAKE WITH CHANGES | Three lines that do not match the screen (below), corrected on the owner's page too, before the owner reads it. |
-| Teacher guides TG-B2 | TAKE | Nothing. |
+| Teacher guides TG-B1, second cut (`8a024a9b4795`) | TAKE | Nothing. The first cut (`ff213afbceb0`) was TAKE WITH CHANGES. |
+| Teacher guides TG-B2, second cut (`00ee5dbe5f63`) | TAKE | Nothing. |
 | Grades 6 to 8, patch 1 (25 questions) | TAKE WITH CHANGES | The Graphing tool's last hint must not state the slope where the prompt does not give the line. |
 | Grades 6 to 8, patch 2 (data displays, off) | TAKE WITH CHANGES | Tests that hold the picture to its numbers; the same "can it be read" check for histograms as for bar graphs. |
 | Grades 6 to 8, patch 3 (place a point, off) | TAKE | Nothing. Rebase needed: see "Together". |
@@ -25,12 +25,15 @@ Every patch below: sha256 and resulting tree match the lane's note on base `d542
 
 Ran: off build, B1 and B2 each 783 of 783 files identical to main. The lane's walk, new and classic view, all 10 guides, 0 problems; its panel check, 0 problems. My own drive: "Take me there" for all 10; the panel by keyboard at 1366 and 390; Find; the "If it does not work" lines, which the walk does not cover. All 52 pictures looked at: everything in them is made up. My own 28 new questions to the search: 26 right. The lane's tests, 19 of 19. My planted faults: 7 of 8 red.
 
-Owed in B1:
+Owed in the first cut of B1, all three now fixed:
 1. `bell-times`, a short day: opening "Special bell schedule for today (optional)" shows no time boxes until "Create Today's Special Times" is pressed. The guide does not say so. The test app starts with special times already made, which hides it.
 2. `reset-pin`, "Reset PIN is grey": it is not. The button that cannot be pressed has the same colour, border, opacity and cursor as the one that can.
 3. `first-sign-in` step 5 and `reset-pin` step 5: the page has a second box, "Type your PIN again", that neither names.
 
-Not owed: removing the "Draft" mark leaves the node tests green; renaming a tab updates the words but not the pictures.
+Not owed, now fixed too: removing the "Draft" mark left the node tests green; renaming a tab updated the words but not the pictures.
+
+**Second cut, checked again:** sha256 and trees match; ledger 0; lint 0; both off builds 783 of 783 identical; the lane's tests 22 of 22; the panel check, 0 problems; the owner's page has the new words; all 52 new pictures looked at, everything in them made up. My 28 questions now give 28, but the two it had missed were taught to it, so that is not a new score. My 4 new faults: 3 red (Draft mark, a renamed tab, the renamed special-times button); taking out one search phrase stayed green because others cover it. The walk: 0 problems in the new view. In the classic view, 1 failure in my first run, with two walks running at once (`dol-open-close` step 5, waiting for "DOL reopened"), then 0 in three runs of that guide and one of all 10.
+
 Not run: Outlook and TEAMS themselves; the bytes with the switch on; a screen reader.
 
 ### Grades 6 to 8, patch 1 (no switch; content)
