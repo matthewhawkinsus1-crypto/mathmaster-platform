@@ -7,7 +7,7 @@ emulator was needed. No screen reader was used.
 Second part added 22 December 2026, 11:40 UTC: "Second part" below (Live Challenge results and graph games, the STAAR
 view, the new teacher view, and the lead's two questions). F3 is corrected there and in its row.
 
-Third part added 22 December 2026, 12:25 UTC: the STAAR view in every colour choice, and two patches for it. It
+Third part added 22 December 2026, 12:21 UTC: the STAAR view in every colour choice, and two patches for it. It
 corrects two things said before: the two-line fix for F21, and that no text fails on a lesson.
 
 ## The answer first
@@ -174,7 +174,7 @@ the STAAR view's "Choose a question". F7 also holds in the new view's gradebook.
   sideways page scroll, nothing cut. Focus rings on Home at 3:1 or better in both themes; at 200% none of Home's 39 stops is hidden.
   Three lines on Setup's Math Tools sit on a gradient and were not decided here.
 
-# Third part, 22 December 2026, 12:25 UTC: the STAAR view in every colour choice
+# Third part, 22 December 2026, 12:21 UTC: the STAAR view in every colour choice
 
 Driven in the real app, each choice picked in System Settings, in both themes: a typed answer (empty, typed, marked
 wrong, marked right), three graph questions, the review page, and the dialogs. 120 page readings and 40 of marked answers.
