@@ -12,7 +12,6 @@ Last refreshed: 08:25 UTC on 2026-12-22, by the integrator `session_01CM3eFmViZa
 
 | # | From | Question | Recommendation | What waits on it |
 | --- | --- | --- | --- | --- |
-| Q188 | Integrator, from the lanes lead | Which Algebra II lesson should be first in the real demo district's Library, which starts empty? | The owner's choice; none recommended. | With the marketing judgement lane, by the owner's word of 22 December. |
 
 ## Waiting on you, with no recommendation (yours alone)
 
