@@ -37,7 +37,7 @@ Turns are about the origin only. The numbers and the quadrant change on each dra
 
 ## Before students can get them
 
-1. **The quality check blocks this tool.** `functions/shared/pathQuestionQuality.mjs` does not know that this tool's shape and moves are its answer key. It says "missing-grading" on all ten, which keeps them out of a bank and out of My Math Path even with the switch on. The fix belongs in the tool's own patch; the new courses lane has been told.
+1. **The quality check blocks this tool.** `functions/shared/pathQuestionQuality.mjs` does not know that this tool's shape and moves are its answer key. It says "missing-grading" on all ten, so the bank build refuses them, and My Math Path would pick them last, even with the switch on. The fix belongs in the tool's own patch; the new courses lane has been told.
 2. The tool gets its own switch, off (that lane).
 3. Then: turn the switch on, move the ten into the grade 8 bank, rebuild the release files, deploy Functions and Hosting together, and publish.
 
