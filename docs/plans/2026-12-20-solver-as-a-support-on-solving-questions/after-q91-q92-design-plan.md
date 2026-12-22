@@ -36,6 +36,34 @@ After solving, the result line: "Your result: u = 12. Does u = 12 make sense in 
 - **The 8 story questions:** DOL5 Review q07 (triangle perimeter), q09 (T-shirts), q13 (locker plans); the same three in the Honors copy; Honors q33 (machine rental); T1 L3 Honors pr-16 (delivery driver).
 - pr-9 and pr-10 stay refused by name, so 11 + 8 = 19, matching the resolver's 19 admitted today.
 
+### The 8 story questions, one by one (the lead's ruling of 17:02 UTC)
+
+Read from the built-in lessons on main `d65260fb`, each instanced by the platform's own generator, with what the screen draws beside each.
+
+| Lesson | Section / id | Prompt (shortened) | What the student must write | Drawn with it | Could the drawn thing hand over the equation? |
+| --- | --- | --- | --- | --- | --- |
+| DOL5 Review | `dol5-review-practice` / q07 | Triangle JKL: JK = x, KL = 10, JL = 2(x − 2); the perimeter is 4x. What are JK and JL? | x + 10 + 2(x − 2) = 4x, then JK and JL from x | **figure**: a triangle with side labels "x", "10", "2(x − 2)" and a spoken description | **No.** The labels are the prompt's own expressions; the equation (the sum equals 4x) is the student's to write. Every string passes the drawn-text rule |
+| DOL5 Review | q09 | Youth shirts $12, adult $18; 11 shirts; $168. How many adult? | 12(11 − a) + 18a = 168 (or a two-letter system, solved for one letter) | nothing | — |
+| DOL5 Review | q13 | Lockers, plans A and B; "Use the graph to estimate the solution of the system" | Two equations read off the graph (y = 5x + 20, y = 9x), then solved | **graph**: two lines labelled "Plan A" and "Plan B", axis titles and units; no equation as text | **Not as text**, but see the flag below: the item asks for an estimate from the graph |
+| DOL5 Review Honors | q07, q09, q13 | as above | as above | as above | as above |
+| DOL5 Review Honors | `dol5-honors-review-practice` / q33 | Company A: $14 + $11 an hour; B: $26 + $5 an hour. When are they equal? | 14 + 11h = 26 + 5h | nothing | — |
+| T1 L3 Honors (inequalities) | `practice` / pr-16 | A driver earns $15 a shift + $0.20 a mile, t. **The inequality 0.2t + 15 ≤ 30** describes shifts paying at most $30. Greatest number of miles? | **Nothing new: the prompt gives the relation.** Typed as 0.2t + 15 = 30, the solver gives t = 75, the answer | nothing | **Yes, in effect:** see the flag below |
+
+**Two findings for the audit and the owner before this is built:**
+1. **pr-16 should stay refused.** Slice 5's item gate refused it for a reason the plan did not name: the set-up check refuses an inequality ("The solver here takes an equation with one = sign. It does not take an inequality yet."), and the item gate also refused any prompt whose only relation is an inequality (`solverSupportPanel.test.mjs` line 127, "Solve 3x + 5 < 20."). Removing the gate admits pr-16, whose prompt holds the relation itself; typing it with "=" hands over the answer.
+   - **Proposed:** keep one narrow rule from the old gate. A question whose prompt holds an inequality (the same sign test as the drawn-text rule, restricted to < > ≤ ≥ and their look-alikes) is refused, with the reason `promptHoldsInequality`.
+   - That makes the count **18**, not 19.
+2. **q13 (both copies) is a graph-reading item (A.3G, "use the graph to estimate").** Nothing drawn hands over an equation as text. But the solver lets a student skip the graph: read the intercepts and slopes, write two equations, solve exactly. The task's skill (estimating an intersection from a graph) is then not what the student did. That is the owner's call:
+   - keep it (the student still has to read the graph to write the equations); or
+   - refuse questions that carry a graph the prompt asks them to use, with a rule or by name.
+
+**What happens to `solverSupportItem.js` and its tests:**
+- With the gate removed, `solverSupportItem.js` has no caller. It and its test (`solverSupportPanel.test.mjs`, "the item must set up …", lines 116–128) are deleted, or narrowed to the inequality rule above if that is kept. The narrowed rule would live in the resolver, beside the other structural rules, so it holds for any host.
+- `solverSupportSetupCheck.test.mjs`'s importer pin (line 273) loses `solverSupportItem.js`.
+- The panel test's "the engine imports none of …" pattern (line 145) drops the name.
+- The browser driver's `item=story` case (`tests/browser/solverSupportPanel.mjs` line 161) flips from "no button" to "the button, and the warning first".
+- Each change is in the parked slice 5, so nothing changes until it is unparked.
+
 ## 2. The smaller always-loaded part
 
 **The aim:** the dynamic entry statically reaches only modules nothing else reaches, so no existing module's set of entries changes and the bundler moves nothing. The measurements showed the splits come only from shared modules that the resolver (slice 1) and the set-up check (slice 2) import themselves. Every one of those is already in QuestionEngine's graph.
