@@ -35,11 +35,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFmUxfboWqCWr2kqWmL
  .../fixtures/factoringSupportSurfaces.json    |   28 +-
  .../fixtures/module2SupportSurfaces.json      |   66 +-
  .../fixtures/radicalSupportSurfaces.json      |   44 +-
+ tests/platform/module3AuthoringFixes.test.mjs |    2 +-
  tests/platform/readAloudNotation.test.mjs     |    6 +-
  ...ortFamily_quadraticsAbsoluteValue.test.mjs |    4 +-
  tests/platform/supportFamily_systems.test.mjs |    2 +-
+ tests/platform/typedLogBaseDisplay.test.mjs   |    7 +-
  tests/platform/writingStandard.test.mjs       |   23 +
- 34 files changed, 1568 insertions(+), 2247 deletions(-)
+ 36 files changed, 1574 insertions(+), 2250 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/platform-words.md
  create mode 100644 docs/plans/switch-ledger/src/guidedNotes.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
@@ -7236,6 +7238,18 @@ index 1bc4a0cb75fd3cb8716bbb09340d6cd29baee1c7..b2bbcf2f56078895de97618aaec6cdd7
 +  {"section":"dol","questionId":"a2r2-dol-3","instance":"dealt","hints":["generic: Underline what the question asks you to find. Which of the numbers it gives do you need first?","generic: Write your first step on the scratchpad. Does it keep the two sides, or the quantities, equal?"],"dropped":[],"backUp":{"prompt":"Before continuing, should you revise the specific parts identified in the feedback?","options":["Yes","No"],"correct":"Yes","source":"platform"},"review":{"headline":"Multiply by the conjugate over itself.","reasoning":["(7 − √3)(7 + √3) = 49 − 3 = 46.","Numerator: 3(7 + √3) = 21 + 3√3."],"commonError":"Multiplying by √3/√3: the denominator still has a radical.","connection":null,"answerSummary":"(21 + 3√3)/46","tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}}
   ]
  }
+diff --git a/tests/platform/module3AuthoringFixes.test.mjs b/tests/platform/module3AuthoringFixes.test.mjs
+index bc02df1ddf8d9b5e74084cfa00c2d6bb2f47f45c..85116467d22b837c02115b0a352552d26013ffd9 100644
+--- a/tests/platform/module3AuthoringFixes.test.mjs
++++ b/tests/platform/module3AuthoringFixes.test.mjs
+@@ -396,6 +396,6 @@ test('"Try one like this" checks a sibling inequality by its solution set', () =
+ test('the substitution hint says "an x-term" and "a y-term"', () => {
+   const system = (equations) => buildQuestionHints({ type: 'systemsWorkspace', toolId: 'systemsWorkspace', mode: 'algebraic', prompt: 'Solve the system by substitution.', equations, variables: ['x', 'y'], method: 'substitution' }).map((hint) => hint.text);
+   const isolateX = system(['x + 2y = 7', '3x - y = 7']);
+-  assert.ok(isolateX.includes('One equation has an $x$-term with no coefficient to divide by: solve that equation for $x$ first.'), isolateX.join('\n'));
++  assert.ok(isolateX.includes('One equation has an $x$-term with no coefficient. Solve that equation for $x$ first.'), isolateX.join('\n'));
+   assert.ok(!isolateX.some((hint) => /\ba \$x\$-term/.test(hint)));
+ });
 diff --git a/tests/platform/readAloudNotation.test.mjs b/tests/platform/readAloudNotation.test.mjs
 index 039dc3f235df4b19396483f0030445b8f08e4303..73fbc47b7e671f50074c6016fb6a8a3aea8046e2 100644
 --- a/tests/platform/readAloudNotation.test.mjs
@@ -7285,6 +7299,24 @@ index a266369af5392332b33ad336d8b87c6493780043..2efdc17f53568dc270d944711dc7ac41
    for (const item of mixed) {
      assert.ok(systems.hints(item.question).some((hint) => hint.includes(special)), `${item.name} (${item.answer.outcome})`);
    }
+diff --git a/tests/platform/typedLogBaseDisplay.test.mjs b/tests/platform/typedLogBaseDisplay.test.mjs
+index 340be5e418caa433deb6994a86e1946705ebc9e5..605875f93e6b758fd0778fcc1f09b7d097412f00 100644
+--- a/tests/platform/typedLogBaseDisplay.test.mjs
++++ b/tests/platform/typedLogBaseDisplay.test.mjs
+@@ -42,8 +42,11 @@ test('the log question in Algebra II Honors L2 Day 1 draws its hints and review
+     return [...buildQuestionHints(question).map((hint) => hint.text), ...(review?.steps || []), ...(review?.speechParts || []).map((part) => part.text)];
+   }).map(String).filter((line) => line.includes('log_0.5'));
+   // The family still writes the words it wrote (Translate's lines match them).
+-  assert.ok(lines.some((line) => line.startsWith('In f(x) = log_0.5(x), which values of x can a logarithm accept')), lines.join('\n'));
+-  assert.ok(lines.length >= 3, `${lines.length} lines`);
++  // Both, word for word: the second hint, and the closed review's first reason.
++  assert.deepEqual(lines, [
++    'In f(x) = log_0.5(x), which x-values can the logarithm accept? The graph never touches its vertical asymptote.',
++    'f(x) = log_0.5(x) needs x > 0, so it has the vertical asymptote x = 0; it falls from left to right.',
++  ]);
+   for (const line of lines) {
+     const shown = drawn(line);
+     assert.match(shown, /\[\\log_\{0\.5\}\(x\)\]/, line);
 diff --git a/tests/platform/writingStandard.test.mjs b/tests/platform/writingStandard.test.mjs
 index 10e5e1f6162af68c4d51aeb0afdbbc3ff281ce09..61d63088aa3f307254f3b32f0434b993a6d52392 100644
 --- a/tests/platform/writingStandard.test.mjs
